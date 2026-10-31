@@ -43,10 +43,12 @@ availability: review, tracks, and staged rollouts can differ by account/device.
   SHA-1 with the Android OAuth client used for Google Drive sign-in.
 - Build signed AABs, fail CI when signing credentials are missing, and allocate
   an increasing version code for every upload.
-- Native compatibility inspection found that the ARM64 `libtorrent4j.so` from
-  `libtorrent4j` 2.0.6-26 has ELF load-segment alignment below 16 KiB. Resolve
-  this dependency's 16 KiB compatibility and validate on a 16 KiB device before
-  claiming support. An internal-test upload is not production readiness.
+- The shared native compatibility fix from `develop` is included: libtorrent4j
+  2.1.0-38 retains API 25 support and passes ELF alignment and native runtime
+  tests on API 25/4 KiB and API 35/16 KiB. See
+  [the compatibility report](TORRENT-NATIVE-COMPATIBILITY.md).
+  The previously generated version-code-25 AAB predates this fix and must be
+  rebuilt. If that version code has been uploaded, use a higher code next time.
 - Configure a minimally privileged publishing identity and protected CI secrets.
   Upload to internal/closed testing first; require approval for production.
 - Complete the privacy policy, Data safety, app-access instructions, content
