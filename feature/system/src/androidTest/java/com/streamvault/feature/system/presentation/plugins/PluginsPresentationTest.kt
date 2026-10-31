@@ -34,7 +34,7 @@ class PluginsPresentationTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun emptyStateRetainsInstallAndRefreshActions() {
+    fun emptyStateOffersRefreshWithoutApkInstallation() {
         var installUrlClicks = 0
         var installFileClicks = 0
         var refreshClicks = 0
@@ -44,10 +44,6 @@ class PluginsPresentationTest {
                 PluginsContent(
                     uiState = PluginsUiState(isLoading = false),
                     scaffold = testScaffold,
-                    showInstallUrlDialog = false,
-                    onShowInstallUrlDialog = { installUrlClicks++ },
-                    onDismissInstallUrlDialog = {},
-                    onInstallFromFile = { installFileClicks++ },
                     actions = noOpActions(onRefreshPlugins = { refreshClicks++ }),
                 )
             }
@@ -55,15 +51,11 @@ class PluginsPresentationTest {
 
         composeRule.onNodeWithText("No plugins installed")
             .assertIsDisplayed()
-        composeRule.onNode(hasText("Install plugin from URL") and hasClickAction())
-            .performSemanticsAction(SemanticsActions.OnClick)
-        composeRule.onNode(hasText("Install plugin APK") and hasClickAction())
-            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Install plugin from URL").assertDoesNotExist()
+        composeRule.onNodeWithText("Install plugin APK").assertDoesNotExist()
         composeRule.onNode(hasText("Check installed plugins") and hasClickAction())
             .performSemanticsAction(SemanticsActions.OnClick)
 
-        assertThat(installUrlClicks).isEqualTo(1)
-        assertThat(installFileClicks).isEqualTo(1)
         assertThat(refreshClicks).isEqualTo(1)
     }
 
@@ -78,10 +70,6 @@ class PluginsPresentationTest {
                 PluginsContent(
                     uiState = PluginsUiState(isLoading = false, plugins = listOf(plugin)),
                     scaffold = testScaffold,
-                    showInstallUrlDialog = false,
-                    onShowInstallUrlDialog = {},
-                    onDismissInstallUrlDialog = {},
-                    onInstallFromFile = {},
                     actions = noOpActions(
                         onSetPluginEnabled = { _, value -> enabled = value },
                         onOpenPluginConfiguration = { configured = true },
@@ -142,10 +130,6 @@ class PluginsPresentationTest {
                 PluginsContent(
                     uiState = PluginsUiState(configuration = configuration),
                     scaffold = testScaffold,
-                    showInstallUrlDialog = false,
-                    onShowInstallUrlDialog = {},
-                    onDismissInstallUrlDialog = {},
-                    onInstallFromFile = {},
                     actions = noOpActions(onSavePluginConfiguration = { saves++ }),
                 )
             }
@@ -172,9 +156,6 @@ class PluginsPresentationTest {
         onOpenPluginConfiguration: (InstalledStreamVaultPlugin) -> Unit = {},
         onSavePluginConfiguration: () -> Unit = {},
     ) = PluginsActions(
-        onUpdateInstallUrl = {},
-        onInstallFromLocalUri = {},
-        onInstallFromUrl = {},
         onRefreshPlugins = onRefreshPlugins,
         onSetPluginEnabled = onSetPluginEnabled,
         onOpenPluginConfiguration = onOpenPluginConfiguration,

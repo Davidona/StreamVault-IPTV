@@ -705,7 +705,7 @@
     <string name="settings_drive_last_push">ارسال‌شده: %1$s</string>
     <string name="settings_drive_last_pull">دریافت‌شده: %1$s</string>
     <string name="settings_updates_title">به‌روزرسانی‌ها</string>
-    <string name="settings_updates_subtitle">بررسی GitHub Releases برای نسخه‌های جدیدتر StreamVault بدون ترک برنامه.</string>
+    <string name="settings_updates_subtitle">به‌روزرسانی‌ها از طریق Google Play مدیریت می‌شوند.</string>
     <string name="settings_app_version">نسخه برنامه</string>
     <string name="settings_enabled">فعال</string>
     <string name="settings_disabled">غیرفعال</string>
@@ -731,8 +731,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">حمایت در Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">تاریخچه تماشا پاک شود؟</string>
     <string name="settings_clear_history_dialog_body">این کار همه تاریخچه تماشا، پیشرفت ادامه تماشا و دسته‌های آخرین بازدیدشده را در همه ارائه‌دهندگان برای همیشه حذف می‌کند.</string>
     <string name="settings_guide_default_category_fallback">همه کانال‌ها</string>

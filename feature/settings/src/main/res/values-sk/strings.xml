@@ -709,7 +709,7 @@
     <string name="settings_drive_last_push">Odoslané: %1$s</string>
     <string name="settings_drive_last_pull">Stiahnuté: %1$s</string>
     <string name="settings_updates_title">Aktualizácie</string>
-    <string name="settings_updates_subtitle">Skontrolujte GitHub Releases a nájdite novšie verzie StreamVault bez opustenia aplikácie.</string>
+    <string name="settings_updates_subtitle">Aktualizácie spravuje Google Play.</string>
     <string name="settings_app_version">Verzia aplikácie</string>
     <string name="settings_enabled">Zapnuté</string>
     <string name="settings_disabled">Vypnuté</string>
@@ -735,8 +735,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Podporte na Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Vymazať históriu sledovania?</string>
     <string name="settings_clear_history_dialog_body">Týmto sa natrvalo vymaže celá história sledovania, priebeh pokračovania v sledovaní a naposledy navštívené kategórie u všetkých poskytovateľov.</string>
     <string name="settings_guide_default_category_fallback">Všetky kanály</string>

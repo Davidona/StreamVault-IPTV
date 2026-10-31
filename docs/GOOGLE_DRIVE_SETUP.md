@@ -62,12 +62,16 @@ flow to all users, see the publishing section below.
 | Field | Value |
 |---|---|
 | Name | `StreamVault — debug (<your handle>)` |
-| Package name | `com.streamvault.app` |
+| Package name | `com.streamvaultiptv.app.debug` |
 | SHA-1 certificate fingerprint | from `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android` |
 
 Repeat the step for every signing certificate that will run the feature
 (release key, CI key, …). You don't need to copy any returned ID anywhere —
 the runtime resolves it transparently.
+
+For the Play build, register a separate Android OAuth client using
+`com.streamvaultiptv.app` and the **app signing** SHA-1 from Play Console.
+The upload certificate can differ from the certificate on installed Play builds.
 
 ### 5. Add a Google account to the test device
 

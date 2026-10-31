@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Feltöltve: %1$s</string>
     <string name="settings_drive_last_pull">Letöltve: %1$s</string>
     <string name="settings_updates_title">Frissítések</string>
-    <string name="settings_updates_subtitle">Ellenőrizze a GitHub Releases oldalon az újabb StreamVault verziókat az alkalmazás elhagyása nélkül.</string>
+    <string name="settings_updates_subtitle">A frissítéseket a Google Play kezeli.</string>
     <string name="settings_app_version">Alkalmazás verziója</string>
     <string name="settings_enabled">Engedélyezve</string>
     <string name="settings_disabled">Letiltva</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Támogatás a Ko-fi-n</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Törli a nézési előzményeket?</string>
     <string name="settings_clear_history_dialog_body">Ez véglegesen törli az összes nézési előzményt, a folytatási állapotot és az utoljára felkeresett kategóriákat minden szolgáltatónál.</string>
     <string name="settings_guide_default_category_fallback">Összes csatorna</string>

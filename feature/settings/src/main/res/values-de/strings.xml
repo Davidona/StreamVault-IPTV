@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Gesendet: %1$s</string>
     <string name="settings_drive_last_pull">Empfangen: %1$s</string>
     <string name="settings_updates_title">Updates</string>
-    <string name="settings_updates_subtitle">Prüfen Sie GitHub Releases auf neuere StreamVault-Versionen, ohne die App zu verlassen.</string>
+    <string name="settings_updates_subtitle">Updates werden über Google Play verwaltet.</string>
     <string name="settings_app_version">App-Version</string>
     <string name="settings_enabled">Aktiviert</string>
     <string name="settings_disabled">Deaktiviert</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Unterstützen auf Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Wiedergabeverlauf löschen?</string>
     <string name="settings_clear_history_dialog_body">Dadurch werden der gesamte Wiedergabeverlauf, der Fortschritt von „Weiter ansehen“ und die zuletzt besuchten Kategorien aller Anbieter dauerhaft gelöscht.</string>
     <string name="settings_guide_default_category_fallback">Alle Sender</string>

@@ -68,9 +68,6 @@ class AppSystemPluginManagementAdapterTest {
         val valuesResult = Result.success(values)
         val saveResult = PluginActionResult(true, "Saved")
         val actionResult = PluginActionResult(true, "Ran")
-        wheneverBlocking { manager.installApkFromUri(uri) }.thenReturn(installUriResult)
-        wheneverBlocking { manager.installApkFromUrl("https://example.test/plugin.apk") }
-            .thenReturn(installUrlResult)
         wheneverBlocking { manager.setPluginEnabled(plugin, true, callback) }.thenReturn(enableResult)
         whenever(manager.openPluginConfiguration(plugin)).thenReturn(configurationResult)
         wheneverBlocking { manager.loadPluginConfiguration(plugin) }.thenReturn(configurationResultData)
@@ -81,9 +78,6 @@ class AppSystemPluginManagementAdapterTest {
             .thenReturn(actionResult)
         val adapter = AppSystemPluginManagementAdapter(manager, registry)
 
-        assertThat(adapter.installApkFromUri(uri)).isSameInstanceAs(installUriResult)
-        assertThat(adapter.installApkFromUrl("https://example.test/plugin.apk"))
-            .isSameInstanceAs(installUrlResult)
         assertThat(adapter.setPluginEnabled(plugin, true, callback)).isSameInstanceAs(enableResult)
         assertThat(adapter.openPluginConfiguration(plugin)).isSameInstanceAs(configurationResult)
         assertThat(adapter.loadPluginConfiguration(plugin)).isSameInstanceAs(configurationResultData)
@@ -92,8 +86,6 @@ class AppSystemPluginManagementAdapterTest {
             .isSameInstanceAs(saveResult)
         assertThat(adapter.runPluginConfigurationAction(plugin, "refresh")).isSameInstanceAs(actionResult)
 
-        verifyBlocking(manager) { installApkFromUri(uri) }
-        verifyBlocking(manager) { installApkFromUrl("https://example.test/plugin.apk") }
         verifyBlocking(manager) { setPluginEnabled(plugin, true, callback) }
         verify(manager).openPluginConfiguration(plugin)
         verifyBlocking(manager) { loadPluginConfiguration(plugin) }

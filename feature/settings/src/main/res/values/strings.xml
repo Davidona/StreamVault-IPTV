@@ -738,7 +738,7 @@
     <string name="settings_drive_last_push">Pushed: %1$s</string>
     <string name="settings_drive_last_pull">Pulled: %1$s</string>
     <string name="settings_updates_title">Updates</string>
-    <string name="settings_updates_subtitle">Check GitHub Releases for newer StreamVault versions without leaving the app.</string>
+    <string name="settings_updates_subtitle">Updates are managed by Google Play.</string>
     <string name="settings_app_version">App Version</string>
     <string name="settings_enabled">Enabled</string>
     <string name="settings_disabled">Disabled</string>
@@ -764,8 +764,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Support on Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Clear Watch History?</string>
     <string name="settings_clear_history_dialog_body">This will permanently delete all watch history, continue watching progress, and last visited categories across all providers.</string>
     <string name="settings_guide_default_category_fallback">All Channels</string>

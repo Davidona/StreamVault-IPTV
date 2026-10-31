@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Instalează plugin din APK</string>
     <string name="plugins_install_hint">Folosește un fișier APK sau un link direct de descărcare APK. Pentru URL-urile de manifest ale extensiilor Stremio, folosește fila Extensii Stremio.</string>
     <string name="plugins_empty_title">Niciun plugin instalat</string>
-    <string name="plugins_empty_description">Instalează o aplicație companion StreamVault compatibilă sau verifică din nou pentru un plugin instalat în afara StreamVault.</string>
+    <string name="plugins_empty_description">Nu au fost găsite pluginuri instalate compatibile.</string>
     <string name="plugins_provider_sources_count">%1$d surse de furnizori disponibile</string>
     <string name="plugins_details">Detalii</string>
     <string name="plugins_hide_details">Ascunde detaliile</string>

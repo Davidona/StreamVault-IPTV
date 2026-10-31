@@ -705,7 +705,7 @@
     <string name="settings_drive_last_push">Dërguar: %1$s</string>
     <string name="settings_drive_last_pull">Marrë: %1$s</string>
     <string name="settings_updates_title">Përditësime</string>
-    <string name="settings_updates_subtitle">Kontrollo GitHub Releases për versione më të reja të StreamVault pa dalë nga aplikacioni.</string>
+    <string name="settings_updates_subtitle">Përditësimet menaxhohen nga Google Play.</string>
     <string name="settings_app_version">Versioni i aplikacionit</string>
     <string name="settings_enabled">Aktivizuar</string>
     <string name="settings_disabled">Çaktivizuar</string>
@@ -731,8 +731,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Mbështet në Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Të pastrohet historiku i shikimit?</string>
     <string name="settings_clear_history_dialog_body">Kjo do të fshijë përgjithmonë historikun e shikimit, përparimin e shikimit të vazhdueshëm dhe kategoritë e vizituara së fundmi për të gjithë ofruesit.</string>
     <string name="settings_guide_default_category_fallback">Të gjitha kanalet</string>

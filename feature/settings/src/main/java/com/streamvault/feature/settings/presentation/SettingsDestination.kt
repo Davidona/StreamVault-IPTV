@@ -26,7 +26,6 @@ enum class SettingsCategory(val legacyId: Int, val title: Int, val description: 
 enum class SettingsPage(val categoryId: Int, val title: Int, val description: Int) {
     LOCAL_BACKUP(5, R.string.settings_page_local_backup, R.string.settings_page_local_backup_description),
     DRIVE_BACKUP(5, R.string.settings_page_drive_backup, R.string.settings_page_drive_backup_description),
-    UPDATES(7, R.string.settings_updates_title, R.string.settings_updates_subtitle),
     REPORTS(7, R.string.settings_crash_reports_title, R.string.settings_crash_reports_subtitle),
     APP_INFO(7, R.string.settings_page_app_info, R.string.settings_page_app_info_description),
     RECORDING_STATUS(4, R.string.settings_page_recording_status, R.string.settings_page_recording_status_description),

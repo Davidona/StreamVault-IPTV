@@ -54,7 +54,7 @@
     <string name="plugins_install_file">I-install ang plugin APK</string>
     <string name="plugins_install_hint">Gumamit ng APK file o direktang download link ng APK. Para sa manifest URL ng add-on na compatible sa Stremio, gamitin ang tab na Mga add-on ng Stremio.</string>
     <string name="plugins_empty_title">Walang naka-install na plugin</string>
-    <string name="plugins_empty_description">Mag-install ng kasamang StreamVault app, o tingnan muli kung may plugin kang na-install sa labas ng StreamVault.</string>
+    <string name="plugins_empty_description">Walang nakitang naka-install na katugmang plugin.</string>
     <string name="plugins_provider_sources_count">%1$d pinagmumulan ng provider ang available</string>
     <string name="plugins_details">Detalye</string>
     <string name="plugins_hide_details">Itago ang detalye</string>

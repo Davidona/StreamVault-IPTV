@@ -638,7 +638,7 @@
     <string name="settings_drive_last_push">Отправлено: %1$s</string>
     <string name="settings_drive_last_pull">Загружено: %1$s</string>
     <string name="settings_updates_title">Обновления</string>
-    <string name="settings_updates_subtitle">Проверяйте GitHub Releases на наличие новых версий StreamVault, не выходя из приложения.</string>
+    <string name="settings_updates_subtitle">Обновлениями управляет Google Play.</string>
     <string name="settings_app_version">Версия приложения</string>
     <string name="settings_enabled">Включено</string>
     <string name="settings_disabled">Отключено</string>
@@ -664,8 +664,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Поддержать на Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Очистить историю просмотра?</string>
     <string name="settings_clear_history_dialog_body">Это навсегда удалит всю историю просмотра, прогресс продолжения просмотра и последние посещённые категории у всех провайдеров.</string>
     <string name="settings_guide_default_category_fallback">Все каналы</string>

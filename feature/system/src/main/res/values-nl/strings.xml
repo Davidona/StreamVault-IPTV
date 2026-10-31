@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Plugin-APK installeren</string>
     <string name="plugins_install_hint">Gebruik een APK-bestand of een directe APK-downloadlink. Gebruik voor manifest-URL\'s van Stremio-add-ons het tabblad Stremio-add-ons.</string>
     <string name="plugins_empty_title">Geen plugins geïnstalleerd</string>
-    <string name="plugins_empty_description">Installeer een compatibele begeleidende StreamVault-app of controleer opnieuw op een plugin die u buiten StreamVault hebt geïnstalleerd.</string>
+    <string name="plugins_empty_description">Geen compatibele geïnstalleerde plug-ins gevonden.</string>
     <string name="plugins_provider_sources_count">%1$d bronnen van aanbieders beschikbaar</string>
     <string name="plugins_details">Details</string>
     <string name="plugins_hide_details">Details verbergen</string>

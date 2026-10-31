@@ -705,7 +705,7 @@
     <string name="settings_drive_last_push">Качено: %1$s</string>
     <string name="settings_drive_last_pull">Възстановено: %1$s</string>
     <string name="settings_updates_title">Актуализации</string>
-    <string name="settings_updates_subtitle">Проверявайте GitHub Releases за по-нови версии на StreamVault, без да напускате приложението.</string>
+    <string name="settings_updates_subtitle">Актуализациите се управляват от Google Play.</string>
     <string name="settings_app_version">Версия на приложението</string>
     <string name="settings_enabled">Включено</string>
     <string name="settings_disabled">Изключено</string>
@@ -731,8 +731,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Подкрепа в Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Изчистване на историята на гледане?</string>
     <string name="settings_clear_history_dialog_body">Това ще изтрие завинаги цялата история на гледане, напредъка „Продължи гледането“ и последно посетените категории за всички доставчици.</string>
     <string name="settings_guide_default_category_fallback">Всички канали</string>

@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Eklenti APK\'sı yükle</string>
     <string name="plugins_install_hint">Bir APK dosyası veya doğrudan APK indirme bağlantısı kullanın. Stremio eklenti manifest URL\'leri için Stremio eklentileri sekmesini kullanın.</string>
     <string name="plugins_empty_title">Yüklü eklenti yok</string>
-    <string name="plugins_empty_description">Uyumlu bir StreamVault yardımcı uygulaması yükleyin veya StreamVault dışında yüklediğiniz bir eklentiyi yeniden denetleyin.</string>
+    <string name="plugins_empty_description">Uyumlu yüklü eklenti bulunamadı.</string>
     <string name="plugins_provider_sources_count">%1$d sağlayıcı kaynağı kullanılabilir</string>
     <string name="plugins_details">Ayrıntılar</string>
     <string name="plugins_hide_details">Ayrıntıları gizle</string>

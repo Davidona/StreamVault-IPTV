@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Инсталиране на приставка APK</string>
     <string name="plugins_install_hint">Използвайте APK файл или директен URL адрес за изтегляне на APK. За URL адреси на манифести на съвместими със Stremio добавки използвайте раздела „Добавки за Stremio“.</string>
     <string name="plugins_empty_title">Няма инсталирани приставки</string>
-    <string name="plugins_empty_description">Инсталирайте съвместимо придружаващо приложение за StreamVault или проверете отново за приставка, инсталирана извън StreamVault.</string>
+    <string name="plugins_empty_description">Не са намерени съвместими инсталирани добавки.</string>
     <string name="plugins_provider_sources_count">%1$d налични източника от доставчика</string>
     <string name="plugins_details">Подробности</string>
     <string name="plugins_hide_details">Скриване на подробностите</string>

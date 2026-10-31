@@ -707,7 +707,7 @@
     <string name="settings_drive_last_push">Poslano: %1$s</string>
     <string name="settings_drive_last_pull">Preuzeto: %1$s</string>
     <string name="settings_updates_title">Ažuriranja</string>
-    <string name="settings_updates_subtitle">Provjerite GitHub Releases za novije verzije StreamVaulta bez napuštanja aplikacije.</string>
+    <string name="settings_updates_subtitle">Ažuriranjima upravlja Google Play.</string>
     <string name="settings_app_version">Verzija aplikacije</string>
     <string name="settings_enabled">Omogućeno</string>
     <string name="settings_disabled">Onemogućeno</string>
@@ -733,8 +733,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Podržite na Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Očistiti povijest gledanja?</string>
     <string name="settings_clear_history_dialog_body">Time će se trajno izbrisati sva povijest gledanja, napredak daljnjeg gledanja i posljednje posjećene kategorije za sve izvore.</string>
     <string name="settings_guide_default_category_fallback">Svi kanali</string>

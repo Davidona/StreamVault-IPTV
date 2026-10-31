@@ -54,7 +54,7 @@
     <string name="plugins_install_file">प्लगइन APK इंस्टॉल करें</string>
     <string name="plugins_install_hint">APK फ़ाइल या सीधा APK डाउनलोड लिंक इस्तेमाल करें। Stremio ऐड-ऑन मैनिफ़ेस्ट URL के लिए Stremio ऐड-ऑन टैब का उपयोग करें।</string>
     <string name="plugins_empty_title">कोई प्लगइन इंस्टॉल नहीं है</string>
-    <string name="plugins_empty_description">संगत StreamVault कंपैनियन ऐप इंस्टॉल करें, या StreamVault के बाहर इंस्टॉल किए गए प्लगइन के लिए फिर से जाँचें।</string>
+    <string name="plugins_empty_description">कोई संगत इंस्टॉल किया गया प्लगइन नहीं मिला।</string>
     <string name="plugins_provider_sources_count">%1$d प्रोवाइडर स्रोत उपलब्ध</string>
     <string name="plugins_details">विवरण</string>
     <string name="plugins_hide_details">विवरण छिपाएँ</string>

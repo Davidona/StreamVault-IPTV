@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Встановити APK плагіна</string>
     <string name="plugins_install_hint">Використовуйте APK-файл або пряме посилання на завантаження APK. Для URL-адрес маніфестів доповнень Stremio скористайтеся вкладкою «Доповнення Stremio».</string>
     <string name="plugins_empty_title">Плагіни не встановлено</string>
-    <string name="plugins_empty_description">Встановіть сумісний супутній додаток StreamVault або перевірте ще раз плагін, установлений поза StreamVault.</string>
+    <string name="plugins_empty_description">Сумісних установлених плагінів не знайдено.</string>
     <string name="plugins_provider_sources_count">Доступно джерел провайдера: %1$d</string>
     <string name="plugins_details">Подробиці</string>
     <string name="plugins_hide_details">Приховати подробиці</string>

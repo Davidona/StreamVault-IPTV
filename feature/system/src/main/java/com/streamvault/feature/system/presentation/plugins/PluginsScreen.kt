@@ -4,18 +4,12 @@ package com.streamvault.feature.system.presentation.plugins
 
 import com.streamvault.core.ui.layout.AdaptiveRow
 
-import androidx.compose.foundation.layout.FlowRow
-
 import com.streamvault.core.ui.layout.isPortraitLayout
 
 import com.streamvault.core.ui.design.browsePanel
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,22 +36,17 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
@@ -78,8 +67,6 @@ import com.streamvault.feature.system.api.owner
 import com.streamvault.feature.system.api.toBundleSafeKey
 import com.streamvault.feature.system.api.SystemScaffoldContent
 import com.streamvault.feature.system.R
-import com.streamvault.core.ui.components.dialogs.PremiumDialog
-import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.components.shell.ExtensionsEmptyState
 import com.streamvault.core.ui.components.shell.ExtensionsSectionTabs
@@ -99,15 +86,7 @@ fun PluginsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showInstallUrlDialog by remember { mutableStateOf(false) }
-    var showInstallOptionsDialog by remember { mutableStateOf(false) }
     val actions = PluginsActions(
-        onUpdateInstallUrl = viewModel::updateInstallUrl,
-        onInstallFromLocalUri = viewModel::installFromLocalUri,
-        onInstallFromUrl = {
-            showInstallUrlDialog = false
-            viewModel.installFromUrl()
-        },
         onRefreshPlugins = viewModel::refreshPlugins,
         onSetPluginEnabled = viewModel::setPluginEnabled,
         onOpenPluginConfiguration = viewModel::openPluginConfiguration,
@@ -118,10 +97,6 @@ fun PluginsScreen(
         onRunConfigurationAction = viewModel::runConfigurationAction,
         onClearMessage = viewModel::clearMessage,
     )
-    val apkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) actions.onInstallFromLocalUri(uri)
-    }
-
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
@@ -133,26 +108,6 @@ fun PluginsScreen(
         uiState = uiState,
         scaffold = scaffold,
         onNavigateToStremioAddons = onNavigateToStremioAddons,
-        showInstallUrlDialog = showInstallUrlDialog,
-        showInstallOptionsDialog = showInstallOptionsDialog,
-        onShowInstallOptionsDialog = { showInstallOptionsDialog = true },
-        onDismissInstallOptionsDialog = { showInstallOptionsDialog = false },
-        onChooseInstallFromUrl = {
-            showInstallOptionsDialog = false
-            showInstallUrlDialog = true
-        },
-        onShowInstallUrlDialog = { showInstallUrlDialog = true },
-        onDismissInstallUrlDialog = { showInstallUrlDialog = false },
-        onInstallFromFile = {
-            showInstallOptionsDialog = false
-            apkPicker.launch(
-                arrayOf(
-                    "application/vnd.android.package-archive",
-                    "application/octet-stream",
-                    "*/*"
-                )
-            )
-        },
         actions = actions,
         modifier = modifier,
         snackbarHostState = snackbarHostState
@@ -160,9 +115,6 @@ fun PluginsScreen(
 }
 
 internal data class PluginsActions(
-    val onUpdateInstallUrl: (String) -> Unit,
-    val onInstallFromLocalUri: (Uri) -> Unit,
-    val onInstallFromUrl: () -> Unit,
     val onRefreshPlugins: () -> Unit,
     val onSetPluginEnabled: (InstalledStreamVaultPlugin, Boolean) -> Unit,
     val onOpenPluginConfiguration: (InstalledStreamVaultPlugin) -> Unit,
@@ -179,14 +131,6 @@ internal fun PluginsContent(
     uiState: PluginsUiState,
     scaffold: SystemScaffoldContent,
     onNavigateToStremioAddons: () -> Unit = {},
-    showInstallUrlDialog: Boolean,
-    showInstallOptionsDialog: Boolean = false,
-    onShowInstallOptionsDialog: () -> Unit = {},
-    onDismissInstallOptionsDialog: () -> Unit = {},
-    onChooseInstallFromUrl: () -> Unit = {},
-    onShowInstallUrlDialog: () -> Unit,
-    onDismissInstallUrlDialog: () -> Unit,
-    onInstallFromFile: () -> Unit,
     actions: PluginsActions,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState? = null,
@@ -226,14 +170,11 @@ internal fun PluginsContent(
                         onTabSelected = { if (it == 1) onNavigateToStremioAddons() }
                     )
                     if (!isPortraitLayout()) Spacer(Modifier.weight(1f))
-                    PluginButton(onClick = onShowInstallOptionsDialog, tone = PluginButtonTone.Primary) {
-                        Text(stringResource(R.string.plugins_add))
-                    }
+
                     PluginButton(onClick = actions.onRefreshPlugins, enabled = !uiState.isLoading) {
                         Text(stringResource(R.string.plugins_refresh))
                     }
                 }
-
 
                 when {
                     uiState.isLoading && uiState.plugins.isEmpty() -> Box(
@@ -243,29 +184,11 @@ internal fun PluginsContent(
                         androidx.compose.material3.CircularProgressIndicator(color = AppColors.Brand)
                     }
                     uiState.plugins.isEmpty() -> {
-                        Column(
+                        ExtensionsEmptyState(
+                            title = stringResource(R.string.plugins_empty_title),
+                            description = stringResource(R.string.plugins_empty_description),
                             modifier = Modifier.fillMaxWidth().weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            ExtensionsEmptyState(
-                                title = stringResource(R.string.plugins_empty_title),
-                                description = stringResource(R.string.plugins_empty_description),
-                                modifier = Modifier.weight(1f),
-                                action = {
-                                    AdaptiveRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        PluginButton(
-                                            enabled = !uiState.isInstalling,
-                                            onClick = onShowInstallUrlDialog,
-                                            tone = PluginButtonTone.Primary
-                                        ) { Text(stringResource(R.string.plugins_install_url)) }
-                                        PluginButton(
-                                            enabled = !uiState.isInstalling,
-                                            onClick = onInstallFromFile
-                                        ) { Text(stringResource(R.string.plugins_install_file)) }
-                                    }
-                                }
-                            )
-                        }
+                        )
                     }
                     else -> {
                         Text(
@@ -306,62 +229,12 @@ internal fun PluginsContent(
                     }
                 }
 
-                if (showInstallOptionsDialog) {
-                    PluginInstallOptionsDialog(
-                        onInstallFromUrl = onChooseInstallFromUrl,
-                        onInstallFromFile = onInstallFromFile,
-                        onDismiss = onDismissInstallOptionsDialog
-                    )
-                }
-                if (showInstallUrlDialog) {
-                    PluginInstallUrlDialog(
-                        installUrl = uiState.installUrl,
-                        isInstalling = uiState.isInstalling,
-                        onInstallUrlChange = actions.onUpdateInstallUrl,
-                        onDismiss = onDismissInstallUrlDialog,
-                        onInstall = actions.onInstallFromUrl
-                    )
-                }
             }
         }
         snackbarHostState?.let { hostState ->
             SnackbarHost(hostState = hostState)
         }
     }
-}
-
-@Composable
-private fun PluginInstallOptionsDialog(
-    onInstallFromUrl: () -> Unit,
-    onInstallFromFile: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    PremiumDialog(
-        title = stringResource(R.string.plugins_add),
-        subtitle = stringResource(R.string.plugins_install_hint),
-        onDismissRequest = onDismiss,
-        heightFraction = null,
-        content = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PluginButton(onClick = onInstallFromUrl, tone = PluginButtonTone.Primary) {
-                    Text(stringResource(R.string.plugins_install_url))
-                }
-                PluginButton(onClick = onInstallFromFile) {
-                    Text(stringResource(R.string.plugins_install_file))
-                }
-            }
-        },
-        footer = {
-            PremiumDialogFooterButton(
-                label = stringResource(R.string.settings_cancel),
-                onClick = onDismiss
-            )
-        }
-    )
 }
 
 private enum class PluginButtonTone {
@@ -415,87 +288,6 @@ private fun PluginButton(
             vertical = 7.dp
         ),
         content = content
-    )
-}
-
-@Composable
-private fun PluginInstallUrlDialog(
-    installUrl: String,
-    isInstalling: Boolean,
-    onInstallUrlChange: (String) -> Unit,
-    onDismiss: () -> Unit,
-    onInstall: () -> Unit
-) {
-    val focusRequester = remember { FocusRequester() }
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val normalizedUrl = installUrl.trim()
-
-    fun submitUrl() {
-        if (!isInstalling && normalizedUrl.isNotBlank()) {
-            keyboardController?.hide()
-            onInstall()
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        runCatching { focusRequester.requestFocus() }
-        keyboardController?.show()
-    }
-
-    PremiumDialog(
-        title = "Install plugin from URL",
-        subtitle = "Enter the direct APK URL. StreamVault will download it and open the installer.",
-        onDismissRequest = {
-            keyboardController?.hide()
-            if (!isInstalling) onDismiss()
-        },
-        widthFraction = 0.5f,
-        heightFraction = null,
-        content = {
-            OutlinedTextField(
-                value = installUrl,
-                onValueChange = onInstallUrlChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester),
-                enabled = !isInstalling,
-                singleLine = true,
-                label = { androidx.compose.material3.Text("Plugin APK URL") },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Uri,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(onDone = { submitUrl() }),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = AppColors.TextPrimary,
-                    unfocusedTextColor = AppColors.TextPrimary,
-                    disabledTextColor = AppColors.TextSecondary,
-                    focusedBorderColor = AppColors.Brand,
-                    unfocusedBorderColor = AppColors.Outline,
-                    disabledBorderColor = AppColors.Outline.copy(alpha = 0.4f),
-                    focusedLabelColor = AppColors.Brand,
-                    unfocusedLabelColor = AppColors.TextSecondary,
-                    disabledLabelColor = AppColors.TextTertiary,
-                    cursorColor = AppColors.Brand
-                )
-            )
-        },
-        footer = {
-            PremiumDialogFooterButton(
-                label = "Cancel",
-                onClick = {
-                    keyboardController?.hide()
-                    onDismiss()
-                },
-                enabled = !isInstalling
-            )
-            PremiumDialogFooterButton(
-                label = if (isInstalling) "Installing..." else "Download and install",
-                onClick = ::submitUrl,
-                enabled = !isInstalling && normalizedUrl.isNotBlank(),
-                emphasized = true
-            )
-        }
     )
 }
 
@@ -569,9 +361,9 @@ private fun PluginCard(
         }
         if (expanded) {
             val version = plugin.manifest.versionName.ifBlank { "unknown" }
-            val details = listOf("${plugin.packageName} · v$version", plugin.statusLabel, plugin.lastMessage)
+            val details = listOf("${plugin.packageName} Â· v$version", plugin.statusLabel, plugin.lastMessage)
                 .filter { it.isNotBlank() }
-                .joinToString(" · ")
+                .joinToString(" Â· ")
             Text(
                 text = details,
                 style = MaterialTheme.typography.bodySmall,
@@ -865,7 +657,7 @@ private fun PluginConfigurationSelectField(
                     onClick = { onValueChange(option.value) }
                 ) {
                     Text(
-                        text = if (option.value == value) "${option.label} ✓" else option.label,
+                        text = if (option.value == value) "${option.label} âœ“" else option.label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

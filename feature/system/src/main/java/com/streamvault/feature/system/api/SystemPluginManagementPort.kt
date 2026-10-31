@@ -1,6 +1,5 @@
 package com.streamvault.feature.system.api
 
-import android.net.Uri
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.provider.ProviderSource
 import kotlinx.serialization.json.JsonObject
@@ -9,10 +8,6 @@ interface SystemPluginManagementPort {
     suspend fun discoverPlugins(): List<InstalledStreamVaultPlugin>
 
     suspend fun providerSources(): List<ProviderSource>
-
-    suspend fun installApkFromUri(uri: Uri): Result<Unit>
-
-    suspend fun installApkFromUrl(url: String): Result<Unit>
 
     suspend fun setPluginEnabled(
         plugin: InstalledStreamVaultPlugin,

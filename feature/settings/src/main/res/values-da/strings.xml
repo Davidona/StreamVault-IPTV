@@ -634,7 +634,7 @@
     <string name="settings_drive_last_push">Sendt: %1$s</string>
     <string name="settings_drive_last_pull">Hentet: %1$s</string>
     <string name="settings_updates_title">Opdateringer</string>
-    <string name="settings_updates_subtitle">Tjek GitHub Releases for nyere StreamVault-versioner uden at forlade appen.</string>
+    <string name="settings_updates_subtitle">Opdateringer administreres af Google Play.</string>
     <string name="settings_app_version">App version</string>
     <string name="settings_enabled">Aktiveret</string>
     <string name="settings_disabled">Deaktiveret</string>
@@ -660,8 +660,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Support på Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Vil du rydde afspilningshistorikken?</string>
     <string name="settings_clear_history_dialog_body">Dette sletter permanent al sehistorik, fortsæt med at se-fremdrift og sidst besøgte kategorier på tværs af alle udbydere.</string>
     <string name="settings_guide_default_category_fallback">Alle kanaler</string>

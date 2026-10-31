@@ -6,7 +6,7 @@
     <string name="plugins_install_file">نصب فایل APK افزونه</string>
     <string name="plugins_install_hint">از یک فایل APK یا پیوند مستقیم دانلود APK استفاده کنید. برای نشانی‌های مانیفست افزونهٔ سازگار با Stremio، از زبانه افزونه‌های Stremio استفاده کنید.</string>
     <string name="plugins_empty_title">هیچ افزونه‌ای نصب نشده است</string>
-    <string name="plugins_empty_description">یک برنامه همراه سازگار با StreamVault نصب کنید، یا برای افزونه‌ای که بیرون از StreamVault نصب کرده‌اید دوباره بررسی کنید.</string>
+    <string name="plugins_empty_description">هیچ افزونهٔ نصب‌شدهٔ سازگاری پیدا نشد.</string>
     <string name="plugins_provider_sources_count">%1$d منبع ارائه‌دهنده در دسترس</string>
     <string name="plugins_details">جزئیات</string>
     <string name="plugins_hide_details">پنهان کردن جزئیات</string>

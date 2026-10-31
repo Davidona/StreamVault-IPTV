@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Pasang plugin APK</string>
     <string name="plugins_install_hint">Gunakan file APK atau tautan unduhan APK langsung. Untuk URL manifes add-on Stremio, gunakan tab Add-on Stremio.</string>
     <string name="plugins_empty_title">Tidak ada plugin terpasang</string>
-    <string name="plugins_empty_description">Pasang aplikasi pendamping StreamVault yang kompatibel, atau periksa lagi plugin yang Anda pasang di luar StreamVault.</string>
+    <string name="plugins_empty_description">Tidak ditemukan plugin terinstal yang kompatibel.</string>
     <string name="plugins_provider_sources_count">%1$d sumber penyedia tersedia</string>
     <string name="plugins_details">Detail</string>
     <string name="plugins_hide_details">Sembunyikan detail</string>

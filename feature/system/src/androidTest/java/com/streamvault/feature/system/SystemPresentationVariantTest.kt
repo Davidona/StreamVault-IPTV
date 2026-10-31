@@ -112,10 +112,6 @@ class SystemPresentationVariantTest {
                                 isLoading = false,
                             ),
                             scaffold = testScaffold,
-                            showInstallUrlDialog = false,
-                            onShowInstallUrlDialog = {},
-                            onDismissInstallUrlDialog = {},
-                            onInstallFromFile = {},
                             actions = noOpPluginActions,
                         )
                     }
@@ -135,9 +131,6 @@ class SystemPresentationVariantTest {
     }
 
     private val noOpPluginActions = PluginsActions(
-        onUpdateInstallUrl = {},
-        onInstallFromLocalUri = {},
-        onInstallFromUrl = {},
         onRefreshPlugins = {},
         onSetPluginEnabled = { _: InstalledStreamVaultPlugin, _: Boolean -> },
         onOpenPluginConfiguration = {},

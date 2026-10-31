@@ -429,95 +429,6 @@ public fun LazyListScope.settingsAboutSection(
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
 ) {
-    if (page == null || page == SettingsPage.UPDATES) item {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val downloadStatus = uiState.appUpdate.downloadStatus
-            LaunchedEffect(downloadStatus) {
-                if (downloadStatus == com.streamvault.feature.settings.api.SettingsUpdateDownloadStatus.DOWNLOADING) {
-                    while (true) {
-                        kotlinx.coroutines.delay(2000L)
-                        onRefreshDownloadState()
-                    }
-                }
-            }
-            SettingsRow(label = stringResource(R.string.settings_app_version), value = appVersionLabel)
-            SwitchSettingsRow(
-                label = stringResource(R.string.settings_update_auto_check),
-                value = stringResource(
-                    if (uiState.autoCheckAppUpdates) R.string.settings_enabled else R.string.settings_disabled
-                ),
-                checked = uiState.autoCheckAppUpdates,
-                onCheckedChange = onSetAutoCheckAppUpdates
-            ,
-                modifier = if (targetItemId == "about.auto_update_check") targetFocusModifier else Modifier,)
-            if (uiState.autoCheckAppUpdates) {
-                SwitchSettingsRow(
-                    label = stringResource(R.string.settings_update_auto_download),
-                    value = stringResource(
-                        if (uiState.autoDownloadAppUpdates) R.string.settings_enabled else R.string.settings_disabled
-                    ),
-                    checked = uiState.autoDownloadAppUpdates,
-                    onCheckedChange = onSetAutoDownloadAppUpdates
-                ,
-                    modifier = if (targetItemId == "about.auto_update_download") targetFocusModifier else Modifier,)
-            }
-            SettingsRow(
-                label = stringResource(R.string.settings_update_latest_release),
-                value = formatLatestReleaseLabel(uiState.appUpdate, context)
-            )
-            SettingsRow(
-                label = stringResource(R.string.settings_update_status),
-                value = formatUpdateStatusLabel(uiState.appUpdate, context)
-            )
-            SettingsRow(
-                label = stringResource(R.string.settings_update_last_checked),
-                value = formatUpdateCheckTimeLabel(uiState.appUpdate.lastCheckedAt, context)
-            )
-            ClickableSettingsRow(
-                label = stringResource(R.string.settings_update_check_now),
-                value = stringResource(
-                    if (uiState.isCheckingForUpdates) R.string.settings_update_checking else R.string.settings_update_check_action
-                ),
-                onClick = {
-                    if (!uiState.isCheckingForUpdates) {
-                        onCheckForUpdates()
-                    }
-                }
-            ,
-                modifier = if (targetItemId == "about.check_update") targetFocusModifier else Modifier,)
-            if (shouldShowUpdateDownloadAction(uiState.appUpdate)) {
-                ClickableSettingsRow(
-                    label = stringResource(R.string.settings_update_download),
-                    value = formatUpdateDownloadLabel(uiState.appUpdate, context),
-                    onClick = {
-                        when (uiState.appUpdate.latestActionState()) {
-                            com.streamvault.feature.settings.api.SettingsUpdateActionState.INSTALL_LATEST,
-                            com.streamvault.feature.settings.api.SettingsUpdateActionState.INSTALL_PERMISSION_REQUIRED -> onInstallDownloadedUpdate()
-                            com.streamvault.feature.settings.api.SettingsUpdateActionState.DOWNLOAD_LATEST -> onDownloadLatestUpdate()
-                            com.streamvault.feature.settings.api.SettingsUpdateActionState.DOWNLOADING,
-                            com.streamvault.feature.settings.api.SettingsUpdateActionState.NONE -> Unit
-                        }
-                    }
-                ,
-                    modifier = if (targetItemId == "about.download_install") targetFocusModifier else Modifier,)
-            }
-            if (!uiState.appUpdate.releaseUrl.isNullOrBlank()) {
-                ClickableSettingsRow(
-                    label = stringResource(R.string.settings_update_view_release),
-                    value = uiState.appUpdate.latestVersionName ?: stringResource(R.string.settings_update_release_notes),
-                    onClick = { onOpenUri(uiState.appUpdate.releaseUrl.orEmpty()) }
-                ,
-                    modifier = if (targetItemId == "about.release") targetFocusModifier else Modifier,)
-            }
-            if (!uiState.appUpdate.errorMessage.isNullOrBlank()) {
-                SettingsRow(
-                    label = stringResource(R.string.settings_update_error),
-                    value = uiState.appUpdate.errorMessage.orEmpty()
-                )
-            }
-        }
-    }
-
     if (page == null || page == SettingsPage.REPORTS) item {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (uiState.crashReport.hasReport) {
@@ -558,6 +469,7 @@ public fun LazyListScope.settingsAboutSection(
 
     if (page == null || page == SettingsPage.APP_INFO) item {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SettingsRow(label = stringResource(R.string.settings_app_version), value = appVersionLabel)
             SettingsRow(label = stringResource(R.string.settings_build), value = stringResource(R.string.settings_build_desc))
             SettingsRow(label = stringResource(R.string.settings_build_verification), value = buildVerificationLabel)
             SettingsRow(label = stringResource(R.string.settings_developed_by), value = stringResource(R.string.settings_developer_name))
@@ -573,12 +485,6 @@ public fun LazyListScope.settingsAboutSection(
                 onClick = { onOpenUri(OPEN_SOURCE_LICENSES_URL) },
                 modifier = if (targetItemId == "about.open_source_licenses") targetFocusModifier else Modifier,
             )
-            ClickableSettingsRow(
-                label = stringResource(R.string.settings_donate),
-                value = stringResource(R.string.settings_donate_url),
-                onClick = { onOpenUri(context.getString(R.string.settings_donate_url)) }
-            ,
-                modifier = if (targetItemId == "about.donate") targetFocusModifier else Modifier,)
             ClickableSettingsRow(
                 label = stringResource(R.string.settings_close_app),
                 value = "",

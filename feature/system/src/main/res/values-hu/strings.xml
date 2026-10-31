@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Bővítmény telepítése APK-fájlból</string>
     <string name="plugins_install_hint">Használjon APK-fájlt vagy közvetlen APK-letöltési hivatkozást. A Stremio-kompatibilis kiegészítők manifeszt URL-címeihez használja a Stremio-kiegészítők lapot.</string>
     <string name="plugins_empty_title">Nincs telepített bővítmény</string>
-    <string name="plugins_empty_description">Telepítsen egy kompatibilis StreamVault-társalkalmazást, vagy ellenőrizze újra a StreamVaulton kívül telepített bővítményt.</string>
+    <string name="plugins_empty_description">Nem található kompatibilis telepített bővítmény.</string>
     <string name="plugins_provider_sources_count">%1$d szolgáltatói forrás érhető el</string>
     <string name="plugins_details">Részletek</string>
     <string name="plugins_hide_details">Részletek elrejtése</string>

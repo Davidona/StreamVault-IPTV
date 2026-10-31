@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Instaliraj APK priključka</string>
     <string name="plugins_install_hint">Upotrijebite APK datoteku ili izravnu poveznicu za preuzimanje APK-a. Za URL-ove manifesta Stremio dodatka upotrijebite karticu Stremio dodaci.</string>
     <string name="plugins_empty_title">Nema instaliranih priključaka</string>
-    <string name="plugins_empty_description">Instalirajte kompatibilnu popratnu aplikaciju za StreamVault ili ponovno provjerite priključak koji ste instalirali izvan StreamVaulta.</string>
+    <string name="plugins_empty_description">Nisu pronađeni kompatibilni instalirani dodaci.</string>
     <string name="plugins_provider_sources_count">Dostupno %1$d izvora pružatelja</string>
     <string name="plugins_details">Pojedinosti</string>
     <string name="plugins_hide_details">Sakrij pojedinosti</string>

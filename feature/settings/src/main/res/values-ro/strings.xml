@@ -636,7 +636,7 @@
     <string name="settings_drive_last_push">Trimis: %1$s</string>
     <string name="settings_drive_last_pull">Adus: %1$s</string>
     <string name="settings_updates_title">Actualizări</string>
-    <string name="settings_updates_subtitle">Verifică versiunile noi StreamVault pe GitHub Releases fără a părăsi aplicația.</string>
+    <string name="settings_updates_subtitle">Actualizările sunt gestionate de Google Play.</string>
     <string name="settings_app_version">Versiunea aplicației</string>
     <string name="settings_enabled">Activat</string>
     <string name="settings_disabled">Dezactivat</string>
@@ -662,8 +662,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Asistență pe Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Ștergeți istoricul vizionărilor?</string>
     <string name="settings_clear_history_dialog_body">Aceasta va șterge definitiv tot istoricul vizionărilor, va continua să urmăriți progresul și ultimele categorii vizitate de la toți furnizorii.</string>
     <string name="settings_guide_default_category_fallback">Toate Canalele</string>

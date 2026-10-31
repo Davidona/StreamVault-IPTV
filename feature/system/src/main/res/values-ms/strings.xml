@@ -55,7 +55,7 @@
     <string name="plugins_install_file">Pasang APK pemalam</string>
     <string name="plugins_install_hint">Gunakan fail APK atau pautan muat turun APK terus. Untuk URL manifes alat tambah Stremio, gunakan tab Alat tambah Stremio.</string>
     <string name="plugins_empty_title">Tiada pemalam dipasang</string>
-    <string name="plugins_empty_description">Pasang aplikasi pendamping StreamVault yang serasi, atau semak semula untuk pemalam yang anda pasang di luar StreamVault.</string>
+    <string name="plugins_empty_description">Tiada pemalam terpasang yang serasi ditemukan.</string>
     <string name="plugins_provider_sources_count">%1$d sumber penyedia tersedia</string>
     <string name="plugins_details">Butiran</string>
     <string name="plugins_hide_details">Sembunyikan butiran</string>

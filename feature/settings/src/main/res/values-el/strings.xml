@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Ανεβάστηκε: %1$s</string>
     <string name="settings_drive_last_pull">Κατέβηκε: %1$s</string>
     <string name="settings_updates_title">Ενημερώσεις</string>
-    <string name="settings_updates_subtitle">Ελέγξτε τα GitHub Releases για νεότερες εκδόσεις του StreamVault χωρίς να φύγετε από την εφαρμογή.</string>
+    <string name="settings_updates_subtitle">Οι ενημερώσεις διαχειρίζονται μέσω του Google Play.</string>
     <string name="settings_app_version">Έκδοση εφαρμογής</string>
     <string name="settings_enabled">Ενεργό</string>
     <string name="settings_disabled">Ανενεργό</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Υποστήριξη στο Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Να γίνει εκκαθάριση του ιστορικού παρακολούθησης;</string>
     <string name="settings_clear_history_dialog_body">Αυτό θα διαγράψει οριστικά όλο το ιστορικό παρακολούθησης, την πρόοδο συνέχισης παρακολούθησης και τις τελευταίες επισκεφθείσες κατηγορίες σε όλους τους παρόχους.</string>
     <string name="settings_guide_default_category_fallback">Όλα τα Κανάλια</string>

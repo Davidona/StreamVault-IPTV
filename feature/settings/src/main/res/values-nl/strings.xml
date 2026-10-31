@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Verzonden: %1$s</string>
     <string name="settings_drive_last_pull">Opgehaald: %1$s</string>
     <string name="settings_updates_title">Updates</string>
-    <string name="settings_updates_subtitle">Controleer GitHub Releases voor nieuwere StreamVault-versies zonder de app te verlaten.</string>
+    <string name="settings_updates_subtitle">Updates worden beheerd door Google Play.</string>
     <string name="settings_app_version">App-versie</string>
     <string name="settings_enabled">Ingeschakeld</string>
     <string name="settings_disabled">Uitgeschakeld</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Ondersteuning op Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Kijkgeschiedenis wissen?</string>
     <string name="settings_clear_history_dialog_body">Hierdoor wordt de hele kijkgeschiedenis permanent verwijderd, kun je de voortgang blijven bekijken en de laatst bezochte categorieën bij alle providers.</string>
     <string name="settings_guide_default_category_fallback">Alle Zenders</string>

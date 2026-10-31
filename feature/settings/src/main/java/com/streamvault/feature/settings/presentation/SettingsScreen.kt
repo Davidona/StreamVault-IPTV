@@ -153,7 +153,7 @@ public fun SettingsScreen(
         requestedDestination = null
         dialogState.selectedCategory = searchOriginCategoryId
         compactPane = searchOriginCompactPane
-        restoredPage = searchOriginPageName?.let(SettingsPage::valueOf)
+        restoredPage = SettingsPage.entries.firstOrNull { it.name == searchOriginPageName }
         restorePageRequestId += 1L
     }
 

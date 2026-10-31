@@ -703,7 +703,7 @@
     <string name="settings_drive_last_push">ส่งเมื่อ: %1$s</string>
     <string name="settings_drive_last_pull">ดึงเมื่อ: %1$s</string>
     <string name="settings_updates_title">การอัปเดต</string>
-    <string name="settings_updates_subtitle">ตรวจสอบ GitHub Releases สำหรับ StreamVault เวอร์ชันใหม่ได้โดยไม่ต้องออกจากแอป</string>
+    <string name="settings_updates_subtitle">การอัปเดตจัดการโดย Google Play</string>
     <string name="settings_app_version">เวอร์ชันแอป</string>
     <string name="settings_enabled">เปิดใช้งาน</string>
     <string name="settings_disabled">ปิดใช้งาน</string>
@@ -729,8 +729,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">สนับสนุนผ่าน Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">ล้างประวัติการดู?</string>
     <string name="settings_clear_history_dialog_body">การดำเนินการนี้จะลบประวัติการดู ความคืบหน้าการดูต่อ และหมวดหมู่ที่เยี่ยมชมล่าสุดทั้งหมดอย่างถาวรในทุกผู้ให้บริการ</string>
     <string name="settings_guide_default_category_fallback">ช่องทั้งหมด</string>

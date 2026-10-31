@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Instalo APK-në e shtojcës</string>
     <string name="plugins_install_hint">Përdor një skedar APK ose një lidhje të drejtpërdrejtë shkarkimi të APK-së. Për URL-të e manifesteve të shtesave Stremio, përdor skedën Shtesa Stremio.</string>
     <string name="plugins_empty_title">Nuk ka shtojca të instaluara</string>
-    <string name="plugins_empty_description">Instalo një aplikacion shoqërues të përputhshëm të StreamVault, ose kontrollo përsëri për një shtojcë që e instaloje jashtë StreamVault.</string>
+    <string name="plugins_empty_description">Nuk u gjetën shtojca të instaluara të përputhshme.</string>
     <string name="plugins_provider_sources_count">%1$d burime ofruesi në dispozicion</string>
     <string name="plugins_details">Detajet</string>
     <string name="plugins_hide_details">Fshih detajet</string>

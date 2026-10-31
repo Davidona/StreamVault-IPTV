@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Đã đẩy: %1$s</string>
     <string name="settings_drive_last_pull">Đã kéo: %1$s</string>
     <string name="settings_updates_title">Cập nhật</string>
-    <string name="settings_updates_subtitle">Kiểm tra các bản phát hành GitHub để có phiên bản StreamVault mới hơn mà không cần rời khỏi ứng dụng.</string>
+    <string name="settings_updates_subtitle">Các bản cập nhật do Google Play quản lý.</string>
     <string name="settings_app_version">Phiên bản ứng dụng</string>
     <string name="settings_enabled">Đã bật</string>
     <string name="settings_disabled">Đã tắt</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Ủng hộ trên Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Xóa lịch sử xem?</string>
     <string name="settings_clear_history_dialog_body">Thao tác này sẽ xóa vĩnh viễn toàn bộ lịch sử xem, tiến trình tiếp tục xem và các danh mục đã truy cập gần đây trên tất cả nhà cung cấp.</string>
     <string name="settings_guide_default_category_fallback">Tất Cả Kênh</string>

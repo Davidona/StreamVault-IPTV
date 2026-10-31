@@ -52,40 +52,6 @@ class PluginsViewModelTest {
     }
 
     @Test
-    fun blankInstallUrlPublishesExistingValidationMessage() = runTest {
-        val port = mock<SystemPluginManagementPort>()
-        wheneverBlocking { port.discoverPlugins() }.thenReturn(emptyList())
-        wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
-
-        val viewModel = PluginsViewModel(port)
-        advanceUntilIdle()
-
-        viewModel.updateInstallUrl("  ")
-        viewModel.installFromUrl()
-
-        assertThat(viewModel.uiState.value.userMessage)
-            .isEqualTo("Enter a plugin APK URL first")
-    }
-
-    @Test
-    fun localInstallDelegatesUriAndRefreshesState() = runTest {
-        val uri = mock<android.net.Uri>()
-        val port = mock<SystemPluginManagementPort>()
-        wheneverBlocking { port.discoverPlugins() }.thenReturn(emptyList())
-        wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
-        wheneverBlocking { port.installApkFromUri(uri) }
-            .thenReturn(com.streamvault.domain.model.Result.Success(Unit))
-
-        val viewModel = PluginsViewModel(port)
-        advanceUntilIdle()
-        viewModel.installFromLocalUri(uri)
-        advanceUntilIdle()
-
-        verifyBlocking(port) { installApkFromUri(uri) }
-        assertThat(viewModel.uiState.value.isLoading).isFalse()
-    }
-
-    @Test
     fun enablePassesProgressAndPublishesUnchangedResultMessage() = runTest {
         val plugin = pluginFixture()
         val enabledPlugin = plugin.copy(enabled = true)

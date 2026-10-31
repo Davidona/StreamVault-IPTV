@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Enviado: %1$s</string>
     <string name="settings_drive_last_pull">Recebido: %1$s</string>
     <string name="settings_updates_title">Atualizações</string>
-    <string name="settings_updates_subtitle">Verifique os GitHub Releases para novas versões do StreamVault sem sair do app.</string>
+    <string name="settings_updates_subtitle">As atualizações são geridas pelo Google Play.</string>
     <string name="settings_app_version">Versão do aplicativo</string>
     <string name="settings_enabled">Ativado</string>
     <string name="settings_disabled">Desativado</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Suporte no Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Limpar histórico de visualização?</string>
     <string name="settings_clear_history_dialog_body">Isso excluirá permanentemente todo o histórico de visualização, o progresso de continuar assistindo e as últimas categorias visitadas em todos os provedores.</string>
     <string name="settings_guide_default_category_fallback">Todos os canais</string>

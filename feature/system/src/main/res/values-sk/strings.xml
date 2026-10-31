@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Nainštalovať plugin z APK</string>
     <string name="plugins_install_hint">Použite súbor APK alebo priamy odkaz na stiahnutie APK. Pre adresy URL manifestov doplnkov Stremio použite kartu Doplnky Stremio.</string>
     <string name="plugins_empty_title">Nie sú nainštalované žiadne pluginy</string>
-    <string name="plugins_empty_description">Nainštalujte kompatibilnú sprievodnú aplikáciu StreamVault alebo znova skontrolujte plugin, ktorý ste nainštalovali mimo aplikácie StreamVault.</string>
+    <string name="plugins_empty_description">Nenašli sa žiadne kompatibilné nainštalované doplnky.</string>
     <string name="plugins_provider_sources_count">K dispozícii je %1$d zdrojov poskytovateľa</string>
     <string name="plugins_details">Podrobnosti</string>
     <string name="plugins_hide_details">Skryť podrobnosti</string>

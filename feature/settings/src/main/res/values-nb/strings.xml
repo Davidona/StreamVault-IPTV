@@ -634,7 +634,7 @@
     <string name="settings_drive_last_push">Sendt: %1$s</string>
     <string name="settings_drive_last_pull">Hentet: %1$s</string>
     <string name="settings_updates_title">Oppdateringer</string>
-    <string name="settings_updates_subtitle">Se etter nyere StreamVault-versjoner på GitHub Releases uten å forlate appen.</string>
+    <string name="settings_updates_subtitle">Oppdateringer administreres av Google Play.</string>
     <string name="settings_app_version">App-versjon</string>
     <string name="settings_enabled">Aktivert</string>
     <string name="settings_disabled">Deaktivert</string>
@@ -660,8 +660,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Støtt på Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Vil du slette seerloggen?</string>
     <string name="settings_clear_history_dialog_body">Dette sletter permanent all seerhistorikk, fortsett å se-fremdrift og sist besøkte kategorier på tvers av alle leverandører.</string>
     <string name="settings_guide_default_category_fallback">Alle kanaler</string>

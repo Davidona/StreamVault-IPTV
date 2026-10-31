@@ -123,10 +123,6 @@ class SystemPresentationGoldenTest {
         PluginsContent(
             uiState = PluginsUiState(isLoading = false),
             scaffold = goldenScaffold,
-            showInstallUrlDialog = false,
-            onShowInstallUrlDialog = {},
-            onDismissInstallUrlDialog = {},
-            onInstallFromFile = {},
             actions = noOpPluginActions(),
         )
     }
@@ -208,10 +204,6 @@ class SystemPresentationGoldenTest {
                 ),
             ),
             scaffold = goldenScaffold,
-            showInstallUrlDialog = false,
-            onShowInstallUrlDialog = {},
-            onDismissInstallUrlDialog = {},
-            onInstallFromFile = {},
             actions = noOpPluginActions(),
         )
     }
@@ -276,9 +268,6 @@ class SystemPresentationGoldenTest {
     )
 
     private fun noOpPluginActions() = PluginsActions(
-        onUpdateInstallUrl = {},
-        onInstallFromLocalUri = { _: Uri -> },
-        onInstallFromUrl = {},
         onRefreshPlugins = {},
         onSetPluginEnabled = { _, _ -> },
         onOpenPluginConfiguration = {},

@@ -25,7 +25,7 @@ class StartupWorkRegistry @Inject constructor(
     private val automaticSyncIdleObserver: com.streamvault.data.sync.AutomaticSyncIdleObserver
 ) {
     fun register() {
-        AppUpdateCheckWorker.enqueue(context)
+        AppUpdateCheckWorker.cancelLegacyChecks(context)
 
         val dataMaintenance = PeriodicWorkRequestBuilder<SyncWorker>(24, TimeUnit.HOURS)
             .setConstraints(dataMaintenanceConstraints())

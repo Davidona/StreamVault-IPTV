@@ -54,7 +54,7 @@
     <string name="plugins_install_file">ติดตั้งปลั๊กอินจาก APK</string>
     <string name="plugins_install_hint">ใช้ไฟล์ APK หรือลิงก์ดาวน์โหลด APK โดยตรง สำหรับ URL ของ manifest ส่วนเสริม Stremio ให้ใช้แท็บส่วนเสริม Stremio</string>
     <string name="plugins_empty_title">ยังไม่ได้ติดตั้งปลั๊กอิน</string>
-    <string name="plugins_empty_description">ติดตั้งแอปเสริมที่เข้ากันได้ของ StreamVault หรือตรวจสอบอีกครั้งสำหรับปลั๊กอินที่คุณติดตั้งไว้นอก StreamVault</string>
+    <string name="plugins_empty_description">ไม่พบปลั๊กอินที่ติดตั้งซึ่งเข้ากันได้</string>
     <string name="plugins_provider_sources_count">มีแหล่งผู้ให้บริการ %1$d แหล่งพร้อมใช้งาน</string>
     <string name="plugins_details">รายละเอียด</string>
     <string name="plugins_hide_details">ซ่อนรายละเอียด</string>

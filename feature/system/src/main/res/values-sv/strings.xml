@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Installera insticksprogram från APK</string>
     <string name="plugins_install_hint">Använd en APK-fil eller en direkt nedladdningslänk till en APK. För manifest-URL:er till Stremio-tillägg använder du fliken Stremio-tillägg.</string>
     <string name="plugins_empty_title">Inga insticksprogram installerade</string>
-    <string name="plugins_empty_description">Installera en kompatibel kompanjonapp för StreamVault, eller kontrollera igen efter ett insticksprogram som du installerade utanför StreamVault.</string>
+    <string name="plugins_empty_description">Inga kompatibla installerade insticksprogram hittades.</string>
     <string name="plugins_provider_sources_count">%1$d leverantörskällor tillgängliga</string>
     <string name="plugins_details">Detaljer</string>
     <string name="plugins_hide_details">Dölj detaljer</string>

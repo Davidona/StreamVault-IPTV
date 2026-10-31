@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Installa APK del plugin</string>
     <string name="plugins_install_hint">Usa un file APK o un link diretto per scaricare l\'APK. Per gli URL del manifest dei componenti aggiuntivi Stremio, usa la scheda Componenti aggiuntivi Stremio.</string>
     <string name="plugins_empty_title">Nessun plugin installato</string>
-    <string name="plugins_empty_description">Installa un\'app complementare StreamVault compatibile oppure controlla di nuovo la presenza di un plugin installato al di fuori di StreamVault.</string>
+    <string name="plugins_empty_description">Nessun plugin installato compatibile trovato.</string>
     <string name="plugins_provider_sources_count">%1$d sorgenti provider disponibili</string>
     <string name="plugins_details">Dettagli</string>
     <string name="plugins_hide_details">Nascondi dettagli</string>

@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Installér plugin-APK</string>
     <string name="plugins_install_hint">Brug en APK-fil eller et direkte downloadlink til APK. Brug fanen Stremio-tilføjelser til manifest-URL\'er for Stremio-kompatible tilføjelser.</string>
     <string name="plugins_empty_title">Ingen plugins installeret</string>
-    <string name="plugins_empty_description">Installér en kompatibel ledsagende StreamVault-app, eller tjek igen for et plugin, du har installeret uden for StreamVault.</string>
+    <string name="plugins_empty_description">Der blev ikke fundet nogen kompatible installerede plugins.</string>
     <string name="plugins_provider_sources_count">%1$d tilgængelige udbyderkilder</string>
     <string name="plugins_details">Oplysninger</string>
     <string name="plugins_hide_details">Skjul detaljer</string>

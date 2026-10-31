@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Zainstaluj wtyczkę APK</string>
     <string name="plugins_install_hint">Użyj pliku APK lub bezpośredniego linku do pobrania APK. W przypadku adresów URL manifestów dodatków Stremio użyj karty Dodatki Stremio.</string>
     <string name="plugins_empty_title">Nie zainstalowano wtyczek</string>
-    <string name="plugins_empty_description">Zainstaluj zgodną aplikację towarzyszącą StreamVault lub ponownie sprawdź wtyczkę zainstalowaną poza StreamVault.</string>
+    <string name="plugins_empty_description">Nie znaleziono zgodnych zainstalowanych wtyczek.</string>
     <string name="plugins_provider_sources_count">Dostępne źródła dostawcy: %1$d</string>
     <string name="plugins_details">Szczegóły</string>
     <string name="plugins_hide_details">Ukryj szczegóły</string>

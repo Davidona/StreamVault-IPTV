@@ -691,7 +691,7 @@
     <string name="settings_drive_last_push">已推送：%1$s</string>
     <string name="settings_drive_last_pull">已拉取：%1$s</string>
     <string name="settings_updates_title">更新</string>
-    <string name="settings_updates_subtitle">无需离开应用即可在 GitHub Releases 查看更新的 StreamVault 版本。</string>
+    <string name="settings_updates_subtitle">更新由 Google Play 管理。</string>
     <string name="settings_app_version">应用版本</string>
     <string name="settings_enabled">已启用</string>
     <string name="settings_disabled">已禁用</string>
@@ -717,8 +717,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">在 Ko-fi 上支持</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">清除观看历史？</string>
     <string name="settings_clear_history_dialog_body">这将永久删除所有提供商的观看历史、继续观看进度和最近访问的分类。</string>
     <string name="settings_guide_default_category_fallback">所有频道</string>

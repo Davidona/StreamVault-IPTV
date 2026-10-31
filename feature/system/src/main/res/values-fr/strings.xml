@@ -56,7 +56,7 @@
     <string name="plugins_install_file">Installer l’APK du plugin</string>
     <string name="plugins_install_hint">Utilisez un fichier APK ou un lien de téléchargement direct d’APK. Pour les URL de manifeste des extensions compatibles avec Stremio, utilisez l’onglet Extensions Stremio.</string>
     <string name="plugins_empty_title">Aucun plugin installé</string>
-    <string name="plugins_empty_description">Installez une application compagnon StreamVault compatible ou recherchez à nouveau un plugin que vous avez installé en dehors de StreamVault.</string>
+    <string name="plugins_empty_description">Aucun module installé compatible trouvé.</string>
     <string name="plugins_provider_sources_count">%1$d sources de fournisseur disponibles</string>
     <string name="plugins_details">Détails</string>
     <string name="plugins_hide_details">Masquer les détails</string>

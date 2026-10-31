@@ -54,7 +54,7 @@
     <string name="plugins_install_file">Instalar APK do plugin</string>
     <string name="plugins_install_hint">Use um arquivo APK ou um link direto para transferir o APK. Para URLs de manifesto de complementos do Stremio, use a aba Complementos do Stremio.</string>
     <string name="plugins_empty_title">Nenhum plugin instalado</string>
-    <string name="plugins_empty_description">Instale um app complementar do StreamVault compatível ou verifique novamente se há um plugin instalado fora do StreamVault.</string>
+    <string name="plugins_empty_description">Não foram encontrados plugins instalados compatíveis.</string>
     <string name="plugins_provider_sources_count">%1$d fontes de provedores disponíveis</string>
     <string name="plugins_details">Detalhes</string>
     <string name="plugins_hide_details">Ocultar detalhes</string>

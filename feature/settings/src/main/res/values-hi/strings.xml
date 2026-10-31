@@ -705,7 +705,7 @@
     <string name="settings_drive_last_push">भेजा गया: %1$s</string>
     <string name="settings_drive_last_pull">लाया गया: %1$s</string>
     <string name="settings_updates_title">अपडेट</string>
-    <string name="settings_updates_subtitle">ऐप छोड़े बिना नए StreamVault वर्शन के लिए GitHub Releases देखें।</string>
+    <string name="settings_updates_subtitle">अपडेट Google Play से प्रबंधित किए जाते हैं।</string>
     <string name="settings_app_version">ऐप वर्शन</string>
     <string name="settings_enabled">सक्षम</string>
     <string name="settings_disabled">अक्षम</string>
@@ -731,8 +731,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Ko-fi पर सहयोग करें</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">देखने का इतिहास साफ़ करें?</string>
     <string name="settings_clear_history_dialog_body">यह सभी प्रोवाइडर का पूरा देखने का इतिहास, देखना जारी रखने की प्रगति और अंतिम बार देखी गई श्रेणियाँ हमेशा के लिए हटा देगा।</string>
     <string name="settings_guide_default_category_fallback">सभी चैनल</string>

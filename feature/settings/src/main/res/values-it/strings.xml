@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Inviato: %1$s</string>
     <string name="settings_drive_last_pull">Scaricato: %1$s</string>
     <string name="settings_updates_title">Aggiornamenti</string>
-    <string name="settings_updates_subtitle">Controlla le release GitHub per nuove versioni di StreamVault senza uscire dall\'app.</string>
+    <string name="settings_updates_subtitle">Gli aggiornamenti sono gestiti da Google Play.</string>
     <string name="settings_app_version">Versione dell\'app</string>
     <string name="settings_enabled">Attivato</string>
     <string name="settings_disabled">Disattivato</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Supporto su Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Cancellare la cronologia visualizzazioni?</string>
     <string name="settings_clear_history_dialog_body">Questo eliminerà definitivamente tutta la cronologia di visione, l\'avanzamento di Continua a guardare e le ultime categorie visitate per tutti i provider.</string>
     <string name="settings_guide_default_category_fallback">Tutti i canali</string>

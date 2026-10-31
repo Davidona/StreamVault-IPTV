@@ -606,7 +606,7 @@
     <string name="settings_drive_last_push">آخر إرسال: %1$s</string>
     <string name="settings_drive_last_pull">آخر استعادة: %1$s</string>
     <string name="settings_updates_title">التحديثات</string>
-    <string name="settings_updates_subtitle">تحقق من إصدارات GitHub للحصول على نسخ أحدث من StreamVault دون مغادرة التطبيق.</string>
+    <string name="settings_updates_subtitle">تتم إدارة التحديثات عبر Google Play.</string>
     <string name="settings_app_version">إصدار التطبيق</string>
     <string name="settings_enabled">مفعّل</string>
     <string name="settings_disabled">معطّل</string>
@@ -632,8 +632,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">ادعمنا على Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">مسح سجل المشاهدة؟</string>
     <string name="settings_clear_history_dialog_body">سيؤدي هذا إلى حذف سجل المشاهدة بالكامل، وتقدم متابعة المشاهدة، وآخر الفئات التي تمت زيارتها عبر جميع المزودين بشكل دائم.</string>
     <string name="settings_guide_default_category_fallback">كل القنوات</string>

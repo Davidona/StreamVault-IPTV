@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Uppladdad: %1$s</string>
     <string name="settings_drive_last_pull">Hämtad: %1$s</string>
     <string name="settings_updates_title">Uppdateringar</string>
-    <string name="settings_updates_subtitle">Kontrollera GitHub Releases efter nyare StreamVault-versioner utan att lämna appen.</string>
+    <string name="settings_updates_subtitle">Uppdateringar hanteras av Google Play.</string>
     <string name="settings_app_version">Appversion</string>
     <string name="settings_enabled">Aktiverad</string>
     <string name="settings_disabled">Inaktiverad</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Support på Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Rensa visningshistorik?</string>
     <string name="settings_clear_history_dialog_body">Detta raderar permanent all visningshistorik, fortsätt titta-framsteg och senast besökta kategorier hos alla leverantörer.</string>
     <string name="settings_guide_default_category_fallback">Alla kanaler</string>

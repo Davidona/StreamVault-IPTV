@@ -1,6 +1,5 @@
 package com.streamvault.feature.system.presentation.plugins
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
@@ -32,9 +31,7 @@ import kotlinx.serialization.json.put
 data class PluginsUiState(
     val plugins: List<InstalledStreamVaultPlugin> = emptyList(),
     val providerSources: List<ProviderSource> = emptyList(),
-    val installUrl: String = "",
     val isLoading: Boolean = false,
-    val isInstalling: Boolean = false,
     val isConfigurationLoading: Boolean = false,
     val activePluginOwner: StreamVaultPluginOwner? = null,
     val configuration: ActivePluginConfiguration? = null,
@@ -66,10 +63,6 @@ class PluginsViewModel @Inject constructor(
         refreshPlugins()
     }
 
-    fun updateInstallUrl(value: String) {
-        _uiState.update { it.copy(installUrl = value) }
-    }
-
     fun refreshPlugins() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, syncProgress = null) }
@@ -89,39 +82,6 @@ class PluginsViewModel @Inject constructor(
                     userMessage = result.exceptionOrNull()?.message ?: sources.exceptionOrNull()?.message
                 )
             }
-        }
-    }
-
-    fun installFromUrl() {
-        val url = _uiState.value.installUrl.trim()
-        if (url.isBlank()) {
-            _uiState.update { it.copy(userMessage = "Enter a plugin APK URL first") }
-            return
-        }
-        viewModelScope.launch {
-            _uiState.update { it.copy(isInstalling = true, userMessage = "Preparing plugin installer...") }
-            val result = pluginManagement.installApkFromUrl(url)
-            _uiState.update {
-                it.copy(
-                    isInstalling = false,
-                    userMessage = result.messageOr("Plugin installer opened")
-                )
-            }
-            refreshPlugins()
-        }
-    }
-
-    fun installFromLocalUri(uri: Uri) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isInstalling = true, userMessage = "Preparing selected APK...") }
-            val result = pluginManagement.installApkFromUri(uri)
-            _uiState.update {
-                it.copy(
-                    isInstalling = false,
-                    userMessage = result.messageOr("Plugin installer opened")
-                )
-            }
-            refreshPlugins()
         }
     }
 

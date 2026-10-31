@@ -7,7 +7,7 @@
     <string name="plugins_refresh">Check installed plugins</string>
     <string name="plugins_install_hint">Use an APK file or a direct APK download link. For Stremio-compatible add-on manifest URLs, use the Stremio-compatible Add-ons tab.</string>
     <string name="plugins_empty_title">No plugins installed</string>
-    <string name="plugins_empty_description">Install a compatible StreamVault companion app, or check again for a plugin you installed outside StreamVault.</string>
+    <string name="plugins_empty_description">No compatible installed plugins were found.</string>
     <string name="plugins_add">Add plugin</string>
     <string name="plugins_installed_count">Plugins · %1$d installed</string>
     <string name="plugins_provider_sources_count">%1$d provider sources available</string>

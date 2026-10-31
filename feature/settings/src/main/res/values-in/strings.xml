@@ -627,7 +627,7 @@
     <string name="settings_drive_last_push">Didorong: %1$s</string>
     <string name="settings_drive_last_pull">Ditarik: %1$s</string>
     <string name="settings_updates_title">Pembaruan</string>
-    <string name="settings_updates_subtitle">Periksa GitHub Releases untuk versi StreamVault yang lebih baru tanpa keluar dari aplikasi.</string>
+    <string name="settings_updates_subtitle">Pembaruan dikelola oleh Google Play.</string>
     <string name="settings_app_version">Versi Aplikasi</string>
     <string name="settings_enabled">Diaktifkan</string>
     <string name="settings_disabled">Dinonaktifkan</string>
@@ -653,8 +653,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Dukungan pada Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Hapus Riwayat Tontonan?</string>
     <string name="settings_clear_history_dialog_body">Tindakan ini akan menghapus secara permanen semua riwayat tontonan, kelanjutan tontonan, dan kategori yang terakhir dikunjungi di semua penyedia.</string>
     <string name="settings_guide_default_category_fallback">Semua Saluran</string>

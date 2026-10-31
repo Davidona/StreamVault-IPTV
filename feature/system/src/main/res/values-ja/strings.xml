@@ -54,7 +54,7 @@
     <string name="plugins_install_file">プラグインAPKをインストール</string>
     <string name="plugins_install_hint">APKファイルまたは直接のAPKダウンロードリンクを使用してください。StremioアドオンのマニフェストURLには、Stremioアドオンタブを使用してください。</string>
     <string name="plugins_empty_title">プラグインがインストールされていません</string>
-    <string name="plugins_empty_description">対応するStreamVaultコンパニオンアプリをインストールするか、StreamVault外でインストールしたプラグインを再確認してください。</string>
+    <string name="plugins_empty_description">互換性のあるインストール済みプラグインが見つかりません。</string>
     <string name="plugins_provider_sources_count">%1$d個のプロバイダーソースが利用可能</string>
     <string name="plugins_details">詳細</string>
     <string name="plugins_hide_details">詳細を非表示</string>

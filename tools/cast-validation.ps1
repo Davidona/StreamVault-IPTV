@@ -1,5 +1,5 @@
 param(
-    [string]$PackageName = "com.streamvault.app"
+    [string]$PackageName = "com.streamvaultiptv.app"
 )
 
 $ErrorActionPreference = "Stop"

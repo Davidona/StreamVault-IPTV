@@ -54,7 +54,7 @@
     <string name="plugins_install_file">התקנת קובץ APK של תוסף</string>
     <string name="plugins_install_hint">יש להשתמש בקובץ APK או בקישור הורדה ישיר של APK. לכתובות מניפסט של תוספים תואמי Stremio, יש להשתמש בלשונית תוספי Stremio.</string>
     <string name="plugins_empty_title">לא הותקנו תוספים</string>
-    <string name="plugins_empty_description">יש להתקין אפליקציית לוויין תואמת של StreamVault, או לבדוק שוב תוסף שהותקן מחוץ ל-StreamVault.</string>
+    <string name="plugins_empty_description">לא נמצאו תוספים מותקנים תואמים.</string>
     <string name="plugins_provider_sources_count">%1$d מקורות ספק זמינים</string>
     <string name="plugins_details">פרטים</string>
     <string name="plugins_hide_details">הסתרת פרטים</string>

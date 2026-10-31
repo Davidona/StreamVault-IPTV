@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Envoyé : %1$s</string>
     <string name="settings_drive_last_pull">Récupéré : %1$s</string>
     <string name="settings_updates_title">Mises à jour</string>
-    <string name="settings_updates_subtitle">Consultez les versions GitHub pour trouver des versions plus récentes de StreamVault sans quitter l’application.</string>
+    <string name="settings_updates_subtitle">Les mises à jour sont gérées par Google Play.</string>
     <string name="settings_app_version">Version de l’application</string>
     <string name="settings_enabled">Activé</string>
     <string name="settings_disabled">Désactivé</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Assistance sur Ko-fi</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">Effacer l’historique des vidéos regardées ?</string>
     <string name="settings_clear_history_dialog_body">Cela supprimera définitivement tout l’historique de visionnage, la progression de reprise et les dernières catégories visitées pour tous les fournisseurs.</string>
     <string name="settings_guide_default_category_fallback">Toutes les chaînes</string>

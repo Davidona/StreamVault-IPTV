@@ -54,7 +54,7 @@
     <string name="plugins_install_file">플러그인 APK 설치</string>
     <string name="plugins_install_hint">APK 파일 또는 직접 APK 다운로드 링크를 사용하세요. Stremio 애드온 매니페스트 URL은 Stremio 애드온 탭을 사용하세요.</string>
     <string name="plugins_empty_title">설치된 플러그인 없음</string>
-    <string name="plugins_empty_description">호환되는 StreamVault 동반 앱을 설치하거나, StreamVault 외부에서 설치한 플러그인을 다시 확인하세요.</string>
+    <string name="plugins_empty_description">호환되는 설치된 플러그인을 찾을 수 없습니다.</string>
     <string name="plugins_provider_sources_count">사용 가능한 공급자 소스 %1$d개</string>
     <string name="plugins_details">세부 정보</string>
     <string name="plugins_hide_details">세부 정보 숨기기</string>

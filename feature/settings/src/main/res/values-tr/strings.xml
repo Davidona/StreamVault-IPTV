@@ -626,7 +626,7 @@
     <string name="settings_drive_last_push">Gönderildi: %1$s</string>
     <string name="settings_drive_last_pull">Çekildi: %1$s</string>
     <string name="settings_updates_title">Güncellemeler</string>
-    <string name="settings_updates_subtitle">Uygulamadan çıkmadan yeni StreamVault sürümleri için GitHub Releases\'i kontrol edin.</string>
+    <string name="settings_updates_subtitle">Güncellemeler Google Play tarafından yönetilir.</string>
     <string name="settings_app_version">Uygulama Sürümü</string>
     <string name="settings_enabled">Etkin</string>
     <string name="settings_disabled">Devre Dışı</string>
@@ -652,8 +652,6 @@
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_url">https://github.com/Davidona</string>
-    <string name="settings_donate">Ko-fi üzerinden destek olun</string>
-    <string name="settings_donate_url">https://ko-fi.com/davidona</string>
     <string name="settings_clear_history_dialog_title">İzleme Geçmişi Temizlensin mi?</string>
     <string name="settings_clear_history_dialog_body">Bu işlem, tüm sağlayıcılardaki tüm izleme geçmişini, izlemeye devam etme ilerlemesini ve son ziyaret edilen kategorileri kalıcı olarak siler.</string>
     <string name="settings_guide_default_category_fallback">Tüm Kanallar</string>
