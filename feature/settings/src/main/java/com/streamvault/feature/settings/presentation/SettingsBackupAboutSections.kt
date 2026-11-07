@@ -501,4 +501,4 @@ public fun LazyListScope.settingsAboutSection(
     }
 }
 
-private const val PRIVACY_POLICY_URL = "https://davidona.github.io/StreamVault-IPTV/privacy/"
+private const val PRIVACY_POLICY_URL = "https://davidona.github.io/privacy/"
