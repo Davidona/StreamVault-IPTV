@@ -84,12 +84,13 @@ class VodPlayerControlsOverlayGoldenTest {
             .assertHeightIsEqualTo(44.dp)
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithContentDescription("Chapters").assertExists()
-        composeRule.onNodeWithContentDescription("Next chapter").assertExists()
+        composeRule.onNodeWithContentDescription("Previous chapter").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Next chapter").assertDoesNotExist()
         assertThat(backButtonClicks).isEqualTo(1)
     }
 
     @Test
-    fun narrowOverlay_keepsSettingsAndCloseVisible_withoutChapters() {
+    fun narrowOverlay_keepsSettingsVisible_withoutChaptersOrClose() {
         composeRule.setContent {
             StreamVaultTheme {
                 val focusRequester = remember { FocusRequester() }
@@ -133,6 +134,6 @@ class VodPlayerControlsOverlayGoldenTest {
         composeRule.onNodeWithContentDescription("VOD playback controls").assertExists()
         composeRule.onNodeWithContentDescription("Chapters").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Playback settings").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Close controls").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Close controls").assertDoesNotExist()
     }
 }

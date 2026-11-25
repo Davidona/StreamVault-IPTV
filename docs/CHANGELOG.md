@@ -4,8 +4,18 @@ All notable product changes are recorded in this document.
 
 ## [1.2.7]
 
+### Added
+- Added on-screen VOD seek feedback showing the skip direction, cumulative skip time, and the new position on the timeline.
+
+### Changed
+- Simplified VOD controls by moving chapter navigation to the chapter list and using Back to dismiss the controls and side sheets.
+- The aspect-ratio indicator now appears only after a manual change.
+
 ### Fixed
 - Fixed Trakt history sync aborting for accounts with more than 5,000 plays. Sync now reads up to 100,000 plays and waits for all pages before importing or uploading.
+- Centered the VOD timeline thumb on the track and kept the track alignment stable as focus changes.
+- Kept D-pad focus inside the VOD playback settings sheet and restored Left/Right seeking when VOD opens. While the Resume prompt is open, those keys move between the prompt's buttons.
+- Applied the audio output preference during playback. Prefer passthrough tries the platform renderer first, and Disable passthrough decodes audio to PCM.
 
 ## [1.2.6]
 
