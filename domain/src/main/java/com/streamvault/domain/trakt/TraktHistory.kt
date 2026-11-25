@@ -43,11 +43,34 @@ data class TraktHistoryMatch(val media: TraktMediaIdentity, val watchedAtMs: Lon
 
 /** Duplicate pages do not add plays. Conflicting identities for one history ID are discarded. */
 class TraktHistoryIndex(entries: List<TraktHistoryEntry>) {
-    private val matches = entries.groupBy { it.historyId }.values
-        .filter { copies -> copies.map { it.media }.distinct().size == 1 }
-        .map { copies -> copies.maxBy { it.watchedAtMs } }
-        .groupBy { it.media }
-        .mapValues { (media, plays) -> TraktHistoryMatch(media, plays.maxOf { it.watchedAtMs }, plays.size) }
+    private val matches = buildMatches(entries)
+
+    private fun buildMatches(entries: List<TraktHistoryEntry>): Map<TraktMediaIdentity, TraktHistoryMatch> {
+        // Keep one entry per history ID. A null value marks an ID rejected for conflicting identities.
+        val byHistoryId = HashMap<Long, TraktHistoryEntry?>()
+        for (entry in entries) {
+            val previous = byHistoryId[entry.historyId]
+            if (previous == null) {
+                if (!byHistoryId.containsKey(entry.historyId)) byHistoryId[entry.historyId] = entry
+            } else if (previous.media != entry.media) {
+                byHistoryId[entry.historyId] = null
+            } else if (entry.watchedAtMs > previous.watchedAtMs) {
+                byHistoryId[entry.historyId] = entry
+            }
+        }
+
+        val byMedia = HashMap<TraktMediaIdentity, TraktHistoryMatch>()
+        for (entry in byHistoryId.values) {
+            if (entry == null) continue
+            val previous = byMedia[entry.media]
+            byMedia[entry.media] = TraktHistoryMatch(
+                entry.media,
+                maxOf(entry.watchedAtMs, previous?.watchedAtMs ?: 0L),
+                (previous?.playCount ?: 0) + 1,
+            )
+        }
+        return byMedia
+    }
 
     fun find(media: TraktMediaIdentity): TraktHistoryMatch? = matches[media]
 

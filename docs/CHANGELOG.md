@@ -2,6 +2,11 @@
 
 All notable product changes are recorded in this document.
 
+## [1.2.7]
+
+### Fixed
+- Fixed Trakt history sync aborting for accounts with more than 5,000 plays. Sync now reads up to 100,000 plays and waits for all pages before importing or uploading.
+
 ## [1.2.6]
 
 ### Added

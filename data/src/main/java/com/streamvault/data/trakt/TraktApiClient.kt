@@ -45,6 +45,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
+internal const val TRAKT_HISTORY_PAGE_SIZE = 250
+
 /** Dedicated client without provider interceptors, disk cache, or body logging. */
 class TraktApiClient(
     private val config: TraktConfig,
@@ -65,7 +67,7 @@ class TraktApiClient(
     override suspend fun history(accessToken: String, page: Int): TraktHistoryPage {
         require(page in 1..10000)
         var pageCount: Int? = null
-        val response = request("sync/history?page=$page&limit=100", accessToken,
+        val response = request("sync/history?page=$page&limit=$TRAKT_HISTORY_PAGE_SIZE", accessToken,
             observeHeaders = { pageCount = it["X-Pagination-Page-Count"]?.toIntOrNull()?.takeIf { count -> count >= 0 } })
         val rows = gson.fromJson(response, JsonArray::class.java)
         var skipped = 0
@@ -85,7 +87,9 @@ class TraktApiClient(
                 TraktHistoryEntry(id, identity, watchedAt)
             }.getOrElse { skipped++; null }
         }
-        return TraktHistoryPage(entries, page, pageCount?.let { page < it } ?: (rows.size() >= 100), skipped)
+        // Without a page count, a short page can still be followed by more results.
+        val hasMore = pageCount?.let { page < it } ?: (rows.size() > 0)
+        return TraktHistoryPage(entries, page, hasMore, skipped)
     }
 
     override suspend fun watchlist(accessToken: String, type: TraktWatchlistType, page: Int): TraktWatchlistPage {
