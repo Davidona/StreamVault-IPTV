@@ -7,6 +7,7 @@ import com.streamvault.domain.model.EpgSource
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import kotlinx.coroutines.flow.Flow
 
@@ -22,7 +23,8 @@ interface EpgSourceRepository {
         name: String,
         url: String,
         timezonePolicy: XmltvTimezonePolicy = XmltvTimezonePolicy.REQUIRE_OFFSET,
-        timezoneId: String? = null
+        timezoneId: String? = null,
+        origin: EpgSourceOrigin = EpgSourceOrigin.USER
     ): Result<EpgSource>
 
     suspend fun updateSource(source: EpgSource): Result<Unit>

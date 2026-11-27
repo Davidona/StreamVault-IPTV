@@ -404,4 +404,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Снимањето е закажано: %1$s. Android го ограничува снимањето во заднина на 6 часа дневно, па може да запре предвреме. Отворањето на апликацијата го ресетира ограничувањето.</string>
+    <string name="live_sports_session_sprint_qualifying">Спринт квалификации</string>
+    <string name="live_sports_session_practice">Тренинг</string>
+    <string name="live_sports_session_practice_numbered">Тренинг %1$d</string>
+    <string name="live_sports_session_sprint">Спринт</string>
+    <string name="live_sports_session_qualifying">Квалификации</string>
+    <string name="live_sports_session_race">Трка</string>
+    <string name="live_sports_session_final_round">Последна рунда</string>
+    <string name="live_sports_session_round">Рунда %1$d</string>
+    <string name="live_sports_session_day">Ден %1$d</string>
+    <string name="live_sports_session_final_day">Последен ден</string>
+    <string name="live_sports_session_round_of">Рунда од последните %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Четвртфинале %1$d</string>
+    <string name="live_sports_session_quarterfinals">Четвртфинале</string>
+    <string name="live_sports_session_semifinals">Полуфинале</string>
+    <string name="live_sports_session_final">Финале</string>
+    <string name="live_sports_session_early_prelims">Рани предборби</string>
+    <string name="live_sports_session_main_card">Главна карта</string>
+    <string name="live_sports_session_prelims">Предборби</string>
+    <string name="live_sports_session_stage">Етапа %1$d</string>
+    <string name="live_sports_session_group_stage">Групна фаза</string>
 </resources>

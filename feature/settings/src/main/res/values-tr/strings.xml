@@ -1154,4 +1154,10 @@
     <string name="settings_speedtest_no_data">Test sunucusu veri döndürmedi</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream metin çözme yöntemi değişti. Başlıkları yeniden içe aktarmak için her Xtream sağlayıcısını bir kez yenileyin.</string>
     <string name="settings_recording_failure_time_limit">Arka planda kayıt için Android\'in günlük 6 saatlik sınırı nedeniyle erken durduruldu.</string>
+    <string name="settings_category_lock_unsaved_title">Kategori kilidi değişiklikleri kaydedilsin mi?</string>
+    <string name="settings_category_lock_unsaved_body">Kategori kilitlerini değiştirdiniz ancak henüz kaydetmediniz.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Düzenlemeye devam et</string>
+    <string name="settings_category_lock_unsaved_discard">Vazgeç</string>
+    <string name="settings_pause_downloads_during_playback">Oynatma sırasında indirmeleri duraklat</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Devam eden indirmeler video oynatılırken duraklatılır ve oynatıcıdan çıktığınızda devam eder.</string>
 </resources>

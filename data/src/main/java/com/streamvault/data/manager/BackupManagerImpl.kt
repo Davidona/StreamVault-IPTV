@@ -374,6 +374,7 @@ class BackupManagerImpl @Inject constructor(
             put("autoCheckAppUpdates", preferencesRepository.autoCheckAppUpdates.first().toString())
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
+            put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
@@ -4263,6 +4264,7 @@ class BackupManagerImpl @Inject constructor(
             put("autoCheckAppUpdates", preferencesRepository.autoCheckAppUpdates.first().toString())
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
+            put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
@@ -5568,6 +5570,8 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setAutoDownloadAppUpdates(it) }
         prefs["recordingWifiOnly"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setRecordingWifiOnly(it) }
+        prefs["pauseDownloadsDuringPlayback"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPauseDownloadsDuringPlayback(it) }
         prefs["recordingPaddingBeforeMinutes"]?.toIntOrNull()
             ?.let { preferencesRepository.setRecordingPaddingBeforeMinutes(it) }
         prefs["recordingPaddingAfterMinutes"]?.toIntOrNull()

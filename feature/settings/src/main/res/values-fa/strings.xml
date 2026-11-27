@@ -1152,4 +1152,10 @@
     <string name="settings_speedtest_no_data">سرور آزمایش هیچ داده‌ای برنگرداند</string>
     <string name="settings_msg_xtream_text_decoding_changed">رمزگشایی متن Xtream تغییر کرد. هر ارائه‌دهنده Xtream را یک بار بازخوانی کنید تا عنوان‌ها دوباره درون‌ریزی شوند.</string>
     <string name="settings_recording_failure_time_limit">به دلیل محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه زودتر متوقف شد.</string>
+    <string name="settings_category_lock_unsaved_title">تغییرات قفل دسته‌ها ذخیره شود؟</string>
+    <string name="settings_category_lock_unsaved_body">قفل دسته‌ها را تغییر داده‌اید اما هنوز ذخیره نکرده‌اید.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">ادامه ویرایش</string>
+    <string name="settings_category_lock_unsaved_discard">صرف‌نظر</string>
+    <string name="settings_pause_downloads_during_playback">توقف موقت دانلودها هنگام پخش</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">دانلودهای در حال انجام هنگام پخش ویدیو موقتاً متوقف می‌شوند و پس از خروج از پخش‌کننده ادامه می‌یابند.</string>
 </resources>

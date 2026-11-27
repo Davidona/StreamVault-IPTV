@@ -1152,4 +1152,10 @@
     <string name="settings_speedtest_no_data">テストサーバーからデータが返されませんでした</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtreamのテキストデコードが変更されました。タイトルを再インポートするには、各Xtreamプロバイダーを一度更新してください。</string>
     <string name="settings_recording_failure_time_limit">バックグラウンド録画に対する Android の 1 日 6 時間の上限により途中で停止しました。</string>
+    <string name="settings_category_lock_unsaved_title">カテゴリロックの変更を保存しますか？</string>
+    <string name="settings_category_lock_unsaved_body">カテゴリロックを変更しましたが、まだ保存していません。</string>
+    <string name="settings_category_lock_unsaved_keep_editing">編集を続ける</string>
+    <string name="settings_category_lock_unsaved_discard">破棄</string>
+    <string name="settings_pause_downloads_during_playback">再生中はダウンロードを一時停止</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">動画の再生中は実行中のダウンロードを一時停止し、プレーヤーを閉じると再開します。</string>
 </resources>

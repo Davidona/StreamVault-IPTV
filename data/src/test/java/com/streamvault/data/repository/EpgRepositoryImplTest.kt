@@ -71,6 +71,13 @@ class EpgRepositoryImplTest {
 
     @Before
     fun setUp() {
+        runBlocking {
+            // Mocked suspend DAO calls returning Int would otherwise yield null.
+            whenever(programDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(programDao.deleteForChannels(any(), any())).thenReturn(0)
+            whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
+            whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
+        }
         whenever(xmltvParser.maybeDecompressGzip(any(), any())).thenAnswer { invocation ->
             invocation.getArgument(1)
         }
@@ -279,7 +286,7 @@ class EpgRepositoryImplTest {
         val insertedPrograms = argumentCaptor<List<ProgramEntity>>()
         verify(programDao, atLeastOnce()).insertAll(insertedPrograms.capture())
         assertThat(insertedPrograms.allValues.flatten()).isNotEmpty()
-        verify(programDao, times(2)).moveToProvider(-7L, 7L)
+        verify(programDao, times(2)).moveChannelsToProvider(eq(-7L), eq(7L), any())
     }
 
     @Test
@@ -664,7 +671,9 @@ class EpgRepositoryImplTest {
         val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.isSuccess).isTrue()
-        assertThat(transactionCount).isEqualTo(4)
+        // Two staging batches, then one short swap transaction per group of 100 channels (5,001 channels).
+        val swapTransactions = (5_001 + EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK - 1) / EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK
+        assertThat(transactionCount).isEqualTo(2 + swapTransactions)
         assertThat(parserCallbackTransactionDepths).hasSize(5_001)
         assertThat(parserCallbackTransactionDepths.all { it == 0 }).isTrue()
         assertThat(insertTransactionDepths).hasSize(2)
@@ -772,7 +781,7 @@ class EpgRepositoryImplTest {
         val program = insertedPrograms.allValues.flatten().single()
         // 2026-01-01 12:00:00 UTC
         assertThat(program.startTime).isEqualTo(1_767_268_800_000L)
-        verify(programDao).moveToProvider(-7L, 7L)
+        verify(programDao).moveChannelsToProvider(-7L, 7L, listOf("local.one"))
     }
 
     @Test
@@ -791,9 +800,9 @@ class EpgRepositoryImplTest {
 
         assertThat(result.isError).isTrue()
         assertThat(result.errorMessageOrNull()).isEqualTo(EpgRepositoryImpl.EMPTY_GUIDE_MESSAGE)
-        verify(programDao, never()).deleteByProvider(7L)
-        verify(programDao, never()).moveToProvider(any(), any())
-        verify(programDao, times(2)).deleteByProvider(-7L)
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
+        verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
+        verify(programDao, times(2)).deleteByProviderChunk(eq(-7L), any())
     }
 
     private suspend fun stubParserEmitsOneProgram() {

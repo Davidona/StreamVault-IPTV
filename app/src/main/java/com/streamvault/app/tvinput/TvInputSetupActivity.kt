@@ -315,26 +315,31 @@ class TvInputSetupViewModel @Inject constructor(
                 return@launch
             }
 
-            var activeProvider = providerRepository.getActiveProvider().first()
-            if (activeProvider == null) {
-                val fallbackProvider = providers.first()
-                providerRepository.setActiveProvider(fallbackProvider.id)
-                activeProvider = fallbackProvider
+            // The TV input gets its own provider when the app has none active; the app's active
+            // provider is never switched behind the user's back.
+            val choice = chooseTvInputSetupProvider(
+                activeProvider = providerRepository.getActiveProvider().first(),
+                tvInputProviderId = tvInputChannelSyncManager.tvInputProviderId(),
+                providers = providers
+            ) ?: return@launch
+            if (choice.pinForTvInput) {
+                tvInputChannelSyncManager.setTvInputProvider(choice.provider.id)
             }
+            val tvInputProvider = choice.provider
 
             val syncResult = tvInputChannelSyncManager.refreshTvInputCatalogResult()
             syncResult.onSuccess {
                 _uiState.value = TvInputSetupUiState(
                     inputId = inputId,
                     status = TvInputSetupStatus.SUCCESS,
-                    providerName = activeProvider?.name
+                    providerName = tvInputProvider.name
                 )
             }.onFailure {
                 // The UI shows a localized generic message; raw exception text is not user-facing.
                 _uiState.value = TvInputSetupUiState(
                     inputId = inputId,
                     status = TvInputSetupStatus.ERROR,
-                    providerName = activeProvider?.name
+                    providerName = tvInputProvider.name
                 )
             }
         }

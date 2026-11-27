@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Navigačná ponuka</string>
+    <string name="season_number_label">Séria %1$d</string>
 </resources>

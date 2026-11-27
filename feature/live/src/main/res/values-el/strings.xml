@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Η εγγραφή προγραμματίστηκε: %1$s. Το Android περιορίζει την εγγραφή στο παρασκήνιο σε 6 ώρες την ημέρα, οπότε ενδέχεται να σταματήσει νωρίτερα. Το άνοιγμα της εφαρμογής επαναφέρει το όριο.</string>
+    <string name="live_sports_session_sprint_qualifying">Κατατακτήριες σπριντ</string>
+    <string name="live_sports_session_practice">Δοκιμές</string>
+    <string name="live_sports_session_practice_numbered">Δοκιμές %1$d</string>
+    <string name="live_sports_session_sprint">Σπριντ</string>
+    <string name="live_sports_session_qualifying">Κατατακτήριες</string>
+    <string name="live_sports_session_race">Αγώνας</string>
+    <string name="live_sports_session_final_round">Τελικός γύρος</string>
+    <string name="live_sports_session_round">Γύρος %1$d</string>
+    <string name="live_sports_session_day">Ημέρα %1$d</string>
+    <string name="live_sports_session_final_day">Τελευταία ημέρα</string>
+    <string name="live_sports_session_round_of">Φάση των %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Προημιτελικός %1$d</string>
+    <string name="live_sports_session_quarterfinals">Προημιτελικοί</string>
+    <string name="live_sports_session_semifinals">Ημιτελικοί</string>
+    <string name="live_sports_session_final">Τελικός</string>
+    <string name="live_sports_session_early_prelims">Πρώτοι προκριματικοί αγώνες</string>
+    <string name="live_sports_session_main_card">Κύρια κάρτα</string>
+    <string name="live_sports_session_prelims">Προκριματικοί αγώνες</string>
+    <string name="live_sports_session_stage">Ετάπ %1$d</string>
+    <string name="live_sports_session_group_stage">Φάση ομίλων</string>
 </resources>

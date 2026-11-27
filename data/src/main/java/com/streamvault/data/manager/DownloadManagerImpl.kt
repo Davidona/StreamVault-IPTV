@@ -85,9 +85,23 @@ class DownloadManagerImpl @Inject constructor(
     private val transferCopier = DownloadTransferCopier()
     private val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private val ownerId = UUID.randomUUID().toString()
+    /** True while downloads are held for playback: the player plays and the setting is on. */
     @Volatile private var playbackActive = false
+    /** The in-app player reported playback (see [onPlaybackStarted]). */
+    @Volatile private var playerPlaying = false
+    /** "Pause downloads while playing" setting (default off). */
+    @Volatile private var pauseDuringPlaybackEnabled = false
+    private val playbackGateLock = Any()
 
     init {
+        applicationScope.launch(Dispatchers.IO) {
+            runSuspendCatching {
+                preferencesRepository.pauseDownloadsDuringPlayback.collect { enabled ->
+                    pauseDuringPlaybackEnabled = enabled
+                    applyPlaybackGate()
+                }
+            }
+        }
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
@@ -201,13 +215,27 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     override fun onPlaybackStarted() {
-        playbackActive = true
-        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { pauseActiveDownloadsForPlayback() } }
+        playerPlaying = true
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
     }
 
     override fun onPlaybackStopped() {
-        playbackActive = false
-        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { startNextQueued() } }
+        playerPlaying = false
+        // Release the hold synchronously so a queue restart racing with this call already sees it.
+        updatePlaybackHold()
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
+    }
+
+    private fun updatePlaybackHold(): Boolean = synchronized(playbackGateLock) {
+        shouldHoldDownloadsForPlayback(playerPlaying, pauseDuringPlaybackEnabled).also { playbackActive = it }
+    }
+
+    /**
+     * Recomputes the hold from the current flags, so calls that run out of order still converge:
+     * a hold pauses the running transfer (it resumes with Range), a release restarts the queue.
+     */
+    private suspend fun applyPlaybackGate() {
+        if (updatePlaybackHold()) pauseActiveDownloadsForPlayback() else startNextQueued()
     }
 
     override suspend fun deleteDownload(id: String): Result<Unit> {
@@ -385,6 +413,9 @@ class DownloadManagerImpl @Inject constructor(
 
     private suspend fun pauseActiveDownloadsForPlayback() {
         activeJobs.entries.toList().forEach { (id, job) ->
+            // Playback may have stopped since the hold was computed; the job's own finally block
+            // restarts the queue in that case, but there is no reason to interrupt it.
+            if (!playbackActive) return
             playbackPausedIds.add(id)
             activeCalls.remove(id)?.cancel()
             job.cancel(PlaybackStartedCancellation())
@@ -1219,3 +1250,7 @@ private fun parseContentRange(header: String?): ParsedContentRange? {
 
 private fun String?.hasByteRangeSupport(): Boolean =
     this?.contains("bytes", ignoreCase = true) == true
+
+/** Downloads are held only while the in-app player plays and the user enabled the setting. */
+internal fun shouldHoldDownloadsForPlayback(playerPlaying: Boolean, pauseDuringPlaybackEnabled: Boolean): Boolean =
+    playerPlaying && pauseDuringPlaybackEnabled

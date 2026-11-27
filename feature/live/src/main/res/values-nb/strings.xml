@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Opptak planlagt: %1$s. Android begrenser opptak i bakgrunnen til 6 timer per dag, så det kan stoppe for tidlig. Grensen tilbakestilles når appen åpnes.</string>
+    <string name="live_sports_session_sprint_qualifying">Sprintkvalifisering</string>
+    <string name="live_sports_session_practice">Trening</string>
+    <string name="live_sports_session_practice_numbered">Trening %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Kvalifisering</string>
+    <string name="live_sports_session_race">Løp</string>
+    <string name="live_sports_session_final_round">Siste runde</string>
+    <string name="live_sports_session_round">Runde %1$d</string>
+    <string name="live_sports_session_day">Dag %1$d</string>
+    <string name="live_sports_session_final_day">Siste dag</string>
+    <string name="live_sports_session_round_of">Siste %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Kvartfinale %1$d</string>
+    <string name="live_sports_session_quarterfinals">Kvartfinaler</string>
+    <string name="live_sports_session_semifinals">Semifinaler</string>
+    <string name="live_sports_session_final">Finale</string>
+    <string name="live_sports_session_early_prelims">Tidlige innledende kamper</string>
+    <string name="live_sports_session_main_card">Hovedkort</string>
+    <string name="live_sports_session_prelims">Innledende kamper</string>
+    <string name="live_sports_session_stage">Etappe %1$d</string>
+    <string name="live_sports_session_group_stage">Gruppespill</string>
 </resources>

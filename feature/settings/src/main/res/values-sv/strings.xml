@@ -1154,4 +1154,10 @@
     <string name="settings_speedtest_no_data">Testservern returnerade inga data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream-textavkodningen har ändrats. Uppdatera varje Xtream-leverantör en gång för att importera titlarna igen.</string>
     <string name="settings_recording_failure_time_limit">Stoppades i förtid av Androids dagliga gräns på 6 timmar för inspelning i bakgrunden.</string>
+    <string name="settings_category_lock_unsaved_title">Spara ändringar av kategorilås?</string>
+    <string name="settings_category_lock_unsaved_body">Du har ändrat kategorilås men inte sparat dem ännu.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Fortsätt redigera</string>
+    <string name="settings_category_lock_unsaved_discard">Ignorera</string>
+    <string name="settings_pause_downloads_during_playback">Pausa nedladdningar under uppspelning</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Pågående nedladdningar pausas medan en video spelas upp och återupptas när du lämnar spelaren.</string>
 </resources>

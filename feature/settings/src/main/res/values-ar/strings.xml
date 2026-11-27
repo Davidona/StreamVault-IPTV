@@ -1166,4 +1166,10 @@
     <string name="settings_speedtest_no_data">لم يُرجع خادم الاختبار أي بيانات</string>
     <string name="settings_msg_xtream_text_decoding_changed">تغيّر فك ترميز نصوص Xtream. حدّث كل مزوّد Xtream مرة واحدة لإعادة استيراد العناوين.</string>
     <string name="settings_recording_failure_time_limit">توقف مبكرًا بسبب حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية.</string>
+    <string name="settings_category_lock_unsaved_title">حفظ تغييرات قفل الفئات؟</string>
+    <string name="settings_category_lock_unsaved_body">لقد غيّرت أقفال الفئات لكنك لم تحفظها بعد.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">متابعة التعديل</string>
+    <string name="settings_category_lock_unsaved_discard">تجاهل</string>
+    <string name="settings_pause_downloads_during_playback">إيقاف التنزيلات مؤقتًا أثناء التشغيل</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">تتوقف التنزيلات الجارية مؤقتًا أثناء تشغيل فيديو وتُستأنف عند مغادرة المشغّل.</string>
 </resources>

@@ -283,14 +283,17 @@ internal object LegacyUserDataSeed {
             "favorites",
             mapOf(
                 "id" to 31L, "provider_id" to PROVIDER_ID, "content_id" to 20L, "content_type" to "MOVIE",
-                "position" to 1, "group_id" to null, "group_key" to 0L, "added_at" to 100L
+                "position" to 1, "group_id" to null, "group_key" to 0L, "added_at" to 100L,
+                // Stable keys exist from v95 on (a v95 device already has them); older shapes ignore them.
+                "remote_content_id" to "202"
             )
         )
         put(
             "favorites",
             mapOf(
                 "id" to 32L, "provider_id" to PROVIDER_ID, "content_id" to 11L, "content_type" to "LIVE",
-                "position" to 2, "group_id" to null, "group_key" to 0L, "added_at" to 101L
+                "position" to 2, "group_id" to null, "group_key" to 0L, "added_at" to 101L,
+                "remote_content_id" to "101"
             )
         )
         put(
@@ -299,12 +302,16 @@ internal object LegacyUserDataSeed {
                 "id" to 40L, "content_id" to 20L, "content_type" to "MOVIE", "provider_id" to PROVIDER_ID,
                 "title" to "Seed Movie", "stream_url" to "https://seed.invalid/movie/202.mp4",
                 "resume_position_ms" to 321_000L, "total_duration_ms" to 7_200_000L, "last_watched_at" to 999L,
-                "watch_count" to 2, "watched_status" to "IN_PROGRESS"
+                "watch_count" to 2, "watched_status" to "IN_PROGRESS", "remote_content_id" to "202"
             )
         )
         put(
             "channel_preferences",
-            mapOf("id" to 12L, "channel_id" to 11L, "aspect_ratio" to "16:9", "audio_video_offset_ms" to 250, "updated_at" to 9_000L)
+            // provider_id exists from v95 on (ignored by older shapes); v95 owns the row by provider.
+            mapOf(
+                "id" to 12L, "provider_id" to PROVIDER_ID, "channel_id" to 11L, "aspect_ratio" to "16:9",
+                "audio_video_offset_ms" to 250, "updated_at" to 9_000L, "remote_content_id" to "101"
+            )
         )
         put(
             "sync_metadata",

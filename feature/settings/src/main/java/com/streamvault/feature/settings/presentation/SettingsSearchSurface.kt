@@ -217,6 +217,7 @@ private fun resolvedSettingsCatalog(
         setting("guide.default_category", SettingsCategory.LIVE_TV, SettingsPage.LIVE_LAYOUT, R.string.settings_guide_default_category, "guide opening category"),
         setting("playback.refresh_rate_matching", SettingsCategory.PLAYBACK, SettingsPage.GENERAL, R.string.settings_refresh_rate_matching, "AFR", "fps", "Hz", "display refresh rate", "frame rate matching"),
         setting("playback.media_session", SettingsCategory.PLAYBACK, SettingsPage.GENERAL, R.string.settings_media_session, "system controls", "notification"),
+        setting("playback.pause_downloads", SettingsCategory.PLAYBACK, SettingsPage.GENERAL, R.string.settings_pause_downloads_during_playback, "downloads", "bandwidth"),
         setting("playback.external", SettingsCategory.PLAYBACK, SettingsPage.GENERAL, R.string.settings_external_playback, "external player"),
         setting("playback.speed", SettingsCategory.PLAYBACK, SettingsPage.GENERAL, R.string.settings_default_playback_speed, "speed"),
         setting("playback.av_sync", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_video_sync_enabled, "lip sync"),

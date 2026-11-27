@@ -42,14 +42,22 @@ internal data class RemoteHlsSegment(
     val byteRange: HlsByteRange? = null
 ) {
     val dedupeKey: String get() = "$uri|${byteRange?.rangeHeader.orEmpty()}"
+
+    /** Byte range as the player's request (DataSpec position/length) sees it; -1 is "to the end". */
+    val rangeStart: Long get() = byteRange?.offset ?: 0L
+    val rangeLength: Long get() = byteRange?.length ?: -1L
 }
 
 internal data class HlsAudioRendition(
     val uri: String,
     val name: String?,
     val language: String?,
-    val channels: String?
+    val channels: String?,
+    val groupId: String? = null
 )
+
+/** One `EXT-X-STREAM-INF` variant of a master playlist. */
+internal data class HlsVariant(val url: String, val attributes: Map<String, String>)
 
 internal sealed interface ParsedHlsPlaylist {
     data class Master(
@@ -57,8 +65,18 @@ internal sealed interface ParsedHlsPlaylist {
         /** Attributes of the chosen `EXT-X-STREAM-INF` that describe the variant (BANDWIDTH, CODECS, ...). */
         val variantAttributes: Map<String, String>,
         /** The variant's separate (demuxed) default audio rendition, if it has one with its own playlist. */
-        val audio: HlsAudioRendition?
-    ) : ParsedHlsPlaylist
+        val audio: HlsAudioRendition?,
+        /** Every variant, so capture can follow the one the player is loading. */
+        val variants: List<HlsVariant> = emptyList(),
+        /** Every audio rendition that has its own playlist. */
+        val audioRenditions: List<HlsAudioRendition> = emptyList()
+    ) : ParsedHlsPlaylist {
+        /** Audio renditions (with their own playlist) of [variant]'s audio group. */
+        fun audioRenditionsFor(variant: HlsVariant): List<HlsAudioRendition> {
+            val group = variant.attributes["AUDIO"] ?: return emptyList()
+            return audioRenditions.filter { it.groupId == group }
+        }
+    }
 
     data class Media(
         val targetDurationSeconds: Int,
@@ -221,7 +239,24 @@ private fun parseHlsMaster(baseUrl: String, lines: List<String>): ParsedHlsPlayl
             )
         }
     }
-    return ParsedHlsPlaylist.Master(variant.url, variant.attributes, audio)
+    val renditionsWithPlaylist = audioRenditions.mapNotNull { attributes ->
+        attributes["URI"]?.let { uri ->
+            HlsAudioRendition(
+                uri = resolveHlsUri(baseUrl, uri),
+                name = attributes["NAME"],
+                language = attributes["LANGUAGE"],
+                channels = attributes["CHANNELS"],
+                groupId = attributes["GROUP-ID"]
+            )
+        }
+    }
+    return ParsedHlsPlaylist.Master(
+        variantUrl = variant.url,
+        variantAttributes = variant.attributes,
+        audio = audio,
+        variants = variants.map { HlsVariant(it.url, it.attributes) },
+        audioRenditions = renditionsWithPlaylist
+    )
 }
 
 /**

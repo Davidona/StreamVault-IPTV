@@ -106,6 +106,8 @@ class PlayerViewModel @Inject constructor(
     internal val openSubtitlesAccountManager: OpenSubtitlesAccountManager,
     internal val playbackWebhooks: com.streamvault.domain.playback.events.PlaybackWebhooks,
     internal val parentalControlManager: ParentalControlManager,
+    internal val playerDownloadPlaybackGate: PlayerDownloadPlaybackGate,
+    internal val savedStateHandle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
     internal val webhookState = PlayerWebhookState()
     companion object {
@@ -286,6 +288,14 @@ class PlayerViewModel @Inject constructor(
     private var preparedRouteKey: Any? = null
     /** True after re-entry resumed the current item: the route's own metadata is stale. */
     private var routeMetadataSuperseded: Boolean = false
+    /** Saved-state digest of [preparedRouteKey]; ties the process-death snapshot to its route. */
+    internal var preparedRouteDigest: String? = null
+        private set
+    /** What was on screen before Android killed the process; consumed by the first route prepare. */
+    private var pendingProcessRestore: PlayerProcessRestoreSnapshot? =
+        PlayerProcessRestoreSnapshot.fromBundle(savedStateHandle.get<android.os.Bundle>(PLAYER_PROCESS_RESTORE_KEY))
+    /** (content id, position) a process-death restore seeks to once that item is prepared. */
+    internal var pendingProcessRestorePosition: Pair<Long, Long>? = null
     private var stremioSubtitleLoadJob: Job? = null
     private var loadedStremioSubtitleLookupKey: String? = null
     internal var lastRecordedVariantObservationSignature: String? = null
@@ -611,6 +621,15 @@ class PlayerViewModel @Inject constructor(
 
     private val stremioEventDispatcher = StremioPlaybackEventDispatcher(stremioAddonRepository)
     init {
+        // Captured lazily when the activity saves its state, so the position is the current one.
+        savedStateHandle.setSavedStateProvider(PLAYER_PROCESS_RESTORE_KEY) {
+            buildProcessRestoreSnapshot()?.toBundle() ?: android.os.Bundle()
+        }
+        viewModelScope.launch {
+            activePlayerEngineFlow.flatMapLatest { engine ->
+                kotlinx.coroutines.flow.combine(engine.isPlaying, engine.playbackState) { playing, state -> playing to state }
+            }.collect { (playing, state) -> playerDownloadPlaybackGate.onPlayerState(playing, state) }
+        }
         observeCastPlaybackEvents()
         observeCastConnectionForLocalPlayback()
         viewModelScope.launch {
@@ -1864,7 +1883,10 @@ class PlayerViewModel @Inject constructor(
                 // Check for resume position after the player is fully prepared (VOD only).
                 // Doing this after preparePlayer ensures pause() acts on the live player instance,
                 // not a stale one that may have already been replaced by prepareInternal().
-                if (showResumePrompt && startMode != PlaybackStartMode.START_OVER && currentContentType != ContentType.LIVE) {
+                val processRestorePositionMs = consumeProcessRestorePosition(playbackContentId)
+                if (processRestorePositionMs != null && currentContentType != ContentType.LIVE) {
+                    playerEngine.seekTo(processRestorePositionMs)
+                } else if (showResumePrompt && startMode != PlaybackStartMode.START_OVER && currentContentType != ContentType.LIVE) {
                     val reference = currentStremioPlaybackReference
                     val contentKey = reference?.let {
                         stremioPlaybackContentKey(
@@ -1962,7 +1984,17 @@ class PlayerViewModel @Inject constructor(
             resumeCurrentItemAfterReentry()
             return
         }
+        // After process death this ViewModel is new but its SavedStateHandle still holds what was
+        // on screen for this route; put that back instead of the route's original item.
+        val restore = pendingProcessRestore.takeIf { preparedRouteKey == null }.matchingRoute(routeKey)
+        pendingProcessRestore = null
         preparedRouteKey = routeKey
+        preparedRouteDigest = playerRouteDigest(routeKey)
+        if (restore != null) {
+            routeMetadataSuperseded = true
+            restoreAfterProcessDeath(restore)
+            return
+        }
         routeMetadataSuperseded = false
         prepareRoute()
     }
@@ -2171,6 +2203,7 @@ class PlayerViewModel @Inject constructor(
     )?.url
 
     override fun onCleared() {
+        playerDownloadPlaybackGate.release()
         finishWebhookPlayback()
         reportLiveUsage(stop = true)
         stremioEventDispatcher.close()

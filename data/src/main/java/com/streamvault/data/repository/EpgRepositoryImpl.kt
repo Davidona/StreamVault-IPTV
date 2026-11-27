@@ -95,6 +95,10 @@ class EpgRepositoryImpl @Inject constructor(
         private const val MAX_EPG_SIZE_BYTES = NetworkTimeoutConfig.EPG_MAX_SIZE_BYTES
         private const val BYTES_PER_MIB = 1_048_576L
         private const val EPG_PROGRAM_BATCH_SIZE = 5_000
+        internal const val PROGRAM_DELETE_CHUNK_ROWS = 5_000
+
+        /** Channels per swap transaction; also keeps `IN (...)` well under SQLite's 999 bound args. */
+        internal const val PROGRAM_SWAP_CHANNEL_CHUNK = 100
         private const val NOW_AND_NEXT_LOOKBACK_MS = 60L * 60L * 1000L
         private const val NOW_AND_NEXT_LOOKAHEAD_MS = 2L * 60L * 60L * 1000L
         private const val NOW_AND_NEXT_REFRESH_INTERVAL_MS = 60L * 1000L
@@ -307,6 +311,7 @@ class EpgRepositoryImpl @Inject constructor(
                 val knownGuideKeys = loadKnownGuideKeys(providerId)
                 var stagedProgramCount = 0
                 var skippedProgramCount = 0
+                val stagedChannelIds = LinkedHashSet<String>()
                 val batch = ArrayList<ProgramEntity>(EPG_PROGRAM_BATCH_SIZE)
                 suspend fun flushBatch() {
                     if (batch.isEmpty()) return
@@ -356,9 +361,7 @@ class EpgRepositoryImpl @Inject constructor(
 
                         val body = response.body ?: return@withLock Result.error("Empty EPG response")
 
-                        transactionRunner.inTransaction {
-                            programDao.deleteByProvider(stagingProviderId)
-                        }
+                        clearProgrammes(stagingProviderId)
 
                         body.byteStream().use { rawStream ->
                             // Let OkHttp negotiate/decompress standard gzip responses. We still
@@ -380,6 +383,7 @@ class EpgRepositoryImpl @Inject constructor(
                                         )
                                     }
                                     batch.add(program.copy(providerId = stagingProviderId).toEntity())
+                                    stagedChannelIds += program.channelId
                                     stagedProgramCount++
                                     if (batch.size >= EPG_PROGRAM_BATCH_SIZE) {
                                         flushBatch()
@@ -401,21 +405,16 @@ class EpgRepositoryImpl @Inject constructor(
                         // An empty or fully unparseable feed (e.g. `<tv></tv>` while the panel
                         // regenerates its guide) must not wipe the guide we already have.
                         Log.w("EpgRepository", "EPG for provider $providerId contained no programmes; keeping the existing guide")
-                        transactionRunner.inTransaction {
-                            programDao.deleteByProvider(stagingProviderId)
-                        }
+                        clearProgrammes(stagingProviderId)
                         return@withLock Result.error(EMPTY_GUIDE_MESSAGE)
                     }
 
-                    transactionRunner.inTransaction {
-                        programDao.deleteByProvider(providerId)
-                        programDao.moveToProvider(stagingProviderId, providerId)
-                    }
+                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds)
 
                     Result.success(Unit)
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
-                    programDao.deleteByProvider(stagingProviderId)
+                    clearProgrammes(stagingProviderId)
                     if (e is XmltvLimitExceeded) {
                         Result.error(
                             "EPG ${e.kind.label} exceeded safety limit (${formatXmltvLimit(e.kind, e.maximum)})",
@@ -427,6 +426,41 @@ class EpgRepositoryImpl @Inject constructor(
                 }
             }
         }
+
+    /** Deletes every row of [providerId] in bounded statements so no write holds the DB for long. */
+    private suspend fun clearProgrammes(providerId: Long) {
+        while (programDao.deleteByProviderChunk(providerId, PROGRAM_DELETE_CHUNK_ROWS) >= PROGRAM_DELETE_CHUNK_ROWS) {
+            yield()
+        }
+    }
+
+    /**
+     * Publishes a fully staged guide. Downloading and parsing already happened into staging rows
+     * (written in short batch transactions), so this only moves rows. It runs one short
+     * transaction per group of channels: each one replaces those channels' live programmes with the
+     * staged ones, so a reader sees every channel either fully old or fully new, never empty. If
+     * the swap stops part way, unswapped channels keep their old guide and the leftover staging
+     * rows are cleared by the next refresh. Channels the new feed no longer lists are removed last.
+     */
+    private suspend fun swapStagedGuide(
+        stagingProviderId: Long,
+        providerId: Long,
+        stagedChannelIds: Collection<String>
+    ) {
+        val previousChannelIds = programDao.getChannelIdsForProvider(providerId)
+        stagedChannelIds.chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
+            transactionRunner.inTransaction {
+                programDao.deleteForChannels(providerId, channels)
+                programDao.moveChannelsToProvider(stagingProviderId, providerId, channels)
+            }
+            yield()
+        }
+        val staged = stagedChannelIds.toHashSet()
+        previousChannelIds.filterNot(staged::contains).chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
+            programDao.deleteForChannels(providerId, channels)
+            yield()
+        }
+    }
 
     private suspend fun loadKnownGuideKeys(providerId: Long): Set<String>? {
         val entries = channelDao?.getGuideSyncEntriesByProvider(providerId).orEmpty()

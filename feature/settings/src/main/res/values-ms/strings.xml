@@ -1149,4 +1149,10 @@
     <string name="settings_speedtest_no_data">Pelayan ujian tidak mengembalikan data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Penyahkodan teks Xtream telah berubah. Segarkan setiap pembekal Xtream sekali untuk mengimport semula tajuk.</string>
     <string name="settings_recording_failure_time_limit">Dihentikan awal oleh had harian Android sebanyak 6 jam untuk rakaman di latar belakang.</string>
+    <string name="settings_category_lock_unsaved_title">Simpan perubahan kunci kategori?</string>
+    <string name="settings_category_lock_unsaved_body">Anda telah menukar kunci kategori tetapi belum menyimpannya.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Teruskan mengedit</string>
+    <string name="settings_category_lock_unsaved_discard">Buang</string>
+    <string name="settings_pause_downloads_during_playback">Jeda muat turun semasa main</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Muat turun yang sedang berjalan dijeda semasa video dimainkan dan disambung semula apabila anda keluar dari pemain.</string>
 </resources>

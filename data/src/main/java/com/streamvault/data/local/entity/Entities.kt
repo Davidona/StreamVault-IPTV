@@ -30,6 +30,7 @@ import com.streamvault.domain.model.StalkerProtocolFamily
 import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.domain.model.StalkerTransportMode
 import com.streamvault.domain.model.XmltvTimezonePolicy
+import com.streamvault.domain.model.EpgSourceOrigin
 
 @Entity(
     tableName = "m3u_classification_overrides",
@@ -1202,7 +1203,10 @@ data class EpgSourceEntity(
     @ColumnInfo(name = "last_modified_header") val lastModifiedHeader: String? = null,
     @ColumnInfo(name = "timezone_policy")
     val timezonePolicy: XmltvTimezonePolicy = XmltvTimezonePolicy.REQUIRE_OFFSET,
-    @ColumnInfo(name = "timezone_id") val timezoneId: String? = null
+    @ColumnInfo(name = "timezone_id") val timezoneId: String? = null,
+    /** Who created the source; playlist sync only unassigns [EpgSourceOrigin.PLAYLIST] rows. */
+    @ColumnInfo(name = "origin", defaultValue = "'USER'")
+    val origin: EpgSourceOrigin = EpgSourceOrigin.USER
 )
 
 // ── Provider ↔ EPG Source Assignment ───────────────────────────────

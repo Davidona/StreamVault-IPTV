@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Felvétel ütemezve: %1$s. Az Android napi 6 órára korlátozza a háttérben történő felvételt, ezért idő előtt leállhat. Az alkalmazás megnyitása visszaállítja a korlátot.</string>
+    <string name="live_sports_session_sprint_qualifying">Sprintkvalifikáció</string>
+    <string name="live_sports_session_practice">Szabadedzés</string>
+    <string name="live_sports_session_practice_numbered">%1$d. szabadedzés</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Időmérő</string>
+    <string name="live_sports_session_race">Futam</string>
+    <string name="live_sports_session_final_round">Utolsó forduló</string>
+    <string name="live_sports_session_round">%1$d. forduló</string>
+    <string name="live_sports_session_day">%1$d. nap</string>
+    <string name="live_sports_session_final_day">Utolsó nap</string>
+    <string name="live_sports_session_round_of">Legjobb %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">%1$d. negyeddöntő</string>
+    <string name="live_sports_session_quarterfinals">Negyeddöntők</string>
+    <string name="live_sports_session_semifinals">Elődöntők</string>
+    <string name="live_sports_session_final">Döntő</string>
+    <string name="live_sports_session_early_prelims">Korai előmeccsek</string>
+    <string name="live_sports_session_main_card">Főkártya</string>
+    <string name="live_sports_session_prelims">Előmeccsek</string>
+    <string name="live_sports_session_stage">%1$d. szakasz</string>
+    <string name="live_sports_session_group_stage">Csoportkör</string>
 </resources>

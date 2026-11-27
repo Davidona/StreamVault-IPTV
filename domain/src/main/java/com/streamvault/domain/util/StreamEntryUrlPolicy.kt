@@ -4,7 +4,7 @@ import java.net.URI
 import java.util.Locale
 
 object StreamEntryUrlPolicy {
-    private val allowedSchemes = setOf("http", "https", "rtsp", "rtsps", "rtmp", "file", "content")
+    private val allowedSchemes = setOf("http", "https", "rtsp", "rtsps", "rtmp", "udp", "rtp", "file", "content")
     private val schemePattern = Regex("^([A-Za-z][A-Za-z0-9+.-]*):")
     private const val HEX_DIGITS = "0123456789ABCDEF"
 

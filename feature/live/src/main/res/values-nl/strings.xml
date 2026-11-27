@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Opname gepland: %1$s. Android beperkt opnemen op de achtergrond tot 6 uur per dag, dus de opname kan vroegtijdig stoppen. Door de app te openen wordt de limiet gereset.</string>
+    <string name="live_sports_session_sprint_qualifying">Sprintkwalificatie</string>
+    <string name="live_sports_session_practice">Training</string>
+    <string name="live_sports_session_practice_numbered">Training %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Kwalificatie</string>
+    <string name="live_sports_session_race">Race</string>
+    <string name="live_sports_session_final_round">Slotronde</string>
+    <string name="live_sports_session_round">Ronde %1$d</string>
+    <string name="live_sports_session_day">Dag %1$d</string>
+    <string name="live_sports_session_final_day">Laatste dag</string>
+    <string name="live_sports_session_round_of">Laatste %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Kwartfinale %1$d</string>
+    <string name="live_sports_session_quarterfinals">Kwartfinales</string>
+    <string name="live_sports_session_semifinals">Halve finales</string>
+    <string name="live_sports_session_final">Finale</string>
+    <string name="live_sports_session_early_prelims">Vroege voorrondes</string>
+    <string name="live_sports_session_main_card">Hoofdkaart</string>
+    <string name="live_sports_session_prelims">Voorrondes</string>
+    <string name="live_sports_session_stage">Etappe %1$d</string>
+    <string name="live_sports_session_group_stage">Groepsfase</string>
 </resources>

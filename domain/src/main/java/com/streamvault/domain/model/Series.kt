@@ -46,7 +46,11 @@ enum class SeriesCatalogOrigin {
 
 data class Season(
     val seasonNumber: Int,
-    val name: String = "Season $seasonNumber",
+    /**
+     * The provider's own season name, or null when it has none. The UI then shows its localized
+     * "Season N" label for [seasonNumber]; the data layer never invents an English name.
+     */
+    val name: String? = null,
     val coverUrl: String? = null,
     val episodes: List<Episode> = emptyList(),
     val airDate: String? = null,

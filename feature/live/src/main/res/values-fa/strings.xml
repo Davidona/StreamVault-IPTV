@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">ضبط زمانبندی شد: %1$s. Android ضبط در پس‌زمینه را به ۶ ساعت در روز محدود می‌کند، بنابراین ممکن است زودتر متوقف شود. باز کردن برنامه این محدودیت را بازنشانی می‌کند.</string>
+    <string name="live_sports_session_sprint_qualifying">تعیین خط اسپرینت</string>
+    <string name="live_sports_session_practice">تمرین</string>
+    <string name="live_sports_session_practice_numbered">تمرین %1$d</string>
+    <string name="live_sports_session_sprint">اسپرینت</string>
+    <string name="live_sports_session_qualifying">تعیین خط</string>
+    <string name="live_sports_session_race">مسابقه</string>
+    <string name="live_sports_session_final_round">دور نهایی</string>
+    <string name="live_sports_session_round">دور %1$d</string>
+    <string name="live_sports_session_day">روز %1$d</string>
+    <string name="live_sports_session_final_day">روز پایانی</string>
+    <string name="live_sports_session_round_of">دور %1$d نفر آخر</string>
+    <string name="live_sports_session_quarterfinal_numbered">یک‌چهارم نهایی %1$d</string>
+    <string name="live_sports_session_quarterfinals">یک‌چهارم نهایی</string>
+    <string name="live_sports_session_semifinals">نیمه‌نهایی</string>
+    <string name="live_sports_session_final">فینال</string>
+    <string name="live_sports_session_early_prelims">مسابقات مقدماتی اولیه</string>
+    <string name="live_sports_session_main_card">کارت اصلی</string>
+    <string name="live_sports_session_prelims">مسابقات مقدماتی</string>
+    <string name="live_sports_session_stage">مرحله %1$d</string>
+    <string name="live_sports_session_group_stage">مرحله گروهی</string>
 </resources>

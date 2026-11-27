@@ -404,4 +404,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">กำหนดเวลาบันทึกแล้ว: %1$s Android จำกัดการบันทึกในเบื้องหลังไว้ที่ 6 ชั่วโมงต่อวัน จึงอาจหยุดก่อนกำหนด การเปิดแอปจะรีเซ็ตขีดจำกัด</string>
+    <string name="live_sports_session_sprint_qualifying">สปรินต์รอบคัดเลือก</string>
+    <string name="live_sports_session_practice">ฝึกซ้อม</string>
+    <string name="live_sports_session_practice_numbered">ฝึกซ้อม %1$d</string>
+    <string name="live_sports_session_sprint">สปรินต์</string>
+    <string name="live_sports_session_qualifying">รอบคัดเลือก</string>
+    <string name="live_sports_session_race">การแข่งขัน</string>
+    <string name="live_sports_session_final_round">รอบสุดท้าย</string>
+    <string name="live_sports_session_round">รอบที่ %1$d</string>
+    <string name="live_sports_session_day">วันที่ %1$d</string>
+    <string name="live_sports_session_final_day">วันสุดท้าย</string>
+    <string name="live_sports_session_round_of">รอบ %1$d ทีมสุดท้าย</string>
+    <string name="live_sports_session_quarterfinal_numbered">รอบก่อนรองชนะเลิศ %1$d</string>
+    <string name="live_sports_session_quarterfinals">รอบก่อนรองชนะเลิศ</string>
+    <string name="live_sports_session_semifinals">รอบรองชนะเลิศ</string>
+    <string name="live_sports_session_final">รอบชิงชนะเลิศ</string>
+    <string name="live_sports_session_early_prelims">ไฟต์รองช่วงต้น</string>
+    <string name="live_sports_session_main_card">การ์ดหลัก</string>
+    <string name="live_sports_session_prelims">ไฟต์รอง</string>
+    <string name="live_sports_session_stage">สเตจที่ %1$d</string>
+    <string name="live_sports_session_group_stage">รอบแบ่งกลุ่ม</string>
 </resources>

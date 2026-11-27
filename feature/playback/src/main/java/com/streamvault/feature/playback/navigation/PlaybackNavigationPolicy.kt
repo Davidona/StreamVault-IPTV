@@ -10,6 +10,8 @@ private val supportedStreamSchemes = setOf(
     "rtmp",
     "rtsps",
     "mms",
+    "udp",
+    "rtp",
     "xtream",
     "stalker",
     "content",

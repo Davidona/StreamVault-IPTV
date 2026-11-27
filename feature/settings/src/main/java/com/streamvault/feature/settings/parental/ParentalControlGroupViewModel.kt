@@ -59,6 +59,15 @@ class ParentalControlGroupViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     private val _pendingProtection = MutableStateFlow<Map<String, Boolean>>(emptyMap())
     private val _userMessage = MutableStateFlow<String?>(null)
+    private val _showUnsavedChangesPrompt = MutableStateFlow(false)
+    private val _exitRequested = MutableStateFlow(false)
+    private var exitAfterSave = false
+
+    /** True while the "unsaved category lock changes" prompt is shown after Back. */
+    val showUnsavedChangesPrompt: StateFlow<Boolean> = _showUnsavedChangesPrompt.asStateFlow()
+
+    /** True once the screen may leave; the UI navigates back and calls [onExitHandled]. */
+    val exitRequested: StateFlow<Boolean> = _exitRequested.asStateFlow()
 
     private val hiddenCategoriesByType = combine(
         preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE),
@@ -127,6 +136,46 @@ class ParentalControlGroupViewModel @Inject constructor(
 
     fun resetProtectionChanges() {
         _pendingProtection.value = emptyMap()
+    }
+
+    /** Back was pressed: leave at once, or ask first when lock changes are still pending. */
+    fun requestExit() {
+        if (_pendingProtection.value.isEmpty()) {
+            _exitRequested.value = true
+        } else {
+            _showUnsavedChangesPrompt.value = true
+        }
+    }
+
+    /** "Keep editing" in the prompt: stay on the screen with the pending changes intact. */
+    fun keepEditing() {
+        _showUnsavedChangesPrompt.value = false
+        exitAfterSave = false
+    }
+
+    /** "Discard" in the prompt: drop the pending changes and leave. */
+    fun discardChangesAndExit() {
+        _pendingProtection.value = emptyMap()
+        _showUnsavedChangesPrompt.value = false
+        exitAfterSave = false
+        _exitRequested.value = true
+    }
+
+    /**
+     * "Save" in the prompt: the UI now asks for the PIN. A fully successful save then leaves
+     * the screen; a cancelled PIN entry ([cancelSaveAndExit]) or a failed save stays.
+     */
+    fun saveAndExitRequested() {
+        _showUnsavedChangesPrompt.value = false
+        exitAfterSave = true
+    }
+
+    fun cancelSaveAndExit() {
+        exitAfterSave = false
+    }
+
+    fun onExitHandled() {
+        _exitRequested.value = false
     }
 
     fun toggleCategoryHidden(item: CategoryControlItem) {
@@ -212,9 +261,14 @@ class ParentalControlGroupViewModel @Inject constructor(
                 // Keep only the changes that still need saving so the pending count stays accurate.
                 _pendingProtection.update { pending -> pending - savedKeys }
                 _userMessage.value = appContext.getString(R.string.settings_msg_category_lock_partial)
+                exitAfterSave = false
             } else {
                 _pendingProtection.value = emptyMap()
                 _userMessage.value = appContext.getString(R.string.settings_msg_category_lock_saved)
+                if (exitAfterSave) {
+                    exitAfterSave = false
+                    _exitRequested.value = true
+                }
             }
         }
     }

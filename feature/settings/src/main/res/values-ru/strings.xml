@@ -1160,4 +1160,10 @@
     <string name="settings_speedtest_no_data">Тестовый сервер не вернул данные</string>
     <string name="settings_msg_xtream_text_decoding_changed">Декодирование текста Xtream изменено. Один раз обновите каждого поставщика Xtream, чтобы заново импортировать названия.</string>
     <string name="settings_recording_failure_time_limit">Остановлена досрочно из-за суточного лимита Android в 6 часов на запись в фоновом режиме.</string>
+    <string name="settings_category_lock_unsaved_title">Сохранить изменения блокировки категорий?</string>
+    <string name="settings_category_lock_unsaved_body">Вы изменили блокировку категорий, но ещё не сохранили изменения.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Продолжить редактирование</string>
+    <string name="settings_category_lock_unsaved_discard">Отменить изменения</string>
+    <string name="settings_pause_downloads_during_playback">Приостанавливать загрузки во время воспроизведения</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Текущие загрузки приостанавливаются во время воспроизведения видео и возобновляются, когда вы выходите из плеера.</string>
 </resources>

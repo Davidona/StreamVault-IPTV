@@ -1152,4 +1152,10 @@
     <string name="settings_speedtest_no_data">परीक्षण सर्वर ने कोई डेटा नहीं लौटाया</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream टेक्स्ट डिकोडिंग बदल गई है। शीर्षक दोबारा आयात करने के लिए हर Xtream प्रदाता को एक बार रीफ़्रेश करें।</string>
     <string name="settings_recording_failure_time_limit">बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा के कारण समय से पहले रोकी गई।</string>
+    <string name="settings_category_lock_unsaved_title">श्रेणी लॉक के बदलाव सहेजें?</string>
+    <string name="settings_category_lock_unsaved_body">आपने श्रेणी लॉक बदले हैं, लेकिन अभी तक उन्हें सहेजा नहीं है।</string>
+    <string name="settings_category_lock_unsaved_keep_editing">संपादन जारी रखें</string>
+    <string name="settings_category_lock_unsaved_discard">छोड़ें</string>
+    <string name="settings_pause_downloads_during_playback">चलाते समय डाउनलोड रोकें</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">वीडियो चलने के दौरान जारी डाउनलोड रुक जाते हैं और प्लेयर छोड़ने पर फिर से शुरू हो जाते हैं।</string>
 </resources>

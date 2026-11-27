@@ -473,6 +473,13 @@ public fun LazyListScope.settingsPlaybackSection(
                     onCheckedChange = viewModel::setPlayerMediaSessionEnabled,
                     modifier = if (targetItemId == "playback.media_session") targetFocusModifier else Modifier,
                 )
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_pause_downloads_during_playback),
+                    value = stringResource(R.string.settings_pause_downloads_during_playback_subtitle),
+                    checked = uiState.pauseDownloadsDuringPlayback,
+                    onCheckedChange = viewModel::setPauseDownloadsDuringPlayback,
+                    modifier = if (targetItemId == "playback.pause_downloads") targetFocusModifier else Modifier,
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_external_playback),
                     value = externalPlaybackModeLabel,

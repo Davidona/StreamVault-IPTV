@@ -6,6 +6,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.model.XmltvTimezonePolicy
+import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
 import kotlinx.coroutines.CancellationException
@@ -244,14 +245,14 @@ internal class M3uCatalogSyncExecutor(
         val existingSourcesByUrl = epgSourceRepository.getAllSources().first().associateBy { it.url }
         val currentAssignments = epgSourceRepository.getAssignmentsForProvider(provider.id).first()
         val assignedSourceIds = currentAssignments.mapTo(mutableSetOf()) { it.epgSourceId }
-        // Reconcile: playlist-derived assignments (named "Playlist EPG N" when auto-added) whose URL
-        // is no longer advertised by the playlist header are removed so stale feeds stop syncing.
+        // Reconcile: playlist-derived assignments (origin PLAYLIST) whose URL is no longer
+        // advertised by the playlist header are removed so stale feeds stop syncing.
         // The playlist header guide is the provider's own guide, so SKIP mode unassigns it and
         // does not add it; sources the user assigned keep refreshing.
         val skipProviderGuide = provider.epgSyncMode == ProviderEpgSyncMode.SKIP
         val headerUrls = if (skipProviderGuide) emptySet() else stats.header.tvgUrls.toSet()
         currentAssignments
-            .filter { it.epgSourceName.startsWith(PLAYLIST_EPG_SOURCE_NAME_PREFIX) && it.epgSourceUrl !in headerUrls }
+            .filter { it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls }
             .forEach { stale ->
                 try {
                     epgSourceRepository.unassignSourceFromProvider(provider.id, stale.epgSourceId)
@@ -270,7 +271,8 @@ internal class M3uCatalogSyncExecutor(
                         "$PLAYLIST_EPG_SOURCE_NAME_PREFIX${priority + 1}",
                         url,
                         // Playlist feeds are commonly offset-less; the XMLTV convention for that is UTC.
-                        timezonePolicy = XmltvTimezonePolicy.UTC
+                        timezonePolicy = XmltvTimezonePolicy.UTC,
+                        origin = EpgSourceOrigin.PLAYLIST
                     )
                 ) {
                     is Result.Success -> addResult.data

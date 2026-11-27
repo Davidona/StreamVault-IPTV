@@ -38,6 +38,8 @@ class ExternalPlayerLauncherTest {
             "rtmp://example.com/live",
             "rtsps://example.com/live",
             "mms://example.com/live",
+            "udp://@239.0.0.1:1234",
+            "rtp://239.0.0.1:5000",
             "content://media/external/video/media/1",
             "file:///sdcard/Movies/video.mp4",
         ).forEach { url ->
@@ -66,5 +68,14 @@ class ExternalPlayerLauncherTest {
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
         assertThat(intent.type).isEqualTo("video/mp2t")
         assertThat(intent.categories).contains(Intent.CATEGORY_BROWSABLE)
+    }
+
+    @Test
+    fun `multicast udp and rtp URLs launch as transport streams`() {
+        listOf("udp://@239.0.0.1:1234", "RTP://239.0.0.1:5000").forEach { url ->
+            val intent = checkNotNull(ExternalPlayerLauncher.buildExternalPlayerIntent(url))
+            assertThat(intent.type).isEqualTo("video/mp2t")
+            assertThat(ExternalPlayerLauncher.isExternalPlayerLaunchUrl(url)).isTrue()
+        }
     }
 }

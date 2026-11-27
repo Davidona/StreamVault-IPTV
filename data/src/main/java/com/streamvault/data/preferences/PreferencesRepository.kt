@@ -571,6 +571,7 @@ class PreferencesRepository @Inject constructor(
         val RECORDING_PADDING_BEFORE_MINUTES = intPreferencesKey("recording_padding_before_minutes")
         val RECORDING_PADDING_AFTER_MINUTES = intPreferencesKey("recording_padding_after_minutes")
         val DOWNLOAD_TREE_URI = stringPreferencesKey("download_tree_uri")
+        val PAUSE_DOWNLOADS_DURING_PLAYBACK = booleanPreferencesKey("pause_downloads_during_playback")
         val MAX_CONCURRENT_STREAMS = intPreferencesKey("max_concurrent_streams")
         val LAST_APP_UPDATE_CHECK_TIMESTAMP = longPreferencesKey("last_app_update_check_timestamp")
         val LAST_APP_UPDATE_ATTEMPT_TIMESTAMP = longPreferencesKey("last_app_update_attempt_timestamp")
@@ -1239,6 +1240,10 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.RECORDING_WIFI_ONLY] ?: false
     }
 
+    override val pauseDownloadsDuringPlayback: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PAUSE_DOWNLOADS_DURING_PLAYBACK] ?: false
+    }
+
     override val recordingPaddingBeforeMinutes: Flow<Int> = context.dataStore.data.map { preferences ->
         (preferences[PreferencesKeys.RECORDING_PADDING_BEFORE_MINUTES] ?: 0).coerceIn(0, 30)
     }
@@ -1260,6 +1265,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setZapAutoRevert(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.ZAP_AUTO_REVERT] = enabled
+        }
+    }
+
+    override suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PAUSE_DOWNLOADS_DURING_PLAYBACK] = enabled
         }
     }
 

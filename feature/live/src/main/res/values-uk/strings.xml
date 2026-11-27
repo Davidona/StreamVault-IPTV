@@ -404,4 +404,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Запис заплановано: %1$s. Android обмежує запис у фоновому режимі 6 годинами на добу, тому він може зупинитися достроково. Відкриття застосунку скидає ліміт.</string>
+    <string name="live_sports_session_sprint_qualifying">Спринт-кваліфікація</string>
+    <string name="live_sports_session_practice">Тренування</string>
+    <string name="live_sports_session_practice_numbered">Тренування %1$d</string>
+    <string name="live_sports_session_sprint">Спринт</string>
+    <string name="live_sports_session_qualifying">Кваліфікація</string>
+    <string name="live_sports_session_race">Гонка</string>
+    <string name="live_sports_session_final_round">Фінальний раунд</string>
+    <string name="live_sports_session_round">Раунд %1$d</string>
+    <string name="live_sports_session_day">День %1$d</string>
+    <string name="live_sports_session_final_day">Останній день</string>
+    <string name="live_sports_session_round_of">Раунд %1$d найсильніших</string>
+    <string name="live_sports_session_quarterfinal_numbered">Чвертьфінал %1$d</string>
+    <string name="live_sports_session_quarterfinals">Чвертьфінали</string>
+    <string name="live_sports_session_semifinals">Півфінали</string>
+    <string name="live_sports_session_final">Фінал</string>
+    <string name="live_sports_session_early_prelims">Ранні попередні бої</string>
+    <string name="live_sports_session_main_card">Головний кард</string>
+    <string name="live_sports_session_prelims">Попередні бої</string>
+    <string name="live_sports_session_stage">Етап %1$d</string>
+    <string name="live_sports_session_group_stage">Груповий етап</string>
 </resources>

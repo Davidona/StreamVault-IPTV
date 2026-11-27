@@ -1152,4 +1152,10 @@
     <string name="settings_speedtest_no_data">Walang ibinalik na data ang test server</string>
     <string name="settings_msg_xtream_text_decoding_changed">Nagbago ang pag-decode ng text ng Xtream. I-refresh nang isang beses ang bawat Xtream provider para ma-import muli ang mga pamagat.</string>
     <string name="settings_recording_failure_time_limit">Maagang itinigil dahil sa 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background.</string>
+    <string name="settings_category_lock_unsaved_title">I-save ang mga pagbabago sa lock ng kategorya?</string>
+    <string name="settings_category_lock_unsaved_body">Binago mo ang mga lock ng kategorya pero hindi mo pa nase-save ang mga ito.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Ituloy ang pag-edit</string>
+    <string name="settings_category_lock_unsaved_discard">Itapon</string>
+    <string name="settings_pause_downloads_during_playback">I-pause ang mga download habang nagpe-play</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Napo-pause ang mga kasalukuyang download habang nagpe-play ang video at magpapatuloy kapag umalis ka sa player.</string>
 </resources>

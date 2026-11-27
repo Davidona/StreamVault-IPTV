@@ -272,7 +272,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -3505,8 +3505,22 @@ interface ProgramDao {
     @Query("DELETE FROM programs WHERE provider_id = :providerId")
     suspend fun deleteByProvider(providerId: Long)
 
-    @Query("UPDATE programs SET provider_id = :targetProviderId WHERE provider_id = :sourceProviderId")
-    suspend fun moveToProvider(sourceProviderId: Long, targetProviderId: Long)
+    /** Deletes at most [limit] rows of [providerId]; callers loop so no single statement is huge. */
+    @Query("DELETE FROM programs WHERE id IN (SELECT id FROM programs WHERE provider_id = :providerId LIMIT :limit)")
+    suspend fun deleteByProviderChunk(providerId: Long, limit: Int): Int
+
+    @Query("SELECT DISTINCT channel_id FROM programs WHERE provider_id = :providerId")
+    suspend fun getChannelIdsForProvider(providerId: Long): List<String>
+
+    @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id IN (:channelIds)")
+    suspend fun deleteForChannels(providerId: Long, channelIds: List<String>): Int
+
+    /** Moves the staged rows of [channelIds] from [sourceProviderId] to [targetProviderId]. */
+    @Query(
+        "UPDATE programs SET provider_id = :targetProviderId " +
+            "WHERE provider_id = :sourceProviderId AND channel_id IN (:channelIds)"
+    )
+    suspend fun moveChannelsToProvider(sourceProviderId: Long, targetProviderId: Long, channelIds: List<String>): Int
 
     @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId")
     suspend fun deleteForChannel(providerId: Long, channelId: String)
@@ -4137,7 +4151,7 @@ interface EpgSourceDao {
 @Dao
 abstract class ProviderEpgSourceDao {
     @Query("""
-        SELECT pes.*, es.name AS epg_source_name, es.url AS epg_source_url
+        SELECT pes.*, es.name AS epg_source_name, es.url AS epg_source_url, es.origin AS epg_source_origin
         FROM provider_epg_sources pes
         JOIN epg_sources es ON es.id = pes.epg_source_id
         WHERE pes.provider_id = :providerId
@@ -4195,7 +4209,10 @@ data class ProviderEpgSourceWithDetails(
     val priority: Int,
     val enabled: Boolean,
     @ColumnInfo(name = "epg_source_name") val epgSourceName: String,
-    @ColumnInfo(name = "epg_source_url") val epgSourceUrl: String
+    @ColumnInfo(name = "epg_source_url") val epgSourceUrl: String,
+    @ColumnInfo(name = "epg_source_origin")
+    val epgSourceOrigin: com.streamvault.domain.model.EpgSourceOrigin =
+        com.streamvault.domain.model.EpgSourceOrigin.USER
 )
 
 @Dao

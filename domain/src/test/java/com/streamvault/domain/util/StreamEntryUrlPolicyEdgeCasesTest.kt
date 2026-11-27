@@ -130,7 +130,7 @@ class StreamEntryUrlPolicyEdgeCasesTest {
 
     @Test
     fun `all documented schemes are allowed regardless of case`() {
-        listOf("http", "https", "rtsp", "rtsps", "rtmp", "file", "content").forEach { scheme ->
+        listOf("http", "https", "rtsp", "rtsps", "rtmp", "udp", "rtp", "file", "content").forEach { scheme ->
             assertThat(StreamEntryUrlPolicy.isAllowedScheme(scheme)).isTrue()
             assertThat(StreamEntryUrlPolicy.isAllowedScheme(scheme.uppercase())).isTrue()
         }
@@ -138,11 +138,18 @@ class StreamEntryUrlPolicyEdgeCasesTest {
 
     @Test
     fun `dangerous or unknown schemes are not allowed`() {
-        listOf("javascript", "data", "ftp", "acestream", "udp", "intent", "").forEach { scheme ->
+        listOf("javascript", "data", "ftp", "acestream", "intent", "").forEach { scheme ->
             assertThat(StreamEntryUrlPolicy.isAllowedScheme(scheme)).isFalse()
         }
         assertThat(StreamEntryUrlPolicy.isAllowed("javascript:alert(1)")).isFalse()
         assertThat(StreamEntryUrlPolicy.isAllowed("data:text/plain,hello")).isFalse()
+    }
+
+    @Test
+    fun `multicast udp and rtp stream links are allowed`() {
+        assertThat(StreamEntryUrlPolicy.isAllowed("udp://@239.0.0.1:1234")).isTrue()
+        assertThat(StreamEntryUrlPolicy.isAllowed("udp://239.0.0.1:1234")).isTrue()
+        assertThat(StreamEntryUrlPolicy.isAllowed("rtp://@232.1.1.1:5000")).isTrue()
     }
 
     @Test

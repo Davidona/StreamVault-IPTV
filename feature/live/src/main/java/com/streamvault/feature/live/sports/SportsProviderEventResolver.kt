@@ -377,7 +377,7 @@ internal class SportsProviderEventResolver @Inject constructor(
         append('|')
         append(leagueInfo?.id ?: league?.let(SportsTextNormalizer::normalize).orEmpty())
         append('|')
-        append(session?.let(SportsTextNormalizer::normalize).orEmpty())
+        append(session?.identityCode.orEmpty())
         if (competitors.isEmpty()) {
             append('|')
             append(SportsProgrammeClassifier.canonicalEventTitle(title))

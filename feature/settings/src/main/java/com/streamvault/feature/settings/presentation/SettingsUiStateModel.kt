@@ -166,6 +166,7 @@ data class SettingsUiState(
     val recordingItems: List<RecordingItem> = emptyList(),
     val recordingStorageState: RecordingStorageState = RecordingStorageState(),
     val wifiOnlyRecording: Boolean = false,
+    val pauseDownloadsDuringPlayback: Boolean = false,
     val recordingPaddingBeforeMinutes: Int = 0,
     val recordingPaddingAfterMinutes: Int = 0,
     val hideStremioAddons: Boolean = false,

@@ -197,3 +197,43 @@ class PlaybackCodecSelector(
     }
 }
 
+
+/**
+ * Video codec selector for AUTO decoder mode. Media3's default order is kept, except that decoders
+ * recorded as known-bad on this device (compatibility history) or that already failed in this
+ * session are skipped, and a software fallback policy moves software decoders to the front.
+ * It never returns an empty list when the platform offers decoders: if every candidate is avoided,
+ * the original list is kept so playback can still try.
+ */
+@UnstableApi
+class AutoModeVideoCodecSelector(
+    private val delegate: MediaCodecSelector = MediaCodecSelector.DEFAULT,
+    private val policyProvider: () -> ActiveDecoderPolicy,
+    private val avoidedDecoderProvider: () -> Set<String>
+) : MediaCodecSelector {
+    override fun getDecoderInfos(
+        mimeType: String,
+        requiresSecureDecoder: Boolean,
+        requiresTunnelingDecoder: Boolean
+    ): MutableList<MediaCodecInfo> = orderAutoModeDecoders(
+        infos = delegate.getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder),
+        policy = policyProvider(),
+        avoidedDecoderNames = avoidedDecoderProvider()
+    ).toMutableList()
+}
+
+@UnstableApi
+internal fun orderAutoModeDecoders(
+    infos: List<MediaCodecInfo>,
+    policy: ActiveDecoderPolicy,
+    avoidedDecoderNames: Set<String>
+): List<MediaCodecInfo> {
+    val avoided = avoidedDecoderNames.map { it.lowercase(Locale.ROOT) }.toSet()
+    val candidates = infos.filterNot { it.name.lowercase(Locale.ROOT) in avoided }.ifEmpty { infos }
+    return when (policy) {
+        ActiveDecoderPolicy.SOFTWARE_PREFERRED,
+        ActiveDecoderPolicy.COMPATIBILITY ->
+            candidates.sortedBy { if (PlaybackCodecSelector.isSoftwareCodec(it.name)) 0 else 1 }
+        else -> candidates
+    }
+}

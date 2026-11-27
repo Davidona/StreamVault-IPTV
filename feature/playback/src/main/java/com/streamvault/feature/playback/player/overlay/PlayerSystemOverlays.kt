@@ -104,6 +104,7 @@ import java.util.Locale
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
+import com.streamvault.core.ui.localization.seasonDisplayName
 
 @Composable
 fun PlayerNoticeBanner(
@@ -1476,7 +1477,7 @@ fun PlayerEpisodeSelectionDialog(
                             PlayerEpisodeStatPill(text = stringResource(R.string.player_episodes_count, totalEpisodeCount))
                             PlayerEpisodeStatPill(
                                 text = selectedEpisode?.let { stringResource(R.string.player_now_on_episode, "S${it.seasonNumber}E${it.episodeNumber}") }
-                                    ?: selectedSeason.name,
+                                    ?: seasonDisplayName(selectedSeason.name, selectedSeason.seasonNumber),
                                 accent = true
                             )
                         }
@@ -1548,7 +1549,7 @@ fun PlayerEpisodeSelectionDialog(
                                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                                             ) {
                                                 Text(
-                                                    text = season.name,
+                                                    text = seasonDisplayName(season.name, season.seasonNumber),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
@@ -1584,7 +1585,7 @@ fun PlayerEpisodeSelectionDialog(
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(
-                                            text = selectedSeason.name,
+                                            text = seasonDisplayName(selectedSeason.name, selectedSeason.seasonNumber),
                                             style = MaterialTheme.typography.titleMedium,
                                             color = Color.White,
                                             fontWeight = FontWeight.Bold

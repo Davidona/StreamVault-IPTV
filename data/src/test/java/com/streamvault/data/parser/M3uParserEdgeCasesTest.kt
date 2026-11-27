@@ -100,15 +100,33 @@ class M3uParserEdgeCasesTest {
                 ACESTREAM://abcdef0123456789
                 #EXTINF:-1,Ftp
                 ftp://files.example.com/movie.mkv
-                #EXTINF:-1,Udp
-                udp://@239.0.0.1:1234
             """.trimIndent().byteInputStream(),
             onEntry = { error("must not be imported") },
             onInvalidEntry = { invalid++ },
             onUnsupportedUrl = { unsupported++ }
         )
-        assertThat(unsupported).isEqualTo(3)
+        assertThat(unsupported).isEqualTo(2)
         assertThat(invalid).isEqualTo(0)
+    }
+
+    @Test
+    fun `multicast udp and rtp channels are imported`() = runBlocking<Unit> {
+        val urls = mutableListOf<String>()
+        var unsupported = 0
+        parser.parseStreaming(
+            inputStream = """
+                #EXTM3U
+                #EXTINF:-1,Udp
+                udp://@239.0.0.1:1234
+                #EXTINF:-1,Rtp
+                rtp://@232.1.1.1:5000
+            """.trimIndent().byteInputStream(),
+            onEntry = { urls += it.url },
+            onInvalidEntry = { },
+            onUnsupportedUrl = { unsupported++ }
+        )
+        assertThat(urls).containsExactly("udp://@239.0.0.1:1234", "rtp://@232.1.1.1:5000").inOrder()
+        assertThat(unsupported).isEqualTo(0)
     }
 
     @Test

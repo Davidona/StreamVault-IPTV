@@ -77,8 +77,8 @@ internal object SportsEventAssembler {
         val leagueIdentitySuffix = leagueIdentity?.let { "|league:$it" }
             .orEmpty()
         val session = representative.classification.session
-            ?: firstNotBlank { firstOrNull { it.classification.session?.isNotBlank() == true }?.classification?.session }
-        val sessionIdentity = session?.let(SportsTextNormalizer::normalize)
+            ?: firstOrNull { it.classification.session?.identityCode?.isNotBlank() == true }?.classification?.session
+        val sessionIdentity = session?.identityCode
             ?.takeIf(String::isNotBlank)
             ?.let { "|session:$it" }
             .orEmpty()
@@ -172,7 +172,7 @@ internal object SportsEventAssembler {
                 minOf(current.confidence, existing.confidence) >= MIN_CONFIDENCE_FOR_CROSS_CHANNEL_MERGE &&
                 compatibleEventTypes(current.eventType, existing.eventType) &&
                 compatibleLeagues(current, existing) &&
-                compatibleLabels(current.session, existing.session) &&
+                current.session.isCompatibleWith(existing.session) &&
                 (currentCompetitors.isEmpty() || existingCompetitors.isEmpty() || currentCompetitors == existingCompetitors)
         }
     }
@@ -190,11 +190,6 @@ internal object SportsEventAssembler {
     private fun compatibleEventTypes(left: SportsEventType, right: SportsEventType): Boolean {
         val competitionTypes = setOf(SportsEventType.LIVE_EVENT, SportsEventType.SCHEDULED_EVENT)
         return if (left in competitionTypes && right in competitionTypes) true else left == right
-    }
-
-    private fun compatibleLabels(left: String?, right: String?): Boolean {
-        if (left.isNullOrBlank() || right.isNullOrBlank()) return true
-        return SportsTextNormalizer.normalize(left) == SportsTextNormalizer.normalize(right)
     }
 
     private fun effectiveStartTolerance(sport: SportType, requestedToleranceMs: Long): Long {

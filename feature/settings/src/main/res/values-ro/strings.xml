@@ -1157,4 +1157,10 @@
     <string name="settings_speedtest_no_data">Serverul de testare nu a returnat date</string>
     <string name="settings_msg_xtream_text_decoding_changed">Decodarea textului Xtream s-a schimbat. Reîmprospătați fiecare furnizor Xtream o dată pentru a reimporta titlurile.</string>
     <string name="settings_recording_failure_time_limit">Oprită prematur de limita zilnică Android de 6 ore pentru înregistrarea în fundal.</string>
+    <string name="settings_category_lock_unsaved_title">Salvați modificările blocărilor de categorii?</string>
+    <string name="settings_category_lock_unsaved_body">Ați modificat blocările categoriilor, dar nu le-ați salvat încă.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Continuați editarea</string>
+    <string name="settings_category_lock_unsaved_discard">Renunțați</string>
+    <string name="settings_pause_downloads_during_playback">Întrerupe descărcările în timpul redării</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Descărcările în curs sunt întrerupte cât timp rulează un videoclip și se reiau când părăsiți playerul.</string>
 </resources>

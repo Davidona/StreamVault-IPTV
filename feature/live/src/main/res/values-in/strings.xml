@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Perekaman dijadwalkan: %1$s. Android membatasi perekaman di latar belakang hingga 6 jam per hari, sehingga perekaman dapat berhenti lebih awal. Membuka aplikasi akan mengatur ulang batas tersebut.</string>
+    <string name="live_sports_session_sprint_qualifying">Kualifikasi Sprint</string>
+    <string name="live_sports_session_practice">Latihan</string>
+    <string name="live_sports_session_practice_numbered">Latihan %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Kualifikasi</string>
+    <string name="live_sports_session_race">Balapan</string>
+    <string name="live_sports_session_final_round">Ronde Final</string>
+    <string name="live_sports_session_round">Ronde %1$d</string>
+    <string name="live_sports_session_day">Hari %1$d</string>
+    <string name="live_sports_session_final_day">Hari Terakhir</string>
+    <string name="live_sports_session_round_of">Babak %1$d Besar</string>
+    <string name="live_sports_session_quarterfinal_numbered">Perempat Final %1$d</string>
+    <string name="live_sports_session_quarterfinals">Perempat Final</string>
+    <string name="live_sports_session_semifinals">Semifinal</string>
+    <string name="live_sports_session_final">Final</string>
+    <string name="live_sports_session_early_prelims">Pra-laga Awal</string>
+    <string name="live_sports_session_main_card">Laga Utama</string>
+    <string name="live_sports_session_prelims">Pra-laga</string>
+    <string name="live_sports_session_stage">Etape %1$d</string>
+    <string name="live_sports_session_group_stage">Fase Grup</string>
 </resources>

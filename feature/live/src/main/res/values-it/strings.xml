@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Registrazione programmata: %1$s. Android limita la registrazione in background a 6 ore al giorno, quindi potrebbe interrompersi in anticipo. Aprire l\'app azzera il limite.</string>
+    <string name="live_sports_session_sprint_qualifying">Qualifiche sprint</string>
+    <string name="live_sports_session_practice">Prove libere</string>
+    <string name="live_sports_session_practice_numbered">Prove libere %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Qualifiche</string>
+    <string name="live_sports_session_race">Gara</string>
+    <string name="live_sports_session_final_round">Giro finale</string>
+    <string name="live_sports_session_round">Giro %1$d</string>
+    <string name="live_sports_session_day">Giorno %1$d</string>
+    <string name="live_sports_session_final_day">Ultimo giorno</string>
+    <string name="live_sports_session_round_of">Turno dei %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Quarto di finale %1$d</string>
+    <string name="live_sports_session_quarterfinals">Quarti di finale</string>
+    <string name="live_sports_session_semifinals">Semifinali</string>
+    <string name="live_sports_session_final">Finale</string>
+    <string name="live_sports_session_early_prelims">Preliminari iniziali</string>
+    <string name="live_sports_session_main_card">Card principale</string>
+    <string name="live_sports_session_prelims">Preliminari</string>
+    <string name="live_sports_session_stage">Tappa %1$d</string>
+    <string name="live_sports_session_group_stage">Fase a gironi</string>
 </resources>

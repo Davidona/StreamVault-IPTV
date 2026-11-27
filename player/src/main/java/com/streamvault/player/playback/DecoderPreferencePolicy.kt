@@ -4,6 +4,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlaybackException
+import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import com.streamvault.domain.model.DecoderMode
 
@@ -65,3 +66,21 @@ class DefaultDecoderPreferencePolicy : DecoderPreferencePolicy {
     }
 }
 
+
+/**
+ * Name of the video MediaCodec that raised [error] (init or runtime failure), if Media3 reported it.
+ * Used in AUTO mode so the next player build skips that decoder and falls back to the next one.
+ */
+@OptIn(UnstableApi::class)
+internal fun failedVideoDecoderName(error: Throwable): String? {
+    val chain = generateSequence(error) { it.cause }.toList()
+    val codecInfo = chain.firstNotNullOfOrNull { throwable ->
+        when (throwable) {
+            is MediaCodecDecoderException -> throwable.codecInfo
+            is MediaCodecRenderer.DecoderInitializationException -> throwable.codecInfo
+            else -> null
+        }
+    } ?: return null
+    if (!MimeTypes.isVideo(codecInfo.mimeType)) return null
+    return codecInfo.name.takeIf { it.isNotBlank() }
+}

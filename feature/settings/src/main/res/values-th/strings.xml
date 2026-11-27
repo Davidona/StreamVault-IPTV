@@ -1149,4 +1149,10 @@
     <string name="settings_speedtest_no_data">เซิร์ฟเวอร์ทดสอบไม่ส่งข้อมูลกลับมา</string>
     <string name="settings_msg_xtream_text_decoding_changed">เปลี่ยนการถอดรหัสข้อความของ Xtream แล้ว รีเฟรชผู้ให้บริการ Xtream แต่ละรายหนึ่งครั้งเพื่อนำเข้าชื่อเรื่องอีกครั้ง</string>
     <string name="settings_recording_failure_time_limit">หยุดก่อนกำหนดเนื่องจากขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลัง</string>
+    <string name="settings_category_lock_unsaved_title">บันทึกการเปลี่ยนแปลงการล็อกหมวดหมู่หรือไม่</string>
+    <string name="settings_category_lock_unsaved_body">คุณเปลี่ยนการล็อกหมวดหมู่แล้วแต่ยังไม่ได้บันทึก</string>
+    <string name="settings_category_lock_unsaved_keep_editing">แก้ไขต่อ</string>
+    <string name="settings_category_lock_unsaved_discard">ละทิ้ง</string>
+    <string name="settings_pause_downloads_during_playback">หยุดการดาวน์โหลดชั่วคราวขณะเล่น</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">การดาวน์โหลดที่กำลังดำเนินอยู่จะหยุดชั่วคราวขณะเล่นวิดีโอ และดำเนินต่อเมื่อคุณออกจากเครื่องเล่น</string>
 </resources>

@@ -142,14 +142,17 @@ class ChannelRepositoryImpl @Inject constructor(
         categoryId: Long,
         limit: Int,
         offset: Int
-    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = false)
+    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = false).channels
+
+    override suspend fun getChannelsPageSnapshot(providerId: Long, limit: Int, offset: Int): ChannelPage =
+        channelPageOneShot(providerId, ChannelRepository.ALL_CHANNELS_ID, limit, offset, withoutErrors = false)
 
     override suspend fun getChannelsWithoutErrorsPageOffset(
         providerId: Long,
         categoryId: Long,
         limit: Int,
         offset: Int
-    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = true)
+    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = true).channels
 
     private suspend fun channelPageOneShot(
         providerId: Long,
@@ -157,7 +160,7 @@ class ChannelRepositoryImpl @Inject constructor(
         limit: Int,
         offset: Int,
         withoutErrors: Boolean
-    ): List<Channel> = withContext(Dispatchers.Default) {
+    ): ChannelPage = withContext(Dispatchers.Default) {
         val settings = currentPresentationSettings()
         val level = preferencesRepository.parentalControlLevel.first()
         val unlockedCats = parentalControlManager.unlockedCategoriesForProvider(providerId).first()
@@ -178,7 +181,7 @@ class ChannelRepositoryImpl @Inject constructor(
             unlockedCats,
             stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
         )
-        applyNumbering(presented, settings.numberingMode, offset)
+        ChannelPage(applyNumbering(presented, settings.numberingMode, offset), rawRowCount = entities.size)
     }
 
     override fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>> =

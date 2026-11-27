@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Naka-iskedyul ang pag-record: %1$s. Nililimitahan ng Android ang pag-record sa background sa 6 na oras bawat araw, kaya maaari itong huminto nang maaga. Nire-reset ang limitasyon kapag binuksan ang app.</string>
+    <string name="live_sports_session_sprint_qualifying">Kwalipikasyon sa Sprint</string>
+    <string name="live_sports_session_practice">Pagsasanay</string>
+    <string name="live_sports_session_practice_numbered">Pagsasanay %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Kwalipikasyon</string>
+    <string name="live_sports_session_race">Karera</string>
+    <string name="live_sports_session_final_round">Huling Round</string>
+    <string name="live_sports_session_round">Round %1$d</string>
+    <string name="live_sports_session_day">Araw %1$d</string>
+    <string name="live_sports_session_final_day">Huling Araw</string>
+    <string name="live_sports_session_round_of">Round ng %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Quarterfinal %1$d</string>
+    <string name="live_sports_session_quarterfinals">Mga Quarterfinal</string>
+    <string name="live_sports_session_semifinals">Mga Semifinal</string>
+    <string name="live_sports_session_final">Huling Laban</string>
+    <string name="live_sports_session_early_prelims">Maagang Paunang Laban</string>
+    <string name="live_sports_session_main_card">Pangunahing Laban</string>
+    <string name="live_sports_session_prelims">Paunang Laban</string>
+    <string name="live_sports_session_stage">Yugto %1$d</string>
+    <string name="live_sports_session_group_stage">Yugto ng Grupo</string>
 </resources>

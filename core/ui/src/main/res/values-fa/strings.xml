@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">منوی پیمایش</string>
+    <string name="season_number_label">فصل %1$d</string>
 </resources>

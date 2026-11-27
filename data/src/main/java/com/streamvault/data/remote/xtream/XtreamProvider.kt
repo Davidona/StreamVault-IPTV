@@ -491,7 +491,7 @@ class XtreamProvider(
                 val seasonMetadata = seasonMetadataByNumber[resolvedSeasonNumber]
                 Season(
                     seasonNumber = resolvedSeasonNumber,
-                    name = seasonMetadata?.name?.takeIf { it.isNotBlank() } ?: "Season $resolvedSeasonNumber",
+                    name = seasonMetadata?.name?.takeIf { it.isNotBlank() },
                     coverUrl = seasonMetadata?.cover,
                     airDate = seasonMetadata?.airDate,
                     episodes = mappedEpisodes,
@@ -505,7 +505,7 @@ class XtreamProvider(
                     val seasonNumber = season.seasonNumber.coerceAtLeast(0)
                     Season(
                         seasonNumber = seasonNumber,
-                        name = season.name.takeIf { it.isNotBlank() } ?: "Season $seasonNumber",
+                        name = season.name.takeIf { it.isNotBlank() },
                         coverUrl = season.cover,
                         airDate = season.airDate,
                         episodes = emptyList(),

@@ -32,6 +32,16 @@ interface ChannelRepository {
     fun getChannelsWithoutErrorsPage(providerId: Long, categoryId: Long = ALL_CHANNELS_ID, limit: Int): Flow<List<Channel>>
     suspend fun getChannelsByCategoryPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
     suspend fun getChannelsWithoutErrorsPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
+
+    /**
+     * One-shot page of all of a provider's channels in a stable order (number, then row id),
+     * for background exporters that must not hold the whole catalogue in memory. The returned
+     * [ChannelPage.rawRowCount] tells whether to ask for the next [offset].
+     */
+    suspend fun getChannelsPageSnapshot(providerId: Long, limit: Int, offset: Int): ChannelPage {
+        val channels = getChannelsByCategoryPageOffset(providerId, ALL_CHANNELS_ID, limit, offset)
+        return ChannelPage(channels, channels.size)
+    }
     fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>>
     fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<ChannelPage>
     fun getCategories(providerId: Long): Flow<List<Category>>

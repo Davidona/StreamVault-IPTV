@@ -122,6 +122,12 @@ internal fun registerRecordingObservers(
     }
 
     scope.launch {
+        preferencesRepository.pauseDownloadsDuringPlayback.collect { enabled ->
+            uiState.update { it.copy(pauseDownloadsDuringPlayback = enabled) }
+        }
+    }
+
+    scope.launch {
         preferencesRepository.recordingPaddingBeforeMinutes.collect { minutes ->
             uiState.update { it.copy(recordingPaddingBeforeMinutes = minutes) }
         }

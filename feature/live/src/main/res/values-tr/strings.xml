@@ -405,4 +405,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Kayıt planlandı: %1$s. Android, arka planda kaydı günde 6 saatle sınırlar; bu nedenle kayıt erken durabilir. Uygulamayı açmak sınırı sıfırlar.</string>
+    <string name="live_sports_session_sprint_qualifying">Sprint Sıralama</string>
+    <string name="live_sports_session_practice">Antrenman</string>
+    <string name="live_sports_session_practice_numbered">%1$d. Antrenman</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Sıralama</string>
+    <string name="live_sports_session_race">Yarış</string>
+    <string name="live_sports_session_final_round">Final Raundu</string>
+    <string name="live_sports_session_round">%1$d. Raunt</string>
+    <string name="live_sports_session_day">%1$d. Gün</string>
+    <string name="live_sports_session_final_day">Son Gün</string>
+    <string name="live_sports_session_round_of">Son %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">%1$d. Çeyrek Final</string>
+    <string name="live_sports_session_quarterfinals">Çeyrek Finaller</string>
+    <string name="live_sports_session_semifinals">Yarı Finaller</string>
+    <string name="live_sports_session_final">Final</string>
+    <string name="live_sports_session_early_prelims">Erken Ön Maçlar</string>
+    <string name="live_sports_session_main_card">Ana Kart</string>
+    <string name="live_sports_session_prelims">Ön Maçlar</string>
+    <string name="live_sports_session_stage">%1$d. Etap</string>
+    <string name="live_sports_session_group_stage">Grup Aşaması</string>
 </resources>

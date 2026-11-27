@@ -1069,6 +1069,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPauseDownloadsDuringPlayback(enabled)
+        }
+    }
+
     fun setRecordingWifiOnly(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setRecordingWifiOnly(enabled)

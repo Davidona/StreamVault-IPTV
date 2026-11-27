@@ -7,6 +7,9 @@ All notable product changes are recorded in this document.
 ### Added
 - Added support for Kodi `inputstream.adaptive.drm_legacy` properties in M3U playlists, including ClearKey pairs and JWK data, DRM license URLs and headers, and manifest-provided license URLs.
 - Added on-screen VOD seek feedback showing the skip direction, cumulative skip time, and the new position on the timeline.
+- Added the setting "Pause downloads while playing" (Settings > Playback). Running downloads pause during playback and resume when you leave the player.
+- Added playback of channels with `udp://` and `rtp://` (multicast) links.
+- Added an unsaved-changes prompt on the category lock screen: pressing Back with pending changes asks whether to save, discard or keep editing.
 
 ### Changed
 - Simplified VOD controls by moving chapter navigation to the chapter list and using Back to dismiss the controls and side sheets.
@@ -215,6 +218,18 @@ All notable product changes are recorded in this document.
 - Fixed plugin install errors such as "HTTP 404" disappearing from the Plugins screen immediately.
 - Fixed recordings that lost their connection being reported as a sign-in problem, and recordings over the provider's connection limit now say so.
 - Fixed some playback errors reading "No decoder available for codec null".
+- Fixed Automatic decoder mode retrying video decoders that had already failed on the device; it now falls back to the next decoder.
+- Fixed live rewind on HLS channels opening a second connection to the provider while you watch live, which could hit single-connection accounts.
+- Fixed live rewind on MPEG-TS channels jumping or freezing at points where the stream reconnected.
+- Fixed live rewind on DASH channels having no audio.
+- Fixed the player not reopening the channel or episode you were watching, at the same position, after Android closed the app in the background.
+- Fixed pending downloads not continuing after a device restart or app update until the app was opened.
+- Fixed guide refreshes locking the database while the new guide was installed; a failed refresh keeps the existing guide.
+- Fixed guide sources added from a playlist being tracked by name, so a renamed one was never removed when the playlist dropped it. Guide sources you added yourself are never removed by a playlist sync.
+- Fixed sports session names (such as "Round 3" or "Main Card") and unnamed seasons ("Season 2") always appearing in English.
+- Fixed opening the guide from a link sometimes showing your last saved view instead of the requested category and time.
+- Fixed Live Channels refreshes loading the whole channel list into memory; only channels that changed are now updated.
+- Fixed Live Channels setup changing the app's active provider. The TV input keeps its own provider when none is active.
 
 ## [1.2.6]
 

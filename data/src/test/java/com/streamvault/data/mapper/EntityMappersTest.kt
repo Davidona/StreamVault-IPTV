@@ -223,4 +223,23 @@ class EntityMappersTest {
         assertThat(lite.remoteContentId).isEqualTo("9001")
         assertThat(lite.remoteSeriesId).isEqualTo("jf-guid")
     }
+
+    // ── EPG source origin ─────────────────────────────────────────
+
+    @Test
+    fun `epg source origin round trips and an old backup without it restores as a user source`() {
+        val playlist = com.streamvault.domain.model.EpgSource(
+            name = "Header guide",
+            url = "http://p/epg.xml",
+            origin = com.streamvault.domain.model.EpgSourceOrigin.PLAYLIST
+        )
+        assertThat(playlist.toEntity().toDomain().origin).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.PLAYLIST)
+
+        // Backups are read with Gson, which leaves fields absent from the JSON null.
+        val legacy = com.google.gson.Gson().fromJson(
+            """{"id":3,"name":"Old","url":"http://u/epg.xml","timezonePolicy":"UTC"}""",
+            com.streamvault.domain.model.EpgSource::class.java
+        )
+        assertThat(legacy.toEntity().origin).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.USER)
+    }
 }

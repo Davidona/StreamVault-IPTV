@@ -14,6 +14,7 @@ fun inferExternalPlayerMimeType(url: String): String {
     val path = normalized.substringBefore("?").substringBefore("#")
     val lower = path.lowercase()
     return when {
+        lower.startsWith("udp://") || lower.startsWith("rtp://") -> "video/mp2t"
         lower.endsWith(".m3u8") -> "application/x-mpegURL"
         lower.endsWith(".ts")   -> "video/mp2t"
         else                    -> "video/*"

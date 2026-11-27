@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Înregistrare programată: %1$s. Android limitează înregistrarea în fundal la 6 ore pe zi, așa că se poate opri prematur. Deschiderea aplicației resetează limita.</string>
+    <string name="live_sports_session_sprint_qualifying">Calificări sprint</string>
+    <string name="live_sports_session_practice">Antrenamente</string>
+    <string name="live_sports_session_practice_numbered">Antrenamentele %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Calificări</string>
+    <string name="live_sports_session_race">Cursă</string>
+    <string name="live_sports_session_final_round">Runda finală</string>
+    <string name="live_sports_session_round">Runda %1$d</string>
+    <string name="live_sports_session_day">Ziua %1$d</string>
+    <string name="live_sports_session_final_day">Ultima zi</string>
+    <string name="live_sports_session_round_of">Runda celor %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Sfertul de finală %1$d</string>
+    <string name="live_sports_session_quarterfinals">Sferturi de finală</string>
+    <string name="live_sports_session_semifinals">Semifinale</string>
+    <string name="live_sports_session_final">Finală</string>
+    <string name="live_sports_session_early_prelims">Gale preliminare timpurii</string>
+    <string name="live_sports_session_main_card">Gala principală</string>
+    <string name="live_sports_session_prelims">Gale preliminare</string>
+    <string name="live_sports_session_stage">Etapa %1$d</string>
+    <string name="live_sports_session_group_stage">Faza grupelor</string>
 </resources>

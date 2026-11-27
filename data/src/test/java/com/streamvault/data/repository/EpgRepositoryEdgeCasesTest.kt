@@ -28,8 +28,10 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.io.IOException
@@ -50,6 +52,13 @@ class EpgRepositoryEdgeCasesTest {
 
     @Before
     fun setUp() {
+        runBlocking {
+            // Mocked suspend DAO calls returning Int would otherwise yield null.
+            whenever(programDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(programDao.deleteForChannels(any(), any())).thenReturn(0)
+            whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
+            whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
+        }
         whenever(xmltvParser.maybeDecompressGzip(any(), any())).thenAnswer { it.getArgument(1) }
         runBlocking {
             whenever(providerDao.getById(any())).thenReturn(null)
@@ -114,7 +123,7 @@ class EpgRepositoryEdgeCasesTest {
         assertThat(result.errorMessageOrNull()).contains("EPG file too large")
         assertThat(result.errorMessageOrNull()).contains("limit")
         verify(programDao, never()).insertAll(any())
-        verify(programDao, never()).moveToProvider(any(), any())
+        verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
     }
 
     @Test
@@ -135,9 +144,9 @@ class EpgRepositoryEdgeCasesTest {
         val result = repository().refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.errorMessageOrNull()).isEqualTo("EPG programmes exceeded safety limit (1000000)")
-        verify(programDao, atLeastOnce()).deleteByProvider(-7L)
-        verify(programDao, never()).deleteByProvider(7L)
-        verify(programDao, never()).moveToProvider(any(), any())
+        verify(programDao, atLeastOnce()).deleteByProviderChunk(eq(-7L), any())
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
+        verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
     }
 
     @Test
@@ -147,8 +156,8 @@ class EpgRepositoryEdgeCasesTest {
         val result = repository().refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.errorMessageOrNull()).isEqualTo("Failed to refresh EPG: connection reset")
-        verify(programDao, atLeastOnce()).deleteByProvider(-7L)
-        verify(programDao, never()).deleteByProvider(7L)
+        verify(programDao, atLeastOnce()).deleteByProviderChunk(eq(-7L), any())
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
     }
 
     @Test
@@ -157,8 +166,8 @@ class EpgRepositoryEdgeCasesTest {
 
         assertThat(result.isError).isTrue()
         assertThat(result.errorMessageOrNull()).contains("HTTP 404")
-        verify(programDao, never()).deleteByProvider(7L)
-        verify(programDao, never()).moveToProvider(any(), any())
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
+        verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
     }
 
     // ── catalog filter ─────────────────────────────────────────────
@@ -172,8 +181,8 @@ class EpgRepositoryEdgeCasesTest {
 
         assertThat(result.errorMessageOrNull()).isEqualTo(EpgRepositoryImpl.EMPTY_GUIDE_MESSAGE)
         assertThat(inserted).isEmpty()
-        verify(programDao, never()).deleteByProvider(7L)
-        verify(programDao, never()).moveToProvider(any(), any())
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
+        verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
     }
 
     @Test
@@ -238,7 +247,36 @@ class EpgRepositoryEdgeCasesTest {
         val result = repository(withCatalog = false).refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.isSuccess).isTrue()
-        verify(programDao).moveToProvider(-7L, 7L)
-        verify(programDao).deleteByProvider(7L)
+        verify(programDao).deleteForChannels(7L, listOf("a", "b"))
+        verify(programDao).moveChannelsToProvider(-7L, 7L, listOf("a", "b"))
+        verify(programDao, never()).deleteByProvider(any())
+    }
+
+    @Test
+    fun `the swap runs one short transaction per channel group and drops channels the feed no longer lists`() = runTest {
+        val channels = (1..(EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK + 1)).map { "ch$it" }
+        emitting(*channels.toTypedArray())
+        whenever(programDao.getChannelIdsForProvider(7L)).thenReturn(listOf("ch1", "gone.one"))
+
+        val result = repository(withCatalog = false).refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.isSuccess).isTrue()
+        verify(programDao).moveChannelsToProvider(-7L, 7L, channels.take(EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK))
+        verify(programDao).moveChannelsToProvider(-7L, 7L, channels.drop(EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK))
+        verify(programDao).deleteForChannels(7L, listOf("gone.one"))
+        verify(programDao, never()).deleteByProvider(any())
+    }
+
+    @Test
+    fun `staging is cleared in bounded chunks until a short chunk`() = runTest {
+        whenever(programDao.deleteByProviderChunk(eq(-7L), any()))
+            .thenReturn(EpgRepositoryImpl.PROGRAM_DELETE_CHUNK_ROWS, EpgRepositoryImpl.PROGRAM_DELETE_CHUNK_ROWS, 3)
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { throw IOException("reset") }
+
+        repository().refreshEpg(7L, "https://example.com/epg.xml")
+
+        // Pre-ingest clear loops three times; the failure cleanup then gets a short chunk again.
+        verify(programDao, times(4)).deleteByProviderChunk(-7L, EpgRepositoryImpl.PROGRAM_DELETE_CHUNK_ROWS)
+        verify(programDao, never()).deleteForChannels(any(), any())
     }
 }

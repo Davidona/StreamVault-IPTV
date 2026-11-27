@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">تمت جدولة التسجيل: %1$s. يحدّ Android التسجيل في الخلفية بـ 6 ساعات يوميًا، لذا قد يتوقف مبكرًا. يؤدي فتح التطبيق إلى إعادة ضبط الحد.</string>
+    <string name="live_sports_session_sprint_qualifying">سباق السرعة التأهيلي</string>
+    <string name="live_sports_session_practice">التجارب الحرة</string>
+    <string name="live_sports_session_practice_numbered">التجارب الحرة %1$d</string>
+    <string name="live_sports_session_sprint">سباق السرعة</string>
+    <string name="live_sports_session_qualifying">التأهيل</string>
+    <string name="live_sports_session_race">السباق</string>
+    <string name="live_sports_session_final_round">الجولة الأخيرة</string>
+    <string name="live_sports_session_round">الجولة %1$d</string>
+    <string name="live_sports_session_day">اليوم %1$d</string>
+    <string name="live_sports_session_final_day">اليوم الأخير</string>
+    <string name="live_sports_session_round_of">دور الـ%1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">ربع النهائي %1$d</string>
+    <string name="live_sports_session_quarterfinals">ربع النهائي</string>
+    <string name="live_sports_session_semifinals">نصف النهائي</string>
+    <string name="live_sports_session_final">النهائي</string>
+    <string name="live_sports_session_early_prelims">النزالات التمهيدية المبكرة</string>
+    <string name="live_sports_session_main_card">البطاقة الرئيسية</string>
+    <string name="live_sports_session_prelims">النزالات التمهيدية</string>
+    <string name="live_sports_session_stage">المرحلة %1$d</string>
+    <string name="live_sports_session_group_stage">دور المجموعات</string>
 </resources>

@@ -1151,4 +1151,10 @@
     <string name="settings_speedtest_no_data">Máy chủ kiểm tra không trả về dữ liệu</string>
     <string name="settings_msg_xtream_text_decoding_changed">Cách giải mã văn bản Xtream đã thay đổi. Hãy làm mới từng nhà cung cấp Xtream một lần để nhập lại tiêu đề.</string>
     <string name="settings_recording_failure_time_limit">Đã dừng sớm do giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền.</string>
+    <string name="settings_category_lock_unsaved_title">Lưu thay đổi khóa danh mục?</string>
+    <string name="settings_category_lock_unsaved_body">Bạn đã thay đổi khóa danh mục nhưng chưa lưu.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Tiếp tục chỉnh sửa</string>
+    <string name="settings_category_lock_unsaved_discard">Hủy bỏ</string>
+    <string name="settings_pause_downloads_during_playback">Tạm dừng tải xuống khi đang phát</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Các lượt tải xuống đang chạy sẽ tạm dừng khi video đang phát và tiếp tục khi bạn rời trình phát.</string>
 </resources>

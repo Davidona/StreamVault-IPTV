@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">탐색 메뉴</string>
+    <string name="season_number_label">시즌 %1$d</string>
 </resources>

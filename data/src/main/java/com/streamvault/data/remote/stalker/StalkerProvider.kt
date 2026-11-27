@@ -2797,7 +2797,7 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
                 }
                 Season(
                     seasonNumber = season.seasonNumber.coerceAtLeast(0),
-                    name = season.name.ifBlank { "Season ${season.seasonNumber}" },
+                    name = season.name.takeIf(String::isNotBlank),
                     coverUrl = season.coverUrl,
                     episodes = episodes,
                     episodeCount = episodes.size

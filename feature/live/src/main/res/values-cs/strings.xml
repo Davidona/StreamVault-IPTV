@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Nahrávání naplánováno: %1$s. Android omezuje nahrávání na pozadí na 6 hodin denně, takže může skončit předčasně. Otevřením aplikace se limit obnoví.</string>
+    <string name="live_sports_session_sprint_qualifying">Sprintová kvalifikace</string>
+    <string name="live_sports_session_practice">Trénink</string>
+    <string name="live_sports_session_practice_numbered">Trénink %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Kvalifikace</string>
+    <string name="live_sports_session_race">Závod</string>
+    <string name="live_sports_session_final_round">Finálové kolo</string>
+    <string name="live_sports_session_round">%1$d. kolo</string>
+    <string name="live_sports_session_day">%1$d. den</string>
+    <string name="live_sports_session_final_day">Poslední den</string>
+    <string name="live_sports_session_round_of">Kolo posledních %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Čtvrtfinále %1$d</string>
+    <string name="live_sports_session_quarterfinals">Čtvrtfinále</string>
+    <string name="live_sports_session_semifinals">Semifinále</string>
+    <string name="live_sports_session_final">Finále</string>
+    <string name="live_sports_session_early_prelims">Rané předzápasy</string>
+    <string name="live_sports_session_main_card">Hlavní karta</string>
+    <string name="live_sports_session_prelims">Předzápasy</string>
+    <string name="live_sports_session_stage">%1$d. etapa</string>
+    <string name="live_sports_session_group_stage">Skupinová fáze</string>
 </resources>

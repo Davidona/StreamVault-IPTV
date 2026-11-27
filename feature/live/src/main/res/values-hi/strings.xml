@@ -404,4 +404,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">रिकॉर्डिंग शेड्यूल की गई: %1$s। Android बैकग्राउंड रिकॉर्डिंग को प्रतिदिन 6 घंटे तक सीमित करता है, इसलिए यह समय से पहले रुक सकती है। ऐप खोलने से सीमा रीसेट हो जाती है।</string>
+    <string name="live_sports_session_sprint_qualifying">स्प्रिंट क्वालीफाइंग</string>
+    <string name="live_sports_session_practice">अभ्यास</string>
+    <string name="live_sports_session_practice_numbered">अभ्यास %1$d</string>
+    <string name="live_sports_session_sprint">स्प्रिंट</string>
+    <string name="live_sports_session_qualifying">क्वालीफाइंग</string>
+    <string name="live_sports_session_race">रेस</string>
+    <string name="live_sports_session_final_round">अंतिम राउंड</string>
+    <string name="live_sports_session_round">राउंड %1$d</string>
+    <string name="live_sports_session_day">दिन %1$d</string>
+    <string name="live_sports_session_final_day">अंतिम दिन</string>
+    <string name="live_sports_session_round_of">अंतिम %1$d का राउंड</string>
+    <string name="live_sports_session_quarterfinal_numbered">क्वार्टरफ़ाइनल %1$d</string>
+    <string name="live_sports_session_quarterfinals">क्वार्टरफ़ाइनल</string>
+    <string name="live_sports_session_semifinals">सेमीफ़ाइनल</string>
+    <string name="live_sports_session_final">फ़ाइनल</string>
+    <string name="live_sports_session_early_prelims">शुरुआती प्रारंभिक मुकाबले</string>
+    <string name="live_sports_session_main_card">मुख्य कार्ड</string>
+    <string name="live_sports_session_prelims">प्रारंभिक मुकाबले</string>
+    <string name="live_sports_session_stage">चरण %1$d</string>
+    <string name="live_sports_session_group_stage">ग्रुप चरण</string>
 </resources>

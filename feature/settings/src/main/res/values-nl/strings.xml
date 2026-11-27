@@ -1154,4 +1154,10 @@
     <string name="settings_speedtest_no_data">De testserver gaf geen gegevens terug</string>
     <string name="settings_msg_xtream_text_decoding_changed">De Xtream-tekstdecodering is gewijzigd. Vernieuw elke Xtream-aanbieder één keer om de titels opnieuw te importeren.</string>
     <string name="settings_recording_failure_time_limit">Vroegtijdig gestopt door de dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond.</string>
+    <string name="settings_category_lock_unsaved_title">Wijzigingen in categorievergrendelingen opslaan?</string>
+    <string name="settings_category_lock_unsaved_body">Je hebt categorievergrendelingen gewijzigd maar nog niet opgeslagen.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Verder bewerken</string>
+    <string name="settings_category_lock_unsaved_discard">Negeren</string>
+    <string name="settings_pause_downloads_during_playback">Downloads pauzeren tijdens afspelen</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Lopende downloads worden gepauzeerd terwijl een video wordt afgespeeld en gaan verder wanneer je de speler verlaat.</string>
 </resources>

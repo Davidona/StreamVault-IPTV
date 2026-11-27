@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">已预约录制：%1$s。Android 将后台录制限制为每天 6 小时，因此录制可能提前停止。打开应用会重置该上限。</string>
+    <string name="live_sports_session_sprint_qualifying">冲刺排位赛</string>
+    <string name="live_sports_session_practice">练习赛</string>
+    <string name="live_sports_session_practice_numbered">第 %1$d 次练习赛</string>
+    <string name="live_sports_session_sprint">冲刺赛</string>
+    <string name="live_sports_session_qualifying">排位赛</string>
+    <string name="live_sports_session_race">正赛</string>
+    <string name="live_sports_session_final_round">最终轮</string>
+    <string name="live_sports_session_round">第 %1$d 轮</string>
+    <string name="live_sports_session_day">第 %1$d 天</string>
+    <string name="live_sports_session_final_day">最后一天</string>
+    <string name="live_sports_session_round_of">%1$d 强</string>
+    <string name="live_sports_session_quarterfinal_numbered">四分之一决赛 %1$d</string>
+    <string name="live_sports_session_quarterfinals">四分之一决赛</string>
+    <string name="live_sports_session_semifinals">半决赛</string>
+    <string name="live_sports_session_final">决赛</string>
+    <string name="live_sports_session_early_prelims">早场预赛</string>
+    <string name="live_sports_session_main_card">主赛</string>
+    <string name="live_sports_session_prelims">预赛</string>
+    <string name="live_sports_session_stage">第 %1$d 赛段</string>
+    <string name="live_sports_session_group_stage">小组赛</string>
 </resources>

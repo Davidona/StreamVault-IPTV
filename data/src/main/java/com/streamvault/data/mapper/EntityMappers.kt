@@ -697,7 +697,8 @@ fun EpgSourceEntity.toDomain() = com.streamvault.domain.model.EpgSource(
     etag = etag,
     lastModifiedHeader = lastModifiedHeader,
     timezonePolicy = timezonePolicy,
-    timezoneId = timezoneId
+    timezoneId = timezoneId,
+    origin = origin
 )
 
 fun com.streamvault.domain.model.EpgSource.toEntity() = EpgSourceEntity(
@@ -714,8 +715,17 @@ fun com.streamvault.domain.model.EpgSource.toEntity() = EpgSourceEntity(
     etag = etag,
     lastModifiedHeader = lastModifiedHeader,
     timezonePolicy = timezonePolicy,
-    timezoneId = timezoneId
+    timezoneId = timezoneId,
+    origin = originOrUser()
 )
+
+/**
+ * Gson builds backup entries without running the constructor, so a backup written before the
+ * origin field existed yields null here despite the non-null type.
+ */
+@Suppress("SENSELESS_COMPARISON")
+internal fun com.streamvault.domain.model.EpgSource.originOrUser(): com.streamvault.domain.model.EpgSourceOrigin =
+    if (origin == null) com.streamvault.domain.model.EpgSourceOrigin.USER else origin
 
 // ── Provider EPG Source Assignment ─────────────────────────────────
 
@@ -727,7 +737,8 @@ fun com.streamvault.data.local.dao.ProviderEpgSourceWithDetails.toDomain() =
         priority = priority,
         enabled = enabled,
         epgSourceName = epgSourceName,
-        epgSourceUrl = epgSourceUrl
+        epgSourceUrl = epgSourceUrl,
+        epgSourceOrigin = epgSourceOrigin
     )
 
 fun com.streamvault.domain.model.ProviderEpgSourceAssignment.toEntity() = ProviderEpgSourceEntity(

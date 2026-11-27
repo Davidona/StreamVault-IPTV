@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">नेविगेशन मेन्यू</string>
+    <string name="season_number_label">सीज़न %1$d</string>
 </resources>

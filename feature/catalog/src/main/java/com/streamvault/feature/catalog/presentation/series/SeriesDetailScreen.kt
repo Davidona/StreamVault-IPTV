@@ -90,6 +90,7 @@ import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Result
 import kotlinx.coroutines.launch
 
@@ -376,7 +377,7 @@ private fun SeriesDetailContent(
                                     values = listOf(
                                         series.releaseDate.orEmpty(),
                                         series.genre.orEmpty(),
-                                        selectedSeason?.name.orEmpty()
+                                        selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
                                     )
                                 )
                                 ExternalRatingsStrip(
@@ -466,7 +467,7 @@ private fun SeriesDetailContent(
                                     values = listOf(
                                         series.releaseDate.orEmpty(),
                                         series.genre.orEmpty(),
-                                        selectedSeason?.name.orEmpty()
+                                        selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
                                     )
                                 )
                                 ExternalRatingsStrip(
@@ -574,7 +575,7 @@ private fun SeriesDetailContent(
                         item {
                             DetailSectionHeading(
                                 stringResource(R.string.series_episodes, season.episodes.size),
-                                season.name
+                                seasonDisplayName(season.name, season.seasonNumber)
                             )
                         }
                         val fallbackCover = series.posterUrl ?: series.backdropUrl
@@ -634,7 +635,7 @@ private fun Series.traktNestedListItems(): List<TraktCustomListItem> {
                 tmdbId = showTmdbId,
                 seasonNumber = season.seasonNumber,
             ),
-            title = "$name · ${season.name}",
+            title = "$name · ${seasonDisplayName(season.name, season.seasonNumber)}",
         )
         season.episodes.forEach { episode ->
             if (episode.episodeNumber > 0) {
@@ -754,7 +755,7 @@ fun SeasonChip(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Text(
-            text = season.name,
+            text = seasonDisplayName(season.name, season.seasonNumber),
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal

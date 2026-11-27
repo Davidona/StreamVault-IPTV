@@ -69,6 +69,52 @@ class DownloadHostLauncherTest {
         assertThat(fallbackDownloadHost(DownloadHostTrigger.APP_VISIBLE)).isEqualTo(DownloadHost.NONE)
     }
 
+    @Test
+    fun `background recovery on API 34 and newer tries the job and leaves hosting to the worker when refused`() {
+        assertThat(launcher(sdkInt = 34, jobScheduled = true).startForBackgroundRecovery())
+            .isEqualTo(DownloadHost.USER_INITIATED_JOB)
+        assertThat(launcher(sdkInt = 35, jobScheduled = false).startForBackgroundRecovery())
+            .isEqualTo(DownloadHost.NONE)
+        assertThat(jobRequests).isEqualTo(2)
+        assertThat(serviceStarts).isEmpty()
+    }
+
+    @Test
+    fun `background recovery starts the service only where background starts are allowed`() {
+        assertThat(launcher(sdkInt = 30, jobScheduled = false).startForBackgroundRecovery())
+            .isEqualTo(DownloadHost.FOREGROUND_SERVICE)
+        assertThat(launcher(sdkInt = 31, jobScheduled = false).startForBackgroundRecovery())
+            .isEqualTo(DownloadHost.NONE)
+        assertThat(launcher(sdkInt = 33, jobScheduled = false).startForBackgroundRecovery())
+            .isEqualTo(DownloadHost.NONE)
+        assertThat(serviceStarts).containsExactly(null)
+        assertThat(jobRequests).isEqualTo(0)
+    }
+
+    @Test
+    fun `boot recovery below API 34 starts the dataSync service`() {
+        assertThat(launcher(sdkInt = 33, jobScheduled = false).startForBootRecovery())
+            .isEqualTo(DownloadHost.FOREGROUND_SERVICE)
+        assertThat(serviceStarts).containsExactly(null)
+    }
+
+    @Test
+    fun `boot recovery on API 34 and newer never starts a foreground service`() {
+        assertThat(launcher(sdkInt = 35, jobScheduled = false).startForBootRecovery()).isEqualTo(DownloadHost.NONE)
+        assertThat(serviceStarts).isEmpty()
+    }
+
+    @Test
+    fun `a refused background service start reports no host instead of throwing`() {
+        val launcher = DownloadHostLauncher(
+            sdkInt = 33,
+            scheduleUserInitiatedJob = { true },
+            startForegroundService = { throw IllegalStateException("not allowed") }
+        )
+
+        assertThat(launcher.startForBootRecovery()).isEqualTo(DownloadHost.NONE)
+    }
+
     private var jobRequests = 0
     private val serviceStarts = mutableListOf<String?>()
 

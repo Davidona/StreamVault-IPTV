@@ -3647,9 +3647,10 @@ class OkHttpStalkerApiService @Inject constructor(
             ?: extractSeasonNumberFromCmd(findString("cmd"))
             ?: fallbackSeasonNumber
             ?: 1
+        // Unnamed seasons stay blank; the UI shows its localized "Season N" label.
         val seasonName = findString("title")
             ?: findString("name")
-            ?: "Season $seasonNumber"
+            ?: ""
         val explicitEpisodes = episodeEntries
             .filterNot { entry -> entry.looksLikeSeasonShellRow() }
             .mapIndexedNotNull { index, entry ->
@@ -3675,9 +3676,10 @@ class OkHttpStalkerApiService @Inject constructor(
             ?: extractSeasonNumberFromCmd(findString("cmd"))
             ?: findString("name")?.filter(Char::isDigit)?.toIntOrNull()
             ?: fallbackSeasonNumber
+        // Unnamed seasons stay blank; the UI shows its localized "Season N" label.
         val seasonName = findString("title")
             ?: findString("name")
-            ?: "Season $seasonNumber"
+            ?: ""
         return StalkerSeasonRecord(
             seasonNumber = seasonNumber,
             name = seasonName,

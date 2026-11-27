@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">ההקלטה תוזמנה: %1$s. Android מגביל הקלטה ברקע ל-6 שעות ביום, ולכן היא עשויה להיעצר מוקדם. פתיחת האפליקציה מאפסת את המגבלה.</string>
+    <string name="live_sports_session_sprint_qualifying">מקצה דירוג ספרינט</string>
+    <string name="live_sports_session_practice">אימון</string>
+    <string name="live_sports_session_practice_numbered">אימון %1$d</string>
+    <string name="live_sports_session_sprint">ספרינט</string>
+    <string name="live_sports_session_qualifying">מקצה דירוג</string>
+    <string name="live_sports_session_race">מרוץ</string>
+    <string name="live_sports_session_final_round">סבב אחרון</string>
+    <string name="live_sports_session_round">סבב %1$d</string>
+    <string name="live_sports_session_day">יום %1$d</string>
+    <string name="live_sports_session_final_day">יום אחרון</string>
+    <string name="live_sports_session_round_of">שלב %1$d האחרונים</string>
+    <string name="live_sports_session_quarterfinal_numbered">רבע גמר %1$d</string>
+    <string name="live_sports_session_quarterfinals">רבע הגמר</string>
+    <string name="live_sports_session_semifinals">חצי הגמר</string>
+    <string name="live_sports_session_final">גמר</string>
+    <string name="live_sports_session_early_prelims">קרבות מקדימים מוקדמים</string>
+    <string name="live_sports_session_main_card">הכרטיס הראשי</string>
+    <string name="live_sports_session_prelims">קרבות מקדימים</string>
+    <string name="live_sports_session_stage">שלב %1$d</string>
+    <string name="live_sports_session_group_stage">שלב הבתים</string>
 </resources>

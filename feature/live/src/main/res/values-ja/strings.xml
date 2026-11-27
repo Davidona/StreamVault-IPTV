@@ -404,4 +404,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">録画を予約しました: %1$s。Android ではバックグラウンド録画が 1 日 6 時間に制限されているため、途中で停止する可能性があります。アプリを開くと上限はリセットされます。</string>
+    <string name="live_sports_session_sprint_qualifying">スプリント予選</string>
+    <string name="live_sports_session_practice">フリー走行</string>
+    <string name="live_sports_session_practice_numbered">フリー走行%1$d</string>
+    <string name="live_sports_session_sprint">スプリント</string>
+    <string name="live_sports_session_qualifying">予選</string>
+    <string name="live_sports_session_race">レース</string>
+    <string name="live_sports_session_final_round">最終ラウンド</string>
+    <string name="live_sports_session_round">第%1$dラウンド</string>
+    <string name="live_sports_session_day">%1$d日目</string>
+    <string name="live_sports_session_final_day">最終日</string>
+    <string name="live_sports_session_round_of">ベスト%1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">準々決勝 %1$d</string>
+    <string name="live_sports_session_quarterfinals">準々決勝</string>
+    <string name="live_sports_session_semifinals">準決勝</string>
+    <string name="live_sports_session_final">決勝</string>
+    <string name="live_sports_session_early_prelims">アーリープレリム</string>
+    <string name="live_sports_session_main_card">メインカード</string>
+    <string name="live_sports_session_prelims">プレリム</string>
+    <string name="live_sports_session_stage">第%1$dステージ</string>
+    <string name="live_sports_session_group_stage">グループステージ</string>
 </resources>

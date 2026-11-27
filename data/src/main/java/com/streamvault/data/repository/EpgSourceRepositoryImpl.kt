@@ -42,6 +42,7 @@ import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.XmltvTimezonePolicy
+import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.util.PersistedTimestampPolicy
 import kotlinx.coroutines.Dispatchers
@@ -158,7 +159,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
         name: String,
         url: String,
         timezonePolicy: XmltvTimezonePolicy,
-        timezoneId: String?
+        timezoneId: String?,
+        origin: EpgSourceOrigin
     ): Result<EpgSource> {
         val trimmed = url.trim()
         if (trimmed.isBlank()) return Result.error("URL cannot be empty")
@@ -180,7 +182,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
             timezonePolicy = timezonePolicy,
             timezoneId = normalizedTimezoneId,
             createdAt = now,
-            updatedAt = now
+            updatedAt = now,
+            origin = origin
         )
         val id = epgSourceDao.insert(entity)
         return Result.success(entity.copy(id = id).toDomain())

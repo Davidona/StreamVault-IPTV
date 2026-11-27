@@ -57,7 +57,7 @@ internal object PreferenceBackupRegistry {
         "xtream_base64_text_compatibility", "zap_auto_revert", "prevent_standby_during_playback",
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
-        "max_concurrent_streams", "automatic_sync_defaults"
+        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback"
     )
     private val deviceBoundStorageKeys = setOf(
         "download_tree_uri",
@@ -140,7 +140,7 @@ internal object PreferenceBackupRegistry {
         "defaultStopPlaybackTimerMinutes", "defaultIdleStandbyTimerMinutes", "preventStandbyDuringPlayback",
         "playerRefreshRateMatchingEnabled",
         "zapAutoRevert", "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
-        "recordingWifiOnly", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
+        "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
         "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
         "guideScheduledOnly", "guideAnchorTime"

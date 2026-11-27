@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">녹화 예약됨: %1$s. Android는 백그라운드 녹화를 하루 6시간으로 제한하므로 일찍 중지될 수 있습니다. 앱을 열면 한도가 초기화됩니다.</string>
+    <string name="live_sports_session_sprint_qualifying">스프린트 예선</string>
+    <string name="live_sports_session_practice">연습 주행</string>
+    <string name="live_sports_session_practice_numbered">연습 주행 %1$d</string>
+    <string name="live_sports_session_sprint">스프린트</string>
+    <string name="live_sports_session_qualifying">예선</string>
+    <string name="live_sports_session_race">레이스</string>
+    <string name="live_sports_session_final_round">최종 라운드</string>
+    <string name="live_sports_session_round">%1$d라운드</string>
+    <string name="live_sports_session_day">%1$d일차</string>
+    <string name="live_sports_session_final_day">마지막 날</string>
+    <string name="live_sports_session_round_of">%1$d강</string>
+    <string name="live_sports_session_quarterfinal_numbered">8강 %1$d</string>
+    <string name="live_sports_session_quarterfinals">8강</string>
+    <string name="live_sports_session_semifinals">4강</string>
+    <string name="live_sports_session_final">결승</string>
+    <string name="live_sports_session_early_prelims">얼리 프렐림</string>
+    <string name="live_sports_session_main_card">메인 카드</string>
+    <string name="live_sports_session_prelims">프렐림</string>
+    <string name="live_sports_session_stage">%1$d스테이지</string>
+    <string name="live_sports_session_group_stage">조별 리그</string>
 </resources>

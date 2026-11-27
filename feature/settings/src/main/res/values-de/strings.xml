@@ -1150,4 +1150,10 @@
     <string name="settings_speedtest_no_data">Der Testserver hat keine Daten zurückgegeben</string>
     <string name="settings_msg_xtream_text_decoding_changed">Die Xtream-Textdekodierung wurde geändert. Aktualisiere jeden Xtream-Anbieter einmal, um die Titel neu zu importieren.</string>
     <string name="settings_recording_failure_time_limit">Vorzeitig beendet durch das tägliche Android-Limit von 6 Stunden für Aufnahmen im Hintergrund.</string>
+    <string name="settings_category_lock_unsaved_title">Änderungen an Kategoriesperren speichern?</string>
+    <string name="settings_category_lock_unsaved_body">Du hast Kategoriesperren geändert, aber noch nicht gespeichert.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Weiter bearbeiten</string>
+    <string name="settings_category_lock_unsaved_discard">Verwerfen</string>
+    <string name="settings_pause_downloads_during_playback">Downloads während der Wiedergabe pausieren</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Laufende Downloads werden während der Videowiedergabe pausiert und beim Verlassen des Players fortgesetzt.</string>
 </resources>

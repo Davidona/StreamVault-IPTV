@@ -33,6 +33,8 @@ object ExternalPlayerLauncher {
         "rtmp",
         "rtsps",
         "mms",
+        "udp",
+        "rtp",
         "content",
         "file",
     )

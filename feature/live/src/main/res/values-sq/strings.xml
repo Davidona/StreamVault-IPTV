@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Regjistrimi u planifikua: %1$s. Android e kufizon regjistrimin në sfond në 6 orë në ditë, prandaj mund të ndalojë para kohe. Hapja e aplikacionit e rivendos kufirin.</string>
+    <string name="live_sports_session_sprint_qualifying">Kualifikimet sprint</string>
+    <string name="live_sports_session_practice">Stërvitje</string>
+    <string name="live_sports_session_practice_numbered">Stërvitja %1$d</string>
+    <string name="live_sports_session_sprint">Sprint</string>
+    <string name="live_sports_session_qualifying">Kualifikimet</string>
+    <string name="live_sports_session_race">Gara</string>
+    <string name="live_sports_session_final_round">Raundi final</string>
+    <string name="live_sports_session_round">Raundi %1$d</string>
+    <string name="live_sports_session_day">Dita %1$d</string>
+    <string name="live_sports_session_final_day">Dita e fundit</string>
+    <string name="live_sports_session_round_of">Raundi i %1$d më të mirëve</string>
+    <string name="live_sports_session_quarterfinal_numbered">Çerekfinalja %1$d</string>
+    <string name="live_sports_session_quarterfinals">Çerekfinalet</string>
+    <string name="live_sports_session_semifinals">Gjysmëfinalet</string>
+    <string name="live_sports_session_final">Finalja</string>
+    <string name="live_sports_session_early_prelims">Ndeshjet paraprake të hershme</string>
+    <string name="live_sports_session_main_card">Karta kryesore</string>
+    <string name="live_sports_session_prelims">Ndeshjet paraprake</string>
+    <string name="live_sports_session_stage">Etapa %1$d</string>
+    <string name="live_sports_session_group_stage">Faza e grupeve</string>
 </resources>

@@ -1154,4 +1154,10 @@
     <string name="settings_speedtest_no_data">Ο διακομιστής δοκιμής δεν επέστρεψε δεδομένα</string>
     <string name="settings_msg_xtream_text_decoding_changed">Η αποκωδικοποίηση κειμένου Xtream άλλαξε. Ανανεώστε κάθε πάροχο Xtream μία φορά για να εισαχθούν ξανά οι τίτλοι.</string>
     <string name="settings_recording_failure_time_limit">Σταμάτησε νωρίτερα λόγω του ημερήσιου ορίου 6 ωρών του Android για εγγραφή στο παρασκήνιο.</string>
+    <string name="settings_category_lock_unsaved_title">Αποθήκευση αλλαγών κλειδώματος κατηγοριών;</string>
+    <string name="settings_category_lock_unsaved_body">Αλλάξατε κλειδώματα κατηγοριών αλλά δεν τα έχετε αποθηκεύσει ακόμα.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Συνέχεια επεξεργασίας</string>
+    <string name="settings_category_lock_unsaved_discard">Απόρριψη</string>
+    <string name="settings_pause_downloads_during_playback">Παύση λήψεων κατά την αναπαραγωγή</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Οι λήψεις σε εξέλιξη τίθενται σε παύση όσο παίζει ένα βίντεο και συνεχίζονται όταν βγείτε από το πρόγραμμα αναπαραγωγής.</string>
 </resources>

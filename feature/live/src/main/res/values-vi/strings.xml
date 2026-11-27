@@ -404,4 +404,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Đã lên lịch ghi: %1$s. Android giới hạn việc ghi trong nền ở mức 6 giờ mỗi ngày, vì vậy bản ghi có thể dừng sớm. Mở ứng dụng sẽ đặt lại giới hạn.</string>
+    <string name="live_sports_session_sprint_qualifying">Phân hạng đua nước rút</string>
+    <string name="live_sports_session_practice">Chạy thử</string>
+    <string name="live_sports_session_practice_numbered">Chạy thử %1$d</string>
+    <string name="live_sports_session_sprint">Đua nước rút</string>
+    <string name="live_sports_session_qualifying">Phân hạng</string>
+    <string name="live_sports_session_race">Cuộc đua</string>
+    <string name="live_sports_session_final_round">Vòng cuối</string>
+    <string name="live_sports_session_round">Vòng %1$d</string>
+    <string name="live_sports_session_day">Ngày %1$d</string>
+    <string name="live_sports_session_final_day">Ngày cuối</string>
+    <string name="live_sports_session_round_of">Vòng còn %1$d</string>
+    <string name="live_sports_session_quarterfinal_numbered">Tứ kết %1$d</string>
+    <string name="live_sports_session_quarterfinals">Tứ kết</string>
+    <string name="live_sports_session_semifinals">Bán kết</string>
+    <string name="live_sports_session_final">Chung kết</string>
+    <string name="live_sports_session_early_prelims">Trận sơ loại sớm</string>
+    <string name="live_sports_session_main_card">Thẻ đấu chính</string>
+    <string name="live_sports_session_prelims">Trận sơ loại</string>
+    <string name="live_sports_session_stage">Chặng %1$d</string>
+    <string name="live_sports_session_group_stage">Vòng bảng</string>
 </resources>

@@ -403,4 +403,24 @@
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
     <string name="epg_recording_scheduled_time_limit_notice">Tallennus ajastettu: %1$s. Android rajoittaa taustatallennuksen 6 tuntiin päivässä, joten tallennus voi päättyä ennenaikaisesti. Sovelluksen avaaminen nollaa rajan.</string>
+    <string name="live_sports_session_sprint_qualifying">Sprintin aika-ajot</string>
+    <string name="live_sports_session_practice">Harjoitukset</string>
+    <string name="live_sports_session_practice_numbered">Harjoitukset %1$d</string>
+    <string name="live_sports_session_sprint">Sprintti</string>
+    <string name="live_sports_session_qualifying">Aika-ajot</string>
+    <string name="live_sports_session_race">Kilpailu</string>
+    <string name="live_sports_session_final_round">Viimeinen kierros</string>
+    <string name="live_sports_session_round">Kierros %1$d</string>
+    <string name="live_sports_session_day">Päivä %1$d</string>
+    <string name="live_sports_session_final_day">Viimeinen päivä</string>
+    <string name="live_sports_session_round_of">%1$d parhaan kierros</string>
+    <string name="live_sports_session_quarterfinal_numbered">Puolivälierä %1$d</string>
+    <string name="live_sports_session_quarterfinals">Puolivälierät</string>
+    <string name="live_sports_session_semifinals">Välierät</string>
+    <string name="live_sports_session_final">Finaali</string>
+    <string name="live_sports_session_early_prelims">Varhaiset alkuottelut</string>
+    <string name="live_sports_session_main_card">Pääkortti</string>
+    <string name="live_sports_session_prelims">Alkuottelut</string>
+    <string name="live_sports_session_stage">Etappi %1$d</string>
+    <string name="live_sports_session_group_stage">Lohkovaihe</string>
 </resources>

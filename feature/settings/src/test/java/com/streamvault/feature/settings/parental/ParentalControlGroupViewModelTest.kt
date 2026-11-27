@@ -111,4 +111,114 @@ class ParentalControlGroupViewModelTest {
             collector.cancel()
         }
     }
+    private suspend fun unsavedChangesViewModel(saveResult: Result<Unit> = Result.success(Unit)): Pair<ParentalControlGroupViewModel, Category> {
+        val news = Category(id = 1L, name = "News", type = ContentType.LIVE)
+        whenever(categoryRepository.getCategories(7L)).thenReturn(flowOf(listOf(news)))
+        ContentType.entries.forEach { type ->
+            whenever(preferencesRepository.getHiddenCategoryIds(7L, type)).thenReturn(flowOf(emptySet()))
+        }
+        whenever(preferencesRepository.hasParentalPin).thenReturn(flowOf(true))
+        whenever(categoryRepository.setCategoryProtection(7L, 1L, ContentType.LIVE, true)).thenReturn(saveResult)
+        val viewModel = ParentalControlGroupViewModel(
+            appContext = com.streamvault.feature.settings.presentation.fakeSettingsContext(),
+            categoryRepository = categoryRepository,
+            preferencesRepository = preferencesRepository,
+            savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
+        )
+        return viewModel to news
+    }
+
+    @Test
+    fun backWithoutPendingChangesLeavesWithoutPrompt() = runTest {
+        val (viewModel, _) = unsavedChangesViewModel()
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+
+        viewModel.requestExit()
+
+        assertThat(viewModel.showUnsavedChangesPrompt.value).isFalse()
+        assertThat(viewModel.exitRequested.value).isTrue()
+        collector.cancel()
+    }
+
+    @Test
+    fun backWithPendingChangesShowsPromptAndKeepEditingStays() = runTest {
+        val (viewModel, news) = unsavedChangesViewModel()
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+        viewModel.toggleCategoryProtection(news)
+
+        viewModel.requestExit()
+        assertThat(viewModel.showUnsavedChangesPrompt.value).isTrue()
+        assertThat(viewModel.exitRequested.value).isFalse()
+
+        viewModel.keepEditing()
+        assertThat(viewModel.showUnsavedChangesPrompt.value).isFalse()
+        assertThat(viewModel.exitRequested.value).isFalse()
+        assertThat(viewModel.uiState.value.pendingProtectionChangeCount).isEqualTo(1)
+        collector.cancel()
+    }
+
+    @Test
+    fun discardFromPromptDropsChangesAndLeaves() = runTest {
+        val (viewModel, news) = unsavedChangesViewModel()
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+        viewModel.toggleCategoryProtection(news)
+        viewModel.requestExit()
+
+        viewModel.discardChangesAndExit()
+
+        assertThat(viewModel.showUnsavedChangesPrompt.value).isFalse()
+        assertThat(viewModel.exitRequested.value).isTrue()
+        assertThat(viewModel.uiState.value.hasPendingProtectionChanges).isFalse()
+        org.mockito.kotlin.verify(categoryRepository, org.mockito.kotlin.never())
+            .setCategoryProtection(7L, 1L, ContentType.LIVE, true)
+        collector.cancel()
+    }
+
+    @Test
+    fun saveFromPromptLeavesOnlyAfterSuccessfulSave() = runTest {
+        val (viewModel, news) = unsavedChangesViewModel()
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+        viewModel.toggleCategoryProtection(news)
+        viewModel.requestExit()
+
+        viewModel.saveAndExitRequested()
+        assertThat(viewModel.showUnsavedChangesPrompt.value).isFalse()
+        assertThat(viewModel.exitRequested.value).isFalse()
+
+        viewModel.saveProtectionChanges()
+        advanceUntilIdle()
+
+        assertThat(viewModel.exitRequested.value).isTrue()
+        assertThat(viewModel.uiState.value.hasPendingProtectionChanges).isFalse()
+        collector.cancel()
+    }
+
+    @Test
+    fun cancelledPinOrFailedSaveFromPromptStaysOnScreen() = runTest {
+        val (viewModel, news) = unsavedChangesViewModel(saveResult = Result.error("boom"))
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+        viewModel.toggleCategoryProtection(news)
+
+        // PIN dialog dismissed after choosing Save: a later ordinary save must not leave.
+        viewModel.requestExit()
+        viewModel.saveAndExitRequested()
+        viewModel.cancelSaveAndExit()
+        viewModel.saveProtectionChanges()
+        advanceUntilIdle()
+        assertThat(viewModel.exitRequested.value).isFalse()
+
+        // Save chosen and PIN accepted, but the save fails: stay with the change pending.
+        viewModel.requestExit()
+        viewModel.saveAndExitRequested()
+        viewModel.saveProtectionChanges()
+        advanceUntilIdle()
+        assertThat(viewModel.exitRequested.value).isFalse()
+        assertThat(viewModel.uiState.value.pendingProtectionChangeCount).isEqualTo(1)
+        collector.cancel()
+    }
 }

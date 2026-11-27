@@ -13,7 +13,16 @@ internal enum class DownloadHostTrigger {
     USER_ACTION,
 
     /** The app became visible and finds queued, running or retrying downloads without a host. */
-    APP_VISIBLE
+    APP_VISIBLE,
+
+    /** Process start or the recovery worker found downloads that need a host; no screen may be visible. */
+    BACKGROUND_RECOVERY,
+
+    /**
+     * Inside the BOOT_COMPLETED / MY_PACKAGE_REPLACED broadcast, which Android (below API 35) exempts
+     * from the background foreground-service start restriction.
+     */
+    BOOT_RECOVERY
 }
 
 enum class DownloadHost {
@@ -29,12 +38,18 @@ enum class DownloadHost {
 
 /**
  * First choice of host for a trigger. API 34+ always tries a UIDT job, which Android only accepts
- * while the app is visible; that holds for both triggers. Below API 34 only an explicit user action
- * starts the foreground service, exactly as before; the app-visible sweep is new and API 34+ only.
+ * while the app is visible. Below API 34 a user action or a boot broadcast starts the dataSync
+ * foreground service; background recovery does so only below API 31, where it is not restricted.
  */
 internal fun selectDownloadHost(sdkInt: Int, trigger: DownloadHostTrigger): DownloadHost = when {
     sdkInt >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> DownloadHost.USER_INITIATED_JOB
     trigger == DownloadHostTrigger.USER_ACTION -> DownloadHost.FOREGROUND_SERVICE
+    // A boot broadcast may start a dataSync service below API 34; before API 31 there is no
+    // background start restriction at all. API 31-33 background recovery is hosted by
+    // DownloadRecoveryWorker instead.
+    trigger == DownloadHostTrigger.BOOT_RECOVERY -> DownloadHost.FOREGROUND_SERVICE
+    trigger == DownloadHostTrigger.BACKGROUND_RECOVERY && sdkInt < Build.VERSION_CODES.S ->
+        DownloadHost.FOREGROUND_SERVICE
     else -> DownloadHost.NONE
 }
 
@@ -45,7 +60,9 @@ internal fun selectDownloadHost(sdkInt: Int, trigger: DownloadHostTrigger): Down
  */
 internal fun fallbackDownloadHost(trigger: DownloadHostTrigger): DownloadHost = when (trigger) {
     DownloadHostTrigger.USER_ACTION -> DownloadHost.FOREGROUND_SERVICE
-    DownloadHostTrigger.APP_VISIBLE -> DownloadHost.NONE
+    DownloadHostTrigger.APP_VISIBLE,
+    DownloadHostTrigger.BACKGROUND_RECOVERY,
+    DownloadHostTrigger.BOOT_RECOVERY -> DownloadHost.NONE
 }
 
 /** Starts the right host for downloads; see [selectDownloadHost] and [fallbackDownloadHost]. */
@@ -71,6 +88,15 @@ class DownloadHostLauncher internal constructor(
 
     fun startForVisibleApp(): DownloadHost = start(DownloadHostTrigger.APP_VISIBLE, downloadId = null)
 
+    /**
+     * Process start / worker recovery without a known visible screen. API 34+ still tries the UIDT
+     * job (accepted when the app happens to be visible); NONE means the caller hosts the queue.
+     */
+    fun startForBackgroundRecovery(): DownloadHost = start(DownloadHostTrigger.BACKGROUND_RECOVERY, downloadId = null)
+
+    /** Only from the BOOT_COMPLETED / MY_PACKAGE_REPLACED broadcast. */
+    fun startForBootRecovery(): DownloadHost = start(DownloadHostTrigger.BOOT_RECOVERY, downloadId = null)
+
     internal fun start(trigger: DownloadHostTrigger, downloadId: String?): DownloadHost {
         var host = selectDownloadHost(sdkInt, trigger)
         if (host == DownloadHost.USER_INITIATED_JOB) {
@@ -83,7 +109,15 @@ class DownloadHostLauncher internal constructor(
             logWarning("User-initiated download job not scheduled for $trigger; fallback=$host")
         }
         if (host == DownloadHost.FOREGROUND_SERVICE) {
-            startForegroundService(downloadId)
+            if (trigger == DownloadHostTrigger.USER_ACTION) {
+                startForegroundService(downloadId)
+            } else {
+                // Background starts can still be refused (ForegroundServiceStartNotAllowedException).
+                val started = runCatching { startForegroundService(downloadId) }.onFailure { error ->
+                    logWarning("Download foreground service refused for $trigger (${error.javaClass.simpleName})")
+                }.isSuccess
+                if (!started) return DownloadHost.NONE
+            }
         }
         return host
     }

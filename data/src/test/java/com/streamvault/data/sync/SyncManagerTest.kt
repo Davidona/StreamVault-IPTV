@@ -80,6 +80,8 @@ import com.streamvault.data.remote.jellyfin.JellyfinProvider
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.EpgSource
+import com.streamvault.domain.model.EpgSourceOrigin
+import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -445,7 +447,7 @@ class SyncManagerTest {
                 .thenReturn(com.streamvault.domain.model.EpgResolutionSummary())
             org.mockito.kotlin.whenever(epgSourceRepo.getAllSources()).thenReturn(flowOf(emptyList()))
             org.mockito.kotlin.whenever(epgSourceRepo.getAssignmentsForProvider(any())).thenReturn(flowOf(emptyList()))
-            org.mockito.kotlin.whenever(epgSourceRepo.addSource(any(), any(), any(), anyOrNull())).thenAnswer { invocation ->
+            org.mockito.kotlin.whenever(epgSourceRepo.addSource(any(), any(), any(), anyOrNull(), any())).thenAnswer { invocation ->
                 Result.success(
                     EpgSource(
                         id = 1L,
@@ -5262,7 +5264,7 @@ class SyncManagerTest {
                 https://live.example.com/news.ts
             """.trimIndent()
         )
-        org.mockito.kotlin.whenever(epgSourceRepo.addSource(any(), any(), any(), anyOrNull())).thenAnswer { invocation ->
+        org.mockito.kotlin.whenever(epgSourceRepo.addSource(any(), any(), any(), anyOrNull(), any())).thenAnswer { invocation ->
             when (val url = invocation.getArgument<String>(1)) {
                 firstUrl -> throw IOException("first source unavailable")
                 secondUrl -> Result.success(EpgSource(id = 2L, name = "Second", url = url))
@@ -5285,11 +5287,57 @@ class SyncManagerTest {
 
         assertThat(result.isSuccess).isTrue()
         assertThat(manager.currentSyncState(1L)).isInstanceOf(SyncState.Partial::class.java)
-        verify(epgSourceRepo).addSource(eq("Playlist EPG 1"), eq(firstUrl), any(), anyOrNull())
-        verify(epgSourceRepo).addSource(eq("Playlist EPG 2"), eq(secondUrl), any(), anyOrNull())
-        verify(epgSourceRepo).addSource(eq("Playlist EPG 3"), eq(thirdUrl), any(), anyOrNull())
+        verify(epgSourceRepo).addSource(eq("Playlist EPG 1"), eq(firstUrl), any(), anyOrNull(), eq(EpgSourceOrigin.PLAYLIST))
+        verify(epgSourceRepo).addSource(eq("Playlist EPG 2"), eq(secondUrl), any(), anyOrNull(), eq(EpgSourceOrigin.PLAYLIST))
+        verify(epgSourceRepo).addSource(eq("Playlist EPG 3"), eq(thirdUrl), any(), anyOrNull(), eq(EpgSourceOrigin.PLAYLIST))
         verify(epgSourceRepo).assignSourceToProvider(1L, 2L, 1)
         verify(epgSourceRepo).assignSourceToProvider(1L, 3L, 2)
+    }
+
+    @Test
+    fun `sync_m3u_unassigns_only_playlist_origin_sources_the_header_no_longer_lists`() = runTest {
+        val keptUrl = "https://epg.example.com/kept.xml"
+        val playlist = tempFolder.newFile("origin-epg-playlist.m3u")
+        playlist.writeText(
+            """
+                #EXTM3U x-tvg-url="$keptUrl"
+                #EXTINF:-1 tvg-id="news",News
+                https://live.example.com/news.ts
+            """.trimIndent()
+        )
+        org.mockito.kotlin.whenever(epgSourceRepo.getAllSources()).thenReturn(
+            flowOf(listOf(EpgSource(id = 10L, name = "Renamed by user", url = keptUrl, origin = EpgSourceOrigin.PLAYLIST)))
+        )
+        org.mockito.kotlin.whenever(epgSourceRepo.getAssignmentsForProvider(1L)).thenReturn(
+            flowOf(
+                listOf(
+                    // Kept: still advertised by the header.
+                    ProviderEpgSourceAssignment(providerId = 1L, epgSourceId = 10L, epgSourceName = "Renamed by user",
+                        epgSourceUrl = keptUrl, epgSourceOrigin = EpgSourceOrigin.PLAYLIST),
+                    // Stale playlist source whose name no longer has the legacy prefix: removed.
+                    ProviderEpgSourceAssignment(providerId = 1L, epgSourceId = 11L, epgSourceName = "Old guide",
+                        epgSourceUrl = "https://epg.example.com/old.xml", epgSourceOrigin = EpgSourceOrigin.PLAYLIST),
+                    // User source that happens to use the legacy name: kept.
+                    ProviderEpgSourceAssignment(providerId = 1L, epgSourceId = 12L, epgSourceName = "Playlist EPG 9",
+                        epgSourceUrl = "https://epg.example.com/mine.xml", epgSourceOrigin = EpgSourceOrigin.USER)
+                )
+            )
+        )
+        val provider = sampleProvider(ProviderType.M3U).copy(
+            serverUrl = playlist.toURI().toString(),
+            m3uUrl = playlist.toURI().toString(),
+            epgUrl = ""
+        )
+        val manager = buildManager(providerType = ProviderType.M3U, providerEntity = provider)
+
+        val result = manager.sync(1L, force = true)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        verify(epgSourceRepo).unassignSourceFromProvider(1L, 11L)
+        verify(epgSourceRepo, org.mockito.kotlin.never()).unassignSourceFromProvider(1L, 10L)
+        verify(epgSourceRepo, org.mockito.kotlin.never()).unassignSourceFromProvider(1L, 12L)
+        verify(epgSourceRepo, org.mockito.kotlin.never()).addSource(any(), eq(keptUrl), any(), anyOrNull(), any())
     }
 
     @Test

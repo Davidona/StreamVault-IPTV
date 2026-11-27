@@ -1150,4 +1150,10 @@
     <string name="settings_speedtest_no_data">测试服务器未返回数据</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream 文本解码方式已更改。请将每个 Xtream 提供商刷新一次以重新导入标题。</string>
     <string name="settings_recording_failure_time_limit">因 Android 后台录制每天 6 小时的上限而提前停止。</string>
+    <string name="settings_category_lock_unsaved_title">要保存分类锁定更改吗？</string>
+    <string name="settings_category_lock_unsaved_body">您更改了分类锁定，但尚未保存。</string>
+    <string name="settings_category_lock_unsaved_keep_editing">继续编辑</string>
+    <string name="settings_category_lock_unsaved_discard">放弃</string>
+    <string name="settings_pause_downloads_during_playback">播放时暂停下载</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">播放视频时暂停正在进行的下载，退出播放器后继续。</string>
 </resources>

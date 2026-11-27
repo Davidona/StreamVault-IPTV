@@ -1154,4 +1154,10 @@
     <string name="settings_speedtest_no_data">Server uji tidak mengembalikan data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekode teks Xtream berubah. Segarkan setiap penyedia Xtream sekali untuk mengimpor ulang judul.</string>
     <string name="settings_recording_failure_time_limit">Dihentikan lebih awal oleh batas harian Android 6 jam untuk perekaman di latar belakang.</string>
+    <string name="settings_category_lock_unsaved_title">Simpan perubahan kunci kategori?</string>
+    <string name="settings_category_lock_unsaved_body">Anda mengubah kunci kategori tetapi belum menyimpannya.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Lanjutkan mengedit</string>
+    <string name="settings_category_lock_unsaved_discard">Buang</string>
+    <string name="settings_pause_downloads_during_playback">Jeda unduhan saat memutar</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">Unduhan yang sedang berjalan dijeda selama video diputar dan dilanjutkan saat Anda keluar dari pemutar.</string>
 </resources>

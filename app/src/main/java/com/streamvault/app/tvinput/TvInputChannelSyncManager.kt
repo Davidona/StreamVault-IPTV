@@ -70,27 +70,54 @@ class TvInputChannelSyncManager @Inject constructor(
                 if (onlyIfSetUp && !isTvInputSetUp()) {
                     return@runCatching
                 }
-                val provider = providerRepository.getActiveProvider().first()
+                val provider = resolveTvInputProvider(
+                    activeProvider = providerRepository.getActiveProvider().first(),
+                    tvInputProviderId = tvInputProviderId(),
+                    providers = { providerRepository.getProviders().first() }
+                )
                 if (provider == null) {
                     deleteManagedChannels()
                     markTvInputSetUp(onlyIfSetUp)
                     return@runCatching
                 }
 
-                // Never publish locked or hidden channels, even if an in-app unlock session
-                // currently exposes them through the browsing projection.
-                // Rows without a portable stream identity cannot get a stable TIF key; skip them
-                // rather than letting one bad row abort the whole publish.
-                val channels = parentalGate.filterChannels(
-                    provider.id,
-                    channelRepository.getChannels(provider.id).first()
-                ).filter { it.streamId != 0L }
-                publishChannels(provider, channels)
+                // Channels are streamed page by page (never the whole catalogue at once) and
+                // diffed against TvProvider, so only changed rows are written.
+                publishChannels(provider)
                 val publishedChannelIds = loadExistingChannels()
 
-                publishPrograms(provider, channels, publishedChannelIds)
+                publishPrograms(provider, publishedChannelIds)
                 markTvInputSetUp(onlyIfSetUp)
             }
+        }
+    }
+
+    /**
+     * Stores the provider the Live Channels setup chose for the TV input. It is used only while
+     * the app has no active provider, and storing it never changes the app's active provider.
+     */
+    fun setTvInputProvider(providerId: Long) {
+        setupPreferences().edit().putLong(KEY_TV_INPUT_PROVIDER_ID, providerId).apply()
+    }
+
+    fun tvInputProviderId(): Long? =
+        setupPreferences().getLong(KEY_TV_INPUT_PROVIDER_ID, NO_PROVIDER_ID).takeIf { it != NO_PROVIDER_ID }
+
+    /**
+     * Visits the provider's publishable channels one page at a time. Locked or hidden channels
+     * are never published, even if an in-app unlock session currently exposes them. Rows without
+     * a portable stream identity cannot get a stable TIF key, so they are skipped.
+     */
+    private suspend fun forEachPublishableChannelPage(
+        provider: Provider,
+        onPage: suspend (List<Channel>) -> Unit
+    ) {
+        forEachTvChannelPage(
+            pageSize = CHANNEL_PAGE_SIZE,
+            loadPage = { limit, offset -> channelRepository.getChannelsPageSnapshot(provider.id, limit, offset) }
+        ) { page ->
+            val publishable = parentalGate.filterChannels(provider.id, page).filter { it.streamId != 0L }
+            if (publishable.isNotEmpty()) onPage(publishable)
         }
     }
 
@@ -124,29 +151,39 @@ class TvInputChannelSyncManager @Inject constructor(
         } ?: false
     }
 
-    private fun publishChannels(provider: Provider, channels: List<Channel>) {
-        val existing = loadExistingChannelRows()
-        val targets = channels.associateBy { stableTvChannelKey(provider, it) }
+    /**
+     * Incremental channel publish: each catalogue page is diffed against the rows already in
+     * TvProvider and only inserts and changed rows are written. Rows whose channel is gone are
+     * deleted after the last page, so a failed page never deletes channels.
+     */
+    private suspend fun publishChannels(provider: Provider) {
+        val diff = TvChannelDiff(loadExistingChannelRows())
         val operations = OperationBatcher("channels")
-        existing.filterKeys { it !in targets }.values.forEach { row ->
-            operations += ContentProviderOperation.newDelete(
-                ContentUris.withAppendedId(TvContract.Channels.CONTENT_URI, row.id)
-            ).build()
-        }
-        targets.forEach { (key, channel) ->
-            val values = buildChannelValues(provider, channel)
-            val row = existing[key]
-            when {
-                row == null -> operations += ContentProviderOperation.newInsert(TvContract.Channels.CONTENT_URI)
-                    .withValues(values)
-                    .build()
-                row.providerData != values.getAsString(CHANNEL_COLUMN_INTERNAL_PROVIDER_DATA) ->
-                    operations += ContentProviderOperation.newUpdate(
-                        ContentUris.withAppendedId(TvContract.Channels.CONTENT_URI, row.id)
-                    ).withValues(values).build()
+        var unchanged = 0
+        forEachPublishableChannelPage(provider) { channels ->
+            channels.forEach { channel ->
+                val key = stableTvChannelKey(provider, channel)
+                when (val action = diff.classify(key, encodeChannelData(provider.id, channel))) {
+                    TvChannelSyncAction.Insert ->
+                        operations += ContentProviderOperation.newInsert(TvContract.Channels.CONTENT_URI)
+                            .withValues(buildChannelValues(provider, channel))
+                            .build()
+                    is TvChannelSyncAction.Update ->
+                        operations += ContentProviderOperation.newUpdate(
+                            ContentUris.withAppendedId(TvContract.Channels.CONTENT_URI, action.rowId)
+                        ).withValues(buildChannelValues(provider, channel)).build()
+                    TvChannelSyncAction.Unchanged -> unchanged++
+                    TvChannelSyncAction.Duplicate -> Unit
+                }
             }
         }
+        diff.staleRowIds().forEach { rowId ->
+            operations += ContentProviderOperation.newDelete(
+                ContentUris.withAppendedId(TvContract.Channels.CONTENT_URI, rowId)
+            ).build()
+        }
         operations.finish()
+        Log.i(TAG, "TV input channels unchanged=$unchanged")
     }
 
     /**
@@ -156,29 +193,32 @@ class TvInputChannelSyncManager @Inject constructor(
      */
     private suspend fun publishPrograms(
         provider: Provider,
-        channels: List<Channel>,
         channelIds: Map<String, Long>
     ) {
         val existing = loadExistingPrograms(channelIds.values.toSet())
         val kept = HashSet<String>()
         val replaceableChannelKeys = HashSet<String>()
         val operations = OperationBatcher("programs")
-        channels.chunked(EPG_QUERY_CHUNK_SIZE).forEach { chunk ->
-            val programsByEpgId = loadPrograms(provider.id, chunk)
-            chunk.forEach { channel ->
-                val programs = programsByEpgId[channel.epgChannelId].orEmpty()
-                if (!shouldReplaceTvPrograms(channel, programs)) return@forEach
-                val channelKey = stableTvChannelKey(provider, channel)
-                val tvChannelId = channelIds[channelKey] ?: return@forEach
-                replaceableChannelKeys += channelKey
-                programs.sortedBy { it.startTime }.take(MAX_PROGRAMS_PER_CHANNEL).forEach { program ->
-                    val fingerprint = stableTvProgramKey(provider, channel, program)
-                    if (!kept.add(fingerprint) || fingerprint in existing) return@forEach
-                    val values = buildProgramValues(tvChannelId, provider.id, channel, program)
-                    values.put(PROGRAM_COLUMN_INTERNAL_PROVIDER_DATA, fingerprint)
-                    operations += ContentProviderOperation.newInsert(TvContract.Programs.CONTENT_URI)
-                        .withValues(values)
-                        .build()
+        // Second paged walk of the catalogue: programmes need the TvProvider row ids that the
+        // channel pass just created.
+        forEachPublishableChannelPage(provider) { channels ->
+            channels.chunked(EPG_QUERY_CHUNK_SIZE).forEach { chunk ->
+                val programsByEpgId = loadPrograms(provider.id, chunk)
+                chunk.forEach { channel ->
+                    val programs = programsByEpgId[channel.epgChannelId].orEmpty()
+                    if (!shouldReplaceTvPrograms(channel, programs)) return@forEach
+                    val channelKey = stableTvChannelKey(provider, channel)
+                    val tvChannelId = channelIds[channelKey] ?: return@forEach
+                    replaceableChannelKeys += channelKey
+                    programs.sortedBy { it.startTime }.take(MAX_PROGRAMS_PER_CHANNEL).forEach { program ->
+                        val fingerprint = stableTvProgramKey(provider, channel, program)
+                        if (!kept.add(fingerprint) || fingerprint in existing) return@forEach
+                        val values = buildProgramValues(tvChannelId, provider.id, channel, program)
+                        values.put(PROGRAM_COLUMN_INTERNAL_PROVIDER_DATA, fingerprint)
+                        operations += ContentProviderOperation.newInsert(TvContract.Programs.CONTENT_URI)
+                            .withValues(values)
+                            .build()
+                    }
                 }
             }
         }
@@ -277,8 +317,6 @@ class TvInputChannelSyncManager @Inject constructor(
         }
         Log.i(TAG, "TV input $stage operations=${operations.size} took=${System.currentTimeMillis() - startedAt}ms")
     }
-
-    private data class ExistingTvChannel(val id: Long, val providerData: String)
 
     private suspend fun loadPrograms(providerId: Long, channels: List<Channel>): Map<String, List<Program>> {
         val epgIds = channels.mapNotNull { it.epgChannelId?.takeIf(String::isNotBlank) }
@@ -384,6 +422,7 @@ class TvInputChannelSyncManager @Inject constructor(
         const val PROGRAM_COLUMN_END_TIME_UTC_MILLIS = "end_time_utc_millis"
         const val PROGRAM_COLUMN_INTERNAL_PROVIDER_DATA = "internal_provider_data"
         const val EPG_QUERY_CHUNK_SIZE = 200
+        const val CHANNEL_PAGE_SIZE = 500
         const val CONTENT_PROVIDER_BATCH_SIZE = 200
         const val MAX_PROGRAMS_PER_CHANNEL = 24
         const val PROGRAM_LOOKBACK_MS = 3 * 60 * 60 * 1000L
@@ -391,6 +430,8 @@ class TvInputChannelSyncManager @Inject constructor(
         const val ENTRY_SEPARATOR = ":"
         const val SETUP_PREFERENCES_NAME = "tv_input_sync"
         const val KEY_SETUP_COMPLETED = "setup_completed"
+        const val KEY_TV_INPUT_PROVIDER_ID = "tv_input_provider_id"
+        const val NO_PROVIDER_ID = -1L
         val syncMutex = Mutex()
     }
 }

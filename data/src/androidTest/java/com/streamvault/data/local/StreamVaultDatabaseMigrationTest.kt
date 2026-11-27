@@ -2795,7 +2795,7 @@ class StreamVaultDatabaseMigrationTest {
         migrated.close()
     }
 
-    /** A populated 1.2.6 database (v93) through 93 -> 94 -> 95, as installed users upgrade. */
+    /** A populated 1.2.6 database (v93) through 93 -> 94 -> 95 -> 96, as installed users upgrade. */
     @Test
     fun migrate93ToCurrent_release126UpgradePreservesUserStateAndKeysIt() {
         val name = "streamvault-93-current-release-126"
@@ -2834,6 +2834,12 @@ class StreamVaultDatabaseMigrationTest {
                     "(42, 12, 'LIVE', 2, 'Playlist News', NULL, 'http://p/news.ts?token=abc', 0, 0, 998, 1, 'IN_PROGRESS', NULL, NULL, NULL)"
             )
             execSQL("INSERT INTO channel_preferences VALUES (51, 11, '4:3', 250, 77), (52, 12, '16:9', NULL, 78)")
+            execSQL(
+                "INSERT INTO epg_sources (id, name, url, enabled, last_refresh_at, last_success_at, priority, " +
+                    "created_at, updated_at, timezone_policy) VALUES " +
+                    "(61, 'Playlist EPG 1', 'http://p/epg.xml', 1, 0, 0, 0, 1, 1, 'UTC'), " +
+                    "(62, 'My Guide', 'http://u/epg.xml', 1, 0, 0, 0, 1, 1, 'REQUIRE_OFFSET')"
+            )
             listOf(1, 2).forEach { providerId ->
                 execSQL(
                     "INSERT INTO sync_metadata (provider_id, last_live_sync, last_live_success, last_movie_sync, " +
@@ -2872,7 +2878,37 @@ class StreamVaultDatabaseMigrationTest {
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channel_preferences WHERE id = 52 AND provider_id = 2 AND remote_content_id = '987654321'"))
         assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM sync_metadata WHERE m3u_identity_version = 1 AND last_live_success = 12"))
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM movies WHERE id = 20 AND watch_progress = 321000"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE id = 61 AND origin = 'PLAYLIST'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE id = 62 AND origin = 'USER'"))
         assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate95To96_addsEpgSourceOriginAndBackfillsLegacyPlaylistNames() {
+        val name = "streamvault-95-96-epg-source-origin"
+        migrationTestHelper.createDatabase(name, 95).apply {
+            execSQL(
+                "INSERT INTO epg_sources (id, name, url, enabled, last_refresh_at, last_success_at, priority, " +
+                    "created_at, updated_at, timezone_policy) VALUES " +
+                    "(1, 'Playlist EPG 1', 'http://p/1.xml', 1, 0, 0, 0, 1, 1, 'UTC'), " +
+                    "(2, 'Playlist EPG 12', 'http://p/12.xml', 1, 0, 0, 0, 1, 1, 'UTC'), " +
+                    "(3, 'Sports guide', 'http://u/sports.xml', 1, 0, 0, 0, 1, 1, 'REQUIRE_OFFSET'), " +
+                    "(4, 'playlist epg 2', 'http://u/lower.xml', 1, 0, 0, 0, 1, 1, 'REQUIRE_OFFSET')"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            96,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE origin = 'PLAYLIST' AND id IN (1, 2)"))
+        assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE origin = 'USER' AND id IN (3, 4)"))
+        assertEquals(4, countRows(migrated, "SELECT COUNT(*) FROM epg_sources"))
         migrated.close()
     }
 

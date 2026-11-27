@@ -88,6 +88,8 @@ import com.streamvault.player.playback.PlayerRetryPolicy
 import com.streamvault.player.playback.PlayerTimeoutProfile
 import com.streamvault.player.playback.DecoderFailureSide
 import com.streamvault.player.playback.decoderFailureSide
+import com.streamvault.player.playback.failedVideoDecoderName
+import com.streamvault.player.playback.AutoModeVideoCodecSelector
 import com.streamvault.player.playback.isLivePlayback
 import com.streamvault.player.playback.shouldRetryUnrecognizedSourceAsHls
 import com.streamvault.player.playback.isQualityConnectionTypeChange
@@ -253,7 +255,9 @@ class Media3PlayerEngine @Inject constructor(
     private var recoveryVideoDecoderModeOverride: DecoderMode? = null
     private var recoveryAudioDecoderPolicyOverride: ActiveDecoderPolicy? = null
     private var recoveryVideoDecoderPolicyOverride: ActiveDecoderPolicy? = null
-    private var knownBadDecoderNames: Set<String> = emptySet()
+    @Volatile private var knownBadDecoderNames: Set<String> = emptySet()
+    // Video decoders that failed (init or runtime) for the current media; AUTO mode skips them next time.
+    @Volatile private var sessionFailedVideoDecoderNames: Set<String> = emptySet()
     private var knownBadSurfaceTypes: Set<String> = emptySet()
     private var selectedVideoDecoderName: String = "Unknown"
     private var selectedAudioDecoderName: String = "Unknown"
@@ -1116,6 +1120,8 @@ class Media3PlayerEngine @Inject constructor(
     private fun clearTimeshiftSnapshotPlayback() {
         timeshiftTransitionGeneration++
         isPlayingTimeshiftSnapshot = false
+        // Before any live re-prepare: HLS rewind capture stops its own provider request now.
+        liveTimeshiftManager.setPlayerReadingLive(true)
         activeTimeshiftSnapshot = null
         pendingTimeshiftSeekMs = null
         pendingTimeshiftSeekToEnd = false
@@ -1573,6 +1579,7 @@ class Media3PlayerEngine @Inject constructor(
         videoStallRecoveryAttempt = 0
         clearDecoderRecoveryOverrides()
         knownBadDecoderNames = emptySet()
+        sessionFailedVideoDecoderNames = emptySet()
         knownBadSurfaceTypes = emptySet()
         sessionSurfaceModeOverride = null
         textureViewSessionFallbackAttempted = false
@@ -1657,6 +1664,7 @@ class Media3PlayerEngine @Inject constructor(
             sessionSurfaceModeOverride = null
             textureViewSessionFallbackAttempted = false
             knownBadDecoderNames = emptySet()
+            sessionFailedVideoDecoderNames = emptySet()
             knownBadSurfaceTypes = emptySet()
         }
         lastMediaId = mediaId
@@ -2111,6 +2119,13 @@ class Media3PlayerEngine @Inject constructor(
                 policyProvider = { videoDecoderPolicy },
                 knownBadProvider = { badDecoderNames }
             )
+        } else if (requestedVideoDecoderMode == DecoderMode.AUTO) {
+            // AUTO keeps Media3's order but skips known-bad and already-failed decoders, and applies the
+            // software fallback policy, so the AUTO fallback actually changes the decoder in use.
+            AutoModeVideoCodecSelector(
+                policyProvider = { videoDecoderPolicy },
+                avoidedDecoderProvider = { knownBadDecoderNames + sessionFailedVideoDecoderNames }
+            )
         } else {
             MediaCodecSelector.DEFAULT
         }
@@ -2563,6 +2578,8 @@ class Media3PlayerEngine @Inject constructor(
                 return@launch
             }
             isPlayingTimeshiftSnapshot = true
+            // The player leaves the provider for local files; HLS rewind capture may poll it meanwhile.
+            liveTimeshiftManager.setPlayerReadingLive(false)
             activeTimeshiftSnapshot = snapshot
             pendingTimeshiftSeekMs = positionForSnapshot?.invoke(snapshot) ?: positionMs
             pendingTimeshiftSeekToEnd = seekToEnd
@@ -3334,6 +3351,13 @@ class Media3PlayerEngine @Inject constructor(
         return true
     }
 
+    private fun rememberFailedVideoDecoder(error: Throwable) {
+        if (requestedVideoDecoderMode != DecoderMode.AUTO) return
+        val name = failedVideoDecoderName(error) ?: return
+        sessionFailedVideoDecoderNames = sessionFailedVideoDecoderNames + name
+        Log.w(TAG, "decoder-avoid video decoder=$name after failure")
+    }
+
     private fun clearDecoderRecoveryOverrides() {
         recoveryAudioDecoderModeOverride = null
         recoveryVideoDecoderModeOverride = null
@@ -3357,6 +3381,7 @@ class Media3PlayerEngine @Inject constructor(
 
         if (category == PlaybackErrorCategory.DECODER || category == PlaybackErrorCategory.FORMAT_UNSUPPORTED) {
             recordCompatibilityFailure("DECODER_INIT")
+            rememberFailedVideoDecoder(error)
             val audioFallbackMode = audioDecoderPreferencePolicy.onDecoderInitFailure(
                 requestedAudioDecoderMode,
                 mediaId
@@ -3438,6 +3463,7 @@ class Media3PlayerEngine @Inject constructor(
             } else {
                 // Fall back only on the side that failed; an unidentified renderer keeps the old both-sides fallback.
                 val failedSide = decoderFailureSide(error)
+                if (failedSide != DecoderFailureSide.AUDIO) rememberFailedVideoDecoder(error)
                 val audioFallbackMode = if (failedSide != DecoderFailureSide.VIDEO) {
                     audioDecoderPreferencePolicy.onDecoderInitFailure(requestedAudioDecoderMode, mediaId)
                 } else {

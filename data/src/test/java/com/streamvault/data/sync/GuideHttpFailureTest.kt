@@ -93,7 +93,8 @@ class GuideHttpFailureTest {
         assertThat(outcome.warnings).isNotEmpty()
         verify(metadata, never()).updateMetadata(any())
         verify(programs, never()).deleteByProvider(any())
-        verify(programs, never()).moveToProvider(any(), any())
+        verify(programs, never()).moveChannelsToProvider(any(), any(), any())
+        verify(programs, never()).deleteForChannels(any(), any())
         verify(programs, never()).insertAll(any())
     }
 }

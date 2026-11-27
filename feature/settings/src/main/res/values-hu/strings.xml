@@ -1154,4 +1154,10 @@
     <string name="settings_speedtest_no_data">A tesztkiszolgáló nem adott vissza adatot</string>
     <string name="settings_msg_xtream_text_decoding_changed">Az Xtream szövegdekódolása megváltozott. Frissítsd egyszer az összes Xtream-szolgáltatót a címek újraimportálásához.</string>
     <string name="settings_recording_failure_time_limit">Idő előtt leállítva az Android napi 6 órás háttérfelvételi korlátja miatt.</string>
+    <string name="settings_category_lock_unsaved_title">Menti a kategóriazárak módosításait?</string>
+    <string name="settings_category_lock_unsaved_body">Módosította a kategóriazárakat, de még nem mentette őket.</string>
+    <string name="settings_category_lock_unsaved_keep_editing">Szerkesztés folytatása</string>
+    <string name="settings_category_lock_unsaved_discard">Elvetés</string>
+    <string name="settings_pause_downloads_during_playback">Letöltések szüneteltetése lejátszás közben</string>
+    <string name="settings_pause_downloads_during_playback_subtitle">A folyamatban lévő letöltések szünetelnek, amíg videó játszik, és folytatódnak, amikor kilép a lejátszóból.</string>
 </resources>
