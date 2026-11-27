@@ -210,6 +210,11 @@ All notable product changes are recorded in this document.
 - Fixed garbled text in the recording scheduler and "recording scheduled" messages in about 20 languages, including Arabic, Russian, Japanese, Korean, Hindi and Thai.
 - Fixed live rewind stopping on HD channels when its storage limit was reached; the oldest part of the buffer is now dropped instead, and pausing or rewinding no longer copies the whole buffer.
 - Fixed live rewind on HLS channels duplicating content after ad breaks, failing on encrypted, fMP4 or separate-audio streams, and downloading the whole replay window when it started.
+- Fixed favorites and history from a backup never being restored for Stalker portals whose MAC address contains letters.
+- Fixed a backup restore that was started before updating, or a provider edit still pending, possibly not being recognized after updating to a release build.
+- Fixed plugin install errors such as "HTTP 404" disappearing from the Plugins screen immediately.
+- Fixed recordings that lost their connection being reported as a sign-in problem, and recordings over the provider's connection limit now say so.
+- Fixed some playback errors reading "No decoder available for codec null".
 
 ## [1.2.6]
 

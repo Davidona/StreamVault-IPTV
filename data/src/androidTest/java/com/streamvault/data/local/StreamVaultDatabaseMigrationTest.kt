@@ -2678,6 +2678,204 @@ class StreamVaultDatabaseMigrationTest {
         )
     }
 
+    /**
+     * Oldest supported origin (v1, the first exported schema) with a populated catalog and user
+     * state, through the full production chain to the current version (upgrade-safety check).
+     */
+    @Test
+    fun migrate1ToCurrent_populatedOldestOriginKeepsUserStateAndGetsStableKeys() {
+        val name = "streamvault-1-current-populated-oldest-origin"
+        migrationTestHelper.createDatabase(name, 1).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, server_url, username, password, m3u_url, epg_url, " +
+                    "is_active, max_connections, expiration_date, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'Oldest Provider', 'XTREAM_CODES', 'https://provider.invalid', 'oldest-user', 'oldest-pass', " +
+                    "'', '', 1, 1, NULL, 'ACTIVE', 10, 20)"
+            )
+            execSQL(
+                "INSERT INTO categories (id, category_id, name, parent_id, type, provider_id) " +
+                    "VALUES (10, 100, 'Oldest News', NULL, 'LIVE', 1)"
+            )
+            execSQL(
+                "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
+                    "provider_id, category_id) VALUES (11, 101, 'Oldest Channel', 'https://stream.invalid/live/101.ts', " +
+                    "101, 0, 0, 1, 100)"
+            )
+            execSQL(
+                "INSERT INTO movies (id, stream_id, name, stream_url, duration_seconds, rating, provider_id, " +
+                    "watch_progress, last_watched_at) VALUES (20, 202, 'Oldest Movie', " +
+                    "'https://stream.invalid/movie/202.mp4', 5400, 7.5, 1, 1234, 999)"
+            )
+            execSQL(
+                "INSERT INTO series (id, series_id, name, rating, last_modified, provider_id) " +
+                    "VALUES (25, 250, 'Oldest Series', 7.0, 1, 1)"
+            )
+            execSQL(
+                "INSERT INTO episodes (id, episode_id, title, episode_number, season_number, stream_url, " +
+                    "duration_seconds, rating, series_id, provider_id, watch_progress, last_watched_at) VALUES " +
+                    "(26, 260, 'Oldest Episode', 1, 1, 'https://stream.invalid/series/260.mkv', 1800, 0.0, 25, 1, 0, 0)"
+            )
+            execSQL(
+                "INSERT INTO virtual_groups (id, name, icon_emoji, position, created_at) " +
+                    "VALUES (30, 'Oldest Group', NULL, 1, 100)"
+            )
+            execSQL(
+                "INSERT INTO favorites (id, content_id, content_type, position, group_id, added_at) VALUES " +
+                    "(31, 20, 'MOVIE', 1, NULL, 100), (32, 11, 'LIVE', 2, NULL, 101), " +
+                    "(33, 11, 'LIVE', 0, 30, 102), (34, 25, 'SERIES', 3, NULL, 103)"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            StreamVaultDatabaseMigrationRegistry.CURRENT_VERSION,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        // Early rebuilds (v8 -> v9) renumber catalog rows, so user rows are checked by provider key.
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM providers WHERE id = 1 AND name = 'Oldest Provider' AND type = 'XTREAM_CODES'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM provider_configs WHERE provider_id = 1 AND type = 'XTREAM_CODES'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channels WHERE stream_id = 101 AND provider_id = 1"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM movies WHERE stream_id = 202 AND provider_id = 1"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM series WHERE series_id = 250 AND provider_id = 1"))
+        assertEquals(
+            1,
+            countRows(
+                migrated,
+                "SELECT COUNT(*) FROM episodes e JOIN series s ON s.id = e.series_id " +
+                    "WHERE e.episode_id = 260 AND s.series_id = 250"
+            )
+        )
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM virtual_groups WHERE name = 'Oldest Group' AND provider_id = 1"))
+        assertEquals(4, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE provider_id = 1"))
+        assertEquals(
+            1,
+            countRows(
+                migrated,
+                "SELECT COUNT(*) FROM favorites f JOIN movies m ON m.id = f.content_id WHERE f.content_type = 'MOVIE' " +
+                    "AND m.stream_id = 202 AND f.remote_content_id = '202' AND f.match_title = 'Oldest Movie'"
+            )
+        )
+        assertEquals(
+            2,
+            countRows(
+                migrated,
+                "SELECT COUNT(*) FROM favorites f JOIN channels c ON c.id = f.content_id WHERE f.content_type = 'LIVE' " +
+                    "AND c.stream_id = 101 AND f.remote_content_id = '101'"
+            )
+        )
+        assertEquals(
+            1,
+            countRows(
+                migrated,
+                "SELECT COUNT(*) FROM favorites f JOIN virtual_groups g ON g.id = f.group_id " +
+                    "WHERE f.content_type = 'LIVE' AND g.name = 'Oldest Group' AND f.group_key = g.id"
+            )
+        )
+        assertEquals(
+            1,
+            countRows(
+                migrated,
+                "SELECT COUNT(*) FROM favorites f JOIN series s ON s.id = f.content_id WHERE f.content_type = 'SERIES' " +
+                    "AND s.series_id = 250 AND f.remote_content_id = '250'"
+            )
+        )
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE catalog_missing_since IS NOT NULL"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        // FTS indexes were rebuilt for the renumbered rows.
+        assertEquals(
+            101L,
+            firstLong(
+                migrated,
+                "SELECT stream_id FROM channels WHERE id IN (SELECT docid FROM channels_fts WHERE channels_fts MATCH 'oldest*')"
+            )
+        )
+        migrated.close()
+    }
+
+    /** A populated 1.2.6 database (v93) through 93 -> 94 -> 95, as installed users upgrade. */
+    @Test
+    fun migrate93ToCurrent_release126UpgradePreservesUserStateAndKeysIt() {
+        val name = "streamvault-93-current-release-126"
+        migrationTestHelper.createDatabase(name, 93).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'Release Xtream', 'XTREAM_CODES', 1, 'ACTIVE', 100, 1), " +
+                    "(2, 'Release Playlist', 'M3U', 0, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
+                    "provider_id, is_adult, is_user_protected, logical_group_id, error_count, sync_fingerprint, " +
+                    "catch_up_correction_seconds) VALUES " +
+                    "(11, 101, 'Release Sport', 'http://h/live/101.ts', 1, 0, 0, 1, 0, 1, '', 0, 'fp', 0), " +
+                    "(12, 987654321, 'Playlist News', 'http://p/news.ts?token=abc', 2, 0, 0, 2, 0, 0, '', 0, 'fp', 0)"
+            )
+            execSQL(
+                "INSERT INTO movies (id, stream_id, name, stream_url, duration_seconds, rating, provider_id, " +
+                    "watch_progress, watch_count, last_watched_at, is_adult, is_user_protected, sync_fingerprint, " +
+                    "added_at, cache_state, detail_hydrated_at, remote_stale_at) VALUES " +
+                    "(20, 202, 'Release Movie', 'http://h/movie/202.mp4', 7200, 8.0, 1, 321000, 2, 999, 0, 0, 'fp', 1, 'DETAIL_HYDRATED', 0, 0)"
+            )
+            execSQL(
+                "INSERT INTO virtual_groups (id, provider_id, name, icon_emoji, position, created_at, content_type, identity_key) " +
+                    "VALUES (30, 1, 'Release Group', NULL, 0, 1, 'LIVE', 'group-release')"
+            )
+            execSQL(
+                "INSERT INTO favorites VALUES " +
+                    "(31, 1, 11, 'LIVE', 0, NULL, 0, 1), (32, 1, 11, 'LIVE', 4, 30, 30, 2), " +
+                    "(33, 1, 20, 'MOVIE', 0, NULL, 0, 3), (34, 1, 99999, 'LIVE', 1, NULL, 0, 4), " +
+                    "(35, 2, 12, 'LIVE', 0, NULL, 0, 5)"
+            )
+            execSQL(
+                "INSERT INTO playback_history VALUES " +
+                    "(41, 20, 'MOVIE', 1, 'Release Movie', NULL, 'http://h/movie/202.mp4', 321000, 7200000, 999, 2, 'IN_PROGRESS', NULL, NULL, NULL), " +
+                    "(42, 12, 'LIVE', 2, 'Playlist News', NULL, 'http://p/news.ts?token=abc', 0, 0, 998, 1, 'IN_PROGRESS', NULL, NULL, NULL)"
+            )
+            execSQL("INSERT INTO channel_preferences VALUES (51, 11, '4:3', 250, 77), (52, 12, '16:9', NULL, 78)")
+            listOf(1, 2).forEach { providerId ->
+                execSQL(
+                    "INSERT INTO sync_metadata (provider_id, last_live_sync, last_live_success, last_movie_sync, " +
+                        "last_series_sync, last_series_success, last_epg_sync, last_epg_success, last_movie_attempt, " +
+                        "last_movie_success, last_movie_partial, live_count, movie_count, series_count, epg_count, " +
+                        "last_sync_status, movie_sync_mode, movie_warnings_count, movie_catalog_stale, " +
+                        "live_avoid_full_until, movie_avoid_full_until, series_avoid_full_until, " +
+                        "live_sequential_failures_remembered, live_healthy_sync_streak, " +
+                        "movie_parallel_failures_remembered, movie_healthy_sync_streak, " +
+                        "series_sequential_failures_remembered, series_healthy_sync_streak) VALUES " +
+                        "($providerId, 11, 12, 22, 33, 34, 44, 45, 55, 56, 57, 1, 1, 0, 4, " +
+                        "'SUCCESS', 'FULL', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)"
+                )
+            }
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            StreamVaultDatabaseMigrationRegistry.CURRENT_VERSION,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.filter { it.startVersion >= 93 }.toTypedArray()
+        )
+
+        assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM providers"))
+        assertEquals(5, countRows(migrated, "SELECT COUNT(*) FROM favorites"))
+        assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE content_id = 11 AND remote_content_id = '101' AND match_title = 'Release Sport'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE id = 32 AND group_id = 30 AND group_key = 30 AND position = 4"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE id = 33 AND remote_content_id = '202' AND match_url = 'http://h/movie/202.mp4'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE id = 34 AND remote_content_id IS NULL"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE id = 35 AND remote_content_id = '987654321'"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM favorites WHERE catalog_missing_since IS NOT NULL"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM playback_history WHERE id = 41 AND resume_position_ms = 321000 AND remote_content_id = '202'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM playback_history WHERE id = 42 AND remote_content_id = '987654321'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channel_preferences WHERE id = 51 AND provider_id = 1 AND channel_id = 11 AND aspect_ratio = '4:3' AND audio_video_offset_ms = 250 AND remote_content_id = '101'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channel_preferences WHERE id = 52 AND provider_id = 2 AND remote_content_id = '987654321'"))
+        assertEquals(2, countRows(migrated, "SELECT COUNT(*) FROM sync_metadata WHERE m3u_identity_version = 1 AND last_live_success = 12"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM movies WHERE id = 20 AND watch_progress = 321000"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
     private fun countRows(db: SupportSQLiteDatabase, sql: String): Int {
         val normalizedSql = sql.trim().replace(Regex("\\s+"), " ")
         tableValuedPragmaQuery(normalizedSql, "table_info")?.let { (table, whereClause) ->

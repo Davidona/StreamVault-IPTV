@@ -94,6 +94,11 @@
 -keep enum com.streamvault.domain.settings.PlaybackQualityProfile { *; }
 -keep class com.streamvault.data.manager.BackupManagerImpl$ReplaceScopePayload { *; }
 -keep class com.streamvault.data.manager.PendingBackupRestoreCoordinator$ReplaceScopePayload { *; }
+# The restore job id is hashed from gson.toJson(plan), and pending provider edits are persisted
+# as a Gson envelope. Obfuscated names would change the hash / break decoding between releases.
+-keep class com.streamvault.domain.manager.BackupImportPlan { *; }
+-keep enum com.streamvault.domain.manager.BackupConflictStrategy { *; }
+-keep class com.streamvault.data.provider.ProviderConfigRevisionEnvelope { *; }
 -keep class com.streamvault.data.local.entity.** { *; }
 -keep class com.streamvault.data.remote.xtream.model.** { *; }
 

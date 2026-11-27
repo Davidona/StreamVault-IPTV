@@ -711,7 +711,9 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         normalizeUrl(serverUrl),
         username.trim(),
         providerType?.name.orEmpty(),
-        stalkerMacAddress.orEmpty().trim().uppercase(Locale.ROOT)
+        // Must match BackupManagerImpl.stableIdentityKey, which wrote the ledger keys lowercased;
+        // uppercasing here meant a Stalker MAC with letters never matched its queued items.
+        stalkerMacAddress.orEmpty().trim().lowercase(Locale.ROOT)
     ).joinToString("|")
 
     private fun normalizeUrl(value: String): String = runCatching {

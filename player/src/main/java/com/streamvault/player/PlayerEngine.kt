@@ -455,6 +455,8 @@ sealed class PlayerError(val message: String, val reason: PlayerErrorReason? = n
                 .firstOrNull()
             if (decoderEx != null) {
                 val mime = decoderEx.mimeType
+                // Without a mime type there is no codec to name; use the generic (localized) message
+                // rather than printing "codec null".
                 val codecLabel = when (mime) {
                     "video/hevc" -> "H.265/HEVC"
                     "video/av01" -> "AV1"
@@ -463,8 +465,8 @@ sealed class PlayerError(val message: String, val reason: PlayerErrorReason? = n
                     "audio/ac3" -> "AC-3 (Dolby Digital)"
                     "audio/eac3" -> "E-AC-3 (Dolby Digital Plus)"
                     "audio/mp4a-latm", "audio/mp4a" -> "AAC"
-                    else -> mime
-                }
+                    else -> mime?.takeIf { it.isNotBlank() }
+                } ?: return Described(PlayerErrorReason.CODEC, "Unsupported media format.", R.string.player_error_unsupported_format)
                 val codecInfo = decoderEx.codecInfo
                 return if (codecInfo != null) {
                     Described(

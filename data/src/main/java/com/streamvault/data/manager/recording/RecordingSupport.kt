@@ -128,7 +128,12 @@ internal fun inferFailureCategory(error: Throwable?, fallback: RecordingFailureC
         "drm" in normalized -> RecordingFailureCategory.DRM_UNSUPPORTED
         "storage" in normalized || "space" in normalized || "writable" in normalized -> RecordingFailureCategory.STORAGE
         "conflict" in normalized -> RecordingFailureCategory.SCHEDULE_CONFLICT
-        "connection" in normalized || "http 401" in normalized || "http 403" in normalized || "forbidden" in normalized -> RecordingFailureCategory.AUTH
+        "connection limit" in normalized || "too many connections" in normalized || "max connections" in normalized ->
+            RecordingFailureCategory.PROVIDER_LIMIT
+        "http 401" in normalized || "http 403" in normalized || "forbidden" in normalized -> RecordingFailureCategory.AUTH
+        // A bare "connection" message ("Connection reset", "requires Wi-Fi connection") is a network
+        // problem, not a credential problem.
+        "connection" in normalized -> RecordingFailureCategory.NETWORK
         "expired" in normalized || "token" in normalized -> RecordingFailureCategory.TOKEN_EXPIRED
         "unsupported" in normalized || "dash" in normalized -> RecordingFailureCategory.FORMAT_UNSUPPORTED
         "network" in normalized || "timeout" in normalized || "http" in normalized -> RecordingFailureCategory.NETWORK

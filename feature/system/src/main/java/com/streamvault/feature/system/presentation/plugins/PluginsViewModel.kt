@@ -90,7 +90,11 @@ class PluginsViewModel @Inject constructor(
                             ?: configuration.plugin
                         configuration.copy(plugin = refreshedPlugin)
                     },
-                    userMessage = result.exceptionOrNull()?.message ?: sources.exceptionOrNull()?.message
+                    // Keep the message from the action that triggered this refresh (e.g. an install
+                    // error); a successful refresh must not wipe it.
+                    userMessage = result.exceptionOrNull()?.message
+                        ?: sources.exceptionOrNull()?.message
+                        ?: state.userMessage
                 )
             }
         }
