@@ -19,6 +19,7 @@ private const val FAST_TRANSIENT_RETRY_DELAY_MS = 500L
 private const val MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE = 1
 private const val LIVE_TRANSIENT_RETRY_ATTEMPTS = 10
 private const val LIVE_HLS_MALFORMED_RETRY_ATTEMPTS_AFTER_START = 12
+private val URL_IN_MESSAGE = Regex("""\w+://\S+""")
 
 data class PlaybackRetryContext(
     val resolvedStreamType: ResolvedStreamType,
@@ -235,12 +236,16 @@ class PlayerRetryPolicy(
                 .map { it.javaClass.simpleName }
                 .distinct()
                 .joinToString(">")
+            val rootMessage = generateSequence<Throwable>(error) { it.cause }.last().message
+                ?.replace(URL_IN_MESSAGE, "<url>")
+                ?.take(160)
             Log.d(
                 PLAYBACK_PERF_TAG,
                 "load-retry category=$category attempt=$attempt delayMs=$retryDelayMs " +
                     "dataType=${loadErrorInfo.mediaLoadData.dataType} mediaRefusal=$mediaRefusal " +
                     "started=$started streamType=${streamContext.resolvedStreamType} " +
-                    "contentKind=${streamContext.playbackContentKind} causes=$causeTypes"
+                    "contentKind=${streamContext.playbackContentKind} causes=$causeTypes " +
+                    "rootMessage=$rootMessage"
             )
         }
         if (retryDelayMs != C.TIME_UNSET) {

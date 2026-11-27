@@ -173,6 +173,9 @@ class PlayerDataSourceFactoryProvider(
                 builder.addInterceptor(StalkerPlaybackRequestLoggingInterceptor)
             }
             return builder
+                // Media is never served from the app's HTTP disk cache; writing every live segment
+                // there churns the disk and evicts the responses the cache exists for.
+                .cache(null)
                 .connectTimeout(profile.connectTimeoutMs, TimeUnit.MILLISECONDS)
                 .readTimeout(profile.readTimeoutMs, TimeUnit.MILLISECONDS)
                 .writeTimeout(profile.writeTimeoutMs, TimeUnit.MILLISECONDS)

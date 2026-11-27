@@ -16,6 +16,7 @@ All notable product changes are recorded in this document.
 - Simplified VOD controls by moving chapter navigation to the chapter list and using Back to dismiss the controls and side sheets.
 - The aspect-ratio indicator now appears only after a manual change.
 - Changed the provider guide setting "Skip" so it only skips the provider's own guide; external guide sources you added keep refreshing and new channels still get guide data.
+- Playback, live rewind, recordings and Live Channels no longer write the video they stream into the app's disk cache. Each live segment used to be stored there, which wasted disk writes and pushed out the app's other cached data.
 
 ### Fixed
 - Fixed Trakt history sync aborting for accounts with more than 5,000 plays. Sync now reads up to 100,000 plays and waits for all pages before importing or uploading.

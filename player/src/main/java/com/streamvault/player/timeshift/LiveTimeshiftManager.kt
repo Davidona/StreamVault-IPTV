@@ -168,9 +168,11 @@ internal fun buildDashSnapshotPlaylist(
 
 internal class DefaultLiveTimeshiftManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val okHttpClient: OkHttpClient,
+    appOkHttpClient: OkHttpClient,
     private val livePlaybackByteTap: LivePlaybackByteTap
 ) : LiveTimeshiftManager, ComponentCallbacks2 {
+    // Rewind capture downloads live media; keep it out of the app's HTTP disk cache.
+    private val okHttpClient: OkHttpClient = appOkHttpClient.newBuilder().cache(null).build()
     private val unsafeOkHttpClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
             .applyUnsafeTlsBypass()

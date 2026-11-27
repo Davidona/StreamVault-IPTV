@@ -475,12 +475,7 @@ class StreamVaultTvInputService : TvInputService() {
 
     private fun OkHttpClient.forPlayback(streamInfo: StreamInfo): OkHttpClient {
         val proxy = streamInfo.httpProxy()
-        if (streamInfo.playbackTransportPolicy == null &&
-            !streamInfo.allowInvalidSsl &&
-            proxy == null
-        ) {
-            return this
-        }
+        // Every playback client, the plain one included, skips the app's HTTP disk cache.
         val key = PlaybackClientKey(
             transportPolicy = streamInfo.playbackTransportPolicy,
             allowInvalidSsl = streamInfo.allowInvalidSsl,
@@ -498,6 +493,7 @@ class StreamVaultTvInputService : TvInputService() {
                     }
                     proxy?.let { proxy(it) }
                 }
+                .cache(null)
                 .build()
         }
     }

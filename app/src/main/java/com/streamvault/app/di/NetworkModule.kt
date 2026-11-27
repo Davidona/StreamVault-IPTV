@@ -116,7 +116,8 @@ object NetworkModule {
             if (proxyHost.isNotEmpty() && proxyPort != null) {
                 builder.proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress(proxyHost, proxyPort)))
             }
-            builder.build()
+            // Recordings stream media; keep it out of the app's HTTP disk cache.
+            builder.cache(null).build()
         }
 
     @Provides
