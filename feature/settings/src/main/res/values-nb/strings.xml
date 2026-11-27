@@ -1160,4 +1160,5 @@
     <string name="settings_category_lock_unsaved_discard">Forkast</string>
     <string name="settings_pause_downloads_during_playback">Sett nedlastinger på pause under avspilling</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Pågående nedlastinger settes på pause mens en video spilles av, og fortsetter når du forlater avspilleren.</string>
+    <string name="settings_epg_playlist_source_name">Spilleliste-guide %1$d</string>
 </resources>

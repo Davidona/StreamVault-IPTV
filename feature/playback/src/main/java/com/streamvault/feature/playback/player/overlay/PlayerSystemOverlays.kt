@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.localization.episodeDisplayName
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Border
@@ -1715,7 +1716,7 @@ private fun PlayerEpisodeListItem(
             if (!episode.coverUrl.isNullOrBlank()) {
                 AsyncImage(
                     model = episode.coverUrl,
-                    contentDescription = episode.title,
+                    contentDescription = episodeDisplayName(episode.title, episode.episodeNumber),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -1733,7 +1734,7 @@ private fun PlayerEpisodeListItem(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = episode.title,
+                text = episodeDisplayName(episode.title, episode.episodeNumber),
                 style = MaterialTheme.typography.titleSmall,
                 color = Color.White,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,

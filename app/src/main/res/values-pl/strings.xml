@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Operacja dostawcy jest nadal w toku.</string>
     <string name="plugin_error_allow_installs">Zezwól na instalowanie ze StreamVault, a potem ponownie wybierz plik APK wtyczki.</string>
     <string name="plugin_error_open_settings_allow">Otwórz ustawienia Androida, zezwól StreamVault na instalowanie z nieznanych źródeł, a potem ponownie wybierz plik APK wtyczki.</string>
+    <string name="tv_input_setup_change_source">Zmień źródło</string>
+    <string name="tv_input_setup_choose_source_title">Wybierz źródło</string>
+    <string name="tv_input_setup_source_current">Bieżące</string>
+    <string name="tv_input_setup_done">Gotowe</string>
 </resources>

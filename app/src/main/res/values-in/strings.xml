@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Operasi penyedia masih berjalan.</string>
     <string name="plugin_error_allow_installs">Izinkan pemasangan dari StreamVault, lalu pilih APK plugin lagi.</string>
     <string name="plugin_error_open_settings_allow">Buka setelan Android, izinkan StreamVault memasang dari sumber tidak dikenal, lalu pilih APK plugin lagi.</string>
+    <string name="tv_input_setup_change_source">Ganti sumber</string>
+    <string name="tv_input_setup_choose_source_title">Pilih sumber</string>
+    <string name="tv_input_setup_source_current">Saat ini</string>
+    <string name="tv_input_setup_done">Selesai</string>
 </resources>

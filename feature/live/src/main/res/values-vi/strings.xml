@@ -424,4 +424,5 @@
     <string name="live_sports_session_prelims">Trận sơ loại</string>
     <string name="live_sports_session_stage">Chặng %1$d</string>
     <string name="live_sports_session_group_stage">Vòng bảng</string>
+    <string name="live_epg_playlist_source_name">Hướng dẫn danh sách phát %1$d</string>
 </resources>

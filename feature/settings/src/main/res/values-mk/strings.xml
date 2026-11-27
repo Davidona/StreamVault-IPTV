@@ -1158,4 +1158,5 @@
     <string name="settings_category_lock_unsaved_discard">Отфрли</string>
     <string name="settings_pause_downloads_during_playback">Паузирај ги преземањата за време на репродукција</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Тековните преземања се паузираат додека се репродуцира видео и продолжуваат кога ќе го напуштите плеерот.</string>
+    <string name="settings_epg_playlist_source_name">Водич на плејлистата %1$d</string>
 </resources>

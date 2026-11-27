@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">פעולה של ספק עדיין מתבצעת.</string>
     <string name="plugin_error_allow_installs">אפשר התקנות מ-StreamVault ובחר שוב את ה-APK של התוסף.</string>
     <string name="plugin_error_open_settings_allow">פתח את הגדרות Android, אפשר ל-StreamVault להתקין ממקורות לא ידועים ובחר שוב את ה-APK של התוסף.</string>
+    <string name="tv_input_setup_change_source">שינוי מקור</string>
+    <string name="tv_input_setup_choose_source_title">בחירת מקור</string>
+    <string name="tv_input_setup_source_current">נוכחי</string>
+    <string name="tv_input_setup_done">סיום</string>
 </resources>

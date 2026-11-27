@@ -78,6 +78,8 @@ class AppUpdateVersionPolicyMatrixTest {
         assertThat(compareVersionNamesStatic("1.10", "1.9")).isGreaterThan(0)
         assertThat(compareVersionNamesStatic("1.2.7", "1.2.8")).isLessThan(0)
         assertThat(compareVersionNamesStatic("1.x", "1.0")).isEqualTo(0)
+        assertThat(compareVersionNamesStatic("1.2.6", "1.2.7-debug")).isLessThan(0)
+        assertThat(compareVersionNamesStatic("1.2.7-debug", "1.2.7")).isEqualTo(0)
     }
 
     @Test

@@ -798,7 +798,7 @@ class SeriesRepositoryImpl @Inject constructor(
             Result.success(
                 StreamInfo(
                     url = resolvedStream.url,
-                    title = episode.title,
+                    title = episode.titleOrCode(),
                     headers = resolvedStream.headers,
                     userAgent = resolvedStream.userAgent,
                     playbackTransportPolicy = resolvedStream.playbackTransportPolicy,
@@ -811,9 +811,9 @@ class SeriesRepositoryImpl @Inject constructor(
                     playbackContentKind = PlaybackContentKind.ON_DEMAND
                 )
             )
-        } ?: Result.error("No stream URL available for episode: ${episode.title}")
+        } ?: Result.error("No stream URL available for episode: ${episode.titleOrCode()}")
     } catch (e: Exception) {
-        Result.error(e.message ?: "Failed to resolve stream URL for episode: ${episode.title}", e)
+        Result.error(e.message ?: "Failed to resolve stream URL for episode: ${episode.titleOrCode()}", e)
     }
 
     override suspend fun refreshSeries(providerId: Long): Result<Unit> =

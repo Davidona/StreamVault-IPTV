@@ -92,3 +92,9 @@ data class Episode(
         require(lastWatchedAt >= 0) { "lastWatchedAt must be non-negative" }
     }
 }
+
+/**
+ * The provider's own title, or a language-neutral "S1E3" code when the provider sent none (the
+ * stored title is blank then; UI that can reach resources shows a localized "Episode N" instead).
+ */
+fun Episode.titleOrCode(): String = title.ifBlank { "S${seasonNumber}E${episodeNumber}" }

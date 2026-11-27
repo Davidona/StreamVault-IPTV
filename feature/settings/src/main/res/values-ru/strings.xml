@@ -1166,4 +1166,5 @@
     <string name="settings_category_lock_unsaved_discard">Отменить изменения</string>
     <string name="settings_pause_downloads_during_playback">Приостанавливать загрузки во время воспроизведения</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Текущие загрузки приостанавливаются во время воспроизведения видео и возобновляются, когда вы выходите из плеера.</string>
+    <string name="settings_epg_playlist_source_name">Телегид плейлиста %1$d</string>
 </resources>

@@ -1156,4 +1156,5 @@
     <string name="settings_category_lock_unsaved_discard">放弃</string>
     <string name="settings_pause_downloads_during_playback">播放时暂停下载</string>
     <string name="settings_pause_downloads_during_playback_subtitle">播放视频时暂停正在进行的下载，退出播放器后继续。</string>
+    <string name="settings_epg_playlist_source_name">播放列表节目指南 %1$d</string>
 </resources>

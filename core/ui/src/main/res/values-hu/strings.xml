@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">Navigációs menü</string>
     <string name="season_number_label">%1$d. évad</string>
+    <string name="episode_number_label">%1$d. epizód</string>
 </resources>

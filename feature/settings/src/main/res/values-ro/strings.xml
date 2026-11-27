@@ -1163,4 +1163,5 @@
     <string name="settings_category_lock_unsaved_discard">Renunțați</string>
     <string name="settings_pause_downloads_during_playback">Întrerupe descărcările în timpul redării</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Descărcările în curs sunt întrerupte cât timp rulează un videoclip și se reiau când părăsiți playerul.</string>
+    <string name="settings_epg_playlist_source_name">Ghid din listă %1$d</string>
 </resources>

@@ -425,4 +425,5 @@
     <string name="live_sports_session_prelims">Ön Maçlar</string>
     <string name="live_sports_session_stage">%1$d. Etap</string>
     <string name="live_sports_session_group_stage">Grup Aşaması</string>
+    <string name="live_epg_playlist_source_name">Oynatma listesi rehberi %1$d</string>
 </resources>

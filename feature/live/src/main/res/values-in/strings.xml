@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Pra-laga</string>
     <string name="live_sports_session_stage">Etape %1$d</string>
     <string name="live_sports_session_group_stage">Fase Grup</string>
+    <string name="live_epg_playlist_source_name">Panduan playlist %1$d</string>
 </resources>

@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">프렐림</string>
     <string name="live_sports_session_stage">%1$d스테이지</string>
     <string name="live_sports_session_group_stage">조별 리그</string>
+    <string name="live_epg_playlist_source_name">재생목록 가이드 %1$d</string>
 </resources>

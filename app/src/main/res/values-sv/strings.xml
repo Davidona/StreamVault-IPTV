@@ -340,4 +340,8 @@
     <string name="plugin_error_provider_busy">En leverantörsåtgärd pågår fortfarande.</string>
     <string name="plugin_error_allow_installs">Tillåt installationer från StreamVault och välj sedan tilläggets APK igen.</string>
     <string name="plugin_error_open_settings_allow">Öppna Android-inställningarna, tillåt att StreamVault installerar från okända källor och välj sedan tilläggets APK igen.</string>
+    <string name="tv_input_setup_change_source">Byt källa</string>
+    <string name="tv_input_setup_choose_source_title">Välj en källa</string>
+    <string name="tv_input_setup_source_current">Nuvarande</string>
+    <string name="tv_input_setup_done">Klart</string>
 </resources>

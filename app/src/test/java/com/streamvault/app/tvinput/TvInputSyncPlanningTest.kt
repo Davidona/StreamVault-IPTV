@@ -87,7 +87,7 @@ class TvInputSyncPlanningTest {
         val active = provider(1)
         var listLoaded = false
 
-        val resolved = resolveTvInputProvider(active, tvInputProviderId = 2L) {
+        val resolved = resolveTvInputProvider(active, pickedProviderId = null) {
             listLoaded = true
             listOf(provider(2))
         }
@@ -97,32 +97,42 @@ class TvInputSyncPlanningTest {
     }
 
     @Test
-    fun resolve_usesTheStoredTvInputProviderWhenNoneIsActive() = runTest {
-        val stored = provider(2)
+    fun resolve_aPickedProviderOverridesTheActiveOne() = runTest {
+        val active = provider(1)
+        val picked = provider(2)
 
-        assertThat(resolveTvInputProvider(null, 2L) { listOf(provider(1), stored) }).isEqualTo(stored)
-        assertThat(resolveTvInputProvider(null, 3L) { listOf(provider(1), stored) }).isNull()
-        assertThat(resolveTvInputProvider(null, null) { listOf(provider(1)) }).isNull()
+        assertThat(resolveTvInputProvider(active, 2L) { listOf(active, picked) }).isEqualTo(picked)
+        assertThat(resolveTvInputProvider(null, 2L) { listOf(active, picked) }).isEqualTo(picked)
     }
 
     @Test
-    fun setupChoice_neverPinsWhenAProviderIsActive() {
-        val active = provider(5)
+    fun resolve_ignoresAPickThatNoLongerExists() = runTest {
+        val active = provider(1)
+        val first = provider(3)
 
-        val choice = chooseTvInputSetupProvider(active, tvInputProviderId = 1L, providers = listOf(provider(1), active))
-
-        assertThat(choice).isEqualTo(TvInputSetupProviderChoice(active, pinForTvInput = false))
+        assertThat(resolveTvInputProvider(active, 99L) { listOf(first, active) }).isEqualTo(active)
+        assertThat(resolveTvInputProvider(null, 99L) { listOf(first, active) }).isEqualTo(first)
     }
 
     @Test
-    fun setupChoice_prefersTheStoredProviderThenTheFirstWhenNoneIsActive() {
+    fun resolve_fallsBackToTheFirstProviderWhenNothingIsActiveOrPicked() = runTest {
         val first = provider(1)
-        val stored = provider(2)
 
-        assertThat(chooseTvInputSetupProvider(null, 2L, listOf(first, stored)))
-            .isEqualTo(TvInputSetupProviderChoice(stored, pinForTvInput = true))
-        assertThat(chooseTvInputSetupProvider(null, 99L, listOf(first, stored)))
-            .isEqualTo(TvInputSetupProviderChoice(first, pinForTvInput = true))
-        assertThat(chooseTvInputSetupProvider(null, null, emptyList())).isNull()
+        assertThat(resolveTvInputProvider(null, null) { listOf(first, provider(2)) }).isEqualTo(first)
+        assertThat(resolveTvInputProvider(null, null) { emptyList() }).isNull()
+    }
+
+    @Test
+    fun select_followsTheSameOrderAsResolve() {
+        val first = provider(1)
+        val active = provider(2)
+        val picked = provider(3)
+        val all = listOf(first, active, picked)
+
+        assertThat(selectTvInputProvider(active, null, all)).isEqualTo(active)
+        assertThat(selectTvInputProvider(active, 3L, all)).isEqualTo(picked)
+        assertThat(selectTvInputProvider(active, 42L, all)).isEqualTo(active)
+        assertThat(selectTvInputProvider(null, 42L, all)).isEqualTo(first)
+        assertThat(selectTvInputProvider(null, null, emptyList())).isNull()
     }
 }

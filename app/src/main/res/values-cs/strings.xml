@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Operace poskytovatele stále probíhá.</string>
     <string name="plugin_error_allow_installs">Povolte instalaci ze StreamVault a poté znovu vyberte soubor APK doplňku.</string>
     <string name="plugin_error_open_settings_allow">Otevřete nastavení Androidu, povolte pro StreamVault instalaci z neznámých zdrojů a poté znovu vyberte soubor APK doplňku.</string>
+    <string name="tv_input_setup_change_source">Změnit zdroj</string>
+    <string name="tv_input_setup_choose_source_title">Vyberte zdroj</string>
+    <string name="tv_input_setup_source_current">Aktuální</string>
+    <string name="tv_input_setup_done">Hotovo</string>
 </resources>

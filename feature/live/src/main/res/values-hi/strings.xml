@@ -424,4 +424,5 @@
     <string name="live_sports_session_prelims">प्रारंभिक मुकाबले</string>
     <string name="live_sports_session_stage">चरण %1$d</string>
     <string name="live_sports_session_group_stage">ग्रुप चरण</string>
+    <string name="live_epg_playlist_source_name">प्लेलिस्ट गाइड %1$d</string>
 </resources>

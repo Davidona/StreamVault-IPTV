@@ -19,6 +19,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DownloadContentType
 import com.streamvault.domain.model.DownloadRequest
 import com.streamvault.domain.model.Episode
+import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.ExternalRatingsLookup
 import com.streamvault.domain.model.Result
@@ -387,7 +388,7 @@ class SeriesDetailViewModel @Inject constructor(
                         providerId = episode.providerId,
                         contentType = DownloadContentType.SERIES_EPISODE,
                         contentId = episode.id,
-                        contentName = episode.title,
+                        contentName = episode.titleOrCode(),
                         streamUrl = resolvedUrl.data,
                         sourceStreamUrl = episode.streamUrl,
                         sourceStreamId = episode.episodeId.takeIf { it > 0L } ?: episode.id,
@@ -441,7 +442,7 @@ class SeriesDetailViewModel @Inject constructor(
                 val request = CatalogCastRequest(
                     streamInfo = streamInfo,
                     title = "${series.name} - S${episode.seasonNumber}E${episode.episodeNumber}",
-                    subtitle = episode.title,
+                    subtitle = episode.title.takeIf { it.isNotBlank() },
                     artworkUrl = episode.coverUrl ?: series.posterUrl ?: series.backdropUrl,
                     startPositionMs = episode.watchProgress
                 )

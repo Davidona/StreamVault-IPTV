@@ -395,4 +395,8 @@
     <string name="plugin_error_provider_busy">یک عملیات ارائه‌دهنده هنوز در حال اجراست.</string>
     <string name="plugin_error_allow_installs">نصب از StreamVault را مجاز کنید و دوباره APK افزونه را انتخاب کنید.</string>
     <string name="plugin_error_open_settings_allow">تنظیمات Android را باز کنید، نصب از منابع ناشناس را برای StreamVault مجاز کنید و دوباره APK افزونه را انتخاب کنید.</string>
+    <string name="tv_input_setup_change_source">تغییر منبع</string>
+    <string name="tv_input_setup_choose_source_title">یک منبع انتخاب کنید</string>
+    <string name="tv_input_setup_source_current">فعلی</string>
+    <string name="tv_input_setup_done">تمام</string>
 </resources>

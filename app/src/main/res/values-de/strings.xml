@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Ein Anbietervorgang läuft noch.</string>
     <string name="plugin_error_allow_installs">Erlaube Installationen aus StreamVault und wähle dann die APK des Plugins erneut aus.</string>
     <string name="plugin_error_open_settings_allow">Öffne die Android-Einstellungen, erlaube StreamVault Installationen aus unbekannten Quellen und wähle dann die APK des Plugins erneut aus.</string>
+    <string name="tv_input_setup_change_source">Quelle ändern</string>
+    <string name="tv_input_setup_choose_source_title">Quelle auswählen</string>
+    <string name="tv_input_setup_source_current">Aktuell</string>
+    <string name="tv_input_setup_done">Fertig</string>
 </resources>

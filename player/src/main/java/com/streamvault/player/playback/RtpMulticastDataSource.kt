@@ -47,19 +47,24 @@ private const val RTP_VERSION = 2
 private const val RTP_FIXED_HEADER_SIZE = 12
 
 /**
- * Reads an `rtp://host:port` multicast or unicast stream and strips the RTP headers, so the
- * MPEG-TS extractor sees a plain transport stream. `udp://` links are handled by Media3's
- * [UdpDataSource] through `DefaultDataSource`.
+ * Reads a `udp://` or `rtp://` multicast or unicast stream and strips any RTP headers, so the
+ * MPEG-TS extractor sees a plain transport stream (raw TS datagrams pass through unchanged).
+ *
+ * Media3's `UdpDataSource` is not used for `udp://`: it resolves the playlist form `udp://@:port`
+ * ("listen on every interface") to localhost, so it never receives a stream from the network.
+ * While a multicast group is joined, [acquireMulticastLock] keeps Wi-Fi from filtering multicast.
  */
 internal class RtpMulticastDataSource(
     private val socketTimeoutMs: Int = UdpDataSource.DEFAULT_SOCKET_TIMEOUT_MILLIS,
-    maxPacketSize: Int = MAX_PACKET_SIZE
+    maxPacketSize: Int = MAX_PACKET_SIZE,
+    private val acquireMulticastLock: () -> (() -> Unit)? = { null }
 ) : BaseDataSource(/* isNetwork= */ true) {
     private val packetBuffer = ByteArray(maxPacketSize)
     private val packet = DatagramPacket(packetBuffer, 0, maxPacketSize)
     private var socket: DatagramSocket? = null
     private var multicastSocket: MulticastSocket? = null
     private var groupAddress: InetAddress? = null
+    private var releaseMulticastLock: (() -> Unit)? = null
     private var uri: Uri? = null
     private var opened = false
     private var payloadStart = 0
@@ -67,13 +72,13 @@ internal class RtpMulticastDataSource(
 
     override fun open(dataSpec: DataSpec): Long {
         uri = dataSpec.uri
-        val host = dataSpec.uri.host ?: throw IOException("RTP stream has no host")
-        val port = dataSpec.uri.port.takeIf { it > 0 } ?: throw IOException("RTP stream has no port")
+        val port = dataSpec.uri.port.takeIf { it > 0 } ?: throw IOException("UDP stream has no port")
         transferInitializing(dataSpec)
         try {
-            val address = InetAddress.getByName(host)
-            val socketAddress = InetSocketAddress(address, port)
+            val socketAddress = datagramBindAddress(dataSpec.uri.host, port)
+            val address = socketAddress.address
             socket = if (address.isMulticastAddress) {
+                releaseMulticastLock = acquireMulticastLock()
                 MulticastSocket(socketAddress).also { multicast ->
                     @Suppress("DEPRECATION")
                     multicast.joinGroup(address)
@@ -125,6 +130,8 @@ internal class RtpMulticastDataSource(
         multicastSocket = null
         socket?.close()
         socket = null
+        releaseMulticastLock?.let { release -> runCatching { release() } }
+        releaseMulticastLock = null
         payloadStart = 0
         payloadEnd = 0
         if (opened) {
@@ -138,9 +145,24 @@ internal class RtpMulticastDataSource(
     }
 }
 
-internal fun isRtpUri(uri: Uri): Boolean = uri.scheme.equals("rtp", ignoreCase = true)
+internal fun isRtpUri(uri: Uri): Boolean =
+    uri.scheme.equals("rtp", ignoreCase = true) || uri.scheme.equals("udp", ignoreCase = true)
 
-/** Sends `rtp://` URIs to [RtpMulticastDataSource]; everything else goes to [upstream]. */
+/**
+ * Local address to bind for a `udp://` / `rtp://` link. A missing host (`udp://@:1234`,
+ * `udp://:1234`) means every interface; a multicast host binds the group so only its traffic
+ * arrives; any other host is the local interface address to listen on.
+ */
+internal fun datagramBindAddress(host: String?, port: Int): InetSocketAddress {
+    val trimmed = host?.trim()?.removePrefix("@").orEmpty()
+    return if (trimmed.isEmpty()) {
+        InetSocketAddress(port)
+    } else {
+        InetSocketAddress(InetAddress.getByName(trimmed), port)
+    }
+}
+
+/** Sends `udp://` and `rtp://` URIs to [RtpMulticastDataSource]; everything else goes to [upstream]. */
 internal class RtpRoutingDataSource(
     private val upstream: DataSource,
     private val rtp: DataSource = RtpMulticastDataSource()
@@ -173,12 +195,30 @@ internal class RtpRoutingDataSource(
 
     class Factory(
         private val upstream: DataSource.Factory,
-        private val transferListener: TransferListener? = null
+        private val transferListener: TransferListener? = null,
+        private val acquireMulticastLock: () -> (() -> Unit)? = { null }
     ) : DataSource.Factory {
         override fun createDataSource(): DataSource {
-            val rtp = RtpMulticastDataSource()
+            val rtp = RtpMulticastDataSource(acquireMulticastLock = acquireMulticastLock)
             transferListener?.let(rtp::addTransferListener)
             return RtpRoutingDataSource(upstream.createDataSource(), rtp)
         }
     }
+}
+
+/**
+ * Holds a Wi-Fi multicast lock so the radio delivers multicast datagrams; returns its release
+ * function, or null when Wi-Fi is unavailable (wired Ethernet needs no lock).
+ */
+internal fun acquireWifiMulticastLock(context: android.content.Context): (() -> Unit)? {
+    val wifi = context.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE)
+        as? android.net.wifi.WifiManager ?: return null
+    return runCatching {
+        val lock = wifi.createMulticastLock("StreamVault:udp").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+        val release: () -> Unit = { if (lock.isHeld) lock.release() }
+        release
+    }.getOrNull()
 }

@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Предборбе</string>
     <string name="live_sports_session_stage">%1$d. етапа</string>
     <string name="live_sports_session_group_stage">Групна фаза</string>
+    <string name="live_epg_playlist_source_name">Водич плејлисте %1$d</string>
 </resources>

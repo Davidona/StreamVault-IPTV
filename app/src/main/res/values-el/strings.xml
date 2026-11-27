@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Μια λειτουργία παρόχου εκτελείται ακόμη.</string>
     <string name="plugin_error_allow_installs">Επιτρέψτε εγκαταστάσεις από το StreamVault και επιλέξτε ξανά το APK του προσθέτου.</string>
     <string name="plugin_error_open_settings_allow">Ανοίξτε τις ρυθμίσεις του Android, επιτρέψτε εγκαταστάσεις από άγνωστες πηγές για το StreamVault και επιλέξτε ξανά το APK του προσθέτου.</string>
+    <string name="tv_input_setup_change_source">Αλλαγή πηγής</string>
+    <string name="tv_input_setup_choose_source_title">Επιλέξτε πηγή</string>
+    <string name="tv_input_setup_source_current">Τρέχουσα</string>
+    <string name="tv_input_setup_done">Τέλος</string>
 </resources>

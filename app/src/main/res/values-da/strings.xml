@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">En udbyderhandling kører stadig.</string>
     <string name="plugin_error_allow_installs">Tillad installation fra StreamVault, og vælg derefter plugin\'ets APK igen.</string>
     <string name="plugin_error_open_settings_allow">Åbn Android-indstillinger, tillad installation fra ukendte kilder for StreamVault, og vælg derefter plugin\'ets APK igen.</string>
+    <string name="tv_input_setup_change_source">Skift kilde</string>
+    <string name="tv_input_setup_choose_source_title">Vælg en kilde</string>
+    <string name="tv_input_setup_source_current">Nuværende</string>
+    <string name="tv_input_setup_done">Færdig</string>
 </resources>

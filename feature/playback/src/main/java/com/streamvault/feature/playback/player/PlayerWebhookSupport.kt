@@ -69,7 +69,7 @@ internal suspend fun PlayerViewModel.reportWebhookPlayback(state: PlaybackState 
             val series = currentSeries.value?.takeIf { it.id == currentSeriesId && it.providerId == currentProviderId }
             val consistent = episode != null && series != null && episode.seriesId == series.id && episode.providerId == series.providerId
             val parts = stremio?.exactVideoId?.split(':').orEmpty()
-            PlaybackMedia(PlaybackMediaType.EPISODE, (episode?.title ?: currentTitle).take(300),
+            PlaybackMedia(PlaybackMediaType.EPISODE, (episode?.title?.takeIf { it.isNotBlank() } ?: currentTitle).take(300),
                 (series?.name ?: stremio?.itemTitle)?.take(300),
                 (episode?.seasonNumber ?: currentSeasonNumber ?: parts.getOrNull(1)?.toIntOrNull())?.takeIf { it >= 0 },
                 (episode?.episodeNumber ?: currentEpisodeNumber ?: parts.getOrNull(2)?.toIntOrNull())?.takeIf { it > 0 },

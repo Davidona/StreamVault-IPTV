@@ -1172,4 +1172,5 @@
     <string name="settings_category_lock_unsaved_discard">تجاهل</string>
     <string name="settings_pause_downloads_during_playback">إيقاف التنزيلات مؤقتًا أثناء التشغيل</string>
     <string name="settings_pause_downloads_during_playback_subtitle">تتوقف التنزيلات الجارية مؤقتًا أثناء تشغيل فيديو وتُستأنف عند مغادرة المشغّل.</string>
+    <string name="settings_epg_playlist_source_name">دليل قائمة التشغيل %1$d</string>
 </resources>

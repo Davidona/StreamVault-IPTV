@@ -51,6 +51,7 @@ import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.design.browse.*
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
@@ -633,7 +634,7 @@ private fun SeriesVodContent(
                             val history = featured.history
                             if (episode != null && history != null) onFeaturedPlay(history.copy(
                                 id = 0, contentId = episode.id, contentType = ContentType.SERIES_EPISODE,
-                                seriesId = featured.candidate.id, title = episode.title, streamUrl = episode.streamUrl,
+                                seriesId = featured.candidate.id, title = episode.titleOrCode(), streamUrl = episode.streamUrl,
                                 remoteContentId = null, remoteSeriesId = null,
                                 resumePositionMs = episode.watchProgress, totalDurationMs = episode.durationSeconds.toLong() * 1000,
                                 seasonNumber = episode.seasonNumber, episodeNumber = episode.episodeNumber,

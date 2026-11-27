@@ -392,4 +392,8 @@
     <string name="plugin_error_provider_busy">Bir sağlayıcı işlemi hâlâ çalışıyor.</string>
     <string name="plugin_error_allow_installs">StreamVault\'tan yüklemeye izin verin, ardından eklentinin APK dosyasını yeniden seçin.</string>
     <string name="plugin_error_open_settings_allow">Android ayarlarını açın, StreamVault için bilinmeyen kaynaklardan yüklemeye izin verin, ardından eklentinin APK dosyasını yeniden seçin.</string>
+    <string name="tv_input_setup_change_source">Kaynağı değiştir</string>
+    <string name="tv_input_setup_choose_source_title">Bir kaynak seçin</string>
+    <string name="tv_input_setup_source_current">Geçerli</string>
+    <string name="tv_input_setup_done">Bitti</string>
 </resources>

@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Paunang Laban</string>
     <string name="live_sports_session_stage">Yugto %1$d</string>
     <string name="live_sports_session_group_stage">Yugto ng Grupo</string>
+    <string name="live_epg_playlist_source_name">Gabay ng playlist %1$d</string>
 </resources>

@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Voorrondes</string>
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Groepsfase</string>
+    <string name="live_epg_playlist_source_name">Afspeellijstgids %1$d</string>
 </resources>

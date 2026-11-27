@@ -341,4 +341,8 @@
     <string name="plugin_error_provider_busy">لا تزال عملية المزوّد قيد التنفيذ.</string>
     <string name="plugin_error_allow_installs">اسمح بالتثبيت من StreamVault، ثم اختر ملف APK الخاص بالإضافة مرة أخرى.</string>
     <string name="plugin_error_open_settings_allow">افتح إعدادات Android، واسمح بالتثبيت من مصادر غير معروفة لتطبيق StreamVault، ثم اختر ملف APK الخاص بالإضافة مرة أخرى.</string>
+    <string name="tv_input_setup_change_source">تغيير المصدر</string>
+    <string name="tv_input_setup_choose_source_title">اختر مصدرًا</string>
+    <string name="tv_input_setup_source_current">الحالي</string>
+    <string name="tv_input_setup_done">تم</string>
 </resources>

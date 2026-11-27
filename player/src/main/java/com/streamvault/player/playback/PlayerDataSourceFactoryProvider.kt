@@ -109,13 +109,16 @@ class PlayerDataSourceFactoryProvider(
         } else if (gate != null) {
             transferListener?.let { defaultFactory.setTransferListener(HandoffGatedTransferListener(gate, it)) }
         }
-        // rtp:// multicast needs its RTP headers stripped; udp:// is served by DefaultDataSource.
+        // udp:// and rtp:// go to our datagram source (RTP headers stripped, @:port binds every
+        // interface, Wi-Fi multicast lock held while a group is joined).
         val rtpListener = when {
             !preload -> transferListener
             gate != null -> transferListener?.let { HandoffGatedTransferListener(gate, it) }
             else -> null
         }
-        val networkFactory = RtpRoutingDataSource.Factory(defaultFactory, rtpListener)
+        val networkFactory = RtpRoutingDataSource.Factory(defaultFactory, rtpListener) {
+            acquireWifiMulticastLock(context)
+        }
         // Live rewind MPEG-TS snapshots are concat manifests over the live chunk files (no buffer copy).
         val localFactory = TimeshiftConcatRoutingDataSource.Factory(networkFactory)
         val factory = if (shouldWrapDataSourceReadStats(resolvedStreamType)) {

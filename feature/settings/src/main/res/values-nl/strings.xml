@@ -1160,4 +1160,5 @@
     <string name="settings_category_lock_unsaved_discard">Negeren</string>
     <string name="settings_pause_downloads_during_playback">Downloads pauzeren tijdens afspelen</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Lopende downloads worden gepauzeerd terwijl een video wordt afgespeeld en gaan verder wanneer je de speler verlaat.</string>
+    <string name="settings_epg_playlist_source_name">Afspeellijstgids %1$d</string>
 </resources>

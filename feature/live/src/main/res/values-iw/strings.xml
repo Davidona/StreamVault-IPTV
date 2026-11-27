@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">קרבות מקדימים</string>
     <string name="live_sports_session_stage">שלב %1$d</string>
     <string name="live_sports_session_group_stage">שלב הבתים</string>
+    <string name="live_epg_playlist_source_name">מדריך רשימת ההשמעה %1$d</string>
 </resources>

@@ -1166,4 +1166,5 @@
     <string name="settings_category_lock_unsaved_discard">Odrzuć</string>
     <string name="settings_pause_downloads_during_playback">Wstrzymuj pobieranie podczas odtwarzania</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Trwające pobieranie jest wstrzymywane podczas odtwarzania wideo i wznawiane po wyjściu z odtwarzacza.</string>
+    <string name="settings_epg_playlist_source_name">Przewodnik playlisty %1$d</string>
 </resources>

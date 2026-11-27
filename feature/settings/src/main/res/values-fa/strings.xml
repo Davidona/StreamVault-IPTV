@@ -1158,4 +1158,5 @@
     <string name="settings_category_lock_unsaved_discard">صرف‌نظر</string>
     <string name="settings_pause_downloads_during_playback">توقف موقت دانلودها هنگام پخش</string>
     <string name="settings_pause_downloads_during_playback_subtitle">دانلودهای در حال انجام هنگام پخش ویدیو موقتاً متوقف می‌شوند و پس از خروج از پخش‌کننده ادامه می‌یابند.</string>
+    <string name="settings_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
 </resources>

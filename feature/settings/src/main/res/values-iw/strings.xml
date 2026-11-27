@@ -1163,4 +1163,5 @@
     <string name="settings_category_lock_unsaved_discard">לבטל שינויים</string>
     <string name="settings_pause_downloads_during_playback">השהיית הורדות בזמן ניגון</string>
     <string name="settings_pause_downloads_during_playback_subtitle">הורדות פעילות מושהות בזמן ניגון וידאו וממשיכות כשיוצאים מהנגן.</string>
+    <string name="settings_epg_playlist_source_name">מדריך רשימת ההשמעה %1$d</string>
 </resources>

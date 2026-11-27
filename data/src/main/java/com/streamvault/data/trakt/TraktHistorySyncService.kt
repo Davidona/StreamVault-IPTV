@@ -8,6 +8,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.trakt.*
 import kotlinx.coroutines.CancellationException
@@ -94,7 +95,7 @@ class TraktHistorySyncService @Inject constructor(
                                 .map { it.toDomain() }.also { episodeCache[show.id] = it }
                             localEpisodes.filter { TraktMediaIdentityResolver.episode(show, it) == identity }.map { episode ->
                                 PlaybackHistory(contentId = episode.id, contentType = ContentType.SERIES_EPISODE,
-                                    providerId = episode.providerId, title = "${show.name} - ${episode.title}",
+                                    providerId = episode.providerId, title = "${show.name} - ${episode.titleOrCode()}",
                                     posterUrl = episode.coverUrl ?: show.posterUrl, streamUrl = episode.streamUrl,
                                     totalDurationMs = episode.durationSeconds.toLong() * 1000, seriesId = show.id,
                                     seasonNumber = episode.seasonNumber, episodeNumber = episode.episodeNumber,

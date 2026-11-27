@@ -1158,4 +1158,5 @@
     <string name="settings_category_lock_unsaved_discard">Itapon</string>
     <string name="settings_pause_downloads_during_playback">I-pause ang mga download habang nagpe-play</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Napo-pause ang mga kasalukuyang download habang nagpe-play ang video at magpapatuloy kapag umalis ka sa player.</string>
+    <string name="settings_epg_playlist_source_name">Gabay ng playlist %1$d</string>
 </resources>

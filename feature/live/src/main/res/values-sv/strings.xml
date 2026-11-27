@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Förmatcher</string>
     <string name="live_sports_session_stage">Etapp %1$d</string>
     <string name="live_sports_session_group_stage">Gruppspel</string>
+    <string name="live_epg_playlist_source_name">Spellistguide %1$d</string>
 </resources>

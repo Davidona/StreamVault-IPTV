@@ -424,4 +424,5 @@
     <string name="live_sports_session_prelims">Предварителни срещи</string>
     <string name="live_sports_session_stage">Етап %1$d</string>
     <string name="live_sports_session_group_stage">Групова фаза</string>
+    <string name="live_epg_playlist_source_name">Гид на плейлиста %1$d</string>
 </resources>

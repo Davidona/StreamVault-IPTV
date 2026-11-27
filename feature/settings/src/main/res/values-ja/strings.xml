@@ -1158,4 +1158,5 @@
     <string name="settings_category_lock_unsaved_discard">破棄</string>
     <string name="settings_pause_downloads_during_playback">再生中はダウンロードを一時停止</string>
     <string name="settings_pause_downloads_during_playback_subtitle">動画の再生中は実行中のダウンロードを一時停止し、プレーヤーを閉じると再開します。</string>
+    <string name="settings_epg_playlist_source_name">プレイリストのガイド %1$d</string>
 </resources>

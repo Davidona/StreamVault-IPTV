@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Операція провайдера ще виконується.</string>
     <string name="plugin_error_allow_installs">Дозвольте встановлення зі StreamVault і ще раз виберіть APK плагіна.</string>
     <string name="plugin_error_open_settings_allow">Відкрийте налаштування Android, дозвольте StreamVault встановлення з невідомих джерел і ще раз виберіть APK плагіна.</string>
+    <string name="tv_input_setup_change_source">Змінити джерело</string>
+    <string name="tv_input_setup_choose_source_title">Виберіть джерело</string>
+    <string name="tv_input_setup_source_current">Поточне</string>
+    <string name="tv_input_setup_done">Готово</string>
 </resources>

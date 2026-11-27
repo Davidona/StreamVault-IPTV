@@ -80,6 +80,7 @@ import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
+import com.streamvault.core.ui.localization.episodeDisplayName
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Season
@@ -651,7 +652,7 @@ private fun Series.traktNestedListItems(): List<TraktCustomListItem> {
                         seasonNumber = episode.seasonNumber,
                         episodeNumber = episode.episodeNumber,
                     ),
-                    title = "$name · $episodeNumber · ${episode.title}",
+                    title = "$name · $episodeNumber · ${episodeDisplayName(episode.title, episode.episodeNumber)}",
                 )
             }
         }

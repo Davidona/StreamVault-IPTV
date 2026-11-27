@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">O operație a furnizorului încă rulează.</string>
     <string name="plugin_error_allow_installs">Permite instalările din StreamVault, apoi alege din nou APK-ul pluginului.</string>
     <string name="plugin_error_open_settings_allow">Deschide setările Android, permite StreamVault să instaleze din surse necunoscute, apoi alege din nou APK-ul pluginului.</string>
+    <string name="tv_input_setup_change_source">Schimbă sursa</string>
+    <string name="tv_input_setup_choose_source_title">Alege o sursă</string>
+    <string name="tv_input_setup_source_current">Curentă</string>
+    <string name="tv_input_setup_done">Gata</string>
 </resources>

@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Palveluntarjoajan toiminto on vielä käynnissä.</string>
     <string name="plugin_error_allow_installs">Salli asennukset StreamVaultista ja valitse lisäosan APK uudelleen.</string>
     <string name="plugin_error_open_settings_allow">Avaa Androidin asetukset, salli StreamVaultille asennukset tuntemattomista lähteistä ja valitse lisäosan APK uudelleen.</string>
+    <string name="tv_input_setup_change_source">Vaihda lähde</string>
+    <string name="tv_input_setup_choose_source_title">Valitse lähde</string>
+    <string name="tv_input_setup_source_current">Nykyinen</string>
+    <string name="tv_input_setup_done">Valmis</string>
 </resources>

@@ -340,4 +340,8 @@
     <string name="plugin_error_provider_busy">プロバイダーの操作がまだ実行中です。</string>
     <string name="plugin_error_allow_installs">StreamVault からのインストールを許可してから、プラグインの APK をもう一度選択してください。</string>
     <string name="plugin_error_open_settings_allow">Android の設定を開き、StreamVault に提供元不明のアプリのインストールを許可してから、プラグインの APK をもう一度選択してください。</string>
+    <string name="tv_input_setup_change_source">ソースを変更</string>
+    <string name="tv_input_setup_choose_source_title">ソースを選択</string>
+    <string name="tv_input_setup_source_current">現在</string>
+    <string name="tv_input_setup_done">完了</string>
 </resources>

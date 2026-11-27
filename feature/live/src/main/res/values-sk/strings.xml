@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Predzápasy</string>
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Skupinová fáza</string>
+    <string name="live_epg_playlist_source_name">Sprievodca zoznamu %1$d</string>
 </resources>

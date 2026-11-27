@@ -330,7 +330,7 @@ data class StalkerSeasonRecord(
 
 data class StalkerEpisodeRecord(
     val id: String,
-    val title: String,
+    val title: String?,
     val episodeNumber: Int,
     val seasonNumber: Int,
     val cmd: String? = null,

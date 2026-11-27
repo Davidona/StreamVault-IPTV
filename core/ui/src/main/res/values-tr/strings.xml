@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">Gezinme menüsü</string>
     <string name="season_number_label">Sezon %1$d</string>
+    <string name="episode_number_label">Bölüm %1$d</string>
 </resources>

@@ -56,7 +56,7 @@ class TvInputChannelSyncManager @Inject constructor(
     }
 
     /**
-     * Publishes the active provider's channels and guide to TvProvider.
+     * Publishes the TV input provider's channels and guide to TvProvider.
      *
      * @param onlyIfSetUp when true, skip entirely unless the TV input setup has completed once
      * or channels of this input are already published. The setup activity passes false.
@@ -72,7 +72,7 @@ class TvInputChannelSyncManager @Inject constructor(
                 }
                 val provider = resolveTvInputProvider(
                     activeProvider = providerRepository.getActiveProvider().first(),
-                    tvInputProviderId = tvInputProviderId(),
+                    pickedProviderId = tvInputProviderId(),
                     providers = { providerRepository.getProviders().first() }
                 )
                 if (provider == null) {
@@ -93,8 +93,9 @@ class TvInputChannelSyncManager @Inject constructor(
     }
 
     /**
-     * Stores the provider the Live Channels setup chose for the TV input. It is used only while
-     * the app has no active provider, and storing it never changes the app's active provider.
+     * Stores the provider the user explicitly picked for the TV input. While one is picked and
+     * still exists, the sync publishes it instead of the active provider. Storing it never
+     * changes the app's active provider.
      */
     fun setTvInputProvider(providerId: Long) {
         setupPreferences().edit().putLong(KEY_TV_INPUT_PROVIDER_ID, providerId).apply()

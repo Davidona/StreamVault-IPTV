@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">Navigační nabídka</string>
     <string name="season_number_label">Sezóna %1$d</string>
+    <string name="episode_number_label">Epizoda %1$d</string>
 </resources>

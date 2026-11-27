@@ -424,4 +424,5 @@
     <string name="live_sports_session_prelims">Предварительные бои</string>
     <string name="live_sports_session_stage">Этап %1$d</string>
     <string name="live_sports_session_group_stage">Групповой этап</string>
+    <string name="live_epg_playlist_source_name">Телегид плейлиста %1$d</string>
 </resources>

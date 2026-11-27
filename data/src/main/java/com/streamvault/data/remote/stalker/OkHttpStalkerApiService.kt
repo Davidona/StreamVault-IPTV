@@ -3699,7 +3699,7 @@ class OkHttpStalkerApiService @Inject constructor(
             ?: return null
         val title = findString("name")
             ?: findString("title")
-            ?: "Episode $fallbackEpisodeNumber"
+            // Left null when the portal sent no title; the UI shows a localized "Episode N".
         return StalkerEpisodeRecord(
             id = id,
             title = title,
@@ -3753,11 +3753,10 @@ class OkHttpStalkerApiService @Inject constructor(
         if (episodeNumbers.isEmpty()) {
             return emptyList()
         }
-        val seasonName = fallbackSeasonName.ifBlank { "Season $fallbackSeasonNumber" }
         return episodeNumbers.map { episodeNumber ->
             StalkerEpisodeRecord(
                 id = "${findString("id") ?: findString("series_id") ?: "season:$fallbackSeasonNumber"}:$episodeNumber",
-                title = "$seasonName Episode $episodeNumber",
+                title = null,
                 episodeNumber = episodeNumber,
                 seasonNumber = fallbackSeasonNumber,
                 playbackSelector = episodeNumber,
@@ -3789,7 +3788,7 @@ class OkHttpStalkerApiService @Inject constructor(
             return false
         }
         val entry = first()
-        return entry.episodeNumber <= 1 && entry.title.startsWith("Season ", ignoreCase = true)
+        return entry.episodeNumber <= 1 && entry.title?.startsWith("Season ", ignoreCase = true) == true
     }
 
     private fun extractSeasonNumberFromCmd(cmd: String?): Int? {

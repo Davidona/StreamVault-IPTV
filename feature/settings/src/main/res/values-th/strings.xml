@@ -1155,4 +1155,5 @@
     <string name="settings_category_lock_unsaved_discard">ละทิ้ง</string>
     <string name="settings_pause_downloads_during_playback">หยุดการดาวน์โหลดชั่วคราวขณะเล่น</string>
     <string name="settings_pause_downloads_during_playback_subtitle">การดาวน์โหลดที่กำลังดำเนินอยู่จะหยุดชั่วคราวขณะเล่นวิดีโอ และดำเนินต่อเมื่อคุณออกจากเครื่องเล่น</string>
+    <string name="settings_epg_playlist_source_name">คู่มือรายการเล่น %1$d</string>
 </resources>

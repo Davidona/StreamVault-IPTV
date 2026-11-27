@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Vorkämpfe</string>
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Gruppenphase</string>
+    <string name="live_epg_playlist_source_name">Playlist-Guide %1$d</string>
 </resources>

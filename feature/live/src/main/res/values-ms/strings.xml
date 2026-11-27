@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Pra-perlawanan</string>
     <string name="live_sports_session_stage">Peringkat %1$d</string>
     <string name="live_sports_session_group_stage">Peringkat Kumpulan</string>
+    <string name="live_epg_playlist_source_name">Panduan senarai main %1$d</string>
 </resources>

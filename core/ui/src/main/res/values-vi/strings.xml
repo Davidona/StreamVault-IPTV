@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">Trình đơn điều hướng</string>
     <string name="season_number_label">Mùa %1$d</string>
+    <string name="episode_number_label">Tập %1$d</string>
 </resources>

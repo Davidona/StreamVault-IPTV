@@ -392,4 +392,8 @@
     <string name="plugin_error_provider_busy">May operasyon ng provider na tumatakbo pa.</string>
     <string name="plugin_error_allow_installs">Payagan ang mga pag-install mula sa StreamVault, pagkatapos ay piliing muli ang APK ng plugin.</string>
     <string name="plugin_error_open_settings_allow">Buksan ang mga setting ng Android, payagan ang StreamVault na mag-install mula sa mga hindi kilalang source, pagkatapos ay piliing muli ang APK ng plugin.</string>
+    <string name="tv_input_setup_change_source">Palitan ang source</string>
+    <string name="tv_input_setup_choose_source_title">Pumili ng source</string>
+    <string name="tv_input_setup_source_current">Kasalukuyan</string>
+    <string name="tv_input_setup_done">Tapos na</string>
 </resources>

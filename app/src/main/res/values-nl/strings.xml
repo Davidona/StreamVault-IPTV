@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Er wordt nog een aanbiederbewerking uitgevoerd.</string>
     <string name="plugin_error_allow_installs">Sta installaties vanuit StreamVault toe en kies de APK van de plug-in opnieuw.</string>
     <string name="plugin_error_open_settings_allow">Open de Android-instellingen, sta StreamVault toe om uit onbekende bronnen te installeren en kies de APK van de plug-in opnieuw.</string>
+    <string name="tv_input_setup_change_source">Bron wijzigen</string>
+    <string name="tv_input_setup_choose_source_title">Kies een bron</string>
+    <string name="tv_input_setup_source_current">Huidig</string>
+    <string name="tv_input_setup_done">Klaar</string>
 </resources>

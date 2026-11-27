@@ -391,4 +391,8 @@
     <string name="plugin_error_provider_busy">Операција на давател сè уште се извршува.</string>
     <string name="plugin_error_allow_installs">Дозволете инсталации од StreamVault, а потоа повторно изберете ја APK-датотеката на додатокот.</string>
     <string name="plugin_error_open_settings_allow">Отворете ги поставките на Android, дозволете му на StreamVault инсталации од непознати извори, а потоа повторно изберете ја APK-датотеката на додатокот.</string>
+    <string name="tv_input_setup_change_source">Промени извор</string>
+    <string name="tv_input_setup_choose_source_title">Изберете извор</string>
+    <string name="tv_input_setup_source_current">Тековен</string>
+    <string name="tv_input_setup_done">Готово</string>
 </resources>

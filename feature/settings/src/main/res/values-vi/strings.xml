@@ -1157,4 +1157,5 @@
     <string name="settings_category_lock_unsaved_discard">Hủy bỏ</string>
     <string name="settings_pause_downloads_during_playback">Tạm dừng tải xuống khi đang phát</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Các lượt tải xuống đang chạy sẽ tạm dừng khi video đang phát và tiếp tục khi bạn rời trình phát.</string>
+    <string name="settings_epg_playlist_source_name">Hướng dẫn danh sách phát %1$d</string>
 </resources>

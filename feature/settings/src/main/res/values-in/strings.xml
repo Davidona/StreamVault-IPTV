@@ -1160,4 +1160,5 @@
     <string name="settings_category_lock_unsaved_discard">Buang</string>
     <string name="settings_pause_downloads_during_playback">Jeda unduhan saat memutar</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Unduhan yang sedang berjalan dijeda selama video diputar dan dilanjutkan saat Anda keluar dari pemutar.</string>
+    <string name="settings_epg_playlist_source_name">Panduan playlist %1$d</string>
 </resources>

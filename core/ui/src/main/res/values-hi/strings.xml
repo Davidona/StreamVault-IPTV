@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">नेविगेशन मेन्यू</string>
     <string name="season_number_label">सीज़न %1$d</string>
+    <string name="episode_number_label">एपिसोड %1$d</string>
 </resources>

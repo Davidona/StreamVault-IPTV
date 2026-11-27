@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Prelims</string>
     <string name="live_sports_session_stage">Stage %1$d</string>
     <string name="live_sports_session_group_stage">Group Stage</string>
+    <string name="live_epg_playlist_source_name">Playlist guide %1$d</string>
 </resources>

@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">เมนูนำทาง</string>
     <string name="season_number_label">ซีซัน %1$d</string>
+    <string name="episode_number_label">ตอนที่ %1$d</string>
 </resources>

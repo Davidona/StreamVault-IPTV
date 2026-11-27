@@ -60,34 +60,30 @@ internal suspend fun forEachTvChannelPage(
 }
 
 /**
- * The provider whose channels the TV input publishes. It follows the app's active provider;
- * when there is none, it uses the provider the Live Channels setup chose for the TV input
- * ([tvInputProviderId]), which is stored separately and never changes the active provider.
+ * The provider the TV input publishes, given what is known. Order:
+ * 1. the provider the user explicitly picked for the TV input ([pickedProviderId]), if it still exists;
+ * 2. the app's active provider, which is the default until the user picks one;
+ * 3. the first saved provider, so Live Channels still work when the app has no active provider.
+ * The active provider is never changed by any of this.
+ */
+internal fun selectTvInputProvider(
+    activeProvider: Provider?,
+    pickedProviderId: Long?,
+    providers: List<Provider>
+): Provider? =
+    providers.firstOrNull { it.id == pickedProviderId }
+        ?: activeProvider
+        ?: providers.firstOrNull()
+
+/**
+ * Resolves the provider the sync publishes with [selectTvInputProvider]. The provider list is
+ * only loaded when it is needed (a pick exists or there is no active provider).
  */
 internal suspend fun resolveTvInputProvider(
     activeProvider: Provider?,
-    tvInputProviderId: Long?,
+    pickedProviderId: Long?,
     providers: suspend () -> List<Provider>
 ): Provider? {
-    if (activeProvider != null) return activeProvider
-    val pinnedId = tvInputProviderId ?: return null
-    return providers().firstOrNull { it.id == pinnedId }
-}
-
-/**
- * Provider the Live Channels setup publishes: the active provider when one is set, else the
- * TV input's stored provider if it still exists, else the first saved provider.
- * [pinForTvInput] is true when the choice must be stored as the TV input's own provider
- * because the app has no active provider. The active provider is never changed.
- */
-internal data class TvInputSetupProviderChoice(val provider: Provider, val pinForTvInput: Boolean)
-
-internal fun chooseTvInputSetupProvider(
-    activeProvider: Provider?,
-    tvInputProviderId: Long?,
-    providers: List<Provider>
-): TvInputSetupProviderChoice? {
-    if (activeProvider != null) return TvInputSetupProviderChoice(activeProvider, pinForTvInput = false)
-    val fallback = providers.firstOrNull { it.id == tvInputProviderId } ?: providers.firstOrNull()
-    return fallback?.let { TvInputSetupProviderChoice(it, pinForTvInput = true) }
+    if (pickedProviderId == null && activeProvider != null) return activeProvider
+    return selectTvInputProvider(activeProvider, pickedProviderId, providers())
 }

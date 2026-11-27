@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">導覽選單</string>
     <string name="season_number_label">第 %1$d 季</string>
+    <string name="episode_number_label">第 %1$d 集</string>
 </resources>

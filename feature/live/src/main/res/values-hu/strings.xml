@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Előmeccsek</string>
     <string name="live_sports_session_stage">%1$d. szakasz</string>
     <string name="live_sports_session_group_stage">Csoportkör</string>
+    <string name="live_epg_playlist_source_name">Lejátszási lista útmutatója %1$d</string>
 </resources>

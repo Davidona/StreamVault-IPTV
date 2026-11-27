@@ -2842,6 +2842,8 @@ class OkHttpStalkerApiServiceTest {
         assertThat(season.seasonNumber).isEqualTo(1)
         assertThat(season.episodes.map { it.episodeNumber }).containsExactly(1, 2, 3, 4).inOrder()
         assertThat(season.episodes.first().cmd).isEqualTo("eyJzZXJpZXNfaWQiOjU1MDAwLCJzZWFzb25fbnVtIjoxLCJ0eXBlIjoic2VyaWVzIn0=")
+        // Shell placeholders carry no title: the UI localizes "Episode N" instead of English text from here.
+        assertThat(season.episodes.map { it.title }).containsExactly(null, null, null, null)
     }
 
     @Test

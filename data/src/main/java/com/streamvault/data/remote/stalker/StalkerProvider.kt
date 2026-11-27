@@ -2849,7 +2849,7 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
             ?: directStreamUrl.orEmpty()
         return Episode(
             id = numericId,
-            title = title.ifBlank { "Episode $fallbackEpisodeNumber" },
+            title = title.orEmpty(),
             episodeNumber = episodeNumber.coerceAtLeast(1),
             seasonNumber = seasonNumber.takeIf { it > 0 } ?: fallbackSeasonNumber.coerceAtLeast(1),
             streamUrl = resolvedStreamUrl,

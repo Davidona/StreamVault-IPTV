@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">مسابقات مقدماتی</string>
     <string name="live_sports_session_stage">مرحله %1$d</string>
     <string name="live_sports_session_group_stage">مرحله گروهی</string>
+    <string name="live_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
 </resources>

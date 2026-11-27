@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Egy szolgáltatói művelet még fut.</string>
     <string name="plugin_error_allow_installs">Engedélyezze a telepítést a StreamVaultból, majd válassza ki újra a bővítmény APK-ját.</string>
     <string name="plugin_error_open_settings_allow">Nyissa meg az Android beállításait, engedélyezze a StreamVaultnak az ismeretlen forrásokból való telepítést, majd válassza ki újra a bővítmény APK-ját.</string>
+    <string name="tv_input_setup_change_source">Forrás módosítása</string>
+    <string name="tv_input_setup_choose_source_title">Válasszon forrást</string>
+    <string name="tv_input_setup_source_current">Jelenlegi</string>
+    <string name="tv_input_setup_done">Kész</string>
 </resources>

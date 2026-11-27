@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">预赛</string>
     <string name="live_sports_session_stage">第 %1$d 赛段</string>
     <string name="live_sports_session_group_stage">小组赛</string>
+    <string name="live_epg_playlist_source_name">播放列表节目指南 %1$d</string>
 </resources>

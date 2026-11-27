@@ -1161,4 +1161,5 @@
     <string name="settings_category_lock_unsaved_discard">Одбаци</string>
     <string name="settings_pause_downloads_during_playback">Паузирај преузимања током репродукције</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Преузимања у току се паузирају док се видео репродукује и настављају када напустите плејер.</string>
+    <string name="settings_epg_playlist_source_name">Водич плејлисте %1$d</string>
 </resources>

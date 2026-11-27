@@ -462,7 +462,7 @@ class XtreamProvider(
                     Episode(
                         id = episodeId,
                         title = decodeXtreamText(
-                            ep.title.ifBlank { decodeXtreamNullableText(ep.info?.name, XtreamTextDecodeMode.RAW) ?: "Episode $normalizedEpisodeNum" },
+                            ep.title.ifBlank { decodeXtreamNullableText(ep.info?.name, XtreamTextDecodeMode.RAW).orEmpty() },
                             XtreamTextDecodeMode.RAW
                         ),
                         episodeNumber = normalizedEpisodeNum,

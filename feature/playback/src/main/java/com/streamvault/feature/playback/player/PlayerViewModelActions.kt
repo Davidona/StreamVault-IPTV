@@ -408,7 +408,7 @@ private suspend fun PlayerViewModel.buildSeriesCastRequestResult(): PlayerCastRe
         playerCastCoordinator.buildFromStreamInfo(
             streamInfo = streamInfo,
             title = castTitle,
-            subtitle = episode?.title,
+            subtitle = episode?.title?.takeIf { it.isNotBlank() },
             artworkUrl = currentArtworkUrl ?: episode?.coverUrl ?: series?.posterUrl ?: series?.backdropUrl,
             isLive = false,
             startPositionMs = playerEngine.currentPosition.value

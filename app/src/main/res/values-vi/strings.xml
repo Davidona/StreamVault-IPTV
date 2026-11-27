@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">Một thao tác của nhà cung cấp vẫn đang chạy.</string>
     <string name="plugin_error_allow_installs">Hãy cho phép cài đặt từ StreamVault, rồi chọn lại APK của plugin.</string>
     <string name="plugin_error_open_settings_allow">Hãy mở cài đặt Android, cho phép StreamVault cài đặt từ nguồn không xác định, rồi chọn lại APK của plugin.</string>
+    <string name="tv_input_setup_change_source">Đổi nguồn</string>
+    <string name="tv_input_setup_choose_source_title">Chọn nguồn</string>
+    <string name="tv_input_setup_source_current">Hiện tại</string>
+    <string name="tv_input_setup_done">Xong</string>
 </resources>

@@ -424,4 +424,5 @@
     <string name="live_sports_session_prelims">プレリム</string>
     <string name="live_sports_session_stage">第%1$dステージ</string>
     <string name="live_sports_session_group_stage">グループステージ</string>
+    <string name="live_epg_playlist_source_name">プレイリストのガイド %1$d</string>
 </resources>

@@ -1164,4 +1164,5 @@
     <string name="settings_category_lock_unsaved_discard">Zahodiť</string>
     <string name="settings_pause_downloads_during_playback">Pozastaviť sťahovanie počas prehrávania</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Prebiehajúce sťahovanie sa počas prehrávania videa pozastaví a po opustení prehrávača pokračuje.</string>
+    <string name="settings_epg_playlist_source_name">Sprievodca zoznamu %1$d</string>
 </resources>

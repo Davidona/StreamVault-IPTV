@@ -1156,4 +1156,5 @@
     <string name="settings_category_lock_unsaved_discard">Descartar</string>
     <string name="settings_pause_downloads_during_playback">Pausar descargas durante la reproducción</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Las descargas en curso se pausan mientras se reproduce un vídeo y se reanudan al salir del reproductor.</string>
+    <string name="settings_epg_playlist_source_name">Guía de la lista %1$d</string>
 </resources>

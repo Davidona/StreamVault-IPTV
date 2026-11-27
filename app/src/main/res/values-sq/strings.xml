@@ -392,4 +392,8 @@
     <string name="plugin_error_provider_busy">Një veprim i ofruesit është ende në ekzekutim.</string>
     <string name="plugin_error_allow_installs">Lejo instalimet nga StreamVault, pastaj zgjidh përsëri APK-në e shtesës.</string>
     <string name="plugin_error_open_settings_allow">Hap cilësimet e Android, lejo StreamVault të instalojë nga burime të panjohura, pastaj zgjidh përsëri APK-në e shtesës.</string>
+    <string name="tv_input_setup_change_source">Ndrysho burimin</string>
+    <string name="tv_input_setup_choose_source_title">Zgjidh një burim</string>
+    <string name="tv_input_setup_source_current">Aktual</string>
+    <string name="tv_input_setup_done">U krye</string>
 </resources>

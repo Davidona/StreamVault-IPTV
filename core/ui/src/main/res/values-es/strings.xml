@@ -2,4 +2,5 @@
 <resources>
     <string name="navigation_menu">Menú de navegación</string>
     <string name="season_number_label">Temporada %1$d</string>
+    <string name="episode_number_label">Episodio %1$d</string>
 </resources>

@@ -339,4 +339,8 @@
     <string name="plugin_error_provider_busy">提供商操作仍在进行中。</string>
     <string name="plugin_error_allow_installs">请允许从 StreamVault 安装，然后重新选择插件 APK。</string>
     <string name="plugin_error_open_settings_allow">请打开 Android 设置，允许 StreamVault 安装未知来源的应用，然后重新选择插件 APK。</string>
+    <string name="tv_input_setup_change_source">更改来源</string>
+    <string name="tv_input_setup_choose_source_title">选择来源</string>
+    <string name="tv_input_setup_source_current">当前</string>
+    <string name="tv_input_setup_done">完成</string>
 </resources>

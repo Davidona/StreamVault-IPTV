@@ -1160,4 +1160,5 @@
     <string name="settings_category_lock_unsaved_discard">Απόρριψη</string>
     <string name="settings_pause_downloads_during_playback">Παύση λήψεων κατά την αναπαραγωγή</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Οι λήψεις σε εξέλιξη τίθενται σε παύση όσο παίζει ένα βίντεο και συνεχίζονται όταν βγείτε από το πρόγραμμα αναπαραγωγής.</string>
+    <string name="settings_epg_playlist_source_name">Οδηγός λίστας %1$d</string>
 </resources>

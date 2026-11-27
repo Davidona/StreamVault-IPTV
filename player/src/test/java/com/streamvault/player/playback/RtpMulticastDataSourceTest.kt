@@ -46,7 +46,7 @@ class RtpMulticastDataSourceTest {
     }
 
     @Test
-    fun `routing sends only rtp uris to the rtp source`() {
+    fun `routing sends udp and rtp uris to the datagram source`() {
         val upstream = RecordingDataSource()
         val rtp = RecordingDataSource()
         val routing = RtpRoutingDataSource(upstream, rtp)
@@ -55,9 +55,53 @@ class RtpMulticastDataSourceTest {
         routing.close()
         routing.open(DataSpec(Uri.parse("udp://@239.0.0.1:1234")))
         routing.close()
+        routing.open(DataSpec(Uri.parse("http://example.com/live.ts")))
+        routing.close()
 
-        assertThat(rtp.opened).containsExactly("rtp://@232.1.1.1:5000")
-        assertThat(upstream.opened).containsExactly("udp://@239.0.0.1:1234")
+        assertThat(rtp.opened).containsExactly("rtp://@232.1.1.1:5000", "udp://@239.0.0.1:1234").inOrder()
+        assertThat(upstream.opened).containsExactly("http://example.com/live.ts")
+    }
+
+    @Test
+    fun `at-port links listen on every interface, not localhost`() {
+        for (link in listOf("udp://@:5000", "udp://:5000", "rtp://@:5000")) {
+            val uri = Uri.parse(link)
+            val address = datagramBindAddress(uri.host, uri.port)
+            assertThat(address.address.isAnyLocalAddress).isTrue()
+            assertThat(address.address.isLoopbackAddress).isFalse()
+            assertThat(address.port).isEqualTo(5000)
+        }
+    }
+
+    @Test
+    fun `multicast links bind the group address`() {
+        val uri = Uri.parse("udp://@239.0.0.1:1234")
+        val address = datagramBindAddress(uri.host, uri.port)
+        assertThat(address.address.isMulticastAddress).isTrue()
+        assertThat(address.address.hostAddress).isEqualTo("239.0.0.1")
+    }
+
+    @Test
+    fun `udp stream on every interface is received`() {
+        val port = java.net.DatagramSocket().use { it.localPort }
+        val source = RtpMulticastDataSource(socketTimeoutMs = 2_000)
+        source.open(DataSpec(Uri.parse("udp://@:$port")))
+        try {
+            val payload = tsPayload(188)
+            java.net.DatagramSocket().use { sender ->
+                sender.send(
+                    java.net.DatagramPacket(
+                        payload, payload.size,
+                        java.net.InetAddress.getLocalHost(), port
+                    )
+                )
+            }
+            val buffer = ByteArray(188)
+            assertThat(source.read(buffer, 0, buffer.size)).isEqualTo(188)
+            assertThat(buffer[0]).isEqualTo(0x47.toByte())
+        } finally {
+            source.close()
+        }
     }
 
     private fun rtpHeader(first: Int): ByteArray =

@@ -423,4 +423,5 @@
     <string name="live_sports_session_prelims">Προκριματικοί αγώνες</string>
     <string name="live_sports_session_stage">Ετάπ %1$d</string>
     <string name="live_sports_session_group_stage">Φάση ομίλων</string>
+    <string name="live_epg_playlist_source_name">Οδηγός λίστας %1$d</string>
 </resources>

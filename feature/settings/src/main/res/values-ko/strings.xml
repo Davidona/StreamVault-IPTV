@@ -1156,4 +1156,5 @@
     <string name="settings_category_lock_unsaved_discard">삭제</string>
     <string name="settings_pause_downloads_during_playback">재생 중 다운로드 일시중지</string>
     <string name="settings_pause_downloads_during_playback_subtitle">동영상을 재생하는 동안 진행 중인 다운로드를 일시중지하고 플레이어를 나가면 다시 시작합니다.</string>
+    <string name="settings_epg_playlist_source_name">재생목록 가이드 %1$d</string>
 </resources>

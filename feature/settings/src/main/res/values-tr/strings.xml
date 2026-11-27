@@ -1160,4 +1160,5 @@
     <string name="settings_category_lock_unsaved_discard">Vazgeç</string>
     <string name="settings_pause_downloads_during_playback">Oynatma sırasında indirmeleri duraklat</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Devam eden indirmeler video oynatılırken duraklatılır ve oynatıcıdan çıktığınızda devam eder.</string>
+    <string name="settings_epg_playlist_source_name">Oynatma listesi rehberi %1$d</string>
 </resources>

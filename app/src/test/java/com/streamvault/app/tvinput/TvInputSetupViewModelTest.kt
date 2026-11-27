@@ -47,7 +47,7 @@ class TvInputSetupViewModelTest {
     )
 
     @Test
-    fun setupWithoutActiveProviderPinsTheTvInputProviderAndNeverSwitchesTheApp() = runTest {
+    fun setupWithoutActiveProviderUsesTheFirstProviderWithoutPinningOrSwitching() = runTest {
         val first = provider(1, "First")
         whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(first, provider(2, "Second"))))
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
@@ -59,7 +59,7 @@ class TvInputSetupViewModelTest {
         advanceUntilIdle()
 
         verify(providerRepository, never()).setActiveProvider(any())
-        verify(syncManager).setTvInputProvider(1L)
+        verify(syncManager, never()).setTvInputProvider(any())
         assertThat(viewModel.uiState.value.status).isEqualTo(TvInputSetupStatus.SUCCESS)
         assertThat(viewModel.uiState.value.providerName).isEqualTo("First")
     }
@@ -79,5 +79,122 @@ class TvInputSetupViewModelTest {
         verify(providerRepository, never()).setActiveProvider(any())
         verify(syncManager, never()).setTvInputProvider(any())
         assertThat(viewModel.uiState.value.providerName).isEqualTo("Active")
+    }
+
+    private suspend fun stubProviders(active: LegacyProvider?, picked: Long?, vararg all: LegacyProvider) {
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(all.toList()))
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(active))
+        whenever(syncManager.tvInputProviderId()).thenReturn(picked)
+        whenever(syncManager.refreshTvInputCatalogResult(any())).thenReturn(Result.success(Unit))
+    }
+
+    @Test
+    fun aPickedProviderOverridesTheActiveOneAndIsReportedAsSelected() = runTest {
+        val active = provider(1, "Active")
+        val picked = provider(2, "Picked")
+        stubProviders(active, 2L, active, picked)
+
+        val viewModel = TvInputSetupViewModel(providerRepository, syncManager)
+        viewModel.startSetup("input")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.providerName).isEqualTo("Picked")
+        assertThat(state.selectedProviderId).isEqualTo(2L)
+        assertThat(state.providers.map { it.name }).containsExactly("Active", "Picked").inOrder()
+        assertThat(state.canChangeSource).isTrue()
+        verify(providerRepository, never()).setActiveProvider(any())
+    }
+
+    @Test
+    fun selectingASourceStoresItRescansAndNeverSwitchesTheActiveProvider() = runTest {
+        val active = provider(1, "Active")
+        val other = provider(2, "Other")
+        stubProviders(active, null, active, other)
+
+        val viewModel = TvInputSetupViewModel(providerRepository, syncManager)
+        viewModel.startSetup("input")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.providerName).isEqualTo("Active")
+
+        viewModel.openSourcePicker()
+        assertThat(viewModel.uiState.value.pickerOpen).isTrue()
+
+        // The stored pick is what the next scan reads back.
+        whenever(syncManager.tvInputProviderId()).thenReturn(2L)
+        viewModel.selectSource(2L)
+        advanceUntilIdle()
+
+        verify(syncManager).setTvInputProvider(2L)
+        verify(providerRepository, never()).setActiveProvider(any())
+        val state = viewModel.uiState.value
+        assertThat(state.status).isEqualTo(TvInputSetupStatus.SUCCESS)
+        assertThat(state.providerName).isEqualTo("Other")
+        assertThat(state.selectedProviderId).isEqualTo(2L)
+        assertThat(state.pickerOpen).isFalse()
+    }
+
+    @Test
+    fun selectingTheCurrentSourceJustClosesThePicker() = runTest {
+        val active = provider(1, "Active")
+        stubProviders(active, null, active, provider(2, "Other"))
+
+        val viewModel = TvInputSetupViewModel(providerRepository, syncManager)
+        viewModel.startSetup("input")
+        advanceUntilIdle()
+        viewModel.openSourcePicker()
+        viewModel.selectSource(1L)
+        advanceUntilIdle()
+
+        verify(syncManager, never()).setTvInputProvider(any())
+        assertThat(viewModel.uiState.value.pickerOpen).isFalse()
+        assertThat(viewModel.uiState.value.providerName).isEqualTo("Active")
+    }
+
+    @Test
+    fun dismissingThePickerKeepsTheCurrentSource() = runTest {
+        val active = provider(1, "Active")
+        stubProviders(active, null, active, provider(2, "Other"))
+
+        val viewModel = TvInputSetupViewModel(providerRepository, syncManager)
+        viewModel.startSetup("input")
+        advanceUntilIdle()
+        viewModel.openSourcePicker()
+        viewModel.dismissSourcePicker()
+
+        verify(syncManager, never()).setTvInputProvider(any())
+        assertThat(viewModel.uiState.value.pickerOpen).isFalse()
+        assertThat(viewModel.uiState.value.selectedProviderId).isEqualTo(1L)
+    }
+
+    @Test
+    fun withASingleProviderThereIsNothingToChange() = runTest {
+        val only = provider(1, "Only")
+        stubProviders(only, null, only)
+
+        val viewModel = TvInputSetupViewModel(providerRepository, syncManager)
+        viewModel.startSetup("input")
+        advanceUntilIdle()
+        viewModel.openSourcePicker()
+
+        assertThat(viewModel.uiState.value.canChangeSource).isFalse()
+        assertThat(viewModel.uiState.value.pickerOpen).isFalse()
+        viewModel.selectSource(99L)
+        verify(syncManager, never()).setTvInputProvider(any())
+    }
+
+    @Test
+    fun aFailedSyncStillAllowsChangingTheSource() = runTest {
+        val active = provider(1, "Active")
+        stubProviders(active, null, active, provider(2, "Other"))
+        whenever(syncManager.refreshTvInputCatalogResult(any())).thenReturn(Result.failure(IllegalStateException("x")))
+
+        val viewModel = TvInputSetupViewModel(providerRepository, syncManager)
+        viewModel.startSetup("input")
+        advanceUntilIdle()
+        viewModel.openSourcePicker()
+
+        assertThat(viewModel.uiState.value.status).isEqualTo(TvInputSetupStatus.ERROR)
+        assertThat(viewModel.uiState.value.pickerOpen).isTrue()
     }
 }
