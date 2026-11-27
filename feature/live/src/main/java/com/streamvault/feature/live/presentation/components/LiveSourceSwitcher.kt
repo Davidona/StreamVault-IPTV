@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.presentation.components
 
 import com.streamvault.core.ui.design.selectableFocusBorder
+import androidx.compose.ui.res.stringResource
+import com.streamvault.feature.live.R
 import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.BackHandler
@@ -52,9 +54,9 @@ fun LiveSourceSwitcher(
     initiallyExpanded: Boolean = false,
     compact: Boolean = false,
     modifier: Modifier = Modifier,
-    noSourceLabel: String = "No provider",
-    selectedLabel: String = "Selected",
-    unavailableLabel: String = "Unavailable"
+    noSourceLabel: String = stringResource(R.string.playlist_no_provider),
+    selectedLabel: String = stringResource(R.string.label_selected),
+    unavailableLabel: String = stringResource(R.string.live_source_unavailable_short)
 ) {
     var showSourceList by remember { mutableStateOf(initiallyExpanded) }
     var isFocused by remember { mutableStateOf(false) }

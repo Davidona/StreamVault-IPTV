@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Osvježi</string>
     <string name="plugins_save_configuration">Spremi</string>
 <string name="welcome_dont_ask_again">Nemoj me više pitati</string>
+    <string name="downloads_delete_failed">Preuzimanje nije moguće izbrisati.</string>
+    <string name="downloads_resume_failed">Preuzimanje nije moguće nastaviti.</string>
+    <string name="download_folder_permission_failed">Pristup ovoj mapi nije moguće zadržati. Odaberite drugu mapu.</string>
+    <string name="plugins_install_url_dialog_subtitle">Unesite izravni URL APK-a. StreamVault će ga preuzeti i otvoriti instalacijski program.</string>
+    <string name="plugins_apk_url_label">URL APK-a dodatka</string>
+    <string name="plugins_installing">Instaliranje...</string>
+    <string name="plugins_download_and_install">Preuzmi i instaliraj</string>
+    <string name="plugins_settings_need_attention">Neke postavke dodatka treba provjeriti prije spremanja.</string>
+    <string name="plugins_actions_title">Radnje</string>
+    <string name="plugins_enter_apk_url">Najprije unesite URL APK-a dodatka</string>
+    <string name="plugins_preparing_installer">Priprema instalacijskog programa dodatka...</string>
+    <string name="plugins_preparing_apk">Priprema odabranog APK-a...</string>
+    <string name="plugins_installer_opened">Instalacijski program dodatka je otvoren</string>
+    <string name="plugins_activating">Aktiviranje: %1$s...</string>
+    <string name="plugins_deactivating">Deaktiviranje: %1$s...</string>
+    <string name="plugins_review_settings">Pregledajte istaknute postavke dodatka</string>
+    <string name="plugins_operation_running">Operacija dodatka još traje</string>
 </resources>

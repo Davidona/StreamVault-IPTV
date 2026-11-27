@@ -14,11 +14,31 @@ import com.streamvault.core.navigation.PlayerNavigationRequest
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class ExternalNavigationRequestParser @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
-    fun parse(intent: Intent): ExternalNavigationRequest? {
+    /**
+     * Parses an intent delivered to the exported [MainActivity]. Malformed extras (for example an
+     * unknown or incompatible Serializable, which throws while the bundle is unparcelled) fall
+     * back to Home instead of crashing the activity.
+     */
+    fun parse(intent: Intent): ExternalNavigationRequest? = try {
+        parseIntent(intent)
+    } catch (_: RuntimeException) {
+        ExternalNavigationRequest.Destination(AppDestination.Home)
+    }
+
+    /**
+     * [parse] may copy a shared backup file into the import inbox (up to 16 MiB of
+     * content-provider I/O), so callers on the main thread should use this variant.
+     */
+    suspend fun parseOffMainThread(intent: Intent): ExternalNavigationRequest? =
+        withContext(Dispatchers.IO) { parse(intent) }
+
+    private fun parseIntent(intent: Intent): ExternalNavigationRequest? {
         if (intent.action == Intent.ACTION_VIEW && intent.data?.scheme == "streamvault") {
             return intent.data?.let(ExternalItemLinkCodec::decode)
                 ?.let(ExternalNavigationRequest::Item)
@@ -29,7 +49,8 @@ class ExternalNavigationRequestParser @Inject constructor(
             if (route.length <= 16000 && route.startsWith("addons/item/") &&
                 !route.any(Char::isISOControl) && path.size == 5 &&
                 path[2].toLongOrNull()?.let { it > 0 } == true &&
-                path[3].matches(Regex("[A-Za-z0-9_-]{1,64}")) && path[4].isNotBlank()) {
+                path[3].matches(Regex("[A-Za-z0-9_-]{1,64}")) && path[4].isNotBlank() &&
+                hasValidStremioItemQuery(route)) {
                 return ExternalNavigationRequest.StremioItem(route)
             }
             return ExternalNavigationRequest.Destination(AppDestination.Home)
@@ -63,6 +84,21 @@ class ExternalNavigationRequestParser @Inject constructor(
         } else {
             null
         }
+    }
+
+    /**
+     * The Stremio item destination requires `name` (no default) and a boolean
+     * `replayRequiresOrigin`. A route missing them matches no destination and would make
+     * `NavController.navigate` throw, so it is rejected here.
+     */
+    private fun hasValidStremioItemQuery(route: String): Boolean {
+        val query = route.substringAfter('?', missingDelimiterValue = "")
+            .split('&')
+            .filter(String::isNotBlank)
+            .associate { it.substringBefore('=') to it.substringAfter('=', missingDelimiterValue = "") }
+        if (!query.containsKey("name")) return false
+        val replayRequiresOrigin = query["replayRequiresOrigin"] ?: return true
+        return replayRequiresOrigin == "true" || replayRequiresOrigin == "false"
     }
 
     private fun readImportedPlaylistUri(intent: Intent): String? {
@@ -140,3 +176,11 @@ class ExternalNavigationRequestParser @Inject constructor(
             intent.getSerializableExtra(MainActivity.EXTRA_EXTERNAL_DESTINATION) as? AppDestination
         }
 }
+
+/**
+ * The launch intent is handled only for a fresh activity instance. A recreated activity
+ * (configuration change or process-death restore) and a relaunch from Recents carry the original
+ * intent again, which must not be re-submitted. New intents arrive through onNewIntent instead.
+ */
+internal fun shouldHandleLaunchIntent(isRestoredInstance: Boolean, intentFlags: Int): Boolean =
+    !isRestoredInstance && (intentFlags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0

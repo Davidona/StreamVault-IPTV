@@ -19,6 +19,8 @@ import com.streamvault.domain.model.StalkerTransportGrant
 import com.streamvault.domain.model.DiscoveryBudget
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 
 data class StalkerDeviceProfile(
     val portalUrl: String,
@@ -242,6 +244,39 @@ data class StalkerPagedItems(
      */
     val isComplete: Boolean
         get() = !isTruncated && if (hasAdvertisedTotal) page >= totalPages else items.isEmpty()
+}
+
+/**
+ * A category read that stopped at the aggregate page safety limit. The items from the first
+ * [loadedPages] pages were kept; the portal advertised more ([advertisedTotalPages] when known).
+ */
+data class StalkerCatalogTruncation(
+    val loadedPages: Int,
+    val loadedItems: Int,
+    val advertisedTotalPages: Int?,
+    val pageLimit: Int
+)
+
+/**
+ * Per-call receiver for [StalkerCatalogTruncation] reports. Install it in the coroutine context
+ * around an aggregate catalog read (`withContext(sink) { ... }`); transports that cap a read at
+ * their page limit keep the loaded rows, return success, and report the cut here. Using the
+ * coroutine context keeps the [StalkerApiService] contract and its test doubles unchanged.
+ */
+class StalkerCatalogTruncationSink : AbstractCoroutineContextElement(Key) {
+    companion object Key : CoroutineContext.Key<StalkerCatalogTruncationSink>
+
+    @Volatile
+    var truncation: StalkerCatalogTruncation? = null
+        private set
+
+    fun report(truncation: StalkerCatalogTruncation) {
+        this.truncation = truncation
+    }
+
+    fun clear() {
+        truncation = null
+    }
 }
 
 /** Optional transport capability for probing raw portal page numbers, including `p=0`. */

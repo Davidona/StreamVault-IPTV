@@ -43,7 +43,7 @@ class PluginsViewModelTest {
         wheneverBlocking { port.discoverPlugins() }.thenReturn(listOf(plugin))
         wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
 
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.isLoading).isFalse()
@@ -57,14 +57,14 @@ class PluginsViewModelTest {
         wheneverBlocking { port.discoverPlugins() }.thenReturn(emptyList())
         wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
 
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
 
         viewModel.updateInstallUrl("  ")
         viewModel.installFromUrl()
 
         assertThat(viewModel.uiState.value.userMessage)
-            .isEqualTo("Enter a plugin APK URL first")
+            .isEqualTo(fakeSystemString(com.streamvault.feature.system.R.string.plugins_enter_apk_url))
     }
 
     @Test
@@ -76,7 +76,7 @@ class PluginsViewModelTest {
         wheneverBlocking { port.installApkFromUri(uri) }
             .thenReturn(com.streamvault.domain.model.Result.Success(Unit))
 
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
         viewModel.installFromLocalUri(uri)
         advanceUntilIdle()
@@ -97,7 +97,7 @@ class PluginsViewModelTest {
                 invocation.getArgument<(String) -> Unit>(2)("Syncing plugin provider...")
                 com.streamvault.feature.system.api.PluginActionResult(true, "Plugin enabled")
             }
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
 
         viewModel.setPluginEnabled(plugin, true)

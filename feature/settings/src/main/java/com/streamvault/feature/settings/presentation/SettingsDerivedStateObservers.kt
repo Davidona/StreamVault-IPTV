@@ -75,10 +75,10 @@ internal fun observeProviderDiagnostics(
                                 seriesSequentialFailuresRemembered = metadata?.seriesSequentialFailuresRemembered ?: false,
                                 seriesHealthySyncStreak = metadata?.seriesHealthySyncStreak ?: 0,
                                 capabilitySummary = buildCapabilitySummary(application, provider),
-                                sourceLabel = provider.sourceLabel(),
-                                expirySummary = provider.expirySummary(),
-                                connectionSummary = "${provider.maxConnections} connection(s)",
-                                archiveSummary = provider.archiveSummary()
+                                sourceLabel = provider.sourceLabel(application),
+                                expirySummary = provider.expirySummary(application),
+                                connectionSummary = application.getString(R.string.settings_provider_max_connections, provider.maxConnections),
+                                archiveSummary = provider.archiveSummary(application)
                             )
                         }
                     }
@@ -166,62 +166,60 @@ private fun buildCapabilitySummary(application: Context, provider: Provider): St
         }
         ProviderType.STALKER_PORTAL -> {
             if (provider.epgUrl.isNotBlank()) {
-                "Portal catalog with MAC auth, XMLTV import, and on-demand playback link resolution."
+                application.getString(R.string.settings_capability_stalker_with_epg)
             } else {
-                "Portal catalog with MAC auth and on-demand guide/playback resolution."
+                application.getString(R.string.settings_capability_stalker_without_epg)
             }
         }
         ProviderType.JELLYFIN -> {
             if (provider.epgUrl.isNotBlank()) {
-                "Jellyfin catalog with direct streaming, optional XMLTV import."
+                application.getString(R.string.settings_capability_jellyfin_with_epg)
             } else {
-                "Jellyfin catalog with direct streaming and guide data from the server."
+                application.getString(R.string.settings_capability_jellyfin_without_epg)
             }
         }
     }
 }
 
-private fun Provider.sourceLabel(): String = when (type) {
-    ProviderType.XTREAM_CODES -> "Xtream Codes"
-    ProviderType.M3U -> "M3U Playlist"
-    ProviderType.STALKER_PORTAL -> "Stalker/MAG Portal"
-    ProviderType.JELLYFIN -> "Jellyfin"
-}
+private fun Provider.sourceLabel(application: Context): String = application.getString(
+    when (type) {
+        ProviderType.XTREAM_CODES -> R.string.settings_provider_source_xtream
+        ProviderType.M3U -> R.string.settings_provider_source_m3u
+        ProviderType.STALKER_PORTAL -> R.string.settings_provider_source_stalker
+        ProviderType.JELLYFIN -> R.string.settings_provider_source_jellyfin
+    }
+)
 
-private fun Provider.expirySummary(): String {
+private fun Provider.expirySummary(application: Context): String {
     val expirationDate = expirationDate
     return when {
-        expirationDate == null -> "Expiry unknown"
-        expirationDate == Long.MAX_VALUE -> "No expiry reported"
-        expirationDate < System.currentTimeMillis() -> "Expired"
+        expirationDate == null -> application.getString(R.string.settings_provider_expiry_unknown)
+        expirationDate == Long.MAX_VALUE -> application.getString(R.string.settings_provider_expiry_none)
+        expirationDate < System.currentTimeMillis() -> application.getString(R.string.settings_status_expired)
         else -> {
             val formatter = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
-            "Active until ${formatter.format(Date(expirationDate))}"
+            application.getString(R.string.settings_provider_expiry_active_until, formatter.format(Date(expirationDate)))
         }
     }
 }
 
-private fun Provider.archiveSummary(): String = when (type) {
-    ProviderType.XTREAM_CODES -> "Catch-up depends on provider archive flags and replay stream ids."
-    ProviderType.M3U -> {
-        if (epgUrl.isBlank()) {
-            "M3U replay is limited without guide coverage."
+private fun Provider.archiveSummary(application: Context): String = application.getString(
+    when (type) {
+        ProviderType.XTREAM_CODES -> R.string.settings_archive_summary_xtream
+        ProviderType.M3U -> if (epgUrl.isBlank()) {
+            R.string.settings_archive_summary_m3u_no_epg
         } else {
-            "M3U replay depends on channel templates and guide alignment."
+            R.string.settings_archive_summary_m3u_with_epg
+        }
+        ProviderType.STALKER_PORTAL -> if (epgUrl.isBlank()) {
+            R.string.settings_archive_summary_stalker_no_epg
+        } else {
+            R.string.settings_archive_summary_stalker_with_epg
+        }
+        ProviderType.JELLYFIN -> if (epgUrl.isBlank()) {
+            R.string.settings_archive_summary_jellyfin_no_epg
+        } else {
+            R.string.settings_archive_summary_jellyfin_with_epg
         }
     }
-    ProviderType.STALKER_PORTAL -> {
-        if (epgUrl.isBlank()) {
-            "Stalker replay depends on portal support; guide falls back to portal data."
-        } else {
-            "Stalker replay depends on portal support with optional XMLTV coverage."
-        }
-    }
-    ProviderType.JELLYFIN -> {
-        if (epgUrl.isBlank()) {
-            "Jellyfin replay depends on server guide data."
-        } else {
-            "Jellyfin replay combines server guide data with optional XMLTV coverage."
-        }
-    }
-}
+)

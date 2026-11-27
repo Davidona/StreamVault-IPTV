@@ -31,6 +31,7 @@ data class M3uPlaybackMetadata(
     val manifestType: StreamType? = null,
     val drmScheme: DrmScheme? = null,
     val licenseUrl: String? = null,
+    val licenseUrlFromManifest: Boolean = false,
     val staticClearKeyLicense: StaticClearKeyLicense? = null,
     val manifestHeaders: Map<String, String> = emptyMap(),
     val streamHeaders: Map<String, String> = emptyMap(),
@@ -44,6 +45,7 @@ class M3uPlaybackMetadataBuilder {
     private var manifestType: StreamType? = null
     private var drmScheme: DrmScheme? = null
     private var licenseKey: String? = null
+    private var licenseUrlFromManifest: Boolean = false
     private val manifestHeaders = linkedMapOf<String, String>()
     private val streamHeaders = linkedMapOf<String, String>()
     private val commonHeaders = linkedMapOf<String, String>()
@@ -117,7 +119,7 @@ class M3uPlaybackMetadataBuilder {
             null
         }
         val hasContent = manifestType != null || drmScheme != null || remoteLicenseUrl != null ||
-            staticLicense != null || manifestHeaders.isNotEmpty() || streamHeaders.isNotEmpty() ||
+            licenseUrlFromManifest || staticLicense != null || manifestHeaders.isNotEmpty() || streamHeaders.isNotEmpty() ||
             commonHeaders.isNotEmpty() || licenseHeaders.isNotEmpty() ||
             !userAgent.isNullOrBlank() || !referer.isNullOrBlank()
         if (!hasContent) return null
@@ -125,6 +127,7 @@ class M3uPlaybackMetadataBuilder {
             manifestType = manifestType,
             drmScheme = drmScheme,
             licenseUrl = remoteLicenseUrl,
+            licenseUrlFromManifest = licenseUrlFromManifest,
             staticClearKeyLicense = staticLicense,
             manifestHeaders = manifestHeaders.toMap(),
             streamHeaders = streamHeaders.toMap(),
@@ -141,6 +144,7 @@ class M3uPlaybackMetadataBuilder {
             "inputstream.adaptive.manifest_type" -> manifestType = parseManifestType(value)
             "inputstream.adaptive.license_type" -> drmScheme = parseDrmScheme(value)
             "inputstream.adaptive.license_key" -> applyLicenseKey(value)
+            "inputstream.adaptive.drm_legacy" -> applyLegacyDrm(value)
             "inputstream.adaptive.manifest_headers" -> parseHeaders(value)?.let { putHeaderMap("manifest", it) }
             "inputstream.adaptive.stream_headers" -> parseHeaders(value)?.let { putHeaderMap("stream", it) }
             "inputstream.adaptive.common_headers" -> parseHeaders(value)?.let { putHeaderMap("common", it) }
@@ -148,9 +152,25 @@ class M3uPlaybackMetadataBuilder {
         }
     }
 
+    private fun applyLegacyDrm(raw: String) {
+        val separator = raw.indexOf('|')
+        if (separator <= 0) return
+        val scheme = parseDrmScheme(raw.substring(0, separator)) ?: return
+        drmScheme = scheme
+
+        val licenseConfiguration = raw.substring(separator + 1).trim()
+        val normalizedConfiguration = if (scheme == DrmScheme.CLEARKEY) {
+            decodeClearKeyDataUri(licenseConfiguration) ?: licenseConfiguration
+        } else {
+            licenseConfiguration
+        }
+        applyLicenseKey(normalizedConfiguration)
+    }
+
     private fun applyLicenseKey(raw: String) {
         val parts = raw.split('|', limit = 3)
         licenseKey = parts.firstOrNull()?.trim()?.takeIf(String::isNotBlank)
+        licenseUrlFromManifest = licenseKey == null
         parts.getOrNull(1)
             ?.let(::parseHeaders)
             ?.let { putHeaderMap("license", it) }
@@ -191,7 +211,8 @@ class M3uPlaybackMetadataBuilder {
     }
 
     private fun decode(value: String): String = runCatching {
-        URLDecoder.decode(value, StandardCharsets.UTF_8.name())
+        // Keep a literal '+' (e.g. base64 tokens); only %XX escapes are decoded.
+        URLDecoder.decode(value.replace("+", "%2B"), StandardCharsets.UTF_8.name())
     }.getOrDefault(value)
 }
 
@@ -209,6 +230,7 @@ object M3uPlaybackMetadataCodec {
             metadata.manifestType?.let { put("manifestType", it.name) }
             metadata.drmScheme?.let { put("drmScheme", it.name) }
             metadata.licenseUrl?.let { put("licenseUrl", it) }
+            if (metadata.licenseUrlFromManifest) put("licenseUrlFromManifest", true)
             put("manifestHeaders", metadata.manifestHeaders.toJsonObject())
             put("streamHeaders", metadata.streamHeaders.toJsonObject())
             put("commonHeaders", metadata.commonHeaders.toJsonObject())
@@ -244,6 +266,9 @@ object M3uPlaybackMetadataCodec {
             root.stringValue("licenseUrl")
                 .takeIf(String::isNotBlank)
                 ?.let { builder.applyDirective("#KODIPROP:inputstream.adaptive.license_key=$it") }
+            if (root["licenseUrlFromManifest"]?.jsonPrimitive?.contentOrNull?.toBoolean() == true) {
+                builder.applyDirective("#KODIPROP:inputstream.adaptive.license_key=|")
+            }
             applyJsonHeaders(root["manifestHeaders"]?.jsonObject, "manifest", builder)
             applyJsonHeaders(root["streamHeaders"]?.jsonObject, "stream", builder)
             applyJsonHeaders(root["commonHeaders"]?.jsonObject, "common", builder)
@@ -299,9 +324,12 @@ private fun parseDrmScheme(raw: String): DrmScheme? = when (raw.trim().lowercase
 }
 
 private fun parseStaticClearKeyLicense(raw: String): StaticClearKeyLicense? {
+    val clearKeyJson = decodeClearKeyDataUri(raw.trim())
+    val normalizedRaw = clearKeyJson ?: raw
+    if (normalizedRaw.length > MAX_METADATA_LENGTH) return null
     val pairs = when {
-        raw.trim().startsWith("{") -> parseJsonKeyPairs(raw)
-        else -> raw.split(',').mapNotNull { token ->
+        normalizedRaw.trim().startsWith("{") -> parseJsonKeyPairs(normalizedRaw)
+        else -> normalizedRaw.split(',').mapNotNull { token ->
             val separator = token.indexOf(':')
             if (separator <= 0) return@mapNotNull null
             token.substring(0, separator).trim() to token.substring(separator + 1).trim()
@@ -321,6 +349,15 @@ private fun parseStaticClearKeyLicense(raw: String): StaticClearKeyLicense? {
         .digest(fingerprintSource.toByteArray(StandardCharsets.UTF_8))
         .joinToString("") { byte -> "%02x".format(Locale.ROOT, byte) }
     return StaticClearKeyLicense(keys, fingerprint)
+}
+
+private fun decodeClearKeyDataUri(raw: String): String? {
+    val prefix = "data:application/json;base64,"
+    if (!raw.startsWith(prefix, ignoreCase = true) || raw.length > MAX_METADATA_LENGTH) return null
+    val encoded = raw.substring(prefix.length)
+    return runCatching {
+        String(Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8)
+    }.getOrNull()
 }
 
 private fun parseJsonKeyPairs(raw: String): List<Pair<String, String>> = runCatching {

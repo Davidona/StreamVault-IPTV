@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">تحديث</string>
     <string name="plugins_save_configuration">حفظ</string>
 <string name="welcome_dont_ask_again">لا تسألني مرة أخرى</string>
+    <string name="downloads_delete_failed">تعذّر حذف التنزيل.</string>
+    <string name="downloads_resume_failed">تعذّر استئناف التنزيل.</string>
+    <string name="download_folder_permission_failed">تعذّر الاحتفاظ بإذن الوصول إلى هذا المجلد. اختر مجلدًا آخر.</string>
+    <string name="plugins_install_url_dialog_subtitle">أدخل رابط APK المباشر. سينزّله StreamVault ويفتح المثبّت.</string>
+    <string name="plugins_apk_url_label">رابط APK للإضافة</string>
+    <string name="plugins_installing">جارٍ التثبيت...</string>
+    <string name="plugins_download_and_install">تنزيل وتثبيت</string>
+    <string name="plugins_settings_need_attention">تحتاج بعض إعدادات الإضافة إلى مراجعة قبل الحفظ.</string>
+    <string name="plugins_actions_title">الإجراءات</string>
+    <string name="plugins_enter_apk_url">أدخل رابط APK للإضافة أولًا</string>
+    <string name="plugins_preparing_installer">جارٍ تجهيز مثبّت الإضافة...</string>
+    <string name="plugins_preparing_apk">جارٍ تجهيز ملف APK المحدد...</string>
+    <string name="plugins_installer_opened">تم فتح مثبّت الإضافة</string>
+    <string name="plugins_activating">جارٍ تفعيل %1$s...</string>
+    <string name="plugins_deactivating">جارٍ تعطيل %1$s...</string>
+    <string name="plugins_review_settings">راجع إعدادات الإضافة المميّزة</string>
+    <string name="plugins_operation_running">عملية الإضافة لا تزال قيد التشغيل</string>
 </resources>

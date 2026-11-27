@@ -32,7 +32,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.OutputStream
+import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.ProtocolException
 import java.net.SocketException
@@ -46,6 +48,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -73,6 +76,8 @@ class DownloadManagerImpl @Inject constructor(
     private val activeJobs = ConcurrentHashMap<String, Job>()
     private val activeCalls = ConcurrentHashMap<String, okhttp3.Call>()
     private val playbackPausedIds = ConcurrentHashMap.newKeySet<String>()
+    /** Downloads with a live in-memory retry back-off timer in this process. */
+    private val pendingRetryIds = ConcurrentHashMap.newKeySet<String>()
     private val pendingLeftoverOutputBasenames = ConcurrentHashMap.newKeySet<String>()
     private val schedulerMutex = Mutex()
     private val recoveryMutex = Mutex()
@@ -110,7 +115,7 @@ class DownloadManagerImpl @Inject constructor(
         return preferencesRepository.downloadTreeUri.combine(observeAllDownloads()) { treeUri, _ ->
             DownloadStorageConfig(
                 treeUri = treeUri,
-                displayName = treeUri?.substringAfterLast('/')?.ifBlank { treeUri },
+                displayName = treeUri?.let(::downloadTreeDisplayName),
                 outputDirectory = null,
                 availableBytes = null,
                 isWritable = !treeUri.isNullOrBlank()
@@ -137,7 +142,21 @@ class DownloadManagerImpl @Inject constructor(
     override suspend fun resumeDownload(id: String): Result<Unit> {
         return runSuspendCatching {
             downloadDao.getByIdOnce(id)?.let { entity ->
-                if (entity.status != DownloadStatus.COMPLETED && entity.status != DownloadStatus.CANCELLED) {
+                if (entity.status == DownloadStatus.COMPLETED || entity.status == DownloadStatus.CANCELLED) {
+                    return@let
+                }
+                if (entity.supportsResume && entity.bytesWritten > 0L && !entity.outputUri.isNullOrBlank()) {
+                    // Keep the partial file; the next attempt validates its length and resumes with Range.
+                    downloadDao.update(
+                        entity.copy(
+                            status = DownloadStatus.PENDING,
+                            retryCount = 0,
+                            failureReason = null,
+                            ownerId = null,
+                            heartbeatAt = null
+                        )
+                    )
+                } else {
                     deleteOutput(entity)
                     downloadDao.update(
                         entity.copy(
@@ -269,13 +288,29 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     override suspend fun recoverInterruptedDownloads(): Result<Int> = runSuspendCatching {
-        val recovered = ensureInterruptedDownloadsRecovered()
+        val recovered = ensureInterruptedDownloadsRecovered() + requeueOrphanedRetries()
         startNextQueued()
         recovered
     }.fold(
         onSuccess = { Result.success(it) },
         onFailure = { Result.error("Failed to recover interrupted downloads", it) }
     )
+
+    /**
+     * A row PAUSED for an automatic retry has only an in-memory back-off timer. When the process
+     * that scheduled it died, nothing else would ever move it back to PENDING.
+     */
+    private suspend fun requeueOrphanedRetries(): Int = recoveryMutex.withLock {
+        val orphaned = downloadDao.getRetryablePausedOnce(MAX_RETRIES + 1).filter { entity ->
+            transferStateMachine.shouldRequeueOrphanedRetry(
+                status = entity.status,
+                retryCount = entity.retryCount,
+                hasLiveRetryTimer = entity.id in pendingRetryIds || activeJobs.containsKey(entity.id)
+            )
+        }
+        orphaned.forEach { entity -> downloadDao.update(entity.copy(status = DownloadStatus.PENDING)) }
+        orphaned.size
+    }
 
     private suspend fun ensureInterruptedDownloadsRecovered(): Int = recoveryMutex.withLock {
         // Re-scan whenever the scheduler is idle. A process can observe an orphan after the
@@ -311,6 +346,13 @@ class DownloadManagerImpl @Inject constructor(
                 InterruptedDownloadPlan.RESUME -> {
                     downloadDao.update(
                         entity.copy(
+                            // The file can be longer than the last checkpoint (or, for a buffered
+                            // append, shorter); the next attempt truncates it to this offset.
+                            bytesWritten = resolveDownloadResumeOffset(
+                                bytesWritten = entity.bytesWritten,
+                                supportsResume = entity.supportsResume,
+                                targetLength = targetLength
+                            ),
                             status = DownloadStatus.PENDING,
                             completedAt = null,
                             failureReason = INTERRUPTED_RESUME_REASON,
@@ -370,9 +412,23 @@ class DownloadManagerImpl @Inject constructor(
             ?: return
 
         try {
-            val resumeFrom = current.bytesWritten.takeIf {
-                current.supportsResume && it > 0L && outputLength(current) == it
-            } ?: 0L
+            val existingLength = outputLength(current)
+            var resumeFrom = resolveDownloadResumeOffset(
+                bytesWritten = current.bytesWritten,
+                supportsResume = current.supportsResume,
+                targetLength = existingLength
+            )
+            // Bytes after the last durable checkpoint are dropped so the Range request appends
+            // exactly where the file ends.
+            if (resumeFrom > 0L && existingLength != null && existingLength > resumeFrom &&
+                !truncateOutput(current, resumeFrom)
+            ) {
+                resumeFrom = 0L
+            }
+            if (resumeFrom > 0L && resumeFrom != current.bytesWritten) {
+                current = current.copy(bytesWritten = resumeFrom, heartbeatAt = System.currentTimeMillis())
+                downloadDao.update(current)
+            }
             if (current.bytesWritten > 0L && resumeFrom == 0L) {
                 deleteOutput(current)
                 current = current.copy(
@@ -466,6 +522,13 @@ class DownloadManagerImpl @Inject constructor(
                             current = current.copy(bytesWritten = bytesWritten)
 
                             if (progress.shouldCheckpoint) {
+                                // A buffered (append) stream must reach the file before the
+                                // checkpoint claims those bytes.
+                                try {
+                                    output.flush()
+                                } catch (error: IOException) {
+                                    throw DownloadStorageException(error)
+                                }
                                 current = current.copy(
                                     outputUri = target.uri.toString(),
                                     outputDisplayPath = target.displayPath,
@@ -478,6 +541,15 @@ class DownloadManagerImpl @Inject constructor(
                                 downloadDao.update(current)
                             }
                         }
+                    }
+                }
+
+                if (totalBytes == null) {
+                    // Chunked or length-less responses end cleanly even when the server drops early.
+                    // A HEAD that advertises more bytes than were received exposes the truncation.
+                    val advertised = fetchAdvertisedLength(requestUrl, resolvedStream?.headers.orEmpty(), resolvedStream?.userAgent)
+                    if (isTruncatedAgainstAdvertisedLength(advertised, bytesWritten)) {
+                        throw IOException("Download ended before the advertised length")
                     }
                 }
 
@@ -498,7 +570,9 @@ class DownloadManagerImpl @Inject constructor(
                 )
             }
         } catch (cancelled: CancellationException) {
-            downloadDao.getByIdOnce(initial.id)?.let { entity ->
+            // Room suspend DAOs throw at once inside a cancelled job; without NonCancellable the
+            // row would stay DOWNLOADING and owned by this process, with no job behind it.
+            withContext(NonCancellable) { downloadDao.getByIdOnce(initial.id) }?.let { entity ->
                 val cancellationKind = when {
                     cancelled is PlaybackStartedCancellation || playbackPausedIds.contains(initial.id) ->
                         DownloadCancellationKind.PLAYBACK_STARTED
@@ -507,17 +581,19 @@ class DownloadManagerImpl @Inject constructor(
                     else -> DownloadCancellationKind.USER
                 }
                 val transition = transferStateMachine.cancellation(cancellationKind)
-                if (transition.resetOutput) {
-                    resetInterruptedDownload(current, transition.status, transition.reason.orEmpty())
-                } else {
-                    downloadDao.update(
-                        entity.copy(
-                            status = transition.status,
-                            failureReason = transition.reason,
-                            ownerId = null,
-                            heartbeatAt = null
+                withContext(NonCancellable) {
+                    if (transition.resetOutput) {
+                        resetInterruptedDownload(current, transition.status, transition.reason.orEmpty())
+                    } else {
+                        downloadDao.update(
+                            entity.copy(
+                                status = transition.status,
+                                failureReason = transition.reason,
+                                ownerId = null,
+                                heartbeatAt = null
+                            )
                         )
-                    )
+                    }
                 }
             }
             throw cancelled
@@ -534,7 +610,14 @@ class DownloadManagerImpl @Inject constructor(
         } catch (error: Throwable) {
             if (downloadDao.getByIdOnce(initial.id) != null) {
                 if (playbackPausedIds.contains(initial.id)) {
-                    resetInterruptedDownload(current, DownloadStatus.PAUSED, "Waiting for playback to stop")
+                    val transition = transferStateMachine.cancellation(DownloadCancellationKind.PLAYBACK_STARTED)
+                    val resumable = current.supportsResume && current.bytesWritten > 0L &&
+                        !current.outputUri.isNullOrBlank()
+                    if (transition.resetOutput || !resumable) {
+                        resetInterruptedDownload(current, transition.status, transition.reason.orEmpty())
+                    } else {
+                        keepPartialDownload(current, transition.status, transition.reason.orEmpty())
+                    }
                 } else {
                     handleDownloadFailure(current, error)
                 }
@@ -547,25 +630,62 @@ class DownloadManagerImpl @Inject constructor(
         }
     }
 
+    /** Best effort: many providers reject HEAD, in which case the download is accepted as before. */
+    private suspend fun fetchAdvertisedLength(url: String, headers: Map<String, String>, userAgent: String?): Long? {
+        val request = Request.Builder().url(url).head()
+            .apply {
+                headers.forEach { (name, value) -> header(name, value) }
+                userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
+                header("Accept-Encoding", "identity")
+            }
+            .build()
+        return try {
+            okHttpClient.newCall(request).useCancellableResponse { response ->
+                if (!response.isSuccessful || !response.header("Content-Encoding").isNullOrBlank()) null
+                else response.header("Content-Length")?.toLongOrNull()?.takeIf { it > 0L }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private suspend fun handleDownloadFailure(entity: DownloadEntity, error: Throwable) {
         val reason = error.message ?: error::class.java.simpleName
         val transition = transferStateMachine.failure(
             currentRetryCount = entity.retryCount,
             kind = if (isTransient(error)) DownloadFailureKind.TRANSIENT else DownloadFailureKind.PERMANENT,
-            reason = reason
+            reason = reason,
+            // `entity` carries the in-memory byte count, which matches the closed output exactly.
+            outputResumable = entity.supportsResume && entity.bytesWritten > 0L && !entity.outputUri.isNullOrBlank()
         )
         if (transition.status == DownloadStatus.FAILED) {
-            resetInterruptedDownload(entity, transition.status, transition.reason)
+            if (transition.resetOutput) {
+                resetInterruptedDownload(entity, transition.status, transition.reason)
+            } else {
+                keepPartialDownload(entity, transition.status, transition.reason)
+            }
             return
         }
 
         val retryCount = transition.retryCount
-        resetInterruptedDownload(entity, transition.status, transition.reason, retryCount)
+        // Registered before the PAUSED row is written so recovery never treats it as orphaned.
+        pendingRetryIds += entity.id
+        if (transition.resetOutput) {
+            resetInterruptedDownload(entity, transition.status, transition.reason, retryCount)
+        } else {
+            keepPartialDownload(entity, transition.status, transition.reason, retryCount)
+        }
         applicationScope.launch(Dispatchers.IO) {
-            delay(requireNotNull(transition.retryAfterMillis))
-            downloadDao.getByIdOnce(entity.id)
-                ?.takeIf { it.status == DownloadStatus.PAUSED && it.retryCount == retryCount }
-                ?.let { downloadDao.update(it.copy(status = DownloadStatus.PENDING)) }
+            try {
+                delay(requireNotNull(transition.retryAfterMillis))
+                downloadDao.getByIdOnce(entity.id)
+                    ?.takeIf { it.status == DownloadStatus.PAUSED && it.retryCount == retryCount }
+                    ?.let { downloadDao.update(it.copy(status = DownloadStatus.PENDING)) }
+            } finally {
+                pendingRetryIds -= entity.id
+            }
             startNextQueued()
         }
     }
@@ -585,6 +705,29 @@ class DownloadManagerImpl @Inject constructor(
                 bytesWritten = 0L,
                 totalBytes = null,
                 supportsResume = false,
+                retryCount = retryCount,
+                completedAt = null,
+                failureReason = reason,
+                ownerId = null,
+                heartbeatAt = null
+            )
+        )
+    }
+
+    /**
+     * Ends this attempt but keeps the partial output and its byte count, so the next attempt sends
+     * `Range: bytes=<bytesWritten>-`. [captureDownload] re-validates the file length first and
+     * [resolveResumeResponse] restarts from zero if the server ignores the range.
+     */
+    private suspend fun keepPartialDownload(
+        entity: DownloadEntity,
+        status: DownloadStatus,
+        reason: String,
+        retryCount: Int = 0
+    ) {
+        downloadDao.update(
+            entity.copy(
+                status = status,
                 retryCount = retryCount,
                 completedAt = null,
                 failureReason = reason,
@@ -618,6 +761,28 @@ class DownloadManagerImpl @Inject constructor(
                 ?.takeIf { it.exists() && it.canWrite() }
                 ?.length()
         }.getOrNull()
+    }
+
+    /** Shortens the partial output to [length]; false when it cannot be truncated exactly. */
+    private fun truncateOutput(entity: DownloadEntity, length: Long): Boolean {
+        val truncated = runCatching {
+            val file = entity.outputDisplayPath
+                ?.takeIf { it.isNotBlank() }
+                ?.let(::File)
+                ?.takeIf { it.isAbsolute && it.exists() }
+            if (file != null) {
+                RandomAccessFile(file, "rw").use { it.setLength(length) }
+                true
+            } else {
+                val uri = entity.outputUri?.takeIf { it.isNotBlank() }?.let(Uri::parse)
+                uri != null && context.contentResolver.openFileDescriptor(uri, "rw")?.use { descriptor ->
+                    // The ParcelFileDescriptor owns the fd; the stream is not closed separately.
+                    FileOutputStream(descriptor.fileDescriptor).channel.truncate(length)
+                    true
+                } == true
+            }
+        }.getOrDefault(false)
+        return truncated && outputLength(entity) == length
     }
 
     private fun isTransient(error: Throwable): Boolean {
@@ -758,11 +923,7 @@ class DownloadManagerImpl @Inject constructor(
                 entity.episodeNumber?.let { "E$it" }
             ).joinToString(" ")
         }
-        val safeName = prefix
-            .replace(Regex("[\\\\/:*?\"<>|]+"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-            .ifBlank { entity.id }
+        val safeName = sanitizeDownloadBaseName(prefix).ifBlank { entity.id }
         return "$safeName.$extension"
     }
 
@@ -882,6 +1043,55 @@ internal enum class InterruptedDownloadPlan {
     RESTART
 }
 
+/**
+ * Byte offset a partial download can resume from: the last durable checkpoint, or the file length
+ * when the file is shorter (buffered appends). A longer file must be truncated to this offset.
+ */
+internal fun resolveDownloadResumeOffset(
+    bytesWritten: Long,
+    supportsResume: Boolean,
+    targetLength: Long?
+): Long {
+    if (!supportsResume || targetLength == null || bytesWritten <= 0L) return 0L
+    return minOf(bytesWritten, targetLength).coerceAtLeast(0L)
+}
+
+/**
+ * Readable folder name for a SAF tree URI: `.../tree/primary%3AMovies%2FStreamVault` becomes
+ * `Movies/StreamVault` instead of the raw URI.
+ */
+internal fun downloadTreeDisplayName(treeUri: String): String {
+    val documentId = Uri.decode(treeUri.substringAfterLast('/'))
+    return documentId.substringAfter(':', documentId).ifBlank { documentId }.ifBlank { treeUri }
+}
+
+/** Room for an extension and a " (n)" suffix within the common 255-byte file-name limit. */
+private const val MAX_DOWNLOAD_BASE_NAME_BYTES = 200
+
+/**
+ * Makes a title safe as a file name: no path separators, reserved or control characters, no
+ * leading/trailing dots or spaces, and at most [maxBytes] UTF-8 bytes (cut on a code point).
+ */
+internal fun sanitizeDownloadBaseName(raw: String, maxBytes: Int = MAX_DOWNLOAD_BASE_NAME_BYTES): String {
+    val cleaned = raw
+        .replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]+"), " ")
+        .replace(Regex("\\s+"), " ")
+        .trim(' ', '.')
+    if (cleaned.toByteArray(Charsets.UTF_8).size <= maxBytes) return cleaned
+    val builder = StringBuilder()
+    var bytes = 0
+    var index = 0
+    while (index < cleaned.length) {
+        val codePoint = cleaned.codePointAt(index)
+        val size = String(Character.toChars(codePoint)).toByteArray(Charsets.UTF_8).size
+        if (bytes + size > maxBytes) break
+        builder.appendCodePoint(codePoint)
+        bytes += size
+        index += Character.charCount(codePoint)
+    }
+    return builder.toString().trim(' ', '.')
+}
+
 internal fun planInterruptedDownload(
     bytesWritten: Long,
     totalBytes: Long?,
@@ -891,7 +1101,7 @@ internal fun planInterruptedDownload(
     if (targetLength != null && totalBytes != null && totalBytes > 0L && targetLength == totalBytes) {
         return InterruptedDownloadPlan.COMPLETE
     }
-    if (supportsResume && bytesWritten > 0L && targetLength == bytesWritten) {
+    if (resolveDownloadResumeOffset(bytesWritten, supportsResume, targetLength) > 0L) {
         return InterruptedDownloadPlan.RESUME
     }
     return InterruptedDownloadPlan.RESTART
@@ -962,6 +1172,9 @@ internal fun resolveResumeResponse(
             responseCode == HttpURLConnection.HTTP_PARTIAL
     )
 }
+
+internal fun isTruncatedAgainstAdvertisedLength(advertisedLength: Long?, bytesWritten: Long): Boolean =
+    advertisedLength != null && advertisedLength > bytesWritten
 
 internal fun buildDownloadHttpRequest(
     url: String,

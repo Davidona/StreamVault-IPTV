@@ -415,7 +415,8 @@ class MovieRepositoryImpl @Inject constructor(
         }
 
     override fun getMoviesByIds(ids: List<Long>): Flow<List<Movie>> =
-        movieDao.getByIds(ids).map { entities -> entities.map { it.toDomain() } }
+        observeInChunks(ids.distinct()) { chunk -> movieDao.getByIds(chunk) }
+            .map { entities -> entities.map { it.toDomain() } }
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
         combine(
@@ -1109,7 +1110,7 @@ class MovieRepositoryImpl @Inject constructor(
                         ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
                         emitAll(
                             combine(
-                                movieDao.getByWatchCountCategoryPage(query.providerId, categoryId, fetchLimit, 0),
+                                movieDao.getByRecentActivityCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
                                 if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1117,7 +1118,7 @@ class MovieRepositoryImpl @Inject constructor(
                         )
                     }
                 } ?: combine(
-                    movieDao.getByWatchCountProviderPage(query.providerId, fetchLimit, 0),
+                    movieDao.getByRecentActivityProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
                     if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1230,16 +1231,16 @@ class MovieRepositoryImpl @Inject constructor(
                 .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
                 .map { it.contentId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.watchCount }
+                .associate { it.contentId to it.lastWatchedAt }
             val filteredResults = applyMovieBrowseQuery(
                 movies = searchResults,
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedMovies(results, presentationSettings) }
             val items = filteredResults.drop(query.offset).take(query.limit)
 
@@ -1274,17 +1275,17 @@ class MovieRepositoryImpl @Inject constructor(
                 .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
                 .map { it.contentId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.watchCount }
+                .associate { it.contentId to it.lastWatchedAt }
 
             applyMovieBrowseQuery(
                 movies = movies,
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedMovies(results, presentationSettings) }
                 .drop(query.offset)
                 .take(query.limit)
@@ -1303,17 +1304,17 @@ class MovieRepositoryImpl @Inject constructor(
                 .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
                 .map { it.contentId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.watchCount }
+                .associate { it.contentId to it.lastWatchedAt }
             buildPresentedMovies(
                 applyMovieBrowseQuery(
                     movies = movies,
                     query = query,
                     favoriteIds = favoriteIds,
                     inProgressIds = inProgressIds,
-                    watchCounts = watchCounts
+                    lastWatchedAtById = lastWatchedAtById
                 ),
                 presentationSettings
             ).size
@@ -1549,7 +1550,7 @@ class MovieRepositoryImpl @Inject constructor(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
         inProgressIds: Set<Long>,
-        watchCounts: Map<Long, Int>
+        lastWatchedAtById: Map<Long, Long>
     ): List<Movie> {
         val withFavoriteState = movies.map { movie ->
             movie.copy(isFavorite = movie.id in favoriteIds)
@@ -1564,7 +1565,11 @@ class MovieRepositoryImpl @Inject constructor(
             LibrarySortBy.RELEASE -> filtered.sortedByDescending(::movieReleaseScore)
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::movieAddedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
-            LibrarySortBy.WATCH_COUNT -> filtered.sortedByDescending { watchCounts[it.id] ?: 0 }
+            LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
+                compareByDescending<Movie> { lastWatchedAtById[it.id] ?: 0L }
+                    .thenBy { it.name }
+                    .thenBy { it.id }
+            )
         }
 
         return if (query.searchQuery.isBlank() || query.sortBy != LibrarySortBy.LIBRARY) {

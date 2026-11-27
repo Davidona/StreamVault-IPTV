@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Oppdater</string>
     <string name="plugins_save_configuration">Lagre</string>
 <string name="welcome_dont_ask_again">Ikke spør meg igjen</string>
+    <string name="downloads_delete_failed">Kunne ikke slette nedlastingen.</string>
+    <string name="downloads_resume_failed">Kunne ikke gjenoppta nedlastingen.</string>
+    <string name="download_folder_permission_failed">Kunne ikke beholde tilgangen til denne mappen. Velg en annen mappe.</string>
+    <string name="plugins_install_url_dialog_subtitle">Skriv inn den direkte APK-URL-en. StreamVault laster den ned og åpner installasjonsprogrammet.</string>
+    <string name="plugins_apk_url_label">APK-URL for programtillegg</string>
+    <string name="plugins_installing">Installerer...</string>
+    <string name="plugins_download_and_install">Last ned og installer</string>
+    <string name="plugins_settings_need_attention">Noen innstillinger for programtillegget må sjekkes før lagring.</string>
+    <string name="plugins_actions_title">Handlinger</string>
+    <string name="plugins_enter_apk_url">Skriv først inn en APK-URL for programtillegget</string>
+    <string name="plugins_preparing_installer">Forbereder installasjonsprogram for programtillegg...</string>
+    <string name="plugins_preparing_apk">Forbereder valgt APK...</string>
+    <string name="plugins_installer_opened">Installasjonsprogrammet for programtillegget er åpnet</string>
+    <string name="plugins_activating">Aktiverer %1$s...</string>
+    <string name="plugins_deactivating">Deaktiverer %1$s...</string>
+    <string name="plugins_review_settings">Se gjennom de uthevede innstillingene for programtillegget</string>
+    <string name="plugins_operation_running">Operasjonen for programtillegget pågår fortsatt</string>
 </resources>

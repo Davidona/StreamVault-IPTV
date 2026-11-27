@@ -35,12 +35,49 @@ data class CaptureProgress(
 private const val MAX_TRANSIENT_RETRIES = 3
 private const val RETRY_BACKOFF_BASE_MS = 15_000L
 private const val STALL_TIMEOUT_MS = 60_000L
+private const val HEALTHY_STREAM_RESET_MS = 60_000L
 private const val HLS_SHARED_POLL_INTERVAL_MS = 500L
 private const val MAX_HLS_RANGE_BYTES = 32 * 1024 * 1024L
 private const val RECORDING_CAPTURE_TAG = "RecordingCapture"
 private val HLS_CONTENT_RANGE_PATTERN = Regex("""bytes\s+(\d+)-(\d+)/(?:\d+|\*)""", RegexOption.IGNORE_CASE)
 
 class UnexpectedRecordingStreamEndException : IOException()
+
+/** Non-2xx upstream response. The message format is relied on by [inferFailureCategory]. */
+internal class RecordingHttpStatusException(val code: Int) :
+    IOException("Recording stream failed with HTTP $code")
+
+/**
+ * Transient-failure budget for one live capture. It limits consecutive reconnects, not reconnects
+ * over the whole recording: once data has flowed for [healthyResetMs] after a failure, the budget
+ * is restored, so a provider that drops the connection every so often does not end the recording.
+ */
+internal class TransientRetryBudget(
+    private val maxRetries: Int = MAX_TRANSIENT_RETRIES,
+    private val healthyResetMs: Long = HEALTHY_STREAM_RESET_MS
+) {
+    var retryCount: Int = 0
+        private set
+    private var healthySinceMs: Long? = null
+
+    /** Records a transient failure. Returns false when the budget is exhausted. */
+    fun tryConsume(): Boolean {
+        healthySinceMs = null
+        if (retryCount >= maxRetries) return false
+        retryCount++
+        return true
+    }
+
+    /** Records that stream data arrived at [nowMs]. */
+    fun onData(nowMs: Long) {
+        if (retryCount == 0) return
+        val since = healthySinceMs ?: nowMs.also { healthySinceMs = it }
+        if (nowMs - since >= healthyResetMs) {
+            retryCount = 0
+            healthySinceMs = null
+        }
+    }
+}
 
 private fun checkRecordingResponse(response: okhttp3.Response, source: ResolvedRecordingSource) {
     if (response.isSuccessful) return
@@ -57,10 +94,14 @@ private fun checkRecordingResponse(response: okhttp3.Response, source: ResolvedR
                 "transport=$policyMode"
         )
     }
-    throw IOException("Recording stream failed with HTTP ${response.code}")
+    throw RecordingHttpStatusException(response.code)
 }
 
-private fun isTransientFailure(error: Throwable): Boolean {
+internal fun isTransientFailure(error: Throwable): Boolean {
+    if (error is RecordingHttpStatusException) {
+        // Server-side errors and throttling are routinely momentary on IPTV panels and CDNs.
+        return error.code >= 500 || error.code == 408 || error.code == 429
+    }
     val msg = error.message.orEmpty().lowercase(Locale.ROOT)
     return error is java.net.SocketTimeoutException ||
         error is java.net.SocketException ||
@@ -69,6 +110,10 @@ private fun isTransientFailure(error: Throwable): Boolean {
         error is UnexpectedRecordingStreamEndException ||
         (error is IOException && ("timeout" in msg || "reset" in msg || "broken pipe" in msg))
 }
+
+/** A live HLS media segment can 404 briefly around a playlist rollover; retry it within the budget. */
+internal fun isTransientSegmentFailure(error: Throwable): Boolean =
+    isTransientFailure(error) || (error is RecordingHttpStatusException && error.code == 404)
 
 interface RecordingCaptureEngine {
     val sourceType: RecordingSourceType
@@ -105,7 +150,7 @@ class TsPassThroughCaptureEngine @Inject constructor(
     ) {
         val startMs = System.currentTimeMillis()
         var bytesWritten = 0L
-        var retryCount = 0
+        val retryBudget = TransientRetryBudget()
         val client = recordingHttpClientFactory.create(source.networkProfile)
         val headers = effectiveHttpRequestProperties(source.headers, source.userAgent)
         val requestFingerprint = source.livePlaybackIdentity?.let {
@@ -123,9 +168,10 @@ class TsPassThroughCaptureEngine @Inject constructor(
                         bytesWritten = bytesWritten,
                         averageThroughputBytesPerSecond = (bytesWritten * 1000L) / elapsedMs,
                         lastProgressAtMs = now,
-                        retryCount = retryCount
+                        retryCount = retryBudget.retryCount
                     )
                 )
+                retryBudget.onData(now)
             }
 
             val sharedCapture = source.livePlaybackIdentity?.let { identity ->
@@ -180,9 +226,8 @@ class TsPassThroughCaptureEngine @Inject constructor(
                     }
                     break // Normal completion
                 } catch (e: Throwable) {
-                    if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
-                    retryCount++
-                    val backoff = RETRY_BACKOFF_BASE_MS * (1L shl (retryCount - 1).coerceAtMost(3))
+                    if (!isTransientFailure(e) || !retryBudget.tryConsume()) throw e
+                    val backoff = RETRY_BACKOFF_BASE_MS * (1L shl (retryBudget.retryCount - 1).coerceAtMost(3))
                     val remainingMs = scheduledEndMs - System.currentTimeMillis()
                     if (remainingMs <= 0L) break
                     delay(backoff.coerceAtMost(remainingMs))
@@ -291,7 +336,12 @@ class HlsLiveCaptureEngine @Inject constructor(
                         } catch (e: Throwable) {
                             if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
                             retryCount++
-                            delay(RETRY_BACKOFF_BASE_MS * (1L shl (retryCount - 1).coerceAtMost(3)))
+                            val remainingMs = scheduledEndMs - System.currentTimeMillis()
+                            if (remainingMs <= 0L) break
+                            delay(
+                                (RETRY_BACKOFF_BASE_MS * (1L shl (retryCount - 1).coerceAtMost(3)))
+                                    .coerceAtMost(remainingMs)
+                            )
                             continue
                         }
                     }
@@ -365,7 +415,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                                     try {
                                         fetchBytes(segment.uri, headers, client, source, segment.byteRange)
                                     } catch (e: Throwable) {
-                                        if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
+                                        if (!isTransientSegmentFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
                                         retryCount++
                                         break // Retry this segment on the next playlist refresh.
                                     }

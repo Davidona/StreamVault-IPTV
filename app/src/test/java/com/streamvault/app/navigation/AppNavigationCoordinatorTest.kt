@@ -73,12 +73,14 @@ class AppNavigationCoordinatorTest {
         assertThat(coordinator.pendingCommand.value).isNull()
         resolved.complete(NavigationCommand.Navigate(AppDestination.MovieDetail(42)))
         runCurrent()
+        assertThat(coordinator.pendingCommand.value?.command).isEqualTo(coldStartHomeCommand)
+        coordinator.acknowledge(10)
         assertThat(coordinator.pendingCommand.value?.command)
             .isEqualTo(NavigationCommand.Navigate(AppDestination.MovieDetail(42)))
-        coordinator.acknowledge(10)
+        coordinator.acknowledge(11)
         assertThat((coordinator.pendingCommand.value?.command as NavigationCommand.Navigate).destination)
             .isEqualTo(AppDestination.Search("news"))
-        coordinator.acknowledge(11)
+        coordinator.acknowledge(12)
         coordinator.onDestinationResumed(AppDestination.LiveTv())
         assertThat(coordinator.pendingCommand.value).isNull()
     }
@@ -120,24 +122,66 @@ class AppNavigationCoordinatorTest {
         coordinator.acknowledge(11L)
         assertThat(coordinator.pendingCommand.value).isEqualTo(pending)
         coordinator.acknowledge(10L)
+        assertThat(coordinator.pendingCommand.value?.id).isEqualTo(11L)
+        coordinator.acknowledge(11L)
         assertThat(coordinator.pendingCommand.value).isNull()
     }
 
     @Test
     fun queuedCommandsArePublishedInSubmissionOrder() = runTest {
-        val ids = sequenceOf(10L, 11L).iterator()
+        val ids = sequenceOf(10L, 11L, 12L).iterator()
         val coordinator = coordinator(NavigationCommandIdSource { ids.next() })
         coordinator.submitExternalRequest(ExternalNavigationRequest.Search("news"))
         coordinator.submitExternalRequest(ExternalNavigationRequest.Destination(AppDestination.Home))
 
-        val first = coordinator.pendingCommand.value
-        assertThat(first?.id).isEqualTo(10L)
+        assertThat(coordinator.pendingCommand.value?.command).isEqualTo(coldStartHomeCommand)
         coordinator.acknowledge(10L)
-        assertThat(coordinator.pendingCommand.value?.id).isEqualTo(11L)
+        val first = coordinator.pendingCommand.value
+        assertThat(first?.id).isEqualTo(11L)
+        assertThat((first?.command as NavigationCommand.Navigate).destination)
+            .isEqualTo(AppDestination.Search("news"))
+        coordinator.acknowledge(11L)
+        assertThat(coordinator.pendingCommand.value?.id).isEqualTo(12L)
         assertThat(coordinator.pendingCommand.value?.command)
             .isEqualTo(
                 ExternalNavigationRequest.Destination(AppDestination.Home).toNavigationCommand()
             )
+    }
+
+    @Test
+    fun coldStartExternalRequestReplacesWelcomeWithHomeOnlyOnce() = runTest {
+        var nextId = 10L
+        val coordinator = coordinator(NavigationCommandIdSource { nextId++ })
+        coordinator.submitExternalRequest(
+            ExternalNavigationRequest.Destination(AppDestination.MovieDetail(42))
+        )
+        coordinator.requestStartupNavigation(AppDestination.Welcome)
+
+        assertThat(coordinator.pendingCommand.value?.command).isEqualTo(coldStartHomeCommand)
+        coordinator.acknowledge(10L)
+        assertThat((coordinator.pendingCommand.value?.command as NavigationCommand.Navigate).destination)
+            .isEqualTo(AppDestination.MovieDetail(42))
+        coordinator.acknowledge(11L)
+
+        coordinator.submitExternalRequest(ExternalNavigationRequest.Search("news"))
+        assertThat(coordinator.pendingCommand.value?.id).isEqualTo(12L)
+        assertThat((coordinator.pendingCommand.value?.command as NavigationCommand.Navigate).destination)
+            .isEqualTo(AppDestination.Search("news"))
+    }
+
+    @Test
+    fun externalRequestAfterStartupNavigationDoesNotInsertHome() = runTest {
+        var nextId = 10L
+        val coordinator = coordinator(NavigationCommandIdSource { nextId++ })
+        runCurrent()
+        coordinator.requestStartupNavigation(AppDestination.Welcome)
+        coordinator.acknowledge(10L)
+
+        coordinator.submitExternalRequest(ExternalNavigationRequest.Search("news"))
+
+        assertThat(coordinator.pendingCommand.value?.id).isEqualTo(11L)
+        assertThat((coordinator.pendingCommand.value?.command as NavigationCommand.Navigate).destination)
+            .isEqualTo(AppDestination.Search("news"))
     }
 
     @Test
@@ -245,6 +289,15 @@ class AppNavigationCoordinatorTest {
         assertThat((command as com.streamvault.core.navigation.NavigationCommand.Navigate).destination)
             .isEqualTo(AppDestination.Vod)
     }
+
+    private val coldStartHomeCommand = NavigationCommand.Navigate(
+        AppDestination.Home,
+        com.streamvault.core.navigation.NavigationOptions(
+            launchSingleTop = true,
+            popUpTo = AppDestination.Welcome,
+            inclusive = true
+        )
+    )
 
     private fun coordinator(
         ids: NavigationCommandIdSource,

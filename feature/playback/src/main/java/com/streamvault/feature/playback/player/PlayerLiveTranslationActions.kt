@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.playback.R
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -68,8 +69,12 @@ internal suspend fun PlayerViewModel.evaluateLiveTranslationSession() {
         onSourceLanguageDetected = { language ->
             _liveTranslationDetectedLanguage.value = language
         },
-        onError = { message ->
-            showPlayerNotice(message = message, recoveryType = PlayerRecoveryType.NETWORK)
+        onError = { detail ->
+            val reason = detail.ifBlank { appContext.getString(R.string.player_live_translation_service_error) }
+            showPlayerNotice(
+                message = appContext.getString(R.string.player_live_translation_unavailable, reason),
+                recoveryType = PlayerRecoveryType.NETWORK
+            )
         }
     )
 }

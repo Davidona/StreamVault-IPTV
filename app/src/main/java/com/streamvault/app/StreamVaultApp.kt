@@ -1,6 +1,8 @@
 package com.streamvault.app
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
 import android.util.Log
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -12,12 +14,14 @@ import coil3.request.crossfade
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.diagnostics.RuntimeDiagnosticsManager
 import com.streamvault.core.ui.accessibility.isReducedMotionEnabled
+import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.jellyfin.JellyfinImageAuthInterceptor
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import okio.Path.Companion.toOkioPath
@@ -44,15 +48,36 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var databaseStartupCoordinator: DatabaseStartupCoordinator
 
+    @Inject
+    lateinit var preferencesRepository: PreferencesRepository
+
     private val imageOkHttpClient: OkHttpClient by lazy {
         okHttpClient.get().newBuilder()
             .addInterceptor(jellyfinImageAuthInterceptor.get())
             .build()
     }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // Capture the pristine system configuration before the in-app language is applied.
+        AppLanguage.captureSystemConfiguration(base.resources.configuration)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.onSystemConfigurationChanged(resources, newConfig)
+    }
+
     override fun onCreate() {
         super.onCreate()
         CrashReportStore.install(this)
+        // Keep Application resources (view models, services, notifications, TV rows) on the
+        // language chosen in Settings, not just the Compose tree.
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
+            preferencesRepository.appLanguage
+                .distinctUntilChanged()
+                .collect { languageTag -> AppLanguage.apply(resources, languageTag) }
+        }
         runtimeDiagnosticsManager.start()
         // Open Room once the process has completed lightweight setup, then admit
         // database-backed maintenance through the Phase 5 startup coordinator.
@@ -99,6 +124,6 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
 }
 
 internal fun dataMaintenanceConstraints(): Constraints = Constraints.Builder()
+    // TV boxes rarely report device-idle while awake, so the idle constraint would starve maintenance.
     .setRequiresBatteryNotLow(true)
-    .setRequiresDeviceIdle(true)
     .build()

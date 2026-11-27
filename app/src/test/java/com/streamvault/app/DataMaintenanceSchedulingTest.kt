@@ -12,6 +12,6 @@ class DataMaintenanceSchedulingTest {
 
         assertThat(constraints.requiredNetworkType).isEqualTo(NetworkType.NOT_REQUIRED)
         assertThat(constraints.requiresBatteryNotLow()).isTrue()
-        assertThat(constraints.requiresDeviceIdle()).isTrue()
+        assertThat(constraints.requiresDeviceIdle()).isFalse()
     }
 }

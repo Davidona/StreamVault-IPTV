@@ -1,6 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
 import androidx.activity.result.ActivityResultLauncher
+import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.streamvault.domain.manager.DriveAuthState
@@ -11,6 +12,7 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.ImportBackup
 import com.streamvault.domain.usecase.InspectBackupCommand
 import com.streamvault.domain.usecase.InspectBackupResult
+import com.streamvault.feature.settings.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
@@ -30,7 +32,8 @@ class SettingsDriveBackupActions(
     private val driveManager: DriveBackupSyncManager,
     private val importBackup: ImportBackup,
     private val providerRepository: ProviderRepository,
-    private val uiState: MutableStateFlow<SettingsUiState>
+    private val uiState: MutableStateFlow<SettingsUiState>,
+    private val appContext: Context
 ) {
 
     /**
@@ -73,20 +76,20 @@ class SettingsDriveBackupActions(
                                 .onFailure {
                                     return@update state.copy(
                                         driveIsBusy = false,
-                                        userMessage = "Drive sign-in failed: ${it.message ?: "unable to launch"}"
+                                        userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, it.message ?: appContext.getString(R.string.settings_drive_reason_unable_launch))
                                     )
                                 }
                             state.copy(driveIsBusy = false, drivePendingSignIn = result.data)
                         } else {
                             state.copy(
                                 driveIsBusy = false,
-                                userMessage = "Drive sign-in failed: missing intent"
+                                userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, appContext.getString(R.string.settings_drive_reason_missing_intent))
                             )
                         }
                     }
                     is Result.Error -> state.copy(
                         driveIsBusy = false,
-                        userMessage = "Drive sign-in failed: ${result.message}"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, result.message)
                     )
                     is Result.Loading -> state.copy(driveIsBusy = false)
                 }
@@ -103,13 +106,13 @@ class SettingsDriveBackupActions(
                     is Result.Success -> state.copy(
                         driveIsBusy = false,
                         drivePendingSignIn = null,
-                        userMessage = result.data.email?.let { "Signed in as $it" }
-                            ?: "Signed in to Google Drive"
+                        userMessage = result.data.email?.let { appContext.getString(R.string.settings_drive_msg_signed_in_as, it) }
+                            ?: appContext.getString(R.string.settings_drive_msg_signed_in)
                     )
                     is Result.Error -> state.copy(
                         driveIsBusy = false,
                         drivePendingSignIn = null,
-                        userMessage = "Drive sign-in failed: ${result.message}"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_signin_failed, result.message)
                     )
                     is Result.Loading -> state.copy(driveIsBusy = false)
                 }
@@ -138,14 +141,14 @@ class SettingsDriveBackupActions(
                         driveBackupOptions = emptyList(),
                         driveBackupManagementOptions = emptyList(),
                         pendingDriveCredentials = null,
-                        userMessage = "Signed out of Google Drive"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_signed_out)
                     )
                     is Result.Error -> state.copy(
                         driveIsBusy = false,
                         driveBackupOptions = emptyList(),
                         driveBackupManagementOptions = emptyList(),
                         pendingDriveCredentials = null,
-                        userMessage = "Drive sign-out failed: ${result.message}"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_signout_failed, result.message)
                     )
                     is Result.Loading -> state.copy(
                         driveIsBusy = false,
@@ -161,7 +164,7 @@ class SettingsDriveBackupActions(
     fun pushBackup(scope: CoroutineScope, plan: com.streamvault.domain.manager.BackupExportPlan = com.streamvault.domain.manager.BackupExportPlan()) {
         scope.launch {
             if (uiState.value.driveAuthState !is DriveAuthState.SignedIn) {
-                uiState.update { it.copy(userMessage = "Sign in to Google Drive first") }
+                uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_drive_msg_signin_first)) }
                 return@launch
             }
             var started = false
@@ -186,7 +189,7 @@ class SettingsDriveBackupActions(
                 uiState.update {
                     it.copy(
                         driveIsBusy = false,
-                        userMessage = "Drive push failed: ${error.message ?: "credentials unavailable"}"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_push_failed, error.message ?: appContext.getString(R.string.settings_drive_reason_credentials_unavailable))
                     )
                 }
                 return@launch
@@ -196,7 +199,7 @@ class SettingsDriveBackupActions(
                 uiState.update {
                     it.copy(
                         driveIsBusy = false,
-                        userMessage = "Drive push failed: ${backupResult.message}"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_push_failed, backupResult.message)
                     )
                 }
                 return@launch
@@ -204,7 +207,7 @@ class SettingsDriveBackupActions(
             uiState.update {
                 it.copy(
                     driveIsBusy = false,
-                    userMessage = "Backup uploaded to Google Drive"
+                    userMessage = appContext.getString(R.string.settings_drive_msg_push_done)
                 )
             }
         }
@@ -213,7 +216,7 @@ class SettingsDriveBackupActions(
     fun pullBackup(scope: CoroutineScope) {
         scope.launch {
             if (uiState.value.driveAuthState !is DriveAuthState.SignedIn) {
-                uiState.update { it.copy(userMessage = "Sign in to Google Drive first") }
+                uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_drive_msg_signin_first)) }
                 return@launch
             }
             var started = false
@@ -237,7 +240,7 @@ class SettingsDriveBackupActions(
                         driveIsBusy = false,
                         driveBackupOptions = emptyList(),
                         pendingDriveCredentials = null,
-                        userMessage = "Drive pull failed: ${resultMessage(listResult)}"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_pull_failed, resultMessage(listResult))
                     )
                 }
                 return@launch
@@ -249,7 +252,7 @@ class SettingsDriveBackupActions(
                         driveIsBusy = false,
                         driveBackupOptions = emptyList(),
                         pendingDriveCredentials = null,
-                        userMessage = "Drive pull failed: no backups found"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_pull_failed, appContext.getString(R.string.settings_drive_reason_no_backups))
                     )
                 }
                 return@launch
@@ -295,7 +298,7 @@ class SettingsDriveBackupActions(
     fun manageBackups(scope: CoroutineScope) {
         scope.launch {
             if (uiState.value.driveAuthState !is DriveAuthState.SignedIn) {
-                uiState.update { it.copy(userMessage = "Sign in to Google Drive first") }
+                uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_drive_msg_signin_first)) }
                 return@launch
             }
             var started = false
@@ -313,14 +316,14 @@ class SettingsDriveBackupActions(
                     it.copy(
                         driveIsBusy = false,
                         driveBackupManagementOptions = result.data,
-                        userMessage = if (result.data.isEmpty()) "No Google Drive backups found" else null,
+                        userMessage = if (result.data.isEmpty()) appContext.getString(R.string.settings_drive_msg_no_backups_found) else null,
                     )
                 }
                 is Result.Error -> uiState.update {
                     it.copy(
                         driveIsBusy = false,
                         driveBackupManagementOptions = emptyList(),
-                        userMessage = "Drive backup management failed: ${result.message}",
+                        userMessage = appContext.getString(R.string.settings_drive_msg_manage_failed, result.message),
                     )
                 }
                 is Result.Loading -> uiState.update { it.copy(driveIsBusy = false) }
@@ -352,17 +355,17 @@ class SettingsDriveBackupActions(
                             is Result.Success -> it.copy(
                                 driveIsBusy = false,
                                 driveBackupManagementOptions = refreshed.data,
-                                userMessage = "Drive backup deleted",
+                                userMessage = appContext.getString(R.string.settings_drive_msg_deleted),
                             )
                             is Result.Error -> it.copy(
                                 driveIsBusy = false,
                                 driveBackupManagementOptions = emptyList(),
-                                userMessage = "Drive backup deleted",
+                                userMessage = appContext.getString(R.string.settings_drive_msg_deleted),
                             )
                             is Result.Loading -> it.copy(
                                 driveIsBusy = false,
                                 driveBackupManagementOptions = emptyList(),
-                                userMessage = "Drive backup deleted",
+                                userMessage = appContext.getString(R.string.settings_drive_msg_deleted),
                             )
                         }
                     }
@@ -370,7 +373,7 @@ class SettingsDriveBackupActions(
                 is Result.Error -> uiState.update {
                     it.copy(
                         driveIsBusy = false,
-                        userMessage = "Drive backup deletion failed: ${result.message}",
+                        userMessage = appContext.getString(R.string.settings_drive_msg_delete_failed, result.message),
                     )
                 }
                 is Result.Loading -> uiState.update { it.copy(driveIsBusy = false) }
@@ -386,7 +389,7 @@ class SettingsDriveBackupActions(
                     driveIsBusy = false,
                     driveBackupOptions = emptyList(),
                     pendingDriveCredentials = null,
-                    userMessage = "Drive pull failed: ${pullResult.message}"
+                    userMessage = appContext.getString(R.string.settings_drive_msg_pull_failed, pullResult.message)
                 )
             }
             return
@@ -416,7 +419,7 @@ class SettingsDriveBackupActions(
                         driveIsBusy = false,
                         driveBackupOptions = emptyList(),
                         pendingDriveCredentials = null,
-                        userMessage = "Drive import failed: ${inspectResult.message}"
+                        userMessage = appContext.getString(R.string.settings_drive_msg_import_failed, inspectResult.message)
                     )
                 }
             }
@@ -424,8 +427,8 @@ class SettingsDriveBackupActions(
 
     private fun resultMessage(result: Result<*>): String = when (result) {
         is Result.Error -> result.message
-        is Result.Loading -> "still loading"
-        is Result.Success -> "unknown error"
+        is Result.Loading -> appContext.getString(R.string.settings_drive_reason_loading)
+        is Result.Success -> appContext.getString(R.string.settings_drive_reason_unknown)
     }
 
     /**

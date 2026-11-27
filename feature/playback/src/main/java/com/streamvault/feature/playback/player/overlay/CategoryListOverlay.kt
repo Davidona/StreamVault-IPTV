@@ -43,7 +43,11 @@ fun CategoryListOverlay(
     val listState = rememberLazyListState()
     val backFocus = remember { FocusRequester() }
     val currentIndex = categories.indexOfFirst { it.id == currentCategoryId }.coerceAtLeast(0)
-    LaunchedEffect(categories, currentIndex) {
+    // Keyed on emptiness, not the list instance: a refreshed list must not pull focus back to the
+    // current category while the user is browsing. It still re-runs when the list first fills in or
+    // the current category changes explicitly.
+    val hasCategories = categories.isNotEmpty()
+    LaunchedEffect(currentCategoryId, hasCategories) {
         if (categories.isNotEmpty()) listState.scrollToItem((currentIndex - 2).coerceAtLeast(0))
         withFrameNanos { }
         if (categories.isEmpty()) backFocus.requestFocus()

@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.parental
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,7 +10,9 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.feature.settings.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,6 +48,7 @@ data class ParentalControlGroupUiState(
 
 @HiltViewModel
 class ParentalControlGroupViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context,
     private val categoryRepository: CategoryRepository,
     private val preferencesRepository: SettingsPreferences,
     savedStateHandle: SavedStateHandle
@@ -133,9 +138,9 @@ class ParentalControlGroupViewModel @Inject constructor(
                 hidden = !item.isHidden
             )
             _userMessage.value = if (item.isHidden) {
-                "Restored ${item.category.name}"
+                appContext.getString(R.string.settings_msg_category_restored, item.category.name)
             } else {
-                "Hidden ${item.category.name}"
+                appContext.getString(R.string.settings_msg_category_hidden, item.category.name)
             }
         }
     }
@@ -153,7 +158,7 @@ class ParentalControlGroupViewModel @Inject constructor(
                 type = type,
                 categoryIds = categoryIds
             )
-            _userMessage.value = "${contentTypeMessageLabel(type)} categories hidden."
+            _userMessage.value = appContext.getString(R.string.settings_msg_type_categories_hidden, appContext.getString(contentTypeMessageLabel(type)))
         }
     }
 
@@ -164,16 +169,18 @@ class ParentalControlGroupViewModel @Inject constructor(
                 type = type,
                 categoryIds = emptySet()
             )
-            _userMessage.value = "${contentTypeMessageLabel(type)} categories restored."
+            _userMessage.value = appContext.getString(R.string.settings_msg_type_categories_restored, appContext.getString(contentTypeMessageLabel(type)))
         }
     }
 
     suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
 
+    fun pinLockoutRemainingMs(): Long = preferencesRepository.parentalPinLockoutRemainingMs()
+
     fun setParentalPin(pin: String) {
         viewModelScope.launch {
             preferencesRepository.setParentalPin(pin)
-            _userMessage.value = "Parental PIN saved."
+            _userMessage.value = appContext.getString(R.string.settings_msg_parental_pin_saved)
         }
     }
 
@@ -182,6 +189,7 @@ class ParentalControlGroupViewModel @Inject constructor(
         if (_pendingProtection.value.isEmpty()) return
         viewModelScope.launch {
             var failed = false
+            val savedKeys = mutableSetOf<String>()
             currentItems
                 .filter { item ->
                     !item.category.isAdult && item.isProtected != item.category.isUserProtected
@@ -195,16 +203,18 @@ class ParentalControlGroupViewModel @Inject constructor(
                             isProtected = item.isProtected
                         )
                     ) {
-                        is Result.Success -> Unit
+                        is Result.Success -> savedKeys += categoryControlKey(item.category)
                         is Result.Error -> failed = true
                         Result.Loading -> Unit
                     }
                 }
             if (failed) {
-                _userMessage.value = "Some category lock changes could not be saved."
+                // Keep only the changes that still need saving so the pending count stays accurate.
+                _pendingProtection.update { pending -> pending - savedKeys }
+                _userMessage.value = appContext.getString(R.string.settings_msg_category_lock_partial)
             } else {
                 _pendingProtection.value = emptyMap()
-                _userMessage.value = "Category lock changes saved."
+                _userMessage.value = appContext.getString(R.string.settings_msg_category_lock_saved)
             }
         }
     }
@@ -216,12 +226,13 @@ class ParentalControlGroupViewModel @Inject constructor(
 
 private fun categoryControlKey(category: Category): String = "${category.type.name}:${category.id}"
 
-private fun contentTypeMessageLabel(type: ContentType): String = when (type) {
-    ContentType.LIVE -> "Live TV"
-    ContentType.MOVIE -> "Movie"
-    ContentType.VOD -> "VOD"
+@StringRes
+private fun contentTypeMessageLabel(type: ContentType): Int = when (type) {
+    ContentType.LIVE -> R.string.nav_live_tv
+    ContentType.MOVIE,
+    ContentType.VOD -> R.string.nav_movies
     ContentType.SERIES,
-    ContentType.SERIES_EPISODE -> "Series"
+    ContentType.SERIES_EPISODE -> R.string.nav_series
 }
 
 private data class CategoryUiInputs(

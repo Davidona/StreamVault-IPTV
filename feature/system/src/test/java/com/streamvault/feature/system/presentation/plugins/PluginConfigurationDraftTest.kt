@@ -1,6 +1,7 @@
 package com.streamvault.feature.system.presentation.plugins
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.system.R
 import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
 import com.streamvault.feature.system.api.PluginActionResult
 import com.streamvault.feature.system.api.PluginConfigurationField
@@ -52,7 +53,7 @@ class PluginConfigurationDraftTest {
         wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
         wheneverBlocking { port.loadPluginConfiguration(plugin) }.thenReturn(Result.Success(snapshot))
 
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
         viewModel.openPluginConfiguration(plugin)
         advanceUntilIdle()
@@ -62,7 +63,7 @@ class PluginConfigurationDraftTest {
         assertThat(viewModel.uiState.value.configuration?.validationErrors)
             .containsEntry("server", "Server is required")
         assertThat(viewModel.uiState.value.userMessage)
-            .isEqualTo("Review the highlighted plugin settings")
+            .isEqualTo(fakeSystemString(R.string.plugins_review_settings))
     }
 
     @Test
@@ -83,7 +84,7 @@ class PluginConfigurationDraftTest {
         wheneverBlocking { port.loadPluginConfigurationValues(plugin) }
             .thenReturn(Result.Success(updatedValues))
 
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
         viewModel.openPluginConfiguration(plugin)
         advanceUntilIdle()

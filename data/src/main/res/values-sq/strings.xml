@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Disa cilësime të renditjes së kanaleve të drejtpërdrejta nuk mund të riktheheshin.</string>
+    <string name="recording_failure_channel_name">Regjistrime të dështuara</string>
+    <string name="recording_failure_channel_description">Njoftime kur një regjistrim i planifikuar dështon</string>
+    <string name="recording_failure_title">Regjistrimi dështoi: %1$s</string>
+    <string name="recording_failure_stream_ended">Transmetimi përfundoi para përfundimit të planifikuar të regjistrimit.</string>
+    <string name="recording_failure_network">Lidhja me transmetimin u humb ose nuk është e disponueshme.</string>
+    <string name="recording_failure_storage">Nuk kishte hapësirë të mjaftueshme ruajtjeje ose nuk u shkrua dot në vendndodhjen e regjistrimit.</string>
+    <string name="recording_failure_access">Ofruesi refuzoi qasjen te transmetimi ose lidhja e transmetimit ka skaduar.</string>
+    <string name="recording_failure_unsupported">Ky transmetim është i mbrojtur ose në format që nuk regjistrohet dot.</string>
+    <string name="recording_failure_conflict">Një regjistrim tjetër mbivendoset me këtë.</string>
+    <string name="recording_failure_provider_limit">U arrit kufiri i lidhjeve të ofruesit.</string>
+    <string name="recording_failure_unknown">Regjistrimi u ndal për shkak të një gabimi të papritur.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Regjistrime në vazhdim: %1$d</string>
+    <string name="recording_service_starting">Po niset shërbimi i regjistrimit</string>
+    <string name="recording_service_preparing">Po përgatitet shërbimi i regjistrimit</string>
+    <string name="recording_service_channel_description">Gjendja e regjistrimeve aktive dhe e planifikimit</string>
+    <string name="reminder_channel_name">Kujtesa për programet</string>
+    <string name="reminder_channel_description">Njoftime para fillimit të programeve të planifikuara drejtpërdrejt</string>
+    <string name="reminder_notification_title">Fillon së shpejti: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s fillon tani.</string>
+    <string name="reminder_notification_starts_in">%1$s fillon pas %2$d min.</string>
+    <string name="recording_time_limit_title">Regjistrimi ndaloi para kohe: %1$s</string>
+    <string name="recording_time_limit_body_kept">U arrit kufiri ditor prej 6 orësh i Android për regjistrimin në sfond. Pjesa e regjistruar deri tani u ruajt.</string>
+    <string name="recording_time_limit_body_empty">Kufiri ditor prej 6 orësh i Android për regjistrimin në sfond u arrit para se të regjistrohej ndonjë gjë.</string>
 </resources>

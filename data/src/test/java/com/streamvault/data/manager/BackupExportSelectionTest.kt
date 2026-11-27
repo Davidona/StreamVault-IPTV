@@ -150,7 +150,56 @@ class BackupExportSelectionTest {
         val selection = plan(2)
         assertThat(manager.exportConfig(output.toURI().toString(), selection)).isInstanceOf(Result.Success::class.java)
         assertThat(manager.exportConfig(output.toURI().toString(), plan(1))).isInstanceOf(Result.Error::class.java)
-        assertThat(manager.exportConfig(output.toURI().toString(), plan(16))).isInstanceOf(Result.Error::class.java)
+        // A split-screen preset slot whose channel left the catalog is skipped, not fatal.
+        assertThat(manager.exportConfig(output.toURI().toString(), plan(16))).isInstanceOf(Result.Success::class.java)
+        val presets = JsonParser.parseString(output.readText()).asJsonObject["portableMultiViewPresetsV14"].toString()
+        assertThat(presets).doesNotContain("9999")
+    }
+
+    @Test
+    fun `orphaned favorites and history are skipped instead of failing the export`() = runBlocking {
+        // Catalog rows 901, 902 and 903 do not exist: the provider dropped these items.
+        database.favoriteDao().insert(FavoriteEntity(providerId = 18, contentId = 901, contentType = ContentType.LIVE))
+        database.favoriteDao().insert(FavoriteEntity(providerId = 18, contentId = 902, contentType = ContentType.MOVIE))
+        database.playbackHistoryDao().insertOrUpdate(PlaybackHistoryEntity(providerId = 18, contentId = 901,
+            contentType = ContentType.LIVE, title = "Gone", streamUrl = "https://example.com/gone"))
+        database.playbackHistoryDao().insertOrUpdate(PlaybackHistoryEntity(providerId = 18, contentId = 903,
+            contentType = ContentType.MOVIE, title = "Gone movie", streamUrl = "https://example.com/gone-movie"))
+        preferences.setMultiViewPreset(1, listOf(900, 901))
+
+        val result = manager.exportConfig(output.toURI().toString(), BackupExportPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val json = JsonParser.parseString(output.readText()).asJsonObject
+        assertThat(json["portableFavorites"].asJsonArray.size()).isEqualTo(1)
+        assertThat(json["portablePlaybackHistory"].asJsonArray.size()).isEqualTo(1)
+        assertThat(json["portableFavorites"].toString()).contains("\"42\"")
+        assertThat(json["portablePlaybackHistory"].toString()).contains("\"42\"")
+    }
+
+    @Test
+    fun `favorites and history whose item left the catalog export from their stored key`() = runBlocking {
+        database.channelDao().insert(ChannelEntity(id = 905, streamId = 77, providerId = 18, name = "Sports",
+            streamUrl = "https://example.com/sports"))
+        database.favoriteDao().insert(FavoriteEntity(providerId = 18, contentId = 905, contentType = ContentType.LIVE,
+            position = 1))
+        database.playbackHistoryDao().insertOrUpdate(PlaybackHistoryEntity(providerId = 18, contentId = 905,
+            contentType = ContentType.LIVE, title = "Sports", streamUrl = "https://example.com/sports", lastWatchedAt = 5))
+        // The provider drops the item; the user rows keep the key captured on insert.
+        database.channelDao().deleteById(905)
+
+        val result = manager.exportConfig(output.toURI().toString(), BackupExportPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val json = JsonParser.parseString(output.readText()).asJsonObject
+        val favorites = json["portableFavorites"].asJsonArray.map { it.asJsonObject["content"].asJsonObject }
+        assertThat(favorites.map { it["remoteContentId"].asString }).containsExactly("42", "77")
+        val orphanFavorite = favorites.single { it["remoteContentId"].asString == "77" }
+        assertThat(orphanFavorite["name"].asString).isEqualTo("Sports")
+        assertThat(orphanFavorite["urlFallback"].asString).isEqualTo("https://example.com/sports")
+        val history = json["portablePlaybackHistory"].asJsonArray.map { it.asJsonObject["content"].asJsonObject }
+        assertThat(history.map { it["remoteContentId"].asString }).containsExactly("42", "77")
+        Unit
     }
 
     @Test

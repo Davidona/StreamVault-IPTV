@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Obnovit</string>
     <string name="plugins_save_configuration">Uložit</string>
 <string name="welcome_dont_ask_again">Už se mě znovu neptej</string>
+    <string name="downloads_delete_failed">Stahování se nepodařilo smazat.</string>
+    <string name="downloads_resume_failed">Stahování se nepodařilo obnovit.</string>
+    <string name="download_folder_permission_failed">Přístup k této složce nelze zachovat. Vyberte jinou složku.</string>
+    <string name="plugins_install_url_dialog_subtitle">Zadejte přímou adresu URL souboru APK. StreamVault jej stáhne a otevře instalátor.</string>
+    <string name="plugins_apk_url_label">Adresa URL APK doplňku</string>
+    <string name="plugins_installing">Instalace...</string>
+    <string name="plugins_download_and_install">Stáhnout a nainstalovat</string>
+    <string name="plugins_settings_need_attention">Některá nastavení doplňku vyžadují před uložením kontrolu.</string>
+    <string name="plugins_actions_title">Akce</string>
+    <string name="plugins_enter_apk_url">Nejprve zadejte adresu URL APK doplňku</string>
+    <string name="plugins_preparing_installer">Příprava instalátoru doplňku...</string>
+    <string name="plugins_preparing_apk">Příprava vybraného APK...</string>
+    <string name="plugins_installer_opened">Instalátor doplňku byl otevřen</string>
+    <string name="plugins_activating">Aktivace: %1$s...</string>
+    <string name="plugins_deactivating">Deaktivace: %1$s...</string>
+    <string name="plugins_review_settings">Zkontrolujte zvýrazněná nastavení doplňku</string>
+    <string name="plugins_operation_running">Operace doplňku stále probíhá</string>
 </resources>

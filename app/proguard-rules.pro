@@ -82,6 +82,18 @@
 -keep class com.streamvault.domain.manager.ProviderCredentials { *; }
 -keep class com.streamvault.domain.settings.VodTrackPreference { *; }
 -keep class com.streamvault.domain.settings.VodTrackPreferences { *; }
+# Gson stores these in DataStore, backups and the restore ledger. Obfuscated field or enum
+# constant names would change with the R8 mapping and silently reset or swap values.
+-keep class com.streamvault.domain.sync.AutomaticSyncSettings { *; }
+-keep class com.streamvault.domain.sync.AutomaticSyncStatus { *; }
+-keep class com.streamvault.domain.sync.AutomaticSyncConfiguration { *; }
+-keep enum com.streamvault.domain.sync.AutomaticSyncOutcome { *; }
+-keep enum com.streamvault.domain.sync.RefreshSection { *; }
+-keep class com.streamvault.domain.settings.PlaybackQualityPreferences { *; }
+-keep class com.streamvault.domain.settings.PlaybackQualityLimit { *; }
+-keep enum com.streamvault.domain.settings.PlaybackQualityProfile { *; }
+-keep class com.streamvault.data.manager.BackupManagerImpl$ReplaceScopePayload { *; }
+-keep class com.streamvault.data.manager.PendingBackupRestoreCoordinator$ReplaceScopePayload { *; }
 -keep class com.streamvault.data.local.entity.** { *; }
 -keep class com.streamvault.data.remote.xtream.model.** { *; }
 

@@ -18,6 +18,7 @@ import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.StalkerRequestPriority
@@ -43,6 +44,8 @@ internal class ProviderEpgSyncExecutor(
     private val progress: (Long, ((String) -> Unit)?, String) -> Unit,
     private val sanitizeThrowableMessage: (Throwable?) -> String
 ) {
+    private val stalkerGuideWindowCursor = StalkerGuideWindowCursor()
+
     suspend fun syncXtreamProviderEpg(
         provider: Provider,
         metadata: SyncMetadata,
@@ -51,7 +54,7 @@ internal class ProviderEpgSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): ProviderGuideSyncResult = syncProviderEpg(provider, metadata, now, force, onProgress) { warnings ->
         var retryable = false
-        if (shouldUseProviderGuide(provider.guideSourcePolicy) &&
+        if (fetchesProviderGuide(provider) &&
             (force || ContentCachePolicy.shouldRefresh(metadata.lastEpgSuccess, ContentCachePolicy.EPG_TTL_MILLIS, now))
         ) {
             try {
@@ -92,7 +95,7 @@ internal class ProviderEpgSyncExecutor(
     ): ProviderGuideSyncResult = syncProviderEpg(provider, metadata, now, force, onProgress) { warnings ->
         var retryable = false
         val epgUrl = provider.epgUrl
-        if (shouldUseProviderGuide(provider.guideSourcePolicy) && epgUrl.isNotBlank() &&
+        if (fetchesProviderGuide(provider) && epgUrl.isNotBlank() &&
             (force || ContentCachePolicy.shouldRefresh(metadata.lastEpgSuccess, ContentCachePolicy.EPG_TTL_MILLIS, now))
         ) {
             val validationError = UrlSecurityPolicy.validateOptionalEpgUrl(epgUrl)
@@ -131,7 +134,7 @@ internal class ProviderEpgSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): ProviderGuideSyncResult = syncProviderEpg(provider, metadata, now, force, onProgress) { warnings ->
         var retryable = false
-        if (shouldUseProviderGuide(provider.guideSourcePolicy) &&
+        if (fetchesProviderGuide(provider) &&
             (force || ContentCachePolicy.shouldRefresh(metadata.lastEpgSuccess, ContentCachePolicy.EPG_TTL_MILLIS, now))
         ) {
             // Older versions learned "unsupported" from transient failures. Re-probe so
@@ -289,14 +292,18 @@ internal class ProviderEpgSyncExecutor(
         // Incremental rows survive a broken response, but they do not establish a complete guide.
         val bulkGuideIncomplete = bulkGuideFailed && bulkGuideUsable
         val perChannelGuideWindowed = !bulkGuideUsable && uncoveredGuideRequests.size > STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN
+        // A windowed crawl only covers the whole lineup after every window ran once; until then
+        // the guide must not be reported fresh, or the planner pauses with most channels empty.
+        var windowedCrawlComplete = true
         val fallbackGuideRequests = if (providerRateLimited || bulkGuideUsable) {
             emptyList()
         } else if (perChannelGuideWindowed) {
             val windowCount = (uncoveredGuideRequests.size + STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN - 1) /
                 STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN
-            val windowIndex = ((now / MILLIS_PER_DAY) % windowCount).toInt()
+            val window = stalkerGuideWindowCursor.next(provider.id, windowCount, now)
+            windowedCrawlComplete = window.completesCycle
             uncoveredGuideRequests
-                .drop(windowIndex * STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN)
+                .drop(window.index * STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN)
                 .take(STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN)
         } else {
             uncoveredGuideRequests
@@ -387,7 +394,11 @@ internal class ProviderEpgSyncExecutor(
             syncMetadataRepository.updateMetadata(
                 existingMetadata.copy(
                     lastEpgSync = now,
-                    lastEpgSuccess = if (guideLooksHealthy && !bulkGuideIncomplete) now else existingMetadata.lastEpgSuccess,
+                    lastEpgSuccess = if (guideLooksHealthy && !bulkGuideIncomplete && windowedCrawlComplete) {
+                        now
+                    } else {
+                        existingMetadata.lastEpgSuccess
+                    },
                     epgCount = epgCount
                 )
             )
@@ -569,7 +580,12 @@ internal class ProviderEpgSyncExecutor(
                 epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
             }
         }
-        if (provider.guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY && warnings.isEmpty() && !hasRetryableFailure) {
+        // With no provider guide fetched (external-only policy or SKIP mode), a clean external
+        // refresh and resolution pass is the whole guide run, so it is what the schedule tracks.
+        if ((provider.guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY ||
+                provider.epgSyncMode == ProviderEpgSyncMode.SKIP) &&
+            warnings.isEmpty() && !hasRetryableFailure
+        ) {
             transactionRunner.inTransaction {
                 val current = syncMetadataRepository.getMetadata(provider.id) ?: metadata
                 syncMetadataRepository.updateMetadata(current.copy(
@@ -586,23 +602,41 @@ internal class ProviderEpgSyncExecutor(
         onProgress: ((String) -> Unit)?,
         warnings: MutableList<String>? = null
     ): Boolean {
+        // One failing source must not block re-resolution: sources that refreshed fine (and
+        // channels added since the last run) still need mappings, so always resolve afterwards.
+        var refreshFailure: Exception? = null
         try {
             progress(provider.id, onProgress, "Refreshing external EPG sources...")
             xtreamSupport.retryTransient {
                 requireResult(epgSourceRepository.refreshAllForProvider(provider.id), "External EPG source refresh failed")
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "External EPG source refresh failed (non-fatal): ${sanitizeThrowableMessage(e)}")
+            refreshFailure = e
+        }
+        var resolutionFailure: Exception? = null
+        try {
             progress(provider.id, onProgress, "Resolving EPG mappings...")
             epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
-            return false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "External EPG resolution failed (non-fatal): ${sanitizeThrowableMessage(e)}")
-            if (warnings == null) throw e
-            warnings.add("External EPG source refresh/resolution failed.")
-            return isRetryableEpgException(e)
+            resolutionFailure = e
         }
+        val failure = refreshFailure ?: resolutionFailure ?: return false
+        if (refreshFailure != null && resolutionFailure != null) failure.addSuppressed(resolutionFailure)
+        if (warnings == null) throw failure
+        if (refreshFailure != null) warnings.add("External EPG source refresh failed.")
+        if (resolutionFailure != null) warnings.add("External EPG resolution failed.")
+        return isRetryableEpgException(failure)
     }
+
+    /** SKIP stops only the provider's own guide; external sources and resolution still run. */
+    private fun fetchesProviderGuide(provider: Provider): Boolean =
+        provider.epgSyncMode != ProviderEpgSyncMode.SKIP && shouldUseProviderGuide(provider.guideSourcePolicy)
 
     private fun shouldUseProviderGuide(policy: GuideSourcePolicy): Boolean =
         policy == GuideSourcePolicy.AUTO || policy == GuideSourcePolicy.PROVIDER_ONLY
@@ -641,6 +675,36 @@ internal class ProviderEpgSyncExecutor(
         const val STALKER_MIN_HEALTHY_EPG_PROGRAMS = 3
         const val STALKER_PER_CHANNEL_RECORD_SANITY_CAP = 5_000
         const val STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN = 48
-        const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
+    }
+}
+
+/**
+ * Rotates the Stalker per-channel guide window on every run (not once per calendar day), so
+ * consecutive runs cover different channels. The cursor lives for the process; after a restart it
+ * is seeded from the clock hour so restarts do not keep repeating the same window.
+ */
+internal class StalkerGuideWindowCursor {
+    data class Window(val index: Int, val completesCycle: Boolean)
+
+    private class State(var nextIndex: Int, var windowsSinceCycle: Int)
+
+    private val states = HashMap<Long, State>()
+
+    @Synchronized
+    fun next(providerId: Long, windowCount: Int, now: Long): Window {
+        require(windowCount > 0) { "windowCount must be positive" }
+        val state = states.getOrPut(providerId) {
+            State(nextIndex = ((now / SEED_INTERVAL_MILLIS) % windowCount).toInt(), windowsSinceCycle = 0)
+        }
+        val index = state.nextIndex.mod(windowCount)
+        state.nextIndex = (index + 1) % windowCount
+        state.windowsSinceCycle++
+        val completesCycle = state.windowsSinceCycle >= windowCount
+        if (completesCycle) state.windowsSinceCycle = 0
+        return Window(index, completesCycle)
+    }
+
+    private companion object {
+        const val SEED_INTERVAL_MILLIS = 60L * 60L * 1000L
     }
 }

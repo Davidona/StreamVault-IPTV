@@ -42,7 +42,8 @@ class WatchNextManager @Inject constructor(
     private val stremioHistory: StremioPlaybackHistoryRepository,
     private val stremioAddons: StremioAddonRepository,
     private val preferences: SettingsPreferences,
-    private val parental: com.streamvault.feature.stremio.presentation.StremioCatalogParentalAccess
+    private val parental: com.streamvault.feature.stremio.presentation.StremioCatalogParentalAccess,
+    private val parentalGate: TvSurfaceParentalGate
 ) {
     private val updateMutex = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -63,15 +64,7 @@ class WatchNextManager @Inject constructor(
         historyRefresh.start()
         updateMutex.withLock {
             val activeProviderId = providerRepository.getActiveProvider().first()?.id
-            val historyEntries = selectWatchNextHistoryEntries(
-                activeProviderId = activeProviderId,
-                historyEntries = when {
-                    activeProviderId == null -> emptyList()
-                    else -> playbackHistoryRepository
-                        .getRecentlyWatchedByProvider(activeProviderId, limit = 40)
-                        .first()
-                }
-            )
+            val historyEntries = activeProviderId?.let { loadWatchNextHistory(it) }.orEmpty()
 
             val addonByOrigin = stremioAddons.observeAddons().first().filter { it.enabled }.associateBy { it.installFingerprint() }
             val parent = parental.state.value
@@ -126,7 +119,7 @@ class WatchNextManager @Inject constructor(
                 val key = watchNextKey(history)
                 val existingEntries = loadExistingEntries()
                 val existing = existingEntries[key]
-                if (!isEligibleForWatchNext(history)) {
+                if (!isEligibleForWatchNext(history) || !parentalGate.allowsHistory(history)) {
                     existing?.let { deleteWatchNextEntry(it.id) }
                     return@runCatching
                 }
@@ -150,6 +143,27 @@ class WatchNextManager @Inject constructor(
             }.onFailure { throwable ->
                 Log.w(TAG, "Incremental Watch Next update failed", throwable)
             }
+        }
+    }
+
+    /**
+     * Resumable, parental-allowed rows for the active provider. History is shared with live
+     * zapping and finished titles, so the window widens until enough rows are found.
+     */
+    private suspend fun loadWatchNextHistory(providerId: Long): List<PlaybackHistory> {
+        var window = WATCH_NEXT_HISTORY_WINDOW
+        while (true) {
+            val rows = playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = window).first()
+            val candidates = selectWatchNextHistoryEntries(providerId, rows, maxItems = Int.MAX_VALUE)
+            val allowed = mutableListOf<PlaybackHistory>()
+            for (chunk in candidates.chunked(MAX_WATCH_NEXT_ITEMS)) {
+                allowed += parentalGate.filterHistory(providerId, chunk)
+                if (allowed.size >= MAX_WATCH_NEXT_ITEMS) break
+            }
+            if (allowed.size >= MAX_WATCH_NEXT_ITEMS || rows.size < window || window >= MAX_HISTORY_WINDOW) {
+                return allowed.take(MAX_WATCH_NEXT_ITEMS)
+            }
+            window = (window * 4).coerceAtMost(MAX_HISTORY_WINDOW)
         }
     }
 
@@ -280,6 +294,8 @@ class WatchNextManager @Inject constructor(
         const val TAG = "WatchNextManager"
         const val WATCH_NEXT_PROGRAMS_URI = "content://android.media.tv/watch_next_program"
         const val MAX_WATCH_NEXT_ITEMS = 12
+        const val WATCH_NEXT_HISTORY_WINDOW = 40
+        const val MAX_HISTORY_WINDOW = 2_000
         const val WATCH_NEXT_COMPLETION_THRESHOLD = 0.95f
         const val COLUMN_INTERNAL_PROVIDER_ID = "internal_provider_id"
         const val COLUMN_TYPE = "type"
@@ -300,7 +316,8 @@ class WatchNextManager @Inject constructor(
 
 internal fun selectWatchNextHistoryEntries(
     activeProviderId: Long?,
-    historyEntries: List<PlaybackHistory>
+    historyEntries: List<PlaybackHistory>,
+    maxItems: Int = 12
 ): List<PlaybackHistory> {
     val scopedProviderId = activeProviderId?.takeIf { it > 0L } ?: return emptyList()
     return historyEntries
@@ -314,6 +331,6 @@ internal fun selectWatchNextHistoryEntries(
         }
         .distinctBy { history -> "${history.providerId}:${history.contentType.name}:${history.contentId}" }
         .sortedByDescending { it.lastWatchedAt }
-        .take(12)
+        .take(maxItems)
         .toList()
 }

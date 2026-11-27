@@ -22,6 +22,9 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.UnlockParentalCategory
 import com.streamvault.domain.usecase.UnlockParentalCategoryCommand
 import com.streamvault.domain.settings.PlayerPreferences
+import com.streamvault.feature.playback.R
+import com.streamvault.feature.playback.player.isPlayerChannelLocked
+import com.streamvault.feature.playback.player.parentalPinLockoutMinutes
 import com.streamvault.player.PlayerEngine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,6 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -62,7 +66,8 @@ class MultiViewViewModel @Inject constructor(
     private var thermalStatus: MultiViewThermalStatus = readThermalStatus()
     private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
     private var runtimeActiveSlotLimit: Int = MultiViewManager.MAX_SLOTS
-    private var activeProviderConnectionLimit: Int? = null
+    /** Connection caps of the providers whose channels are in the tiles (Xtream only), by provider id. */
+    private var providerConnectionLimits: Map<Long, Int> = emptyMap()
     private var sustainedStressSamples: Int = 0
     private var stableSamples: Int = 0
     private var lastPolicyAdjustmentAt: Long = 0L
@@ -120,7 +125,7 @@ class MultiViewViewModel @Inject constructor(
                     presets = presetList.mapIndexed { index, ids ->
                         MultiViewPresetUiModel(
                             index = index,
-                            label = "Preset ${index + 1}",
+                            label = context.getString(R.string.multiview_preset_label, index + 1),
                             isPopulated = ids.isNotEmpty(),
                             channelCount = ids.size
                         )
@@ -143,21 +148,29 @@ class MultiViewViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            // The cap belongs to the provider of each tile's channel (combined profiles mix
+            // providers), not to the app's active provider.
             combine(
-                providerRepository.getActiveProvider(),
+                multiViewManager.slots,
                 preferencesRepository.multiViewRespectProviderConnectionLimit
-            ) { provider, respectProviderLimit ->
+            ) { slotChannels, respectProviderLimit ->
                 if (!respectProviderLimit) {
-                    null
+                    emptyList()
                 } else {
-                    provider
-                        ?.takeIf { it.type == ProviderType.XTREAM_CODES }
-                        ?.maxConnections
-                        ?.coerceAtLeast(1)
+                    slotChannels.mapNotNull { channel -> channel?.providerId?.takeIf { it > 0L } }.distinct()
                 }
-            }.collect { nextConnectionLimit ->
-                if (activeProviderConnectionLimit != nextConnectionLimit) {
-                    activeProviderConnectionLimit = nextConnectionLimit
+            }.distinctUntilChanged().collectLatest { providerIds ->
+                val nextLimits = buildMap<Long, Int> {
+                    providerIds.forEach { providerId ->
+                        providerRepository.getProvider(providerId)
+                            ?.takeIf { it.type == ProviderType.XTREAM_CODES }
+                            ?.maxConnections
+                            ?.takeIf { it > 0 }
+                            ?.let { put(providerId, it) }
+                    }
+                }
+                if (providerConnectionLimits != nextLimits) {
+                    providerConnectionLimits = nextLimits
                     if (multiViewManager.hasAnyChannel) {
                         restartPlaybackIfActive()
                     }
@@ -175,8 +188,14 @@ class MultiViewViewModel @Inject constructor(
         observeReplacementCandidates()
     }
 
-    suspend fun verifyPin(pin: String): Boolean =
-        preferencesRepository.verifyParentalPin(pin)
+    suspend fun verifyPin(pin: String): MultiViewPinResult {
+        val accepted = preferencesRepository.verifyParentalPin(pin)
+        if (accepted) return MultiViewPinResult.Accepted
+        return multiViewPinRejection(
+            hasPin = preferencesRepository.hasParentalPin.first(),
+            lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+        )
+    }
 
     fun unlockPickerCategory(categoryId: Long) {
         val providerId = currentProviderId ?: return
@@ -201,57 +220,8 @@ class MultiViewViewModel @Inject constructor(
         cancelSlotErrorJobs()
         releaseActivePlayers()
         lastDroppedFramesBySlot.clear()
-        val channels = multiViewManager.slots.value
-        val deviceActiveSlotLimit = runtimeActiveSlotLimit
-            .coerceAtLeast(1)
-            .coerceAtMost(_uiState.value.performancePolicy.maxActiveSlots)
-        val providerConnectionLimit = activeProviderConnectionLimit
-        val maxActiveSlots = providerConnectionLimit
-            ?.let { deviceActiveSlotLimit.coerceAtMost(it) }
-            ?: deviceActiveSlotLimit
-        var occupiedCount = 0
-        val slots = channels.mapIndexed { index, channel ->
-            if (channel != null) {
-                val isActive = occupiedCount < maxActiveSlots
-                occupiedCount++
-                val performanceBlockedReason = when {
-                    isActive -> null
-                    providerConnectionLimit != null && providerConnectionLimit < deviceActiveSlotLimit ->
-                        "Held back by the provider connection limit (${providerConnectionLimit} stream(s) max)."
-                    else ->
-                        "Held back by ${_uiState.value.performancePolicy.mode.name.lowercase()} policy on this device tier."
-                }
-                MultiViewSlot(
-                    index = index,
-                    channel = channel,
-                    streamUrl = channel.streamUrl,
-                    title = channel.name,
-                    isLoading = isActive,
-                    isAudioPinned = pinnedAudioSlotIndex == index,
-                    performanceBlockedReason = performanceBlockedReason
-                )
-            } else {
-                MultiViewSlot(index = index)
-            }
-        }
-        _uiState.value = _uiState.value.copy(
-            slots = slots,
-            pinnedAudioSlotIndex = pinnedAudioSlotIndex,
-            telemetry = _uiState.value.telemetry.copy(
-                activeSlotLimit = maxActiveSlots,
-                activeSlots = slots.count { !it.isEmpty && it.performanceBlockedReason == null },
-                standbySlots = slots.count { !it.isEmpty && it.performanceBlockedReason != null },
-                throttledReason = _uiState.value.telemetry.throttledReason,
-                thermalStatus = thermalStatus,
-                recommendation = buildTelemetryRecommendation(
-                    activeSlotLimit = maxActiveSlots,
-                    thermalStatus = thermalStatus,
-                    isLowMemory = false,
-                    sustainedLoadScore = _uiState.value.telemetry.sustainedLoadScore,
-                    policy = _uiState.value.performancePolicy
-                )
-            )
-        )
+        val slots = buildPlannedSlots()
+        publishSlots(slots)
 
         // Start all occupied engines
         slots.forEachIndexed { index, slot ->
@@ -260,93 +230,228 @@ class MultiViewViewModel @Inject constructor(
                     updateSlot(index) { it.copy(isLoading = false, playerEngine = null) }
                     return@forEachIndexed
                 }
-                val startupJob = viewModelScope.launch {
-                    kotlinx.coroutines.delay(index * _uiState.value.performancePolicy.startupDelayMs)
-                    if (initVersion != slotInitVersion) return@launch
-                    val slotGen = slotGenerations.getOrDefault(index, 0L)
-                    var localEngine: PlayerEngine? = null
-                    var enginePublished = false
-                    try {
-                        localEngine = playerEngineProvider.get()
-                        // Cap each multi-view slot to 720p so slots don't compete for 4K bandwidth
-                        localEngine.setResolutionConstrainedForMultiView(true)
-                        localEngine.setAudioFocusBypassed(true)
-                        localEngine.setMediaSessionEnabled(false)
-                        if (initVersion != slotInitVersion || slotGen != slotGenerations.getOrDefault(index, 0L)) {
-                            return@launch
-                        }
-                        observeSlotErrors(index, localEngine, initVersion)
-
-                        val channel = slot.channel
-                            ?: throw IllegalStateException("Missing channel for slot ${slot.index}")
-                        val avSyncEnabled = preferencesRepository.playerAudioVideoSyncEnabled.first()
-                        localEngine.setAudioVideoSyncEnabled(avSyncEnabled)
-                        localEngine.setAudioVideoOffsetMs(
-                            if (avSyncEnabled) effectiveAudioVideoOffsetForChannel(channel.id) else 0
-                        )
-                        localEngine.setFastRetryOnTransientFailures(
-                            preferencesRepository.playerFastRetryOnTransientFailures.first()
-                        )
-                        localEngine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
-                        val streamInfo = when (val result = channelRepository.getStreamInfo(channel)) {
-                            is Result.Success -> result.data
-                            is Result.Error -> throw IllegalStateException(result.message)
-                            Result.Loading -> throw IllegalStateException("Stream info still loading for ${slot.title}")
-                        }
-
-                        if (initVersion != slotInitVersion || slotGen != slotGenerations.getOrDefault(index, 0L)) {
-                            return@launch
-                        }
-                        localEngine.prepare(streamInfo)
-                        localEngine.play()
-
-                        // Success: publish engine
-                        playerEngines[index] = localEngine
-                        enginePublished = true
-
-                        // Copy the engine into the slot UI state as well
-                        updateSlot(index) {
-                            it.copy(
-                                isLoading = false,
-                                hasError = false,
-                                errorMessage = null,
-                                playerEngine = localEngine
-                            )
-                        }
-
-                        // Re-apply audio to make sure the focused one is audible
-                        applyFocusAudio(_uiState.value.focusedSlotIndex)
-                    } catch (e: Exception) {
-                        val isCancellation = e is kotlinx.coroutines.CancellationException
-                        if (!isCancellation) {
-                            slotErrorJobs.remove(index)?.cancel()
-                            if (initVersion == slotInitVersion) {
-                                updateSlot(index) {
-                                    it.copy(
-                                        isLoading = false,
-                                        hasError = true,
-                                        errorMessage = e.message,
-                                        playerEngine = null
-                                    )
-                                }
-                            }
-                        }
-                        if (isCancellation) throw e
-                    } finally {
-                        if (!enginePublished) {
-                            runCatching { localEngine?.stop() }
-                            runCatching { localEngine?.release() }
-                        }
-                        slotStartupJobs.remove(index)
-                    }
-                }
-                slotStartupJobs[index] = startupJob
+                startSlotEngine(
+                    index = index,
+                    slot = slot,
+                    initVersion = initVersion,
+                    startupDelayMs = index * _uiState.value.performancePolicy.startupDelayMs
+                )
             }
         }
 
         applyFocusAudio(0)
         showSelectionBorderTemporarily()
         startTelemetryMonitoring()
+    }
+
+    /** The tiles the manager holds, each marked active or held back (device policy or provider cap). */
+    private fun buildPlannedSlots(): List<MultiViewSlot> {
+        val channels = multiViewManager.slots.value
+        val admissions = planMultiViewSlotAdmission(
+            channels = channels,
+            deviceActiveSlotLimit = deviceActiveSlotLimit(),
+            providerConnectionLimits = providerConnectionLimits
+        )
+        return channels.mapIndexed { index, channel ->
+            if (channel != null) {
+                val performanceBlockedReason = when (val admission = admissions[index]) {
+                    MultiViewSlotAdmission.Active, null -> null
+                    is MultiViewSlotAdmission.HeldByProvider ->
+                        context.getString(R.string.multiview_held_provider_limit, admission.limit)
+                    MultiViewSlotAdmission.HeldByDevice ->
+                        context.getString(
+                            R.string.multiview_held_device_policy,
+                            policyModeLabel(_uiState.value.performancePolicy.mode)
+                        )
+                }
+                MultiViewSlot(
+                    index = index,
+                    channel = channel,
+                    streamUrl = channel.streamUrl,
+                    title = channel.name,
+                    isLoading = performanceBlockedReason == null,
+                    isAudioPinned = pinnedAudioSlotIndex == index,
+                    performanceBlockedReason = performanceBlockedReason
+                )
+            } else {
+                MultiViewSlot(index = index)
+            }
+        }
+    }
+
+    private fun deviceActiveSlotLimit(): Int = runtimeActiveSlotLimit
+        .coerceAtLeast(1)
+        .coerceAtMost(_uiState.value.performancePolicy.maxActiveSlots)
+
+    private fun publishSlots(slots: List<MultiViewSlot>) {
+        val activeSlotLimit = deviceActiveSlotLimit()
+        _uiState.value = _uiState.value.copy(
+            slots = slots,
+            pinnedAudioSlotIndex = pinnedAudioSlotIndex,
+            telemetry = _uiState.value.telemetry.copy(
+                activeSlotLimit = activeSlotLimit,
+                activeSlots = slots.count { !it.isEmpty && it.performanceBlockedReason == null },
+                standbySlots = slots.count { !it.isEmpty && it.performanceBlockedReason != null },
+                throttledReason = _uiState.value.telemetry.throttledReason,
+                thermalStatus = thermalStatus,
+                recommendation = buildTelemetryRecommendation(
+                    activeSlotLimit = activeSlotLimit,
+                    thermalStatus = thermalStatus,
+                    isLowMemory = false,
+                    sustainedLoadScore = _uiState.value.telemetry.sustainedLoadScore,
+                    policy = _uiState.value.performancePolicy
+                )
+            )
+        )
+    }
+
+    /**
+     * Applies a tile edit or a limit change without touching tiles that keep their channel and
+     * their active or standby state. Only changed tiles stop or start, so the others keep playing.
+     */
+    private fun reconcileSlots() {
+        normalizeCenteredTwoSlotLayoutIfNeeded()
+        val previous = _uiState.value.slots
+        val planned = buildPlannedSlots()
+        val slotsToStart = mutableListOf<Int>()
+        val merged = planned.map { slot ->
+            val old = previous.getOrNull(slot.index)
+            val wantsEngine = !slot.isEmpty && slot.performanceBlockedReason == null
+            val sameChannel = old != null && !old.isEmpty && !slot.isEmpty &&
+                old.channel?.id == slot.channel?.id && old.streamUrl == slot.streamUrl
+            val oldWasActive = old != null && old.performanceBlockedReason == null
+            val oldIsRunning = playerEngines.containsKey(slot.index) ||
+                slotStartupJobs.containsKey(slot.index) ||
+                old?.hasError == true
+            if (old != null && sameChannel && wantsEngine && oldWasActive && oldIsRunning) {
+                old.copy(isAudioPinned = slot.isAudioPinned)
+            } else if (old != null && sameChannel && !wantsEngine && !oldWasActive) {
+                old.copy(
+                    isAudioPinned = slot.isAudioPinned,
+                    performanceBlockedReason = slot.performanceBlockedReason
+                )
+            } else {
+                stopSlotEngine(slot.index)
+                if (wantsEngine) {
+                    slotsToStart += slot.index
+                    slot
+                } else {
+                    slot.copy(isLoading = false, playerEngine = null)
+                }
+            }
+        }
+        publishSlots(merged)
+        val startupDelayMs = _uiState.value.performancePolicy.startupDelayMs
+        slotsToStart.forEachIndexed { order, index ->
+            startSlotEngine(
+                index = index,
+                slot = merged[index],
+                initVersion = slotInitVersion,
+                startupDelayMs = order * startupDelayMs
+            )
+        }
+        applyFocusAudio(_uiState.value.focusedSlotIndex)
+    }
+
+    /** Stops one tile's engine and invalidates its pending startup; the other tiles are untouched. */
+    private fun stopSlotEngine(index: Int) {
+        slotStartupJobs.remove(index)?.cancel()
+        slotErrorJobs.remove(index)?.cancel()
+        slotGenerations[index] = slotGenerations.getOrDefault(index, 0L) + 1L
+        lastDroppedFramesBySlot.remove(index)
+        playerEngines.remove(index)?.let { engine ->
+            runCatching { engine.stop() }
+            runCatching { engine.setVolume(0f) }
+            runCatching { engine.release() }
+        }
+    }
+
+    private fun startSlotEngine(index: Int, slot: MultiViewSlot, initVersion: Long, startupDelayMs: Long) {
+        val slotGen = slotGenerations.getOrDefault(index, 0L)
+        val startupJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(startupDelayMs)
+            if (initVersion != slotInitVersion) return@launch
+            var localEngine: PlayerEngine? = null
+            var enginePublished = false
+            try {
+                if (slotGen != slotGenerations.getOrDefault(index, 0L)) return@launch
+                localEngine = playerEngineProvider.get()
+                // Cap each multi-view slot to 720p so slots don't compete for 4K bandwidth
+                localEngine.setResolutionConstrainedForMultiView(true)
+                localEngine.setAudioFocusBypassed(true)
+                localEngine.setMediaSessionEnabled(false)
+                if (initVersion != slotInitVersion || slotGen != slotGenerations.getOrDefault(index, 0L)) {
+                    return@launch
+                }
+                observeSlotErrors(index, localEngine, initVersion)
+
+                val channel = slot.channel
+                    ?: throw IllegalStateException("Missing channel for slot ${slot.index}")
+                val avSyncEnabled = preferencesRepository.playerAudioVideoSyncEnabled.first()
+                localEngine.setAudioVideoSyncEnabled(avSyncEnabled)
+                localEngine.setAudioVideoOffsetMs(
+                    if (avSyncEnabled) effectiveAudioVideoOffsetForChannel(channel.id) else 0
+                )
+                localEngine.setFastRetryOnTransientFailures(
+                    preferencesRepository.playerFastRetryOnTransientFailures.first()
+                )
+                localEngine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
+                val streamInfo = when (val result = channelRepository.getStreamInfo(channel)) {
+                    is Result.Success -> result.data
+                    is Result.Error -> throw IllegalStateException(result.message)
+                    Result.Loading -> throw IllegalStateException("Stream info still loading for ${slot.title}")
+                }
+
+                if (initVersion != slotInitVersion || slotGen != slotGenerations.getOrDefault(index, 0L)) {
+                    return@launch
+                }
+                localEngine.prepare(streamInfo)
+                localEngine.play()
+
+                // Success: publish engine
+                playerEngines[index] = localEngine
+                enginePublished = true
+
+                // Copy the engine into the slot UI state as well
+                updateSlot(index) {
+                    it.copy(
+                        isLoading = false,
+                        hasError = false,
+                        errorMessage = null,
+                        playerEngine = localEngine
+                    )
+                }
+
+                // Re-apply audio to make sure the focused one is audible
+                applyFocusAudio(_uiState.value.focusedSlotIndex)
+            } catch (e: Exception) {
+                val isCancellation = e is kotlinx.coroutines.CancellationException
+                if (!isCancellation) {
+                    slotErrorJobs.remove(index)?.cancel()
+                    if (initVersion == slotInitVersion && slotGen == slotGenerations.getOrDefault(index, 0L)) {
+                        updateSlot(index) {
+                            it.copy(
+                                isLoading = false,
+                                hasError = true,
+                                errorMessage = e.message,
+                                playerEngine = null
+                            )
+                        }
+                    }
+                }
+                if (isCancellation) throw e
+            } finally {
+                if (!enginePublished) {
+                    runCatching { localEngine?.stop() }
+                    runCatching { localEngine?.release() }
+                }
+                // A replacement startup for this tile may already be registered; keep it.
+                if (slotStartupJobs[index] === coroutineContext[kotlinx.coroutines.Job]) {
+                    slotStartupJobs.remove(index)
+                }
+            }
+        }
+        slotStartupJobs[index] = startupJob
     }
 
     fun setFocus(slotIndex: Int) {
@@ -466,7 +571,7 @@ class MultiViewViewModel @Inject constructor(
             val channelIds = preferencesRepository.getMultiViewPreset(presetIndex).first()
             if (channelIds.isEmpty() || channelIds.all { it <= 0L }) return@launch
             val validIds = channelIds.filter { it > 0L }
-            val channels = channelRepository.getChannelsByIds(validIds).first()
+            val channels = withoutParentallyLockedPresetChannels(channelRepository.getChannelsByIds(validIds).first())
                 .associateByAnyRawId()
             // Rebuild a fixed-size plan preserving slot positions; 0L entries become empty slots.
             val plan: List<com.streamvault.domain.model.Channel?> = List(MultiViewManager.MAX_SLOTS) { index ->
@@ -475,6 +580,30 @@ class MultiViewViewModel @Inject constructor(
             }
             multiViewManager.setSlots(plan)
             restartPlaybackIfActive()
+        }
+    }
+
+    /**
+     * Presets store raw channel ids, so a saved tile can point at a channel that is now locked.
+     * Same rule as the player: at levels 1 and 2 a locked channel leaves its tile empty.
+     */
+    private suspend fun withoutParentallyLockedPresetChannels(channels: List<Channel>): List<Channel> {
+        val level = preferencesRepository.parentalControlLevel.first()
+        if (level !in 1..2) return channels
+        val unlockedCategoryIds = parentalControlManager.unlockedCategoriesByProvider.value.values
+            .flatMap { ids -> ids.map { kotlin.math.abs(it) } }
+            .toSet()
+        val categoriesByProvider = channels.map { it.providerId }.filter { it > 0L }.distinct()
+            .associateWith { providerId -> channelRepository.getCategoriesSnapshot(providerId) }
+        return channels.filterNot { channel ->
+            isPlayerChannelLocked(
+                channel = channel,
+                categories = categoriesByProvider[channel.providerId].orEmpty(),
+                activeCategory = null,
+                parentalControlLevel = level,
+                unlockedCategoryIds = unlockedCategoryIds,
+                unlockedChannelIds = emptySet()
+            )
         }
     }
 
@@ -502,7 +631,7 @@ class MultiViewViewModel @Inject constructor(
 
     private fun restartPlaybackIfActive() {
         if (playbackSessionActive) {
-            initSlots()
+            reconcileSlots()
         }
     }
 
@@ -833,9 +962,9 @@ class MultiViewViewModel @Inject constructor(
             if (runtimeActiveSlotLimit > 1) {
                 runtimeActiveSlotLimit -= 1
                 throttledReason = if (thermalStatus == MultiViewThermalStatus.SEVERE || thermalStatus == MultiViewThermalStatus.CRITICAL) {
-                    "Thermal pressure forced Split Screen to hold extra slots in standby."
+                    context.getString(R.string.multiview_throttled_thermal)
                 } else {
-                    "Sustained load forced Split Screen to reduce active decoders on this device."
+                    context.getString(R.string.multiview_throttled_load)
                 }
                 lastPolicyAdjustmentAt = System.currentTimeMillis()
                 _uiState.value = _uiState.value.copy(
@@ -925,7 +1054,7 @@ class MultiViewViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(
                     telemetry = _uiState.value.telemetry.copy(
                         thermalStatus = newStatus,
-                        throttledReason = "Thermal pressure forced Split Screen to hold extra slots in standby."
+                        throttledReason = context.getString(R.string.multiview_throttled_thermal)
                     )
                 )
                 restartPlaybackIfActive()
@@ -967,15 +1096,74 @@ class MultiViewViewModel @Inject constructor(
     ): String {
         return when {
             thermalStatus == MultiViewThermalStatus.SEVERE || thermalStatus == MultiViewThermalStatus.CRITICAL ->
-                "Device is under thermal pressure. Keep Split Screen in ${policy.mode.name.lowercase()} mode and limit active playback to $activeSlotLimit slot(s)."
+                context.getString(R.string.multiview_reco_thermal, policyModeLabel(policy.mode), activeSlotLimit)
             isLowMemory ->
-                "Available memory is tight. Extra slots stay in standby until playback stabilizes."
+                context.getString(R.string.multiview_low_memory_warning)
             sustainedLoadScore >= 8 ->
-                "Sustained decode load is high. Standby slots will protect lower-end Android TV devices from stutter."
+                context.getString(R.string.multiview_reco_load)
             activeSlotLimit < policy.maxActiveSlots ->
-                "Playback is stabilizing. Split Screen will restore more active slots when dropped frames and buffering settle down."
+                context.getString(R.string.multiview_reco_stabilizing)
             else ->
-                "Runtime telemetry is healthy. This device can keep up with the current Split Screen load."
+                context.getString(R.string.multiview_reco_healthy)
+        }
+    }
+
+    private fun policyModeLabel(mode: MultiViewPerformanceMode): String = context.getString(
+        when (mode) {
+            MultiViewPerformanceMode.AUTO -> R.string.multiview_policy_auto
+            MultiViewPerformanceMode.CONSERVATIVE -> R.string.multiview_policy_conservative
+            MultiViewPerformanceMode.BALANCED -> R.string.multiview_policy_balanced
+            MultiViewPerformanceMode.MAXIMUM -> R.string.multiview_policy_maximum
+        }
+    )
+}
+
+/** Outcome of a parental PIN entry in the MultiView channel picker. */
+sealed interface MultiViewPinResult {
+    data object Accepted : MultiViewPinResult
+    data object NotSet : MultiViewPinResult
+    data class LockedOut(val minutes: Int) : MultiViewPinResult
+    data object Incorrect : MultiViewPinResult
+}
+
+/** Why a PIN was rejected: there is no PIN yet, too many wrong tries, or a wrong PIN. */
+internal fun multiViewPinRejection(hasPin: Boolean, lockoutRemainingMs: Long): MultiViewPinResult {
+    if (!hasPin) return MultiViewPinResult.NotSet
+    val minutes = parentalPinLockoutMinutes(lockoutRemainingMs)
+    return if (minutes > 0) MultiViewPinResult.LockedOut(minutes) else MultiViewPinResult.Incorrect
+}
+
+internal sealed interface MultiViewSlotAdmission {
+    data object Active : MultiViewSlotAdmission
+    data object HeldByDevice : MultiViewSlotAdmission
+    data class HeldByProvider(val limit: Int) : MultiViewSlotAdmission
+}
+
+/**
+ * Decides which occupied tiles run, in tile order. A tile runs while the device has an active
+ * slot left and its own provider has a connection left; [providerConnectionLimits] holds the cap
+ * of each tile's provider (absent means unlimited).
+ */
+internal fun planMultiViewSlotAdmission(
+    channels: List<Channel?>,
+    deviceActiveSlotLimit: Int,
+    providerConnectionLimits: Map<Long, Int>
+): List<MultiViewSlotAdmission?> {
+    var activeCount = 0
+    val activeByProvider = mutableMapOf<Long, Int>()
+    return channels.map { channel ->
+        if (channel == null) return@map null
+        val providerLimit = providerConnectionLimits[channel.providerId]
+        val providerActive = activeByProvider.getOrDefault(channel.providerId, 0)
+        when {
+            activeCount >= deviceActiveSlotLimit -> MultiViewSlotAdmission.HeldByDevice
+            providerLimit != null && providerActive >= providerLimit ->
+                MultiViewSlotAdmission.HeldByProvider(providerLimit)
+            else -> {
+                activeCount++
+                activeByProvider[channel.providerId] = providerActive + 1
+                MultiViewSlotAdmission.Active
+            }
         }
     }
 }

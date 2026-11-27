@@ -2,11 +2,15 @@ package com.streamvault.data.repository
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProviderDao
+import com.streamvault.data.local.entity.ChannelGuideSyncEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.ProgramBrowseEntity
 import com.streamvault.data.local.entity.ProgramEntity
+import com.streamvault.data.parser.XmltvLimitExceeded
+import com.streamvault.data.parser.XmltvLimitKind
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.provider.ProviderCapabilityResolver
 import com.streamvault.domain.model.Program
@@ -344,6 +348,7 @@ class EpgRepositoryImplTest {
     @Test
     fun `refreshEpg does not force identity encoding`() = runTest {
         val requestRef = java.util.concurrent.atomic.AtomicReference<Request>()
+        stubParserEmitsOneProgram()
         val repository = EpgRepositoryImpl(
             programDao = programDao,
             providerDao = providerDao,
@@ -539,7 +544,7 @@ class EpgRepositoryImplTest {
     fun `refreshEpg returns typed error when parser hits oversized chunked response`() = runTest {
         whenever(xmltvParser.maybeDecompressGzip(any(), any())).thenReturn(
             object : java.io.InputStream() {
-                override fun read(): Int = throw IOException("EPG response too large (>200 MB)")
+                override fun read(): Int = throw XmltvLimitExceeded(XmltvLimitKind.DECOMPRESSED_BYTES, 4_096L * 1_048_576)
             }
         )
         whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
@@ -561,7 +566,48 @@ class EpgRepositoryImplTest {
         val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.isError).isTrue()
-        assertThat(result.errorMessageOrNull()).isEqualTo("EPG response exceeded 200 MB limit")
+        assertThat(result.errorMessageOrNull())
+            .isEqualTo("EPG decompressed XML bytes exceeded safety limit (4096 MB)")
+    }
+
+    @Test
+    fun `refreshEpg skips programmes for channels the provider does not carry`() = runTest {
+        val channelDao: ChannelDao = mock()
+        whenever(channelDao.getGuideSyncEntriesByProvider(7L)).thenReturn(
+            listOf(
+                ChannelGuideSyncEntity(name = "BBC One", streamId = 0L, epgChannelId = " bbc1.uk "),
+                ChannelGuideSyncEntity(name = "Stream keyed", streamId = 42L, epgChannelId = null)
+            )
+        )
+        val inserted = mutableListOf<ProgramEntity>()
+        doAnswer { invocation ->
+            inserted += invocation.getArgument<List<ProgramEntity>>(0)
+            Unit
+        }.whenever(programDao).insertAll(any())
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+            val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
+            runBlocking {
+                listOf("bbc1.uk", "42", "foreign.channel").forEach { channelId ->
+                    onProgram(Program(channelId = channelId, title = channelId, startTime = 1L, endTime = 2L))
+                }
+            }
+        }
+
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository,
+            channelDao = channelDao
+        )
+
+        val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(inserted.map { it.channelId }).containsExactly("bbc1.uk", "42")
     }
 
     @Test
@@ -676,6 +722,97 @@ class EpgRepositoryImplTest {
 
         assertThat(result.isSuccess).isTrue()
         verify(xmltvParser).parseStreaming(any(), eq("America/New_York"), any())
+    }
+
+    @Test
+    fun `refreshEpg treats offset-less provider timestamps as UTC when provider has no timezone`() = runTest {
+        stubParserEmitsOneProgram()
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository,
+            providerCapabilityResolver = providerCapabilityResolver
+        )
+
+        val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.isSuccess).isTrue()
+        verify(xmltvParser).parseStreaming(any(), eq("UTC"), any())
+    }
+
+    @Test
+    fun `refreshEpg imports offset-less provider xmltv instead of dropping every programme`() = runTest {
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = XmltvParser(),
+            okHttpClient = okHttpClientReturningBody(
+                """
+                <tv>
+                  <programme channel="local.one" start="20260101120000" stop="20260101130000">
+                    <title>Local Noon</title>
+                  </programme>
+                </tv>
+                """.trimIndent().toByteArray(Charsets.UTF_8)
+            ),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository
+        )
+
+        val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.isSuccess).isTrue()
+        val insertedPrograms = argumentCaptor<List<ProgramEntity>>()
+        verify(programDao, atLeastOnce()).insertAll(insertedPrograms.capture())
+        val program = insertedPrograms.allValues.flatten().single()
+        // 2026-01-01 12:00:00 UTC
+        assertThat(program.startTime).isEqualTo(1_767_268_800_000L)
+        verify(programDao).moveToProvider(-7L, 7L)
+    }
+
+    @Test
+    fun `refreshEpg keeps the existing guide when the feed has no programmes`() = runTest {
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = XmltvParser(),
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository
+        )
+
+        val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.isError).isTrue()
+        assertThat(result.errorMessageOrNull()).isEqualTo(EpgRepositoryImpl.EMPTY_GUIDE_MESSAGE)
+        verify(programDao, never()).deleteByProvider(7L)
+        verify(programDao, never()).moveToProvider(any(), any())
+        verify(programDao, times(2)).deleteByProvider(-7L)
+    }
+
+    private suspend fun stubParserEmitsOneProgram() {
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+            val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
+            runBlocking {
+                onProgram(
+                    Program(
+                        providerId = 7L,
+                        channelId = "channel-1",
+                        title = "News",
+                        description = "",
+                        startTime = 1L,
+                        endTime = 2L,
+                        lang = "en"
+                    )
+                )
+            }
+        }
     }
 
     private fun okHttpClientReturningXml(): OkHttpClient =

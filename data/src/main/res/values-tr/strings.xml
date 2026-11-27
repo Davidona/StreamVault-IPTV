@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Bazı Canlı TV sıralama ayarları geri yüklenemedi.</string>
+    <string name="recording_failure_channel_name">Başarısız kayıtlar</string>
+    <string name="recording_failure_channel_description">Zamanlanmış bir kayıt başarısız olduğunda uyarılar</string>
+    <string name="recording_failure_title">Kayıt başarısız oldu: %1$s</string>
+    <string name="recording_failure_stream_ended">Yayın, kaydın planlanan bitiş zamanından önce sona erdi.</string>
+    <string name="recording_failure_network">Yayınla bağlantı koptu veya kullanılamıyor.</string>
+    <string name="recording_failure_storage">Yeterli boş depolama alanı yoktu veya kayıt konumuna yazılamadı.</string>
+    <string name="recording_failure_access">Sağlayıcı yayına erişimi reddetti veya yayın bağlantısının süresi doldu.</string>
+    <string name="recording_failure_unsupported">Bu yayın korumalı veya kaydedilemeyen bir biçimde.</string>
+    <string name="recording_failure_conflict">Başka bir kayıt bununla çakışıyor.</string>
+    <string name="recording_failure_provider_limit">Sağlayıcının bağlantı sınırına ulaşıldı.</string>
+    <string name="recording_failure_unknown">Beklenmeyen bir hata nedeniyle kayıt durdu.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Devam eden kayıtlar: %1$d</string>
+    <string name="recording_service_starting">Kayıt hizmeti başlatılıyor</string>
+    <string name="recording_service_preparing">Kayıt hizmeti hazırlanıyor</string>
+    <string name="recording_service_channel_description">Etkin kayıtların ve zamanlamanın durumu</string>
+    <string name="reminder_channel_name">Program hatırlatıcıları</string>
+    <string name="reminder_channel_description">Zamanlanmış canlı programlar başlamadan önce uyarılar</string>
+    <string name="reminder_notification_title">Yakında başlıyor: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s şimdi başlıyor.</string>
+    <string name="reminder_notification_starts_in">%1$s %2$d dk sonra başlıyor.</string>
+    <string name="recording_time_limit_title">Kayıt erken durdu: %1$s</string>
+    <string name="recording_time_limit_body_kept">Arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı. Şu ana kadar kaydedilen bölüm saklandı.</string>
+    <string name="recording_time_limit_body_empty">Henüz hiçbir şey kaydedilmeden arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı.</string>
 </resources>

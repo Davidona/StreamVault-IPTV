@@ -55,6 +55,7 @@ class AppNavigationCoordinator @Inject constructor(
     private var activeProviderId: Long? = null
     private var startupNavigationRequested = false
     private var externalNavigationRequested = false
+    private var coldStartExternalHandled = false
     private val externalRequests = Channel<ExternalNavigationRequest>(Channel.UNLIMITED)
     private var startupNavigationAcknowledged = false
     private var startupNavigationCommandId: Long? = null
@@ -79,7 +80,7 @@ class AppNavigationCoordinator @Inject constructor(
                 } catch (_: Exception) {
                     NavigationCommand.Navigate(AppDestination.Home, NavigationOptions(launchSingleTop = true))
                 }
-                submit(command)
+                submitExternalCommand(command)
             }
         }
         observeStartupState()
@@ -178,6 +179,30 @@ class AppNavigationCoordinator @Inject constructor(
 
     fun submit(command: NavigationCommand) {
         enqueue(command)
+    }
+
+    /**
+     * On a cold start the external request arrives while Welcome is still the root and the
+     * startup navigation (which pops Welcome) is suppressed. Replace Welcome with Home first so
+     * Back from the external target returns to Home instead of a Welcome screen that can no
+     * longer navigate away.
+     */
+    private fun submitExternalCommand(command: NavigationCommand) {
+        if (!startupNavigationRequested && !coldStartExternalHandled) {
+            coldStartExternalHandled = true
+            enqueue(
+                NavigationCommand.Navigate(
+                    destination = AppDestination.Home,
+                    options = NavigationOptions(
+                        launchSingleTop = true,
+                        popUpTo = AppDestination.Welcome,
+                        inclusive = true
+                    )
+                )
+            )
+            if (command is NavigationCommand.Navigate && command.destination == AppDestination.Home) return
+        }
+        submit(command)
     }
 
     fun requestStartupNavigation(popUpTo: AppDestination) {

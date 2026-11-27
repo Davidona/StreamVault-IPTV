@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">Снукер</string>
     <string name="live_sports_darts">Пикадо</string>
     <string name="live_sports_cycling">Бициклизам</string>
-    <string name="epg_recording_scheduled_notice">Ð¡Ð½Ð¸Ð¼Ð°ÑšÐµ Ð·Ð°ÐºÐ°Ð·Ð°Ð½Ð¾: %1$s</string>     <string name="epg_recording_failed_notice">Ð¡Ð½Ð¸Ð¼Ð°ÑšÐµ Ð½Ð¸Ñ˜Ðµ Ð¼Ð¾Ð³Ð»Ð¾ Ð±Ð¸Ñ‚Ð¸ Ð·Ð°ÐºÐ°Ð·Ð°Ð½Ð¾</string>
+    <string name="epg_recording_scheduled_notice">Снимање заказано: %1$s</string>     <string name="epg_recording_failed_notice">Снимање није могло бити заказано</string>
     <string name="live_order_saved">Редослед канала је сачуван</string>
     <string name="live_order_save_failed">Није могуће сачувати редослед канала. Покушајте поново.</string>
     <string name="live_order_conflict">Редослед је промењен на другом месту. Откажите и поново отворите да бисте освежили.</string>
@@ -364,4 +364,43 @@
     <string name="live_order_jump_to_position">Пређи на ову позицију</string>
     <string name="home_recent_ordering_hint">Канали су поређани према последњем гледању, од најскоријег. Када гледате канал, он се премешта на врх листе.</string>
     <string name="live_channel_count">Број канала: %1$d</string>
+    <string name="live_parental_pin_not_set">Родитељски PIN није подешен. Направите га у Подешавања &gt; Приватност да бисте отворили заштићени садржај.</string>
+    <string name="live_parental_pin_locked_out">Превише нетачних PIN кодова. Покушајте поново за %1$d мин.</string>
+    <string name="epg_updated_just_now">Управо ажурирано</string>
+    <string name="epg_updated_minutes_ago">пре %1$d мин</string>
+    <string name="epg_source_combined_m3u">Комбиновани M3U</string>
+    <string name="epg_source_m3u_playlist">M3U плејлиста</string>
+    <string name="epg_archive_summary_combined">Подаци водича се обједињују из сопствених EPG извора сваке плејлисте чланице.</string>
+    <string name="epg_archive_summary_xtream">Поновно гледање код Xtream-а зависи од канала с омогућеном архивом и важећих ИД-ова токова за поновно гледање од провајдера.</string>
+    <string name="epg_archive_summary_m3u_limited">Поновно гледање код M3U-а је ограничено: архива зависи од шаблона провајдера, а без XMLTV-а покривеност водича је слабија.</string>
+    <string name="epg_archive_summary_m3u">Поновно гледање код M3U-а зависи од catch-up шаблона провајдера и одговарајућих података водича.</string>
+    <string name="epg_archive_summary_stalker_fallback">Водич портала користи Stalker податке на захтев када XMLTV није доступан.</string>
+    <string name="epg_archive_summary_stalker">Водич комбинује опциони XMLTV са Stalker подацима портала на захтев.</string>
+    <string name="epg_archive_summary_jellyfin_server">Поновно гледање код Jellyfin-а зависи од тога да ли су подаци водича на серверу попуњени.</string>
+    <string name="epg_archive_summary_jellyfin_xmltv">Поновно гледање код Jellyfin-а комбинује податке водича са сервера с опционим увозом XMLTV-а.</string>
+    <string name="epg_reminder_not_delivered">Подсетник за %1$s није испоручен: %2$s</string>
+    <string name="epg_reminder_reason_default">Обавештење није прихваћено.</string>
+    <string name="home_msg_added_to_group">%1$s је додато у %2$s</string>
+    <string name="home_msg_removed_from_group">%1$s је уклоњено из %2$s</string>
+    <string name="home_msg_moved_to_movies">„%1$s“ је премештено у Филмове</string>
+    <string name="home_msg_moved_to_series">„%1$s“ је премештено у Серије</string>
+    <string name="home_msg_m3u_rule_saved">Правило M3U категорије је сачувано</string>
+    <string name="home_msg_set_default">„%1$s“ је постављена као подразумевана</string>
+    <string name="home_msg_category_locked">„%1$s“ је закључана</string>
+    <string name="home_msg_category_unlocked">„%1$s“ је откључана</string>
+    <string name="home_msg_lock_failed">Ажурирање закључавања категорије није успело</string>
+    <string name="home_msg_category_hidden">Категорија „%1$s“ је сакривена</string>
+    <string name="home_reorder_hint_dragging">ГОРЕ/ДОЛЕ за премештање.\nOK за пуштање.</string>
+    <string name="home_reorder_hint_idle">OK за хватање канала.</string>
+    <string name="category_row_see_all">Прикажи све</string>
+    <string name="badge_recording">Снимање</string>
+    <string name="badge_scheduled">Заказано</string>
+    <string name="category_rename_title">Преименуј категорију</string>
+    <string name="category_name_hint">Назив категорије</string>
+    <string name="category_delete_title">Обриши категорију</string>
+    <string name="category_delete_message">Ова радња се не може опозвати.</string>
+    <string name="epg_source_xtream">Xtream Codes</string>
+    <string name="epg_source_stalker">Stalker/MAG Portal</string>
+    <string name="epg_source_jellyfin">Jellyfin</string>
+    <string name="epg_recording_scheduled_time_limit_notice">Снимање заказано: %1$s. Android ограничава снимање у позадини на 6 сати дневно, па се може прерано зауставити. Отварањем апликације ограничење се ресетује.</string>
 </resources>

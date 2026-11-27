@@ -138,7 +138,8 @@ data class ProviderAccountRuntimeEntity(
     @ColumnInfo(name = "allowed_output_formats_json") val allowedOutputFormatsJson: String = "[]",
     @ColumnInfo(name = "catalog_layout") val catalogLayout: CatalogLayout = CatalogLayout.SPLIT,
     @ColumnInfo(name = "catalog_layout_detection_version") val catalogLayoutDetectionVersion: Int = 0,
-    @ColumnInfo(name = "observed_at") val observedAt: Long = 0L
+    @ColumnInfo(name = "observed_at") val observedAt: Long = 0L,
+    @ColumnInfo(name = "server_timezone") val serverTimezone: String? = null
 )
 
 /** Lifecycle of a provider configuration which has not yet replaced the committed row. */
@@ -279,20 +280,33 @@ data class ChannelGuideSyncEntity(
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null
 )
 
+/**
+ * Per-channel playback preferences. Since v95 the row is owned by the provider, not the channel
+ * row: `channel_id` is a cached pointer and [remoteContentId] (`channels.stream_id`) is the stable
+ * identity, so a delete/re-add sync no longer cascade-deletes the preference.
+ */
 @Entity(
     tableName = "channel_preferences",
     foreignKeys = [ForeignKey(
-        entity = ChannelEntity::class,
+        entity = ProviderEntity::class,
         parentColumns = ["id"],
-        childColumns = ["channel_id"],
+        childColumns = ["provider_id"],
         onDelete = ForeignKey.CASCADE
     )],
-    indices = [Index(value = ["channel_id"], unique = true)]
+    indices = [
+        Index(value = ["channel_id"], unique = true),
+        Index(value = ["provider_id"]),
+        Index(value = ["provider_id", "remote_content_id"])
+    ]
 )
 data class ChannelPreferenceEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    @ColumnInfo(name = "provider_id") val providerId: Long,
     @ColumnInfo(name = "channel_id") val channelId: Long,
+    @ColumnInfo(name = "remote_content_id") val remoteContentId: String? = null,
+    @ColumnInfo(name = "match_title") val matchTitle: String? = null,
+    @ColumnInfo(name = "catalog_missing_since") val catalogMissingSince: Long? = null,
     @ColumnInfo(name = "aspect_ratio") val aspectRatio: String? = null,
     @ColumnInfo(name = "audio_video_offset_ms") val audioVideoOffsetMs: Int? = null,
     @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis()
@@ -446,6 +460,8 @@ data class MovieBrowseEntity(
         Index(value = ["provider_id"]),
         Index(value = ["provider_id", "category_id"]),
         Index(value = ["provider_id", "series_id"], unique = true),
+        // Binder lookups by the text series key (Jellyfin GUIDs etc.).
+        Index(value = ["provider_id", "provider_series_id"]),
         Index(name = "index_series_provider_id_name_id", value = ["provider_id", "name", "id"]),
         Index(name = "index_series_provider_id_category_id_name_id", value = ["provider_id", "category_id", "name", "id"]),
         Index(name = "index_series_provider_id_rating_name_id", value = ["provider_id", "rating", "name", "id"]),
@@ -839,7 +855,8 @@ data class ProgramBrowseEntity(
     indices = [
         Index(value = ["provider_id", "content_id", "content_type", "group_key"], unique = true),
         Index(value = ["provider_id", "content_type", "group_id"]),
-        Index(value = ["group_id", "position"])
+        Index(value = ["group_id", "position"]),
+        Index(value = ["provider_id", "content_type", "remote_content_id"])
     ]
 )
 data class FavoriteEntity(
@@ -851,7 +868,14 @@ data class FavoriteEntity(
     val position: Int = 0,
     @ColumnInfo(name = "group_id") val groupId: Long? = null,
     @ColumnInfo(name = "group_key") val groupKey: Long = groupId ?: 0L,
-    @ColumnInfo(name = "added_at") val addedAt: Long = System.currentTimeMillis()
+    @ColumnInfo(name = "added_at") val addedAt: Long = System.currentTimeMillis(),
+    /** Stable provider key of the item (see docs/review/PLAN-stable-content-identity.md section 1). */
+    @ColumnInfo(name = "remote_content_id") val remoteContentId: String? = null,
+    /** Parent series key, only for episode rows. */
+    @ColumnInfo(name = "parent_remote_content_id") val parentRemoteContentId: String? = null,
+    @ColumnInfo(name = "match_title") val matchTitle: String? = null,
+    @ColumnInfo(name = "match_url") val matchUrl: String? = null,
+    @ColumnInfo(name = "catalog_missing_since") val catalogMissingSince: Long? = null
 )
 
 @Entity(
@@ -899,7 +923,8 @@ data class CategoryCount(
         Index(value = ["last_watched_at"]),
         Index(value = ["provider_id"]),
         Index(name = "index_playback_history_provider_id_content_type_content_id", value = ["provider_id", "content_type", "content_id"]),
-        Index(name = "index_playback_history_provider_id_content_type_last_watched_at", value = ["provider_id", "content_type", "last_watched_at"])
+        Index(name = "index_playback_history_provider_id_content_type_last_watched_at", value = ["provider_id", "content_type", "last_watched_at"]),
+        Index(value = ["provider_id", "content_type", "remote_content_id"])
     ]
 )
 data class PlaybackHistoryEntity(
@@ -918,7 +943,12 @@ data class PlaybackHistoryEntity(
     @ColumnInfo(name = "watched_status") val watchedStatus: String = "IN_PROGRESS",
     @ColumnInfo(name = "series_id") val seriesId: Long? = null,
     @ColumnInfo(name = "season_number") val seasonNumber: Int? = null,
-    @ColumnInfo(name = "episode_number") val episodeNumber: Int? = null
+    @ColumnInfo(name = "episode_number") val episodeNumber: Int? = null,
+    /** Stable provider key of the item; `title` and `stream_url` double as fallback hints. */
+    @ColumnInfo(name = "remote_content_id") val remoteContentId: String? = null,
+    /** Parent series key, only for episode rows. */
+    @ColumnInfo(name = "parent_remote_content_id") val parentRemoteContentId: String? = null,
+    @ColumnInfo(name = "catalog_missing_since") val catalogMissingSince: Long? = null
 )
 
 @Entity(
@@ -957,7 +987,9 @@ data class PlaybackHistoryLiteEntity(
     @ColumnInfo(name = "watched_status") val watchedStatus: String = "IN_PROGRESS",
     @ColumnInfo(name = "series_id") val seriesId: Long? = null,
     @ColumnInfo(name = "season_number") val seasonNumber: Int? = null,
-    @ColumnInfo(name = "episode_number") val episodeNumber: Int? = null
+    @ColumnInfo(name = "episode_number") val episodeNumber: Int? = null,
+    @ColumnInfo(name = "remote_content_id") val remoteContentId: String? = null,
+    @ColumnInfo(name = "parent_remote_content_id") val parentRemoteContentId: String? = null
 )
 
 @Entity(
@@ -1017,7 +1049,12 @@ data class SyncMetadataEntity(
     @ColumnInfo(name = "movie_parallel_failures_remembered") val movieParallelFailuresRemembered: Boolean = false,
     @ColumnInfo(name = "movie_healthy_sync_streak") val movieHealthySyncStreak: Int = 0,
     @ColumnInfo(name = "series_sequential_failures_remembered") val seriesSequentialFailuresRemembered: Boolean = false,
-    @ColumnInfo(name = "series_healthy_sync_streak") val seriesHealthySyncStreak: Int = 0
+    @ColumnInfo(name = "series_healthy_sync_streak") val seriesHealthySyncStreak: Int = 0,
+    /**
+     * M3U stream-id formula version (1 = legacy, 2 = identity v2). Written only by
+     * M3uIdentityRekeyer; SyncMetadataDao.insertOrUpdate keeps the stored value.
+     */
+    @ColumnInfo(name = "m3u_identity_version", defaultValue = "1") val m3uIdentityVersion: Int = 1
 )
 
 @Entity(

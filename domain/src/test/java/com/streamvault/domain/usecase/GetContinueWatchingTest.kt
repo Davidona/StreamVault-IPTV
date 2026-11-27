@@ -110,6 +110,21 @@ class GetContinueWatchingTest {
     }
 
     @Test
+    fun recent_live_zapping_does_not_push_resumable_movie_out_of_the_window() = runTest {
+        val liveZaps = (1L..40L).map { index ->
+            history(contentId = 1_000L + index, type = ContentType.LIVE, lastWatchedAt = 1_000L + index, resumePositionMs = 0L)
+        }.reversed()
+        val movie = history(contentId = 7L, type = ContentType.MOVIE, lastWatchedAt = 10L, resumePositionMs = 30_000L)
+        val useCase = GetContinueWatching(
+            playbackHistoryRepository = FakePlaybackHistoryRepository(history = liveZaps + movie)
+        )
+
+        val result = useCase(providerId = 1L, limit = 12, requireResumePosition = true).collectOnce()
+
+        assertThat(result.map { it.contentId }).containsExactly(7L)
+    }
+
+    @Test
     fun returns_degraded_on_recoverable_io_failure() = runTest {
         val useCase = GetContinueWatching(
             playbackHistoryRepository = FakePlaybackHistoryRepository(

@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.presentation.components
 
 import com.streamvault.core.ui.design.BrowseShapes
+import androidx.compose.ui.res.stringResource
+import com.streamvault.feature.live.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -67,12 +69,12 @@ fun LiveChannelRowSurface(
     isReorderMode: Boolean = false,
     isDragging: Boolean = false,
     rowHeight: Dp = 68.dp,
-    liveLabel: String = "LIVE",
-    noScheduleLabel: String = "No schedule",
-    lockedLabel: String = "Locked",
-    movingLabel: String = "Moving",
-    savedLabel: String = "Saved",
-    catchUpLabel: String = "Catch-up",
+    liveLabel: String = stringResource(R.string.card_live_badge),
+    noScheduleLabel: String = stringResource(R.string.label_no_schedule),
+    lockedLabel: String = stringResource(R.string.a11y_locked),
+    movingLabel: String = stringResource(R.string.badge_moving),
+    savedLabel: String = stringResource(R.string.badge_saved),
+    catchUpLabel: String = stringResource(R.string.badge_catch_up),
     accessibilityDescription: String? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -80,10 +82,15 @@ fun LiveChannelRowSurface(
     val focusRequester = remember { FocusRequester() }
     val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val resolvedAccessibilityDescription = accessibilityDescription ?: buildString {
-        append(channel.number.takeIf { it > 0 }?.let { "Channel $it, ${channel.name}" } ?: channel.name)
-        channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let { append(". Now playing $it") }
-        if (channel.isFavorite) append(". Favorite")
-        if (hasArchive) append(". Catch-up available")
+        append(
+            channel.number.takeIf { it > 0 }
+                ?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
+                ?: channel.name
+        )
+        channel.currentProgram?.title?.takeIf { it.isNotBlank() }
+            ?.let { append(". ").append(stringResource(R.string.a11y_now_playing, it)) }
+        if (channel.isFavorite) append(". ").append(stringResource(R.string.a11y_favorite))
+        if (hasArchive) append(". ").append(stringResource(R.string.a11y_catch_up_available))
     }
     val scale by animateFloatAsState(
         targetValue = if (isDragging) FocusSpec.FocusedScale else 1f,
@@ -93,8 +100,8 @@ fun LiveChannelRowSurface(
     val channelDescription = buildString {
         append(channel.number.takeIf { it > 0 }?.let { "$it  ${channel.name}" } ?: channel.name)
         channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let { append(". $it") }
-        if (channel.isFavorite) append(". Favorite")
-        if (hasArchive) append(". Catch-up available")
+        if (channel.isFavorite) append(". ").append(stringResource(R.string.a11y_favorite))
+        if (hasArchive) append(". ").append(stringResource(R.string.a11y_catch_up_available))
     }
     Surface(
         onClick = { sounds.playSelect(); onClick() },
@@ -159,10 +166,10 @@ fun LiveChannelRowCard(
     sourceBadgeLabel: String? = null,
     modifier: Modifier = Modifier,
     rowHeight: Dp = 68.dp,
-    liveLabel: String = "LIVE",
-    noScheduleLabel: String = "No schedule",
-    savedLabel: String = "Saved",
-    catchUpLabel: String = "Catch-up"
+    liveLabel: String = stringResource(R.string.card_live_badge),
+    noScheduleLabel: String = stringResource(R.string.label_no_schedule),
+    savedLabel: String = stringResource(R.string.badge_saved),
+    catchUpLabel: String = stringResource(R.string.badge_catch_up)
 ) {
     val dense = rowHeight <= 56.dp
     val ultraCompact = rowHeight <= 60.dp

@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Reîmprospătează</string>
     <string name="plugins_save_configuration">Salvează</string>
 <string name="welcome_dont_ask_again">Nu mă mai întreba</string>
+    <string name="downloads_delete_failed">Descărcarea nu a putut fi ștearsă.</string>
+    <string name="downloads_resume_failed">Descărcarea nu a putut fi reluată.</string>
+    <string name="download_folder_permission_failed">Accesul la acest dosar nu a putut fi păstrat. Alege alt dosar.</string>
+    <string name="plugins_install_url_dialog_subtitle">Introduceți adresa URL directă a APK-ului. StreamVault îl va descărca și va deschide programul de instalare.</string>
+    <string name="plugins_apk_url_label">URL APK al pluginului</string>
+    <string name="plugins_installing">Se instalează...</string>
+    <string name="plugins_download_and_install">Descarcă și instalează</string>
+    <string name="plugins_settings_need_attention">Unele setări ale pluginului necesită atenție înainte de salvare.</string>
+    <string name="plugins_actions_title">Acțiuni</string>
+    <string name="plugins_enter_apk_url">Introduceți mai întâi un URL APK al pluginului</string>
+    <string name="plugins_preparing_installer">Se pregătește programul de instalare a pluginului...</string>
+    <string name="plugins_preparing_apk">Se pregătește APK-ul selectat...</string>
+    <string name="plugins_installer_opened">Programul de instalare a pluginului a fost deschis</string>
+    <string name="plugins_activating">Se activează %1$s...</string>
+    <string name="plugins_deactivating">Se dezactivează %1$s...</string>
+    <string name="plugins_review_settings">Verificați setările evidențiate ale pluginului</string>
+    <string name="plugins_operation_running">Operațiunea pluginului este încă în desfășurare</string>
 </resources>

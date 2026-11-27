@@ -92,7 +92,7 @@ class PhoneAddSessionImpl @Inject constructor(
             scope.launch { acceptLoop(socket, secret, kind) }
             scope.launch {
                 delay(SESSION_MS)
-                mutex.withLock { if (server === socket) closeLocked() }
+                mutex.withLock { if (server === socket) closeLocked(expired = true) }
             }
         } catch (error: Exception) {
             Log.w("PhoneAddSession", "Could not start phone add session", error)
@@ -105,13 +105,21 @@ class PhoneAddSessionImpl @Inject constructor(
         scope.launch { mutex.withLock { if (this@PhoneAddSessionImpl.kind == kind) closeLocked() } }
     }
 
-    private fun closeLocked(completed: Boolean = false) {
+    /**
+     * Expiry keeps the session [kind] with no url, error or completion flag. That combination is how the
+     * panel recognises an expired code (a stop clears the kind; a failed start sets `error`).
+     */
+    private fun closeLocked(completed: Boolean = false, expired: Boolean = false) {
         runCatching { server?.close() }
         server = null
         token = null
         val previousKind = kind
         kind = null
-        mutableState.value = if (completed) PhoneAddState(kind = previousKind, completed = true) else PhoneAddState()
+        mutableState.value = when {
+            completed -> PhoneAddState(kind = previousKind, completed = true)
+            expired -> PhoneAddState(kind = previousKind)
+            else -> PhoneAddState()
+        }
         clients.toList().forEach { it.cancel() }
     }
 

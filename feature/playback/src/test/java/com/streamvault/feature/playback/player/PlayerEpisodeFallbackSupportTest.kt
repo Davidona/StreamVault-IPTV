@@ -49,6 +49,7 @@ class PlayerEpisodeFallbackSupportTest {
         override fun seekAndPlay(positionMs: Long) { seekPosition = positionMs; events += "seek-play" }
         override fun failure(message: String) { events += "failure:$message" }
         override fun recovered() { events += "notice" }
+        override fun string(id: Int): String = "res:$id"
     }
 
     @Test fun stopAndPreloadClearPrecedeCandidateLookup() = runTest {

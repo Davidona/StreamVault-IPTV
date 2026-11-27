@@ -4,9 +4,18 @@ import com.streamvault.feature.settings.presentation.*
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.feature.settings.parental.NewPinEntryStep
+import com.streamvault.feature.settings.parental.ParentalPinLockoutViewModel
+import com.streamvault.feature.settings.parental.nextNewPinEntryStep
+import com.streamvault.feature.settings.parental.parentalPinRejectedMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -27,12 +36,16 @@ public fun SettingsProtectionDialogs(
     pendingProtectionLevel: Int?,
     onPendingProtectionLevelChange: (Int?) -> Unit
 ) {
+    val pinLockout: ParentalPinLockoutViewModel = hiltViewModel()
+    // First entry of a new PIN, held in memory only until it is confirmed by a second entry.
+    var newPinAwaitingConfirmation by remember { mutableStateOf<String?>(null) }
     if (showPinDialog) {
         PinDialog(
             cancelLabel = stringResource(R.string.pin_dialog_cancel),
             onDismissRequest = {
                 onShowPinDialogChange(false)
                 onPinErrorChange(null)
+                newPinAwaitingConfirmation = null
                 if (pendingAction == ParentalAction.SetNewPin) {
                     onPendingActionChange(null)
                     onPendingProtectionLevelChange(null)
@@ -41,11 +54,25 @@ public fun SettingsProtectionDialogs(
             onPinEntered = { pin ->
                 scope.launch {
                     if (pendingAction == ParentalAction.SetNewPin) {
-                        viewModel.changePin(pin)
-                        pendingProtectionLevel?.let(viewModel::setParentalControlLevel)
-                        onPendingProtectionLevelChange(null)
-                        onShowPinDialogChange(false)
-                        onPendingActionChange(null)
+                        when (val step = nextNewPinEntryStep(newPinAwaitingConfirmation, pin)) {
+                            is NewPinEntryStep.NeedsConfirmation -> {
+                                newPinAwaitingConfirmation = step.firstPin
+                                onPinErrorChange(null)
+                            }
+                            NewPinEntryStep.Mismatch -> {
+                                newPinAwaitingConfirmation = null
+                                onPinErrorChange(context.getString(R.string.settings_pin_mismatch))
+                            }
+                            is NewPinEntryStep.Confirmed -> {
+                                newPinAwaitingConfirmation = null
+                                onPinErrorChange(null)
+                                viewModel.changePin(step.pin)
+                                pendingProtectionLevel?.let(viewModel::setParentalControlLevel)
+                                onPendingProtectionLevelChange(null)
+                                onShowPinDialogChange(false)
+                                onPendingActionChange(null)
+                            }
+                        }
                     } else {
                         if (viewModel.verifyPin(pin)) {
                             onShowPinDialogChange(false)
@@ -59,13 +86,17 @@ public fun SettingsProtectionDialogs(
                                 else -> onPendingActionChange(null)
                             }
                         } else {
-                            onPinErrorChange(context.getString(R.string.home_incorrect_pin))
+                            onPinErrorChange(parentalPinRejectedMessage(context, pinLockout.lockoutRemainingMs()))
                         }
                     }
                 }
             },
             title = if (pendingAction == ParentalAction.SetNewPin) {
-                stringResource(R.string.settings_enter_new_pin)
+                if (newPinAwaitingConfirmation != null) {
+                    stringResource(R.string.settings_confirm_new_pin)
+                } else {
+                    stringResource(R.string.settings_enter_new_pin)
+                }
             } else {
                 stringResource(R.string.settings_enter_pin)
             },

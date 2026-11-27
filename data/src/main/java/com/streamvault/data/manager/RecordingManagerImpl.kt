@@ -22,6 +22,7 @@ import com.streamvault.data.manager.recording.HlsLiveCaptureEngine
 import com.streamvault.data.manager.recording.RecordingAlarmScheduler
 import com.streamvault.data.manager.recording.RecordingForegroundService
 import com.streamvault.data.manager.recording.RecordingOutputTarget
+import com.streamvault.data.manager.recording.RecordingProgressThrottle
 import com.streamvault.data.manager.recording.RecordingServiceLauncher
 import com.streamvault.data.manager.recording.RecordingSourceResolver
 import com.streamvault.data.manager.recording.RecordingNetworkProfile
@@ -31,6 +32,9 @@ import com.streamvault.data.manager.recording.SmbRecordingStorage
 import com.streamvault.data.manager.recording.TsPassThroughCaptureEngine
 import com.streamvault.data.manager.recording.UnexpectedRecordingStreamEndException
 import com.streamvault.data.manager.recording.UnsupportedRecordingException
+import com.streamvault.data.platform.DataSyncInterval
+import com.streamvault.data.platform.DataSyncQuotaOwner
+import com.streamvault.data.platform.DataSyncTimeAllowance
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.security.AndroidKeystoreCredentialCrypto
 import com.streamvault.data.security.CredentialCrypto
@@ -43,7 +47,9 @@ import com.streamvault.data.manager.recording.encodeEncrypted
 import com.streamvault.data.manager.recording.encryptedSmbCredentials
 import com.streamvault.data.manager.recording.headersFromJson
 import com.streamvault.data.manager.recording.headersToJson
+import com.streamvault.data.manager.recording.STREAM_ENDED_EARLY_REASON
 import com.streamvault.data.manager.recording.inferFailureCategory
+import com.streamvault.data.manager.recording.recordingFailureNotificationTextRes
 import com.streamvault.data.manager.recording.resolveStorageDetails
 import com.streamvault.data.manager.recording.sanitizeRecordingFileName
 import com.streamvault.data.manager.recording.toEntity
@@ -83,7 +89,9 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -105,8 +113,12 @@ internal fun isTransientRecordingReconciliationFailure(error: Throwable): Boolea
 }
 private const val FAILURE_NOTIFICATION_CHANNEL_ID = "streamvault_recording_failure"
 private const val FAILURE_NOTIFICATION_ID_BASE = 5000
-private const val FOREGROUND_SERVICE_TIMEOUT_REASON =
-    "Recording stopped because Android exhausted the foreground-service time allowance."
+private const val FOREGROUND_SERVICE_TIMEOUT_REASON = RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT
+private const val TIME_LIMIT_NOTIFICATION_ID_BASE = 5100
+private const val INTERRUPTED_RESUMED_REASON =
+    "Recording was interrupted after the app process stopped. The rest of the recording continues in a new part."
+/** An interrupted recording is resumed only when at least this much of its window remains. */
+private const val MIN_RESUME_WINDOW_MS = 60_000L
 
 internal class ActiveCapture(private val job: Job) {
     private val cancellationRequested = AtomicBoolean(false)
@@ -138,6 +150,7 @@ class RecordingManagerImpl @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val recordingServiceLauncher: RecordingServiceLauncher,
     private val providerSnapshotDao: ProviderSnapshotDao? = null,
+    private val dataSyncQuotaOwner: DataSyncQuotaOwner? = null,
     private val credentialCrypto: CredentialCrypto = AndroidKeystoreCredentialCrypto(context)
 ) : RecordingManager {
 
@@ -145,6 +158,7 @@ class RecordingManagerImpl @Inject constructor(
     private val activeJobs = mutableMapOf<String, ActiveCapture>()
     private val activeJobsMutex = Mutex()
     private val foregroundServiceTimeoutRecordingIds = ConcurrentHashMap.newKeySet<String>()
+    private val promotingRecordingIds = ConcurrentHashMap.newKeySet<String>()
     private val recordingMutex = Mutex()
     private val legacyStateFile by lazy { File(File(context.filesDir, "recordings"), "recordings_state.json") }
 
@@ -179,6 +193,12 @@ class RecordingManagerImpl @Inject constructor(
     override fun observeRecordingItems(): Flow<List<RecordingItem>> =
         recordingRunDao.observeAll().map { runs -> runs.map { it.toDomain() } }
 
+    // Progress writes re-emit every run; only a count change should re-post the service notification.
+    override fun observeActiveRecordingCount(): Flow<Int> =
+        recordingRunDao.observeAll()
+            .map { runs -> runs.count { it.status == RecordingStatus.RECORDING } }
+            .distinctUntilChanged()
+
     override fun observeStorageState(): Flow<RecordingStorageState> =
         recordingStorageDao.observe().map { entity ->
             (entity ?: ensureStorageStateSync()).toDomain(credentialCrypto)
@@ -193,8 +213,8 @@ class RecordingManagerImpl @Inject constructor(
                 Log.w(TAG, "Manual recording failed at storage validation")
                 return@withContext Result.error("Recording storage is not writable.")
             }
-            failureStage = "exact_alarm_access"
-            ensureExactRecordingAlarmsAvailableOrThrow()
+            // A manual recording needs no exact alarm: the capture ends itself at the scheduled
+            // end, and the stop alarm is only a backstop that falls back to an inexact alarm.
             failureStage = "recording_window"
             validateRecordingWindowOrThrow(request.scheduledStartMs, request.scheduledEndMs, request.providerId)
             failureStage = "source_resolution"
@@ -322,17 +342,33 @@ class RecordingManagerImpl @Inject constructor(
             }
 
             alarmScheduler.cancel(recordingId)
+            // The capture job has been joined: its output is closed and its final progress flushed,
+            // so this read sees the bytes that actually reached the file.
+            val stoppedRun = recordingRunDao.getById(recordingId) ?: run
             val now = System.currentTimeMillis()
+            val keptPart = stoppedRun.bytesWritten > 0L
+            if (!keptPart) {
+                deleteOutputTarget(
+                    context,
+                    stoppedRun.outputUri,
+                    stoppedRun.outputDisplayPath,
+                    stoppedRun.outputCredentialsEncrypted,
+                    credentialCrypto
+                )
+            }
             recordingRunDao.update(
-                run.copy(
-                    status = RecordingStatus.FAILED,
-                    failureCategory = RecordingFailureCategory.UNKNOWN,
+                stoppedRun.copy(
+                    // Stopped by the system: the recorded part is a usable (shorter) recording, so it
+                    // is COMPLETED with the diagnostic note. A run with nothing recorded stays FAILED.
+                    status = if (keptPart) RecordingStatus.COMPLETED else RecordingStatus.FAILED,
+                    failureCategory = if (keptPart) RecordingFailureCategory.NONE else RecordingFailureCategory.UNKNOWN,
                     failureReason = FOREGROUND_SERVICE_TIMEOUT_REASON,
                     endedAtMs = now,
                     terminalAtMs = now,
                     updatedAt = now
                 )
             )
+            postTimeLimitNotification(stoppedRun.id, stoppedRun.channelName, stoppedRun.programTitle, keptPart)
         } finally {
             foregroundServiceTimeoutRecordingIds.remove(recordingId)
         }
@@ -340,8 +376,10 @@ class RecordingManagerImpl @Inject constructor(
     }
 
     override suspend fun cancelRecording(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
-        val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+        val initialRun = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
         cancelActiveJob(recordingId)
+        // Re-read after the capture stopped so its final progress and output are not rolled back.
+        val run = recordingRunDao.getById(recordingId) ?: initialRun
         alarmScheduler.cancel(recordingId)
         val now = System.currentTimeMillis()
         recordingRunDao.update(
@@ -392,8 +430,46 @@ class RecordingManagerImpl @Inject constructor(
                 updatedAt = now
             )
         )
+        // Skipping one airing must keep the recurring series alive.
+        spawnNextOccurrenceSafely(run)
         Result.success(Unit)
     }
+
+    override suspend fun mayExceedBackgroundTimeAllowance(recordingId: String): Boolean =
+        mayExceedBackgroundTimeAllowance(recordingId, android.os.Build.VERSION.SDK_INT, System.currentTimeMillis())
+
+    internal suspend fun mayExceedBackgroundTimeAllowance(
+        recordingId: String,
+        sdkInt: Int,
+        nowMs: Long
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (!DataSyncTimeAllowance.appliesTo(sdkInt)) return@withContext false
+        runSuspendCatching {
+            val target = recordingRunDao.getById(recordingId) ?: return@runSuspendCatching false
+            val others = (recordingRunDao.getByStatus(RecordingStatus.SCHEDULED) + recordingRunDao.getRecordingRuns())
+                .asSequence()
+                .filter { it.id != target.id }
+                .filter { it.status == RecordingStatus.RECORDING || it.scheduleEnabled }
+                .distinctBy { it.id }
+                .map { it.toDataSyncInterval() }
+                .toList()
+            DataSyncTimeAllowance.wouldExceed(
+                target = target.toDataSyncInterval(),
+                others = others,
+                nowMs = nowMs,
+                ledger = runCatching { dataSyncQuotaOwner?.snapshot(nowMs) }.getOrNull()
+            )
+        }.getOrElse { error ->
+            Log.w(TAG, "Unable to project the background time allowance (${error.javaClass.simpleName})")
+            false
+        }
+    }
+
+    private fun RecordingRunEntity.toDataSyncInterval(): DataSyncInterval =
+        DataSyncInterval(
+            startMs = minOf(alarmStartAtMs ?: scheduledStartMs, scheduledStartMs),
+            endMs = scheduledEndMs
+        )
 
     override suspend fun getConflictingRecordings(startMs: Long, endMs: Long, providerId: Long): List<RecordingItem> = withContext(Dispatchers.IO) {
         recordingRunDao.getOverlapping(startMs, endMs)
@@ -484,49 +560,38 @@ class RecordingManagerImpl @Inject constructor(
             val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
             val schedule = recordingScheduleDao.getById(run.scheduleId) ?: return@withContext Result.error("Recording schedule not found")
             val now = System.currentTimeMillis()
-            val retryStartMs = maxOf(now + 2_000L, schedule.requestedStartMs)
-            val retryEndMs = maxOf(schedule.requestedEndMs, retryStartMs + 60_000L)
-            val retryRecurrence = if (schedule.enabled) schedule.recurrence else RecordingRecurrence.NONE
-            val retryRuleId = if (schedule.enabled) schedule.recurringRuleId else null
-            if (schedule.requestedEndMs <= now) {
-                val remainingDuration = schedule.requestedEndMs - schedule.requestedStartMs
-                val newEndMs = retryStartMs + remainingDuration.coerceAtLeast(60_000L)
-                val retriedRun = createPendingRun(
-                    scheduleId = schedule.id,
-                    request = RecordingRequest(
-                        providerId = schedule.providerId,
-                        channelId = schedule.channelId,
-                        channelName = schedule.channelName,
-                        streamUrl = schedule.streamUrl,
-                        scheduledStartMs = retryStartMs,
-                        scheduledEndMs = newEndMs,
-                        programTitle = schedule.programTitle,
-                        recurrence = retryRecurrence,
-                        recurringRuleId = retryRuleId,
-                        priority = schedule.priority
-                    )
-                )
-                recordingRunDao.insert(retriedRun)
-                scheduleStartAlarmOrFail(retriedRun.id, retriedRun.scheduledStartMs)
+            // Retry the failed run's own window: for a recurring series the schedule row holds the
+            // first occurrence's window. The run's window already includes padding.
+            val retryStartMs = maxOf(now + 2_000L, run.scheduledStartMs)
+            val retryEndMs = if (run.scheduledEndMs <= now) {
+                val originalDuration = run.scheduledEndMs - run.scheduledStartMs
+                retryStartMs + originalDuration.coerceAtLeast(60_000L)
             } else {
-                val retriedRun = createPendingRun(
-                    scheduleId = schedule.id,
-                    request = RecordingRequest(
-                        providerId = schedule.providerId,
-                        channelId = schedule.channelId,
-                        channelName = schedule.channelName,
-                        streamUrl = schedule.streamUrl,
-                        scheduledStartMs = retryStartMs,
-                        scheduledEndMs = retryEndMs,
-                        programTitle = schedule.programTitle,
-                        recurrence = retryRecurrence,
-                        recurringRuleId = retryRuleId,
-                        priority = schedule.priority
-                    )
-                )
-                recordingRunDao.insert(retriedRun)
-                scheduleStartAlarmOrFail(retriedRun.id, retriedRun.scheduledStartMs)
+                maxOf(run.scheduledEndMs, retryStartMs + 60_000L)
             }
+            // A retry is a one-off: the series keeps its own next occurrence, so the retry must
+            // not spawn a second, shifted chain of occurrences.
+            val retriedRun = createPendingRun(
+                scheduleId = schedule.id,
+                request = RecordingRequest(
+                    providerId = schedule.providerId,
+                    channelId = schedule.channelId,
+                    channelName = schedule.channelName,
+                    streamUrl = schedule.streamUrl,
+                    scheduledStartMs = retryStartMs,
+                    scheduledEndMs = retryEndMs,
+                    programTitle = run.programTitle ?: schedule.programTitle,
+                    recurrence = RecordingRecurrence.NONE,
+                    recurringRuleId = null,
+                    priority = schedule.priority
+                )
+            ).copy(
+                scheduledStartMs = retryStartMs,
+                scheduledEndMs = retryEndMs,
+                alarmStartAtMs = retryStartMs
+            )
+            recordingRunDao.insert(retriedRun)
+            scheduleStartAlarmOrFail(retriedRun.id, retriedRun.scheduledStartMs)
         }.fold(
             onSuccess = { Result.success(Unit) },
             onFailure = { error -> Result.error(error.message ?: "Failed to retry recording", error) }
@@ -637,6 +702,8 @@ class RecordingManagerImpl @Inject constructor(
             pruneExpiredRecordings()
             val scheduledRuns = recordingRunDao.getAlarmManagedScheduledRuns()
                 .filter { it.scheduleEnabled && it.status == RecordingStatus.SCHEDULED }
+                // A run being promoted already had its start alarm fire; re-arming would fire it again.
+                .filterNot { it.id in promotingRecordingIds }
             val canScheduleExactAlarms = alarmScheduler.canScheduleExactAlarms()
             scheduledRuns.forEach { run ->
                 rowsInspected++
@@ -688,7 +755,7 @@ class RecordingManagerImpl @Inject constructor(
                     rowsRepaired++
                 }
             }
-            recordingRunDao.getRecordingRuns().forEach { run ->
+            recordingRunDao.getRecordingRuns().filterNot { it.id in promotingRecordingIds }.forEach { run ->
                 rowsInspected++
                 try {
                     if (run.scheduledEndMs <= System.currentTimeMillis()) {
@@ -713,7 +780,7 @@ class RecordingManagerImpl @Inject constructor(
                             }
                         }
                     } else if (!isActiveJob(run.id)) {
-                        markInterruptedRun(run)
+                        resumeOrFailInterruptedRun(run)
                         rowsRepaired++
                     }
                 } catch (cancelled: CancellationException) {
@@ -751,24 +818,49 @@ class RecordingManagerImpl @Inject constructor(
     }
 
     override suspend fun promoteScheduledRecording(recordingId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        // Runs from the recording alarm inside the foreground service. Source resolution, storage
+        // and SMB/SAF output creation can throw; any escape here would crash the whole process.
+        // While a run is being promoted, reconciliation must neither re-arm its start alarm nor
+        // treat it as an interrupted recording.
+        val markedPromoting = promotingRecordingIds.add(recordingId)
+        try {
+            promoteScheduledRecordingOrThrow(recordingId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            // Do not log exception messages here: source and storage errors can contain credentials.
+            Log.w(TAG, "Scheduled recording promotion failed (${error.javaClass.simpleName})")
+            val reason = error.message?.takeIf(String::isNotBlank) ?: "Capture failed to start."
+            runSuspendCatching {
+                markRunFailed(recordingId, reason, inferFailureCategory(error))
+            }.onFailure { markError ->
+                Log.e(TAG, "Unable to mark recording $recordingId as failed (${markError.javaClass.simpleName})")
+            }
+            Result.error(reason, error)
+        } finally {
+            if (markedPromoting) promotingRecordingIds.remove(recordingId)
+        }
+    }
+
+    private suspend fun promoteScheduledRecordingOrThrow(recordingId: String): Result<Unit> {
         val runToStart = recordingMutex.withLock {
-            val run = recordingRunDao.getById(recordingId) ?: return@withContext Result.error("Recording not found")
+            val run = recordingRunDao.getById(recordingId) ?: return Result.error("Recording not found")
             when (run.status) {
                 RecordingStatus.RECORDING -> run
                 RecordingStatus.SCHEDULED -> {
                     val source = resolveRecordableSource(run.providerId, run.channelId, run.streamUrl)
                     val storage = ensureStorageStateSync()
                     if (!storage.isWritable) {
-                        return@withContext Result.error("Recording storage is not writable.")
+                        return Result.error("Recording storage is not writable.")
                     }
                     val availableBytes = storage.availableBytes
                     if (availableBytes != null && availableBytes < MIN_FREE_SPACE_BYTES) {
                         markRunFailed(run.id, "Insufficient disk space (${availableBytes / 1_048_576} MB free, ${MIN_FREE_SPACE_BYTES / 1_048_576} MB required).", RecordingFailureCategory.STORAGE)
-                        return@withContext Result.error("Not enough disk space to start recording.")
+                        return Result.error("Not enough disk space to start recording.")
                     }
                     if (preferencesRepository.recordingWifiOnly.first() && !isOnWifi()) {
                         markRunFailed(run.id, "Recording requires Wi-Fi but device is not on Wi-Fi.", RecordingFailureCategory.NETWORK)
-                        return@withContext Result.error("Recording requires Wi-Fi connection.")
+                        return Result.error("Recording requires Wi-Fi connection.")
                     }
                     val outputTarget = if (!run.outputUri.isNullOrBlank() || !run.outputDisplayPath.isNullOrBlank()) {
                         existingOutputTarget(run)
@@ -803,17 +895,23 @@ class RecordingManagerImpl @Inject constructor(
                     when (val alarmResult = alarmScheduler.scheduleStop(updatedRun.id, updatedRun.scheduledEndMs)) {
                         is Result.Error -> {
                             markRunFailed(updatedRun.id, alarmResult.message, RecordingFailureCategory.UNKNOWN)
-                            return@withContext Result.error(alarmResult.message, alarmResult.exception)
+                            // The run was already promoted, so markRunFailed does not spawn; keep the series alive.
+                            spawnNextOccurrenceSafely(updatedRun)
+                            return Result.error(alarmResult.message, alarmResult.exception)
                         }
                         else -> Unit
                     }
-                    spawnNextRecurringRunIfNeeded(updatedRun)
+                    // A failure to schedule the next occurrence must not fail this recording.
+                    runSuspendCatching { spawnNextRecurringRunIfNeeded(updatedRun) }
+                        .onFailure { error ->
+                            Log.w(TAG, "Unable to schedule next recurring occurrence (${error.javaClass.simpleName})")
+                        }
                     updatedRun
                 }
-                else -> return@withContext Result.error("Recording is no longer active.")
+                else -> return Result.error("Recording is no longer active.")
             }
         }
-        startCaptureOrFail(runToStart)
+        return startCaptureOrFail(runToStart)
     }
 
     internal suspend fun onCaptureFinished(recordingId: String) {
@@ -847,17 +945,25 @@ class RecordingManagerImpl @Inject constructor(
             RecordingSourceType.DASH -> return Result.error("DASH live recording is not supported yet.")
         }
         val maxVideoHeight = resolveMaxVideoHeightForCurrentNetwork()
+        val progressThrottle = RecordingProgressThrottle()
         lateinit var activeCapture: ActiveCapture
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
-                engine.capture(
-                    source = source,
-                    outputTarget = target,
-                    contentResolver = context.contentResolver,
-                    scheduledEndMs = run.scheduledEndMs,
-                    onProgress = { progress -> updateRunProgress(run.id, progress) },
-                    maxVideoHeight = maxVideoHeight
-                )
+                try {
+                    engine.capture(
+                        source = source,
+                        outputTarget = target,
+                        contentResolver = context.contentResolver,
+                        scheduledEndMs = run.scheduledEndMs,
+                        onProgress = { progress ->
+                            if (progressThrottle.offer(progress)) updateRunProgress(run.id, progress)
+                        },
+                        maxVideoHeight = maxVideoHeight
+                    )
+                } finally {
+                    // Persist the last throttled progress before any terminal transition reads it.
+                    withContext(NonCancellable) { flushPendingProgress(run.id, progressThrottle) }
+                }
                 completeRun(run.id)
             } catch (cancelled: CancellationException) {
                 Log.i("RecordingManager", "Capture cancelled for ${run.id}")
@@ -866,7 +972,7 @@ class RecordingManagerImpl @Inject constructor(
                 markRunFailed(run.id, unsupported.message ?: "Recording format is unsupported.", unsupported.category)
             } catch (endedEarly: UnexpectedRecordingStreamEndException) {
                 Log.w(TAG, "Live recording stream ended before the scheduled stop time")
-                markRunFailed(run.id, "", RecordingFailureCategory.NETWORK)
+                markRunFailed(run.id, STREAM_ENDED_EARLY_REASON, RecordingFailureCategory.NETWORK)
             } catch (error: Throwable) {
                 val failureReason = if (error is LivePlaybackCaptureBackpressureException) {
                     Log.w(TAG, "Live recording output could not keep up with playback.", error)
@@ -881,9 +987,33 @@ class RecordingManagerImpl @Inject constructor(
             }
         }
         activeCapture = ActiveCapture(job)
-        registerActiveJob(run.id, activeCapture)
+        // Check and register atomically so two start commands for one run never open two
+        // engines on the same output target.
+        val registered = activeJobsMutex.withLock {
+            if (activeJobs[run.id]?.isActive == true) {
+                false
+            } else {
+                activeJobs[run.id] = activeCapture
+                true
+            }
+        }
+        if (!registered) {
+            // The lazy job never started, so its body and finally block do not run.
+            job.cancel()
+            return Result.success(Unit)
+        }
         job.start()
         return Result.success(Unit)
+    }
+
+    private suspend fun flushPendingProgress(recordingId: String, throttle: RecordingProgressThrottle) {
+        val pending = throttle.takePending() ?: return
+        try {
+            updateRunProgress(recordingId, pending)
+        } catch (error: Exception) {
+            // Runs under NonCancellable; a failed final progress write must not hide the capture result.
+            Log.w(TAG, "Unable to persist final recording progress (${error.javaClass.simpleName})")
+        }
     }
 
     private suspend fun migrateLegacyStateIfNeeded() {
@@ -1049,7 +1179,17 @@ class RecordingManagerImpl @Inject constructor(
             Result.Loading -> Result.success(Unit)
         }
 
-    private suspend fun markRunFailed(recordingId: String, reason: String, category: RecordingFailureCategory) {
+    /**
+     * Marks [recordingId] FAILED. When the run never started (still SCHEDULED), the next occurrence of
+     * its recurring series is scheduled so a failed, expired or quarantined airing does not end the series.
+     * Runs that reached RECORDING already spawned their successor during promotion.
+     */
+    private suspend fun markRunFailed(
+        recordingId: String,
+        reason: String,
+        category: RecordingFailureCategory,
+        spawnNextOccurrence: Boolean = true
+    ) {
         val run = recordingRunDao.getById(recordingId) ?: return
         if (run.bytesWritten == 0L) {
             deleteOutputTarget(
@@ -1072,29 +1212,111 @@ class RecordingManagerImpl @Inject constructor(
             )
         )
         alarmScheduler.cancel(recordingId)
-        postFailureNotification(run.channelName, run.programTitle, reason)
+        postFailureNotification(run.id, run.channelName, run.programTitle, category, reason)
+        if (spawnNextOccurrence && run.status == RecordingStatus.SCHEDULED) {
+            spawnNextOccurrenceSafely(run)
+        }
     }
 
-    private fun postFailureNotification(channelName: String, programTitle: String?, reason: String) {
+    private suspend fun spawnNextOccurrenceSafely(run: RecordingRunEntity) {
+        if (!run.scheduleEnabled) return
+        runSuspendCatching { spawnNextRecurringRunIfNeeded(run) }
+            .onFailure { error ->
+                Log.w(TAG, "Unable to schedule next recurring occurrence (${error.javaClass.simpleName})")
+            }
+    }
+
+    private fun postFailureNotification(
+        recordingId: String,
+        channelName: String,
+        programTitle: String?,
+        category: RecordingFailureCategory,
+        reason: String
+    ) {
         val notificationManager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.w(TAG, "Recording failure notification skipped: POST_NOTIFICATIONS not granted")
+            return
+        }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             val channel = android.app.NotificationChannel(
                 FAILURE_NOTIFICATION_CHANNEL_ID,
-                "Recording Failures",
+                context.getString(com.streamvault.data.R.string.recording_failure_channel_name),
                 android.app.NotificationManager.IMPORTANCE_HIGH
-            ).apply { description = "Alerts when a scheduled recording fails" }
+            ).apply { description = context.getString(com.streamvault.data.R.string.recording_failure_channel_description) }
             notificationManager.createNotificationChannel(channel)
         }
-        val title = programTitle?.let { "Recording failed: $it" } ?: "Recording failed: $channelName"
+        val title = context.getString(
+            com.streamvault.data.R.string.recording_failure_title,
+            programTitle ?: channelName
+        )
+        val body = context.getString(recordingFailureNotificationTextRes(category, reason))
         val notification = androidx.core.app.NotificationCompat.Builder(context, FAILURE_NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_error)
             .setContentTitle(title)
-            .setContentText(reason)
-            .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(reason))
+            .setContentText(body)
+            .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
             .build()
-        notificationManager.notify(FAILURE_NOTIFICATION_ID_BASE + channelName.hashCode(), notification)
+        // Tag by recording id so two failing recordings on one channel do not replace each other.
+        runCatching {
+            notificationManager.notify(recordingId, FAILURE_NOTIFICATION_ID_BASE, notification)
+        }.onFailure { error ->
+            Log.w(TAG, "Unable to post recording failure notification (${error.javaClass.simpleName})")
+        }
+    }
+
+    /** Localized notice that Android's background time limit cut a recording short. */
+    private fun postTimeLimitNotification(
+        recordingId: String,
+        channelName: String,
+        programTitle: String?,
+        keptPart: Boolean
+    ) {
+        val notificationManager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.w(TAG, "Recording time-limit notification skipped: POST_NOTIFICATIONS not granted")
+            return
+        }
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                val channel = android.app.NotificationChannel(
+                    FAILURE_NOTIFICATION_CHANNEL_ID,
+                    context.getString(com.streamvault.data.R.string.recording_failure_channel_name),
+                    android.app.NotificationManager.IMPORTANCE_HIGH
+                ).apply { description = context.getString(com.streamvault.data.R.string.recording_failure_channel_description) }
+                notificationManager.createNotificationChannel(channel)
+            }
+            val title = context.getString(
+                com.streamvault.data.R.string.recording_time_limit_title,
+                programTitle?.takeIf { it.isNotBlank() } ?: channelName
+            )
+            val body = context.getString(
+                if (keptPart) {
+                    com.streamvault.data.R.string.recording_time_limit_body_kept
+                } else {
+                    com.streamvault.data.R.string.recording_time_limit_body_empty
+                }
+            )
+            val notification = androidx.core.app.NotificationCompat.Builder(context, FAILURE_NOTIFICATION_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.stat_notify_error)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+                .build()
+            notificationManager.notify(recordingId, TIME_LIMIT_NOTIFICATION_ID_BASE, notification)
+        }.onFailure { error ->
+            Log.w(TAG, "Unable to post recording time-limit notification (${error.javaClass.simpleName})")
+        }
     }
 
     private suspend fun markInterruptedRun(run: RecordingRunEntity) {
@@ -1104,6 +1326,83 @@ class RecordingManagerImpl @Inject constructor(
             category = RecordingFailureCategory.UNKNOWN
         )
     }
+
+    /**
+     * A RECORDING run without an in-process capture was interrupted (reboot, app update, process
+     * death). When enough of its window remains, the rest is recorded as a new one-off run with its
+     * own output file, so the part already captured is never overwritten. The continuation starts
+     * through an immediate start alarm, which may start the foreground service from the background.
+     */
+    private suspend fun resumeOrFailInterruptedRun(run: RecordingRunEntity) {
+        val now = System.currentTimeMillis()
+        if (run.scheduledEndMs - now < MIN_RESUME_WINDOW_MS || !alarmScheduler.canScheduleExactAlarms()) {
+            markInterruptedRun(run)
+            return
+        }
+        // Reconciliation can run concurrently (manager init and the restore worker after a boot);
+        // re-check under the lock so only one pass creates a continuation.
+        recordingMutex.withLock {
+            val current = recordingRunDao.getById(run.id)
+            if (current?.status != RecordingStatus.RECORDING || isActiveJob(run.id)) return
+            resumeInterruptedRunLocked(current, now)
+        }
+    }
+
+    private suspend fun resumeInterruptedRunLocked(run: RecordingRunEntity, now: Long) {
+        // End the interrupted part first: a crash before the insert then loses only the resume,
+        // never creates two continuations for one run.
+        markRunFailed(
+            recordingId = run.id,
+            reason = INTERRUPTED_RESUMED_REASON,
+            category = RecordingFailureCategory.UNKNOWN
+        )
+        val continuation = run.toContinuationRun(now)
+        recordingRunDao.insert(continuation)
+        when (val alarmResult = alarmScheduler.scheduleStart(continuation.id, continuation.scheduledStartMs)) {
+            is Result.Error -> markRunFailed(
+                continuation.id,
+                alarmResult.message,
+                RecordingFailureCategory.UNKNOWN,
+                spawnNextOccurrence = false
+            )
+            else -> Unit
+        }
+    }
+
+    private fun RecordingRunEntity.toContinuationRun(nowMs: Long): RecordingRunEntity = copy(
+        id = UUID.randomUUID().toString(),
+        status = RecordingStatus.SCHEDULED,
+        scheduledStartMs = nowMs,
+        // One-off: the interrupted run already scheduled the next occurrence of its series.
+        recurrence = RecordingRecurrence.NONE,
+        recurringRuleId = null,
+        sourceType = RecordingSourceType.UNKNOWN,
+        resolvedUrl = null,
+        headersJson = "{}",
+        userAgent = null,
+        networkProfileJson = "{}",
+        expirationTime = null,
+        providerLabel = null,
+        // No output: promotion creates a new, uniquely named file for this part.
+        outputUri = null,
+        outputDisplayPath = null,
+        outputCredentialsEncrypted = null,
+        bytesWritten = 0L,
+        averageThroughputBytesPerSecond = 0L,
+        retryCount = 0,
+        lastProgressAtMs = null,
+        failureCategory = RecordingFailureCategory.NONE,
+        failureReason = null,
+        terminalAtMs = null,
+        startedAtMs = null,
+        endedAtMs = null,
+        scheduleEnabled = true,
+        alarmStartAtMs = nowMs,
+        alarmStopAtMs = null,
+        exactAlarmArmed = true,
+        createdAt = nowMs,
+        updatedAt = nowMs
+    )
 
     private suspend fun quarantineReconciliationRow(run: RecordingRunEntity, reason: String) {
         markRunFailed(
@@ -1261,19 +1560,29 @@ class RecordingManagerImpl @Inject constructor(
             RecordingRecurrence.WEEKLY -> 104
             RecordingRecurrence.NONE -> 0
         }
+        // Same capacity policy as validateRecordingWindow, so an occurrence the device can record
+        // alongside other recordings is not skipped as a conflict.
+        val maxSimultaneousRecordings = recordingStorageDao.get()?.maxSimultaneousRecordings ?: 2
+        val providerMaxConnections = providerSnapshotDao?.getRuntime(run.providerId)?.maxConnections ?: 1
 
+        val nowMs = System.currentTimeMillis()
         for (occurrenceIndex in 1..lookAheadLimit) {
             val nextWindow = nextRecurringWindow(run, occurrenceIndex) ?: return
             val nextStart = nextWindow.first
             val nextEnd = nextWindow.second
+            // An expired or long-missed run must not spawn occurrences that are already over.
+            if (nextEnd <= nowMs) continue
             val overlappingPending = scheduledRuns.any {
                 it.recurringRuleId == run.recurringRuleId && it.scheduledStartMs == nextStart
             }
             if (overlappingPending) return
 
-            val conflict = activeRuns.findRecordingRunConflict(
+            val conflict = activeRuns.findRecordingRunCapacityConflict(
                 candidateStartMs = nextStart,
                 candidateEndMs = nextEnd,
+                candidateProviderId = run.providerId,
+                maxSimultaneousRecordings = maxSimultaneousRecordings,
+                providerMaxConnections = providerMaxConnections,
                 statuses = setOf(RecordingStatus.SCHEDULED, RecordingStatus.RECORDING),
                 ignoredRunId = run.id
             )
@@ -1320,7 +1629,12 @@ class RecordingManagerImpl @Inject constructor(
             )
             recordingRunDao.insert(nextRun)
             when (val alarmResult = alarmScheduler.scheduleStart(nextRun.id, nextRun.scheduledStartMs)) {
-                is Result.Error -> markRunFailed(nextRun.id, alarmResult.message, RecordingFailureCategory.UNKNOWN)
+                is Result.Error -> markRunFailed(
+                    nextRun.id,
+                    alarmResult.message,
+                    RecordingFailureCategory.UNKNOWN,
+                    spawnNextOccurrence = false
+                )
                 else -> Unit
             }
             return
@@ -1384,7 +1698,8 @@ class RecordingManagerImpl @Inject constructor(
         when (val result = alarmScheduler.scheduleStart(recordingId, whenMs)) {
             is Result.Success -> Unit
             is Result.Error -> {
-                markRunFailed(recordingId, result.message, RecordingFailureCategory.UNKNOWN)
+                // User-initiated scheduling surfaces this error directly; do not chain further alarms.
+                markRunFailed(recordingId, result.message, RecordingFailureCategory.UNKNOWN, spawnNextOccurrence = false)
                 throw IllegalStateException(result.message, result.exception)
             }
             Result.Loading -> Unit
@@ -1400,10 +1715,6 @@ class RecordingManagerImpl @Inject constructor(
             }
             Result.Loading -> Unit
         }
-    }
-
-    private suspend fun registerActiveJob(id: String, capture: ActiveCapture) {
-        activeJobsMutex.withLock { activeJobs[id] = capture }
     }
 
     private suspend fun removeActiveJob(id: String, expected: ActiveCapture? = null): ActiveCapture? =

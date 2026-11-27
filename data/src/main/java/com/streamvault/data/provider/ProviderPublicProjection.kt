@@ -78,6 +78,7 @@ internal class DefaultProviderPublicProjection(
             maxConnections = accountRuntime.maxConnections,
             expirationDate = accountRuntime.expirationDate,
             apiVersion = accountRuntime.apiVersion,
+            serverTimezone = accountRuntime.serverTimezone,
             allowedOutputFormats = accountRuntime.allowedOutputFormats,
             catalogLayout = accountRuntime.catalogLayout,
             catalogLayoutDetectionVersion = accountRuntime.catalogLayoutDetectionVersion,
@@ -129,7 +130,8 @@ internal fun ProviderAccountRuntimeEntity.toDomainRuntime(gson: Gson): ProviderA
         }.getOrDefault(emptyList()),
         catalogLayout = catalogLayout,
         catalogLayoutDetectionVersion = catalogLayoutDetectionVersion,
-        observedAt = observedAt
+        observedAt = observedAt,
+        serverTimezone = serverTimezone
     )
 
 internal fun ProviderEntity.toPublicDomain(): Provider = toDomain().copy(password = "")

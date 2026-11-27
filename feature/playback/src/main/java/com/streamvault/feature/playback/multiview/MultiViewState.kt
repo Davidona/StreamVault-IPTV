@@ -9,6 +9,14 @@ enum class DevicePerformanceTier {
     HIGH
 }
 
+/** User-visible name of the device performance tier. */
+@androidx.annotation.StringRes
+internal fun DevicePerformanceTier.labelRes(): Int = when (this) {
+    DevicePerformanceTier.LOW -> com.streamvault.feature.playback.R.string.multiview_tier_low
+    DevicePerformanceTier.MID -> com.streamvault.feature.playback.R.string.multiview_tier_mid
+    DevicePerformanceTier.HIGH -> com.streamvault.feature.playback.R.string.multiview_tier_high
+}
+
 enum class MultiViewPerformanceMode {
     AUTO,
     CONSERVATIVE,

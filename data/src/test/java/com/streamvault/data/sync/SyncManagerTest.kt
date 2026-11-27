@@ -4009,6 +4009,62 @@ class SyncManagerTest {
     }
 
     @Test
+    fun sync_xtream_skip_guide_mode_still_queues_guide_remapping() = runTest {
+        val mgr = buildManager(
+            providerType = ProviderType.XTREAM_CODES,
+            providerEntity = sampleProvider(ProviderType.XTREAM_CODES).copy(epgSyncMode = ProviderEpgSyncMode.SKIP)
+        )
+        xtreamBackend.respond(action = "get_live_categories", body = "[]")
+        xtreamBackend.respond(action = "get_vod_categories", body = """[{"category_id":"42","category_name":"Action"}]""")
+        xtreamBackend.respond(action = "get_series_categories", body = "[]")
+
+        val result = mgr.sync(1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        // SKIP stops only the provider guide; external sources and mapping still need a guide pass.
+        verify(workScheduler, atLeastOnce()).scheduleBackgroundEpg(eq(1L), any())
+        val jobs = argumentCaptor<XtreamIndexJobEntity>()
+        verify(xtreamIndexJobDao, atLeastOnce()).upsert(jobs.capture())
+        assertThat(jobs.allValues.any { it.section == "EPG" && it.state == "QUEUED" }).isTrue()
+    }
+
+    @Test
+    fun sync_stalker_skip_guide_mode_still_queues_guide_remapping() = runTest {
+        val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com",
+            username = "",
+            password = "",
+            stalkerMacAddress = "00:11:22:33:44:55",
+            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgUrl = ""
+        )
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "10", name = "News")))
+        )
+        stalkerApiService.stubStreamLiveStreams(
+            listOf(StalkerItemRecord(id = "100", name = "News", categoryId = "10", cmd = "ffmpeg http://example.com/live.ts"))
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(Result.success(emptyList()))
+        org.mockito.kotlin.whenever(stalkerApiService.getSeriesCategories(any(), any())).thenReturn(Result.success(emptyList()))
+
+        val result = manager.sync(providerId = 1L, force = true)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(workScheduler, atLeastOnce()).scheduleBackgroundEpg(eq(1L), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).streamEpg(any(), any(), any(), any(), any())
+    }
+
+    @Test
     fun sync_stalker_runs_upfront_epg_independently_of_catalog_indexing() = runTest {
         val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com",
@@ -4516,6 +4572,77 @@ class SyncManagerTest {
         verify(stalkerApiService).streamLiveStreams(any(), any(), any())
         verify(stalkerApiService).getLiveStreams(any(), any(), eq("10"))
         verify(stalkerApiService).getLiveStreams(any(), any(), eq("20"))
+    }
+
+    @Test
+    fun sync_stalker_commits_first_pages_of_a_page_capped_live_category_and_warns() = runTest {
+        val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com", username = "", password = "",
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+        )
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
+        syncMetadataRepo.updateMetadata(SyncMetadata(providerId = 1L, lastLiveSuccess = 123L, liveCount = 1))
+
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord("10", "News"), StalkerCategoryRecord("20", "Sports")))
+        )
+        stalkerApiService.stubStreamLiveStreamsError("Bulk live request failed")
+        // Category 10 stops at the transport page limit: its loaded rows are emitted and the
+        // cut is reported through the context sink, exactly as OkHttpStalkerApiService does.
+        org.mockito.kotlin.whenever(
+            stalkerApiService.streamLiveStreamsByCategory(any(), any(), eq("10"), any())
+        ).doSuspendableAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val onItem = invocation.arguments[3] as suspend (StalkerItemRecord) -> Unit
+            (1..3).forEach { id ->
+                onItem(StalkerItemRecord("$id", "News $id", categoryId = "10", cmd = "ffmpeg http://example.com/$id.ts"))
+            }
+            kotlinx.coroutines.currentCoroutineContext()[
+                com.streamvault.data.remote.stalker.StalkerCatalogTruncationSink
+            ]?.report(
+                com.streamvault.data.remote.stalker.StalkerCatalogTruncation(
+                    loadedPages = 200,
+                    loadedItems = 3,
+                    advertisedTotalPages = 400,
+                    pageLimit = 200
+                )
+            )
+            Result.success(3)
+        }
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveStreams(any(), any(), eq("20"))).thenReturn(
+            Result.success(listOf(StalkerItemRecord("999", "Sports", categoryId = "20", cmd = "ffmpeg http://example.com/999.ts")))
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(Result.success(emptyList()))
+        org.mockito.kotlin.whenever(stalkerApiService.getSeriesCategories(any(), any())).thenReturn(Result.success(emptyList()))
+
+        val result = manager.sync(providerId = 1L, force = false)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val writes = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
+        verify(catalogSyncDao, atLeastOnce()).insertChannelStages(writes.capture())
+        assertThat(writes.allValues.flatten().map { it.name })
+            .containsAtLeast("News 1", "News 2", "News 3", "Sports")
+        val state = manager.currentSyncState(1L)
+        assertThat(state).isInstanceOf(SyncState.Partial::class.java)
+        assertThat((state as SyncState.Partial).warnings)
+            .contains("Live TV category \"News\" has more items than can be loaded; showing the first 3.")
+        // The capped category is promoted without stale pruning, so it is never treated as shrunk.
+        val prunedScopes = argumentCaptor<List<Long>>()
+        verify(catalogSyncDao, atLeastOnce())
+            .deleteStaleChannelsForStageInCategories(any(), any(), prunedScopes.capture())
+        // Only the complete "Sports" scope is pruned; the capped "News" scope is left intact.
+        assertThat(prunedScopes.allValues.flatten().distinct()).hasSize(1)
+        // A truncated read is still a successful read: live coverage advances as usual.
+        assertThat(syncMetadataRepo.getMetadata(1L)?.lastLiveSuccess).isGreaterThan(123L)
     }
 
     @Test
@@ -5068,7 +5195,7 @@ class SyncManagerTest {
     @Test
     fun `sync_m3u_accepts_http_header_epg_and_ignores_insecure_streams`() = runTest {
         // HTTP EPG URLs in the playlist header are now accepted (same policy as playlist sources).
-        // Only stream entry URLs with unsupported schemes (e.g. ftp://) are silently dropped.
+        // Stream entry URLs with unsupported schemes (e.g. ftp://) are dropped and reported as a warning.
         val playlist = tempFolder.newFile("mixed-playlist.m3u")
         playlist.writeText(
             """
@@ -5091,7 +5218,8 @@ class SyncManagerTest {
         }
         assertThat(result.isSuccess).isTrue()
         val state = mgr.currentSyncState(1L)
-        assertThat(state).isInstanceOf(SyncState.Success::class.java)
+        assertThat(state).isInstanceOf(SyncState.Partial::class.java)
+        assertThat((state as SyncState.Partial).warnings).contains("Ignored 1 insecure playlist stream URL(s).")
         val insertedChannels = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
         verify(catalogSyncDao, atLeastOnce()).insertM3uChannelStagesIgnoringConflicts(insertedChannels.capture())
         assertThat(insertedChannels.allValues.flatten()).hasSize(1)

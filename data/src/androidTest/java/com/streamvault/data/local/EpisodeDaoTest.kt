@@ -68,6 +68,29 @@ class EpisodeDaoTest {
     }
 
     @Test
+    fun replaceAll_preservesUserProtectedEpisodes() = runTest {
+        fun episode(number: Int) = EpisodeEntity(
+            episodeId = 500L + number,
+            title = "E$number",
+            episodeNumber = number,
+            seasonNumber = 1,
+            seriesId = 93L,
+            providerId = 5L
+        )
+        db.providerDao().insert(ProviderEntity(id = 5L, name = "Xtream", type = ProviderType.XTREAM_CODES))
+        db.seriesDao().insert(SeriesEntity(id = 93L, seriesId = 3003L, name = "C", providerId = 5L))
+        episodeDao.replaceAll(seriesId = 93L, providerId = 5L, episodes = listOf(episode(1), episode(2)))
+        val protectedId = episodeDao.getEntitiesBySeriesSync(93L).first { it.episodeId == 501L }.id
+        episodeDao.updateItemProtection(protectedId, 5L, true)
+
+        episodeDao.replaceAll(seriesId = 93L, providerId = 5L, episodes = listOf(episode(1), episode(2)))
+
+        val after = episodeDao.getEntitiesBySeriesSync(93L).associateBy { it.episodeId }
+        assertThat(after.getValue(501L).isUserProtected).isTrue()
+        assertThat(after.getValue(502L).isUserProtected).isFalse()
+    }
+
+    @Test
     fun syncWatchProgressFromHistory_updatesEpisodeFromPlaybackHistory() = runTest {
         episodeDao.insertAll(
             listOf(

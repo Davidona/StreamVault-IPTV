@@ -780,16 +780,35 @@ class TraktAuthService(
         return try {
             api.refresh(tokens.refreshToken).also { store.write(TraktStoredSession(it)) }
         } catch (failure: Exception) {
-            if (failure is TraktApiException && failure.status == 429) {
-                // An explicit rate-limit rejection issued no new token. Keep the session so
-                // the user can retry after the client's cooldown rather than sign in again.
+            if (!isDefinitiveRefreshRejection(failure)) {
+                // Offline, DNS, connect/read timeout, TLS, 5xx, rate limit or cancellation: Trakt
+                // issued no token we could see. Keep the session so the next request retries the
+                // refresh instead of signing the user out. If an ambiguous failure did rotate the
+                // token, that retry gets a definitive invalid_grant and asks to reconnect then.
                 store.write(TraktStoredSession(tokens))
-                mutableState.value = mutableState.value.copy(connected = true, message = TraktMessage.RATE_LIMITED)
+                if (failure !is CancellationException) {
+                    mutableState.value = mutableState.value.copy(
+                        connected = true,
+                        message = message(failure, TraktMessage.NETWORK_ERROR)
+                    )
+                }
                 throw failure
             }
             mutableState.value = TraktAccountState(config.configured, message = TraktMessage.RECONNECT_REQUIRED)
             throw failure
         }
+    }
+
+    /**
+     * True when Trakt definitively rejected the refresh (400/401 invalid_grant and other client
+     * errors), or answered successfully with a token we could not read, so the old refresh token
+     * is spent either way.
+     */
+    private fun isDefinitiveRefreshRejection(failure: Exception): Boolean = when (failure) {
+        is CancellationException -> false
+        is java.io.IOException -> false
+        is TraktApiException -> failure.status in 400..499 && failure.status != 408 && failure.status != 429
+        else -> true
     }
 
     private suspend fun updateProfile() {

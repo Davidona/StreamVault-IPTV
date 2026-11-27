@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Aktualisieren</string>
     <string name="plugins_save_configuration">Speichern</string>
 <string name="welcome_dont_ask_again">Nicht erneut fragen</string>
+    <string name="downloads_delete_failed">Der Download konnte nicht gelöscht werden.</string>
+    <string name="downloads_resume_failed">Der Download konnte nicht fortgesetzt werden.</string>
+    <string name="download_folder_permission_failed">Der Zugriff auf diesen Ordner konnte nicht gespeichert werden. Wähle einen anderen Ordner.</string>
+    <string name="plugins_install_url_dialog_subtitle">Gib die direkte APK-URL ein. StreamVault lädt sie herunter und öffnet das Installationsprogramm.</string>
+    <string name="plugins_apk_url_label">APK-URL des Plugins</string>
+    <string name="plugins_installing">Wird installiert...</string>
+    <string name="plugins_download_and_install">Herunterladen und installieren</string>
+    <string name="plugins_settings_need_attention">Einige Plugin-Einstellungen müssen vor dem Speichern überprüft werden.</string>
+    <string name="plugins_actions_title">Aktionen</string>
+    <string name="plugins_enter_apk_url">Gib zuerst eine Plugin-APK-URL ein</string>
+    <string name="plugins_preparing_installer">Plugin-Installer wird vorbereitet...</string>
+    <string name="plugins_preparing_apk">Ausgewählte APK wird vorbereitet...</string>
+    <string name="plugins_installer_opened">Plugin-Installer geöffnet</string>
+    <string name="plugins_activating">%1$s wird aktiviert...</string>
+    <string name="plugins_deactivating">%1$s wird deaktiviert...</string>
+    <string name="plugins_review_settings">Überprüfe die markierten Plugin-Einstellungen</string>
+    <string name="plugins_operation_running">Der Plugin-Vorgang läuft noch</string>
 </resources>

@@ -11,8 +11,9 @@ import kotlinx.coroutines.launch
 
 private const val DIAGNOSTICS_EXTRA_VISIBLE_MS = 10_000L
 
-fun PlayerViewModel.openChannelListOverlay() {
+fun PlayerViewModel.openChannelListOverlay(preserveCategoryBrowse: Boolean = false) {
     clearNumericChannelInput()
+    if (!preserveCategoryBrowse) endOverlayCategoryBrowse()
     showChannelListOverlayFlow.value = true
     showCategoryListOverlayFlow.value = false
     showEpgOverlayFlow.value = false
@@ -31,17 +32,14 @@ fun PlayerViewModel.openCategoryListOverlay() {
 }
 
 fun PlayerViewModel.selectCategoryFromOverlay(category: Category) {
+    if (isCategoryParentalLocked(category)) {
+        requestParentalUnlock(PlayerParentalUnlockTarget.OverlayCategory(category))
+        return
+    }
     showCategoryListOverlayFlow.value = false
-    currentCategoryId = category.id
-    activeCategoryIdFlow.value = category.id
-    isVirtualCategory = category.isVirtual
-    loadPlaylist(
-        categoryId = category.id,
-        providerId = currentProviderId,
-        isVirtual = category.isVirtual,
-        initialChannelId = currentContentId
-    )
-    openChannelListOverlay()
+    // Browsing only: the zapping list changes when a channel from this category is picked.
+    browseOverlayCategory(categoryId = category.id, isVirtual = category.isVirtual)
+    openChannelListOverlay(preserveCategoryBrowse = true)
 }
 
 fun PlayerViewModel.openEpgOverlay() {
@@ -92,6 +90,12 @@ fun PlayerViewModel.playChannelFromGuideOverlay(
     clearNumericChannelInput()
     closeFullGuideOverlay()
 
+    if (isPlayingLiveChannel(channel.id)) {
+        // Restarting the playing channel would rebuffer it and drop the timeshift buffer.
+        closeOverlays()
+        return
+    }
+
     if (currentListIndex != -1) {
         changeChannel(currentListIndex)
         closeOverlays()
@@ -99,6 +103,7 @@ fun PlayerViewModel.playChannelFromGuideOverlay(
         return
     }
 
+    currentChannelFlow.value?.takeIf { it.id != channel.id }?.let { previousChannel = it }
     prepare(
         streamUrl = channel.streamUrl,
         epgChannelId = channel.epgChannelId,

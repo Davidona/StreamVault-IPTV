@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">セキュリティ: ペアリングではログイン情報が暗号化されずにローカルネットワーク経由で送信されます。信頼できるプライベート Wi-Fi のみ使用してください。</string>
     <string name="stremio_phone_qr_complete">追加済み</string>
     <string name="stremio_phone_qr_error">エラー</string>
+    <string name="stremio_phone_qr_expired">このQRコードの有効期限が切れました。続行するには新しいコードを表示してください。</string>
     <string name="stremio_item_videos">動画</string>
     <string name="stremio_guide">番組表</string>
     <string name="stremio_today">今日</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">アーカイブ、FTP、Usenetを再生するには、実行中のStremio Serviceに接続してください。</string>
     <string name="stremio_service_required">Stremio Serviceを設定してください。</string>
     <string name="stremio_service_save">保存</string>
+    <string name="stremio_parental_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
+    <string name="stremio_parental_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
 </resources>

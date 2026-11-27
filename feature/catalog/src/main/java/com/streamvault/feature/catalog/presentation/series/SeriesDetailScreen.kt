@@ -138,7 +138,9 @@ fun SeriesDetailScreen(
         SeriesDetailsUnavailableContent(
             message = when {
                 uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
-                else -> uiState.error ?: stringResource(R.string.series_not_found)
+                else -> uiState.error
+                    ?: uiState.errorResId?.let { stringResource(it) }
+                    ?: stringResource(R.string.series_not_found)
             },
             variants = uiState.availableVariants,
             onSelectVariant = viewModel::selectSeriesVariant

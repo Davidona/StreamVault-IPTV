@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -108,7 +109,9 @@ fun ParentalControlGroupScreen(
     var showPinDialog by rememberSaveable { mutableStateOf(false) }
     var pinAction by rememberSaveable { mutableStateOf<CategoryPinAction?>(null) }
     var pinError by rememberSaveable { mutableStateOf<String?>(null) }
-    val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
+    // First entry of a new PIN, held in memory only until a second entry confirms it.
+    var newPinAwaitingConfirmation by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     val filteredCategories = uiState.categories.filter { item ->
         item.category.type == selectedType &&
             (uiState.searchQuery.isBlank() || item.category.name.contains(uiState.searchQuery, ignoreCase = true))
@@ -306,16 +309,30 @@ fun ParentalControlGroupScreen(
                 showPinDialog = false
                 pinAction = null
                 pinError = null
+                newPinAwaitingConfirmation = null
             },
             onPinEntered = { pin ->
                 scope.launch {
                     when (pinAction) {
                         CategoryPinAction.SET_NEW -> {
-                            viewModel.setParentalPin(pin)
-                            viewModel.saveProtectionChanges()
-                            showPinDialog = false
-                            pinAction = null
-                            pinError = null
+                            when (val step = nextNewPinEntryStep(newPinAwaitingConfirmation, pin)) {
+                                is NewPinEntryStep.NeedsConfirmation -> {
+                                    newPinAwaitingConfirmation = step.firstPin
+                                    pinError = null
+                                }
+                                NewPinEntryStep.Mismatch -> {
+                                    newPinAwaitingConfirmation = null
+                                    pinError = context.getString(R.string.settings_pin_mismatch)
+                                }
+                                is NewPinEntryStep.Confirmed -> {
+                                    newPinAwaitingConfirmation = null
+                                    viewModel.setParentalPin(step.pin)
+                                    viewModel.saveProtectionChanges()
+                                    showPinDialog = false
+                                    pinAction = null
+                                    pinError = null
+                                }
+                            }
                         }
                         CategoryPinAction.VERIFY_EXISTING -> {
                             if (viewModel.verifyPin(pin)) {
@@ -324,7 +341,7 @@ fun ParentalControlGroupScreen(
                                 pinAction = null
                                 pinError = null
                             } else {
-                                pinError = incorrectPinMessage
+                                pinError = parentalPinRejectedMessage(context, viewModel.pinLockoutRemainingMs())
                             }
                         }
                         null -> Unit
@@ -332,7 +349,11 @@ fun ParentalControlGroupScreen(
                 }
             },
             title = if (pinAction == CategoryPinAction.SET_NEW) {
-                stringResource(R.string.settings_enter_new_pin)
+                if (newPinAwaitingConfirmation != null) {
+                    stringResource(R.string.settings_confirm_new_pin)
+                } else {
+                    stringResource(R.string.settings_enter_new_pin)
+                }
             } else {
                 stringResource(R.string.settings_enter_pin)
             },

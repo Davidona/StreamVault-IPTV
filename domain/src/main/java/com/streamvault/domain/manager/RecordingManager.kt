@@ -43,4 +43,11 @@ interface RecordingManager {
         Result.error("Force scheduling is not supported by this recording manager.")
     suspend fun getConflictingRecordings(startMs: Long, endMs: Long, providerId: Long): List<RecordingItem> =
         emptyList()
+
+    /**
+     * True when, on Android 15+, the recording [recordingId] is projected to run past the app's
+     * background foreground-service allowance (6 h per 24 h, reset when the app is opened), so
+     * Android may stop it early. Used to warn right after scheduling or starting a recording.
+     */
+    suspend fun mayExceedBackgroundTimeAllowance(recordingId: String): Boolean = false
 }

@@ -121,6 +121,7 @@ class TraktHistorySyncService @Inject constructor(
                 var hasMoreLocalRows = firstLocalRows.size > LOCAL_HISTORY_PAGE_SIZE
                 val localEpisodes = mutableMapOf<Long, List<com.streamvault.domain.model.Episode>>()
                 val newestByIdentity = linkedMapOf<TraktMediaIdentity, TraktHistoryUpload>()
+                val coverageToleranceByIdentity = mutableMapOf<TraktMediaIdentity, Long>()
                 var unresolvedLocal = 0
                 while (localRows.isNotEmpty()) {
                     if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(
@@ -171,6 +172,8 @@ class TraktHistorySyncService @Inject constructor(
                             val existing = newestByIdentity[identity]
                             if (existing == null || upload.watchedAtMs > existing.watchedAtMs) {
                                 newestByIdentity[identity] = upload
+                                coverageToleranceByIdentity[identity] =
+                                    TraktHistoryIndex.scrobbleCoverageToleranceMs(row.totalDurationMs)
                             }
                         }
                     }
@@ -185,7 +188,10 @@ class TraktHistorySyncService @Inject constructor(
                     localOffset += localRows.size
                     hasMoreLocalRows = localRows.size == LOCAL_HISTORY_PAGE_SIZE
                 }
-                val missingEvents = newestByIdentity.values.filterNot { index.contains(it.media, it.watchedAtMs) }
+                // A scrobbled play is recorded when STOP is sent, before lastWatchedAt stops moving.
+                val missingEvents = newestByIdentity.values.filterNot {
+                    index.contains(it.media, it.watchedAtMs, coverageToleranceByIdentity[it.media] ?: 0L)
+                }
                 val uploadBatch = missingEvents.take(MAX_UPLOADS_PER_SYNC)
                 if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(
                     TraktSyncFailure.ACCOUNT_CHANGED, imported, uploaded)

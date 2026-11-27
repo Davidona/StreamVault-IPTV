@@ -30,7 +30,10 @@ internal fun availableSyncSelections(provider: Provider): List<ProviderSyncSelec
     com.streamvault.domain.sync.ProviderRefreshPlanner.plan(
         type = provider.type, metadata = null,
         settings = com.streamvault.domain.sync.AutomaticSyncSettings(), now = 0L, force = true,
-        epgAvailable = provider.epgSyncMode != com.streamvault.domain.model.ProviderEpgSyncMode.SKIP,
+        epgAvailable = com.streamvault.domain.sync.ProviderRefreshPlanner.guideWorkAvailable(
+            provider.epgSyncMode,
+            provider.guideSourcePolicy
+        ),
         unifiedVod = provider.catalogLayout == com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD
     ).sections.map {
         when (it) {

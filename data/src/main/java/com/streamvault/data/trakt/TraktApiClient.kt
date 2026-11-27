@@ -3,7 +3,9 @@ package com.streamvault.data.trakt
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonArray
+import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.domain.trakt.TraktMediaIdentity
+import com.streamvault.domain.trakt.TraktScrobbleAction
 import com.streamvault.domain.trakt.TraktScrobbleEvent
 import com.streamvault.domain.trakt.TraktHistoryEntry
 import com.streamvault.domain.trakt.TraktHistoryPage
@@ -46,6 +48,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 internal const val TRAKT_HISTORY_PAGE_SIZE = 250
+private const val MAX_LOCAL_COOLDOWN_SECONDS = 900L
+private const val MAX_STOP_RETRY_WAIT_SECONDS = 90L
 
 /** Dedicated client without provider interceptors, disk cache, or body logging. */
 class TraktApiClient(
@@ -370,7 +374,7 @@ class TraktApiClient(
                 val season = gson.fromJson(
                     request("shows/$showTraktId/seasons/$seasonNumber", accessToken), JsonObject::class.java,
                 )
-                require(season.get("number")?.asInt == seasonNumber) { "Trakt returned a different season" }
+                require(season.get("number")?.takeUnless { it.isJsonNull }?.asInt == seasonNumber) { "Trakt returned a different season" }
                 val seasonTraktId = season.getAsJsonObject("ids")?.get("trakt")?.takeUnless { it.isJsonNull }
                     ?.asLong?.takeIf { it > 0L } ?: error("Trakt season id is missing")
                 mapOf("trakt" to seasonTraktId)
@@ -395,8 +399,20 @@ class TraktApiClient(
                 "episode" to mapOf("ids" to mapOf("trakt" to episodeId))
             }
         }
-        request("scrobble/${event.action.name.lowercase(java.util.Locale.ROOT)}", accessToken,
-            mapOf(media, "progress" to event.progress))
+        val path = "scrobble/${event.action.name.lowercase(java.util.Locale.ROOT)}"
+        val payload = mapOf(media, "progress" to event.progress)
+        try {
+            request(path, accessToken, payload)
+        } catch (failure: TraktApiException) {
+            // A 429 means the write was rejected, so a STOP (which marks the item watched) is
+            // safe to retry once after the cooldown instead of being lost.
+            val waitSeconds = failure.retryAfterSeconds
+            if (failure.status != 429 || event.action != TraktScrobbleAction.STOP ||
+                waitSeconds == null || waitSeconds > MAX_STOP_RETRY_WAIT_SECONDS
+            ) throw failure
+            delay(waitSeconds * 1000 + 250)
+            request(path, accessToken, payload)
+        }
         return true
     }
 
@@ -440,7 +456,9 @@ class TraktApiClient(
         synchronized(episodeIds) { episodeIds[identity] }?.let { return it }
         val showId = resolveShowTraktId(accessToken, identity.showTmdbId) ?: return null
         val episode = gson.fromJson(request("shows/$showId/seasons/${identity.season}/episodes/${identity.number}", accessToken), JsonObject::class.java)
-        if (episode["season"]?.asInt != identity.season || episode["number"]?.asInt != identity.number) return null
+        val season = episode["season"]?.takeUnless { it.isJsonNull }?.asInt
+        val number = episode["number"]?.takeUnless { it.isJsonNull }?.asInt
+        if (season != identity.season || number != identity.number) return null
         val id = episode.getAsJsonObject("ids")?.get("trakt")?.takeUnless { it.isJsonNull }?.asLong?.takeIf { it > 0 } ?: return null
         synchronized(episodeIds) { episodeIds[identity] = id }
         return id
@@ -552,7 +570,7 @@ class TraktApiClient(
                 "POST" -> builder.post(gson.toJson(payload.orEmpty()).toRequestBody("application/json".toMediaType()))
                 "DELETE" -> builder.delete()
             }
-            client.newCall(builder.build()).execute().use { response ->
+            client.newCall(builder.build()).useCancellableResponse { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
                     // Only retain the OAuth error identifier. Bodies can contain sensitive data.
@@ -561,7 +579,7 @@ class TraktApiClient(
                     if (response.code == 429) {
                         rateLimitFailures = (rateLimitFailures + 1).coerceAtMost(6)
                         val waitSeconds = retry ?: ((1L shl rateLimitFailures) + kotlin.random.Random.nextLong(1, 4))
-                        nextRequestAt = System.currentTimeMillis() + waitSeconds.coerceAtMost(31536000) * 1000
+                        nextRequestAt = System.currentTimeMillis() + waitSeconds.coerceAtMost(MAX_LOCAL_COOLDOWN_SECONDS) * 1000
                     }
                     throw TraktApiException(response.code, error, retry)
                 }

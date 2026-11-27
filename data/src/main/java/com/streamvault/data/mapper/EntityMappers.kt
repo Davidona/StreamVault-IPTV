@@ -469,11 +469,16 @@ fun FavoriteEntity.toDomain() = Favorite(
     providerId = providerId,
     contentId = contentId,
     contentType = contentType,
+    remoteContentId = remoteContentId,
     position = position,
     groupId = groupId,
     addedAt = addedAt
 )
 
+/**
+ * The parent key, match hints and `catalog_missing_since` are entity-only; [FavoriteDao] keeps the
+ * stored values when a domain round-trip writes them back as null.
+ */
 fun Favorite.toEntity() = FavoriteEntity(
     id = id,
     providerId = providerId,
@@ -481,7 +486,8 @@ fun Favorite.toEntity() = FavoriteEntity(
     contentType = contentType,
     position = position,
     groupId = groupId,
-    addedAt = addedAt
+    addedAt = addedAt,
+    remoteContentId = remoteContentId
 )
 
 // ── Virtual Group ──────────────────────────────────────────────────
@@ -525,7 +531,9 @@ fun PlaybackHistoryEntity.toDomain() = PlaybackHistory(
     watchedStatus = watchedStatus.toPlaybackWatchedStatus(),
     seriesId = seriesId,
     seasonNumber = seasonNumber,
-    episodeNumber = episodeNumber
+    episodeNumber = episodeNumber,
+    remoteContentId = remoteContentId,
+    remoteSeriesId = parentRemoteContentId
 )
 
 fun PlaybackHistoryLiteEntity.toDomain() = PlaybackHistory(
@@ -543,7 +551,9 @@ fun PlaybackHistoryLiteEntity.toDomain() = PlaybackHistory(
     watchedStatus = watchedStatus.toPlaybackWatchedStatus(),
     seriesId = seriesId,
     seasonNumber = seasonNumber,
-    episodeNumber = episodeNumber
+    episodeNumber = episodeNumber,
+    remoteContentId = remoteContentId,
+    remoteSeriesId = parentRemoteContentId
 )
 
 fun PlaybackHistory.toEntity() = PlaybackHistoryEntity(
@@ -561,7 +571,9 @@ fun PlaybackHistory.toEntity() = PlaybackHistoryEntity(
     watchedStatus = watchedStatus.name,
     seriesId = seriesId,
     seasonNumber = seasonNumber,
-    episodeNumber = episodeNumber
+    episodeNumber = episodeNumber,
+    remoteContentId = remoteContentId,
+    parentRemoteContentId = remoteSeriesId
 )
 
 // ── Sync Metadata ──────────────────────────────────────────────────

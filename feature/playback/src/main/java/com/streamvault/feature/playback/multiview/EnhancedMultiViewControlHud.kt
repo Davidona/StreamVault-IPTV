@@ -68,7 +68,7 @@ internal fun EnhancedMultiViewControlHud(
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Text(
-                text = "Split Screen Controls",
+                text = stringResource(R.string.multiview_controls_title),
                 color = BrowseColors.TextPrimary,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
@@ -76,7 +76,7 @@ internal fun EnhancedMultiViewControlHud(
             Text(
                 text = stringResource(
                     R.string.multiview_policy_summary,
-                    uiState.performancePolicy.tier.name.lowercase().replaceFirstChar { it.uppercase() },
+                    stringResource(uiState.performancePolicy.tier.labelRes()),
                     uiState.telemetry.activeSlotLimit
                 ),
                 color = BrowseColors.TextSecondary,
@@ -122,7 +122,7 @@ internal fun EnhancedMultiViewControlHud(
                     )
                 ) {
                     Text(
-                        text = "Standby active",
+                        text = stringResource(R.string.multiview_standby_active),
                         color = BrowseColors.Warning,
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -161,7 +161,7 @@ internal fun EnhancedMultiViewControlHud(
 
         if (uiState.presets.isNotEmpty()) {
             Text(
-                text = "Presets",
+                text = stringResource(R.string.multiview_presets_heading),
                 color = BrowseColors.TextSecondary,
                 style = MaterialTheme.typography.labelLarge
             )
@@ -175,7 +175,7 @@ internal fun EnhancedMultiViewControlHud(
                         SplitControlButton(onClick = { onLoadPreset(preset.index) }) {
                             Text(
                                 text = if (preset.isPopulated) {
-                                    "$presetLabel (${preset.channelCount})"
+                                    stringResource(R.string.multiview_preset_label_count, preset.index + 1, preset.channelCount)
                                 } else {
                                     presetLabel
                                 }

@@ -89,7 +89,7 @@ import com.streamvault.feature.live.presentation.epg.jumpGuideAnchorToDay
 import com.streamvault.feature.live.presentation.epg.shiftGuideAnchorByDays
 import com.streamvault.feature.live.presentation.epg.GuideChannelMode
 import com.streamvault.feature.live.presentation.epg.GuideDensity
-import com.streamvault.feature.live.presentation.epg.programReminderDeliveryIssueMessage
+import com.streamvault.feature.live.presentation.epg.programReminderDeliveryIssue
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryAccessible
 import com.streamvault.feature.live.presentation.epg.matchesLiveGuideMetadataSearch
 import com.streamvault.feature.live.presentation.epg.resolveLiveGuideCategorySelection
@@ -306,6 +306,17 @@ class EpgViewModel @Inject constructor(
         const val DAY_SHIFT_MS = 24 * 60 * 60 * 1000L
         const val PRIME_TIME_HOUR = 20
         const val NO_ACTIVE_PROVIDER = "NO_ACTIVE_PROVIDER"
+
+        /**
+         * Returns the saved guide anchor only when the window it opens still shows the current
+         * time (the anchor is at most [LOOKAHEAD_MS] old and at most [LOOKBACK_MS] ahead).
+         * Older or far-future anchors, such as "Tomorrow" chosen days ago, return null so the
+         * guide opens on "now".
+         */
+        fun restorableGuideAnchor(savedAnchorMs: Long?, nowMs: Long): Long? {
+            val saved = savedAnchorMs?.takeIf { it > 0L } ?: return null
+            return saved.takeIf { it in (nowMs - LOOKAHEAD_MS)..(nowMs + LOOKBACK_MS) }
+        }
     }
 
     private val _uiState = MutableStateFlow(EpgUiState())
@@ -319,6 +330,11 @@ class EpgViewModel @Inject constructor(
     private val showFavoritesOnly = MutableStateFlow(false)
     private val programSearchQuery = MutableStateFlow("")
     private val startupCategoryId = MutableStateFlow<Long?>(null)
+    // Navigation arguments win over restored preferences. restoreGuidePreferences() reads several
+    // DataStore values and can finish after applyNavigationContext(), so it must not overwrite them.
+    private var navigationCategoryApplied = false
+    private var navigationAnchorApplied = false
+    private var navigationFavoritesApplied = false
     private val refreshNonce = MutableStateFlow(0)
     private val baseGuideSnapshot = MutableStateFlow<GuideBaseSnapshot?>(null)
     private val _overrideUiState = MutableStateFlow(EpgOverrideUiState())
@@ -354,10 +370,16 @@ class EpgViewModel @Inject constructor(
     private fun observeReminderDeliveryIssues() {
         viewModelScope.launch {
             programReminderManager.observeUpcomingReminders()
-                .map(::programReminderDeliveryIssueMessage)
+                .map(::programReminderDeliveryIssue)
                 .distinctUntilChanged()
-                .collectLatest { message ->
-                    if (message != null) {
+                .collectLatest { issue ->
+                    if (issue != null) {
+                        val reason = issue.reason ?: appContext.getString(R.string.epg_reminder_reason_default)
+                        val message = appContext.getString(
+                            R.string.epg_reminder_not_delivered,
+                            issue.programTitle,
+                            reason
+                        )
                         _uiState.update { it.copy(reminderMessage = message) }
                     }
                 }
@@ -387,6 +409,13 @@ class EpgViewModel @Inject constructor(
 
     suspend fun verifyPin(pin: String): Boolean =
         preferencesRepository.verifyParentalPin(pin)
+
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        com.streamvault.domain.usecase.parentalPinRejection(
+            hasParentalPin = preferencesRepository.hasParentalPin.first(),
+            lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+        )
 
     fun previewChannel(channel: Channel) {
         if (_uiState.value.previewChannelId == channel.id && _uiState.value.previewPlayerEngine != null) return
@@ -749,14 +778,8 @@ class EpgViewModel @Inject constructor(
             val result = scheduleRecording(command)
             when (result) {
                 is Result.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            recordingMessage = appContext.getString(
-                                R.string.epg_recording_scheduled_notice,
-                                program.title
-                            )
-                        )
-                    }
+                    val message = scheduledRecordingMessage(result.data.id, program.title)
+                    _uiState.update { it.copy(recordingMessage = message) }
                 }
                 is Result.Error -> {
                     val msg = result.message.orEmpty()
@@ -805,16 +828,23 @@ class EpgViewModel @Inject constructor(
         viewModelScope.launch {
             val result = recordingManager.forceScheduleRecording(conflict.pendingRequest)
             val message = when (result) {
-                is Result.Success -> appContext.getString(
-                    R.string.epg_recording_scheduled_notice,
-                    conflict.programTitle
-                )
+                is Result.Success -> scheduledRecordingMessage(result.data.id, conflict.programTitle)
                 is Result.Error -> result.message
                     ?: appContext.getString(R.string.epg_recording_failed_notice)
                 else -> return@launch
             }
             _uiState.update { it.copy(recordingMessage = message, pendingRecordingConflict = null) }
         }
+    }
+
+    /** Warns on Android 15+ when the recording is projected to exceed the background allowance. */
+    private suspend fun scheduledRecordingMessage(recordingId: String, title: String?): String {
+        val mayStopEarly = runCatching { recordingManager.mayExceedBackgroundTimeAllowance(recordingId) }
+            .getOrDefault(false)
+        return appContext.getString(
+            if (mayStopEarly) R.string.epg_recording_scheduled_time_limit_notice else R.string.epg_recording_scheduled_notice,
+            title
+        )
     }
 
     fun dismissRecordingConflict() {
@@ -972,13 +1002,16 @@ class EpgViewModel @Inject constructor(
         favoritesOnly: Boolean?
     ) {
         categoryId?.let { requested ->
+            navigationCategoryApplied = true
             startupCategoryId.value = null
             selectedCategoryId.value = requested
         }
         anchorTime?.takeIf { it > 0L }?.let { requested ->
+            navigationAnchorApplied = true
             guideAnchorTime.value = requested
         }
         favoritesOnly?.let { requested ->
+            navigationFavoritesApplied = true
             showFavoritesOnly.value = requested
         }
     }
@@ -1126,7 +1159,8 @@ class EpgViewModel @Inject constructor(
                         favoriteChannelIds = favoriteIds
                     )
                 }.distinctUntilChanged().collectLatest { channelSelection ->
-                    val visibleChannels = channelSelection.channels.take(MAX_CHANNELS)
+                    val visibleChannelLimit = retainedGuideChannelLimit(provider.id, request.resolvedCategoryId)
+                    val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
                     val guideResult = loadGuidePrograms(
                         providerId = provider.id,
                         channels = visibleChannels,
@@ -1141,7 +1175,8 @@ class EpgViewModel @Inject constructor(
                         categories = categories,
                         request = request,
                         channelSelection = channelSelection,
-                        guideResult = guideResult
+                        guideResult = guideResult,
+                        visibleChannelLimit = visibleChannelLimit
                     )
                     baseGuideSnapshot.value?.let(::enrichGuideSnapshot)
                     finalizeStartupCategory(request.resolvedCategoryId)
@@ -1200,13 +1235,15 @@ class EpgViewModel @Inject constructor(
             val providerIds = combinedRequest.providerIds
             val categories = request.categories
             val profile = combinedM3uRepository.getProfile(profileId)
-            val profileName = profile?.name ?: "Combined M3U"
+            val combinedSourceLabel = appContext.getString(R.string.epg_source_combined_m3u)
+            val combinedArchiveSummary = appContext.getString(R.string.epg_archive_summary_combined)
+            val profileName = profile?.name ?: combinedSourceLabel
             val hasVisibleGuide = _uiState.value.channels.isNotEmpty() || _uiState.value.programsByChannel.isNotEmpty()
             _uiState.update {
                 it.copy(
                     currentProviderName = profileName,
-                    providerSourceLabel = "Combined M3U",
-                    providerArchiveSummary = "Guide data is merged from each member playlist's own EPG sources.",
+                    providerSourceLabel = combinedSourceLabel,
+                    providerArchiveSummary = combinedArchiveSummary,
                     categories = categories,
                     parentalControlLevel = request.parentalControlLevel,
                     showFavoritesOnly = request.favoritesOnly,
@@ -1231,7 +1268,8 @@ class EpgViewModel @Inject constructor(
                     favoriteChannelIds = favoriteIds
                 )
             }.collectLatest { channelSelection ->
-                val visibleChannels = channelSelection.channels.take(MAX_CHANNELS)
+                val visibleChannelLimit = retainedGuideChannelLimit(0L, request.resolvedCategoryId)
+                val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
                 val guideResult = loadCombinedGuidePrograms(
                     channels = visibleChannels,
                     windowStart = request.windowStart,
@@ -1240,12 +1278,13 @@ class EpgViewModel @Inject constructor(
                 publishGuideSnapshot(
                     providerId = 0L,
                     providerName = profileName,
-                    providerSourceLabel = "Combined M3U",
-                    providerArchiveSummary = "Guide data is merged from each member playlist's own EPG sources.",
+                    providerSourceLabel = combinedSourceLabel,
+                    providerArchiveSummary = combinedArchiveSummary,
                     categories = categories,
                     request = request,
                     channelSelection = channelSelection,
-                    guideResult = guideResult
+                    guideResult = guideResult,
+                    visibleChannelLimit = visibleChannelLimit
                 )
                 baseGuideSnapshot.value?.let(::enrichGuideSnapshot)
                 finalizeStartupCategory(request.resolvedCategoryId)
@@ -1327,6 +1366,18 @@ class EpgViewModel @Inject constructor(
             selection to parentalControlLevel
         }
 
+    /**
+     * Rows to publish for a guide snapshot. A republish for the same provider and category
+     * (channel/favourite flow re-emission, anchor change, refresh, EPG override) keeps the
+     * pages the user already loaded instead of dropping back to the first page.
+     */
+    private fun retainedGuideChannelLimit(providerId: Long, categoryId: Long): Int {
+        val previous = baseGuideSnapshot.value
+            ?.takeIf { it.providerId == providerId && it.selectedCategoryId == categoryId }
+            ?: return MAX_CHANNELS
+        return previous.visibleChannels.size.coerceAtLeast(MAX_CHANNELS)
+    }
+
     private suspend fun publishGuideSnapshot(
         providerId: Long,
         providerName: String,
@@ -1335,9 +1386,10 @@ class EpgViewModel @Inject constructor(
         categories: List<Category>,
         request: GuideBaseRequest,
         channelSelection: GuideChannelSelection,
-        guideResult: GuideProgramsResult
+        guideResult: GuideProgramsResult,
+        visibleChannelLimit: Int = MAX_CHANNELS
     ) {
-        val visibleChannels = channelSelection.channels.take(MAX_CHANNELS)
+        val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
         val computedNow = System.currentTimeMillis()
         // Room/preferences can emit again while on-demand enrichment is still running.
         // Keep usable schedules for this exact window instead of flashing empty rows.
@@ -1507,47 +1559,45 @@ class EpgViewModel @Inject constructor(
                         selectedChannelMode.value = mode
                     }
                 }
-            startupCategoryId.value = preferencesRepository.guideDefaultCategoryId.first() ?: VirtualCategoryIds.FAVORITES
-            showFavoritesOnly.value = preferencesRepository.guideFavoritesOnly.first()
-            showScheduledOnly.value = preferencesRepository.guideScheduledOnly.first()
-            preferencesRepository.guideAnchorTime.first()
-                ?.takeIf { it > 0L }
-                ?.let { guideAnchorTime.value = it }
+            val defaultCategoryId = preferencesRepository.guideDefaultCategoryId.first() ?: VirtualCategoryIds.FAVORITES
+            val favoritesOnly = preferencesRepository.guideFavoritesOnly.first()
+            val scheduledOnly = preferencesRepository.guideScheduledOnly.first()
+            val restoredAnchor = restorableGuideAnchor(
+                savedAnchorMs = preferencesRepository.guideAnchorTime.first(),
+                nowMs = System.currentTimeMillis()
+            )
+            // Checked after the last suspension: navigation arguments may have arrived meanwhile.
+            if (!navigationCategoryApplied) startupCategoryId.value = defaultCategoryId
+            if (!navigationFavoritesApplied) showFavoritesOnly.value = favoritesOnly
+            showScheduledOnly.value = scheduledOnly
+            if (!navigationAnchorApplied) restoredAnchor?.let { guideAnchorTime.value = it }
         }
     }
 
     private fun buildProviderSourceLabel(provider: com.streamvault.domain.model.LegacyProvider): String {
-        return when (provider.type) {
-            com.streamvault.domain.model.ProviderType.XTREAM_CODES -> "Xtream Codes"
-            com.streamvault.domain.model.ProviderType.M3U -> "M3U Playlist"
-            com.streamvault.domain.model.ProviderType.STALKER_PORTAL -> "Stalker/MAG Portal"
-            com.streamvault.domain.model.ProviderType.JELLYFIN -> "Jellyfin"
-        }
+        return appContext.getString(
+            when (provider.type) {
+                com.streamvault.domain.model.ProviderType.XTREAM_CODES -> R.string.epg_source_xtream
+                com.streamvault.domain.model.ProviderType.M3U -> R.string.epg_source_m3u_playlist
+                com.streamvault.domain.model.ProviderType.STALKER_PORTAL -> R.string.epg_source_stalker
+                com.streamvault.domain.model.ProviderType.JELLYFIN -> R.string.epg_source_jellyfin
+            }
+        )
     }
 
     private fun buildProviderArchiveSummary(provider: com.streamvault.domain.model.LegacyProvider): String {
-        return when (provider.type) {
-            com.streamvault.domain.model.ProviderType.XTREAM_CODES ->
-                "Xtream replay depends on archive-enabled channels and valid replay stream ids from the provider."
-            com.streamvault.domain.model.ProviderType.M3U ->
-                if (provider.epgUrl.isBlank()) {
-                    "M3U replay is limited: archive depends on provider templates and guide coverage is weaker without XMLTV."
-                } else {
-                    "M3U replay depends on the provider catch-up template and matching guide data."
-                }
-            com.streamvault.domain.model.ProviderType.STALKER_PORTAL ->
-                if (provider.epgUrl.isBlank()) {
-                    "Portal guide falls back to on-demand Stalker data when XMLTV is unavailable."
-                } else {
-                    "Guide combines optional XMLTV with on-demand Stalker portal data."
-                }
-            com.streamvault.domain.model.ProviderType.JELLYFIN ->
-                if (provider.epgUrl.isBlank()) {
-                    "Jellyfin replay depends on the server guide data being populated."
-                } else {
-                    "Jellyfin replay combines server guide data with optional XMLTV import."
-                }
-        }
+        val hasXmltv = provider.epgUrl.isNotBlank()
+        return appContext.getString(
+            when (provider.type) {
+                com.streamvault.domain.model.ProviderType.XTREAM_CODES -> R.string.epg_archive_summary_xtream
+                com.streamvault.domain.model.ProviderType.M3U ->
+                    if (hasXmltv) R.string.epg_archive_summary_m3u else R.string.epg_archive_summary_m3u_limited
+                com.streamvault.domain.model.ProviderType.STALKER_PORTAL ->
+                    if (hasXmltv) R.string.epg_archive_summary_stalker else R.string.epg_archive_summary_stalker_fallback
+                com.streamvault.domain.model.ProviderType.JELLYFIN ->
+                    if (hasXmltv) R.string.epg_archive_summary_jellyfin_xmltv else R.string.epg_archive_summary_jellyfin_server
+            }
+        )
     }
 
     private fun updateGuideAnchorTime(anchorTimeMs: Long) {
@@ -1572,7 +1622,7 @@ class EpgViewModel @Inject constructor(
                 add(
                     Category(
                         id = ChannelRepository.ALL_CHANNELS_ID,
-                        name = "All Channels",
+                        name = appContext.getString(R.string.home_all_channels),
                         type = ContentType.LIVE,
                         count = providerCategories.sumOf(Category::count)
                     )

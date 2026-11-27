@@ -33,12 +33,48 @@ class RecordingAlarmScheduler @Inject constructor(
         )
     }
 
+    /**
+     * The stop alarm is only a backstop: capture engines end at the scheduled end time on their
+     * own. Without exact-alarm access it falls back to an inexact alarm instead of failing.
+     */
     fun scheduleStop(recordingId: String, whenMs: Long): Result<Unit> {
+        if (alarmManager != null && !canScheduleExactAlarms()) {
+            return scheduleInexactBackstop(
+                action = RecordingAlarmReceiver.ACTION_STOP_RECORDING,
+                recordingId = recordingId,
+                whenMs = whenMs
+            )
+        }
         return schedule(
             action = RecordingAlarmReceiver.ACTION_STOP_RECORDING,
             recordingId = recordingId,
             whenMs = whenMs
         )
+    }
+
+    private fun scheduleInexactBackstop(action: String, recordingId: String, whenMs: Long): Result<Unit> {
+        val manager = alarmManager ?: return Result.error(EXACT_ALARM_PERMISSION_MESSAGE)
+        val pendingIntent = buildPendingIntent(
+            action = action,
+            recordingId = recordingId,
+            flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return runCatching {
+            AlarmManagerCompat.setAndAllowWhileIdle(
+                manager,
+                AlarmManager.RTC_WAKEUP,
+                whenMs,
+                pendingIntent
+            )
+            Result.success(Unit)
+        }.getOrElse { ex ->
+            android.util.Log.w(
+                "RecordingAlarmScheduler",
+                "Backstop alarm scheduling failed for $recordingId",
+                ex
+            )
+            Result.error(EXACT_ALARM_PERMISSION_MESSAGE, ex)
+        }
     }
 
     fun cancel(recordingId: String) {

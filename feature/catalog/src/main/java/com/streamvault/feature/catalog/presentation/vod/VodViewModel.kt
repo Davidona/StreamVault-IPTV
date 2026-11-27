@@ -847,7 +847,9 @@ class VodViewModel @Inject constructor(
         val completedIds = history
             .filter { it.totalDurationMs > 0 && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
             .mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
-        val watchCounts = history.groupingBy { it.seriesId ?: it.contentId }.eachCount()
+        val lastWatchedAtById = history
+            .groupBy { it.seriesId ?: it.contentId }
+            .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
         val searched = if (normalizedQuery.isBlank()) items else items.filter { item ->
             when (item) {
                 is VodCatalogItem.MovieItem -> SearchTextNormalizer.normalize(item.movie.name).contains(normalizedQuery) ||
@@ -868,11 +870,15 @@ class VodViewModel @Inject constructor(
         }
         return when (sortBy) {
             LibrarySortBy.LIBRARY -> filtered
-            LibrarySortBy.TITLE -> filtered.sortedBy { it.title.lowercase() }
+            LibrarySortBy.TITLE -> filtered.sortedByVodTitle { it.title }
             LibrarySortBy.RELEASE -> filtered.sortedByDescending { it.releaseScore }
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(VodCatalogItem::sortTimestamp)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
-            LibrarySortBy.WATCH_COUNT -> filtered.sortedByDescending { watchCounts[it.historyId] ?: 0 }
+            LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
+                compareByDescending<VodCatalogItem> { lastWatchedAtById[it.historyId] ?: 0L }
+                    .thenBy { it.title }
+                    .thenBy { it.historyId }
+            )
         }
     }
 

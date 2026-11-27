@@ -7,6 +7,7 @@ import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlayerError
 import com.streamvault.player.playback.ResolvedStreamType
@@ -60,6 +61,8 @@ internal interface PlayerRecoveryExecutionPort {
     fun updateDecoderModes(audioMode: DecoderMode, videoMode: DecoderMode)
     fun setLastFailureReason(message: String?)
     fun appendRecoveryAction(action: String)
+    /** Resolves a message to the current UI language. */
+    fun localize(message: UiMessage): String
     fun buildRecoveryActions(recoveryType: PlayerRecoveryType): List<PlayerNoticeAction>
     fun showPlayerNotice(
         message: String,
@@ -120,7 +123,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                     if (!error.isDeferredLiveStall) {
                         port.setLastFailureReason(error.message)
                         port.showPlayerNotice(
-                            message = resolvePlaybackErrorMessage(error),
+                            message = port.localize(resolvePlaybackErrorMessage(error)),
                             recoveryType = PlayerRecoveryType.DECODER,
                             actions = port.buildRecoveryActions(PlayerRecoveryType.DECODER)
                         )
@@ -147,7 +150,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 port.appendRecoveryAction("Switched to software decoder")
                 port.playerEngine.play()
                 port.showPlayerNotice(
-                    message = "Retrying with software decoding for this stream.",
+                    message = port.localize(UiMessage.of(R.string.player_recovery_software_decoding)),
                     recoveryType = PlayerRecoveryType.DECODER,
                     actions = port.buildRecoveryActions(PlayerRecoveryType.DECODER)
                 )
@@ -166,7 +169,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
             if (port.tryAlternateStream(channel)) {
                 port.appendRecoveryAction("Trying alternate stream format after decoder error")
                 port.showPlayerNotice(
-                    message = "Trying alternate stream format for ${channel.name}.",
+                    message = port.localize(UiMessage.of(R.string.player_recovery_alternate_format, channel.name)),
                     recoveryType = PlayerRecoveryType.DECODER,
                     actions = port.buildRecoveryActions(PlayerRecoveryType.DECODER),
                     isRetryNotice = true
@@ -206,8 +209,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 if (!port.isActivePlaybackSession(request.requestVersion, request.playbackUrl)) return@launch
                 port.onRecoveryExhausted()
                 port.showPlayerNotice(
-                    message = "This channel requires DRM support that is not available. " +
-                        "Your subscription may not include this content.",
+                    message = port.localize(UiMessage.of(R.string.player_recovery_drm_unavailable)),
                     recoveryType = PlayerRecoveryType.DRM,
                     actions = port.buildRecoveryActions(PlayerRecoveryType.DRM)
                 )
@@ -218,7 +220,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 if (!port.isActivePlaybackSession(request.requestVersion, request.playbackUrl)) return@launch
                 port.onRecoveryExhausted()
                 port.showPlayerNotice(
-                    message = resolvePlaybackErrorMessage(error),
+                    message = port.localize(resolvePlaybackErrorMessage(error)),
                     recoveryType = recoveryType,
                     actions = port.buildRecoveryActions(recoveryType)
                 )
@@ -240,7 +242,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 if (switched) {
                     port.appendRecoveryAction("Trying alternate catch-up URL")
                     port.showPlayerNotice(
-                        message = "Trying another replay path for ${channel.name}.",
+                        message = port.localize(UiMessage.of(R.string.player_recovery_alternate_replay, channel.name)),
                         recoveryType = PlayerRecoveryType.CATCH_UP,
                         actions = port.buildRecoveryActions(PlayerRecoveryType.CATCH_UP),
                         isRetryNotice = true
@@ -249,10 +251,12 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 }
 
                 port.showPlayerNotice(
-                    message = resolveCatchUpFailureMessage(
-                        channel = channel,
-                        archiveRequested = true,
-                        programHasArchive = request.currentProgramHasArchive
+                    message = port.localize(
+                        resolveCatchUpFailureMessage(
+                            channel = channel,
+                            archiveRequested = true,
+                            programHasArchive = request.currentProgramHasArchive
+                        )
                     ),
                     recoveryType = PlayerRecoveryType.CATCH_UP,
                     actions = port.buildRecoveryActions(PlayerRecoveryType.CATCH_UP)
@@ -282,7 +286,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
             if (switched) {
                 port.appendRecoveryAction("Trying alternate stream")
                 port.showPlayerNotice(
-                    message = "Trying an alternate stream for ${channel.name}.",
+                    message = port.localize(UiMessage.of(R.string.player_recovery_alternate_stream, channel.name)),
                     recoveryType = recoveryType,
                     actions = port.buildRecoveryActions(recoveryType),
                     isRetryNotice = true
@@ -296,14 +300,14 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
             if (port.fallbackToPreviousChannel("Recovery path exhausted for ${recoveryType.name.lowercase()}")) {
                 port.appendRecoveryAction("Returned to last channel")
                 port.showPlayerNotice(
-                    message = "Playback failed on this stream. Returned to the last channel.",
+                    message = port.localize(UiMessage.of(R.string.player_recovery_returned_last_channel)),
                     recoveryType = recoveryType,
                     actions = port.buildRecoveryActions(recoveryType)
                 )
             } else {
                 port.onRecoveryExhausted()
                 port.showPlayerNotice(
-                    message = resolvePlaybackErrorMessage(error),
+                    message = port.localize(resolvePlaybackErrorMessage(error)),
                     recoveryType = recoveryType,
                     actions = port.buildRecoveryActions(recoveryType)
                 )

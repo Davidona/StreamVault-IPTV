@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Zabezpečenie: Pri párovaní sa prihlasovacie údaje odosielajú cez miestnu sieť bez šifrovania. Používajte iba dôveryhodnú súkromnú Wi-Fi sieť.</string>
     <string name="stremio_phone_qr_complete">Pridané</string>
     <string name="stremio_phone_qr_error">Chyba</string>
+    <string name="stremio_phone_qr_expired">Platnosť tohto QR kódu vypršala. Ak chcete pokračovať, zobrazte nový kód.</string>
     <string name="stremio_item_videos">Videá</string>
     <string name="stremio_guide">Programový sprievodca</string>
     <string name="stremio_today">Dnes</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Pripojte spustenú službu Stremio Service na prehrávanie archívov, FTP a Usenetu.</string>
     <string name="stremio_service_required">Nastavte Stremio Service.</string>
     <string name="stremio_service_save">Uložiť</string>
+    <string name="stremio_parental_pin_not_set">Rodičovský PIN nie je nastavený. Vytvorte ho v časti Nastavenia &gt; Súkromie, aby ste mohli otvoriť chránený obsah.</string>
+    <string name="stremio_parental_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
 </resources>

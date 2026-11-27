@@ -40,7 +40,8 @@ class SyncWorker(
                     Log.d(
                         "SyncWorker",
                         "Maintenance complete: oldPrograms=${report.deletedPrograms}, orphanEpisodes=${report.deletedOrphanEpisodes}, " +
-                            "staleFavorites=${report.deletedStaleFavorites}, vacuumRan=${report.vacuumRan}, " +
+                            "staleFavorites=${report.deletedStaleFavorites}, orphanHistory=${report.deletedOrphanHistory}, " +
+                            "orphanChannelPreferences=${report.deletedOrphanChannelPreferences}, vacuumRan=${report.vacuumRan}, " +
                             "dbBytes=${report.statsAfterVacuum.mainDbBytes}, walBytes=${report.statsAfterVacuum.walBytes}, " +
                             "reclaimableBytes=${report.statsAfterVacuum.reclaimableBytes}"
                     )

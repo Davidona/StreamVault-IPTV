@@ -60,7 +60,8 @@ class LauncherRecommendationsManager @Inject constructor(
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     movieRepository: MovieRepository,
     private val seriesRepository: SeriesRepository,
-    private val favoritesSource: Lazy<LauncherFavoritesSource>
+    private val favoritesSource: Lazy<LauncherFavoritesSource>,
+    private val parentalGate: TvSurfaceParentalGate
 ) {
     private val getRecommendations = GetRecommendations(movieRepository)
     private val getContinueWatching = GetContinueWatching(playbackHistoryRepository)
@@ -217,18 +218,25 @@ class LauncherRecommendationsManager @Inject constructor(
     }
 
     private suspend fun buildChannelSpecs(provider: Provider): List<RecommendationChannelSpec> {
-        val continueWatching = when (val result = getContinueWatching(provider.id, limit = 12, requireResumePosition = true).first()) {
+        val continueWatchingHistory = when (
+            val result = getContinueWatching(provider.id, limit = CONTINUE_WATCHING_FETCH_LIMIT, requireResumePosition = true).first()
+        ) {
             is ContinueWatchingResult.Items -> result.items
             ContinueWatchingResult.Degraded -> emptyList()
-        }.mapNotNull { history ->
-                val link = ExternalItemLinkCodec.historyLink(history) ?: return@mapNotNull null
+        }
+        // Protected titles and their artwork must not reach the shared home screen.
+        val continueWatching = parentalGate.filterHistory(provider.id, continueWatchingHistory)
+            .take(CONTINUE_WATCHING_MAX_ITEMS)
+            .mapIndexedNotNull { index, history ->
+                val link = ExternalItemLinkCodec.historyLink(history) ?: return@mapIndexedNotNull null
                 RecommendationProgramSpec(
                     key = "cw:${history.contentType.name}:${history.contentId}",
                     title = history.title,
                     description = context.getString(R.string.saved_preset_watch_next),
                     posterArtUri = artworkUri(history.posterUrl),
                     intentUri = ExternalItemLinkCodec.intent(context, link).toUri(Intent.URI_INTENT_SCHEME),
-                    weight = history.lastWatchedAt.toInt().coerceAtLeast(0),
+                    // Items arrive newest first; epoch millis do not fit an Int weight.
+                    weight = (CONTINUE_WATCHING_WEIGHT_BASE - index).coerceAtLeast(0),
                     durationMillis = history.totalDurationMs,
                     playbackPositionMillis = history.resumePositionMs,
                     contentType = history.contentType
@@ -521,6 +529,9 @@ class LauncherRecommendationsManager @Inject constructor(
             CHANNEL_FRESH_SERIES
         )
         const val TOP_MOVIE_WEIGHT_BASE = 10_000
+        const val CONTINUE_WATCHING_WEIGHT_BASE = 10_000
+        const val CONTINUE_WATCHING_MAX_ITEMS = 12
+        const val CONTINUE_WATCHING_FETCH_LIMIT = 24
         const val FRESH_SERIES_WEIGHT_BASE = 9_000
         const val CHANNEL_COLUMN_TYPE = "type"
         const val CHANNEL_COLUMN_DISPLAY_NAME = "display_name"

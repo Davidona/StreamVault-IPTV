@@ -1118,6 +1118,7 @@ class OkHttpStalkerApiService @Inject constructor(
         var page = 1
         var successfulPages = 0
         var advertisedPages: Int? = null
+        var pinnedPageSize: Int? = null
         var repeated = false
         var malformed = false
         var pageLimitReached = false
@@ -1152,7 +1153,8 @@ class OkHttpStalkerApiService @Inject constructor(
             if (fingerprint.isNotEmpty()) fingerprints += fingerprint
             entries += pageEntries
             successfulPages += 1
-            val reported = payload.advertisedTotalPages()
+            if (pinnedPageSize == null) pinnedPageSize = payload.pageSize(pageEntries.size).takeIf { it > 0 }
+            val reported = payload.advertisedTotalPages(pinnedPageSize)
             if (reported != null) {
                 if (advertisedPages != null && advertisedPages != reported) malformed = true
                 advertisedPages = maxOf(advertisedPages ?: 1, reported)
@@ -1427,6 +1429,7 @@ class OkHttpStalkerApiService @Inject constructor(
         val fingerprints = mutableSetOf<String>()
         var page = 1
         var advertisedTotalPages: Int? = null
+        var pinnedPageSize: Int? = null
         var reachedEnd = false
 
         while (page <= MAX_PAGE_COUNT) {
@@ -1453,7 +1456,8 @@ class OkHttpStalkerApiService @Inject constructor(
             }
             if (fingerprint.isNotEmpty()) fingerprints += fingerprint
 
-            val reportedTotalPages = pagePayload.advertisedTotalPages()
+            if (pinnedPageSize == null) pinnedPageSize = pagePayload.pageSize(pageEntries.size).takeIf { it > 0 }
+            val reportedTotalPages = pagePayload.advertisedTotalPages(pinnedPageSize)
             if (advertisedTotalPages != null && reportedTotalPages != null &&
                 advertisedTotalPages != reportedTotalPages
             ) {
@@ -1479,10 +1483,9 @@ class OkHttpStalkerApiService @Inject constructor(
         }
 
         if (!reachedEnd) {
-            throw StalkerApiError.CatalogTruncated(
-                advertisedTotalPages = (advertisedTotalPages ?: page).coerceAtLeast(page),
-                pageLimit = MAX_PAGE_COUNT
-            )
+            // Keep the pages already validated instead of discarding the whole category; the
+            // caller learns about the cut through the context sink and can warn the user.
+            reportCatalogTruncation(baseQuery, items.size, advertisedTotalPages)
         }
         return items
     }
@@ -1498,6 +1501,7 @@ class OkHttpStalkerApiService @Inject constructor(
         val fingerprints = mutableSetOf<String>()
         var page = 1
         var advertisedTotalPages: Int? = null
+        var pinnedPageSize: Int? = null
         var reachedEnd = false
         var itemCount = 0
 
@@ -1523,7 +1527,8 @@ class OkHttpStalkerApiService @Inject constructor(
             }
             if (fingerprint.isNotEmpty()) fingerprints += fingerprint
 
-            val reportedTotalPages = payload.advertisedTotalPages()
+            if (pinnedPageSize == null) pinnedPageSize = payload.pageSize(entries.size).takeIf { it > 0 }
+            val reportedTotalPages = payload.advertisedTotalPages(pinnedPageSize)
             if (advertisedTotalPages != null && reportedTotalPages != null &&
                 advertisedTotalPages != reportedTotalPages
             ) {
@@ -1547,12 +1552,31 @@ class OkHttpStalkerApiService @Inject constructor(
             page++
         }
         if (!reachedEnd) {
-            throw StalkerApiError.CatalogTruncated(
-                advertisedTotalPages = (advertisedTotalPages ?: page).coerceAtLeast(page),
-                pageLimit = MAX_PAGE_COUNT
-            )
+            // Rows from the first MAX_PAGE_COUNT pages were already emitted; keep them as
+            // partial data, matching the bulk path, and report the cut to the caller.
+            reportCatalogTruncation(baseQuery, itemCount, advertisedTotalPages)
         }
         return itemCount
+    }
+
+    private suspend fun reportCatalogTruncation(
+        baseQuery: Map<String, String>,
+        loadedItems: Int,
+        advertisedTotalPages: Int?
+    ) {
+        Log.w(
+            TAG,
+            "Stalker catalog type=${baseQuery["type"]} hit the $MAX_PAGE_COUNT-page limit; " +
+                "keeping $loadedItems items (advertisedPages=${advertisedTotalPages ?: "unknown"})"
+        )
+        currentCoroutineContext()[StalkerCatalogTruncationSink]?.report(
+            StalkerCatalogTruncation(
+                loadedPages = MAX_PAGE_COUNT,
+                loadedItems = loadedItems,
+                advertisedTotalPages = advertisedTotalPages,
+                pageLimit = MAX_PAGE_COUNT
+            )
+        )
     }
 
     private suspend fun fetchPagedItemPage(
@@ -3240,12 +3264,23 @@ class OkHttpStalkerApiService @Inject constructor(
         return (advertisedTotalPages() ?: fallbackPage).coerceAtLeast(1)
     }
 
-    private fun JsonElement.advertisedTotalPages(): Int? {
+    /**
+     * [pageSizeHint] pins the page size seen on the first page of a multi-page read. Without it,
+     * a portal that omits `max_page_items` would make the short last page "change" the page count.
+     */
+    private fun JsonElement.advertisedTotalPages(pageSizeHint: Int? = null): Int? {
         val totalItems = advertisedTotalItems() ?: return null
         val fallbackSize = payloadObjectOrNull()?.get("data")?.jsonArrayOrNull()?.size ?: 0
-        val pageSize = pageSize(fallbackSize).takeIf { it > 0 } ?: return null
+        val pageSize = (explicitPageSize() ?: pageSizeHint?.takeIf { it > 0 } ?: fallbackSize)
+            .takeIf { it > 0 } ?: return null
         return ((totalItems + pageSize - 1) / pageSize).coerceAtLeast(1)
     }
+
+    private fun JsonElement.explicitPageSize(): Int? = payloadObjectOrNull()
+        ?.get("max_page_items")
+        ?.primitiveContentOrNull()
+        ?.toIntOrNull()
+        ?.takeIf { it > 0 }
 
     private fun JsonElement.advertisedTotalItems(): Int? = payloadObjectOrNull()
         ?.get("total_items")

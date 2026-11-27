@@ -1,5 +1,6 @@
 package com.streamvault.data.local.dao
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -8,6 +9,18 @@ import androidx.room.Transaction
 import com.streamvault.data.local.entity.BackupRestoreItemEntity
 import com.streamvault.data.local.entity.BackupRestoreJobEntity
 import kotlinx.coroutines.flow.Flow
+
+data class BackupRestoreItemStatusRow(
+    val id: Long,
+    @ColumnInfo(name = "job_id") val jobId: String,
+    @ColumnInfo(name = "provider_identity_key") val providerIdentityKey: String,
+    @ColumnInfo(name = "local_provider_id") val localProviderId: Long?,
+    val section: String,
+    @ColumnInfo(name = "content_type") val contentType: String?,
+    val status: String,
+    @ColumnInfo(name = "attempt_count") val attemptCount: Int,
+    @ColumnInfo(name = "last_error") val lastError: String?
+)
 
 @Dao
 interface BackupRestoreLedgerDao {
@@ -25,6 +38,32 @@ interface BackupRestoreLedgerDao {
 
     @Query("SELECT * FROM backup_restore_items ORDER BY created_at, id")
     fun observeItems(): Flow<List<BackupRestoreItemEntity>>
+
+    /** Status view without the payload and reference JSON, which can be large for big libraries. */
+    @Query(
+        """
+        SELECT id, job_id, provider_identity_key, local_provider_id, section, content_type,
+               status, attempt_count, last_error
+        FROM backup_restore_items
+        WHERE section != 'REPLACE_SCOPE'
+        ORDER BY created_at, id
+        """
+    )
+    fun observeItemStatuses(): Flow<List<BackupRestoreItemStatusRow>>
+
+    /**
+     * Drops the items of jobs that finished before [cutoff]. The job row itself is kept: it is
+     * small, and re-import detection reads its COMPLETE status.
+     */
+    @Query(
+        """
+        DELETE FROM backup_restore_items
+        WHERE job_id IN (
+            SELECT id FROM backup_restore_jobs WHERE status = 'COMPLETE' AND updated_at < :cutoff
+        )
+        """
+    )
+    suspend fun pruneFinishedJobItems(cutoff: Long)
 
     @Query("SELECT * FROM backup_restore_items WHERE job_id = :jobId ORDER BY id")
     suspend fun getItems(jobId: String): List<BackupRestoreItemEntity>
@@ -122,6 +161,20 @@ interface BackupRestoreLedgerDao {
         insertJob(job)
         if (items.isNotEmpty()) insertItems(items)
         refreshJobCounts(job.id, job.updatedAt)
+    }
+
+    @Query("DELETE FROM backup_restore_items WHERE job_id = :jobId")
+    suspend fun deleteJobItems(jobId: String): Int
+
+    /**
+     * Starts a new user-initiated attempt of a restore job whose previous attempt finished.
+     * [insertLedger] deliberately ignores existing rows so an interrupted attempt resumes
+     * without re-applying finished items; a new attempt must instead queue every item again.
+     */
+    @Transaction
+    suspend fun resetJobForNewAttempt(jobId: String, updatedAt: Long) {
+        deleteJobItems(jobId)
+        refreshJobCounts(jobId, updatedAt)
     }
 
     @Transaction

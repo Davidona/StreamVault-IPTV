@@ -31,4 +31,11 @@ interface ProgramReminderManager {
     ): Result<Unit>
 
     suspend fun restoreScheduledReminders()
+
+    /**
+     * Re-matches pending future reminders of [providerId] against the current guide after an
+     * EPG refresh: a moved programme moves its reminder, a programme replaced in its slot
+     * dismisses the reminder, and anything without guide evidence is left alone.
+     */
+    suspend fun reconcile(providerId: Long)
 }

@@ -23,14 +23,22 @@ class ExternalNavigationRequestParserTest {
 
     @Test
     fun stremioWatchNextIntentPreservesExactRoute() {
-        val route = "addons/item/7/series/series%3A1?videoId=series%3A1%3A2"
+        val route = "addons/item/7/series/series%3A1?name=Show&replayVideoId=series%3A1%3A2&replayRequiresOrigin=true"
         assertThat(parser.parse(Intent().putExtra("com.streamvault.app.extra.STREMIO_ITEM", route)))
             .isEqualTo(ExternalNavigationRequest.StremioItem(route))
     }
 
     @Test
     fun malformedStremioWatchNextIntentFallsBackHome() {
-        listOf("player/1", "addons/item/bad/series/id", "addons/item/0/series/id", "addons/item/7/series/").forEach { route ->
+        listOf(
+            "player/1",
+            "addons/item/bad/series/id",
+            "addons/item/0/series/id",
+            "addons/item/7/series/",
+            "addons/item/7/series/id",
+            "addons/item/7/series/id?poster=x",
+            "addons/item/7/series/id?name=Show&replayRequiresOrigin=maybe"
+        ).forEach { route ->
             assertThat(parser.parse(Intent().putExtra("com.streamvault.app.extra.STREMIO_ITEM", route)))
                 .isEqualTo(ExternalNavigationRequest.Destination(AppDestination.Home))
         }
@@ -166,5 +174,27 @@ class ExternalNavigationRequestParserTest {
                     .putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, arrayListOf(" "))
             )
         ).isNull()
+    }
+
+    @Test
+    fun malformedSerializableExtraFallsBackHomeInsteadOfThrowing() {
+        val intent = object : Intent() {
+            override fun getStringExtra(name: String?): String? =
+                throw android.os.BadParcelableException("unknown class")
+        }
+        assertThat(parser.parse(intent))
+            .isEqualTo(ExternalNavigationRequest.Destination(AppDestination.Home))
+    }
+
+    @Test
+    fun launchIntentIsHandledOnlyForFreshInstancesNotFromRecents() {
+        assertThat(shouldHandleLaunchIntent(isRestoredInstance = false, intentFlags = 0)).isTrue()
+        assertThat(shouldHandleLaunchIntent(isRestoredInstance = true, intentFlags = 0)).isFalse()
+        assertThat(
+            shouldHandleLaunchIntent(
+                isRestoredInstance = false,
+                intentFlags = Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY or Intent.FLAG_ACTIVITY_NEW_TASK
+            )
+        ).isFalse()
     }
 }

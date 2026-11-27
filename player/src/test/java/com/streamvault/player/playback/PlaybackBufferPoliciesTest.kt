@@ -11,6 +11,27 @@ import org.junit.Test
 class PlaybackBufferPoliciesTest {
 
     @Test
+    fun `high quality live reason matches whole tokens only`() {
+        fun reason(title: String?, url: String, ext: String? = null) =
+            PlaybackBufferPolicies.highQualityLiveHlsReason(
+                StreamInfo(
+                    url = url,
+                    title = title.orEmpty(),
+                    containerExtension = ext,
+                    streamType = StreamType.HLS,
+                    playbackContentKind = PlaybackContentKind.LIVE
+                )
+            )
+
+        assertThat(reason("Movies 4K HDR", "https://h.invalid/live/1.m3u8")).isEqualTo("metadata-4k")
+        assertThat(reason("Sport", "https://h.invalid/live/uhd/sport.m3u8")).isEqualTo("metadata-uhd")
+        assertThat(reason("Sport", "https://h.invalid/live/sport_2160p.m3u8")).isEqualTo("metadata-2160p")
+        assertThat(reason("Sport", "https://h.invalid/live/21604.m3u8")).isNull()
+        assertThat(reason("Sport", "https://h.invalid/live/aB4kX9.m3u8?token=4k&auth=hdr#uhd")).isNull()
+        assertThat(reason("Chart4Ks", "https://h.invalid/live/1.m3u8")).isNull()
+    }
+
+    @Test
     fun `low-memory adaptive live delegates byte sizing to selected tracks`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.HLS,

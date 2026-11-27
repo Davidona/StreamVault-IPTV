@@ -11,7 +11,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
-import androidx.hilt.work.HiltWorker
 import androidx.work.*
 import com.streamvault.app.MainActivity
 import com.streamvault.app.R
@@ -21,8 +20,10 @@ import com.streamvault.domain.repository.StremioPlaybackHistoryRepository
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.feature.stremio.navigation.StremioRoutePatterns
 import com.streamvault.feature.stremio.presentation.StremioCatalogParentalAccess
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import java.security.MessageDigest
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -32,18 +33,59 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-@HiltWorker
-class StremioBackgroundWorker @AssistedInject constructor(
-    @Assisted context:Context,@Assisted parameters:WorkerParameters,
-    private val account:StremioAccount,
-    private val addons:StremioAddonRepository,
-    private val histories:StremioPlaybackHistoryRepository,
-    private val preferences:SettingsPreferences,
-    private val parental:StremioCatalogParentalAccess
+/**
+ * Uses the plain (Context, WorkerParameters) constructor so WorkManager's default factory can
+ * create it; dependencies come from a Hilt [EntryPoint], like every other worker in the app.
+ */
+class StremioBackgroundWorker(
+    context:Context,parameters:WorkerParameters
 ):CoroutineWorker(context,parameters) {
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface Entry {
+        fun stremioAccount():StremioAccount
+        fun stremioAddonRepository():StremioAddonRepository
+        fun stremioPlaybackHistoryRepository():StremioPlaybackHistoryRepository
+        fun settingsPreferences():SettingsPreferences
+        fun stremioCatalogParentalAccess():StremioCatalogParentalAccess
+    }
+
+    private class Dependencies(
+        val account:StremioAccount,
+        val addons:StremioAddonRepository,
+        val histories:StremioPlaybackHistoryRepository,
+        val preferences:SettingsPreferences,
+        val parental:StremioCatalogParentalAccess
+    )
+
+    private var injected:Dependencies?=null
+
+    internal constructor(
+        context:Context,parameters:WorkerParameters,
+        account:StremioAccount,
+        addons:StremioAddonRepository,
+        histories:StremioPlaybackHistoryRepository,
+        preferences:SettingsPreferences,
+        parental:StremioCatalogParentalAccess
+    ):this(context,parameters) {
+        injected=Dependencies(account,addons,histories,preferences,parental)
+    }
+
+    private fun dependencies():Dependencies = injected ?: EntryPointAccessors
+        .fromApplication(applicationContext,Entry::class.java)
+        .let { Dependencies(it.stremioAccount(),it.stremioAddonRepository(),it.stremioPlaybackHistoryRepository(),
+            it.settingsPreferences(),it.stremioCatalogParentalAccess()) }
+        .also { injected=it }
+
     // Keep ledger writes durable before WorkManager receives a successful result.
     override suspend fun doWork():Result = withContext(Dispatchers.IO) {
         try {
+            val deps=dependencies()
+            val account=deps.account
+            val addons=deps.addons
+            val histories=deps.histories
+            val preferences=deps.preferences
+            val parental=deps.parental
             val synchronized=account.sync()
             if(preferences.hideStremioAddons.first()) {
                 val platform=applicationContext.getSystemService(NotificationManager::class.java)

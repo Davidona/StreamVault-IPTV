@@ -1,6 +1,8 @@
 package com.streamvault.data.manager
 
 import com.google.gson.Gson
+import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.matching.CatalogContentMatcher
 import com.streamvault.data.local.dao.BackupRestoreLedgerDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ChannelPreferenceDao
@@ -17,7 +19,11 @@ import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.VirtualGroupDao
 import com.streamvault.data.local.entity.BackupRestoreItemEntity
 import com.streamvault.data.local.entity.CategoryEntity
+import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.entity.EpisodeEntity
 import com.streamvault.data.local.entity.FavoriteEntity
+import com.streamvault.data.local.entity.MovieEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.ChannelPreferenceEntity
 import com.streamvault.data.local.entity.ChannelEpgMappingEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
@@ -46,14 +52,20 @@ import java.net.URI
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.PortableSearchHistoryBackup
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.settings.VodTrackPreferenceScope
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -83,7 +95,8 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private val providerSnapshotRepository: ProviderSnapshotRepository,
     private val recordingManager: RecordingManager,
     private val gson: Gson,
-    private val categoryDao: CategoryDao? = null
+    private val categoryDao: CategoryDao? = null,
+    private val transactionRunner: DatabaseTransactionRunner? = null
 ) {
     private data class ReplaceScopePayload(
         val provider: BackupProviderReference?,
@@ -108,6 +121,8 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     }
 
     suspend fun applyAllAvailable() {
+        // Finished jobs keep their row (re-import detection reads its status) but drop item payloads.
+        ledgerDao.pruneFinishedJobItems(System.currentTimeMillis() - FINISHED_JOB_RETENTION_MS)
         applyGlobal()
         providerDao.getAllSync().forEach { provider -> applyForProvider(provider.id) }
     }
@@ -156,7 +171,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private suspend fun applyItems(
         items: List<BackupRestoreItemEntity>,
         providerId: Long
-    ): RestoreResolutionSummary {
+    ): RestoreResolutionSummary = withContext(RestorePassCache()) {
         var applied = 0
         var unresolved = 0
         var failed = 0
@@ -204,7 +219,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             }
         }
         affectedJobs.forEach { ledgerDao.refreshJobCounts(it, System.currentTimeMillis()) }
-        return RestoreResolutionSummary(applied, unresolved, failed)
+        RestoreResolutionSummary(applied, unresolved, failed)
     }
 
     private suspend fun applyItem(
@@ -242,10 +257,11 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 (scope.contentType == null || candidate.contentType == scope.contentType.name)
         }
         if (targets.any { !canResolve(it, providerId) }) return false
-        clearScope(providerId, scope)
         val now = System.currentTimeMillis()
-        targets.forEach { target ->
+        suspend fun applyTargets() = targets.forEach { target ->
             check(applyItem(target, providerId)) { "Resolved restore item could not be applied" }
+        }
+        suspend fun markTargetsApplied() = targets.forEach { target ->
             ledgerDao.updateItemStatus(
                 target.id,
                 BackupRestoreItemEntity.STATUS_APPLIED,
@@ -254,9 +270,64 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 null,
                 now
             )
-            itemsAppliedByScopeMarker += target.id
         }
+        when (scope.targetSection) {
+            // Scheduling can fail after resolution (storage, conflicts, limits): arm the backup's
+            // schedules first and cancel the previous ones only once all of them are armed.
+            SECTION_RECORDING_SCHEDULES -> {
+                replaceRecordingSchedules(providerId, targets) { applyTargets() }
+                markTargetsApplied()
+            }
+            // A failed write rolls the clear back too, so existing user data is never lost.
+            in DATABASE_SCOPES -> inTransaction {
+                clearScope(providerId, scope)
+                applyTargets()
+                markTargetsApplied()
+            }
+            // Preference-backed scopes cannot join a database transaction.
+            else -> {
+                clearScope(providerId, scope)
+                applyTargets()
+                markTargetsApplied()
+            }
+        }
+        itemsAppliedByScopeMarker += targets.map { it.id }
         return true
+    }
+
+    private suspend fun <T> inTransaction(block: suspend () -> T): T {
+        val runner = transactionRunner ?: return block()
+        return runner.inTransaction(block)
+    }
+
+    private suspend fun scheduledRecordings(providerId: Long): List<RecordingItem> =
+        recordingManager.observeRecordingItems().first()
+            .filter { it.providerId == providerId && it.status == RecordingStatus.SCHEDULED }
+
+    private suspend fun replaceRecordingSchedules(
+        providerId: Long,
+        targets: List<BackupRestoreItemEntity>,
+        applyTargets: suspend () -> Unit
+    ) {
+        val previousIds = scheduledRecordings(providerId).map { it.id }.toSet()
+        try {
+            applyTargets()
+        } catch (error: Exception) {
+            if (error !is CancellationException) {
+                // Disarm what this attempt added so a retry starts from the previous schedules.
+                scheduledRecordings(providerId).filter { it.id !in previousIds }
+                    .forEach { recordingManager.cancelRecording(it.id) }
+            }
+            throw error
+        }
+        val restoredWindows = targets.mapNotNull { target ->
+            val backup = gson.fromJson(target.payloadJson, ScheduledRecordingBackup::class.java)
+            val channelId = backup.channel?.let { resolveContent(providerId, it) }?.localId ?: return@mapNotNull null
+            Triple(channelId, backup.scheduledStartMs, backup.scheduledEndMs)
+        }.toSet()
+        scheduledRecordings(providerId)
+            .filter { it.id in previousIds && Triple(it.channelId, it.scheduledStartMs, it.scheduledEndMs) !in restoredWindows }
+            .forEach { recordingManager.cancelRecording(it.id) }
     }
 
     private suspend fun canResolve(item: BackupRestoreItemEntity, providerId: Long): Boolean = when (item.section) {
@@ -301,7 +372,12 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     private suspend fun clearScope(providerId: Long, scope: ReplaceScopePayload) {
         when (scope.targetSection) {
             SECTION_FAVORITES -> scope.contentType?.let { favoriteDao.deleteGlobalByProviderAndType(providerId, it.name) }
-            SECTION_CUSTOM_GROUPS -> scope.contentType?.let { virtualGroupDao.deleteByProviderAndType(providerId, it.name) }
+            SECTION_CUSTOM_GROUPS -> scope.contentType?.let {
+                // Deleting a group only nulls its members' group_id (group_key stays), which would
+                // turn them into extra global favorites. Remove the members explicitly first.
+                favoriteDao.deleteGroupedByProviderAndType(providerId, it.name)
+                virtualGroupDao.deleteByProviderAndType(providerId, it.name)
+            }
             SECTION_PLAYBACK_HISTORY -> scope.contentType?.let { playbackHistoryDao.deleteByProviderAndType(providerId, it.name) }
             SECTION_PROTECTED_CONTENT -> when (scope.contentType) {
                 ContentType.LIVE -> channelDao.resetProtectionToCategoryState(providerId)
@@ -323,9 +399,8 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             SECTION_MANUAL_EPG -> channelEpgMappingDao.deleteByProvider(providerId)
             SECTION_SEARCH_HISTORY -> searchHistoryDao.deleteByProvider(providerId)
             SECTION_MULTIVIEW -> repeat(3) { preferencesRepository.setMultiViewPreset(it, emptyList()) }
-            SECTION_RECORDING_SCHEDULES -> recordingManager.observeRecordingItems().first()
-                .filter { it.providerId == providerId && it.status == RecordingStatus.SCHEDULED }
-                .forEach { recordingManager.cancelRecording(it.id) }
+            // Recordings are replaced by replaceRecordingSchedules (apply first, cancel afterwards).
+            SECTION_RECORDING_SCHEDULES -> Unit
         }
     }
 
@@ -339,7 +414,11 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                     contentId = resolved.localId,
                     contentType = resolved.favoriteType,
                     position = backup.position,
-                    addedAt = backup.addedAt
+                    addedAt = backup.addedAt,
+                    remoteContentId = backup.content.remoteContentId,
+                    parentRemoteContentId = backup.content.parentRemoteContentId,
+                    matchTitle = backup.content.name,
+                    matchUrl = backup.content.urlFallback
                 )
             )
         }
@@ -351,11 +430,26 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         val resolvedMembers = backup.members.map { member ->
             member to (resolveContent(providerId, member.content) ?: return false)
         }
-        val availableGroups = virtualGroupDao.getByType(providerId, backup.contentType.name).first()
-        val matchingGroups = backup.identityKey?.takeIf(String::isNotBlank)
+        val availableGroups = virtualGroupDao.getByTypeSync(providerId, backup.contentType.name).orEmpty()
+        val backupIdentity = backup.identityKey?.takeIf(String::isNotBlank)
+        // Names are not unique: never adopt (and re-key) a group that another group of the same
+        // backup owns, or "Kids" and "kids" would collapse into one.
+        val identitiesOfOtherBackupGroups = if (backupIdentity == null) emptySet() else {
+            ledgerDao.getItems(item.jobId).orEmpty()
+                .filter { it.section == SECTION_CUSTOM_GROUPS && it.id != item.id }
+                .mapNotNull { other ->
+                    runCatching { gson.fromJson(other.payloadJson, PortableCustomGroupBackup::class.java).identityKey }
+                        .getOrNull()?.takeIf(String::isNotBlank)
+                }
+                .filter { it != backupIdentity }
+                .toSet()
+        }
+        val matchingGroups = backupIdentity
             ?.let { identity -> availableGroups.filter { it.identityKey == identity } }
             ?.takeIf { it.isNotEmpty() }
-            ?: availableGroups.filter { it.name.normalized() == backup.name.normalized() }
+            ?: availableGroups.filter {
+                it.name.normalized() == backup.name.normalized() && it.identityKey !in identitiesOfOtherBackupGroups
+            }
         val groupId = when (matchingGroups.size) {
             0 -> virtualGroupDao.insert(
                 VirtualGroupEntity(
@@ -387,7 +481,11 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         position = member.position,
                         groupId = groupId,
                         groupKey = groupId,
-                        addedAt = member.addedAt
+                        addedAt = member.addedAt,
+                        remoteContentId = member.content.remoteContentId,
+                        parentRemoteContentId = member.content.parentRemoteContentId,
+                        matchTitle = member.content.name,
+                        matchUrl = member.content.urlFallback
                     )
                 )
             }
@@ -416,7 +514,9 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                 watchedStatus = backup.watchedStatus,
                 seriesId = parentSeriesId,
                 seasonNumber = backup.seasonNumber,
-                episodeNumber = backup.episodeNumber
+                episodeNumber = backup.episodeNumber,
+                remoteContentId = backup.content.remoteContentId,
+                parentRemoteContentId = backup.content.parentRemoteContentId
             )
         )
         return true
@@ -468,7 +568,10 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         val resolved = resolveContent(providerId, backup.content) ?: return false
         channelPreferenceDao.upsert(
             ChannelPreferenceEntity(
+                providerId = providerId,
                 channelId = resolved.localId,
+                remoteContentId = backup.content.remoteContentId,
+                matchTitle = backup.content.name,
                 aspectRatio = backup.aspectRatio,
                 audioVideoOffsetMs = backup.audioVideoOffsetMs
             )
@@ -551,10 +654,37 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         }
     }
 
-    private suspend fun resolveProviderId(reference: BackupProviderReference): Long? {
-        val matches = providerDao.getAllSync().mapNotNull { entity ->
+    private suspend fun knownProviders(): List<LegacyProvider> {
+        val cache = currentCoroutineContext()[RestorePassCache]
+        cache?.providers?.let { return it }
+        return providerDao.getAllSync().mapNotNull { entity ->
             providerSnapshotRepository.getSnapshot(entity.id)?.toLegacyProvider()
-        }.filter { provider ->
+        }.also { cache?.providers = it }
+    }
+
+    /** Full catalog scans are only name/URL fallbacks; load each at most once per apply pass. */
+    private suspend fun <T> cachedCatalog(
+        providerId: Long,
+        select: (RestorePassCache) -> ConcurrentHashMap<Long, List<T>>,
+        load: suspend () -> List<T>
+    ): List<T> {
+        val cache = currentCoroutineContext()[RestorePassCache]?.let(select) ?: return load()
+        cache[providerId]?.let { return it }
+        return load().also { cache[providerId] = it }
+    }
+
+    /** Per-pass memo of provider snapshots and full catalog reads, carried in the coroutine context. */
+    private class RestorePassCache : AbstractCoroutineContextElement(RestorePassCache) {
+        companion object Key : CoroutineContext.Key<RestorePassCache>
+        val channels = ConcurrentHashMap<Long, List<ChannelEntity>>()
+        val movies = ConcurrentHashMap<Long, List<MovieEntity>>()
+        val series = ConcurrentHashMap<Long, List<SeriesEntity>>()
+        val episodes = ConcurrentHashMap<Long, List<EpisodeEntity>>()
+        @Volatile var providers: List<LegacyProvider>? = null
+    }
+
+    private suspend fun resolveProviderId(reference: BackupProviderReference): Long? {
+        val matches = knownProviders().filter { provider ->
             normalizeUrl(provider.serverUrl) == normalizeUrl(reference.serverUrl) &&
                 (reference.providerType == null || provider.type == reference.providerType) &&
                 provider.username.trim() == reference.username.trim() &&
@@ -643,24 +773,24 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             ContentType.LIVE -> {
                 remoteLong?.let { channelDao.getByStreamId(providerId, it) }
                     ?.let { ResolvedContent(it.id, ContentType.LIVE) }
-                    ?: channelDao.getByProviderSync(providerId)
+                    ?: cachedCatalog(providerId, { it.channels }) { channelDao.getByProviderSync(providerId) }
                         .resolveUnique(reference, { it.name }, { it.streamUrl })
                         ?.let { ResolvedContent(it.id, ContentType.LIVE) }
             }
             ContentType.VOD, ContentType.MOVIE -> {
                 remoteLong?.let { movieDao.getByStreamId(providerId, it) }
                     ?.let { ResolvedContent(it.id, ContentType.MOVIE) }
-                    ?: movieDao.getByProviderSync(providerId)
+                    ?: cachedCatalog(providerId, { it.movies }) { movieDao.getByProviderSync(providerId) }
                         .resolveUnique(reference, { it.name }, { it.streamUrl })
                         ?.let { ResolvedContent(it.id, ContentType.MOVIE) }
             }
             ContentType.SERIES -> {
-                val rows = seriesDao.getByProviderSync(providerId)
-                rows.filter {
-                    it.providerSeriesId == reference.remoteContentId ||
-                        (remoteLong != null && it.seriesId == remoteLong)
-                }.singleOrNull()?.let { ResolvedContent(it.id, ContentType.SERIES) }
-                    ?: rows.resolveUnique(reference, { it.name }, { null })
+                // Indexed lookups first; the full table is only a name fallback.
+                (seriesDao.getByProviderSeriesId(providerId, reference.remoteContentId)
+                    ?: remoteLong?.let { seriesDao.getBySeriesId(providerId, it) })
+                    ?.let { ResolvedContent(it.id, ContentType.SERIES) }
+                    ?: cachedCatalog(providerId, { it.series }) { seriesDao.getByProviderSync(providerId) }
+                        .resolveUnique(reference, { it.name }, { null })
                         ?.let { ResolvedContent(it.id, ContentType.SERIES) }
             }
             ContentType.SERIES_EPISODE -> {
@@ -679,7 +809,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                     val candidates = if (parentSeriesId != null) {
                         episodeDao.getEntitiesBySeriesSync(parentSeriesId)
                     } else {
-                        episodeDao.getByProviderSync(providerId)
+                        cachedCatalog(providerId, { it.episodes }) { episodeDao.getByProviderSync(providerId) }
                     }
                     candidates.resolveUnique(reference, { it.title }, { it.streamUrl })
                 }
@@ -706,17 +836,19 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         failedCount = failedCount + other.failedCount
     )
 
+    /** URL keys ignore volatile tokens; titles keep restore's trim + lowercase comparison. */
     private fun <T> List<T>.resolveUnique(
         reference: PortableContentReference,
         name: (T) -> String,
         url: (T) -> String?
-    ): T? {
-        reference.urlFallback?.takeIf { it.isNotBlank() }?.let { expected ->
-            filter { url(it) == expected }.singleOrNull()?.let { return it }
-        }
-        val expectedName = reference.name?.normalized()?.takeIf { it.isNotBlank() } ?: return null
-        return filter { name(it).normalized() == expectedName }.singleOrNull()
-    }
+    ): T? = CatalogContentMatcher.resolveUnique(
+        candidates = this,
+        expectedUrl = reference.urlFallback,
+        expectedName = reference.name,
+        name = name,
+        url = url,
+        nameKey = CatalogContentMatcher::basicTitleKey
+    )
 
     private fun String.normalized(): String = trim().lowercase(Locale.ROOT)
 
@@ -737,5 +869,17 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         const val SECTION_SEARCH_HISTORY = "SEARCH_HISTORY"
         const val SECTION_REPLACE_SCOPE = "REPLACE_SCOPE"
         const val LEGACY_LOCAL_ID_PREFIX = "legacy-local-id:"
+        const val FINISHED_JOB_RETENTION_MS = 30L * 24 * 60 * 60 * 1000
+
+        /** Replace scopes whose clear and apply only touch Room, so they can run in one transaction. */
+        val DATABASE_SCOPES = setOf(
+            SECTION_FAVORITES,
+            SECTION_CUSTOM_GROUPS,
+            SECTION_PLAYBACK_HISTORY,
+            SECTION_PROTECTED_CONTENT,
+            SECTION_CONTENT_PREFERENCES,
+            SECTION_MANUAL_EPG,
+            SECTION_SEARCH_HISTORY
+        )
     }
 }

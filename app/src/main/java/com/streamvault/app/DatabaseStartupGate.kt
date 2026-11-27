@@ -24,9 +24,9 @@ import javax.inject.Singleton
 sealed interface DatabaseStartupState {
     data object Opening : DatabaseStartupState
     data object Ready : DatabaseStartupState
+    /** [errorType] is diagnostic only; the user-facing text is a localized string resource. */
     data class Failed(
-        val errorType: String,
-        val userMessage: String = "The local database could not be upgraded. Your data was not deleted."
+        val errorType: String
     ) : DatabaseStartupState
 }
 

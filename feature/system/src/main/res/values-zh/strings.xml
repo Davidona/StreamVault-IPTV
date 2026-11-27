@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">刷新</string>
     <string name="plugins_save_configuration">保存</string>
 <string name="welcome_dont_ask_again">不再询问</string>
+    <string name="downloads_delete_failed">无法删除下载。</string>
+    <string name="downloads_resume_failed">无法继续下载。</string>
+    <string name="download_folder_permission_failed">无法保留此文件夹的访问权限。请选择其他文件夹。</string>
+    <string name="plugins_install_url_dialog_subtitle">输入 APK 直接链接。StreamVault 将下载并打开安装程序。</string>
+    <string name="plugins_apk_url_label">插件 APK 链接</string>
+    <string name="plugins_installing">正在安装...</string>
+    <string name="plugins_download_and_install">下载并安装</string>
+    <string name="plugins_settings_need_attention">保存前需要检查部分插件设置。</string>
+    <string name="plugins_actions_title">操作</string>
+    <string name="plugins_enter_apk_url">请先输入插件 APK 链接</string>
+    <string name="plugins_preparing_installer">正在准备插件安装程序...</string>
+    <string name="plugins_preparing_apk">正在准备所选 APK...</string>
+    <string name="plugins_installer_opened">已打开插件安装程序</string>
+    <string name="plugins_activating">正在启用 %1$s...</string>
+    <string name="plugins_deactivating">正在停用 %1$s...</string>
+    <string name="plugins_review_settings">请检查突出显示的插件设置</string>
+    <string name="plugins_operation_running">插件操作仍在运行</string>
 </resources>

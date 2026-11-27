@@ -113,6 +113,132 @@ class StreamVaultDatabaseMigrationTest {
     }
 
     @Test
+    fun migrate93To94_addsNullableXtreamServerTimezone() {
+        val databaseName = "streamvault-migrate-93-94-server-timezone"
+        val database = migrationTestHelper.createDatabase(databaseName, 93)
+        database.execSQL(
+            "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) " +
+                "VALUES (9401, 'Migration Provider', 'XTREAM_CODES', 1, 'ACTIVE', 0, 0)"
+        )
+        database.execSQL(
+            "INSERT INTO provider_account_runtime (provider_id, max_connections, expiration_date, api_version, " +
+                "allowed_output_formats_json, catalog_layout, catalog_layout_detection_version, observed_at) " +
+                "VALUES (9401, 3, 1700000000000, '2.0', '[\"m3u8\"]', 'SPLIT', 1, 42)"
+        )
+        database.close()
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            databaseName,
+            94,
+            true,
+            StreamVaultDatabase.MIGRATION_93_94
+        )
+        migrated.query(
+            "SELECT max_connections, api_version, observed_at, server_timezone " +
+                "FROM provider_account_runtime WHERE provider_id = 9401"
+        ).use { cursor ->
+            assertEquals(true, cursor.moveToFirst())
+            assertEquals(3, cursor.getInt(0))
+            assertEquals("2.0", cursor.getString(1))
+            assertEquals(42L, cursor.getLong(2))
+            assertTrue(cursor.isNull(3))
+        }
+        migrated.query("PRAGMA foreign_key_check(provider_account_runtime)").use { cursor ->
+            assertFalse(cursor.moveToFirst())
+        }
+        migrated.close()
+    }
+
+    @Test
+    fun migrate94To95_storesStableContentKeysAndRebuildsChannelPreferences() {
+        val databaseName = "streamvault-migrate-94-95-content-identity"
+        val database = migrationTestHelper.createDatabase(databaseName, 94)
+        database.execSQL(
+            "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) " +
+                "VALUES (9501, 'Migration Provider', 'XTREAM_CODES', 1, 'ACTIVE', 0, 0)"
+        )
+        database.execSQL(
+            "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
+                "provider_id, is_adult, is_user_protected, logical_group_id, error_count, sync_fingerprint, " +
+                "catch_up_correction_seconds) VALUES (95100, 5001, 'News', 'http://h/live/5001.ts', 1, 0, 0, " +
+                "9501, 0, 0, '', 0, 'fp', 0)"
+        )
+        database.execSQL(
+            "INSERT INTO series (id, series_id, provider_series_id, name, rating, last_modified, provider_id, " +
+                "is_adult, is_user_protected, sync_fingerprint, cache_state, detail_hydrated_at, remote_stale_at, " +
+                "catalog_origin) VALUES (95300, 71, NULL, 'Show', 0.0, 0, 9501, 0, 0, 'fp', 'SUMMARY_ONLY', 0, 0, 'NATIVE')"
+        )
+        database.execSQL(
+            "INSERT INTO episodes (id, episode_id, title, episode_number, season_number, stream_url, duration_seconds, " +
+                "rating, series_id, provider_id, watch_progress, last_watched_at, is_adult, is_user_protected) " +
+                "VALUES (95400, 9001, 'Pilot', 1, 1, 'http://h/ep/9001.mkv', 0, 0.0, 95300, 9501, 0, 0, 0, 0)"
+        )
+        database.execSQL("INSERT INTO favorites VALUES (1, 9501, 95100, 'LIVE', 0, NULL, 0, 1)")
+        database.execSQL("INSERT INTO favorites VALUES (2, 9501, 95999, 'LIVE', 1, NULL, 0, 1)")
+        database.execSQL(
+            "INSERT INTO playback_history VALUES (1, 95400, 'SERIES_EPISODE', 9501, 'Pilot', NULL, " +
+                "'http://h/ep/9001.mkv', 10, 100, 5, 1, 'IN_PROGRESS', 95300, 1, 1)"
+        )
+        database.execSQL(
+            "INSERT INTO playback_history VALUES (2, 95401, 'SERIES_EPISODE', 9501, 'Gone', NULL, " +
+                "'http://h/ep/gone.mkv', 10, 100, 6, 1, 'IN_PROGRESS', 95300, 1, 2)"
+        )
+        database.execSQL("INSERT INTO channel_preferences VALUES (11, 95100, '16:9', 120, 77)")
+        database.close()
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            databaseName,
+            95,
+            true,
+            StreamVaultDatabase.MIGRATION_94_95
+        )
+        migrated.query("SELECT id, remote_content_id, match_title FROM favorites ORDER BY id").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("5001", cursor.getString(1))
+            assertEquals("News", cursor.getString(2))
+            assertTrue(cursor.moveToNext())
+            assertTrue(cursor.isNull(1))
+            assertTrue(cursor.isNull(2))
+        }
+        migrated.query(
+            "SELECT remote_content_id, parent_remote_content_id FROM playback_history ORDER BY id"
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("9001", cursor.getString(0))
+            assertEquals("71", cursor.getString(1))
+            assertTrue(cursor.moveToNext())
+            assertTrue(cursor.isNull(0))
+            assertEquals("71", cursor.getString(1))
+        }
+        migrated.query(
+            "SELECT provider_id, channel_id, remote_content_id, aspect_ratio, audio_video_offset_ms " +
+                "FROM channel_preferences WHERE id = 11"
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(9501L, cursor.getLong(0))
+            assertEquals(95100L, cursor.getLong(1))
+            assertEquals("5001", cursor.getString(2))
+            assertEquals("16:9", cursor.getString(3))
+            assertEquals(120, cursor.getInt(4))
+        }
+        migrated.query("SELECT m3u_identity_version FROM sync_metadata").use { cursor ->
+            assertFalse(cursor.moveToFirst())
+        }
+        listOf("favorites", "playback_history", "channel_preferences", "sync_metadata").forEach { table ->
+            migrated.query("PRAGMA foreign_key_check($table)").use { cursor ->
+                assertFalse(cursor.moveToFirst())
+            }
+        }
+        // The preference survives its channel row and still cascades with the provider.
+        migrated.execSQL("PRAGMA foreign_keys = ON")
+        migrated.execSQL("DELETE FROM channels WHERE id = 95100")
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channel_preferences"))
+        migrated.execSQL("DELETE FROM providers WHERE id = 9501")
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_preferences"))
+        migrated.close()
+    }
+
+    @Test
     fun migrate89To90_preservesCatalogRowsAndAddsCatchUpMetadataColumns() {
         val databaseName = "streamvault-migrate-89-90-catchup"
         val database = migrationTestHelper.createDatabase(databaseName, 89)

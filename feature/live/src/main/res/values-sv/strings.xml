@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">Snooker</string>
     <string name="live_sports_darts">Dart</string>
     <string name="live_sports_cycling">Cykling</string>
-    <string name="epg_recording_scheduled_notice">Inspelning schemalagd: %1$s</string>     <string name="epg_recording_failed_notice">Inspelningen kunde inte schemalÃ¤ggas</string>
+    <string name="epg_recording_scheduled_notice">Inspelning schemalagd: %1$s</string>     <string name="epg_recording_failed_notice">Inspelningen kunde inte schemaläggas</string>
     <string name="live_order_saved">Kanalordningen har sparats</string>
     <string name="live_order_save_failed">Det gick inte att spara kanalordningen. Försök igen.</string>
     <string name="live_order_conflict">Ordningen har ändrats någon annanstans. Avbryt och öppna igen för att läsa in på nytt.</string>
@@ -364,4 +364,43 @@
     <string name="live_order_jump_to_position">Gå till den här positionen</string>
     <string name="home_recent_ordering_hint">Kanalerna sorteras efter när de senast visades, med den senaste först. När du tittar på en kanal flyttas den högst upp.</string>
     <string name="live_channel_count">%1$d kanaler</string>
+    <string name="live_parental_pin_not_set">Ingen föräldra-PIN har angetts. Skapa en under Inställningar &gt; Sekretess för att öppna skyddat innehåll.</string>
+    <string name="live_parental_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
+    <string name="epg_updated_just_now">Uppdaterades nyss</string>
+    <string name="epg_updated_minutes_ago">%1$d min sedan</string>
+    <string name="epg_source_combined_m3u">Kombinerad M3U</string>
+    <string name="epg_source_m3u_playlist">M3U-spellista</string>
+    <string name="epg_archive_summary_combined">Tablåuppgifter slås ihop från varje medlemsspellistas egna EPG-källor.</string>
+    <string name="epg_archive_summary_xtream">Xtream-uppspelning i efterhand beror på kanaler med arkiv och giltiga ström-ID:n för återuppspelning från leverantören.</string>
+    <string name="epg_archive_summary_m3u_limited">M3U-uppspelning i efterhand är begränsad: arkivet beror på leverantörens mallar, och utan XMLTV är täckningen sämre.</string>
+    <string name="epg_archive_summary_m3u">M3U-uppspelning i efterhand beror på leverantörens catch-up-mall och matchande tablådata.</string>
+    <string name="epg_archive_summary_stalker_fallback">Portaltablån använder Stalker-data vid behov när XMLTV inte är tillgängligt.</string>
+    <string name="epg_archive_summary_stalker">Tablån kombinerar valfri XMLTV med Stalker-portaldata vid behov.</string>
+    <string name="epg_archive_summary_jellyfin_server">Jellyfin-uppspelning i efterhand beror på att serverns tablådata är ifylld.</string>
+    <string name="epg_archive_summary_jellyfin_xmltv">Jellyfin-uppspelning i efterhand kombinerar serverns tablådata med valfri XMLTV-import.</string>
+    <string name="epg_reminder_not_delivered">Påminnelsen för %1$s levererades inte: %2$s</string>
+    <string name="epg_reminder_reason_default">Aviseringen godkändes inte.</string>
+    <string name="home_msg_added_to_group">%1$s lades till i %2$s</string>
+    <string name="home_msg_removed_from_group">%1$s togs bort från %2$s</string>
+    <string name="home_msg_moved_to_movies">”%1$s” flyttades till Filmer</string>
+    <string name="home_msg_moved_to_series">”%1$s” flyttades till Serier</string>
+    <string name="home_msg_m3u_rule_saved">M3U-kategoriregeln sparades</string>
+    <string name="home_msg_set_default">”%1$s” angavs som standard</string>
+    <string name="home_msg_category_locked">”%1$s” låstes</string>
+    <string name="home_msg_category_unlocked">”%1$s” låstes upp</string>
+    <string name="home_msg_lock_failed">Det gick inte att uppdatera kategorilåset</string>
+    <string name="home_msg_category_hidden">Kategorin ”%1$s” har dolts</string>
+    <string name="home_reorder_hint_dragging">UPP/NER för att flytta.\nOK för att släppa.</string>
+    <string name="home_reorder_hint_idle">OK för att ta tag i kanalen.</string>
+    <string name="category_row_see_all">Visa alla</string>
+    <string name="badge_recording">Inspelning</string>
+    <string name="badge_scheduled">Schemalagd</string>
+    <string name="category_rename_title">Byt namn på kategori</string>
+    <string name="category_name_hint">Kategorinamn</string>
+    <string name="category_delete_title">Radera kategori</string>
+    <string name="category_delete_message">Den här åtgärden kan inte ångras.</string>
+    <string name="epg_source_xtream">Xtream Codes</string>
+    <string name="epg_source_stalker">Stalker/MAG Portal</string>
+    <string name="epg_source_jellyfin">Jellyfin</string>
+    <string name="epg_recording_scheduled_time_limit_notice">Inspelning schemalagd: %1$s. Android begränsar inspelning i bakgrunden till 6 timmar per dag, så den kan stoppas i förtid. Gränsen återställs när appen öppnas.</string>
 </resources>

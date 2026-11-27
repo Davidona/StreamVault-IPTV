@@ -49,6 +49,8 @@ internal fun localizedRecordingFailureReason(reason: String?): String? {
     return when (value) {
         RecordingFailureReasonCodes.LIVE_CAPTURE_OUTPUT_TOO_SLOW ->
             stringResource(R.string.settings_recording_failure_output_too_slow)
+        RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT ->
+            stringResource(R.string.settings_recording_failure_time_limit)
         else -> value
     }
 }
@@ -95,23 +97,25 @@ public fun RecordingActionButton(
     }
 }
 
+@Composable
 public fun formatRecordingSourceType(sourceType: RecordingSourceType): String = when (sourceType) {
     RecordingSourceType.TS -> "TS"
     RecordingSourceType.HLS -> "HLS"
     RecordingSourceType.DASH -> "DASH"
-    RecordingSourceType.UNKNOWN -> "Auto"
+    RecordingSourceType.UNKNOWN -> stringResource(R.string.settings_quality_cap_auto)
 }
 
+@Composable
 public fun formatRecordingFailureCategory(category: RecordingFailureCategory): String = when (category) {
-    RecordingFailureCategory.NONE -> "None"
-    RecordingFailureCategory.NETWORK -> "Network"
-    RecordingFailureCategory.STORAGE -> "Storage"
-    RecordingFailureCategory.AUTH -> "Auth"
-    RecordingFailureCategory.TOKEN_EXPIRED -> "Token"
+    RecordingFailureCategory.NONE -> stringResource(R.string.settings_recording_padding_none)
+    RecordingFailureCategory.NETWORK -> stringResource(R.string.settings_recording_failure_cat_network)
+    RecordingFailureCategory.STORAGE -> stringResource(R.string.settings_live_timeshift_backend_storage)
+    RecordingFailureCategory.AUTH -> stringResource(R.string.settings_recording_failure_cat_auth)
+    RecordingFailureCategory.TOKEN_EXPIRED -> stringResource(R.string.settings_recording_failure_cat_token)
     RecordingFailureCategory.DRM_UNSUPPORTED -> "DRM"
-    RecordingFailureCategory.FORMAT_UNSUPPORTED -> "Format"
-    RecordingFailureCategory.SCHEDULE_CONFLICT -> "Conflict"
-    RecordingFailureCategory.PROVIDER_LIMIT -> "Connection limit"
-    RecordingFailureCategory.UNKNOWN -> "Unknown"
+    RecordingFailureCategory.FORMAT_UNSUPPORTED -> stringResource(R.string.settings_recording_failure_cat_format)
+    RecordingFailureCategory.SCHEDULE_CONFLICT -> stringResource(R.string.settings_recording_failure_cat_conflict)
+    RecordingFailureCategory.PROVIDER_LIMIT -> stringResource(R.string.settings_recording_failure_cat_connection_limit)
+    RecordingFailureCategory.UNKNOWN -> stringResource(R.string.settings_status_unknown)
 }
 

@@ -303,7 +303,7 @@ class JellyfinProvider @Inject constructor(
             },
             categoryId = MOVIE_CATEGORY_ID,
             categoryName = "Movies",
-            streamUrl = buildStreamUrl(provider.serverUrl, remoteId),
+            streamUrl = buildStreamUrl(provider.serverUrl, remoteId, item.primaryMediaSource?.id),
             containerExtension = item.primaryMediaSource?.container?.takeIf { it.isNotBlank() },
             plot = item.overview,
             genre = item.genres?.joinToString(", "),
@@ -352,7 +352,7 @@ class JellyfinProvider @Inject constructor(
             title = item.name.orEmpty(),
             episodeNumber = item.indexNumber ?: 0,
             seasonNumber = item.parentIndexNumber ?: 0,
-            streamUrl = buildStreamUrl(provider.serverUrl, remoteId),
+            streamUrl = buildStreamUrl(provider.serverUrl, remoteId, item.primaryMediaSource?.id),
             containerExtension = item.primaryMediaSource?.container?.takeIf { it.isNotBlank() },
             coverUrl = buildImageUrl(provider.serverUrl, provider.id, remoteId, "Primary", item.imageTags?.get("Primary")),
             plot = item.overview,
@@ -459,8 +459,19 @@ class JellyfinProvider @Inject constructor(
         return "$normalized$path${if (qs.isNotBlank()) "?$qs" else ""}"
     }
 
-    private fun buildStreamUrl(baseUrl: String, itemId: String): String =
-        "${baseUrl.trimEnd('/')}/Videos/$itemId/stream"
+    /**
+     * `static=true` asks Jellyfin to serve the original file (direct play) instead of starting a
+     * transcode with default settings; `MediaSourceId` picks the version when an item has several.
+     */
+    private fun buildStreamUrl(baseUrl: String, itemId: String, mediaSourceId: String?): String =
+        buildUrl(
+            baseUrl,
+            "/Videos/$itemId/stream",
+            buildMap {
+                put("static", "true")
+                mediaSourceId?.takeIf { it.isNotBlank() }?.let { put("MediaSourceId", it) }
+            }
+        )
 
     private fun buildImageUrl(baseUrl: String, providerId: Long, itemId: String, imageType: String, tag: String?, imageIndex: Int? = null): String {
         val qs = buildList {

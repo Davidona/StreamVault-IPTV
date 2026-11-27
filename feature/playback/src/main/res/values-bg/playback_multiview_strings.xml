@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Сериозно</string>
     <string name="multiview_thermal_critical">Критично</string>
     <string name="multiview_low_memory_warning">Натоварването на паметта е високо. Допълнителните слотове остават в готовност, докато възпроизвеждането се стабилизира.</string>
+    <string name="multiview_controls_title">Управление на разделения екран</string>
+    <string name="multiview_standby_active">Режим на готовност е активен</string>
+    <string name="multiview_presets_heading">Предварителни настройки</string>
+    <string name="multiview_preset_label_count">Предварителна настройка %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Изберете категория, после канал</string>
+    <string name="multiview_search_categories_hint">Търсене на категории…</string>
+    <string name="multiview_search_channels_hint">Търсене на канали…</string>
+    <string name="multiview_no_categories">Не са намерени категории</string>
+    <string name="multiview_no_channels">Не са намерени канали</string>
+    <string name="multiview_replace_back">Назад</string>
+    <string name="multiview_held_provider_limit">Задържан заради ограничението на връзките на доставчика (макс. потоци: %1$d).</string>
+    <string name="multiview_held_device_policy">Задържан от политиката „%1$s“ за това ниво на устройството.</string>
+    <string name="multiview_throttled_thermal">Високата температура принуди разделения екран да държи допълнителните позиции в готовност.</string>
+    <string name="multiview_throttled_load">Продължителното натоварване принуди разделения екран да намали активните декодери на това устройство.</string>
+    <string name="multiview_reco_thermal">Устройството е под термичен натиск. Дръжте разделения екран в режим „%1$s“ и ограничете активното възпроизвеждане до %2$d позиции.</string>
+    <string name="multiview_reco_load">Продължителното натоварване на декодирането е високо. Позициите в готовност защитават по-слабите устройства с Android TV от засичане.</string>
+    <string name="multiview_reco_stabilizing">Възпроизвеждането се стабилизира. Разделеният екран ще възстанови още активни позиции, когато загубените кадри и буферирането се нормализират.</string>
+    <string name="multiview_reco_healthy">Данните за работата са в ред. Това устройство може да се справи с текущото натоварване на разделения екран.</string>
+    <string name="multiview_tier_low">Ниско</string>
+    <string name="multiview_tier_mid">Средно</string>
+    <string name="multiview_tier_high">Високо</string>
 </resources>

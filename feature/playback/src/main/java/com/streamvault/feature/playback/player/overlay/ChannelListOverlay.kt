@@ -60,7 +60,11 @@ fun ChannelListOverlay(
     val recentItemCount = if (recentChannels.isEmpty()) 0 else 1
     val layoutDirection = LocalLayoutDirection.current
 
-    LaunchedEffect(currentChannelId, channels, recentItemCount) {
+    // Keyed on emptiness, not the list instance: EPG or Recent refreshes re-emit `channels` and must
+    // not pull focus back to the playing channel while the user is browsing. It still re-runs when
+    // the list first fills in or the playing channel changes.
+    val hasChannels = channels.isNotEmpty()
+    LaunchedEffect(currentChannelId, hasChannels) {
         if (channels.isNotEmpty()) {
             listState.scrollToItem((currentIndex - 2).coerceAtLeast(0) + recentItemCount)
         }

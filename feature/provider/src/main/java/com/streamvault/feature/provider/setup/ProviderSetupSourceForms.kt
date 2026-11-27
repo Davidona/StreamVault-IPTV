@@ -91,7 +91,7 @@ internal fun StalkerProviderForm(
     ProviderTextField(
         value = serverUrl,
         onValueChange = onServerUrlChange,
-        placeholder = "Portal URL",
+        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_portal_url_hint),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,

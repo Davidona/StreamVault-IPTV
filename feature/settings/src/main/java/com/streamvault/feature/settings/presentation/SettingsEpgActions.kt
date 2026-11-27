@@ -1,8 +1,11 @@
 package com.streamvault.feature.settings.presentation
 
+import android.content.Context
+import androidx.annotation.StringRes
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.repository.EpgSourceRepository
+import com.streamvault.feature.settings.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -13,7 +16,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 class SettingsEpgActions(
     private val epgSourceRepository: EpgSourceRepository,
-    private val uiState: MutableStateFlow<SettingsUiState>
+    private val uiState: MutableStateFlow<SettingsUiState>,
+    private val appContext: Context
 ) {
     // Tracks the active assignment-collector job per provider so recompositions
     // cancel the old coroutine rather than leaking it in viewModelScope.
@@ -35,7 +39,7 @@ class SettingsEpgActions(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to load EPG assignments")
+                showUnexpectedError(error, R.string.settings_epg_msg_load_assignments_failed)
             }
         }
     }
@@ -71,7 +75,7 @@ class SettingsEpgActions(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to add EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_add_source_failed)
                 onError()
             }
         }
@@ -108,18 +112,18 @@ class SettingsEpgActions(
                 val refreshResult = epgSourceRepository.refreshSource(source.id)
                 if (refreshResult is Result.Error) {
                     uiState.update {
-                        it.copy(userMessage = "Timezone saved, but refresh failed: ${refreshResult.message}")
+                        it.copy(userMessage = appContext.getString(R.string.settings_epg_msg_timezone_refresh_failed, refreshResult.message))
                     }
                     onError()
                 } else {
                     refreshLoadedResolutionSummaries(affectedProviders)
-                    uiState.update { it.copy(userMessage = "EPG timezone updated") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_epg_msg_timezone_updated)) }
                     onSuccess()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to update EPG timezone")
+                showUnexpectedError(error, R.string.settings_epg_msg_update_timezone_failed)
                 onError()
             }
         }
@@ -137,7 +141,7 @@ class SettingsEpgActions(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to delete EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_delete_source_failed)
             }
         }
     }
@@ -153,7 +157,7 @@ class SettingsEpgActions(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to update EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_update_source_failed)
             }
         }
     }
@@ -172,7 +176,7 @@ class SettingsEpgActions(
                 uiState.update {
                     it.copy(
                         refreshingEpgSourceIds = it.refreshingEpgSourceIds - sourceId,
-                        userMessage = if (result is Result.Error) result.message else "EPG source refreshed"
+                        userMessage = if (result is Result.Error) result.message else appContext.getString(R.string.settings_epg_msg_source_refreshed)
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -180,7 +184,7 @@ class SettingsEpgActions(
                 throw cancelled
             } catch (error: Exception) {
                 uiState.update { it.copy(refreshingEpgSourceIds = it.refreshingEpgSourceIds - sourceId) }
-                showUnexpectedError(error, "Failed to refresh EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_refresh_source_failed)
             }
         }
     }
@@ -212,7 +216,7 @@ class SettingsEpgActions(
                 throw cancelled
             } catch (error: Exception) {
                 uiState.update { it.copy(refreshingEpgSourceIds = it.refreshingEpgSourceIds - epgSourceId) }
-                showUnexpectedError(error, "Failed to assign EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_assign_source_failed)
             }
         }
     }
@@ -225,7 +229,7 @@ class SettingsEpgActions(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to remove EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_remove_source_failed)
             }
         }
     }
@@ -247,7 +251,7 @@ class SettingsEpgActions(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to reorder EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_reorder_source_failed)
             }
         }
     }
@@ -269,7 +273,7 @@ class SettingsEpgActions(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showUnexpectedError(error, "Failed to reorder EPG source")
+                showUnexpectedError(error, R.string.settings_epg_msg_reorder_source_failed)
             }
         }
     }
@@ -310,7 +314,9 @@ class SettingsEpgActions(
         }
     }
 
-    private fun showUnexpectedError(error: Exception, fallbackMessage: String) {
-        uiState.update { it.copy(userMessage = error.message?.takeIf(String::isNotBlank) ?: fallbackMessage) }
+    private fun showUnexpectedError(error: Exception, @StringRes fallbackMessage: Int) {
+        uiState.update {
+            it.copy(userMessage = error.message?.takeIf(String::isNotBlank) ?: appContext.getString(fallbackMessage))
+        }
     }
 }

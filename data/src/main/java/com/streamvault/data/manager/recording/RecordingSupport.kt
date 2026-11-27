@@ -144,10 +144,9 @@ internal fun sanitizeRecordingFileName(
 ): String {
     val formatter = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US)
     val startLabel = formatter.format(Date(startMs))
-    val safeChannel = channelName.replace(Regex("[^a-zA-Z0-9_ -]"), "_").trim().ifBlank { "Channel" }
+    val safeChannel = sanitizeRecordingNamePart(channelName).ifBlank { "Channel" }
     val safeProgram = programTitle
-        ?.replace(Regex("[^a-zA-Z0-9_ -]"), "_")
-        ?.trim()
+        ?.let(::sanitizeRecordingNamePart)
         ?.takeIf { it.isNotBlank() }
         ?: "Program"
     val rendered = pattern
@@ -155,6 +154,38 @@ internal fun sanitizeRecordingFileName(
         .replace("ProgramTitle", safeProgram)
         .replace("yyyy-MM-dd_HH-mm", startLabel)
     return if (rendered.endsWith(".ts", ignoreCase = true)) rendered else "$rendered.ts"
+}
+
+/** Characters that are illegal in file names on Android, FAT/exFAT USB storage, SAF providers or SMB. */
+private val ILLEGAL_RECORDING_NAME_CHARS = Regex("[\\\\/:*?\"<>|\\p{Cc}]")
+/** Keeps each name part well below the 255-byte file-name limit once combined with the date and suffix. */
+internal const val MAX_RECORDING_NAME_PART_BYTES = 90
+
+/**
+ * Keeps letters of every script (Arabic, Hebrew, Cyrillic, CJK, ...) readable and replaces only
+ * characters that file systems reject. Leading and trailing dots and spaces are trimmed, and the
+ * result is cut to [MAX_RECORDING_NAME_PART_BYTES] UTF-8 bytes on a code point boundary.
+ */
+internal fun sanitizeRecordingNamePart(raw: String): String {
+    val cleaned = raw.replace(ILLEGAL_RECORDING_NAME_CHARS, "_").trim { it == '.' || it.isWhitespace() }
+    return cleaned.truncateUtf8Bytes(MAX_RECORDING_NAME_PART_BYTES).trimEnd { it == '.' || it.isWhitespace() }
+}
+
+private fun String.truncateUtf8Bytes(maxBytes: Int): String {
+    if (toByteArray(Charsets.UTF_8).size <= maxBytes) return this
+    val builder = StringBuilder()
+    var bytes = 0
+    var index = 0
+    while (index < length) {
+        val codePoint = codePointAt(index)
+        val charCount = Character.charCount(codePoint)
+        val codePointBytes = substring(index, index + charCount).toByteArray(Charsets.UTF_8).size
+        if (bytes + codePointBytes > maxBytes) break
+        builder.append(this, index, index + charCount)
+        bytes += codePointBytes
+        index += charCount
+    }
+    return builder.toString()
 }
 
 internal fun resolveStorageDetails(
@@ -213,9 +244,7 @@ internal fun createOutputTarget(
             ?.takeIf { it.isNotBlank() }
             ?.let(::File)
             ?: defaultRecordingDirectory(context)
-        val outputFile = File(baseDirectory, fileName)
-        outputFile.parentFile?.mkdirs()
-        return RecordingOutputTarget.FileTarget(outputFile)
+        return RecordingOutputTarget.FileTarget(createUniqueRecordingFile(baseDirectory, fileName))
     }
 
     val uri = Uri.parse(treeUri)
@@ -231,6 +260,25 @@ internal fun createOutputTarget(
     val document = documentTree.createFile("video/mp2t", candidateName.removeSuffix(".ts"))
     requireNotNull(document?.uri) { "Failed to create recording file." }
     return RecordingOutputTarget.DocumentTarget(document.uri, "${documentTree.name ?: "Recordings"}/$candidateName")
+}
+
+/**
+ * Reserves a file name that no other recording uses, like the SAF and SMB branches do. The file is
+ * created atomically, so two runs that render the same name never write (or later delete) one file.
+ */
+internal fun createUniqueRecordingFile(baseDirectory: File, fileName: String): File {
+    val baseName = fileName.removeSuffix(".ts")
+    var candidate = File(baseDirectory, fileName)
+    var counter = 1
+    while (true) {
+        candidate.parentFile?.mkdirs()
+        if (candidate.createNewFile()) return candidate
+        candidate = File(baseDirectory, "${baseName}_$counter.ts")
+        counter++
+        if (counter > 10_000) {
+            throw java.io.IOException("Could not choose a unique recording file name.")
+        }
+    }
 }
 
 internal fun deleteOutputTarget(

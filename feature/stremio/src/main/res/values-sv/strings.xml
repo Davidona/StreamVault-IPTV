@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Säkerhet: Parkopplingen skickar inloggningsuppgifter okrypterade via ditt lokala nätverk. Använd endast ett privat Wi-Fi-nätverk som du litar på.</string>
     <string name="stremio_phone_qr_complete">Tillagd</string>
     <string name="stremio_phone_qr_error">Fel</string>
+    <string name="stremio_phone_qr_expired">Den här QR-koden har gått ut. Visa en ny kod för att fortsätta.</string>
     <string name="stremio_item_videos">Videor</string>
     <string name="stremio_guide">Programguide</string>
     <string name="stremio_today">I dag</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Anslut en körande Stremio Service för att spela upp arkiv, FTP och Usenet.</string>
     <string name="stremio_service_required">Konfigurera Stremio Service.</string>
     <string name="stremio_service_save">Spara</string>
+    <string name="stremio_parental_pin_not_set">Ingen föräldra-PIN har angetts. Skapa en under Inställningar &gt; Sekretess för att öppna skyddat innehåll.</string>
+    <string name="stremio_parental_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
 </resources>

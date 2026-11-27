@@ -120,6 +120,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.feature.live.R
+import com.streamvault.feature.live.parentalPinRejectedMessage
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
 import kotlinx.coroutines.launch
@@ -209,7 +210,9 @@ fun LiveEpgScreen(
     )
     val returnRoute = remember(uiState.selectedCategoryId, uiState.guideAnchorTime, uiState.showFavoritesOnly) {
         LiveRoutePatterns.epg(
-            categoryId = uiState.selectedCategoryId.takeIf { it != ChannelRepository.ALL_CHANNELS_ID },
+            // All Channels is encoded explicitly (it is not the "no category" sentinel -1), so a
+            // recreated guide does not fall back to the startup default category.
+            categoryId = uiState.selectedCategoryId,
             anchorTime = uiState.guideAnchorTime,
             favoritesOnly = uiState.showFavoritesOnly
         )
@@ -690,7 +693,11 @@ fun LiveEpgScreen(
                         pendingLockedAction = null
                         action?.let(::executeLockedGuideAction)
                     } else {
-                        pinError = incorrectPinMessage
+                        pinError = parentalPinRejectedMessage(
+                            context,
+                            viewModel.explainRejectedPin(),
+                            incorrectPinMessage
+                        )
                     }
                 }
             },

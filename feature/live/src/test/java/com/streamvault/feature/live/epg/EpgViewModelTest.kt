@@ -117,6 +117,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsWithoutErrors(any(), any())).thenReturn(flowOf(emptyList()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(programReminderManager.observeUpcomingReminders()).thenReturn(flowOf(emptyList()))
+        whenever(application.getString(any())).thenAnswer { "resource-${it.arguments[0]}" }
+        whenever(application.getString(any(), any())).thenAnswer { "resource-${it.arguments[0]}" }
     }
 
     @After
@@ -181,6 +183,18 @@ class EpgViewModelTest {
         whenever(preferencesRepository.guideFavoritesOnly).thenReturn(flowOf(false))
         whenever(preferencesRepository.guideScheduledOnly).thenReturn(flowOf(false))
         whenever(preferencesRepository.guideAnchorTime).thenReturn(flowOf(null))
+    }
+
+    @Test fun `saved guide anchor is restored only while its window still shows now`() {
+        val now = 1_700_000_000_000L
+        val hour = 60 * 60 * 1000L
+        assertThat(EpgViewModel.restorableGuideAnchor(now - 2 * hour, now)).isEqualTo(now - 2 * hour)
+        assertThat(EpgViewModel.restorableGuideAnchor(now + 30 * 60 * 1000L, now)).isEqualTo(now + 30 * 60 * 1000L)
+        assertThat(EpgViewModel.restorableGuideAnchor(now - 7 * hour, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(now - 7 * 24 * hour, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(now + 24 * hour, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(null, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(0L, now)).isNull()
     }
 
     @Test fun `guide sorts complete membership before paging and follows saved overrides`() = runTest {
@@ -339,6 +353,33 @@ class EpgViewModelTest {
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 180 && !viewModel.uiState.value.isLoadingMoreChannels }
         assertThat(viewModel.uiState.value.channels).hasSize(120)
         assertThat(viewModel.uiState.value.hasMoreChannels).isFalse()
+    }
+
+    @Test
+    fun `guide keeps loaded channel pages when the snapshot is republished`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..150L).map {
+            Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it)
+        }
+        configureGuide(provider, channels)
+        val emissions = MutableStateFlow(channels)
+        whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+
+        viewModel.requestMoreChannels()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 120 && !viewModel.uiState.value.isLoadingMoreChannels }
+
+        emissions.value = channels.map { if (it.id == 1L) it.copy(name = "Renamed") else it }
+        waitForUiState { viewModel.uiState.value.channels.firstOrNull()?.name == "Renamed" }
+        assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(120)
+
+        viewModel.jumpForward()
+        advanceUntilIdle()
+        waitForUiState { !viewModel.uiState.value.isRefreshing }
+        assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(120)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isTrue()
     }
 
     @Test

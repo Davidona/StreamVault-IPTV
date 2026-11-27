@@ -84,7 +84,8 @@ fun Provider.toAccountRuntime() = ProviderAccountRuntime(
     allowedOutputFormats = allowedOutputFormats,
     catalogLayout = catalogLayout,
     catalogLayoutDetectionVersion = catalogLayoutDetectionVersion,
-    observedAt = lastSyncedAt
+    observedAt = lastSyncedAt,
+    serverTimezone = serverTimezone
 )
 
 fun Provider.toProviderSnapshot(): ProviderSnapshot {

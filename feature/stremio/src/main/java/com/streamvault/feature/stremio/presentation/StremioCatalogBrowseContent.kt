@@ -85,6 +85,7 @@ import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.domain.model.stremio.StremioMediaType
 import com.streamvault.domain.model.stremio.StremioMetaPreview
 import com.streamvault.feature.stremio.R
+import com.streamvault.feature.stremio.parentalPinRejectedMessage
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.launch
 
@@ -109,6 +110,7 @@ internal fun StremioCatalogBrowseContent(
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val selected = state.rows.firstOrNull { it.key == state.selectedCatalogKey }
     val incorrectParentalPinMessage = stringResource(R.string.movies_incorrect_pin)
+    val parentalPinContext = androidx.compose.ui.platform.LocalContext.current
     var editingExtra by remember { mutableStateOf<String?>(null) }
     var showSearch by remember { mutableStateOf(false) }
     var showGenrePicker by remember { mutableStateOf(false) }
@@ -517,7 +519,11 @@ internal fun StremioCatalogBrowseContent(
                         pendingLockedCatalogKey = null
                         pendingLockedGenre = null
                     } else {
-                        parentalPinError = incorrectParentalPinMessage
+                        parentalPinError = parentalPinRejectedMessage(
+                            parentalPinContext,
+                            viewModel.explainRejectedParentalPin(),
+                            incorrectParentalPinMessage
+                        )
                     }
                 }
             }

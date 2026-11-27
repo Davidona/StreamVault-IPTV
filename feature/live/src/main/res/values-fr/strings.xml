@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">Snooker</string>
     <string name="live_sports_darts">Fléchettes</string>
     <string name="live_sports_cycling">Cyclisme</string>
-    <string name="epg_recording_scheduled_notice">Enregistrement programmÃ© : %1$s</string>     <string name="epg_recording_failed_notice">Impossible de programmer l\'enregistrement</string>
+    <string name="epg_recording_scheduled_notice">Enregistrement programmé : %1$s</string>     <string name="epg_recording_failed_notice">Impossible de programmer l\'enregistrement</string>
     <string name="live_order_saved">Ordre des chaînes enregistré</string>
     <string name="live_order_save_failed">Impossible d’enregistrer l’ordre des chaînes. Réessayez.</string>
     <string name="live_order_conflict">L’ordre a été modifié ailleurs. Annulez et rouvrez pour recharger.</string>
@@ -364,4 +364,43 @@
     <string name="live_order_jump_to_position">Aller à cette position</string>
     <string name="home_recent_ordering_hint">Les chaînes sont classées selon leur dernière heure de visionnage, la plus récente en premier. Regarder une chaîne la place en haut de la liste.</string>
     <string name="live_channel_count">%1$d chaînes</string>
+    <string name="live_parental_pin_not_set">Aucun code PIN parental n\'est défini. Créez-en un dans Paramètres &gt; Confidentialité pour ouvrir le contenu protégé.</string>
+    <string name="live_parental_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
+    <string name="epg_updated_just_now">Mis à jour à l’instant</string>
+    <string name="epg_updated_minutes_ago">il y a %1$d min</string>
+    <string name="epg_source_combined_m3u">M3U combinée</string>
+    <string name="epg_source_m3u_playlist">Playlist M3U</string>
+    <string name="epg_archive_summary_combined">Les données du guide sont fusionnées à partir des sources EPG propres à chaque playlist membre.</string>
+    <string name="epg_archive_summary_xtream">Le replay Xtream dépend de chaînes compatibles avec l’archive et d’identifiants de flux de replay valides fournis par le fournisseur.</string>
+    <string name="epg_archive_summary_m3u_limited">Le replay M3U est limité : l’archive dépend des modèles du fournisseur et la couverture du guide est plus faible sans XMLTV.</string>
+    <string name="epg_archive_summary_m3u">Le replay M3U dépend du modèle de rattrapage du fournisseur et de données de guide correspondantes.</string>
+    <string name="epg_archive_summary_stalker_fallback">Le guide du portail se rabat sur les données Stalker à la demande lorsque XMLTV n’est pas disponible.</string>
+    <string name="epg_archive_summary_stalker">Le guide combine un XMLTV facultatif et les données du portail Stalker à la demande.</string>
+    <string name="epg_archive_summary_jellyfin_server">Le replay Jellyfin dépend de la présence de données de guide sur le serveur.</string>
+    <string name="epg_archive_summary_jellyfin_xmltv">Le replay Jellyfin combine les données de guide du serveur et un import XMLTV facultatif.</string>
+    <string name="epg_reminder_not_delivered">Le rappel pour %1$s n’a pas été remis : %2$s</string>
+    <string name="epg_reminder_reason_default">La notification n’a pas été acceptée.</string>
+    <string name="home_msg_added_to_group">%1$s ajouté à %2$s</string>
+    <string name="home_msg_removed_from_group">%1$s retiré de %2$s</string>
+    <string name="home_msg_moved_to_movies">« %1$s » déplacé vers Films</string>
+    <string name="home_msg_moved_to_series">« %1$s » déplacé vers Séries</string>
+    <string name="home_msg_m3u_rule_saved">Règle de catégorie M3U enregistrée</string>
+    <string name="home_msg_set_default">« %1$s » défini par défaut</string>
+    <string name="home_msg_category_locked">« %1$s » verrouillé</string>
+    <string name="home_msg_category_unlocked">« %1$s » déverrouillé</string>
+    <string name="home_msg_lock_failed">Impossible de mettre à jour le verrouillage de la catégorie</string>
+    <string name="home_msg_category_hidden">Catégorie « %1$s » masquée</string>
+    <string name="home_reorder_hint_dragging">HAUT/BAS pour déplacer.\nOK pour déposer.</string>
+    <string name="home_reorder_hint_idle">OK pour saisir la chaîne.</string>
+    <string name="category_row_see_all">Tout afficher</string>
+    <string name="badge_recording">Enregistrement</string>
+    <string name="badge_scheduled">Planifié</string>
+    <string name="category_rename_title">Renommer la catégorie</string>
+    <string name="category_name_hint">Nom de la catégorie</string>
+    <string name="category_delete_title">Supprimer la catégorie</string>
+    <string name="category_delete_message">Cette action est irréversible.</string>
+    <string name="epg_source_xtream">Xtream Codes</string>
+    <string name="epg_source_stalker">Stalker/MAG Portal</string>
+    <string name="epg_source_jellyfin">Jellyfin</string>
+    <string name="epg_recording_scheduled_time_limit_notice">Enregistrement programmé : %1$s. Android limite l\'enregistrement en arrière-plan à 6 heures par jour : il peut donc s\'arrêter prématurément. Ouvrir l\'application réinitialise la limite.</string>
 </resources>

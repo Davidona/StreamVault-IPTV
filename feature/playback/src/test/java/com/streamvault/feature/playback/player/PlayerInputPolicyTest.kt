@@ -17,6 +17,32 @@ class PlayerInputPolicyTest {
     }
 
     @Test
+    fun `catch-up dpad up and down show controls instead of zapping`() {
+        val state = liveState(isCatchUpPlayback = true)
+
+        assertThat(playerPreviewInputDecision(state, PlayerInputKey.DpadUp).action)
+            .isEqualTo(PlayerInputAction.Pass)
+        assertThat(playerPreviewInputDecision(state, PlayerInputKey.DpadDown).action)
+            .isEqualTo(PlayerInputAction.Pass)
+        assertThat(playerInputDecision(state, PlayerInputKey.DpadUp).action)
+            .isEqualTo(PlayerInputAction.ToggleControls)
+        assertThat(playerInputDecision(state, PlayerInputKey.DpadDown).action)
+            .isEqualTo(PlayerInputAction.ToggleControls)
+    }
+
+    @Test
+    fun `catch-up keeps dedicated channel keys as an explicit channel switch`() {
+        val state = liveState(isCatchUpPlayback = true)
+
+        assertThat(playerPreviewInputDecision(state, PlayerInputKey.ChannelUp).action)
+            .isEqualTo(PlayerInputAction.Pass)
+        assertThat(playerInputDecision(state, PlayerInputKey.ChannelUp).action)
+            .isEqualTo(PlayerInputAction.PlayNext)
+        assertThat(playerInputDecision(state, PlayerInputKey.ChannelDown).action)
+            .isEqualTo(PlayerInputAction.PlayPrevious)
+    }
+
+    @Test
     fun `preview blocks zapping while a modal is visible`() {
         val decision = playerPreviewInputDecision(
             state = liveState(showSpeedSelection = true),
@@ -255,6 +281,24 @@ class PlayerInputPolicyTest {
     }
 
     @Test
+    fun `discrete media keys map to typed actions`() {
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaPlay).action)
+            .isEqualTo(PlayerInputAction.Play)
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaPause).action)
+            .isEqualTo(PlayerInputAction.Pause)
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaFastForward).action)
+            .isEqualTo(PlayerInputAction.SeekForward)
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaRewind).action)
+            .isEqualTo(PlayerInputAction.SeekBackward)
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaStop).action)
+            .isEqualTo(PlayerInputAction.DelegateBack)
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaNext).action)
+            .isEqualTo(PlayerInputAction.PlayNext)
+        assertThat(playerInputDecision(liveState(contentType = "SERIES_EPISODE"), PlayerInputKey.MediaNext).action)
+            .isEqualTo(PlayerInputAction.PlayNextEpisode)
+    }
+
+    @Test
     fun `close playback confirmation cancels on back and consumes other keys`() {
         val state = liveState(showClosePlaybackConfirmation = true)
 
@@ -283,6 +327,40 @@ class PlayerInputPolicyTest {
         ).isEqualTo(PlayerInputAction.Pass)
     }
 
+    @Test
+    fun `vod error panel lets dpad keys reach its buttons`() {
+        val state = liveState(contentType = "MOVIE", showErrorOverlay = true)
+
+        listOf(
+            PlayerInputKey.DpadLeft,
+            PlayerInputKey.DpadRight,
+            PlayerInputKey.DpadUp,
+            PlayerInputKey.DpadDown,
+            PlayerInputKey.DpadCenter,
+            PlayerInputKey.Enter
+        ).forEach { key ->
+            assertThat(playerInputDecision(state, key).action).isEqualTo(PlayerInputAction.Pass)
+        }
+        assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
+            .isEqualTo(PlayerInputAction.DelegateBack)
+    }
+
+    @Test
+    fun `vod without error panel still seeks on dpad left`() {
+        assertThat(playerInputDecision(liveState(contentType = "MOVIE"), PlayerInputKey.DpadLeft).action)
+            .isEqualTo(PlayerInputAction.SeekBackward)
+    }
+
+    @Test
+    fun `live error panel keeps up and down zapping`() {
+        val state = liveState(showErrorOverlay = true)
+
+        assertThat(playerPreviewInputDecision(state, PlayerInputKey.DpadUp).action)
+            .isEqualTo(PlayerInputAction.PlayNext)
+        assertThat(playerInputDecision(state, PlayerInputKey.DpadRight).action)
+            .isEqualTo(PlayerInputAction.Pass)
+    }
+
     private fun liveState(
         contentType: String = "LIVE",
         isCatchUpPlayback: Boolean = false,
@@ -308,7 +386,8 @@ class PlayerInputPolicyTest {
         hasPendingNumericChannelInput: Boolean = false,
         canOpenEpisodePicker: Boolean = false,
         showClosePlaybackConfirmation: Boolean = false,
-        showResumePrompt: Boolean = false
+        showResumePrompt: Boolean = false,
+        showErrorOverlay: Boolean = false
     ) = PlayerInputState(
         contentType = contentType,
         isCatchUpPlayback = isCatchUpPlayback,
@@ -334,6 +413,7 @@ class PlayerInputPolicyTest {
         hasPendingNumericChannelInput = hasPendingNumericChannelInput,
         canOpenEpisodePicker = canOpenEpisodePicker,
         showClosePlaybackConfirmation = showClosePlaybackConfirmation,
-        showResumePrompt = showResumePrompt
+        showResumePrompt = showResumePrompt,
+        showErrorOverlay = showErrorOverlay
     )
 }

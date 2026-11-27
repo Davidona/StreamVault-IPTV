@@ -92,6 +92,81 @@ class RecordingCaptureEngineTest {
         }
     }
 
+    @Test
+    fun tsCaptureRetriesHttp5xxInsteadOfFailingTheRecording() {
+        runTest {
+            val attempts = AtomicInteger(0)
+            val client = OkHttpClient.Builder()
+                .addInterceptor(Interceptor { chain ->
+                    if (attempts.incrementAndGet() == 1) {
+                        response(chain, 503, "")
+                    } else {
+                        response(chain, 200, "payload")
+                    }
+                })
+                .build()
+            val engine = TsPassThroughCaptureEngine(client)
+            val outputFile = tempFolder.newFile("ts-capture.ts")
+
+            expectUnexpectedEnd {
+                engine.capture(
+                    source = ResolvedRecordingSource(
+                        url = "https://example.com/live.ts",
+                        sourceType = RecordingSourceType.TS
+                    ),
+                    outputTarget = RecordingOutputTarget.FileTarget(outputFile),
+                    contentResolver = mock<ContentResolver>(),
+                    scheduledEndMs = System.currentTimeMillis() + 600_000,
+                    onProgress = {}
+                )
+            }
+
+            // 503, then three clean early closes; the budget of 3 consecutive retries is spent last.
+            assertThat(attempts.get()).isEqualTo(4)
+            assertThat(outputFile.readText()).isEqualTo("payload".repeat(3))
+        }
+    }
+
+    @Test
+    fun retryBudgetIsRestoredAfterAMinuteOfHealthyData() {
+        val budget = TransientRetryBudget(maxRetries = 3, healthyResetMs = 60_000L)
+        repeat(3) { assertThat(budget.tryConsume()).isTrue() }
+
+        budget.onData(1_000L)
+        budget.onData(30_000L)
+        assertThat(budget.retryCount).isEqualTo(3)
+
+        budget.onData(61_000L)
+        assertThat(budget.retryCount).isEqualTo(0)
+        repeat(3) { assertThat(budget.tryConsume()).isTrue() }
+        assertThat(budget.tryConsume()).isFalse()
+    }
+
+    @Test
+    fun retryBudgetHealthyWindowRestartsAfterEachFailure() {
+        val budget = TransientRetryBudget(maxRetries = 3, healthyResetMs = 60_000L)
+        assertThat(budget.tryConsume()).isTrue()
+        budget.onData(0L)
+        assertThat(budget.tryConsume()).isTrue()
+        budget.onData(59_000L)
+        budget.onData(100_000L)
+
+        assertThat(budget.retryCount).isEqualTo(2)
+    }
+
+    @Test
+    fun httpStatusClassificationTreatsServerErrorsAsTransient() {
+        listOf(500, 502, 503, 504, 408, 429).forEach { code ->
+            assertThat(isTransientFailure(RecordingHttpStatusException(code))).isTrue()
+        }
+        listOf(401, 403, 404, 410).forEach { code ->
+            assertThat(isTransientFailure(RecordingHttpStatusException(code))).isFalse()
+        }
+        assertThat(isTransientSegmentFailure(RecordingHttpStatusException(404))).isTrue()
+        assertThat(isTransientSegmentFailure(RecordingHttpStatusException(403))).isFalse()
+        assertThat(RecordingHttpStatusException(503).message).isEqualTo("Recording stream failed with HTTP 503")
+    }
+
     private fun response(chain: Interceptor.Chain, code: Int, body: String): Response =
         Response.Builder()
             .request(chain.request())

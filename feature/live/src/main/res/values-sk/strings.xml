@@ -318,7 +318,7 @@
     <string name="live_sports_snooker">Snooker</string>
     <string name="live_sports_darts">Šípky</string>
     <string name="live_sports_cycling">Cyklistika</string>
-    <string name="epg_recording_scheduled_notice">NahrÃ¡vanie naplÃ¡novanÃ©: %1$s</string>     <string name="epg_recording_failed_notice">NahrÃ¡vanie sa nepodarilo naplÃ¡novaÅ¥</string>
+    <string name="epg_recording_scheduled_notice">Nahrávanie naplánované: %1$s</string>     <string name="epg_recording_failed_notice">Nahrávanie sa nepodarilo naplánovať</string>
     <string name="live_order_saved">Poradie kanálov bolo uložené</string>
     <string name="live_order_save_failed">Poradie kanálov sa nepodarilo uložiť. Skúste to znova.</string>
     <string name="live_order_conflict">Poradie sa zmenilo inde. Zrušte úpravy a otvorte zoznam znova.</string>
@@ -364,4 +364,43 @@
     <string name="live_order_jump_to_position">Prejsť na túto pozíciu</string>
     <string name="home_recent_ordering_hint">Kanály sú zoradené podľa posledného sledovania, najnovší je navrchu. Počas sledovania sa kanál presunie na začiatok zoznamu.</string>
     <string name="live_channel_count">Počet kanálov: %1$d</string>
+    <string name="live_parental_pin_not_set">Rodičovský PIN nie je nastavený. Vytvorte ho v časti Nastavenia &gt; Súkromie, aby ste mohli otvoriť chránený obsah.</string>
+    <string name="live_parental_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
+    <string name="epg_updated_just_now">Práve aktualizované</string>
+    <string name="epg_updated_minutes_ago">pred %1$d min</string>
+    <string name="epg_source_combined_m3u">Kombinovaný M3U</string>
+    <string name="epg_source_m3u_playlist">Playlist M3U</string>
+    <string name="epg_archive_summary_combined">Údaje sprievodcu sa zlučujú z vlastných zdrojov EPG každého členského playlistu.</string>
+    <string name="epg_archive_summary_xtream">Spätné prehrávanie Xtream závisí od kanálov s povoleným archívom a platných ID streamov spätného prehrávania od poskytovateľa.</string>
+    <string name="epg_archive_summary_m3u_limited">Spätné prehrávanie M3U je obmedzené: archív závisí od šablón poskytovateľa a bez XMLTV je pokrytie sprievodcu slabšie.</string>
+    <string name="epg_archive_summary_m3u">Spätné prehrávanie M3U závisí od catch-up šablóny poskytovateľa a zodpovedajúcich údajov sprievodcu.</string>
+    <string name="epg_archive_summary_stalker_fallback">Sprievodca portálu prechádza na údaje Stalker na požiadanie, ak XMLTV nie je k dispozícii.</string>
+    <string name="epg_archive_summary_stalker">Sprievodca kombinuje voliteľný XMLTV s údajmi portálu Stalker na požiadanie.</string>
+    <string name="epg_archive_summary_jellyfin_server">Spätné prehrávanie Jellyfin závisí od toho, či sú údaje sprievodcu na serveri vyplnené.</string>
+    <string name="epg_archive_summary_jellyfin_xmltv">Spätné prehrávanie Jellyfin kombinuje údaje sprievodcu zo servera s voliteľným importom XMLTV.</string>
+    <string name="epg_reminder_not_delivered">Pripomienka pre %1$s nebola doručená: %2$s</string>
+    <string name="epg_reminder_reason_default">Oznámenie nebolo prijaté.</string>
+    <string name="home_msg_added_to_group">%1$s pridané do %2$s</string>
+    <string name="home_msg_removed_from_group">%1$s odstránené z %2$s</string>
+    <string name="home_msg_moved_to_movies">„%1$s“ presunuté do Filmov</string>
+    <string name="home_msg_moved_to_series">„%1$s“ presunuté do Seriálov</string>
+    <string name="home_msg_m3u_rule_saved">Pravidlo kategórie M3U uložené</string>
+    <string name="home_msg_set_default">„%1$s“ nastavené ako predvolené</string>
+    <string name="home_msg_category_locked">„%1$s“ uzamknuté</string>
+    <string name="home_msg_category_unlocked">„%1$s“ odomknuté</string>
+    <string name="home_msg_lock_failed">Zámok kategórie sa nepodarilo aktualizovať</string>
+    <string name="home_msg_category_hidden">Kategória „%1$s“ bola skrytá</string>
+    <string name="home_reorder_hint_dragging">HORE/DOLE na presun.\nOK na položenie.</string>
+    <string name="home_reorder_hint_idle">OK na uchopenie kanála.</string>
+    <string name="category_row_see_all">Zobraziť všetko</string>
+    <string name="badge_recording">Nahrávanie</string>
+    <string name="badge_scheduled">Naplánované</string>
+    <string name="category_rename_title">Premenovať kategóriu</string>
+    <string name="category_name_hint">Názov kategórie</string>
+    <string name="category_delete_title">Odstrániť kategóriu</string>
+    <string name="category_delete_message">Túto akciu nemožno vrátiť späť.</string>
+    <string name="epg_source_xtream">Xtream Codes</string>
+    <string name="epg_source_stalker">Stalker/MAG Portal</string>
+    <string name="epg_source_jellyfin">Jellyfin</string>
+    <string name="epg_recording_scheduled_time_limit_notice">Nahrávanie naplánované: %1$s. Android obmedzuje nahrávanie na pozadí na 6 hodín denne, takže sa môže zastaviť predčasne. Otvorením aplikácie sa limit obnoví.</string>
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.interaction.TvPrimaryButton
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -30,6 +31,8 @@ fun LiveChannelContentHost(
     noChannelsLabel: String,
     noChannelsSubtitle: String,
     additionalEmptyHint: String? = null,
+    retryLabel: String? = null,
+    onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     channelContent: @Composable () -> Unit
 ) {
@@ -51,12 +54,26 @@ fun LiveChannelContentHost(
             }
 
             errorMessage != null -> {
-                Text(
-                    text = errorMessage,
+                Column(
                     modifier = Modifier.align(Alignment.Center),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = OnBackground
-                )
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = errorMessage,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnBackground
+                    )
+                    if (retryLabel != null && onRetry != null) {
+                        TvPrimaryButton(onClick = onRetry) {
+                            Text(
+                                text = retryLabel,
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
             }
 
             !hasChannels -> {

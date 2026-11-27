@@ -129,7 +129,9 @@ fun MovieDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = uiState.error ?: stringResource(R.string.movie_not_found),
+                    text = uiState.error
+                        ?: uiState.errorResId?.let { stringResource(it) }
+                        ?: stringResource(R.string.movie_not_found),
                     color = AppColors.Live
                 )
             }

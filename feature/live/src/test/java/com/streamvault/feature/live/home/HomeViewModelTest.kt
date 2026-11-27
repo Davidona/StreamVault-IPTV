@@ -493,7 +493,7 @@ class HomeViewModelTest {
         val category = Category(id = 1L, name = "Sports", parentId = null)
         
         // Mock the repositories needed for loading channels
-        whenever(channelRepository.getChannelsByCategoryPage(any(), any(), any())).thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.getChannelsByCategoryPage(any(), any(), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
         val provider = Provider(id = 1L, name = "Provider", type = com.streamvault.domain.model.ProviderType.M3U, serverUrl = "http://test")
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         viewModel = createViewModel()
@@ -516,12 +516,53 @@ class HomeViewModelTest {
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(category.id))
         whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenAnswer { call ->
-            flowOf(channels.take(call.getArgument<Int>(2)))
+            flowOf(channels.take(call.getArgument<Int>(2)).let { ChannelPage(it, it.size) })
         }
         whenever(channelRepository.getChannelsByCategory(provider.id, category.id)).thenReturn(flowOf(channels))
         viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
         return category to channels
+    }
+
+    @Test fun `clearing a category filter that hid the selected category reloads its channels`() = runTest {
+        val (category, channels) = prepareProviderReorder(20)
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+
+        viewModel.updateCategorySearchQuery("news")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEmpty()
+        assertThat(viewModel.uiState.value.hasChannels).isFalse()
+
+        viewModel.clearCategorySearchQuery()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+        assertThat(viewModel.uiState.value.hasChannels).isTrue()
+
+        viewModel.applySavedCategoryFilter("news")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEmpty()
+        viewModel.updateCategorySearchQuery("spo")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+    }
+
+    @Test fun `re-selecting the category after a channel load error retries the load`() = runTest {
+        val (category, channels) = prepareProviderReorder(20)
+        whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(category.id), any()))
+            .thenReturn(kotlinx.coroutines.flow.flow { throw IllegalStateException("boom") })
+        viewModel.retryChannels()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.errorMessage).isNotNull()
+
+        whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(category.id), any())).thenAnswer { call ->
+            flowOf(channels.take(call.getArgument<Int>(2)).let { ChannelPage(it, it.size) })
+        }
+        viewModel.selectCategory(category)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.errorMessage).isNull()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
     }
 
     @Test fun `browse advances past 200 and 400 to the last channel and resets on category change`() = runTest {
@@ -538,7 +579,7 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.hasMoreChannels).isFalse()
         val small = category.copy(id = 13, name = "News", count = 8)
         whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(small.id), any()))
-            .thenReturn(flowOf(channels.take(8)))
+            .thenReturn(flowOf(ChannelPage(channels.take(8), 8)))
         viewModel.selectCategory(small)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.channelResultCount).isEqualTo(8)
@@ -551,7 +592,7 @@ class HomeViewModelTest {
     @Test fun `search advances beyond first search page and clearing search restores browse total`() = runTest {
         val (_, channels) = prepareProviderReorder(725)
         whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(12L), eq("Channel"), any()))
-            .thenAnswer { call -> flowOf(channels.take(call.getArgument<Int>(3))) }
+            .thenAnswer { call -> flowOf(channels.take(call.getArgument<Int>(3)).let { ChannelPage(it, it.size) }) }
         viewModel.updateChannelSearchQuery("Channel")
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.filteredChannels).hasSize(300)
@@ -566,6 +607,75 @@ class HomeViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)
         assertThat(viewModel.uiState.value.channelResultCount).isEqualTo(725)
+    }
+
+    /** Pages behave like the repository: LIMIT on raw rows, then rows failing [isVisible] are dropped. */
+    private suspend fun prepareFilteredProviderPages(total: Int, isVisible: (Channel) -> Boolean): List<Channel> {
+        val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
+        val category = Category(id = 12L, name = "Sports", count = total)
+        val channels = (1..total).map { Channel(id = it.toLong(), providerId = provider.id, streamId = it.toLong(), name = "Channel $it") }
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(category.id))
+        whenever(channelRepository.getChannelsByCategory(provider.id, category.id)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(12L), any())).thenAnswer { call ->
+            val raw = channels.take(call.getArgument<Int>(2))
+            flowOf(ChannelPage(raw.filter(isVisible), raw.size))
+        }
+        whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(12L), eq("Channel"), any())).thenAnswer { call ->
+            val raw = channels.take(call.getArgument<Int>(3))
+            flowOf(ChannelPage(raw.filter(isVisible), raw.size))
+        }
+        viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+        return channels.filter(isVisible)
+    }
+
+    @Test fun `browse keeps paging when the repository filtered rows out of a full page`() = runTest {
+        // Every 50th row is a decorative separator, so each full page shows fewer than 200 rows.
+        val visible = prepareFilteredProviderPages(525) { it.id % 50L != 0L }
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(196)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isTrue()
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.hasMoreChannels).isTrue()
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(visible)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isFalse()
+    }
+
+    @Test fun `search keeps paging when the repository filtered rows out of a full page`() = runTest {
+        val visible = prepareFilteredProviderPages(725) { it.id != 3L }
+        viewModel.updateChannelSearchQuery("Channel")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(299)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isTrue()
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(visible)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isFalse()
+    }
+
+    @Test fun `browse loads the next page by itself when a whole page is filtered out`() = runTest {
+        // First 200 rows hidden: nothing visible, so the list cannot trigger a scroll load.
+        val visible = prepareFilteredProviderPages(300) { it.id > 200L }
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(visible)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isFalse()
+    }
+
+    @Test fun `browse loads past a later page whose rows are all filtered out`() = runTest {
+        // Rows 201-400 hidden: the second page adds no visible rows, so the list item count does not change.
+        val visible = prepareFilteredProviderPages(500) { it.id !in 201L..400L }
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(visible)
+        assertThat(viewModel.uiState.value.filteredChannels.last().id).isEqualTo(500L)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isFalse()
     }
 
     @Test fun `combined live categories apply profile ordering and pinned sections`() = runTest {
@@ -864,7 +974,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(sportsCategory)))
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
-        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(sportsCategory.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(sportsCategory.id), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
 
         viewModel = createViewModel()
         advanceUntilIdle()
@@ -990,7 +1100,7 @@ class HomeViewModelTest {
         val category = Category(id = 7L, name = "Kids")
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
-        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
@@ -1045,10 +1155,10 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
         whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenReturn(
-            flowOf(listOf(Channel(id = 1L, name = "BBC News", providerId = provider.id, streamUrl = "https://stream")))
+            flowOf(ChannelPage(listOf(Channel(id = 1L, name = "BBC News", providerId = provider.id, streamUrl = "https://stream")), 1))
         )
         whenever(channelRepository.searchChannelsByCategoryPaged(eq(provider.id), eq(category.id), eq("bbc"), any())).thenReturn(
-            flowOf(listOf(Channel(id = 1L, name = "BBC News", providerId = provider.id, streamUrl = "https://stream")))
+            flowOf(ChannelPage(listOf(Channel(id = 1L, name = "BBC News", providerId = provider.id, streamUrl = "https://stream")), 1))
         )
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
@@ -1084,7 +1194,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.HIDDEN))
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
-        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenReturn(flowOf(listOf(channel)))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenReturn(flowOf(ChannelPage(listOf(channel), 1)))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))

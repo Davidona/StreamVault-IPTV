@@ -152,6 +152,120 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `failed preference import rollback returns unset preferences to unset and restores set ones`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val preferences: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        val checkpointDao: BackupRestoreCheckpointDao = mock()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        // Pre-import snapshot: movie featured mode and guide density were unset, series was set.
+        val snapshot = mapOf(
+            "movieFeaturedMode" to "",
+            "guideDensity" to "",
+            "seriesFeaturedMode" to "UP_NEXT"
+        )
+        whenever(checkpointDao.get(any())).thenReturn(
+            BackupRestoreCheckpointEntity(
+                restoreKey = "rollback",
+                state = "RUNNING",
+                preferenceSnapshotJson = Gson().toJson(snapshot),
+                createdAt = 1L,
+                updatedAt = 1L
+            )
+        )
+        val backup = BackupData(preferences = mapOf(
+            "movieFeaturedMode" to "RANDOM",
+            "seriesFeaturedMode" to "POPULAR",
+            "guideDensity" to "compact",
+            "guideFavoritesOnly" to "true"
+        ))
+        whenever(resolver.openInputStream(Uri.parse("content://featured-rollback"))).thenReturn(
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        )
+        // Fails after the featured modes and guide density were already written.
+        doThrow(IllegalStateException("DataStore unavailable"))
+            .whenever(preferences).setGuideFavoritesOnly(true)
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao,
+            checkpointDao = checkpointDao
+        ).importConfig("content://featured-rollback", preferencesOnlyPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val import = (result as Result.Success).data
+        assertThat(import.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
+        assertThat(import.failedSections.single()).contains("previous settings restored")
+        val order = org.mockito.kotlin.inOrder(preferences)
+        order.verify(preferences).setVodFeaturedMode(series = false, mode = "RANDOM")
+        order.verify(preferences).clearVodFeaturedMode(series = false)
+        val densityOrder = org.mockito.kotlin.inOrder(preferences)
+        densityOrder.verify(preferences).setGuideDensity("compact")
+        densityOrder.verify(preferences).clearGuideDensity()
+        val seriesOrder = org.mockito.kotlin.inOrder(preferences)
+        seriesOrder.verify(preferences).setVodFeaturedMode(series = true, mode = "POPULAR")
+        seriesOrder.verify(preferences).setVodFeaturedMode(series = true, mode = "UP_NEXT")
+        verify(preferences, never()).clearVodFeaturedMode(series = true)
+        verify(preferences, never()).clearDefaultViewMode()
+    }
+
+    @Test
+    fun `importConfig keeps parental PIN and audio language when an older backup lacks those keys`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val preferences: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        val backup = BackupData(preferences = mapOf("parentalControlLevel" to "2"))
+        whenever(resolver.openInputStream(Uri.parse("content://older-prefs"))).thenReturn(
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao
+        ).importConfig("content://older-prefs", preferencesOnlyPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(preferences).setParentalControlLevel(2)
+        verify(preferences, never()).restoreParentalPinBackup(anyOrNull())
+        verify(preferences, never()).setPreferredAudioLanguage(anyOrNull())
+    }
+
+    @Test
+    fun `importConfig clears the parental PIN when the backup records that none was set`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val preferences: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        val backup = BackupData(preferences = mapOf(
+            "parentalPinHash" to "",
+            "parentalPinSalt" to "",
+            "preferredAudioLanguage" to "de"
+        ))
+        whenever(resolver.openInputStream(Uri.parse("content://current-prefs"))).thenReturn(
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao
+        ).importConfig("content://current-prefs", preferencesOnlyPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(preferences).restoreParentalPinBackup(null)
+        verify(preferences).setPreferredAudioLanguage("de")
+    }
+
+    @Test
     fun `v14 import durably queues catalog state that is unavailable before sync`() = runBlocking {
         val context: Context = mock()
         val resolver: ContentResolver = mock()
@@ -209,6 +323,223 @@ class BackupManagerImplTest {
                     items.single().payloadJson.contains("\"position\":3")
             }
         )
+    }
+
+    @Test
+    fun `v14 import with Providers unticked never writes provider rows`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        val payload = """
+            {
+              "version":18,
+              "providerSnapshots":[
+                {
+                  "provider":{"id":1,"name":"News IPTV","type":"XTREAM_CODES","isActive":true,"status":"UNKNOWN","lastSyncedAt":0,"createdAt":1700000000000},
+                  "xtreamConfig":{"serverUrl":"https://example.com","username":"user","password":"pass","httpUserAgent":"","httpHeaders":"","epgSyncMode":"BACKGROUND","guideSourcePolicy":"AUTO","channelLogoSourcePolicy":"SUPPLIER_PREFERRED","fastSyncEnabled":true,"liveSyncMode":"AUTO","schemaVersion":1,"preferredLiveStreamFormat":null}
+                }
+              ],
+              "providerCredentials":[
+                {"a":"https://example.com","b":"user","c":"pass","d":"XTREAM_CODES"}
+              ],
+              "portableFavorites":[
+                {"a":{"a":{"a":"https://example.com","b":"user","c":null,"d":"XTREAM_CODES"},"b":"LIVE","c":"42","f":"News"},"b":3,"c":1700000000000}
+              ]
+            }
+        """.trimIndent()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(resolver.openInputStream(anyOrNull())).thenAnswer { ByteArrayInputStream(payload.toByteArray()) }
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            restoreLedgerDao = mock()
+        ).importConfig(
+            "content://v14-no-providers",
+            BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val imported = (result as Result.Success).data
+        assertThat(imported.importedSections).doesNotContain("Providers")
+        assertThat(imported.skippedSections).contains("Providers")
+        verify(providerDao, never()).insert(any())
+        verify(providerDao, never()).update(any())
+        verify(providerDao, never()).setActive(any())
+    }
+
+    @Test
+    fun `v14 ledger keys keep colliding episode ids and same-named groups apart`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val ledgerDao: BackupRestoreLedgerDao = mock()
+        val providerDao: ProviderDao = mock()
+        val provider = BackupProviderReference(
+            serverUrl = "https://example.com/",
+            username = "user",
+            providerType = ProviderType.XTREAM_CODES
+        )
+        fun episode(parent: String) = PortableContentReference(
+            provider = provider,
+            contentType = ContentType.SERIES_EPISODE,
+            remoteContentId = "1",
+            parentRemoteContentId = parent,
+            name = "S01E01"
+        )
+        val backup = BackupData(
+            version = 14,
+            portableFavorites = listOf(
+                PortableFavoriteBackup(episode("100")),
+                PortableFavoriteBackup(episode("200"))
+            ),
+            portableCustomGroups = listOf(
+                PortableCustomGroupBackup(provider, ContentType.LIVE, "Kids", identityKey = "group-a"),
+                PortableCustomGroupBackup(provider, ContentType.LIVE, "kids", identityKey = "group-b")
+            )
+        )
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(resolver.openInputStream(anyOrNull())).thenReturn(
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        )
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            restoreLedgerDao = ledgerDao
+        ).importConfig(
+            "content://v14-collisions",
+            BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(ledgerDao).insertLedger(
+            any(),
+            argThat { items ->
+                val favoriteKeys = items.filter { it.section == "FAVORITES" }.map { it.stableReferenceKey }
+                val groupKeys = items.filter { it.section == "CUSTOM_GROUPS" }.map { it.stableReferenceKey }
+                favoriteKeys.size == 2 && favoriteKeys.toSet().size == 2 &&
+                    groupKeys.size == 2 && groupKeys.toSet().size == 2
+            }
+        )
+    }
+
+    private suspend fun importV14FavoriteWithPriorAttempt(
+        checkpointState: String,
+        ledgerJobStatus: String?
+    ): Pair<BackupRestoreLedgerDao, Result<com.streamvault.domain.manager.BackupImportResult>> {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val ledgerDao: BackupRestoreLedgerDao = mock()
+        val checkpointDao: BackupRestoreCheckpointDao = mock()
+        val providerDao: ProviderDao = mock()
+        val provider = BackupProviderReference(
+            serverUrl = "https://example.com/",
+            username = "user",
+            providerType = ProviderType.XTREAM_CODES
+        )
+        val backup = BackupData(
+            version = 14,
+            portableFavorites = listOf(
+                PortableFavoriteBackup(PortableContentReference(provider, ContentType.LIVE, "42", name = "News"))
+            )
+        )
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(resolver.openInputStream(anyOrNull())).thenReturn(
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        )
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        whenever(checkpointDao.get(any())).thenReturn(
+            BackupRestoreCheckpointEntity(
+                restoreKey = "previous",
+                roomComplete = true,
+                preferencesComplete = true,
+                presetsComplete = true,
+                schedulesComplete = true,
+                state = checkpointState,
+                createdAt = 1L,
+                updatedAt = 1L
+            )
+        )
+        ledgerJobStatus?.let { status ->
+            whenever(ledgerDao.getJob(any())).thenReturn(
+                com.streamvault.data.local.entity.BackupRestoreJobEntity(
+                    id = "previous", restoreKey = "previous", backupVersion = 14,
+                    conflictStrategy = "KEEP_EXISTING", status = status, createdAt = 1L, updatedAt = 1L
+                )
+            )
+        }
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            checkpointDao = checkpointDao,
+            restoreLedgerDao = ledgerDao
+        ).importConfig(
+            "content://v14-replay",
+            BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false
+            )
+        )
+        return ledgerDao to result
+    }
+
+    @Test
+    fun `re-importing a completed v14 restore starts a new ledger attempt so items are applied again`() = runBlocking {
+        val (ledgerDao, result) = importV14FavoriteWithPriorAttempt(checkpointState = "COMPLETE", ledgerJobStatus = null)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val jobId = requireNotNull((result as Result.Success).data.restoreJobId)
+        val order = org.mockito.kotlin.inOrder(ledgerDao)
+        order.verify(ledgerDao).resetJobForNewAttempt(eq(jobId), any())
+        order.verify(ledgerDao).insertLedger(
+            argThat { id == jobId },
+            argThat { items -> items.single().section == "FAVORITES" && items.single().status == "PENDING" }
+        )
+        Unit
+    }
+
+    @Test
+    fun `re-importing a restore whose deferred items all finished starts a new ledger attempt`() = runBlocking {
+        val (ledgerDao, result) = importV14FavoriteWithPriorAttempt(
+            checkpointState = "WAITING_FOR_SYNC",
+            ledgerJobStatus = "COMPLETE"
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(ledgerDao).resetJobForNewAttempt(any(), any())
+        Unit
+    }
+
+    @Test
+    fun `re-importing a restore that is still waiting for sync resumes the same ledger attempt`() = runBlocking {
+        val (ledgerDao, result) = importV14FavoriteWithPriorAttempt(
+            checkpointState = "WAITING_FOR_SYNC",
+            ledgerJobStatus = "WAITING_FOR_SYNC"
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(ledgerDao, never()).resetJobForNewAttempt(any(), any())
+        Unit
     }
 
     @Test

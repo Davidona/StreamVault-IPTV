@@ -216,4 +216,29 @@ class TraktApiClientTest {
             assertEquals(1, server.requestCount)
         }
     }
+
+    @Test fun `scrobble stop is retried once after a short 429 cooldown but start is not`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "0"))
+            server.enqueue(MockResponse().setResponseCode(201).setBody("{}"))
+            val api = TraktApiClient(TraktConfig("client", "https://example.com/oauth/trakt"), OkHttpClient(), server.url("/"))
+            val media = com.streamvault.domain.trakt.TraktMediaIdentity.MovieId(603)
+            assertTrue(api.scrobble("access", com.streamvault.domain.trakt.TraktScrobbleEvent(
+                media, com.streamvault.domain.trakt.TraktScrobbleAction.STOP, 95.0)))
+            assertEquals(2, server.requestCount)
+        }
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "0"))
+            val api = TraktApiClient(TraktConfig("client", "https://example.com/oauth/trakt"), OkHttpClient(), server.url("/"))
+            try {
+                api.scrobble("access", com.streamvault.domain.trakt.TraktScrobbleEvent(
+                    com.streamvault.domain.trakt.TraktMediaIdentity.MovieId(603),
+                    com.streamvault.domain.trakt.TraktScrobbleAction.START, 1.0))
+                fail("Expected 429")
+            } catch (failure: TraktApiException) {
+                assertEquals(429, failure.status)
+            }
+            assertEquals(1, server.requestCount)
+        }
+    }
 }

@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Alvorlig</string>
     <string name="multiview_thermal_critical">Kritisk</string>
     <string name="multiview_low_memory_warning">Hukommelsespresset er højt. Ekstra pladser forbliver i standby, indtil afspilningen stabiliseres.</string>
+    <string name="multiview_controls_title">Styring af delt skærm</string>
+    <string name="multiview_standby_active">Standby er aktiv</string>
+    <string name="multiview_presets_heading">Forudindstillinger</string>
+    <string name="multiview_preset_label_count">Forudindstilling %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Vælg en kategori, og vælg derefter en kanal</string>
+    <string name="multiview_search_categories_hint">Søg i kategorier…</string>
+    <string name="multiview_search_channels_hint">Søg i kanaler…</string>
+    <string name="multiview_no_categories">Ingen kategorier fundet</string>
+    <string name="multiview_no_channels">Ingen kanaler fundet</string>
+    <string name="multiview_replace_back">Tilbage</string>
+    <string name="multiview_held_provider_limit">Holdt tilbage af udbyderens forbindelsesgrænse (maks. streams: %1$d).</string>
+    <string name="multiview_held_device_policy">Holdt tilbage af politikken “%1$s” for dette enhedsniveau.</string>
+    <string name="multiview_throttled_thermal">Varmebelastning tvang delt skærm til at holde ekstra pladser i standby.</string>
+    <string name="multiview_throttled_load">Vedvarende belastning tvang delt skærm til at reducere aktive dekodere på denne enhed.</string>
+    <string name="multiview_reco_thermal">Enheden er under varmebelastning. Behold delt skærm i tilstanden “%1$s”, og begræns aktiv afspilning til %2$d pladser.</string>
+    <string name="multiview_reco_load">Den vedvarende afkodningsbelastning er høj. Standby-pladser beskytter svagere Android TV-enheder mod hakken.</string>
+    <string name="multiview_reco_stabilizing">Afspilningen stabiliseres. Delt skærm genopretter flere aktive pladser, når tabte billeder og buffering falder til ro.</string>
+    <string name="multiview_reco_healthy">Driftsdata ser fine ud. Denne enhed kan klare den nuværende belastning fra delt skærm.</string>
+    <string name="multiview_tier_low">Lav</string>
+    <string name="multiview_tier_mid">Mellem</string>
+    <string name="multiview_tier_high">Høj</string>
 </resources>

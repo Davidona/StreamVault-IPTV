@@ -36,7 +36,9 @@ class XtreamProvider(
     private val allowedOutputFormats: List<String> = emptyList(),
     private val useTextClassification: Boolean = true,
     private val enableBase64TextCompatibility: Boolean = false,
-    private val requestProfile: HttpRequestProfile = HttpRequestProfile(ownerTag = "provider:$providerId/xtream")
+    private val requestProfile: HttpRequestProfile = HttpRequestProfile(ownerTag = "provider:$providerId/xtream"),
+    /** Persisted `server_info.timezone` from a previous authentication, if it was a valid zone id. */
+    private val serverTimezone: String? = null
 ) : ProviderAuthenticator,
     LiveCatalogSource,
     VodCatalogSource,
@@ -47,6 +49,8 @@ class XtreamProvider(
     companion object {
         private const val TAG = "XtreamProvider"
         private const val STREAM_SUMMARY_BATCH_SIZE = 500
+        private val XTREAM_CATCH_UP_START_FORMAT: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd:HH-mm", Locale.ROOT)
 
         /**
          * Offset-aware formatters for Xtream EPG textual timestamps.
@@ -123,6 +127,7 @@ class XtreamProvider(
                     expirationDate = expDate,
                     apiVersion = response.serverInfo.apiVersion?.takeIf { it.isNotBlank() }
                         ?: response.serverInfo.version?.takeIf { it.isNotBlank() },
+                    serverTimezone = normalizeXtreamServerTimezone(response.serverInfo.timezone),
                     allowedOutputFormats = liveOutputFormats,
                     status = when (response.userInfo.status) {
                         "Active" -> ProviderStatus.ACTIVE
@@ -312,7 +317,7 @@ class XtreamProvider(
                     genre = decodeXtreamNullableText(info?.genre, XtreamTextDecodeMode.METADATA),
                     releaseDate = info?.releaseDate,
                     duration = info?.duration,
-                    durationSeconds = info?.durationSecs ?: 0,
+                    durationSeconds = (info?.durationSecs ?: 0).coerceAtLeast(0),
                     rating = normalizeXtreamRatingTenPoint(info?.rating, info?.rating5based),
                     tmdbId = info?.tmdbId ?: movieData.tmdb?.trim()?.toLongOrNull(),
                     youtubeTrailer = info?.youtubeTrailer ?: movieData.youtubeTrailer ?: movieData.trailer,
@@ -444,9 +449,10 @@ class XtreamProvider(
         val seasonMetadataByNumber = response.seasons.associateBy { it.seasonNumber }
         val seasons = when {
             response.episodes.isNotEmpty() -> response.episodes.map { (seasonNum, episodes) ->
-                val resolvedSeasonNumber = seasonNum.toIntOrNull() ?: episodes.firstNotNullOfOrNull { episode ->
-                    episode.season.takeIf { it > 0 }
-                } ?: 0
+                // Negative season keys from messy panels would violate Season/Episode invariants.
+                val resolvedSeasonNumber = seasonNum.trim().toIntOrNull()?.takeIf { it >= 0 }
+                    ?: episodes.firstNotNullOfOrNull { episode -> episode.season.takeIf { it > 0 } }
+                    ?: 0
                 val mappedEpisodes = episodes.mapIndexedNotNull { index, ep ->
                     val episodeId = ep.id.toLongOrNull()?.takeIf { it > 0 }
                         ?: ep.episodeNum.takeIf { it > 0 }?.let { resolvedSeasonNumber * 10000L + it }
@@ -465,8 +471,8 @@ class XtreamProvider(
                         coverUrl = sanitizeAssetValue(ep.info?.movieImage),
                         plot = decodeXtreamNullableText(ep.info?.plot, XtreamTextDecodeMode.METADATA),
                         duration = ep.info?.duration,
-                        durationSeconds = ep.info?.durationSecs ?: 0,
-                        rating = ep.info?.rating?.toFloatOrNull() ?: 0f,
+                        durationSeconds = (ep.info?.durationSecs ?: 0).coerceAtLeast(0),
+                        rating = normalizeXtreamRatingTenPoint(ep.info?.rating, null),
                         releaseDate = ep.info?.releaseDate,
                         seriesId = seriesId,
                         providerId = providerId,
@@ -496,13 +502,14 @@ class XtreamProvider(
             response.seasons.isNotEmpty() -> response.seasons
                 .sortedBy { it.seasonNumber }
                 .map { season ->
+                    val seasonNumber = season.seasonNumber.coerceAtLeast(0)
                     Season(
-                        seasonNumber = season.seasonNumber,
-                        name = season.name.takeIf { it.isNotBlank() } ?: "Season ${season.seasonNumber}",
+                        seasonNumber = seasonNumber,
+                        name = season.name.takeIf { it.isNotBlank() } ?: "Season $seasonNumber",
                         coverUrl = season.cover,
                         airDate = season.airDate,
                         episodes = emptyList(),
-                        episodeCount = season.episodeCount
+                        episodeCount = season.episodeCount.coerceAtLeast(0)
                     )
                 }
 
@@ -605,9 +612,15 @@ class XtreamProvider(
     }
 
     override suspend fun buildCatchUpUrls(streamId: Long, start: Long, end: Long): List<String> {
-        val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.ROOT)
-        dateFormat.timeZone = java.util.TimeZone.getTimeZone("UTC") // Xtream servers typically use UTC for EPG timeshifts
-        val formattedStart = dateFormat.format(java.util.Date(start * 1000L))
+        // Xtream panels interpret the timeshift start in the server's local timezone
+        // (`server_info.timezone`); UTC is only the fallback when the panel never reported one.
+        val zone = (serverTimezone ?: serverInfo?.timezone)
+            ?.let(::normalizeXtreamServerTimezone)
+            ?.let(java.time.ZoneId::of)
+            ?: ZoneOffset.UTC
+        val formattedStart = XTREAM_CATCH_UP_START_FORMAT
+            .withZone(zone)
+            .format(java.time.Instant.ofEpochSecond(start))
         val durationMinutes = ((end - start) / 60).coerceAtLeast(1L)
         return XtreamUrlFactory.buildCatchUpUrls(
             serverUrl = serverUrl,
@@ -990,7 +1003,7 @@ class XtreamProvider(
             ),
             isUserProtected = false,
             streamId = streamId,
-            addedAt = added?.trim()?.toLongOrNull() ?: 0L
+            addedAt = parseXtreamAddedAtMillis(added)
         )
     }
 
@@ -1033,7 +1046,7 @@ class XtreamProvider(
             tmdbId = tmdb?.trim()?.toLongOrNull() ?: tmdbId?.trim()?.toLongOrNull(),
             youtubeTrailer = youtubeTrailer ?: trailer,
             episodeRunTime = episodeRunTime,
-            lastModified = lastModified?.toLongOrNull() ?: 0L,
+            lastModified = lastModified?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L,
             providerId = providerId,
             isAdult = resolveAdultFlag(
                 explicitAdult = isAdult,
@@ -1160,7 +1173,7 @@ class XtreamProvider(
      * Parses an Xtream EPG time value which may be:
      * - A numeric epoch-seconds string (e.g. `"1735726800"`)
      * - An ISO-style date-time with timezone offset (e.g. `"2025-01-01T12:00:00+03:00"`)
-     * - An ISO-style local date-time, assumed UTC (e.g. `"2025-01-01 12:00:00"`)
+     * - An ISO-style local date-time, in the server timezone (UTC if unknown) (e.g. `"2025-01-01 12:00:00"`)
      *
      * Offset-aware formats are tried first so that a valid `+HH:mm` suffix is never
      * silently dropped. Local formats are only tried after all offset paths fail.
@@ -1180,10 +1193,15 @@ class XtreamProvider(
                 OffsetDateTime.parse(trimmed, formatter).toInstant().toEpochMilli()
             }.getOrNull()?.let { return it }
         }
-        // Local text timestamps: UTC is assumed (Xtream convention)
+        // Local text timestamps are in the panel's local time (`server_info.timezone`); UTC only
+        // when the panel never reported a usable zone.
+        val localZone = (serverTimezone ?: serverInfo?.timezone)
+            ?.let(::normalizeXtreamServerTimezone)
+            ?.let { runCatching { java.time.ZoneId.of(it) }.getOrNull() }
+            ?: ZoneOffset.UTC
         xtreamEpgLocalFormats.forEach { formatter ->
             runCatching {
-                LocalDateTime.parse(trimmed, formatter).toInstant(ZoneOffset.UTC).toEpochMilli()
+                LocalDateTime.parse(trimmed, formatter).atZone(localZone).toInstant().toEpochMilli()
             }.getOrNull()?.let { return it }
         }
         return 0L
@@ -1325,6 +1343,18 @@ class XtreamProvider(
     }
 }
 
+/**
+ * Xtream sends `added` as Unix seconds; Stalker and Jellyfin store milliseconds. Normalising here
+ * keeps "recently added" ordering comparable across providers. Values that already look like
+ * milliseconds (at or above 1e11, i.e. after 1973 in ms) are kept as-is.
+ */
+internal fun parseXtreamAddedAtMillis(rawValue: String?): Long {
+    val value = rawValue?.trim()?.toLongOrNull()?.takeIf { it > 0L } ?: return 0L
+    return if (value < XTREAM_ADDED_AT_MILLIS_THRESHOLD) value * 1000L else value
+}
+
+private const val XTREAM_ADDED_AT_MILLIS_THRESHOLD = 100_000_000_000L
+
 internal fun parseXtreamExpirationDate(rawValue: String?): Long? {
     val value = rawValue?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     if (value.equals("Unlimited", ignoreCase = true)) return Long.MAX_VALUE
@@ -1390,3 +1420,16 @@ private val XTREAM_BASE64_REGEX = Regex("^[A-Za-z0-9+/]+={0,2}$")
 private const val XTREAM_DECODED_TEXT_MIN_READABLE_RATIO = 0.85
 private const val XTREAM_DECODED_TEXT_MIN_ALNUM_COUNT = 3
 private val XTREAM_READABLE_TEXT_PUNCTUATION = setOf('\'', '"', '-', '_', '.', '?', '!', '&', ':', '’', ',', ';', '(', ')', '[', ']', '/', '\\')
+
+/**
+ * Returns the canonical zone id for an Xtream `server_info.timezone` value, or null when the
+ * panel reported nothing usable. Invalid ids must not be persisted: callers fall back to UTC.
+ */
+internal fun normalizeXtreamServerTimezone(raw: String?): String? {
+    val candidate = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return try {
+        java.time.ZoneId.of(candidate).id
+    } catch (_: java.time.DateTimeException) {
+        null
+    }
+}

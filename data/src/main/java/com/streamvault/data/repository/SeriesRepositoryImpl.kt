@@ -357,7 +357,8 @@ class SeriesRepositoryImpl @Inject constructor(
     }
 
     override fun getSeriesByIds(ids: List<Long>): Flow<List<Series>> =
-        seriesDao.getByIds(ids).map { entities -> entities.map { it.toDomain() } }
+        observeInChunks(ids.distinct()) { chunk -> seriesDao.getByIds(chunk) }
+            .map { entities -> entities.map { it.toDomain() } }
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
         combine(
@@ -1106,7 +1107,7 @@ class SeriesRepositoryImpl @Inject constructor(
                         ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
                         emitAll(
                             combine(
-                                seriesDao.getByWatchCountCategoryPage(query.providerId, categoryId, fetchLimit, 0),
+                                seriesDao.getByRecentActivityCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
                                 if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1114,7 +1115,7 @@ class SeriesRepositoryImpl @Inject constructor(
                         )
                     }
                 } ?: combine(
-                    seriesDao.getByWatchCountProviderPage(query.providerId, fetchLimit, 0),
+                    seriesDao.getByRecentActivityProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
                     if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1230,18 +1231,18 @@ class SeriesRepositoryImpl @Inject constructor(
                 .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
                 .mapNotNull { it.seriesId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
                 .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.watchCount } }
+                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
             val filteredResults = applySeriesBrowseQuery(
                 series = searchResults,
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
                 completedSeriesIds = completedSeriesIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedSeries(results, presentationSettings) }
             val items = filteredResults.drop(query.offset).take(query.limit)
 
@@ -1287,11 +1288,11 @@ class SeriesRepositoryImpl @Inject constructor(
                 .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
                 .mapNotNull { it.seriesId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
                 .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.watchCount } }
+                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
 
             applySeriesBrowseQuery(
                 series = series,
@@ -1299,7 +1300,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
                 completedSeriesIds = completedSeriesIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedSeries(results, presentationSettings) }
                 .drop(query.offset)
                 .take(query.limit)
@@ -1329,11 +1330,11 @@ class SeriesRepositoryImpl @Inject constructor(
                 .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
                 .mapNotNull { it.seriesId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
                 .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.watchCount } }
+                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
             buildPresentedSeries(
                 applySeriesBrowseQuery(
                     series = series,
@@ -1341,7 +1342,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     favoriteIds = favoriteIds,
                     inProgressIds = inProgressIds,
                     completedSeriesIds = completedSeriesIds,
-                    watchCounts = watchCounts
+                    lastWatchedAtById = lastWatchedAtById
                 ),
                 presentationSettings
             ).size
@@ -1571,7 +1572,7 @@ class SeriesRepositoryImpl @Inject constructor(
         favoriteIds: Set<Long>,
         inProgressIds: Set<Long>,
         completedSeriesIds: Set<Long> = emptySet(),
-        watchCounts: Map<Long, Int>
+        lastWatchedAtById: Map<Long, Long>
     ): List<Series> {
         val withFavoriteState = series.map { item -> item.copy(isFavorite = item.id in favoriteIds) }
         val filtered = withFavoriteState.filter { item ->
@@ -1584,7 +1585,11 @@ class SeriesRepositoryImpl @Inject constructor(
             LibrarySortBy.RELEASE -> filtered.sortedByDescending(::seriesReleaseScore)
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::seriesUpdatedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
-            LibrarySortBy.WATCH_COUNT -> filtered.sortedByDescending { watchCounts[it.id] ?: 0 }
+            LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
+                compareByDescending<Series> { lastWatchedAtById[it.id] ?: 0L }
+                    .thenBy { it.name }
+                    .thenBy { it.id }
+            )
         }
 
         return if (query.searchQuery.isBlank() || query.sortBy != LibrarySortBy.LIBRARY) {

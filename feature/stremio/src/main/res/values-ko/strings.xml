@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">보안: 페어링 중 로그인 정보가 로컬 네트워크를 통해 암호화되지 않은 상태로 전송됩니다. 신뢰할 수 있는 개인 Wi-Fi만 사용하세요.</string>
     <string name="stremio_phone_qr_complete">추가됨</string>
     <string name="stremio_phone_qr_error">오류</string>
+    <string name="stremio_phone_qr_expired">이 QR 코드가 만료되었습니다. 계속하려면 새 코드를 표시하세요.</string>
     <string name="stremio_item_videos">동영상</string>
     <string name="stremio_guide">편성표</string>
     <string name="stremio_today">오늘</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">압축 파일, FTP 및 Usenet을 재생하려면 실행 중인 Stremio Service에 연결하세요.</string>
     <string name="stremio_service_required">Stremio Service를 설정하세요.</string>
     <string name="stremio_service_save">저장</string>
+    <string name="stremio_parental_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
+    <string name="stremio_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
 </resources>

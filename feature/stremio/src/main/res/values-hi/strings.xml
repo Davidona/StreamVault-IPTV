@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">सुरक्षा: पेयरिंग के दौरान लॉगिन जानकारी आपके स्थानीय नेटवर्क पर बिना एन्क्रिप्शन भेजी जाती है। केवल भरोसेमंद निजी Wi-Fi नेटवर्क का उपयोग करें।</string>
     <string name="stremio_phone_qr_complete">जोड़ा गया</string>
     <string name="stremio_phone_qr_error">त्रुटि</string>
+    <string name="stremio_phone_qr_expired">यह QR कोड समाप्त हो गया है। जारी रखने के लिए नया कोड दिखाएँ।</string>
     <string name="stremio_item_videos">वीडियो</string>
     <string name="stremio_guide">कार्यक्रम गाइड</string>
     <string name="stremio_today">आज</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">संग्रह, FTP और Usenet चलाने के लिए चालू Stremio Service से कनेक्ट करें।</string>
     <string name="stremio_service_required">Stremio Service कॉन्फ़िगर करें।</string>
     <string name="stremio_service_save">सहेजें</string>
+    <string name="stremio_parental_pin_not_set">कोई पैरेंटल PIN सेट नहीं है। सुरक्षित सामग्री खोलने के लिए सेटिंग्स &gt; गोपनीयता में एक PIN बनाएं।</string>
+    <string name="stremio_parental_pin_locked_out">बहुत अधिक गलत PIN दर्ज किए गए। %1$d मिनट बाद फिर से कोशिश करें।</string>
 </resources>

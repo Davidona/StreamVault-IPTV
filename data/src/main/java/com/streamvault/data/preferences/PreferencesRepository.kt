@@ -1961,14 +1961,24 @@ class PreferencesRepository @Inject constructor(
             preferences[PreferencesKeys.PARENTAL_PIN_SALT] = saltBase64
             preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
         }
+        // Setting a PIN is only reachable without a PIN or after verifying the current one, so a
+        // lockout left over from earlier attempts must not block the PIN the user just chose.
+        updatePinAttemptState(valid = true)
     }
 
     override suspend fun verifyParentalPin(pin: String): Boolean {
-        if (isPinLockedOut()) {
+        val preferences = context.dataStore.data.first()
+
+        // Without a stored PIN there is nothing to unlock with. Don't count the attempt: a fresh
+        // install starts at the LOCKED level, and counting here led to a 15-minute lockout before
+        // the user had ever created a PIN.
+        if (!hasStoredParentalPin(preferences)) {
             return false
         }
 
-        val preferences = context.dataStore.data.first()
+        if (isPinLockedOut()) {
+            return false
+        }
 
         val storedHash = preferences[PreferencesKeys.PARENTAL_PIN_HASH]
         val storedSaltBase64 = preferences[PreferencesKeys.PARENTAL_PIN_SALT]
@@ -2190,6 +2200,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setLiveTvChannelMode(mode: String) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.LIVE_TV_CHANNEL_MODE] = mode
+        }
+    }
+
+    suspend fun clearLiveTvChannelMode() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.LIVE_TV_CHANNEL_MODE)
         }
     }
 
@@ -2474,6 +2490,16 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun clearVodFeaturedMode(series: Boolean) {
+        context.dataStore.edit {
+            it.remove(
+                androidx.datastore.preferences.core.stringPreferencesKey(
+                    if (series) "series_featured_mode" else "movie_featured_mode"
+                )
+            )
+        }
+    }
+
     override val vodViewMode: Flow<String?> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.VOD_VIEW_MODE]
     }
@@ -2481,6 +2507,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setVodViewMode(mode: String) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.VOD_VIEW_MODE] = mode
+        }
+    }
+
+    suspend fun clearVodViewMode() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.VOD_VIEW_MODE)
         }
     }
 
@@ -2597,6 +2629,12 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun clearGuideDensity() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.GUIDE_DENSITY)
+        }
+    }
+
     val guideChannelMode: Flow<String?> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.GUIDE_CHANNEL_MODE]
     }
@@ -2604,6 +2642,12 @@ class PreferencesRepository @Inject constructor(
     suspend fun setGuideChannelMode(mode: String) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.GUIDE_CHANNEL_MODE] = mode
+        }
+    }
+
+    suspend fun clearGuideChannelMode() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.GUIDE_CHANNEL_MODE)
         }
     }
 
@@ -3072,6 +3116,12 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun clearMultiViewPerformanceMode() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.MULTIVIEW_PERFORMANCE_MODE)
+        }
+    }
+
     override val multiViewCenterTwoSlotLayout: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.MULTIVIEW_CENTER_TWO_SLOT_LAYOUT] ?: false
     }
@@ -3336,10 +3386,19 @@ class PreferencesRepository @Inject constructor(
     private fun categorySortModeKey(providerId: Long, type: ContentType): String =
         "category_sort_${providerId}_${type.name}"
 
+    override fun parentalPinLockoutRemainingMs(): Long {
+        val nowMs = System.currentTimeMillis()
+        if (!isPinLockedOut(nowMs)) return 0L
+        val lockoutUntilMs = parentalSessionPreferences.getLong(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS, 0L)
+        return (lockoutUntilMs - nowMs).coerceAtLeast(0L)
+    }
+
     private fun isPinLockedOut(nowMs: Long = System.currentTimeMillis()): Boolean {
         val lockoutUntilMs = parentalSessionPreferences.getLong(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS, 0L)
         if (lockoutUntilMs <= nowMs) {
-            if (lockoutUntilMs != 0L || parentalSessionPreferences.getInt(ParentalSessionKeys.PIN_FAILED_ATTEMPTS, 0) != 0) {
+            // Only an expired lockout resets state; clearing the failed-attempt counter here on
+            // every check meant the lockout could never be reached.
+            if (lockoutUntilMs != 0L) {
                 parentalSessionPreferences.edit()
                     .remove(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS)
                     .remove(ParentalSessionKeys.PIN_FAILED_ATTEMPTS)

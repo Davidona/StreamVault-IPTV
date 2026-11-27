@@ -413,6 +413,83 @@ class OkHttpXtreamApiServiceTest {
         assertThat(response.episodes["1"]?.first()?.title).isEqualTo("Pilot")
     }
 
+    @Test
+    fun `get accepts JSON body served with text html content type`() = runTest {
+        val service = OkHttpXtreamApiService(
+            client = clientReturningBytes(
+                body = """[{"category_id":"1","category_name":"News"}]""".toByteArray(),
+                contentType = "text/html; charset=UTF-8"
+            ),
+            json = json
+        )
+
+        val categories = service.getLiveCategories("https://example.test/player_api.php?action=get_live_categories")
+
+        assertThat(categories.map { it.categoryName }).containsExactly("News")
+    }
+
+    @Test
+    fun `get still rejects a real HTML error page`() = runTest {
+        val service = OkHttpXtreamApiService(
+            client = clientReturningBytes(
+                body = "<!DOCTYPE html><html><body>Suspended</body></html>".toByteArray(),
+                contentType = "text/html"
+            ),
+            json = json
+        )
+
+        val failure = runCatching {
+            service.getLiveCategories("https://example.test/player_api.php?action=get_live_categories")
+        }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(XtreamParsingException::class.java)
+        assertThat(failure).hasMessageThat().contains("HTML error page")
+    }
+
+    @Test
+    fun `get and streamed reads accept JSON with a UTF-8 byte order mark`() = runTest {
+        val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        val categoriesService = OkHttpXtreamApiService(
+            client = clientReturningBytes(
+                body = bom + """[{"category_id":"1","category_name":"News"}]""".toByteArray(),
+                contentType = "application/json"
+            ),
+            json = json
+        )
+        val vodService = OkHttpXtreamApiService(
+            client = clientReturningBytes(
+                body = bom + """[{"stream_id":"101","name":"Movie One","container_extension":"mp4"}]""".toByteArray(),
+                contentType = "text/html"
+            ),
+            json = json
+        )
+        val seenIds = mutableListOf<Long>()
+
+        val categories = categoriesService.getLiveCategories("https://example.test/player_api.php?action=get_live_categories")
+        val count = vodService.streamVodStreams("https://example.test/player_api.php?action=get_vod_streams") { item ->
+            seenIds += item.streamId
+        }
+
+        assertThat(categories.map { it.categoryName }).containsExactly("News")
+        assertThat(count).isEqualTo(1)
+        assertThat(seenIds).containsExactly(101L)
+    }
+
+    private fun clientReturningBytes(body: ByteArray, contentType: String): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                Response.Builder()
+                    .request(Request.Builder().url(chain.request().url).build())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("test")
+                    .header("Content-Type", contentType)
+                    .body(body.toResponseBody(contentType.toMediaType()))
+                    .build()
+            }
+            .build()
+    }
+
     private fun clientReturning(statusCode: Int, body: String): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor { chain ->

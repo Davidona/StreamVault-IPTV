@@ -17,11 +17,11 @@ class BackupRestoreStatusStoreImpl @Inject constructor(
     private val coordinator: PendingBackupRestoreCoordinator
 ) : BackupRestoreStatusStore {
     override fun observeRestoreJobs(): Flow<List<BackupRestoreJobStatus>> =
-        combine(ledgerDao.observeJobs(), ledgerDao.observeItems()) { jobs, items ->
+        combine(ledgerDao.observeJobs(), ledgerDao.observeItemStatuses()) { jobs, items ->
+            // Group once instead of scanning every item per job; replace markers are excluded in SQL.
+            val itemsByJob = items.groupBy { it.jobId }
             jobs.map { job ->
-                val jobItems = items.filter {
-                    it.jobId == job.id && it.section != "REPLACE_SCOPE"
-                }
+                val jobItems = itemsByJob[job.id].orEmpty()
                 BackupRestoreJobStatus(
                     jobId = job.id,
                     backupVersion = job.backupVersion,

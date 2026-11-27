@@ -401,6 +401,9 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             seasonNumber = seasonNumber,
             episodeNumber = episodeNumber
         )
+        // Groups are typed, so memberships cannot follow the item; fold them so the move cannot
+        // hit the (provider, content, type, group_key) unique index.
+        favoriteDao.deleteRowsCollidingOnContentMigration(channel.providerId, oldContentId, oldType.name)
         favoriteDao.migrateContent(
             providerId = channel.providerId,
             oldContentId = oldContentId,

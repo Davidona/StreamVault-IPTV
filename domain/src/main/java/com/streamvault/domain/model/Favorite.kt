@@ -5,7 +5,7 @@ data class Favorite(
     val providerId: Long,
     val contentId: Long,
     val contentType: ContentType,
-    /** Provider/catalog identity used by backup restore; not persisted in the favorites table. */
+    /** Stable provider/catalog key (`favorites.remote_content_id`, schema v95); never a local Room id. */
     val remoteContentId: String? = null,
     val position: Int = 0,
     val groupId: Long? = null,

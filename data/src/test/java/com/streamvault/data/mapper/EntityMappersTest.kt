@@ -173,4 +173,54 @@ class EntityMappersTest {
         assertThat(roundTripped.watchProgress).isEqualTo(4_800_000L)
         assertThat(roundTripped.lastWatchedAt).isEqualTo(1_700_000_000_000L)
     }
+
+    // ── Stable content identity (schema v95) ─────────────────────
+
+    @Test
+    fun `favorite roundTrip keeps the stable remote key`() {
+        val entity = com.streamvault.data.local.entity.FavoriteEntity(
+            id = 3L,
+            providerId = 7L,
+            contentId = 100L,
+            contentType = ContentType.LIVE,
+            position = 2,
+            addedAt = 11L,
+            remoteContentId = "5001"
+        )
+
+        val domain = entity.toDomain()
+        assertThat(domain.remoteContentId).isEqualTo("5001")
+        assertThat(domain.toEntity()).isEqualTo(entity)
+    }
+
+    @Test
+    fun `playback history roundTrip keeps the remote key and the parent series key`() {
+        val entity = PlaybackHistoryEntity(
+            id = 4L,
+            contentId = 400L,
+            contentType = ContentType.SERIES_EPISODE,
+            providerId = 7L,
+            title = "Pilot",
+            streamUrl = "http://h/ep/9001.mkv",
+            seriesId = 300L,
+            seasonNumber = 1,
+            episodeNumber = 1,
+            remoteContentId = "9001",
+            parentRemoteContentId = "jf-guid"
+        )
+
+        val domain = entity.toDomain()
+        assertThat(domain.remoteContentId).isEqualTo("9001")
+        assertThat(domain.remoteSeriesId).isEqualTo("jf-guid")
+        assertThat(domain.toEntity()).isEqualTo(entity)
+        val lite = com.streamvault.data.local.entity.PlaybackHistoryLiteEntity(
+            contentId = 400L,
+            contentType = ContentType.SERIES_EPISODE,
+            providerId = 7L,
+            remoteContentId = "9001",
+            parentRemoteContentId = "jf-guid"
+        ).toDomain()
+        assertThat(lite.remoteContentId).isEqualTo("9001")
+        assertThat(lite.remoteSeriesId).isEqualTo("jf-guid")
+    }
 }

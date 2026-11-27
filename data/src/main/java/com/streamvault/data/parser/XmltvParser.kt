@@ -7,7 +7,9 @@ import java.io.InputStream
 import java.io.PushbackInputStream
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.Month
 import java.time.OffsetDateTime
+import java.time.Year
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -52,6 +54,14 @@ data class XmltvProgramme(
  * - Missing/malformed data (graceful skip)
  */
 class XmltvParser {
+
+    private companion object {
+        // Sentinels returned by parseCompactXmltvDate; real epoch values never reach them.
+        const val COMPACT_NOT_MATCHED = Long.MIN_VALUE
+        const val COMPACT_MISSING_OFFSET = Long.MIN_VALUE + 1
+        const val COMPACT_INVALID = Long.MIN_VALUE + 2
+        const val MAX_LOGGED_DATE_CHARS = 64
+    }
 
     private val logger = Logger.getLogger(XmltvParser::class.java.name)
 
@@ -118,6 +128,7 @@ class XmltvParser {
     fun parse(inputStream: InputStream, timezoneId: String? = null): List<Program> {
         val programs = mutableListOf<Program>()
         val parsingZoneId = resolveParsingZoneId(timezoneId)
+        val dateIssues = DateIssueTracker()
 
         try {
             val parser = newPullParser(inputStream)
@@ -143,8 +154,8 @@ class XmltvParser {
                             "programme" -> {
                                 inProgramme = true
                                 currentChannelId = parser.getAttributeValue(null, "channel")
-                                currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId)
-                                currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId)
+                                currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
+                                currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
                                 currentTitle = null
                                 currentDescription = null
                                 currentLang = ""
@@ -223,6 +234,7 @@ class XmltvParser {
                 e
             )
         }
+        dateIssues.log(logger)
 
         return programs
     }
@@ -234,6 +246,7 @@ class XmltvParser {
     ) {
         val parser = newPullParser(inputStream)
         val parsingZoneId = resolveParsingZoneId(timezoneId)
+        val dateIssues = DateIssueTracker()
 
         var eventType = parser.eventType
         var currentChannelId: String? = null
@@ -242,6 +255,13 @@ class XmltvParser {
         var currentStart: Long = 0
         var currentEnd: Long = 0
         var currentLang: String = ""
+        // Multi-language feeds: keep the first title/description unless a later one matches the device language.
+        var pendingTitleLang = ""
+        var pendingDescLang = ""
+        var titleLangPreferred = false
+        var descLangPreferred = false
+        var currentEpisodeSystem: String? = null
+        var pendingEpisodeSystem: String? = null
         var currentImageUrl: String? = null
         val currentCategories = mutableListOf<String>()
         var currentRating: String? = null
@@ -258,11 +278,17 @@ class XmltvParser {
                             "programme" -> {
                                 inProgramme = true
                                 currentChannelId = parser.getAttributeValue(null, "channel")
-                                currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId)
-                                currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId)
+                                currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
+                                currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
                                 currentTitle = null
                                 currentDescription = null
                                 currentLang = ""
+                                pendingTitleLang = ""
+                                pendingDescLang = ""
+                                titleLangPreferred = false
+                                descLangPreferred = false
+                                currentEpisodeSystem = null
+                                pendingEpisodeSystem = null
                                 currentImageUrl = null
                                 currentCategories.clear()
                                 currentRating = null
@@ -270,12 +296,15 @@ class XmltvParser {
                             }
                             "title" -> {
                                 if (inProgramme) {
-                                    currentLang = parser.getAttributeValue(null, "lang") ?: ""
+                                    pendingTitleLang = parser.getAttributeValue(null, "lang") ?: ""
                                     currentTag = "title"
                                 }
                             }
                             "desc" -> {
-                                if (inProgramme) currentTag = "desc"
+                                if (inProgramme) {
+                                    pendingDescLang = parser.getAttributeValue(null, "lang") ?: ""
+                                    currentTag = "desc"
+                                }
                             }
                             "icon" -> {
                                 if (inProgramme) {
@@ -296,8 +325,15 @@ class XmltvParser {
                     XmlPullParser.TEXT -> {
                         if (inProgramme) {
                             when (currentTag) {
-                                "title" -> currentTitle = parser.text
-                                "desc" -> currentDescription = parser.text
+                                "title" -> if (currentTitle == null || (!titleLangPreferred && isPreferredLang(pendingTitleLang))) {
+                                    currentTitle = parser.text
+                                    currentLang = pendingTitleLang
+                                    titleLangPreferred = isPreferredLang(pendingTitleLang)
+                                }
+                                "desc" -> if (currentDescription == null || (!descLangPreferred && isPreferredLang(pendingDescLang))) {
+                                    currentDescription = parser.text
+                                    descLangPreferred = isPreferredLang(pendingDescLang)
+                                }
                                 "category" -> parser.text?.trim()?.takeIf { it.isNotEmpty() }?.let(currentCategories::add)
                                 "rating" -> currentRating = parser.text?.trim()?.takeIf { it.isNotEmpty() }
                             }
@@ -339,6 +375,8 @@ class XmltvParser {
                 e
             )
             throw e
+        } finally {
+            dateIssues.log(logger)
         }
     }
 
@@ -355,6 +393,7 @@ class XmltvParser {
     ) {
         val parser = newPullParser(inputStream)
         val parsingZoneId = resolveParsingZoneId(timezoneId)
+        val dateIssues = DateIssueTracker()
 
         var eventType = parser.eventType
         // Channel state
@@ -371,6 +410,13 @@ class XmltvParser {
         var currentStart: Long = 0
         var currentEnd: Long = 0
         var currentLang: String = ""
+        // Multi-language feeds: keep the first title/description unless a later one matches the device language.
+        var pendingTitleLang = ""
+        var pendingDescLang = ""
+        var titleLangPreferred = false
+        var descLangPreferred = false
+        var currentEpisodeSystem: String? = null
+        var pendingEpisodeSystem: String? = null
         var currentImageUrl: String? = null
         val currentCategories = mutableListOf<String>()
         var currentSubtitle: String? = null
@@ -394,7 +440,8 @@ class XmltvParser {
                         when (parser.name) {
                             "channel" -> {
                                 inChannel = true
-                                channelId = parser.getAttributeValue(null, "id")
+                                // Ids are matched against playlist tvg-ids, so strip stray whitespace.
+                                channelId = parser.getAttributeValue(null, "id")?.trim()?.takeIf(String::isNotEmpty)
                                 channelDisplayName = null
                                 channelIconUrl = null
                             }
@@ -410,14 +457,20 @@ class XmltvParser {
                             }
                             "programme" -> {
                                 inProgramme = true
-                                currentChannelId = parser.getAttributeValue(null, "channel")
-                                currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId)
-                                currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId)
+                                currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
+                                currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
+                                currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
                                 currentTitle = null
                                 currentDescription = null
                                 currentSubtitle = null
                                 currentEpisodeNum = null
                                 currentLang = ""
+                                pendingTitleLang = ""
+                                pendingDescLang = ""
+                                titleLangPreferred = false
+                                descLangPreferred = false
+                                currentEpisodeSystem = null
+                                pendingEpisodeSystem = null
                                 currentImageUrl = null
                                 currentCategories.clear()
                                 currentRating = null
@@ -425,7 +478,7 @@ class XmltvParser {
                             }
                             "title" -> {
                                 if (inProgramme) {
-                                    currentLang = parser.getAttributeValue(null, "lang") ?: ""
+                                    pendingTitleLang = parser.getAttributeValue(null, "lang") ?: ""
                                     currentTag = "title"
                                 }
                             }
@@ -433,10 +486,16 @@ class XmltvParser {
                                 if (inProgramme) currentTag = "sub-title"
                             }
                             "desc" -> {
-                                if (inProgramme) currentTag = "desc"
+                                if (inProgramme) {
+                                    pendingDescLang = parser.getAttributeValue(null, "lang") ?: ""
+                                    currentTag = "desc"
+                                }
                             }
                             "episode-num" -> {
-                                if (inProgramme) currentTag = "episode-num"
+                                if (inProgramme) {
+                                    pendingEpisodeSystem = parser.getAttributeValue(null, "system")?.trim()?.lowercase(Locale.ROOT)
+                                    currentTag = "episode-num"
+                                }
                             }
                             "category" -> {
                                 if (inProgramme) currentTag = "category"
@@ -463,10 +522,25 @@ class XmltvParser {
                         }
                         if (inProgramme) {
                             when (currentTag) {
-                                "title" -> currentTitle = parser.text
+                                "title" -> if (currentTitle == null || (!titleLangPreferred && isPreferredLang(pendingTitleLang))) {
+                                    currentTitle = parser.text
+                                    currentLang = pendingTitleLang
+                                    titleLangPreferred = isPreferredLang(pendingTitleLang)
+                                }
                                 "sub-title" -> currentSubtitle = parser.text?.trim()?.takeIf { it.isNotEmpty() }
-                                "desc" -> currentDescription = parser.text
-                                "episode-num" -> currentEpisodeNum = parser.text?.trim()?.takeIf { it.isNotEmpty() }
+                                "desc" -> if (currentDescription == null || (!descLangPreferred && isPreferredLang(pendingDescLang))) {
+                                    currentDescription = parser.text
+                                    descLangPreferred = isPreferredLang(pendingDescLang)
+                                }
+                                "episode-num" -> parser.text?.trim()?.takeIf { it.isNotEmpty() }?.let { value ->
+                                    // Keep the first value, but prefer a human-readable system over raw xmltv_ns ("0.4.").
+                                    if (currentEpisodeNum == null ||
+                                        (currentEpisodeSystem == "xmltv_ns" && pendingEpisodeSystem != "xmltv_ns")
+                                    ) {
+                                        currentEpisodeNum = value
+                                        currentEpisodeSystem = pendingEpisodeSystem
+                                    }
+                                }
                                 "category" -> parser.text?.trim()?.takeIf { it.isNotEmpty() }?.let { category ->
                                     if (currentCategories.size >= limits.maxCategoriesPerProgramme) {
                                         throw XmltvLimitExceeded(
@@ -483,14 +557,15 @@ class XmltvParser {
                     }
                     XmlPullParser.END_TAG -> {
                         if (parser.name == "channel" && inChannel) {
-                            if (channelId != null && channelDisplayName != null) {
+                            if (channelId != null) {
                                 if (channelCount >= limits.maxChannels) {
                                     throw XmltvLimitExceeded(XmltvLimitKind.CHANNELS, limits.maxChannels.toLong())
                                 }
                                 onChannel(
                                     XmltvChannel(
-                                        id = channelId,
-                                        displayName = channelDisplayName!!,
+                                        id = channelId!!,
+                                        // A channel without <display-name> is still matchable by id.
+                                        displayName = channelDisplayName?.takeIf(String::isNotEmpty) ?: channelId!!,
                                         iconUrl = channelIconUrl
                                     )
                                 )
@@ -539,7 +614,17 @@ class XmltvParser {
                 e
             )
             throw e
+        } finally {
+            dateIssues.log(logger)
         }
+    }
+
+    /** True when an XMLTV `lang` attribute matches the device language (e.g. "fr" or "fr-CA"). */
+    private fun isPreferredLang(lang: String?): Boolean {
+        val value = lang?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return false
+        val device = Locale.getDefault().language.lowercase(Locale.ROOT)
+        if (device.isEmpty()) return false
+        return value == device || value.startsWith("$device-") || value.startsWith("${device}_")
     }
 
     private fun requireXmltvField(value: String?, limits: XmltvIngestionLimits) {
@@ -586,8 +671,57 @@ class XmltvParser {
         }
     }
 
-    private fun parseDate(dateStr: String?, parsingZoneId: ZoneId?): Long {
+    /**
+     * Collects timestamp problems for one parse run so they are logged once per import
+     * instead of once per timestamp (a large offset-less feed has millions of them).
+     */
+    private class DateIssueTracker {
+        var missingOffsetCount = 0
+            private set
+        var unparseableCount = 0
+            private set
+        private var missingOffsetSample: String? = null
+        private var unparseableSample: String? = null
+
+        fun missingOffset(value: String) {
+            if (missingOffsetCount++ == 0) missingOffsetSample = value.take(MAX_LOGGED_DATE_CHARS)
+        }
+
+        fun unparseable(value: String) {
+            if (unparseableCount++ == 0) unparseableSample = value.take(MAX_LOGGED_DATE_CHARS)
+        }
+
+        fun log(logger: Logger) {
+            if (missingOffsetCount > 0) {
+                logger.warning(
+                    "Dropped $missingOffsetCount XMLTV timestamp(s) without an offset because the source " +
+                        "requires explicit offsets (first: $missingOffsetSample)"
+                )
+            }
+            if (unparseableCount > 0) {
+                logger.warning("Dropped $unparseableCount unparseable XMLTV timestamp(s) (first: $unparseableSample)")
+            }
+        }
+    }
+
+    private fun parseDate(dateStr: String?, parsingZoneId: ZoneId?, issues: DateIssueTracker): Long {
         if (dateStr.isNullOrBlank()) return 0
+
+        // Fast path for the XMLTV form `YYYYMMDD[hh[mm[ss]]] [offset]`, parsed without
+        // exceptions. Covers "20240101120000 +0100", "20240101120000+01:00",
+        // "20240101120000 +01:00", "202401011200 +0100", "20240101120000Z" and offset-less values.
+        when (val compact = parseCompactXmltvDate(dateStr.trim(), parsingZoneId)) {
+            COMPACT_NOT_MATCHED -> Unit
+            COMPACT_MISSING_OFFSET -> {
+                issues.missingOffset(dateStr)
+                return 0
+            }
+            COMPACT_INVALID -> {
+                issues.unparseable(dateStr)
+                return 0
+            }
+            else -> return compact
+        }
 
         offsetDateFormats.firstNotNullOfOrNull { formatter ->
             parseOffsetDateTime(dateStr, formatter)
@@ -636,11 +770,84 @@ class XmltvParser {
         }
 
         if (parsingZoneId == null) {
-            logger.warning("XMLTV date has no offset and the source requires explicit offsets: $dateStr")
+            issues.missingOffset(dateStr)
         } else {
-            logger.warning("Unparseable XMLTV date: $dateStr")
+            issues.unparseable(dateStr)
         }
         return 0
+    }
+
+    /**
+     * Parses `YYYYMMDD[hh[mm[ss]]]` optionally followed by whitespace and `Z`, `±hh`, `±hhmm`
+     * or `±hh:mm`. Returns epoch milliseconds, or one of the `COMPACT_*` sentinels.
+     */
+    private fun parseCompactXmltvDate(value: String, parsingZoneId: ZoneId?): Long {
+        var digitEnd = 0
+        while (digitEnd < value.length && value[digitEnd] in '0'..'9') digitEnd++
+        if (digitEnd != 8 && digitEnd != 10 && digitEnd != 12 && digitEnd != 14) return COMPACT_NOT_MATCHED
+
+        var index = digitEnd
+        while (index < value.length && value[index].isWhitespace()) index++
+        val offsetSeconds: Int? = if (index == value.length) {
+            null
+        } else {
+            parseCompactOffsetSeconds(value, index) ?: return COMPACT_NOT_MATCHED
+        }
+
+        val year = value.digitsToInt(0, 4)
+        val month = value.digitsToInt(4, 6)
+        val day = value.digitsToInt(6, 8)
+        val hour = if (digitEnd >= 10) value.digitsToInt(8, 10) else 0
+        val minute = if (digitEnd >= 12) value.digitsToInt(10, 12) else 0
+        val second = if (digitEnd >= 14) value.digitsToInt(12, 14) else 0
+        if (month !in 1..12 || hour > 23 || minute > 59 || second > 59) return COMPACT_INVALID
+        if (day < 1 || day > Month.of(month).length(Year.isLeap(year.toLong()))) return COMPACT_INVALID
+
+        val localDateTime = LocalDateTime.of(year, month, day, hour, minute, second)
+        return when {
+            offsetSeconds != null ->
+                localDateTime.toEpochSecond(ZoneOffset.ofTotalSeconds(offsetSeconds)) * 1000L
+            parsingZoneId != null ->
+                localDateTime.atZone(parsingZoneId).toInstant().toEpochMilli()
+            else -> COMPACT_MISSING_OFFSET
+        }
+    }
+
+    /** Returns the offset in seconds for `Z`, `±hh`, `±hhmm` or `±hh:mm` ending the string, else null. */
+    private fun parseCompactOffsetSeconds(value: String, start: Int): Int? {
+        val first = value[start]
+        if (first == 'Z' || first == 'z') return if (start + 1 == value.length) 0 else null
+        val sign = when (first) {
+            '+' -> 1
+            '-' -> -1
+            else -> return null
+        }
+        var index = start + 1
+        if (!value.hasDigitsAt(index, 2)) return null
+        val hours = value.digitsToInt(index, index + 2)
+        index += 2
+        var minutes = 0
+        if (index < value.length) {
+            if (value[index] == ':') index++
+            if (!value.hasDigitsAt(index, 2) || index + 2 != value.length) return null
+            minutes = value.digitsToInt(index, index + 2)
+        }
+        if (hours > 18 || minutes > 59 || (hours == 18 && minutes > 0)) return null
+        return sign * (hours * 3600 + minutes * 60)
+    }
+
+    private fun String.hasDigitsAt(start: Int, count: Int): Boolean {
+        if (start + count > length) return false
+        for (i in start until start + count) {
+            if (this[i] !in '0'..'9') return false
+        }
+        return true
+    }
+
+    private fun String.digitsToInt(start: Int, end: Int): Int {
+        var result = 0
+        for (i in start until end) result = result * 10 + (this[i] - '0')
+        return result
     }
 
     private fun isValidProgramme(

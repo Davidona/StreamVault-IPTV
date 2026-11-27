@@ -39,6 +39,7 @@ import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.manager.OpenSubtitlesAccountManager
+import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.usecase.DownloadExternalSubtitle
 import com.streamvault.domain.usecase.GetExternalSubtitleLanguages
 import com.streamvault.domain.usecase.SearchExternalSubtitles
@@ -104,6 +105,7 @@ class PlayerViewModel @Inject constructor(
     internal val getExternalSubtitleLanguagesUseCase: GetExternalSubtitleLanguages,
     internal val openSubtitlesAccountManager: OpenSubtitlesAccountManager,
     internal val playbackWebhooks: com.streamvault.domain.playback.events.PlaybackWebhooks,
+    internal val parentalControlManager: ParentalControlManager,
 ) : ViewModel() {
     internal val webhookState = PlayerWebhookState()
     companion object {
@@ -196,6 +198,13 @@ class PlayerViewModel @Inject constructor(
     internal val parentalControlLevelFlow = MutableStateFlow(0)
     val parentalControlLevel: StateFlow<Int> = parentalControlLevelFlow.asStateFlow()
 
+    // Channels and categories unlocked with the parental PIN during this player session. The
+    // channel the player was opened on is added on entry because the opening screen gated it.
+    internal val parentalSessionUnlockedChannelIds = mutableSetOf<Long>()
+    internal val parentalSessionUnlockedCategoryIds = mutableSetOf<Long>()
+    internal val parentalPinPromptFlow = MutableStateFlow<PlayerParentalPinPrompt?>(null)
+    val parentalPinPrompt: StateFlow<PlayerParentalPinPrompt?> = parentalPinPromptFlow.asStateFlow()
+
     internal val activeCategoryIdFlow = MutableStateFlow(-1L)
     val activeCategoryId: StateFlow<Long> = activeCategoryIdFlow.asStateFlow()
 
@@ -268,7 +277,15 @@ class PlayerViewModel @Inject constructor(
         LivePlaybackRecordCoordinator(playbackHistoryCoordinator::recordPlayback)
     private var currentStreamClassLabel: String = "Primary"
     internal var currentStremioPlaybackReference: StremioPlaybackReference? = null
-    private var currentStremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
+    internal var currentStremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
+        private set
+    /** Addon request headers of the current item, replayed by Retry and re-entry. */
+    internal var currentStremioMediaRequestHeaders: Map<String, String> = emptyMap()
+        private set
+    /** Route identity [prepareFromRoute] last prepared; matching it again means re-entry. */
+    private var preparedRouteKey: Any? = null
+    /** True after re-entry resumed the current item: the route's own metadata is stale. */
+    private var routeMetadataSuperseded: Boolean = false
     private var stremioSubtitleLoadJob: Job? = null
     private var loadedStremioSubtitleLookupKey: String? = null
     internal var lastRecordedVariantObservationSignature: String? = null
@@ -319,6 +336,7 @@ class PlayerViewModel @Inject constructor(
         fallbackToPreviousChannel = { reason -> fallbackToPreviousChannel(reason) },
         hasLastChannel = { hasLastChannel() },
         onRecoveryExhausted = { finishWebhookPlayback(failed = true) },
+        localizeMessage = { message -> message.resolve(appContext) },
         tryFallbackToAvcEpisodeVariant = { requestVersion, playbackUrl -> tryFallbackToAvcEpisodeVariant(requestVersion, playbackUrl) },
         handleEpisodeReplacementError = { error ->
             if (episodeSourceState.attempted && episodeSourceState.recoveryPending) {
@@ -327,7 +345,7 @@ class PlayerViewModel @Inject constructor(
                 playerEngine.stop()
                 val type = classifyPlaybackError(error)
                 setLastFailureReason(error.message)
-                showPlayerNotice(resolvePlaybackErrorMessage(error), type, buildRecoveryActions(type))
+                showPlayerNotice(resolvePlaybackErrorMessage(error).resolve(appContext), type, buildRecoveryActions(type))
                 true
             } else false
         }
@@ -397,13 +415,12 @@ class PlayerViewModel @Inject constructor(
         private set
 
     private fun rebuildChannelNumberIndex() {
-        channelNumberIndex = channelList.withIndex().associate { (index, channel) ->
-            resolveChannelNumber(channel, index) to channel
-        }
+        channelNumberIndex = buildChannelNumberIndex(channelList, channelNumberingMode)
     }
 
     internal var currentChannelIndex = -1
-    internal var previousChannelIndex = -1
+    /** The last watched live channel, kept by identity (id and provider), never by list index. */
+    internal var previousChannel: com.streamvault.domain.model.Channel? = null
     internal var currentCategoryId: Long = -1
     internal var currentProviderId: Long
         get() = playerPlaybackContextCoordinator.currentProviderId
@@ -461,6 +478,9 @@ class PlayerViewModel @Inject constructor(
     private var lastObservedPlaybackState: PlaybackState = PlaybackState.IDLE
 
     internal var playlistJob: Job? = null
+    /** Category the overlay is browsing; the zapping list ([channelList]) is left alone until a pick. */
+    internal var overlayCategoryBrowse: PlayerOverlayCategoryBrowse? = null
+    internal var overlayCategoryBrowseJob: Job? = null
     internal var recentChannelsJob: Job? = null
     internal var lastVisitedCategoryJob: Job? = null
     internal var controlsHideJob: Job? = null
@@ -501,6 +521,8 @@ class PlayerViewModel @Inject constructor(
     internal val _liveTranslationDetectedLanguage = MutableStateFlow<String?>(null)
     val liveTranslationDetectedLanguage: StateFlow<String?> = _liveTranslationDetectedLanguage.asStateFlow()
     internal var castPlaybackReportMode: CastPlaybackReportMode = CastPlaybackReportMode.NONE
+    /** True once a cast started from this player loaded on the receiver, until the session ends. */
+    internal var castingFromThisPlayer: Boolean = false
     private var downloadPlaybackSlotActive = false
     private var currentPlaybackUsesDownloadSlot = false
     private var externalProviderPlaybackHold = false
@@ -570,7 +592,7 @@ class PlayerViewModel @Inject constructor(
                     it.copy(
                         available = false,
                         enabledForSession = timeshiftConfig.enabled,
-                        statusMessage = "Local live rewind is unavailable for this stream."
+                        statusMessage = appContext.getString(R.string.player_timeshift_unavailable)
                     )
                 }
             },
@@ -579,7 +601,7 @@ class PlayerViewModel @Inject constructor(
                     it.copy(
                         available = true,
                         enabledForSession = true,
-                        statusMessage = "Preparing local live rewind…",
+                        statusMessage = appContext.getString(R.string.player_timeshift_preparing),
                         bufferDepthMs = timeshiftConfig.depthMs
                     )
                 }
@@ -590,6 +612,7 @@ class PlayerViewModel @Inject constructor(
     private val stremioEventDispatcher = StremioPlaybackEventDispatcher(stremioAddonRepository)
     init {
         observeCastPlaybackEvents()
+        observeCastConnectionForLocalPlayback()
         viewModelScope.launch {
             while (true) {
                 stremioEventDispatcher.update(
@@ -745,7 +768,7 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             activePlayerEngineFlow.flatMapLatest { it.audioFocusDenied }.collect {
                 showPlayerNotice(
-                    message = "Waiting for audio \u2014 unmute device and press Play",
+                    message = appContext.getString(R.string.player_audio_focus_waiting),
                     durationMs = 8_000L
                 )
             }
@@ -1029,7 +1052,7 @@ class PlayerViewModel @Inject constructor(
                 if (consecutiveLowBandwidthSeconds >= LOW_BANDWIDTH_DURATION_SECONDS && !noticeShown) {
                     noticeShown = true
                     showPlayerNotice(
-                        message = "Network speed is low \u2014 stream quality reduced",
+                        message = appContext.getString(R.string.player_network_speed_low),
                         recoveryType = PlayerRecoveryType.NETWORK,
                         durationMs = 10_000L
                     )
@@ -1124,11 +1147,13 @@ class PlayerViewModel @Inject constructor(
             val detail = when (item.failureReason?.takeIf { it.isNotBlank() }) {
                 RecordingFailureReasonCodes.LIVE_CAPTURE_OUTPUT_TOO_SLOW ->
                     appContext.getString(R.string.player_recording_failure_output_too_slow)
-                null -> "The provider stopped serving the recording stream."
+                RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT ->
+                    appContext.getString(R.string.player_recording_failure_time_limit)
+                null -> appContext.getString(R.string.player_recording_failure_provider_stopped)
                 else -> item.failureReason.orEmpty()
             }
             showPlayerNotice(
-                message = "Recording failed for $title. $detail",
+                message = appContext.getString(R.string.player_recording_failed_for, title, detail),
                 durationMs = maxOf(playerNoticeTimeoutMs, 8_000L)
             )
         }
@@ -1501,6 +1526,7 @@ class PlayerViewModel @Inject constructor(
                     loading = false,
                     failed = result.failures.isNotEmpty(),
                     options = buildStremioPlayerSubtitleOptions(
+                    inlineSourceLabel = appContext.getString(R.string.player_subtitle_source_stream),
                         inlineSubtitles = currentStremioInlineSubtitles,
                         addonSubtitles = result.results
                     )
@@ -1613,10 +1639,11 @@ class PlayerViewModel @Inject constructor(
 
         if (preparationResult is PlayerPreparationCoordinator.Result.Failure) {
             if (!isCurrent()) return false
-            setLastFailureReason(preparationResult.message)
+            val failureText = preparationResult.message.resolve(appContext)
+            setLastFailureReason(failureText)
             if (showFailureNotice) {
                 showPlayerNotice(
-                    message = preparationResult.message,
+                    message = failureText,
                     recoveryType = preparationResult.recoveryType,
                     actions = buildRecoveryActions(preparationResult.recoveryType)
                 )
@@ -1688,11 +1715,18 @@ class PlayerViewModel @Inject constructor(
             loadedStremioSubtitleLookupKey = null
             _stremioSubtitlePickerState.value = StremioSubtitlePickerState(
                 enabled = stremioPlaybackReference != null,
-                options = buildStremioPlayerSubtitleOptions(stremioInlineSubtitles, emptyList())
+                options = buildStremioPlayerSubtitleOptions(
+                    stremioInlineSubtitles,
+                    emptyList(),
+                    appContext.getString(R.string.player_subtitle_source_stream)
+                )
             )
         }
         currentStremioPlaybackReference = stremioPlaybackReference
         currentStremioInlineSubtitles = stremioInlineSubtitles
+        currentStremioMediaRequestHeaders = stremioMediaRequestHeaders
+        // Another item starts: the previous one's Now/Next must not show while the guide loads.
+        if (internalChannelId != currentContentId) clearEpgState()
         val requestVersion = beginPlaybackSession()
         val shouldReloadPlaylist = applyPrepareSessionState(
             streamUrl = streamUrl,
@@ -1716,6 +1750,10 @@ class PlayerViewModel @Inject constructor(
             preferredVideoDecoderMode = preferredVideoDecoderMode,
             preferredSurfaceMode = preferredSurfaceMode
         )
+        if (currentContentType == ContentType.LIVE && internalChannelId > 0L) {
+            // The screen that opened the player already applied the parental lock to this channel.
+            parentalSessionUnlockedChannelIds += internalChannelId
+        }
 
         if (!hasArchiveRequest) {
             playbackSessionScope(requestVersion)?.launch {
@@ -1793,7 +1831,7 @@ class PlayerViewModel @Inject constructor(
                         StremioMediaHeaderPolicy.NotApplicable -> null
                         StremioMediaHeaderPolicy.Invalid -> {
                             _playbackResolutionUiState.value = PlaybackResolutionUiState.Failure(
-                                "The selected addon stream supplied invalid media request headers."
+                                appContext.getString(R.string.player_stremio_invalid_headers)
                             )
                             return@launch
                         }
@@ -1813,7 +1851,7 @@ class PlayerViewModel @Inject constructor(
                     resolution.failureMessage?.let(::setLastFailureReason)
                     _playbackResolutionUiState.value = PlaybackResolutionUiState.Failure(
                         resolution.failureMessage
-                            ?: "No playable stream URL was available."
+                            ?: appContext.getString(R.string.player_no_stream_url)
                     )
                     return@launch
                 }
@@ -1883,7 +1921,7 @@ class PlayerViewModel @Inject constructor(
                             providerName = provider.name,
                             providerSourceLabel = when (provider.type) {
                                 com.streamvault.domain.model.ProviderType.XTREAM_CODES -> "Xtream Codes"
-                                com.streamvault.domain.model.ProviderType.M3U -> "M3U Playlist"
+                                com.streamvault.domain.model.ProviderType.M3U -> appContext.getString(R.string.player_provider_type_m3u)
                                 com.streamvault.domain.model.ProviderType.STALKER_PORTAL -> "Stalker/MAG Portal"
                                 com.streamvault.domain.model.ProviderType.JELLYFIN -> "Jellyfin"
                             }
@@ -1912,6 +1950,23 @@ class PlayerViewModel @Inject constructor(
         )
     }
 
+    /**
+     * Prepares the screen's route item, unless this ViewModel already prepared this route and the
+     * screen is only re-entering composition (back from Settings, activity recreation). Then the
+     * player may have moved on (zapped channel, auto-advanced episode), so the item on screen
+     * is resumed instead of restarting the route's original item from the beginning.
+     */
+    fun prepareFromRoute(routeKey: Any, prepareRoute: () -> Unit) {
+        if (routeKey == preparedRouteKey && currentStreamUrl.isNotBlank()) {
+            routeMetadataSuperseded = true
+            resumeCurrentItemAfterReentry()
+            return
+        }
+        preparedRouteKey = routeKey
+        routeMetadataSuperseded = false
+        prepareRoute()
+    }
+
     fun updatePreparedRouteMetadata(
         title: String,
         artworkUrl: String?,
@@ -1925,6 +1980,7 @@ class PlayerViewModel @Inject constructor(
         seasonNumber: Int?,
         episodeNumber: Int?
     ) {
+        if (routeMetadataSuperseded) return
         currentTitle = resolveRouteDisplayTitle(
             title = title,
             contentType = contentType,
@@ -1983,6 +2039,13 @@ class PlayerViewModel @Inject constructor(
         )
     }
 
+    /** Drops a stale "could not resolve" panel when another item starts. */
+    internal fun clearPlaybackResolutionFailure() {
+        if (_playbackResolutionUiState.value is PlaybackResolutionUiState.Failure) {
+            _playbackResolutionUiState.value = PlaybackResolutionUiState.Idle
+        }
+    }
+
     internal fun clearEpgState() {
         guideTimelineCoordinator.clear()
     }
@@ -2036,7 +2099,8 @@ class PlayerViewModel @Inject constructor(
         _playerDiagnostics.update { currentState ->
             updateChannelDiagnosticsState(
                 currentState = currentState,
-                channel = channel
+                channel = channel,
+                context = appContext
             )
         }
     }

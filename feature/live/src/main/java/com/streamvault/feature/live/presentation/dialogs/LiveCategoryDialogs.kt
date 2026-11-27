@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.presentation.dialogs
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.stringResource
+import com.streamvault.feature.live.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -31,7 +33,7 @@ fun LiveCategoryOptionsDialog(
     onDismissRequest: () -> Unit,
     title: String = categoryName,
     subtitle: String? = null,
-    cancelLabel: String = "Cancel"
+    cancelLabel: String = stringResource(R.string.action_cancel)
 ) {
     PremiumDialog(
         title = title,
@@ -65,10 +67,10 @@ fun LiveCategoryRenameDialog(
     initialName: String,
     onDismissRequest: () -> Unit,
     onConfirm: (String) -> Unit,
-    title: String = "Rename category",
-    placeholder: String = "Category name",
-    confirmLabel: String = "Save",
-    cancelLabel: String = "Cancel"
+    title: String = stringResource(R.string.category_rename_title),
+    placeholder: String = stringResource(R.string.category_name_hint),
+    confirmLabel: String = stringResource(R.string.action_save),
+    cancelLabel: String = stringResource(R.string.action_cancel)
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     PremiumDialog(
@@ -91,10 +93,10 @@ fun LiveCategoryDeleteDialog(
     categoryName: String,
     onDismissRequest: () -> Unit,
     onConfirm: () -> Unit,
-    title: String = "Delete category",
-    message: String = "This action cannot be undone.",
-    cancelLabel: String = "Cancel",
-    confirmLabel: String = "Delete"
+    title: String = stringResource(R.string.category_delete_title),
+    message: String = stringResource(R.string.category_delete_message),
+    cancelLabel: String = stringResource(R.string.action_cancel),
+    confirmLabel: String = stringResource(R.string.home_delete_group_confirm)
 ) {
     PremiumDialog(
         title = title,

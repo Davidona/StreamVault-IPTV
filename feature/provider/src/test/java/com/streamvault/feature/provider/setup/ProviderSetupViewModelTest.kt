@@ -27,12 +27,14 @@ import com.streamvault.domain.usecase.ImportBackup
 import com.streamvault.domain.usecase.ImportBackupResult
 import com.streamvault.domain.usecase.ValidateAndAddProvider
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -41,6 +43,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -81,6 +84,7 @@ class ProviderSetupViewModelTest {
                 stalkerAdvancedOptionsJson = ProviderStalkerAdvancedOptionsCodec.encode(
                     ProviderStalkerAdvancedOptions(hwVersion = "custom", catalogLoadOrder = order))))
             val viewModel = ProviderSetupViewModel(
+                appContext = fakeStringContext(),
                 providerRepository = providerRepository,
                 combinedM3uRepository = combinedM3uRepository,
                 validateAndAddProvider = validateAndAddProvider,
@@ -117,6 +121,7 @@ class ProviderSetupViewModelTest {
         )
 
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -152,6 +157,7 @@ class ProviderSetupViewModelTest {
         )
 
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -185,6 +191,7 @@ class ProviderSetupViewModelTest {
         )
 
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -220,6 +227,7 @@ class ProviderSetupViewModelTest {
             )
         )
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -259,6 +267,7 @@ class ProviderSetupViewModelTest {
         )
         whenever(driveBackupSyncManager.listBackups()).thenReturn(DomainResult.Success(snapshots))
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -278,6 +287,7 @@ class ProviderSetupViewModelTest {
     @Test
     fun `attach created provider to combined keeps combined source active`() = runTest {
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -330,6 +340,7 @@ class ProviderSetupViewModelTest {
         )
 
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -352,6 +363,7 @@ class ProviderSetupViewModelTest {
     @Test
     fun `stalker source defaults epg sync mode to background when user has not customized it`() = runTest {
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -370,6 +382,7 @@ class ProviderSetupViewModelTest {
     @Test
     fun `xtream source defaults epg sync mode to background when user has not customized it`() = runTest {
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -388,6 +401,7 @@ class ProviderSetupViewModelTest {
     @Test
     fun `m3u source defaults epg sync mode to background when user has not customized it`() = runTest {
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -406,6 +420,7 @@ class ProviderSetupViewModelTest {
     @Test
     fun `source defaults do not override customized epg sync mode`() = runTest {
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -439,6 +454,7 @@ class ProviderSetupViewModelTest {
         )
 
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -472,6 +488,7 @@ class ProviderSetupViewModelTest {
         )
 
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -485,7 +502,7 @@ class ProviderSetupViewModelTest {
 
         val error = viewModel.uiState.value.error
         assertThat(error).doesNotContain("Could not validate playlist")
-        assertThat(error).contains("saved")
+        assertThat(error).isEqualTo(fakeString(com.streamvault.feature.provider.R.string.setup_error_playlist_sync_content))
     }
 
     @Test
@@ -497,6 +514,7 @@ class ProviderSetupViewModelTest {
         )
 
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -521,8 +539,7 @@ class ProviderSetupViewModelTest {
         advanceUntilIdle()
 
         val error = viewModel.uiState.value.error
-        assertThat(error).doesNotContain("initial sync failed. The provider was saved")
-        assertThat(error).contains("sync failed")
+        assertThat(error).isEqualTo(fakeString(com.streamvault.feature.provider.R.string.setup_error_login_sync_channels))
     }
 
     @Test
@@ -544,6 +561,7 @@ class ProviderSetupViewModelTest {
                 ValidateAndAddProviderResult.Success(provider)
             )
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -602,6 +620,7 @@ class ProviderSetupViewModelTest {
                 )
             )
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -646,6 +665,7 @@ class ProviderSetupViewModelTest {
             ValidateAndAddProviderResult.Error("repair fixture")
         )
         val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
             validateAndAddProvider = validateAndAddProvider,
@@ -673,5 +693,135 @@ class ProviderSetupViewModelTest {
         val command = argumentCaptor<com.streamvault.domain.usecase.StalkerProviderSetupCommand>()
         verify(validateAndAddProvider).loginStalker(command.capture(), any())
         assertThat(command.firstValue.repairConnection).isTrue()
+    }
+
+    private fun newViewModel() = ProviderSetupViewModel(
+        appContext = fakeStringContext(),
+        providerRepository = providerRepository,
+        combinedM3uRepository = combinedM3uRepository,
+        validateAndAddProvider = validateAndAddProvider,
+        importBackup = importBackup,
+        driveBackupSyncManager = driveBackupSyncManager,
+        providerQrPairingManager = providerQrPairingManager,
+    )
+
+    private fun ProviderSetupViewModel.seedState(transform: (ProviderSetupState) -> ProviderSetupState) {
+        val field = ProviderSetupViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val stateFlow = field.get(this) as MutableStateFlow<ProviderSetupState>
+        stateFlow.value = transform(stateFlow.value)
+    }
+
+    @Test
+    fun `waiting for sync drive restore applies pending credentials before navigating home`() = runTest {
+        val restored = Provider(id = 9L, name = "Restored", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.com")
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(restored)))
+        whenever(providerRepository.updateProviderPassword(any(), any(), any())).thenReturn(true)
+        whenever(importBackup.confirm(any())).thenReturn(
+            ImportBackupResult.Success(
+                BackupImportResult(
+                    outcome = BackupRestoreOutcome.WAITING_FOR_SYNC,
+                    importedSections = listOf("Providers", "Favorites")
+                )
+            )
+        )
+        val viewModel = newViewModel()
+        val credentials = listOf(ProviderCredentials(serverUrl = "https://example.com", username = "alice", password = "secret"))
+        viewModel.seedState {
+            it.copy(
+                pendingBackupUri = "content://drive-backup.json",
+                backupImportPlan = BackupImportPlan(),
+                pendingDriveCredentials = credentials
+            )
+        }
+
+        viewModel.confirmBackupImport()
+        advanceUntilIdle()
+
+        verify(providerRepository).updateProviderPassword("https://example.com", "alice", "secret")
+        assertThat(viewModel.uiState.value.pendingDriveCredentials).isNull()
+        assertThat(viewModel.uiState.value.backupImportSuccess).isTrue()
+        assertThat(viewModel.uiState.value.error).isNull()
+    }
+
+    @Test
+    fun `partial restore with providers present stays on setup and keeps credentials`() = runTest {
+        val restored = Provider(id = 9L, name = "Restored", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.com")
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(restored)))
+        whenever(importBackup.confirm(any())).thenReturn(
+            ImportBackupResult.Success(
+                BackupImportResult(
+                    outcome = BackupRestoreOutcome.PARTIAL,
+                    importedSections = listOf("Providers"),
+                    failedSections = listOf("Saved library/history")
+                )
+            )
+        )
+        val viewModel = newViewModel()
+        val credentials = listOf(ProviderCredentials(serverUrl = "https://example.com", username = "alice", password = "secret"))
+        viewModel.seedState {
+            it.copy(
+                pendingBackupUri = "content://drive-backup.json",
+                backupImportPlan = BackupImportPlan(),
+                pendingDriveCredentials = credentials
+            )
+        }
+
+        viewModel.confirmBackupImport()
+        advanceUntilIdle()
+
+        verify(providerRepository, never()).updateProviderPassword(any(), any(), any())
+        assertThat(viewModel.uiState.value.backupImportSuccess).isFalse()
+        assertThat(viewModel.uiState.value.pendingDriveCredentials).isEqualTo(credentials)
+        assertThat(viewModel.uiState.value.pendingBackupUri).isEqualTo("content://drive-backup.json")
+        assertThat(viewModel.uiState.value.error).contains("Partially imported")
+    }
+
+    @Test
+    fun `known local m3u files stay unknown until saved providers load`() = runTest {
+        val savedFile = Provider(
+            id = 3L,
+            name = "Local",
+            type = ProviderType.M3U,
+            serverUrl = "",
+            m3uUrl = "file:///data/files/m3u_1.m3u"
+        )
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(savedFile)))
+
+        val viewModel = newViewModel()
+
+        assertThat(viewModel.knownLocalM3uUrls.value).isNull()
+        advanceUntilIdle()
+        assertThat(viewModel.knownLocalM3uUrls.value).containsExactly("file:///data/files/m3u_1.m3u")
+    }
+
+    @Test
+    fun `cancel provider setup stops an in-flight xtream connect and closes the progress dialog`() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val blocked = CompletableDeferred<ValidateAndAddProviderResult>()
+        whenever(validateAndAddProvider.loginXtream(any(), any())).doSuspendableAnswer {
+            started.complete(Unit)
+            blocked.await()
+        }
+        val viewModel = newViewModel()
+
+        viewModel.loginXtream("http://10.255.255.1:8080", "alice", "secret", "Slow", "", "")
+        runCurrent()
+        assertThat(started.isCompleted).isTrue()
+        assertThat(viewModel.uiState.value.syncProgress).isNotNull()
+
+        viewModel.cancelProviderSetup()
+        blocked.complete(
+            ValidateAndAddProviderResult.Success(
+                Provider(id = 1L, name = "Slow", type = ProviderType.XTREAM_CODES, serverUrl = "http://10.255.255.1:8080")
+            )
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.syncProgress).isNull()
+        assertThat(viewModel.uiState.value.loginSuccess).isFalse()
+        assertThat(viewModel.uiState.value.onboardingCompletion)
+            .isEqualTo(ProviderSetupViewModel.OnboardingCompletion.NONE)
     }
 }

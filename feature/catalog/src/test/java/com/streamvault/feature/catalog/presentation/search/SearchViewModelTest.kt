@@ -61,6 +61,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getRecentSearchQueries(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
         whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(flowOf(emptySet()))
         whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(flowOf(SearchContentResult()))
@@ -234,6 +235,46 @@ class SearchViewModelTest {
         assertThat(viewModel.uiState.value.movies.map { it.id }).containsExactly(2L)
         assertThat(viewModel.uiState.value.series.map { it.id }).containsExactly(3L)
         assertThat(viewModel.uiState.value.hasSearched).isTrue()
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `search hides hidden channels and channels from hidden live categories`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(preferencesRepository.getHiddenCategoryIds(eq(5L), eq(ContentType.LIVE))).thenReturn(flowOf(setOf(30L)))
+        whenever(preferencesRepository.getHiddenChannelIds(eq(5L))).thenReturn(flowOf(setOf(2L)))
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(
+                        Channel(id = 1L, name = "Shop One", streamUrl = "http://stream/1", providerId = 5L, categoryId = 10L),
+                        Channel(id = 2L, name = "Shop Hidden", streamUrl = "http://stream/2", providerId = 5L, categoryId = 10L),
+                        Channel(id = 3L, name = "Shop Hidden Category", streamUrl = "http://stream/3", providerId = 5L, categoryId = 30L)
+                    )
+                )
+            )
+        )
+
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+        )
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("shop")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
         collectorJob.cancel()
     }
 

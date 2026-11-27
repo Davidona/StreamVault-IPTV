@@ -7,10 +7,14 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.ResponseBody
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
+@RunWith(RobolectricTestRunner::class)
 class GitHubReleaseCheckerTest {
     @Test
     fun parseReleaseAssetSha256DigestAcceptsGitHubDigestShape() {
@@ -37,7 +41,7 @@ class GitHubReleaseCheckerTest {
         whenever(response.isSuccessful).thenReturn(false)
         whenever(response.code).thenReturn(429)
 
-        val result = GitHubReleaseChecker(client).fetchLatestRelease()
+        val result = GitHubReleaseChecker(client, RuntimeEnvironment.getApplication()).fetchLatestRelease()
 
         assertThat(result).isInstanceOf(com.streamvault.domain.model.Result.Error::class.java)
         assertThat((result as com.streamvault.domain.model.Result.Error).message).contains("429")
@@ -57,7 +61,7 @@ class GitHubReleaseCheckerTest {
         whenever(body.contentType()).thenReturn(null)
         whenever(body.byteStream()).thenReturn(ByteArrayInputStream("{not-json".toByteArray()))
 
-        val result = GitHubReleaseChecker(client).fetchLatestRelease()
+        val result = GitHubReleaseChecker(client, RuntimeEnvironment.getApplication()).fetchLatestRelease()
 
         assertThat(result).isInstanceOf(com.streamvault.domain.model.Result.Error::class.java)
         assertThat((result as com.streamvault.domain.model.Result.Error).message)

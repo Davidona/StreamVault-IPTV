@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Biztonság: A párosítás titkosítás nélkül küldi a bejelentkezési adatokat a helyi hálózaton. Csak megbízható, privát Wi-Fi-hálózatot használj.</string>
     <string name="stremio_phone_qr_complete">Hozzáadva</string>
     <string name="stremio_phone_qr_error">Hiba</string>
+    <string name="stremio_phone_qr_expired">Ez a QR-kód lejárt. A folytatáshoz jelenítsen meg egy újat.</string>
     <string name="stremio_item_videos">Videók</string>
     <string name="stremio_guide">Műsorújság</string>
     <string name="stremio_today">Ma</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Csatlakozzon egy futó Stremio Service szolgáltatáshoz az archívumok, FTP és Usenet lejátszásához.</string>
     <string name="stremio_service_required">Állítsa be a Stremio Service szolgáltatást.</string>
     <string name="stremio_service_save">Mentés</string>
+    <string name="stremio_parental_pin_not_set">Nincs beállítva szülői PIN-kód. Hozzon létre egyet a Beállítások &gt; Adatvédelem menüben a védett tartalom megnyitásához.</string>
+    <string name="stremio_parental_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
 </resources>

@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
@@ -29,6 +31,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
+import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.progress.extractProgressFraction
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.browse.*
@@ -45,9 +48,10 @@ fun SyncProgressDialog(
             generateJellyfinQuickConnectQrCode(serverUrl, quickConnectCode)
         }
         PremiumDialog(
-            title = "Quick Connect",
-            subtitle = "Enter this code on your Jellyfin server",
-            onDismissRequest = {},
+            title = stringResource(R.string.setup_jellyfin_quick_connect),
+            subtitle = stringResource(R.string.setup_jellyfin_quick_connect_subtitle),
+            // Back cancels the running setup when it can be cancelled.
+            onDismissRequest = { onCancel?.invoke() },
             widthFraction = 0.38f,
             heightFraction = null,
             content = {
@@ -66,7 +70,7 @@ fun SyncProgressDialog(
                         ) {
                             Image(
                                 bitmap = qrCodeBitmap.asImageBitmap(),
-                                contentDescription = "Quick Connect QR Code",
+                                contentDescription = stringResource(R.string.setup_jellyfin_quick_connect_qr),
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
@@ -74,7 +78,7 @@ fun SyncProgressDialog(
                     Text(
                         text = stringResource(R.string.setup_jellyfin_quick_connect_code, quickConnectCode),
                         style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White
+                        color = OnBackground
                     )
                     Text(
                         text = message,
@@ -82,13 +86,9 @@ fun SyncProgressDialog(
                         color = TextSecondary,
                         textAlign = TextAlign.Center
                     )
-                    if (onCancel != null) {
-                        TextButton(onClick = onCancel) {
-                            Text("Cancel", color = Color.White)
-                        }
-                    }
                 }
-            }
+            },
+            footer = { SyncProgressCancelButton(onCancel) }
         )
     } else {
         val fraction = extractProgressFraction(message)
@@ -100,7 +100,8 @@ fun SyncProgressDialog(
         PremiumDialog(
             title = androidx.compose.ui.res.stringResource(R.string.settings_syncing_title),
             subtitle = androidx.compose.ui.res.stringResource(R.string.settings_syncing_subtitle),
-            onDismissRequest = {},
+            // Back cancels the running setup when it can be cancelled.
+            onDismissRequest = { onCancel?.invoke() },
             widthFraction = 0.32f,
             heightFraction = null,
             content = {
@@ -133,8 +134,27 @@ fun SyncProgressDialog(
                         textAlign = TextAlign.Center
                     )
                 }
-            }
+            },
+            footer = { SyncProgressCancelButton(onCancel) }
         )
+    }
+}
+
+/**
+ * Secondary Cancel action for the connect/sync dialog. It is the only action in the dialog,
+ * so it takes initial focus explicitly (AGENTS.md rule 17).
+ */
+@Composable
+private fun SyncProgressCancelButton(onCancel: (() -> Unit)?) {
+    if (onCancel == null) return
+    val focusRequester = remember { FocusRequester() }
+    PremiumDialogFooterButton(
+        label = stringResource(R.string.add_group_cancel),
+        onClick = onCancel,
+        modifier = Modifier.focusRequester(focusRequester)
+    )
+    LaunchedEffect(focusRequester) {
+        runCatching { focusRequester.requestFocus() }
     }
 }
 

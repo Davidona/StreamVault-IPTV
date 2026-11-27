@@ -20,6 +20,16 @@ class ProviderRefreshPlannerTest {
         assertThat(ProviderRefreshPlanner.plan(ProviderType.STALKER_PORTAL, metadata, policy, now).sections).containsExactly(RefreshSection.LIVE)
     }
 
+    @Test fun `skip guide mode keeps guide work only when external sources may apply`() {
+        val skip = com.streamvault.domain.model.ProviderEpgSyncMode.SKIP
+        val policies = com.streamvault.domain.model.GuideSourcePolicy.entries
+        assertThat(policies.filter { ProviderRefreshPlanner.guideWorkAvailable(skip, it) }).containsExactly(
+            com.streamvault.domain.model.GuideSourcePolicy.AUTO, com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY)
+        for (policy in policies) {
+            assertThat(ProviderRefreshPlanner.guideWorkAvailable(com.streamvault.domain.model.ProviderEpgSyncMode.BACKGROUND, policy)).isTrue()
+        }
+    }
+
     @Test fun `jellyfin fresh catalog is not fetched every check`() {
         val plan = ProviderRefreshPlanner.plan(ProviderType.JELLYFIN, fresh, policy, now)
         assertThat(plan.sections).isEmpty()

@@ -71,11 +71,25 @@ class PlayerRetryPolicy(
     fun shouldRetryWholeSource(error: Throwable, playbackStarted: Boolean, attempt: Int): Boolean =
         attempt <= MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE &&
             (playbackStarted && isLiveMediaRefusal(error) ||
+                isLiveHlsMidStreamDecodingFailure(error, playbackStarted) ||
                 shouldRetry(error, streamContext, playbackStarted, attempt))
 
     fun maxWholeSourceRetryAttempts(error: Throwable, playbackStarted: Boolean): Int =
-        if (playbackStarted && isLiveMediaRefusal(error) || maxAttempts(error, playbackStarted) > 0)
-            MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE else 0
+        if (playbackStarted && isLiveMediaRefusal(error) ||
+            isLiveHlsMidStreamDecodingFailure(error, playbackStarted) ||
+            maxAttempts(error, playbackStarted) > 0
+        ) MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE else 0
+
+    /**
+     * A decode failure on one corrupt live HLS segment after playback started. The hardware decoder is kept for
+     * live HLS, so one source re-prepare per outage is the recovery; decoder init failures stay terminal.
+     */
+    internal fun isLiveHlsMidStreamDecodingFailure(error: Throwable, playbackStarted: Boolean): Boolean =
+        playbackStarted && streamContext.isLive &&
+            streamContext.resolvedStreamType == ResolvedStreamType.HLS &&
+            generateSequence(error) { it.cause }
+                .filterIsInstance<PlaybackException>()
+                .any { it.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED }
 
     internal fun isLiveMediaRefusal(error: Throwable): Boolean {
         val refusals = exhaustedMediaRefusals
@@ -144,7 +158,8 @@ class PlayerRetryPolicy(
             PlaybackErrorCategory.SSL -> "terminal-tls"
             PlaybackErrorCategory.CLEAR_TEXT_BLOCKED -> "terminal-cleartext"
             PlaybackErrorCategory.DRM -> "terminal-drm"
-            PlaybackErrorCategory.DECODER -> "terminal-decoder"
+            PlaybackErrorCategory.DECODER ->
+                if (isLiveHlsMidStreamDecodingFailure(error, playbackStarted())) "live-hls-decode-refresh" else "terminal-decoder"
             PlaybackErrorCategory.FORMAT_UNSUPPORTED -> "format-unsupported"
             PlaybackErrorCategory.UNKNOWN ->
                 if (streamContext.isLive) {

@@ -76,6 +76,22 @@ fun compareVersionNamesStatic(left: String, right: String): Int {
     return 0
 }
 
+/**
+ * A downloaded update APK is stale once the running build is at least as new: an older
+ * versionCode, or the same versionCode downloaded before the current install (it was the
+ * APK that was just installed). Unreadable APKs are left to the normal install path.
+ */
+fun isDownloadedApkStale(
+    apkVersionCode: Long?,
+    apkModifiedAtMs: Long,
+    currentVersionCode: Long,
+    currentInstalledAtMs: Long
+): Boolean {
+    if (apkVersionCode == null) return false
+    if (apkVersionCode < currentVersionCode) return true
+    return apkVersionCode == currentVersionCode && apkModifiedAtMs <= currentInstalledAtMs
+}
+
 fun isLatestAppUpdateDownloaded(
     latestVersionName: String?,
     downloadState: AppUpdateDownloadState
@@ -96,7 +112,8 @@ fun latestAppUpdateAction(
     }
 
     val latestDownloaded = isLatestAppUpdateDownloaded(latestVersionName, downloadState)
-    if (latestDownloaded) {
+    // A downloaded APK of the version already running must not be offered for install again.
+    if (latestDownloaded && isUpdateAvailable) {
         return if (downloadState.installPermissionRequired) {
             AppUpdateActionState.InstallPermissionRequired
         } else {

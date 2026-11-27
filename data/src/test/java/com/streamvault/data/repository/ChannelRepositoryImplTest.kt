@@ -335,6 +335,54 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `getChannelsByCategoryPage reports raw row count before filtering headers and hidden channels`() = runTest {
+        whenever(channelDao.getByCategoryBrowsePage(7L, 10L, 3)).thenReturn(
+            flowOf(
+                listOf(
+                    ChannelBrowseEntity(
+                        id = 1L,
+                        streamId = 101L,
+                        name = "#### GENERAL HD/4K ####",
+                        categoryId = 10L,
+                        categoryName = "News",
+                        streamUrl = "https://stream/header",
+                        number = 1,
+                        providerId = 7L
+                    ),
+                    ChannelBrowseEntity(
+                        id = 2L,
+                        streamId = 102L,
+                        name = "News One HD",
+                        categoryId = 10L,
+                        categoryName = "News",
+                        streamUrl = "https://stream/news-one",
+                        number = 2,
+                        providerId = 7L
+                    ),
+                    ChannelBrowseEntity(
+                        id = 3L,
+                        streamId = 103L,
+                        name = "News Two HD",
+                        categoryId = 10L,
+                        categoryName = "News",
+                        streamUrl = "https://stream/news-two",
+                        number = 3,
+                        providerId = 7L
+                    )
+                )
+            )
+        )
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(3L)))
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+
+        val page = createRepository().getChannelsByCategoryPage(7L, 10L, 3).first()
+
+        assertThat(page.channels.map { it.name }).containsExactly("News One")
+        assertThat(page.rawRowCount).isEqualTo(3)
+        assertThat(page.hasMoreAfter(3)).isTrue()
+    }
+
+    @Test
     fun `getChannelsByCategory keeps hash wrapped provider headers when setting disabled`() = runTest {
         whenever(preferencesRepository.hideDecorativeLiveRows).thenReturn(flowOf(false))
         whenever(channelDao.getByCategory(7L, 10L)).thenReturn(

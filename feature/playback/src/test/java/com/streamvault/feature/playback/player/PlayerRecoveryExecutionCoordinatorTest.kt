@@ -7,6 +7,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
+import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlayerError
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -56,7 +57,7 @@ class PlayerRecoveryExecutionCoordinatorTest {
 
         assertThat(port.recoveryState.retriedWithSoftwareDecoder).isTrue()
         assertThat(port.notices.single().recoveryType).isEqualTo(PlayerRecoveryType.DECODER)
-        assertThat(port.notices.single().message).contains("software")
+        assertThat(port.notices.single().message).isEqualTo("res:${R.string.player_recovery_software_decoding}")
         verify(port.playerEngine).setDecoderModes(DecoderMode.SOFTWARE, DecoderMode.SOFTWARE)
         verify(port.playerEngine).play()
     }
@@ -332,6 +333,8 @@ class PlayerRecoveryExecutionCoordinatorTest {
         override fun setLastFailureReason(message: String?) = Unit
 
         override fun appendRecoveryAction(action: String) = Unit
+
+        override fun localize(message: UiMessage): String = message.raw ?: "res:${message.res}"
 
         override fun buildRecoveryActions(recoveryType: PlayerRecoveryType): List<PlayerNoticeAction> = emptyList()
 

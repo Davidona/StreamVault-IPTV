@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.media.tv.TvInputInfo
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,9 +26,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextOverflow
+import com.streamvault.app.AppLanguage
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,12 +48,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.app.R
 import com.streamvault.app.MainActivity
 import com.streamvault.core.navigation.AppDestination
-import com.streamvault.core.ui.theme.ErrorColor
-import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
-import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.StreamVaultTheme
-import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.repository.ProviderRepository
@@ -65,6 +69,11 @@ class TvInputSetupActivity : ComponentActivity() {
     lateinit var preferencesRepository: PreferencesRepository
 
     private val viewModel: TvInputSetupViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        // Follow the in-app language chosen in Settings, not only the system language.
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -141,15 +150,23 @@ private fun TvInputSetupScreen(
     onRetry: () -> Unit,
     onCancel: () -> Unit
 ) {
+    val primaryFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(uiState.status) {
+        // Initial focus goes to the primary CTA of the state that has one.
+        if (uiState.status == TvInputSetupStatus.NO_PROVIDER || uiState.status == TvInputSetupStatus.ERROR) {
+            primaryFocusRequester.requestFocus()
+        }
+    }
+    BrowseVisualStyle {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(AppColors.Canvas),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             shape = RoundedCornerShape(18.dp),
-            color = SurfaceElevated,
+            color = AppColors.Surface,
             modifier = Modifier
                 .fillMaxWidth(0.62f)
                 .padding(24.dp)
@@ -168,7 +185,7 @@ private fun TvInputSetupScreen(
                         TvInputSetupStatus.IDLE -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_idle_title)
                     },
                     style = MaterialTheme.typography.headlineSmall,
-                    color = OnBackground,
+                    color = AppColors.TextPrimary,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
@@ -176,18 +193,20 @@ private fun TvInputSetupScreen(
                 Text(
                     text = when (uiState.status) {
                         TvInputSetupStatus.SCANNING -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_scanning_body)
-                        TvInputSetupStatus.SUCCESS -> uiState.message ?: androidx.compose.ui.res.stringResource(R.string.tv_input_setup_success_body)
+                        TvInputSetupStatus.SUCCESS -> uiState.providerName
+                        ?.let { androidx.compose.ui.res.stringResource(R.string.tv_input_setup_synced_format, it) }
+                        ?: androidx.compose.ui.res.stringResource(R.string.tv_input_setup_success_body)
                         TvInputSetupStatus.NO_PROVIDER -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_no_provider_body)
-                        TvInputSetupStatus.ERROR -> uiState.message ?: androidx.compose.ui.res.stringResource(R.string.tv_input_setup_error_body)
+                        TvInputSetupStatus.ERROR -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_error_body)
                         TvInputSetupStatus.IDLE -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_idle_body)
                     },
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = AppColors.TextSecondary,
                     textAlign = TextAlign.Center
                 )
 
                 if (uiState.status == TvInputSetupStatus.SCANNING) {
-                    CircularProgressIndicator(color = Primary)
+                    CircularProgressIndicator(color = AppColors.Brand)
                 }
 
                 if (uiState.providerName != null && uiState.status != TvInputSetupStatus.NO_PROVIDER) {
@@ -197,7 +216,7 @@ private fun TvInputSetupScreen(
                             uiState.providerName
                         ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Primary
+                        color = AppColors.Brand
                     )
                 }
 
@@ -205,35 +224,35 @@ private fun TvInputSetupScreen(
 
                 when (uiState.status) {
                     TvInputSetupStatus.NO_PROVIDER -> {
-                        Button(onClick = onOpenProviderSetup) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_open_setup))
+                        TvPrimaryButton(
+                            onClick = onOpenProviderSetup,
+                            modifier = Modifier.focusRequester(primaryFocusRequester)
+                        ) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_open_setup))
                         }
-                        Button(onClick = onRetry) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_try_scan_again))
+                        TvSecondaryButton(onClick = onRetry) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_try_scan_again))
                         }
-                        Button(onClick = onCancel) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
+                        TvTertiaryButton(onClick = onCancel) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
                         }
                     }
                     TvInputSetupStatus.ERROR -> {
-                        Text(
-                            text = uiState.message.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ErrorColor,
-                            textAlign = TextAlign.Center
-                        )
-                        Button(onClick = onRetry) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_retry_scan))
+                        TvPrimaryButton(
+                            onClick = onRetry,
+                            modifier = Modifier.focusRequester(primaryFocusRequester)
+                        ) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_retry_scan))
                         }
-                        Button(onClick = onCancel) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
+                        TvTertiaryButton(onClick = onCancel) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
                         }
                     }
                     TvInputSetupStatus.SUCCESS -> {
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.tv_input_setup_success_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppColors.TextSecondary,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -242,6 +261,17 @@ private fun TvInputSetupScreen(
             }
         }
     }
+    }
+}
+
+@Composable
+private fun SetupButtonLabel(text: String) {
+    androidx.tv.material3.Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 @HiltViewModel
@@ -297,15 +327,14 @@ class TvInputSetupViewModel @Inject constructor(
                 _uiState.value = TvInputSetupUiState(
                     inputId = inputId,
                     status = TvInputSetupStatus.SUCCESS,
-                    providerName = activeProvider?.name,
-                    message = "Synced ${providers.size} configured provider(s). Android TV Live TV will use ${activeProvider?.name ?: "your active source"}."
+                    providerName = activeProvider?.name
                 )
-            }.onFailure { throwable ->
+            }.onFailure {
+                // The UI shows a localized generic message; raw exception text is not user-facing.
                 _uiState.value = TvInputSetupUiState(
                     inputId = inputId,
                     status = TvInputSetupStatus.ERROR,
-                    providerName = activeProvider?.name,
-                    message = throwable.message ?: "Unknown TV input sync error"
+                    providerName = activeProvider?.name
                 )
             }
         }
@@ -315,8 +344,7 @@ class TvInputSetupViewModel @Inject constructor(
 data class TvInputSetupUiState(
     val inputId: String? = null,
     val status: TvInputSetupStatus = TvInputSetupStatus.IDLE,
-    val providerName: String? = null,
-    val message: String? = null
+    val providerName: String? = null
 )
 
 enum class TvInputSetupStatus {

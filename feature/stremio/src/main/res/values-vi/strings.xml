@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Bảo mật: Quá trình ghép nối gửi thông tin đăng nhập qua mạng cục bộ mà không mã hóa. Chỉ sử dụng mạng Wi-Fi riêng tư đáng tin cậy.</string>
     <string name="stremio_phone_qr_complete">Đã thêm</string>
     <string name="stremio_phone_qr_error">Lỗi</string>
+    <string name="stremio_phone_qr_expired">Mã QR này đã hết hạn. Hãy hiển thị mã mới để tiếp tục.</string>
     <string name="stremio_item_videos">Video</string>
     <string name="stremio_guide">Lịch chương trình</string>
     <string name="stremio_today">Hôm nay</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Kết nối Stremio Service đang chạy để phát tệp lưu trữ, FTP và Usenet.</string>
     <string name="stremio_service_required">Cấu hình Stremio Service.</string>
     <string name="stremio_service_save">Lưu</string>
+    <string name="stremio_parental_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
+    <string name="stremio_parental_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
 </resources>

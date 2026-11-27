@@ -1,8 +1,10 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
 import com.streamvault.feature.catalog.api.CatalogCastRequest
@@ -107,7 +109,7 @@ class SeriesDetailViewModel @Inject constructor(
                 providerDetailJob?.cancel()
                 _uiState.value = SeriesDetailUiState(isLoading = true)
                 if (provider == null) {
-                    _uiState.update { it.copy(isLoading = false, error = "No active provider") }
+                    _uiState.update { it.copy(isLoading = false, errorResId = R.string.detail_error_no_provider) }
                     return@collect
                 }
                 providerDetailJob = launch {
@@ -198,14 +200,14 @@ class SeriesDetailViewModel @Inject constructor(
                     loadExternalRatings(result.data)
                     startUnwatchedCountCollection(providerId, result.data.id)
                     val selectedSeasonNumber = _uiState.value.selectedSeason?.seasonNumber
+                    val series = result.data.copy(seasons = dedupeSeasons(result.data.seasons))
+                    val resumeEpisode = findResumeEpisode(series)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            series = result.data.copy(isFavorite = isFavoriteDeferred.await()),
-                            selectedSeason = result.data.seasons.firstOrNull { season ->
-                                season.seasonNumber == selectedSeasonNumber
-                            } ?: result.data.seasons.firstOrNull(),
-                            resumeEpisode = findResumeEpisode(result.data),
+                            series = series.copy(isFavorite = isFavoriteDeferred.await()),
+                            selectedSeason = defaultSeason(series.seasons, selectedSeasonNumber, resumeEpisode),
+                            resumeEpisode = resumeEpisode,
                             error = null,
                             detailsUnavailable = false
                         )
@@ -233,7 +235,8 @@ class SeriesDetailViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     isLoading = false,
-                    error = e.message ?: "Failed to load series details",
+                    error = e.message,
+                    errorResId = if (e.message == null) R.string.series_detail_load_failed else null,
                     detailsUnavailable = true
                 )
             }
@@ -498,8 +501,10 @@ class SeriesDetailViewModel @Inject constructor(
     }
 
     private fun findResumeEpisode(series: Series): Episode? {
+        // Regular seasons come before Season 0 (Specials) so an unwatched series
+        // suggests S1E1 rather than a special.
         val ordered = series.seasons
-            .sortedBy { it.seasonNumber }
+            .sortedWith(regularSeasonsFirst)
             .flatMap { season -> season.episodes.sortedBy { it.episodeNumber } }
         // Prefer the most-recently-watched in-progress episode
         val inProgress = ordered
@@ -514,6 +519,34 @@ class SeriesDetailViewModel @Inject constructor(
     }
 }
 
+private val regularSeasonsFirst: Comparator<Season> =
+    compareBy<Season>({ it.seasonNumber <= 0 }, { it.seasonNumber })
+
+/**
+ * Season shown when the details open: the season already selected, else the Specials season
+ * when resume points into it, else the first regular season, else the first season.
+ */
+internal fun defaultSeason(seasons: List<Season>, selectedSeasonNumber: Int?, resumeEpisode: Episode?): Season? {
+    seasons.firstOrNull { it.seasonNumber == selectedSeasonNumber }?.let { return it }
+    resumeEpisode?.takeIf { it.seasonNumber <= 0 }?.let { resume ->
+        seasons.firstOrNull { it.seasonNumber == resume.seasonNumber }?.let { return it }
+    }
+    return seasons.firstOrNull { it.seasonNumber > 0 } ?: seasons.firstOrNull()
+}
+
+/** Merges seasons that share a season number (some panels send duplicates) into one entry. */
+internal fun dedupeSeasons(seasons: List<Season>): List<Season> {
+    if (seasons.distinctBy { it.seasonNumber }.size == seasons.size) return seasons
+    return seasons.groupBy { it.seasonNumber }.map { (_, group) ->
+        val primary = group.firstOrNull { it.episodes.isNotEmpty() } ?: group.first()
+        val episodes = group.flatMap { it.episodes }.distinctBy { it.id }
+        primary.copy(
+            episodes = episodes,
+            episodeCount = maxOf(group.maxOf { it.episodeCount }, episodes.size)
+        )
+    }
+}
+
 data class SeriesDetailUiState(
     val isLoading: Boolean = false,
     val series: Series? = null,
@@ -521,6 +554,7 @@ data class SeriesDetailUiState(
     val resumeEpisode: Episode? = null,
     val unwatchedEpisodeCount: Int = 0,
     val error: String? = null,
+    @StringRes val errorResId: Int? = null,
     val detailsUnavailable: Boolean = false,
     val availableVariants: List<VodSeriesVariant> = emptyList(),
     val isCasting: Boolean = false,

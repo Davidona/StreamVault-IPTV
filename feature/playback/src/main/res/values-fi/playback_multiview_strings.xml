@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Vakava</string>
     <string name="multiview_thermal_critical">Kriittinen</string>
     <string name="multiview_low_memory_warning">Muistin paine on korkea. Ylimääräiset paikat pysyvät valmiustilassa, kunnes toisto vakiintuu.</string>
+    <string name="multiview_controls_title">Jaetun näytön ohjaimet</string>
+    <string name="multiview_standby_active">Valmiustila käytössä</string>
+    <string name="multiview_presets_heading">Esiasetukset</string>
+    <string name="multiview_preset_label_count">Esiasetus %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Valitse luokka ja sitten kanava</string>
+    <string name="multiview_search_categories_hint">Hae luokkia…</string>
+    <string name="multiview_search_channels_hint">Hae kanavia…</string>
+    <string name="multiview_no_categories">Luokkia ei löytynyt</string>
+    <string name="multiview_no_channels">Kanavia ei löytynyt</string>
+    <string name="multiview_replace_back">Takaisin</string>
+    <string name="multiview_held_provider_limit">Pidätetty palveluntarjoajan yhteysrajan vuoksi (enintään %1$d suoratoistoa).</string>
+    <string name="multiview_held_device_policy">Pidätetty tämän laiteluokan käytännön (%1$s) vuoksi.</string>
+    <string name="multiview_throttled_thermal">Lämpökuormitus pakotti jaetun näytön pitämään lisäpaikat valmiustilassa.</string>
+    <string name="multiview_throttled_load">Jatkuva kuormitus pakotti jaetun näytön vähentämään aktiivisia dekoodereita tällä laitteella.</string>
+    <string name="multiview_reco_thermal">Laite kuumenee. Pidä jaettu näyttö tilassa ”%1$s” ja rajoita aktiivinen toisto %2$d paikkaan.</string>
+    <string name="multiview_reco_load">Jatkuva dekoodauskuormitus on suuri. Valmiustilan paikat suojaavat heikompia Android TV -laitteita pätkimiseltä.</string>
+    <string name="multiview_reco_stabilizing">Toisto vakautuu. Jaettu näyttö palauttaa lisää aktiivisia paikkoja, kun pudonneet ruudut ja puskurointi rauhoittuvat.</string>
+    <string name="multiview_reco_healthy">Käytönaikainen telemetria on kunnossa. Tämä laite selviää jaetun näytön nykyisestä kuormasta.</string>
+    <string name="multiview_tier_low">Matala</string>
+    <string name="multiview_tier_mid">Keskitaso</string>
+    <string name="multiview_tier_high">Korkea</string>
 </resources>

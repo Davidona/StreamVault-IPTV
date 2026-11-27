@@ -68,7 +68,7 @@ class BrowseVisualJourneyTest {
                     )) {
                         val tab = device.findObject(By.desc(label)) ?: device.findObject(By.text(label))
                         clickPointer(device, checkNotNull(tab) { "Navigation item missing: $label" })
-                        check(device.wait(Until.hasObject(By.descStartsWith("streamvault.destination:$route")), 15_000)) {
+                        check(device.wait(Until.hasObject(By.res(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("streamvault.destination:$route") + ".*"))), 15_000)) {
                             "Navigation did not reach $route"
                         }
                         SystemClock.sleep(2_000)
@@ -94,16 +94,16 @@ class BrowseVisualJourneyTest {
                             SystemClock.sleep(2_000)
                             capture(device, directory, "${theme.storageValue}_${route}_detail")
                             clickPointer(device, device.findObject(By.text("Back to library")))
-                            check(device.wait(Until.hasObject(By.descStartsWith("streamvault.destination:$route")), 15_000))
+                            check(device.wait(Until.hasObject(By.res(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("streamvault.destination:$route") + ".*"))), 15_000))
                         }
                     }
                     // TV pointer activation uses a mouse source, matching the app's TV contract.
                     clickPointer(device, device.findObject(By.desc("Home")))
-                    check(device.wait(Until.hasObject(By.desc("streamvault.destination:home")), 15_000))
+                    check(device.wait(Until.hasObject(By.res("streamvault.destination:home")), 15_000))
                     clickPointer(device, device.findObject(By.desc("Home")))
                     device.pressDPadRight()
                     device.pressDPadCenter()
-                    check(device.wait(Until.hasObject(By.descStartsWith("streamvault.destination:live_tv")), 15_000))
+                    check(device.wait(Until.hasObject(By.res(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("streamvault.destination:live_tv") + ".*"))), 15_000))
                     SystemClock.sleep(1_000)
                     capture(device, directory, "${theme.storageValue}_remote_focus")
                 }

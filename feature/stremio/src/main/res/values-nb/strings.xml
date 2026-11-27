@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Sikkerhet: Paringen sender påloggingsinformasjon ukryptert over det lokale nettverket. Bruk bare et privat Wi-Fi-nettverk du stoler på.</string>
     <string name="stremio_phone_qr_complete">Lagt til</string>
     <string name="stremio_phone_qr_error">Feil</string>
+    <string name="stremio_phone_qr_expired">Denne QR-koden har utløpt. Vis en ny kode for å fortsette.</string>
     <string name="stremio_item_videos">Videoer</string>
     <string name="stremio_guide">Programguide</string>
     <string name="stremio_today">I dag</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Koble til en kjørende Stremio Service for å spille av arkiver, FTP og Usenet.</string>
     <string name="stremio_service_required">Konfigurer Stremio Service.</string>
     <string name="stremio_service_save">Lagre</string>
+    <string name="stremio_parental_pin_not_set">Ingen foreldre-PIN er angitt. Opprett en under Innstillinger &gt; Personvern for å åpne beskyttet innhold.</string>
+    <string name="stremio_parental_pin_locked_out">For mange feil PIN-koder. Prøv igjen om %1$d min.</string>
 </resources>

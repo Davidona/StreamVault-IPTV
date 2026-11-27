@@ -58,6 +58,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Star
 import androidx.tv.material3.*
 import com.streamvault.feature.catalog.R
+import com.streamvault.feature.catalog.parentalPinRejectedMessage
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
@@ -151,9 +152,11 @@ class SearchViewModel @Inject constructor(
             } else {
                 combine(
                     preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
-                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES)
-                ) { movieIds, seriesIds ->
-                    SearchProviderVisibility(provider, movieIds, seriesIds)
+                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES),
+                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE),
+                    preferencesRepository.getHiddenChannelIds(provider.id)
+                ) { movieIds, seriesIds, liveIds, channelIds ->
+                    SearchProviderVisibility(provider, movieIds, seriesIds, liveIds, channelIds)
                 }
             }
         }
@@ -204,7 +207,9 @@ class SearchViewModel @Inject constructor(
             level = level,
             unlockedCategoryIds = unlockedIds,
             hiddenMovieCategoryIds = providerVisibility.hiddenMovieCategoryIds,
-            hiddenSeriesCategoryIds = providerVisibility.hiddenSeriesCategoryIds
+            hiddenSeriesCategoryIds = providerVisibility.hiddenSeriesCategoryIds,
+            hiddenLiveCategoryIds = providerVisibility.hiddenLiveCategoryIds,
+            hiddenChannelIds = providerVisibility.hiddenChannelIds
         )
     }
 
@@ -235,9 +240,13 @@ class SearchViewModel @Inject constructor(
             ).map { results ->
                 val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(level)
                 SearchUiState(
-                    channels = if (filterAdult)
-                        results.channels.filterNot { it.isAdult || it.isUserProtected }
-                    else results.channels,
+                    // Hidden channels and channels in hidden live categories stay hidden in search,
+                    // as they are in Live TV browse.
+                    channels = results.channels.filter { channel ->
+                        channel.id !in params.hiddenChannelIds &&
+                            channel.categoryId?.let(params.hiddenLiveCategoryIds::contains) != true &&
+                            (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
+                    },
                     movies = results.movies.filter { movie ->
                         movie.categoryId?.let(params.hiddenMovieCategoryIds::contains) != true &&
                             (!filterAdult || (!movie.isAdult && !movie.isUserProtected))
@@ -326,6 +335,13 @@ class SearchViewModel @Inject constructor(
         return preferencesRepository.verifyParentalPin(pin)
     }
 
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        com.streamvault.domain.usecase.parentalPinRejection(
+            hasParentalPin = preferencesRepository.hasParentalPin.first(),
+            lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+        )
+
     fun unlockCategory(categoryId: Long?) {
         val providerId = _activeProviderId.value ?: return
         val resolvedCategoryId = categoryId ?: return
@@ -401,13 +417,17 @@ private data class SearchFilterParams(
     val level: Int,
     val unlockedCategoryIds: Set<Long>,
     val hiddenMovieCategoryIds: Set<Long> = emptySet(),
-    val hiddenSeriesCategoryIds: Set<Long> = emptySet()
+    val hiddenSeriesCategoryIds: Set<Long> = emptySet(),
+    val hiddenLiveCategoryIds: Set<Long> = emptySet(),
+    val hiddenChannelIds: Set<Long> = emptySet()
 )
 
 private data class SearchProviderVisibility(
     val provider: com.streamvault.domain.model.LegacyProvider? = null,
     val hiddenMovieCategoryIds: Set<Long> = emptySet(),
-    val hiddenSeriesCategoryIds: Set<Long> = emptySet()
+    val hiddenSeriesCategoryIds: Set<Long> = emptySet(),
+    val hiddenLiveCategoryIds: Set<Long> = emptySet(),
+    val hiddenChannelIds: Set<Long> = emptySet()
 )
 
 enum class SearchTab(@get:StringRes val titleRes: Int) {
@@ -589,7 +609,11 @@ fun SearchScreen(
                             pendingSeries = null
                         }
                     } else {
-                        pinError = incorrectPinMessage
+                        pinError = parentalPinRejectedMessage(
+                            context,
+                            viewModel.explainRejectedPin(),
+                            incorrectPinMessage
+                        )
                     }
                 }
             },

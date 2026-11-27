@@ -1239,6 +1239,53 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `browseMovies recent activity orders by last watched with never watched last`() = runTest {
+        val day = 86_400_000L
+        val now = 1_800_000_000_000L
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(movieDao.getCount(7L)).thenReturn(flowOf(3))
+        whenever(movieDao.getByRecentActivityProviderPage(eq(7L), any(), eq(0))).thenReturn(
+            flowOf(
+                listOf(
+                    MovieBrowseEntity(id = 1L, streamId = 1L, name = "Never Watched", providerId = 7L),
+                    MovieBrowseEntity(id = 2L, streamId = 2L, name = "Last Month Ten Times", providerId = 7L),
+                    MovieBrowseEntity(id = 3L, streamId = 3L, name = "Yesterday Once", providerId = 7L)
+                )
+            )
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(
+            flowOf(
+                listOf(
+                    PlaybackHistoryLiteEntity(
+                        contentId = 2L,
+                        contentType = ContentType.MOVIE,
+                        providerId = 7L,
+                        lastWatchedAt = now - 30 * day,
+                        watchCount = 10
+                    ),
+                    PlaybackHistoryLiteEntity(
+                        contentId = 3L,
+                        contentType = ContentType.MOVIE,
+                        providerId = 7L,
+                        lastWatchedAt = now - day,
+                        watchCount = 1
+                    )
+                )
+            )
+        )
+
+        val result = createRepository().browseMovies(
+            LibraryBrowseQuery(providerId = 7L, sortBy = LibrarySortBy.WATCH_COUNT, offset = 0, limit = 20)
+        ).first()
+
+        assertThat(result.items.map { it.name })
+            .containsExactly("Yesterday Once", "Last Month Ten Times", "Never Watched")
+            .inOrder()
+    }
+
+    @Test
     fun `browseMovies library order uses added at freshness instead of title order`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))

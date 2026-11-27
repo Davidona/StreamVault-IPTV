@@ -20,6 +20,8 @@ class PlayerAudioFocusController(
     private var audioFocusRequest: Any? = null
     private var hasAudioFocus = false
     private var shouldResumeOnAudioFocusGain = false
+    /** A play request was refused focus; unmuting retries it. A user pause clears it. */
+    private var playbackBlockedByFocusDenial = false
     private var isDucked = false
     private var currentVolume = 1f
     private var volumeBeforeMute = 1f
@@ -98,8 +100,10 @@ class PlayerAudioFocusController(
         hasAudioFocus = granted
         if (!granted) {
             Log.w(TAG, "audio-focus denied")
+            playbackBlockedByFocusDenial = true
             return false
         }
+        playbackBlockedByFocusDenial = false
         isDucked = false
         dispatchVolume()
         return true
@@ -107,6 +111,7 @@ class PlayerAudioFocusController(
 
     fun onPauseOrStop() {
         shouldResumeOnAudioFocusGain = false
+        playbackBlockedByFocusDenial = false
         abandonAudioFocusIfHeld()
     }
 
@@ -138,8 +143,9 @@ class PlayerAudioFocusController(
             if (currentVolume <= 0f) {
                 currentVolume = volumeBeforeMute.coerceIn(0.1f, 1f)
             }
-            // Re-request audio focus on unmute to unblock playback if focus was previously denied
-            if (!hasAudioFocus && !bypassAudioFocus) {
+            // Re-request audio focus on unmute to unblock playback if focus was previously denied.
+            // A paused player (which abandoned focus) must stay paused.
+            if (!hasAudioFocus && !bypassAudioFocus && playbackBlockedByFocusDenial) {
                 if (requestAudioFocusIfNeeded()) {
                     setPlayWhenReady(true)
                 } else {

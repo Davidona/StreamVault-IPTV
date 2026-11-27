@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">ไม่สามารถคืนค่าการตั้งค่าลำดับทีวีสดบางรายการได้</string>
+    <string name="recording_failure_channel_name">การบันทึกที่ล้มเหลว</string>
+    <string name="recording_failure_channel_description">แจ้งเตือนเมื่อการบันทึกตามกำหนดล้มเหลว</string>
+    <string name="recording_failure_title">บันทึกไม่สำเร็จ: %1$s</string>
+    <string name="recording_failure_stream_ended">สตรีมสิ้นสุดก่อนเวลาที่กำหนดให้การบันทึกเสร็จสิ้น</string>
+    <string name="recording_failure_network">การเชื่อมต่อกับสตรีมขาดหายหรือไม่พร้อมใช้งาน</string>
+    <string name="recording_failure_storage">พื้นที่จัดเก็บว่างไม่เพียงพอหรือเขียนไปยังตำแหน่งบันทึกไม่ได้</string>
+    <string name="recording_failure_access">ผู้ให้บริการปฏิเสธการเข้าถึงสตรีมหรือลิงก์สตรีมหมดอายุ</string>
+    <string name="recording_failure_unsupported">สตรีมนี้ได้รับการป้องกันหรืออยู่ในรูปแบบที่บันทึกไม่ได้</string>
+    <string name="recording_failure_conflict">มีการบันทึกอื่นที่ซ้อนทับกับรายการนี้</string>
+    <string name="recording_failure_provider_limit">ถึงขีดจำกัดการเชื่อมต่อของผู้ให้บริการแล้ว</string>
+    <string name="recording_failure_unknown">การบันทึกหยุดเนื่องจากข้อผิดพลาดที่ไม่คาดคิด</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">กำลังบันทึก: %1$d รายการ</string>
+    <string name="recording_service_starting">กำลังเริ่มบริการบันทึก</string>
+    <string name="recording_service_preparing">กำลังเตรียมบริการบันทึก</string>
+    <string name="recording_service_channel_description">สถานะการบันทึกที่ใช้งานอยู่และการตั้งเวลา</string>
+    <string name="reminder_channel_name">การเตือนรายการ</string>
+    <string name="reminder_channel_description">แจ้งเตือนก่อนรายการสดที่ตั้งเวลาไว้จะเริ่ม</string>
+    <string name="reminder_notification_title">ใกล้เริ่มแล้ว: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s กำลังจะเริ่มตอนนี้</string>
+    <string name="reminder_notification_starts_in">%1$s จะเริ่มในอีก %2$d นาที</string>
+    <string name="recording_time_limit_title">การบันทึกหยุดก่อนกำหนด: %1$s</string>
+    <string name="recording_time_limit_body_kept">ถึงขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลังแล้ว ส่วนที่บันทึกไว้แล้วยังคงถูกเก็บไว้</string>
+    <string name="recording_time_limit_body_empty">ถึงขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลังก่อนที่จะบันทึกสิ่งใดได้</string>
 </resources>

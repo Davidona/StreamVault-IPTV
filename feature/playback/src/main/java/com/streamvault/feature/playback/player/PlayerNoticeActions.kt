@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.domain.model.ContentType
+import com.streamvault.feature.playback.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -67,7 +68,7 @@ internal fun PlayerViewModel.showRetryNotice(status: com.streamvault.player.Play
         currentResolvedPlaybackUrl = currentResolvedPlaybackUrl,
         currentStreamUrl = currentStreamUrl
     )
-    val message = buildRetryNoticeMessage(formatLabel, status)
+    val message = buildRetryNoticeMessage(formatLabel, status).resolve(appContext)
     showPlayerNotice(
         message = message,
         recoveryType = PlayerRecoveryType.NETWORK,
@@ -76,16 +77,17 @@ internal fun PlayerViewModel.showRetryNotice(status: com.streamvault.player.Play
     )
 }
 
+/** [formatLabel] is the stream format ("HLS", "TS") or null when it is unknown. */
 internal fun buildRetryNoticeMessage(
-    formatLabel: String,
+    formatLabel: String?,
     status: com.streamvault.player.PlayerRetryStatus
-): String {
-    val retryLabel = "Retrying $formatLabel ${status.attempt}/${status.maxAttempts}"
+): UiMessage {
+    val format: Any = formatLabel ?: UiMessage.of(R.string.player_retry_format_stream)
     val delaySeconds = status.delayMs / 1_000L
     return if (delaySeconds >= 1L) {
-        "$retryLabel in ${delaySeconds}s..."
+        UiMessage.of(R.string.player_retry_notice_delay, format, status.attempt, status.maxAttempts, delaySeconds)
     } else {
-        "$retryLabel..."
+        UiMessage.of(R.string.player_retry_notice, format, status.attempt, status.maxAttempts)
     }
 }
 
@@ -104,6 +106,7 @@ fun PlayerViewModel.retryStream(streamUrl: String, epgChannelId: String?) {
         return
     }
     if (isCatchUpPlayback.value) {
+        clearPlaybackResolutionFailure()
         val requestVersion = beginPlaybackSession()
         playbackSessionScope(requestVersion)?.launch {
             val streamInfo = resolvePlaybackStreamInfo(streamUrl, currentContentId, currentProviderId, currentContentType)
@@ -114,8 +117,22 @@ fun PlayerViewModel.retryStream(streamUrl: String, epgChannelId: String?) {
         }
         return
     }
+    prepareCurrentItem(streamUrl = streamUrl, epgChannelId = epgChannelId)
+}
+
+/**
+ * Re-prepares the item on screen from the ViewModel's current state, which follows zaps,
+ * auto-advanced episodes and Stremio addon context (reference, request headers, subtitles).
+ */
+internal fun PlayerViewModel.prepareCurrentItem(
+    streamUrl: String,
+    epgChannelId: String?,
+    startMode: com.streamvault.core.navigation.PlaybackStartMode =
+        com.streamvault.core.navigation.PlaybackStartMode.PROMPT,
+    archiveProgram: com.streamvault.domain.model.Program? = null
+) {
     val currentId = if (currentContentType == ContentType.LIVE) {
-        if (currentChannelIndex != -1 && channelList.isNotEmpty()) channelList[currentChannelIndex].id else -1L
+        if (currentChannelIndex != -1 && channelList.isNotEmpty()) channelList[currentChannelIndex].id else currentContentId
     } else {
         currentContentId
     }
@@ -131,9 +148,42 @@ fun PlayerViewModel.retryStream(streamUrl: String, epgChannelId: String?) {
         contentType = currentContentType.name,
         title = currentTitle,
         artworkUrl = currentArtworkUrl,
+        archiveStartMs = archiveProgram?.startTime,
+        archiveEndMs = archiveProgram?.endTime,
+        archiveTitle = archiveProgram?.title,
         seriesId = currentSeriesId,
         seasonNumber = currentSeasonNumber,
         episodeNumber = currentEpisodeNumber,
-        episodeId = currentStableEpisodeId
+        episodeId = currentStableEpisodeId,
+        remoteContentId = currentRemoteContentId,
+        remoteSeriesId = currentRemoteSeriesId,
+        startMode = startMode,
+        stremioPlaybackReference = currentStremioPlaybackReference,
+        stremioMediaRequestHeaders = currentStremioMediaRequestHeaders,
+        stremioInlineSubtitles = currentStremioInlineSubtitles
+    )
+}
+
+/**
+ * The player screen re-entered composition for a route this ViewModel already prepared. Its
+ * disposal stopped the session, so restart the item on screen (not the route's original one)
+ * and resume VOD at its saved position.
+ */
+internal fun PlayerViewModel.resumeCurrentItemAfterReentry() {
+    val channel = currentChannelFlow.value
+    if (currentContentType == ContentType.LIVE && channel != null) {
+        val archiveProgram = playerPlaybackContextCoordinator.selectedCatchUpProgram
+            ?.takeIf { isCatchUpPlayback.value }
+        prepareCurrentItem(
+            streamUrl = channel.streamUrl.ifBlank { currentStreamUrl },
+            epgChannelId = channel.epgChannelId,
+            archiveProgram = archiveProgram
+        )
+        return
+    }
+    prepareCurrentItem(
+        streamUrl = currentStreamUrl,
+        epgChannelId = null,
+        startMode = com.streamvault.core.navigation.PlaybackStartMode.RESUME
     )
 }

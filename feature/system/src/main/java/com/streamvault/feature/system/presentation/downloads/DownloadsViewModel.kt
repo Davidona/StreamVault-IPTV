@@ -4,14 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.DocumentsContract
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.system.R
 import com.streamvault.domain.model.DownloadItem
+import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.TorrentCacheClearResult
 import com.streamvault.domain.repository.DownloadManager
 import com.streamvault.domain.manager.TorrentCacheManager
+import com.streamvault.feature.system.api.SystemDownloadServiceStarter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -31,7 +34,8 @@ import kotlinx.coroutines.cancel
 class DownloadsViewModel @Inject constructor(
     private val downloadManager: DownloadManager,
     private val torrentCacheManager: TorrentCacheManager,
-    @param:ApplicationContext private val application: Context
+    @param:ApplicationContext private val application: Context,
+    private val downloadServiceStarter: SystemDownloadServiceStarter
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DownloadsUiState())
@@ -79,16 +83,26 @@ class DownloadsViewModel @Inject constructor(
      */
     fun deleteDownload(item: DownloadItem) {
         viewModelScope.launch {
-            downloadManager.deleteDownload(item.id)
-            val message = application.getString(R.string.downloads_deleted)
+            val result = downloadManager.deleteDownload(item.id)
+            val message = if (result is Result.Error) {
+                application.getString(R.string.downloads_delete_failed)
+            } else {
+                application.getString(R.string.downloads_deleted)
+            }
             _uiState.update { it.copy(userMessage = message) }
         }
     }
 
     fun resumeDownload(item: DownloadItem) {
         viewModelScope.launch {
-            downloadManager.resumeDownload(item.id)
-            val message = application.getString(R.string.downloads_resumed)
+            val result = downloadManager.resumeDownload(item.id)
+            val message = if (result is Result.Error) {
+                application.getString(R.string.downloads_resume_failed)
+            } else {
+                // The resumed download needs the foreground service to survive leaving the app.
+                runCatching { downloadServiceStarter.startDownloadService() }
+                application.getString(R.string.downloads_resumed)
+            }
             _uiState.update { it.copy(userMessage = message) }
         }
     }
@@ -121,12 +135,17 @@ class DownloadsViewModel @Inject constructor(
      */
     fun onFolderSelected(treeUri: Uri) {
         viewModelScope.launch {
-            runCatching {
-                application.contentResolver.takePersistableUriPermission(
-                    treeUri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            val persisted = runCatching {
+                application.contentResolver.takePersistableUriPermission(treeUri, flags)
+            }.isSuccess
+            if (!persisted) {
+                // Without a persisted grant, downloads into this folder fail after a reboot.
+                val message = application.getString(R.string.download_folder_permission_failed)
+                _uiState.update { it.copy(userMessage = message) }
+                return@launch
             }
+            // The previous folder's grant is kept: paused or completed downloads may still live there.
             val displayName = getDisplayName(treeUri)
             downloadManager.updateStorageConfig(treeUri.toString(), displayName)
         }
@@ -183,9 +202,11 @@ class DownloadsViewModel @Inject constructor(
 
     private fun getDisplayName(uri: Uri): String? {
         return try {
-            val displayNameColumn = "DISPLAY_NAME"
+            // A tree URI has no display name of its own; query the tree's root document.
+            val documentUri = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+            val displayNameColumn = DocumentsContract.Document.COLUMN_DISPLAY_NAME
             application.contentResolver.query(
-                uri,
+                documentUri,
                 arrayOf(displayNameColumn),
                 null,
                 null,

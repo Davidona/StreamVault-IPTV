@@ -479,26 +479,36 @@ class BackupManagerImpl @Inject constructor(
             val providerIds = providerEntities.map { it.id }
             val providersById = providers.associateBy { it.id }
 
-            // Gather all favorites across all types
+            // Gather all favorites across all types. The stored key and hints let favorites whose
+            // catalog row is gone (grace period) export again.
+            val favoriteIdentityHints = mutableMapOf<Long, PortableIdentityHints>()
             val liveFavs = providerIds.takeIf { plan.exportSavedLibrary }.orEmpty().flatMap { providerId ->
-                favoriteDao.getAllByType(providerId, "LIVE").first().map { it.toDomain() }
+                favoriteDao.getAllByType(providerId, "LIVE").first().map { entity ->
+                    favoriteIdentityHints[entity.id] = entity.toPortableIdentityHints()
+                    entity.toDomain()
+                }
             }
             val movieFavs = providerIds.takeIf { plan.exportSavedLibrary }.orEmpty().flatMap { providerId ->
-                favoriteDao.getAllByType(providerId, "MOVIE").first().map { it.toDomain() }
+                favoriteDao.getAllByType(providerId, "MOVIE").first().map { entity ->
+                    favoriteIdentityHints[entity.id] = entity.toPortableIdentityHints()
+                    entity.toDomain()
+                }
             }
             val seriesFavs = providerIds.takeIf { plan.exportSavedLibrary }.orEmpty().flatMap { providerId ->
-                favoriteDao.getAllByType(providerId, "SERIES").first().map { it.toDomain() }
+                favoriteDao.getAllByType(providerId, "SERIES").first().map { entity ->
+                    favoriteIdentityHints[entity.id] = entity.toPortableIdentityHints()
+                    entity.toDomain()
+                }
+            }
+            // Entries whose catalog row is gone export from their stored key (schema v95).
+            // Orphans without a stored key (gone before v95) are skipped (and counted) instead
+            // of failing the backup.
+            val skippedOrphans = linkedMapOf<String, Int>()
+            fun countSkipped(section: String, count: Int) {
+                if (count > 0) skippedOrphans[section] = (skippedOrphans[section] ?: 0) + count
             }
             val allFavorites = (liveFavs + movieFavs + seriesFavs).map { favorite ->
                 favorite.withPortableIdentity(channelDao, movieDao, seriesDao)
-            }
-            val unportableFavorites = allFavorites.filter {
-                it.remoteContentId.isNullOrBlank() && it.contentType != ContentType.VOD
-            }
-            if (unportableFavorites.isNotEmpty()) {
-                return@withContext com.streamvault.domain.model.Result.error(
-                    "Cannot export ${unportableFavorites.size} favorite(s) because their synced content identity is missing"
-                )
             }
 
             // Gather all custom groups
@@ -537,11 +547,7 @@ class BackupManagerImpl @Inject constructor(
             }
             val expectedMultiViewEntries = multiViewPresets.values.sumOf { it.size }
             val exportedMultiViewEntries = portableMultiViewPresets.values.sumOf { it.size }
-            if (expectedMultiViewEntries != exportedMultiViewEntries) {
-                return@withContext com.streamvault.domain.model.Result.error(
-                    "Cannot export split-screen presets because one or more channels are not synced"
-                )
-            }
+            countSkipped("split-screen preset channels", expectedMultiViewEntries - exportedMultiViewEntries)
             val protectedCategories = providers.takeIf { plan.exportSavedLibrary }.orEmpty().flatMap { provider ->
                 categoryRepository.getCategories(provider.id).first()
                     .filter { it.isUserProtected }
@@ -579,12 +585,13 @@ class BackupManagerImpl @Inject constructor(
                 providers.flatMap { provider ->
                     channelEpgMappingDao.getForProvider(provider.id)
                         .filter { it.isManualOverride }
-                        .map { mapping ->
+                        .mapNotNull { mapping ->
                             val channel = channelDao.getById(mapping.providerChannelId)
                                 ?.takeIf { it.providerId == provider.id }
-                                ?: return@withContext Result.error(
-                                    "Cannot export Manual EPG Mappings: channel row ${mapping.providerChannelId} is missing for '${provider.name}'"
-                                )
+                            if (channel == null) {
+                                countSkipped("manual EPG mappings", 1)
+                                return@mapNotNull null
+                            }
                             val sourceUrl = mapping.epgSourceId?.let { sourceId ->
                                 epgSourceDao.getById(sourceId)?.url
                                     ?: return@withContext Result.error(
@@ -672,9 +679,10 @@ class BackupManagerImpl @Inject constructor(
                         schedule = item.scheduleId?.let { scheduleId -> recordingScheduleDao.getById(scheduleId) }
                     )
                     val channel = channelDao.getById(item.channelId)
-                        ?: return@withContext Result.error(
-                            "Cannot export Recording Schedules: channel '${item.channelName}' is not in the synced catalog"
-                        )
+                    if (channel == null) {
+                        countSkipped("recording schedules", 1)
+                        return@mapNotNull null
+                    }
                     legacy.copy(channel = channel.toPortableContentReference(provider.toBackupProviderReference()))
                 }
                 .normalizedRecurringBackups()
@@ -699,16 +707,9 @@ class BackupManagerImpl @Inject constructor(
                     "Cannot export provider-scoped settings: ${portableProviderPreferences.unresolvedReferences.first()}"
                 )
             }
-            val unportableHistory = playbackHistory.count { it.remoteContentId.isNullOrBlank() }
-            if (unportableHistory > 0) {
-                return@withContext com.streamvault.domain.model.Result.error(
-                    "Cannot export $unportableHistory playback-history item(s) because their synced content identity is missing"
-                )
-            }
-
             val ungroupedFavorites = allFavorites.filter { it.groupId == null }
             val portableFavorites = ungroupedFavorites.mapNotNull { favorite ->
-                favorite.toPortableContentReference(providersById, channelDao, movieDao, seriesDao)?.let { reference ->
+                favorite.toPortableContentReference(providersById, channelDao, movieDao, seriesDao, favoriteIdentityHints[favorite.id])?.let { reference ->
                     PortableFavoriteBackup(
                         content = reference,
                         position = favorite.position,
@@ -716,25 +717,17 @@ class BackupManagerImpl @Inject constructor(
                     )
                 }
             }
-            if (portableFavorites.size != ungroupedFavorites.size) {
-                return@withContext Result.error(
-                    "Cannot export Favorites: ${ungroupedFavorites.size - portableFavorites.size} item(s) lack portable catalog identity"
-                )
-            }
+            countSkipped("favorites", ungroupedFavorites.size - portableFavorites.size)
             val portableCustomGroups = allGroups.map { group ->
                 val provider = providersById[group.providerId]
                     ?: return@withContext Result.error("Cannot export custom group '${group.name}': provider is missing")
                 val members = allFavorites.filter { favorite -> favorite.groupId == group.id }
                     .mapNotNull { favorite ->
-                        favorite.toPortableContentReference(providersById, channelDao, movieDao, seriesDao)?.let { reference ->
+                        favorite.toPortableContentReference(providersById, channelDao, movieDao, seriesDao, favoriteIdentityHints[favorite.id])?.let { reference ->
                             PortableFavoriteBackup(reference, favorite.position, favorite.addedAt)
                         }
                     }
-                if (members.size != allFavorites.count { it.groupId == group.id }) {
-                    return@withContext Result.error(
-                        "Cannot export custom group '${group.name}': one or more members lack portable catalog identity"
-                    )
-                }
+                countSkipped("custom group members", allFavorites.count { it.groupId == group.id } - members.size)
                 PortableCustomGroupBackup(
                     provider = provider.toBackupProviderReference(),
                     contentType = group.contentType,
@@ -761,9 +754,12 @@ class BackupManagerImpl @Inject constructor(
                     )
                 }
             }
-            if (portablePlaybackHistory.size != playbackHistory.size) {
-                return@withContext Result.error(
-                    "Cannot export Playback History: ${playbackHistory.size - portablePlaybackHistory.size} item(s) lack portable catalog identity"
+            countSkipped("playback history", playbackHistory.size - portablePlaybackHistory.size)
+            if (skippedOrphans.isNotEmpty()) {
+                android.util.Log.w(
+                    "BackupManager",
+                    "Backup export skipped entries whose catalog item no longer exists: " +
+                        skippedOrphans.entries.joinToString { (section, count) -> "$section=$count" }
                 )
             }
             val portableProtectedContent = providers.takeIf { plan.exportSavedLibrary }.orEmpty().flatMap { provider ->
@@ -1231,11 +1227,21 @@ class BackupManagerImpl @Inject constructor(
 
             val restoreKey = buildRestoreKey(rawBackupData, plan)
             var checkpoint = loadOrCreateCheckpoint(restoreKey)
-            if (checkpoint.state == RESTORE_STATE_COMPLETE) {
+            // The ledger never moves the checkpoint past WAITING_FOR_SYNC, so a restore whose
+            // deferred items were all applied (or dismissed) later is also a finished attempt.
+            val previousAttemptFinished = checkpoint.state == RESTORE_STATE_COMPLETE || (
+                checkpoint.state == RESTORE_STATE_WAITING_FOR_SYNC &&
+                    backupRestoreLedgerDao?.getJob(restoreKey)?.status == RESTORE_STATE_COMPLETE
+                )
+            if (previousAttemptFinished) {
                 // A completed restore is a durable crash-recovery boundary, not a one-time
                 // consumption marker. The user may intentionally import the same backup again
                 // after deleting a provider or other restored data. Reopen the checkpoint so the
                 // normal conflict strategy can safely skip or replace the current destination.
+                // The ledger job shares this key, so its finished items are cleared first; the
+                // portable stage below queues them again. Clearing before reopening keeps a crash
+                // in between safe: the checkpoint is still finished and the next import repeats this.
+                backupRestoreLedgerDao?.resetJobForNewAttempt(restoreKey, System.currentTimeMillis())
                 checkpoint = checkpoint.reopenForExplicitReplay()
             }
 
@@ -2179,12 +2185,15 @@ class BackupManagerImpl @Inject constructor(
                     "Backup has too many $label"
                 )
             }
-            val item = readLegacyAwareValue<T>(reader, type)
-                ?: throw BackupAdmissionException(
+            val element = gson.fromJson<JsonElement>(reader, JsonElement::class.java)
+            if (element == null || element.isJsonNull) {
+                throw BackupAdmissionException(
                     BackupAdmissionReason.MALFORMED,
                     "Backup contains a null $label entry"
                 )
-            result += item
+            }
+            // Entries naming an enum constant this build no longer knows are skipped, not fatal.
+            parseBackupItemOrNull<T>(element, type)?.let { result += it }
         }
         reader.endArray()
         return result
@@ -2528,16 +2537,25 @@ class BackupManagerImpl @Inject constructor(
                 "Backup has too many $label"
             )
         }
-        return element.asJsonArray.map { item ->
+        val parsed = ArrayList<T>()
+        element.asJsonArray.forEach { item ->
             if (item.isJsonNull) {
                 throw BackupAdmissionException(
                     BackupAdmissionReason.MALFORMED,
                     "Backup contains a null $label entry"
                 )
             }
-            gson.fromJson(normalizeLegacyBackupElement(item, type), type)
+            parseBackupItemOrNull<T>(item, type)?.let { parsed += it }
         }
+        return parsed
     }
+
+    private fun <T> parseBackupItemOrNull(element: JsonElement, type: Type): T? {
+        val normalized = normalizeLegacyBackupElement(element, type)
+        val item = gson.fromJson<T>(normalized, type) ?: return null
+        return if (hasUnknownEnumValue(item as Any, normalized)) null else item
+    }
+
 
     private fun readMultiViewPresets(reader: JsonReader): Map<String, List<Long>>? {
         if (reader.peek() == JsonToken.NULL) {
@@ -3513,8 +3531,12 @@ class BackupManagerImpl @Inject constructor(
             }
             val providerKey = providerReference?.stableIdentityKey() ?: GLOBAL_RESTORE_PROVIDER_KEY
             val stableKey = when (payload) {
+                // Group names are not unique ("Kids" and "kids" can coexist), so prefer the identity.
                 is PortableCustomGroupBackup ->
-                    "$providerKey|${payload.contentType.name}:group:${payload.name.trim().lowercase(Locale.ROOT)}"
+                    "$providerKey|${payload.contentType.name}:group:" + (
+                        payload.identityKey?.takeIf(String::isNotBlank)?.let { "id:$it" }
+                            ?: payload.name.trim().lowercase(Locale.ROOT)
+                        )
                 is PortableCategoryReference ->
                     "$providerKey|${payload.type.name}:category:${payload.remoteCategoryId ?: payload.name.trim().lowercase(Locale.ROOT)}"
                 is PortableSearchHistoryBackup ->
@@ -3522,7 +3544,9 @@ class BackupManagerImpl @Inject constructor(
                 is PortableMultiViewPresetV14Backup -> "$providerKey|multiview:${payload.name}"
                 is ScheduledRecordingBackup -> "$providerKey|recording:${payload.recurringRuleId ?: "${payload.scheduledStartMs}:${payload.channel?.remoteContentId}"}"
                 is ReplaceScopePayload -> "$providerKey|scope:${payload.targetSection}:${payload.contentType?.name.orEmpty()}"
-                else -> "$providerKey|${contentReference!!.contentType.name}:${contentReference.remoteContentId}"
+                // Episode ids are only unique within their series, so the parent is part of the key.
+                else -> "$providerKey|${contentReference!!.contentType.name}:${contentReference.remoteContentId}" +
+                    contentReference.parentRemoteContentId?.takeIf(String::isNotBlank)?.let { "|parent:$it" }.orEmpty()
             }
             BackupRestoreItemEntity(
                 jobId = restoreKey,
@@ -4334,6 +4358,7 @@ class BackupManagerImpl @Inject constructor(
 
     private suspend fun restoreCheckpointPreferenceSnapshot(snapshot: Map<String, String>) {
         restorePreferences(snapshot)
+        clearCheckpointUnsetPreferences(snapshot)
         snapshot[RESTORE_SNAPSHOT_CHANNEL_PREFERENCES]?.let { encoded ->
             restoreChannelPreferenceSnapshot(encoded)
         }
@@ -4346,6 +4371,23 @@ class BackupManagerImpl @Inject constructor(
         restoreCheckpointMultiViewPresets(snapshot)
     }
 
+    /**
+     * capturePreferenceSnapshot stores these nullable preferences as "" when they were unset.
+     * restorePreferences skips blank values (correct for imports), so on rollback the value the
+     * failed import wrote would otherwise survive. Return each one to unset here.
+     */
+    private suspend fun clearCheckpointUnsetPreferences(snapshot: Map<String, String>) {
+        fun wasUnset(key: String) = snapshot.containsKey(key) && snapshot[key].isNullOrBlank()
+        if (wasUnset("defaultViewMode")) preferencesRepository.clearDefaultViewMode()
+        if (wasUnset("liveTvChannelMode")) preferencesRepository.clearLiveTvChannelMode()
+        if (wasUnset("vodViewMode")) preferencesRepository.clearVodViewMode()
+        if (wasUnset("movieFeaturedMode")) preferencesRepository.clearVodFeaturedMode(series = false)
+        if (wasUnset("seriesFeaturedMode")) preferencesRepository.clearVodFeaturedMode(series = true)
+        if (wasUnset("multiViewPerformanceMode")) preferencesRepository.clearMultiViewPerformanceMode()
+        if (wasUnset("guideDensity")) preferencesRepository.clearGuideDensity()
+        if (wasUnset("guideChannelMode")) preferencesRepository.clearGuideChannelMode()
+    }
+
     private suspend fun restoreChannelPreferenceSnapshot(encoded: String) {
         val dao = channelPreferenceDao ?: return
         val preferences = gson.fromJson<List<ChannelPreferenceEntity>>(
@@ -4353,7 +4395,13 @@ class BackupManagerImpl @Inject constructor(
             CHANNEL_PREFERENCE_ENTITY_LIST_TYPE
         ).orEmpty()
         dao.deleteAll()
-        preferences.forEach { preference -> dao.upsert(preference) }
+        preferences.forEach { preference ->
+            // Checkpoints captured before schema v95 have no provider_id (Gson leaves it 0).
+            val providerId = preference.providerId.takeIf { it > 0L }
+                ?: dao.getChannelProviderId(preference.channelId)
+                ?: return@forEach
+            dao.upsert(preference.copy(providerId = providerId))
+        }
     }
 
     private suspend fun restorePlaybackQualityPreferenceSnapshot(encoded: String) {
@@ -5080,6 +5128,7 @@ class BackupManagerImpl @Inject constructor(
                         null
                     } else {
                         ChannelPreferenceEntity(
+                            providerId = channel.providerId,
                             channelId = channel.id,
                             aspectRatio = preference.aspectRatio?.trim()?.takeIf { it.isNotEmpty() },
                             audioVideoOffsetMs = preference.audioVideoOffsetMs?.coerceIn(-2_000, 2_000)
@@ -5220,12 +5269,16 @@ class BackupManagerImpl @Inject constructor(
         prefs["parentalControlLevel"]?.toIntOrNull()?.let {
             preferencesRepository.setParentalControlLevel(it)
         }
-        preferencesRepository.restoreParentalPinBackup(
-            ParentalPinBackupData(
-                hash = prefs["parentalPinHash"].orEmpty(),
-                saltBase64 = prefs["parentalPinSalt"].orEmpty()
-            ).takeIf { it.hash.isNotBlank() && it.saltBase64.isNotBlank() }
-        )
+        // Backups from releases before PIN export carry neither key; keep the device PIN then.
+        // Current exports always write both keys, blank when no PIN is set, which clears it.
+        if (prefs.containsKey("parentalPinHash") || prefs.containsKey("parentalPinSalt")) {
+            preferencesRepository.restoreParentalPinBackup(
+                ParentalPinBackupData(
+                    hash = prefs["parentalPinHash"].orEmpty(),
+                    saltBase64 = prefs["parentalPinSalt"].orEmpty()
+                ).takeIf { it.hash.isNotBlank() && it.saltBase64.isNotBlank() }
+            )
+        }
         prefs["appLanguage"]?.takeIf { it.isNotBlank() }?.let { preferencesRepository.setAppLanguage(it) }
         prefs["appTimeFormat"]?.takeIf { it.isNotBlank() }?.let { savedFormat ->
             preferencesRepository.setAppTimeFormat(
@@ -5436,7 +5489,9 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setMultiViewCenterTwoSlotLayout(it) }
         prefs["multiViewRespectProviderConnectionLimit"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setMultiViewRespectProviderConnectionLimit(it) }
-        preferencesRepository.setPreferredAudioLanguage(prefs["preferredAudioLanguage"])
+        if (prefs.containsKey("preferredAudioLanguage")) {
+            preferencesRepository.setPreferredAudioLanguage(prefs["preferredAudioLanguage"])
+        }
         prefs["playerVodTrackPreferences"]?.let { encoded ->
             runCatching { gson.fromJson(encoded, VodTrackPreferences::class.java) }
                 .getOrNull()
@@ -5741,8 +5796,9 @@ class BackupManagerImpl @Inject constructor(
         plan: BackupImportPlan,
         initialStoredProviders: List<Provider>
     ): RoomRestoreResult {
-        val importProviders = plan.importProviders ||
-            (backupData.version >= 14 && backupData.providerSnapshots != null)
+        // Honour the Providers toggle. Portable library/history items do not need the provider rows
+        // here: they are queued in the restore ledger and apply once a matching provider exists.
+        val importProviders = plan.importProviders
         val hasStremioAddonPayload = plan.importStremioAddons && backupData.stremioAddons != null
         if (!importProviders && !plan.importSavedLibrary && !plan.importPlaybackHistory && !hasStremioAddonPayload) {
             return RoomRestoreResult(
@@ -6806,7 +6862,11 @@ class BackupManagerImpl @Inject constructor(
                 allowedOutputFormatsJson = gson.toJson(runtime.allowedOutputFormats),
                 catalogLayout = runtime.catalogLayout,
                 catalogLayoutDetectionVersion = runtime.catalogLayoutDetectionVersion,
-                observedAt = runtime.observedAt
+                observedAt = runtime.observedAt,
+                // Optional since DB v94; older backups omit it. Re-validate imported zone ids.
+                serverTimezone = com.streamvault.data.remote.xtream.normalizeXtreamServerTimezone(
+                    runtime.serverTimezone
+                )
             )
         )
     }
@@ -7004,11 +7064,22 @@ private fun Provider.toBackupProviderReference() = BackupProviderReference(
     providerType = type
 )
 
+/** Entity-only identity columns of a favorite, used when its catalog row is gone. */
+private data class PortableIdentityHints(
+    val parentRemoteContentId: String?,
+    val matchTitle: String?,
+    val matchUrl: String?
+)
+
+private fun com.streamvault.data.local.entity.FavoriteEntity.toPortableIdentityHints() =
+    PortableIdentityHints(parentRemoteContentId, matchTitle, matchUrl)
+
 private suspend fun com.streamvault.domain.model.Favorite.toPortableContentReference(
     providersById: Map<Long, Provider>,
     channelDao: ChannelDao,
     movieDao: MovieDao,
-    seriesDao: SeriesDao
+    seriesDao: SeriesDao,
+    storedHints: PortableIdentityHints? = null
 ): com.streamvault.domain.manager.PortableContentReference? {
     val remoteId = remoteContentId?.takeIf { it.isNotBlank() } ?: return null
     val provider = providersById[providerId] ?: return null
@@ -7028,7 +7099,10 @@ private suspend fun com.streamvault.domain.model.Favorite.toPortableContentRefer
     return com.streamvault.domain.manager.PortableContentReference(
         provider = providerReference,
         contentType = contentType,
-        remoteContentId = remoteId
+        remoteContentId = remoteId,
+        parentRemoteContentId = storedHints?.parentRemoteContentId,
+        name = storedHints?.matchTitle,
+        urlFallback = storedHints?.matchUrl?.takeIf { it.isNotBlank() }
     )
 }
 
@@ -7412,14 +7486,15 @@ private suspend fun com.streamvault.domain.model.Favorite.withPortableIdentity(
     seriesDao: SeriesDao
 ): com.streamvault.domain.model.Favorite =
     copy(
-        remoteContentId = remoteContentId ?: resolvePortableContentId(
+        // The bound catalog row wins; the stored key (schema v95) covers rows whose item is gone.
+        remoteContentId = resolvePortableContentId(
             channelDao = channelDao,
             movieDao = movieDao,
             seriesDao = seriesDao,
             providerId = providerId,
             contentType = contentType,
             localContentId = contentId
-        )
+        ) ?: remoteContentId
     )
 
 private suspend fun com.streamvault.domain.model.PlaybackHistory.withPortableIdentity(
@@ -7437,8 +7512,9 @@ private suspend fun com.streamvault.domain.model.PlaybackHistory.withPortableIde
         episode != null -> seriesDao.getById(episode.seriesId)?.takeIf { it.providerId == providerId }
         else -> seriesId?.let { id -> seriesDao.getById(id)?.takeIf { it.providerId == providerId } }
     }
+    // The bound catalog row wins; the stored keys (schema v95) cover rows whose item is gone.
     return copy(
-        remoteContentId = remoteContentId ?: when (contentType) {
+        remoteContentId = when (contentType) {
             ContentType.LIVE -> channelDao.getById(contentId)
                 ?.takeIf { it.providerId == providerId }
                 ?.streamId
@@ -7454,12 +7530,9 @@ private suspend fun com.streamvault.domain.model.PlaybackHistory.withPortableIde
                 ?.takeIf { it > 0L }
                 ?.toString()
             ContentType.VOD -> null
-        },
-        remoteSeriesId = remoteSeriesId ?: if (contentType == ContentType.SERIES_EPISODE) {
-            series?.remoteKey()
-        } else {
-            null
-        }
+        } ?: remoteContentId,
+        remoteSeriesId = (if (contentType == ContentType.SERIES_EPISODE) series?.remoteKey() else null)
+            ?: remoteSeriesId
     )
 }
 
@@ -7813,3 +7886,26 @@ private val SCHEDULED_RECORDING_LIST_TYPE: Type = object : TypeToken<List<Schedu
 private val CHANNEL_PREFERENCE_ENTITY_LIST_TYPE: Type = object : TypeToken<List<ChannelPreferenceEntity>>() {}.type
 private val PLAYBACK_QUALITY_PREFERENCE_ENTITY_LIST_TYPE: Type =
     object : TypeToken<List<PlaybackQualityPreferenceEntity>>() {}.type
+
+/**
+ * Gson stores unknown enum constants as null even in non-null Kotlin fields. Detect an
+ * enum field that is null although the JSON carried a value for it.
+ */
+internal fun hasUnknownEnumValue(item: Any, element: JsonElement): Boolean {
+    if (!element.isJsonObject) return false
+    val json = element.asJsonObject
+    var cls: Class<*>? = item.javaClass
+    while (cls != null && cls != Any::class.java) {
+        for (field in cls.declaredFields) {
+            if (!field.type.isEnum || java.lang.reflect.Modifier.isStatic(field.modifiers)) continue
+            val name = field.getAnnotation(com.google.gson.annotations.SerializedName::class.java)?.value
+                ?: field.name
+            val raw = json.get(name)
+            if (raw == null || raw.isJsonNull) continue
+            field.isAccessible = true
+            if (field.get(item) == null) return true
+        }
+        cls = cls.superclass
+    }
+    return false
+}

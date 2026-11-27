@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Unele setări privind ordinea canalelor TV în direct nu au putut fi restaurate.</string>
+    <string name="recording_failure_channel_name">Înregistrări eșuate</string>
+    <string name="recording_failure_channel_description">Alerte când o înregistrare programată eșuează</string>
+    <string name="recording_failure_title">Înregistrarea a eșuat: %1$s</string>
+    <string name="recording_failure_stream_ended">Fluxul s-a încheiat înainte de sfârșitul programat al înregistrării.</string>
+    <string name="recording_failure_network">Conexiunea la flux a fost pierdută sau nu este disponibilă.</string>
+    <string name="recording_failure_storage">Nu era suficient spațiu liber sau nu s-a putut scrie în locația înregistrării.</string>
+    <string name="recording_failure_access">Furnizorul a refuzat accesul la flux sau linkul fluxului a expirat.</string>
+    <string name="recording_failure_unsupported">Acest flux este protejat sau într-un format care nu poate fi înregistrat.</string>
+    <string name="recording_failure_conflict">O altă înregistrare se suprapune cu aceasta.</string>
+    <string name="recording_failure_provider_limit">S-a atins limita de conexiuni a furnizorului.</string>
+    <string name="recording_failure_unknown">Înregistrarea s-a oprit din cauza unei erori neașteptate.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Înregistrări în curs: %1$d</string>
+    <string name="recording_service_starting">Se pornește serviciul de înregistrare</string>
+    <string name="recording_service_preparing">Se pregătește serviciul de înregistrare</string>
+    <string name="recording_service_channel_description">Starea înregistrărilor active și a programării</string>
+    <string name="reminder_channel_name">Mementouri pentru emisiuni</string>
+    <string name="reminder_channel_description">Alerte înainte de începerea emisiunilor live programate</string>
+    <string name="reminder_notification_title">Începe în curând: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s începe acum.</string>
+    <string name="reminder_notification_starts_in">%1$s începe în %2$d min.</string>
+    <string name="recording_time_limit_title">Înregistrarea s-a oprit prematur: %1$s</string>
+    <string name="recording_time_limit_body_kept">A fost atinsă limita zilnică Android de 6 ore pentru înregistrarea în fundal. Partea înregistrată până acum a fost păstrată.</string>
+    <string name="recording_time_limit_body_empty">Limita zilnică Android de 6 ore pentru înregistrarea în fundal a fost atinsă înainte să se înregistreze ceva.</string>
 </resources>

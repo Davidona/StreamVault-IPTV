@@ -50,12 +50,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
@@ -100,6 +102,7 @@ data class UiDestination(
     val selectedIcon: ImageVector = icon
 )
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun CoreAppScreenScaffold(
     currentDestinationId: String,
@@ -122,9 +125,9 @@ fun CoreAppScreenScaffold(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .semantics {
-                contentDescription = "streamvault.destination:$currentDestinationId"
-            }
+            // A test tag, not an accessibility label: TalkBack must not announce it.
+            .semantics { testTagsAsResourceId = true }
+            .testTag("streamvault.destination:$currentDestinationId")
             .browseBackdrop()
     ) {
         if (isPortraitLayout()) {

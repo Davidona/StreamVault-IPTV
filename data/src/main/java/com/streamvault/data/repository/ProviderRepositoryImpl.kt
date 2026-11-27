@@ -48,7 +48,9 @@ import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.util.ProviderUrlProtocolResolver
 import com.streamvault.data.sync.ProviderSyncCommands
+import com.streamvault.data.sync.ProviderEditFailureClassifier
 import com.streamvault.data.sync.ProviderSyncWorker
+import com.streamvault.data.sync.withProviderConfigRevisionHeartbeat
 import com.streamvault.data.sync.ProviderWorkflowDisposition
 import com.streamvault.data.sync.ProviderWorkflowOutcome
 import com.streamvault.data.sync.ProviderWorkflowRunner
@@ -1424,17 +1426,25 @@ class ProviderRepositoryImpl @Inject constructor(
                 bootstrap = true
             )
         } else {
-            syncManager.syncWithProviderOverride(
-                providerId = target.providerData.id,
-                // A staged edit must validate and publish the replacement catalog even when the
-                // committed provider's cache is still fresh. Otherwise a successful edit can
-                // finish without invoking the promotion callback and remain forever pending.
-                force = true,
-                onProgress = onProgress,
-                trackInitialLiveOnboarding = trackInitialLiveOnboarding,
-                providerOverride = pendingEdit.candidate,
-                afterCatalogApply = { promoteProviderEdit(pendingEdit) }
-            )
+            // Heartbeat the revision so background recovery does not mistake a long foreground
+            // edit sync for an abandoned one and start a duplicate forced sync.
+            withProviderConfigRevisionHeartbeat(
+                providerConfigRevisionDao,
+                pendingEdit.candidate.id,
+                pendingEdit.revision
+            ) {
+                syncManager.syncWithProviderOverride(
+                    providerId = target.providerData.id,
+                    // A staged edit must validate and publish the replacement catalog even when the
+                    // committed provider's cache is still fresh. Otherwise a successful edit can
+                    // finish without invoking the promotion callback and remain forever pending.
+                    force = true,
+                    onProgress = onProgress,
+                    trackInitialLiveOnboarding = trackInitialLiveOnboarding,
+                    providerOverride = pendingEdit.candidate,
+                    afterCatalogApply = { promoteProviderEdit(pendingEdit) }
+                )
+            }
         }
     } catch (error: kotlinx.coroutines.CancellationException) {
         target.pendingEdit?.let { pendingEdit ->
@@ -1490,7 +1500,8 @@ class ProviderRepositoryImpl @Inject constructor(
                 allowedOutputFormatsJson = gson.toJson(runtime.allowedOutputFormats),
                 catalogLayout = runtime.catalogLayout,
                 catalogLayoutDetectionVersion = runtime.catalogLayoutDetectionVersion,
-                observedAt = runtime.observedAt
+                observedAt = runtime.observedAt,
+                serverTimezone = runtime.serverTimezone
             )
         )
     }
@@ -1640,13 +1651,25 @@ class ProviderRepositoryImpl @Inject constructor(
             if (pendingEdit != null) {
                 val state = providerConfigRevisionDao.getState(providerData.id, pendingEdit.revision)
                 if (state != ProviderConfigRevisionState.COMMITTED) {
-                    providerConfigRevisionDao.markFailed(
-                        providerData.id,
-                        pendingEdit.revision,
-                        syncResult.message,
-                        System.currentTimeMillis()
-                    )
-                    scheduleProviderEditRecovery(pendingEdit)
+                    if (ProviderEditFailureClassifier.isDefinitive(syncResult.exception)) {
+                        // Rejected credentials or a malformed configuration cannot succeed on
+                        // retry. Retire the edit so background work neither repeats the failed
+                        // login nor keeps blocking refresh of the committed configuration.
+                        providerConfigRevisionDao.markRejected(
+                            providerData.id,
+                            pendingEdit.revision,
+                            syncResult.message,
+                            System.currentTimeMillis()
+                        )
+                    } else {
+                        providerConfigRevisionDao.markFailed(
+                            providerData.id,
+                            pendingEdit.revision,
+                            syncResult.message,
+                            System.currentTimeMillis()
+                        )
+                        scheduleProviderEditRecovery(pendingEdit)
+                    }
                     val message = "$syncFailurePrefix: ${syncResult.message}"
                     return Result.error(
                         message,

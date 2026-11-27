@@ -59,6 +59,8 @@ data class LegacyProvider(
     val maxConnections: Int = 1,
     val expirationDate: Long? = null,
     val apiVersion: String? = null,
+    /** Validated IANA zone id reported by an Xtream panel's `server_info.timezone`. */
+    val serverTimezone: String? = null,
     val allowedOutputFormats: List<String> = emptyList(),
     val epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.UPFRONT,
     val stalkerCatalogMode: StalkerCatalogMode = StalkerCatalogMode.ON_DEMAND,
