@@ -43,6 +43,27 @@ class VodSeriesDeduplicationTest {
         assertThat(grouped.last().id).isEqualTo(4L)
     }
 
+    @Test
+    fun versionOrderPutsCleanCopiesInTheViewersLanguageFirstAndCamLast() {
+        val versions = listOf("4K-AR-CAM - Show", "FR - Show", "NF - Show", "EN - Show").mapIndexed { index, title ->
+            series((index + 1).toLong(), title, "2020-01-01").copy(tmdbId = 501L)
+        }
+
+        val english = buildPresentedSeries(
+            versions,
+            VodPresentationSettings(VodDuplicateHandlingMode.GROUPED, VodVariantPreferenceMode.BEST_QUALITY, preferredAudioLanguage = "en")
+        ).single()
+        // The 4K copy has the best quality score but is CAM, so it is never first.
+        assertThat(english.id).isEqualTo(4L)
+        assertThat(english.variants.map { it.rawSeriesId }).containsExactly(4L, 3L, 2L, 1L).inOrder()
+
+        val noLanguage = buildPresentedSeries(
+            versions, VodPresentationSettings(VodDuplicateHandlingMode.GROUPED, VodVariantPreferenceMode.BEST_QUALITY)
+        ).single()
+        assertThat(noLanguage.variants.last().rawSeriesId).isEqualTo(1L)
+        assertThat(noLanguage.id).isNotEqualTo(1L)
+    }
+
     private fun series(id: Long, name: String, releaseDate: String): Series = Series(
         id = id,
         name = name,

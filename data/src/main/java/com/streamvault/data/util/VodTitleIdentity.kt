@@ -181,15 +181,28 @@ internal fun vodVariantMetadata(name: String, categoryName: String?): VodVariant
 private fun isVodLanguageTag(tag: String): Boolean =
     tag in languages && tag !in providerTags
 
-internal fun <T> preferredVodCandidates(
+/**
+ * Orders versions best first: clean copies before CAM, TS and SCR, then the viewer's audio language,
+ * then copies with no known language, then other languages. [comparator] (best last) breaks ties.
+ *
+ * The first entry is the automatic pick. The rest is the fallback order: grouped series take each
+ * episode from the first version in this order that has it.
+ */
+internal fun <T> rankVodCandidates(
     candidates: List<T>,
     preferredAudioLanguage: String?,
-    metadata: (T) -> VodVariantMetadata
+    metadata: (T) -> VodVariantMetadata,
+    comparator: Comparator<T>
 ): List<T> {
-    val clean = candidates.filter { metadata(it).lowQualityTag == null }.ifEmpty { candidates }
     val preferred = preferredAudioLanguage?.takeIf(String::isNotBlank)?.let { Locale.forLanguageTag(it).language }
-        ?: return clean
-    return clean.filter { metadata(it).audioLanguage == preferred }.ifEmpty {
-        clean.filter { metadata(it).audioLanguage == null }.ifEmpty { clean }
+    fun tier(candidate: T): Int {
+        val meta = metadata(candidate)
+        val language = when {
+            preferred == null || meta.audioLanguage == preferred -> 0
+            meta.audioLanguage == null -> 1
+            else -> 2
+        }
+        return (if (meta.lowQualityTag != null) 3 else 0) + language
     }
+    return candidates.sortedWith(compareBy<T>(::tier).then(comparator.reversed()))
 }

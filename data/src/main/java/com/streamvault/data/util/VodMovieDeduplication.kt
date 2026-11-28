@@ -148,10 +148,18 @@ fun selectPreferredMovieVariant(
             movies.firstOrNull { it.id == preferredId }?.let { return it }
         }
     }
-    return preferredVodCandidates(movies, preferredAudioLanguage) {
-        vodVariantMetadata(it.name, it.categoryName)
-    }.maxWith(movieVariantComparator(preferenceMode, observations))
+    return rankMovieVariants(movies, preferenceMode, observations, preferredAudioLanguage).first()
 }
+
+private fun rankMovieVariants(
+    movies: List<Movie>,
+    preferenceMode: VodVariantPreferenceMode,
+    observations: Map<Long, VodVariantObservation>,
+    preferredAudioLanguage: String?
+): List<Movie> = rankVodCandidates(
+    movies, preferredAudioLanguage, { vodVariantMetadata(it.name, it.categoryName) },
+    movieVariantComparator(preferenceMode, observations)
+)
 
 fun movieQualityScore(movie: Movie): Int = movieQualityScore(
     listOf(movie.name, movie.containerExtension, movie.streamUrl).filterNotNull().joinToString(" ")
@@ -186,9 +194,8 @@ private fun buildGroupedMovie(
         observations = settings.observations,
         preferredAudioLanguage = settings.preferredAudioLanguage
     ) ?: group.first()
-    val orderedVariants = group
-        .sortedWith(movieVariantComparator(settings.preferenceMode, settings.observations).reversed())
-        .let { sorted -> listOf(selected) + sorted.filterNot { it.id == selected.id } }
+    val orderedVariants = rankMovieVariants(group, settings.preferenceMode, settings.observations, settings.preferredAudioLanguage)
+        .let { ranked -> listOf(selected) + ranked.filterNot { it.id == selected.id } }
     val variants = orderedVariants.map(::toVodMovieVariant)
     val favorite = group.any(Movie::isFavorite)
     val watchProgress = group.maxOf(Movie::watchProgress)

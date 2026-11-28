@@ -135,10 +135,18 @@ fun selectPreferredSeriesVariant(
             series.firstOrNull { it.id == preferredId }?.let { return it }
         }
     }
-    return preferredVodCandidates(series, preferredAudioLanguage) {
-        vodVariantMetadata(it.name, it.categoryName)
-    }.maxWith(seriesVariantComparator(preferenceMode, observations))
+    return rankSeriesVariants(series, preferenceMode, observations, preferredAudioLanguage).first()
 }
+
+private fun rankSeriesVariants(
+    series: List<Series>,
+    preferenceMode: VodVariantPreferenceMode,
+    observations: Map<Long, VodVariantObservation>,
+    preferredAudioLanguage: String?
+): List<Series> = rankVodCandidates(
+    series, preferredAudioLanguage, { vodVariantMetadata(it.name, it.categoryName) },
+    seriesVariantComparator(preferenceMode, observations)
+)
 
 fun seriesLogicalGroupId(series: Series): String {
     val tmdbId = series.tmdbId?.takeIf { it > 0L }
@@ -163,9 +171,9 @@ private fun buildGroupedSeries(
         observations = settings.observations,
         preferredAudioLanguage = settings.preferredAudioLanguage
     ) ?: group.first()
-    val orderedVariants = group
-        .sortedWith(seriesVariantComparator(settings.preferenceMode, settings.observations).reversed())
-        .let { sorted -> listOf(selected) + sorted.filterNot { it.id == selected.id } }
+    // Grouped series detail merges episodes in this order, so it is also each episode's fallback order.
+    val orderedVariants = rankSeriesVariants(group, settings.preferenceMode, settings.observations, settings.preferredAudioLanguage)
+        .let { ranked -> listOf(selected) + ranked.filterNot { it.id == selected.id } }
     val variants = orderedVariants.map(::toVodSeriesVariant)
 
     return selected.copy(

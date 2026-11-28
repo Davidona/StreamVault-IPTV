@@ -172,6 +172,20 @@ class VodMovieDeduplicationTest {
 
     private val settings = VodPresentationSettings(VodDuplicateHandlingMode.GROUPED, VodVariantPreferenceMode.BEST_QUALITY)
 
+    @Test
+    fun versionOrderMatchesTheAutomaticPickAndKeepsCamLast() {
+        val copies = listOf("4K-AR-CAM - Rocky (1976)", "FR - Rocky (1976)", "NF - Rocky (1976)", "EN - Rocky (1976)")
+            .mapIndexed { index, name -> movie((index + 1).toLong(), name, year = "1976").copy(tmdbId = 1366L) }
+
+        val presented = buildPresentedMovies(
+            copies,
+            VodPresentationSettings(VodDuplicateHandlingMode.GROUPED, VodVariantPreferenceMode.BEST_QUALITY, preferredAudioLanguage = "en")
+        ).single()
+
+        assertThat(presented.id).isEqualTo(4L)
+        assertThat(presented.variants.map { it.rawMovieId }).containsExactly(4L, 3L, 2L, 1L).inOrder()
+    }
+
     private fun movie(
         id: Long,
         name: String,
