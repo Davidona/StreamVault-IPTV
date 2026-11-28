@@ -164,15 +164,18 @@ private fun buildGroupedSeries(
         ?: settings.preferredVariants.entries.firstOrNull { (key, id) ->
             key.startsWith(group.first().providerId.toString() + "|series:") && group.any { it.id == id }
         }?.value
+    // settings.observations holds playback history for movies only, keyed by movie id. Series ids are
+    // a separate id space, so reading it here would rank a series by an unrelated movie's history.
+    // Series get no reliability score until series playback history is recorded under its own key.
     val selected = selectPreferredSeriesVariant(
         series = group,
         preferenceMode = settings.preferenceMode,
         preferredSeriesId = preferredSeriesId,
-        observations = settings.observations,
+        observations = emptyMap(),
         preferredAudioLanguage = settings.preferredAudioLanguage
     ) ?: group.first()
     // Grouped series detail merges episodes in this order, so it is also each episode's fallback order.
-    val orderedVariants = rankSeriesVariants(group, settings.preferenceMode, settings.observations, settings.preferredAudioLanguage)
+    val orderedVariants = rankSeriesVariants(group, settings.preferenceMode, emptyMap(), settings.preferredAudioLanguage)
         .let { ranked -> listOf(selected) + ranked.filterNot { it.id == selected.id } }
     val variants = orderedVariants.map(::toVodSeriesVariant)
 
