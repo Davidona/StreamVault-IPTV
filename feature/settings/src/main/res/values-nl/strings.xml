@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Tekstkleur ondertitel</string>
     <string name="settings_video_decoder_mode">Videodecodermodus</string>
     <string name="settings_wifi_quality_cap">Voorkeur voor Wi-Fi-kwaliteit</string>
+    <string name="settings_invert_live_zap_direction">Volgorde bij zender wisselen omkeren</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Verwissel de functies van de knoppen omhoog en omlaag bij het wisselen van zender op live-tv.</string>
     <string name="settings_zap_auto_revert">Automatisch terug bij slechte zender</string>
     <string name="settings_zap_auto_revert_subtitle">Keer automatisch terug naar de vorige werkende zender als een zender vastloopt of niet laadt.</string>
     <string name="settings_app_language">App-taal</string>

@@ -196,6 +196,8 @@
     <string name="settings_subtitle_text_color">Ngjyra e tekstit të titrave</string>
     <string name="settings_video_decoder_mode">Modaliteti i dekoduesit video</string>
     <string name="settings_wifi_quality_cap">Preferenca e cilësisë për Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">Përmbys drejtimin e ndërrimit të kanaleve</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Këmben funksionet e butonave lart dhe poshtë gjatë ndërrimit të kanaleve televizive drejtpërdrejt.</string>
     <string name="settings_zap_auto_revert">Kthim automatik për kanal me probleme</string>
     <string name="settings_zap_auto_revert_subtitle">Kthehu automatikisht në kanalin e mëparshëm që funksionon nëse një kanal ngec ose nuk ngarkohet.</string>
     <string name="settings_app_language">Gjuha e aplikacionit</string>

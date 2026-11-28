@@ -196,6 +196,8 @@
     <string name="settings_subtitle_text_color">رنگ متن زیرنویس</string>
     <string name="settings_video_decoder_mode">حالت رمزگشای ویدیو</string>
     <string name="settings_wifi_quality_cap">ترجیح کیفیت Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">معکوس کردن جهت تعویض کانال</string>
+    <string name="settings_invert_live_zap_direction_subtitle">هنگام تعویض کانال در تلویزیون زنده، عملکرد دکمه‌های بالا و پایین را جابه‌جا می‌کند.</string>
     <string name="settings_zap_auto_revert">بازگشت خودکار در صورت خرابی کانال</string>
     <string name="settings_zap_auto_revert_subtitle">اگر کانالی متوقف شود یا بارگذاری نشود، به‌طور خودکار به کانال فعال قبلی بازمی‌گردد.</string>
     <string name="settings_app_language">زبان برنامه</string>

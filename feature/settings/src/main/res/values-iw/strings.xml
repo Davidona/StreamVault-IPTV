@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">צבע טקסט כתוביות</string>
     <string name="settings_video_decoder_mode">מצב מפענח וידאו</string>
     <string name="settings_wifi_quality_cap">העדפת איכות Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">היפוך כיוון המעבר בין ערוצים</string>
+    <string name="settings_invert_live_zap_direction_subtitle">מחליף בין פעולות הכפתורים למעלה ולמטה במעבר בין ערוצי טלוויזיה בשידור חי.</string>
     <string name="settings_zap_auto_revert">חזרה אוטומטית מערוץ פגום</string>
     <string name="settings_zap_auto_revert_subtitle">חזור אוטומטית לערוץ העובד הקודם אם ערוץ נתקע או נכשל בטעינה.</string>
     <string name="settings_app_language">שפת האפליקציה</string>

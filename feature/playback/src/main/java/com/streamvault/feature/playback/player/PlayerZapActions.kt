@@ -156,20 +156,16 @@ internal fun releaseOutgoingLiveZapPlayback(
     clearPreload()
 }
 
-fun PlayerViewModel.playNext() {
-    clearNumericChannelInput()
-    if (channelList.isEmpty()) return
-    val nextIndex = nextZappableChannelIndex(1)
-    if (nextIndex == -1) return
-    changeChannel(nextIndex)
-}
+fun PlayerViewModel.playNext() = stepLiveChannel(1)
 
-fun PlayerViewModel.playPrevious() {
+fun PlayerViewModel.playPrevious() = stepLiveChannel(-1)
+
+private fun PlayerViewModel.stepLiveChannel(direction: Int) {
     clearNumericChannelInput()
     if (channelList.isEmpty()) return
-    val prevIndex = nextZappableChannelIndex(-1)
-    if (prevIndex == -1) return
-    changeChannel(prevIndex)
+    val step = if (invertLiveZapDirection) -direction else direction
+    val index = nextZappableChannelIndex(step)
+    if (index != -1) changeChannel(index)
 }
 
 /** CH+/CH- skip parentally locked channels; picking one explicitly asks for the PIN instead. */

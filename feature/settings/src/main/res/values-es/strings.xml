@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Color del texto del subtítulo</string>
     <string name="settings_video_decoder_mode">Modo de decodificador de vídeo</string>
     <string name="settings_wifi_quality_cap">Preferencia de calidad de Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">Invertir el sentido del cambio de canal</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Intercambia las funciones de los botones arriba y abajo al cambiar de canal en la TV en directo.</string>
     <string name="settings_zap_auto_revert">Volver automáticamente en canal defectuoso</string>
     <string name="settings_zap_auto_revert_subtitle">Regresa automáticamente al canal anterior si un canal se congela o no carga.</string>
     <string name="settings_app_language">Idioma de la app</string>

@@ -221,6 +221,8 @@ interface SettingsPreferences {
 
     val zapAutoRevert: Flow<Boolean>
 
+    val invertLiveZapDirection: Flow<Boolean>
+
     val recordingWifiOnly: Flow<Boolean>
 
     /** Pause running downloads while the in-app player plays (default off). */
@@ -232,6 +234,8 @@ interface SettingsPreferences {
     val recordingPaddingAfterMinutes: Flow<Int>
 
     suspend fun setZapAutoRevert(enabled: Boolean)
+
+    suspend fun setInvertLiveZapDirection(enabled: Boolean)
 
     suspend fun setRecordingWifiOnly(enabled: Boolean)
 

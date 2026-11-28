@@ -196,6 +196,8 @@
     <string name="settings_subtitle_text_color">Боја текста титла</string>
     <string name="settings_video_decoder_mode">Режим видео декодера</string>
     <string name="settings_wifi_quality_cap">Жељени Wi-Fi квалитет</string>
+    <string name="settings_invert_live_zap_direction">Обрни смер мењања канала</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Замени функције тастера нагоре и надоле при мењању ТВ канала уживо.</string>
     <string name="settings_zap_auto_revert">Аутоматски повратак при лошем каналу</string>
     <string name="settings_zap_auto_revert_subtitle">Аутоматски се врати на претходни исправан канал ако се канал заглави или не учита.</string>
     <string name="settings_app_language">Језик апликације</string>

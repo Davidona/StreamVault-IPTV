@@ -1069,6 +1069,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setInvertLiveZapDirection(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setInvertLiveZapDirection(enabled)
+        }
+    }
+
     fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPauseDownloadsDuringPlayback(enabled)

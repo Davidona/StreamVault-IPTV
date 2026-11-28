@@ -8,6 +8,7 @@ All notable product changes are recorded in this document.
 - Added support for Kodi `inputstream.adaptive.drm_legacy` properties in M3U playlists, including ClearKey pairs and JWK data, DRM license URLs and headers, and manifest-provided license URLs.
 - Added on-screen VOD seek feedback showing the skip direction, cumulative skip time, and the new position on the timeline.
 - Added the setting "Pause downloads while playing" (Settings > Playback). Running downloads pause during playback and resume when you leave the player.
+- Added a Live TV setting to reverse channel switching direction, swapping the Up and Down zap actions.
 - Added playback of channels with `udp://` and `rtp://` (multicast) links, including the playlist form `udp://@:port`. The app holds a Wi-Fi multicast lock while it receives a multicast channel.
 - Added a choice of provider in Live Channels setup when you have more than one; picking one doesn't change your active provider.
 - Added an unsaved-changes prompt on the category lock screen: pressing Back with pending changes asks whether to save, discard or keep editing.

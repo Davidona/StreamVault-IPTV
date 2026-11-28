@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Warna Teks Subjudul</string>
     <string name="settings_video_decoder_mode">Mode Dekoder Video</string>
     <string name="settings_wifi_quality_cap">Preferensi Kualitas Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">Balik arah perpindahan saluran</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Tukar fungsi tombol atas dan bawah saat berpindah saluran TV langsung.</string>
     <string name="settings_zap_auto_revert">Kembali Otomatis saat Saluran Bermasalah</string>
     <string name="settings_zap_auto_revert_subtitle">Secara otomatis kembali ke saluran sebelumnya yang berfungsi jika saluran macet atau gagal dimuat.</string>
     <string name="settings_app_language">Bahasa Aplikasi</string>

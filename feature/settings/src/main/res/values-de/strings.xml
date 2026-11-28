@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Untertiteltextfarbe</string>
     <string name="settings_video_decoder_mode">Video-Decoder-Modus</string>
     <string name="settings_wifi_quality_cap">WLAN-Qualitätspräferenz</string>
+    <string name="settings_invert_live_zap_direction">Richtung beim Kanalwechsel umkehren</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Tauscht beim Wechseln von Live-TV-Sendern die Funktionen der Tasten nach oben und unten.</string>
     <string name="settings_zap_auto_revert">Automatische Rückkehr bei schlechtem Sender</string>
     <string name="settings_zap_auto_revert_subtitle">Automatisch zum vorherigen funktionierenden Sender zurückkehren, wenn ein Sender hängt oder nicht lädt.</string>
     <string name="settings_app_language">App-Sprache</string>

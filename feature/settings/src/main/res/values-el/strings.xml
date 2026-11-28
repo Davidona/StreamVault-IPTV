@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Χρώμα κειμένου υποτίτλων</string>
     <string name="settings_video_decoder_mode">Λειτουργία αποκωδικοποιητή βίντεο</string>
     <string name="settings_wifi_quality_cap">Προτίμηση ποιότητας Wi‑Fi</string>
+    <string name="settings_invert_live_zap_direction">Αντιστροφή φοράς αλλαγής καναλιών</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Αντιστρέφει τη λειτουργία των πλήκτρων πάνω και κάτω κατά την αλλαγή καναλιών στη ζωντανή τηλεόραση.</string>
     <string name="settings_zap_auto_revert">Αυτόματη Επιστροφή σε Κακό Κανάλι</string>
     <string name="settings_zap_auto_revert_subtitle">Αυτόματη επιστροφή στο προηγούμενο κανάλι αν κάποιο σταματήσει ή αποτύχει.</string>
     <string name="settings_app_language">Γλώσσα εφαρμογής</string>

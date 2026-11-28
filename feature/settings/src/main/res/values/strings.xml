@@ -209,6 +209,8 @@
     <string name="settings_subtitle_text_color">Subtitle Text Color</string>
     <string name="settings_video_decoder_mode">Video Decoder Mode</string>
     <string name="settings_wifi_quality_cap">Wi-Fi Quality Preference</string>
+    <string name="settings_invert_live_zap_direction">Reverse channel switching direction</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Swap what Up and Down do when switching channels in Live TV.</string>
     <string name="settings_zap_auto_revert">Auto-Return on Bad Channel</string>
     <string name="settings_zap_auto_revert_subtitle">Automatically return to the previous working channel if a channel stalls or fails to load.</string>
     <string name="settings_app_language">App Language</string>

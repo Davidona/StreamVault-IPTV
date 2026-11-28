@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Altyazı Metin Rengi</string>
     <string name="settings_video_decoder_mode">Video Kod Çözücü Modu</string>
     <string name="settings_wifi_quality_cap">Wi-Fi Kalite Tercihi</string>
+    <string name="settings_invert_live_zap_direction">Kanal değiştirme yönünü tersine çevir</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Canlı TV’de kanal değiştirirken yukarı ve aşağı düğmelerinin işlevlerini değiştirir.</string>
     <string name="settings_zap_auto_revert">Kötü Kanalda Otomatik Dön</string>
     <string name="settings_zap_auto_revert_subtitle">Bir kanal takılırsa veya yüklenemezse otomatik olarak önceki çalışan kanala dön.</string>
     <string name="settings_app_language">Uygulama Dili</string>

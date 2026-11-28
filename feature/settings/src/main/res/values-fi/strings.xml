@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Tekstityksen väri</string>
     <string name="settings_video_decoder_mode">Videodekooderin tila</string>
     <string name="settings_wifi_quality_cap">Wi-Fi-laatuasetus</string>
+    <string name="settings_invert_live_zap_direction">Käännä kanavanvaihdon suunta</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Vaihda ylös- ja alas-painikkeiden toiminnot keskenään, kun vaihdat kanavaa suorassa TV-lähetyksessä.</string>
     <string name="settings_zap_auto_revert">Automaattinen paluu huonolta kanavalta</string>
     <string name="settings_zap_auto_revert_subtitle">Palaa automaattisesti edelliselle toimivalle kanavalle, jos kanava jumiutuu tai epäonnistuu.</string>
     <string name="settings_app_language">Sovelluksen kieli</string>

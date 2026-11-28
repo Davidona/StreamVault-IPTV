@@ -101,6 +101,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
         playerRefreshRateMatchingEnabled = snapshot.playerRefreshRateMatchingEnabled,
         preventStandbyDuringPlayback = snapshot.preventStandbyDuringPlayback,
         zapAutoRevert = snapshot.zapAutoRevert,
+        invertLiveZapDirection = snapshot.invertLiveZapDirection,
         autoPlayNextEpisode = snapshot.autoPlayNextEpisode,
         autoCheckAppUpdates = snapshot.autoCheckAppUpdates,
         autoDownloadAppUpdates = snapshot.autoDownloadAppUpdates,

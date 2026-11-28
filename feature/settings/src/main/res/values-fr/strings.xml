@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Couleur du texte des sous-titres</string>
     <string name="settings_video_decoder_mode">Mode du décodeur vidéo</string>
     <string name="settings_wifi_quality_cap">Préférence de qualité Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">Inverser le sens de changement de chaîne</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Inverse les fonctions des touches haut et bas lors du changement de chaîne en direct.</string>
     <string name="settings_zap_auto_revert">Retour auto sur mauvaise chaîne</string>
     <string name="settings_zap_auto_revert_subtitle">Revenir automatiquement à la chaîne précédente si une chaîne se bloque ou ne se charge pas.</string>
     <string name="settings_app_language">Langue de l’application</string>

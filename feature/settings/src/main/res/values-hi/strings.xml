@@ -196,6 +196,8 @@
     <string name="settings_subtitle_text_color">सबटाइटल टेक्स्ट रंग</string>
     <string name="settings_video_decoder_mode">वीडियो डिकोडर मोड</string>
     <string name="settings_wifi_quality_cap">वाई-फ़ाई गुणवत्ता प्राथमिकता</string>
+    <string name="settings_invert_live_zap_direction">चैनल बदलने की दिशा उलटें</string>
+    <string name="settings_invert_live_zap_direction_subtitle">लाइव टीवी में चैनल बदलते समय ऊपर और नीचे वाले बटनों के काम आपस में बदलें।</string>
     <string name="settings_zap_auto_revert">खराब चैनल पर स्वतः वापसी</string>
     <string name="settings_zap_auto_revert_subtitle">चैनल अटकने या लोड न होने पर स्वतः पिछले काम करने वाले चैनल पर लौटें।</string>
     <string name="settings_app_language">ऐप भाषा</string>

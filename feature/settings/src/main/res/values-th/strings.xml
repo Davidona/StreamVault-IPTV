@@ -196,6 +196,8 @@
     <string name="settings_subtitle_text_color">สีข้อความคำบรรยาย</string>
     <string name="settings_video_decoder_mode">โหมดตัวถอดรหัสวิดีโอ</string>
     <string name="settings_wifi_quality_cap">คุณภาพที่ต้องการสำหรับ Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">กลับทิศทางการเปลี่ยนช่อง</string>
+    <string name="settings_invert_live_zap_direction_subtitle">สลับการทำงานของปุ่มขึ้นและลงเมื่อเปลี่ยนช่องทีวีสด</string>
     <string name="settings_zap_auto_revert">กลับช่องอัตโนมัติเมื่อช่องมีปัญหา</string>
     <string name="settings_zap_auto_revert_subtitle">กลับไปยังช่องที่ใช้งานได้ก่อนหน้าโดยอัตโนมัติหากช่องปัจจุบันค้างหรือโหลดไม่สำเร็จ</string>
     <string name="settings_app_language">ภาษาของแอป</string>

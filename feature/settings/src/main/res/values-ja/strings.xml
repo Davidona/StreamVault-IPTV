@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">字幕の文字色</string>
     <string name="settings_video_decoder_mode">ビデオデコーダーモード</string>
     <string name="settings_wifi_quality_cap">Wi‑Fiの画質設定</string>
+    <string name="settings_invert_live_zap_direction">チャンネル切り替えの方向を反転</string>
+    <string name="settings_invert_live_zap_direction_subtitle">ライブテレビでチャンネルを切り替えるときの上ボタンと下ボタンの動作を入れ替えます。</string>
     <string name="settings_zap_auto_revert">不良チャンネルで自動復帰</string>
     <string name="settings_zap_auto_revert_subtitle">チャンネルが停止または読み込みに失敗した場合、前の動作しているチャンネルに自動的に戻ります。</string>
     <string name="settings_app_language">アプリの言語</string>

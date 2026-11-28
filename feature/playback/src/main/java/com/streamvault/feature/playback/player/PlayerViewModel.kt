@@ -510,6 +510,7 @@ class PlayerViewModel @Inject constructor(
     internal var lastTriggeredCreditsChapterStartMs: Long? = null
     internal var creditsAutoPlayTriggeredForSession: Boolean = false
     internal var zapAutoRevertEnabled: Boolean = true
+    internal var invertLiveZapDirection: Boolean = false
     internal var autoPlayNextEpisodeEnabled: Boolean = true
     internal var isAppInForeground: Boolean = true
     internal var isLiveUsageScreenActive: Boolean = false
@@ -841,6 +842,9 @@ class PlayerViewModel @Inject constructor(
         }
         viewModelScope.launch {
             playerPreferencesCoordinator.zapAutoRevert.collect { zapAutoRevertEnabled = it }
+        }
+        viewModelScope.launch {
+            playerPreferencesCoordinator.invertLiveZapDirection.collect { invertLiveZapDirection = it }
         }
         viewModelScope.launch {
             playerPreferencesCoordinator.autoPlayNextEpisode.collect { autoPlayNextEpisodeEnabled = it }

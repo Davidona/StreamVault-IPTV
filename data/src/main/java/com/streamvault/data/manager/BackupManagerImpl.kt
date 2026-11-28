@@ -370,6 +370,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerRefreshRateMatchingEnabled", preferencesRepository.playerRefreshRateMatchingEnabled.first().toString())
             put("preventStandbyDuringPlayback", preferencesRepository.preventStandbyDuringPlayback.first().toString())
             put("zapAutoRevert", preferencesRepository.zapAutoRevert.first().toString())
+            put("invertLiveZapDirection", preferencesRepository.invertLiveZapDirection.first().toString())
             put("autoPlayNextEpisode", preferencesRepository.autoPlayNextEpisode.first().toString())
             put("autoCheckAppUpdates", preferencesRepository.autoCheckAppUpdates.first().toString())
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
@@ -4260,6 +4261,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerRefreshRateMatchingEnabled", preferencesRepository.playerRefreshRateMatchingEnabled.first().toString())
             put("preventStandbyDuringPlayback", preferencesRepository.preventStandbyDuringPlayback.first().toString())
             put("zapAutoRevert", preferencesRepository.zapAutoRevert.first().toString())
+            put("invertLiveZapDirection", preferencesRepository.invertLiveZapDirection.first().toString())
             put("autoPlayNextEpisode", preferencesRepository.autoPlayNextEpisode.first().toString())
             put("autoCheckAppUpdates", preferencesRepository.autoCheckAppUpdates.first().toString())
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
@@ -5562,6 +5564,8 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setPreventStandbyDuringPlayback(it) }
         prefs["zapAutoRevert"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setZapAutoRevert(it) }
+        prefs["invertLiveZapDirection"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setInvertLiveZapDirection(it) }
         prefs["autoPlayNextEpisode"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setAutoPlayNextEpisode(it) }
         prefs["autoCheckAppUpdates"]?.toBooleanStrictOrNull()

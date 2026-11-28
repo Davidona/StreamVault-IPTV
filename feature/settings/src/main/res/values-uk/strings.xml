@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Колір тексту субтитрів</string>
     <string name="settings_video_decoder_mode">Режим відеодекодера</string>
     <string name="settings_wifi_quality_cap">Перевага якості Wi‑Fi</string>
+    <string name="settings_invert_live_zap_direction">Зворотний напрямок перемикання каналів</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Міняє місцями дії кнопок «Вгору» та «Вниз» під час перемикання каналів прямого ефіру.</string>
     <string name="settings_zap_auto_revert">Автоповернення при поганому каналі</string>
     <string name="settings_zap_auto_revert_subtitle">Автоматично повертатися до попереднього робочого каналу, якщо канал зависає або не завантажується.</string>
     <string name="settings_app_language">Мова застосунку</string>

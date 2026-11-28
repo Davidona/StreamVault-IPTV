@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Tekstfarge for undertekst</string>
     <string name="settings_video_decoder_mode">Videodekodermodus</string>
     <string name="settings_wifi_quality_cap">Preferanse for Wi-Fi-kvalitet</string>
+    <string name="settings_invert_live_zap_direction">Snu retningen for kanalbytte</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Bytt om på funksjonene til opp- og nedknappene når du skifter kanal på direktesendt TV.</string>
     <string name="settings_zap_auto_revert">Auto-retur ved dårlig kanal</string>
     <string name="settings_zap_auto_revert_subtitle">Gå automatisk tilbake til forrige fungerende kanal hvis en kanal stopper eller ikke laster inn.</string>
     <string name="settings_app_language">App-språk</string>

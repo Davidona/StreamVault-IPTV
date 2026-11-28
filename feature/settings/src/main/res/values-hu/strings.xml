@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Felirat szövegszíne</string>
     <string name="settings_video_decoder_mode">Videó dekóder mód</string>
     <string name="settings_wifi_quality_cap">Wi-Fi minőségi preferencia</string>
+    <string name="settings_invert_live_zap_direction">Csatornaváltás irányának megfordítása</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Felcseréli a fel és le gomb működését az élő tévécsatornák váltásakor.</string>
     <string name="settings_zap_auto_revert">Automatikus visszatérés rossz csatornánál</string>
     <string name="settings_zap_auto_revert_subtitle">Automatikusan visszatér az előző működő csatornára, ha egy csatorna megakad vagy nem töltődik be.</string>
     <string name="settings_app_language">Alkalmazás nyelve</string>

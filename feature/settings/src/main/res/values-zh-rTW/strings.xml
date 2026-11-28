@@ -196,6 +196,8 @@
     <string name="settings_subtitle_text_color">字幕文字色彩</string>
     <string name="settings_video_decoder_mode">視訊解碼器模式</string>
     <string name="settings_wifi_quality_cap">Wi-Fi 畫質偏好</string>
+    <string name="settings_invert_live_zap_direction">反轉切換頻道方向</string>
+    <string name="settings_invert_live_zap_direction_subtitle">在電視直播中切換頻道時，對調向上鍵和向下鍵的功能。</string>
     <string name="settings_zap_auto_revert">不良頻道自動返回</string>
     <string name="settings_zap_auto_revert_subtitle">如果頻道停滯或載入失敗，自動返回上一個可正常播放的頻道。</string>
     <string name="settings_app_language">應用程式語言</string>

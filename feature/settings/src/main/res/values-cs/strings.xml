@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Barva textu titulků</string>
     <string name="settings_video_decoder_mode">Režim video dekodéru</string>
     <string name="settings_wifi_quality_cap">Předvolba kvality Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">Obrátit směr přepínání kanálů</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Při přepínání živých televizních kanálů prohodí funkce tlačítek nahoru a dolů.</string>
     <string name="settings_zap_auto_revert">Automatický návrat při chybném kanálu</string>
     <string name="settings_zap_auto_revert_subtitle">Automaticky se vrátit na předchozí funkční kanál, pokud se kanál zasekne nebo nenačte.</string>
     <string name="settings_app_language">Jazyk aplikace</string>

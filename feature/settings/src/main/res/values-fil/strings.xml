@@ -196,6 +196,8 @@
     <string name="settings_subtitle_text_color">Kulay ng Text ng Subtitle</string>
     <string name="settings_video_decoder_mode">Mode ng Video Decoder</string>
     <string name="settings_wifi_quality_cap">Kagustuhan sa Kalidad ng Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">Baligtarin ang direksiyon ng pagpapalit ng channel</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Pagpalitin ang gamit ng mga pindutang Pataas at Pababa kapag nagpapalit ng channel sa live na TV.</string>
     <string name="settings_zap_auto_revert">Auto-Return sa Sirang Channel</string>
     <string name="settings_zap_auto_revert_subtitle">Awtomatikong bumalik sa nakaraang gumaganang channel kung nag-stall o hindi mag-load ang isang channel.</string>
     <string name="settings_app_language">Wika ng App</string>

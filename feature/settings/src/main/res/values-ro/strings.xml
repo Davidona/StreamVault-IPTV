@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Culoare text subtitrare</string>
     <string name="settings_video_decoder_mode">Mod decodor video</string>
     <string name="settings_wifi_quality_cap">Preferință de calitate Wi-Fi</string>
+    <string name="settings_invert_live_zap_direction">Inversează direcția de schimbare a canalelor</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Inversează funcțiile butoanelor sus și jos la schimbarea canalelor TV în direct.</string>
     <string name="settings_zap_auto_revert">Revenire Automată la Canal Defect</string>
     <string name="settings_zap_auto_revert_subtitle">Revine automat la canalul anterior funcțional dacă un canal se blochează sau nu se încarcă.</string>
     <string name="settings_app_language">Limba aplicației</string>

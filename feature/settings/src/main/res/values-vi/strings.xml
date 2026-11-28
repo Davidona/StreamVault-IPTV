@@ -176,6 +176,8 @@
     <string name="settings_subtitle_text_color">Màu chữ phụ đề</string>
     <string name="settings_video_decoder_mode">Chế độ giải mã video</string>
     <string name="settings_wifi_quality_cap">Ưu tiên chất lượng Wi‑Fi</string>
+    <string name="settings_invert_live_zap_direction">Đảo chiều chuyển kênh</string>
+    <string name="settings_invert_live_zap_direction_subtitle">Hoán đổi chức năng của nút Lên và Xuống khi chuyển kênh truyền hình trực tiếp.</string>
     <string name="settings_zap_auto_revert">Tự Động Quay Lại Khi Kênh Lỗi</string>
     <string name="settings_zap_auto_revert_subtitle">Tự động quay về kênh hoạt động trước nếu kênh bị đứng hoặc không tải được.</string>
     <string name="settings_app_language">Ngôn ngữ ứng dụng</string>

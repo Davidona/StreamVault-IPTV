@@ -562,6 +562,7 @@ class PreferencesRepository @Inject constructor(
         val XTREAM_BASE64_TEXT_COMPATIBILITY = booleanPreferencesKey("xtream_base64_text_compatibility")
         val XTREAM_TEXT_IMPORT_GENERATION = longPreferencesKey("xtream_text_import_generation")
         val ZAP_AUTO_REVERT = booleanPreferencesKey("zap_auto_revert")
+        val INVERT_LIVE_ZAP_DIRECTION = booleanPreferencesKey("invert_live_zap_direction")
         val PLAYER_REFRESH_RATE_MATCHING_ENABLED = booleanPreferencesKey("player_refresh_rate_matching_enabled")
         val PREVENT_STANDBY_DURING_PLAYBACK = booleanPreferencesKey("prevent_standby_during_playback")
         val AUTO_PLAY_NEXT_EPISODE = booleanPreferencesKey("auto_play_next_episode")
@@ -1236,6 +1237,10 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.ZAP_AUTO_REVERT] ?: true
     }
 
+    override val invertLiveZapDirection: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION] ?: false
+    }
+
     override val recordingWifiOnly: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.RECORDING_WIFI_ONLY] ?: false
     }
@@ -1265,6 +1270,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setZapAutoRevert(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.ZAP_AUTO_REVERT] = enabled
+        }
+    }
+
+    override suspend fun setInvertLiveZapDirection(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION] = enabled
         }
     }
 
