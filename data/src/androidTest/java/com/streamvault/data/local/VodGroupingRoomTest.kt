@@ -13,11 +13,15 @@ import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.mapper.toDomain
+import com.streamvault.data.repository.RoomVodGroupIndex
+import com.streamvault.data.repository.VodGroupPageRequest
 import com.streamvault.data.util.VodPresentationSettings
 import com.streamvault.data.util.buildPresentedMovies
 import com.streamvault.data.util.buildPresentedSeries
 import com.streamvault.data.util.findMovieGroups
 import com.streamvault.data.util.pageVodGroups
+import com.streamvault.data.util.presentMovieGroup
+import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.VodDuplicateHandlingMode
@@ -117,7 +121,22 @@ class VodGroupingRoomTest {
                 assertThat(items).hasSize(40)
                 Log.i("VodGroupingBenchmark", label + " rows=50000 tiles=40 elapsedMs=" + elapsedMs + " pssDeltaKiB=" + pssDelta)
             }
+            val index = RoomVodGroupIndex(db)
+            suspend fun storedPage(offset: Int): List<Movie> {
+                val page = index.page(
+                    ContentType.MOVIE,
+                    VodGroupPageRequest(provider, null, false, "LIBRARY", emptySet(), true, offset, 40)
+                )!!
+                val byId = dao.getByIds(page.slots.flatMap { it.memberIds }).first().associateBy { it.id }
+                return page.slots.map { slot ->
+                    val members = slot.memberIds.map { byId.getValue(it).toDomain() }
+                    if (members.size == 1) members.single() else presentMovieGroup(members, slot.confidence!!, settings)
+                }
+            }
+            measure("stored-groups-first-build") { storedPage(0) }
             repeat(3) {
+                measure("stored-groups-page0") { storedPage(0) }
+                measure("stored-groups-page100") { storedPage(4_000) }
                 measure("legacy-window") {
                     buildPresentedMovies(dao.getFreshCursorPage(provider, 40).map { it.toDomain() }, settings)
                 }

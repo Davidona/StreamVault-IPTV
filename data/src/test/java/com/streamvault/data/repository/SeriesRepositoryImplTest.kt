@@ -1608,7 +1608,8 @@ class SeriesRepositoryImplTest {
             seriesCategoryHydrationDao = seriesCategoryHydrationDao,
             stalkerRequestCoordinator = com.streamvault.data.remote.stalker.StalkerRequestCoordinator(),
             providerCapabilityResolver = providerCapabilityResolver,
-            typedProviderClientFactory = typedProviderClientFactory
+            typedProviderClientFactory = typedProviderClientFactory,
+            vodGroupIndex = VodGroupIndex.Unavailable
         )
     }
 

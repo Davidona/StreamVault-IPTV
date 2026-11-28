@@ -71,6 +71,10 @@ private val QUALITY_CLEANUP_REGEX = Regex(
 )
 private val NON_ASCII_REGEX = Regex("[^\\u0000-\\u007F]")
 private val COMBINING_MARKS_REGEX = Regex("\\p{Mn}+")
+private val TOKEN_SEPARATOR_REGEX = Regex("""[^a-z0-9]+""")
+private val WHITESPACE_REGEX = Regex("""\s+""")
+// Tokens come from the fixed lists above, so this stays small.
+private val normalizedTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private data class MovieDisplayYearCacheKey(
     val name: String,
@@ -101,6 +105,13 @@ internal fun findMovieGroups(
     movies, mode, ::movieLogicalGroupId, { normalizedMovieTitle(it.name) }, ::movieDisplayYear,
     ::movieDuplicateConfidence
 )
+
+/** Presents a group read from the stored index, whose membership and confidence are already decided. */
+internal fun presentMovieGroup(
+    members: List<Movie>,
+    confidence: VodDuplicateConfidence,
+    settings: VodPresentationSettings
+): Movie = buildGroupedMovie(members, confidence, settings)
 
 fun movieDuplicateConfidence(movies: List<Movie>): VodDuplicateConfidence {
     if (movies.size < 2) return VodDuplicateConfidence.NONE
@@ -349,17 +360,19 @@ private fun normalizeTokenText(value: String): String {
         value
     }
         .lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
+        .replace(TOKEN_SEPARATOR_REGEX, " ")
+        .replace(WHITESPACE_REGEX, " ")
         .trim()
     return " $normalized "
 }
 
 private fun containsToken(normalizedValue: String, token: String): Boolean {
-    val normalizedToken = token.lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
-        .trim()
+    val normalizedToken = normalizedTokens.getOrPut(token) {
+        token.lowercase(Locale.ROOT)
+            .replace(TOKEN_SEPARATOR_REGEX, " ")
+            .replace(WHITESPACE_REGEX, " ")
+            .trim()
+    }
     if (normalizedToken.isBlank()) return false
     return normalizedValue.contains(" $normalizedToken ")
 }

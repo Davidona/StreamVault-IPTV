@@ -29,7 +29,7 @@ class FeatureMigrationsV95To96Test {
         val room = ExportedSchemas.openWithProductionRegistry(context, name)
         try {
             val db = room.openHelper.writableDatabase
-            assertThat(db.version).isEqualTo(96)
+            assertThat(db.version).isEqualTo(STREAM_VAULT_DATABASE_VERSION)
             assertThat(db.stringColumn("SELECT origin FROM epg_sources ORDER BY id"))
                 .containsExactly("PLAYLIST", "PLAYLIST", "USER", "USER", "USER").inOrder()
 

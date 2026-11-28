@@ -58,6 +58,11 @@ private val SERIES_QUALITY_CLEANUP_REGEX = Regex(
 )
 private val SERIES_NON_ASCII_REGEX = Regex("[^\\u0000-\\u007F]")
 private val SERIES_COMBINING_MARKS_REGEX = Regex("\\p{Mn}+")
+private val SERIES_TOKEN_SEPARATOR_REGEX = Regex("""[^a-z0-9]+""")
+private val SERIES_WHITESPACE_REGEX = Regex("""\s+""")
+private val SERIES_DIGITS_REGEX = Regex("""\d+""")
+// Tokens come from the fixed lists above, so this stays small.
+private val normalizedSeriesTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private data class SeriesDisplayYearCacheKey(
     val name: String,
@@ -87,6 +92,13 @@ internal fun findSeriesGroups(
     series, mode, ::seriesLogicalGroupId, { normalizedSeriesTitle(it.name) }, ::seriesDisplayYear,
     ::seriesDuplicateConfidence
 )
+
+/** Presents a group read from the stored index, whose membership and confidence are already decided. */
+internal fun presentSeriesGroup(
+    members: List<Series>,
+    confidence: VodDuplicateConfidence,
+    settings: VodPresentationSettings
+): Series = buildGroupedSeries(members, confidence, settings)
 
 fun seriesDuplicateConfidence(series: List<Series>): VodDuplicateConfidence {
     if (series.size < 2) return VodDuplicateConfidence.NONE
@@ -318,16 +330,16 @@ private fun normalizeSeriesTokenText(value: String): String {
         value
     }
         .lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
+        .replace(SERIES_TOKEN_SEPARATOR_REGEX, " ")
+        .replace(SERIES_WHITESPACE_REGEX, " ")
         .trim()
     return " $normalized "
 }
 
 private fun containsSeriesToken(normalizedValue: String, token: String): Boolean {
-    val normalizedToken = token.lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .trim()
+    val normalizedToken = normalizedSeriesTokens.getOrPut(token) {
+        token.lowercase(Locale.ROOT).replace(SERIES_TOKEN_SEPARATOR_REGEX, " ").trim()
+    }
     return normalizedValue.contains(" $normalizedToken ")
 }
 
@@ -335,7 +347,7 @@ private fun runtimeMinutes(value: String?): Int? = value
     ?.trim()
     ?.takeIf { it.isNotBlank() }
     ?.let { raw ->
-        raw.toIntOrNull() ?: Regex("""\d+""").find(raw)?.value?.toIntOrNull()
+        raw.toIntOrNull() ?: SERIES_DIGITS_REGEX.find(raw)?.value?.toIntOrNull()
     }
 
 private fun Int?.orZero(): Int = this ?: 0
