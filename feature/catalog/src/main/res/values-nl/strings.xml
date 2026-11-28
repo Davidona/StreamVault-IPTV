@@ -449,4 +449,7 @@
     <item quantity="one">%1$d keuze</item>
     <item quantity="other">%1$d keuzes</item>
   </plurals>
+  <string name="vod_version_audio">Audio in %1$s</string>
+  <string name="vod_version_subtitles">Ondertiteling in %1$s</string>
+  <string name="vod_version_number">Versie %1$d</string>
 </resources>

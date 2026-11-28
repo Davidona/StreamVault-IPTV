@@ -7,6 +7,11 @@ import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.local.dao.StalkerIndexJobDao
 import com.streamvault.data.local.dao.SearchHitEntity
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
+import com.streamvault.data.util.buildPresentedMovies
+import com.streamvault.data.util.buildPresentedSeries
+import com.streamvault.data.util.observeVodPresentationSettings
 import com.streamvault.data.util.toFtsPrefixQuery
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
@@ -18,6 +23,8 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.StalkerIndexState
 import com.streamvault.domain.model.VodCatalogItem
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.VodDuplicateHandlingMode
+import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SearchRepository
@@ -28,6 +35,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -48,7 +56,8 @@ class SearchRepositoryImpl @Inject constructor(
     private val providerDao: ProviderDao,
     private val stalkerIndexJobDao: StalkerIndexJobDao,
     private val providerSnapshotDao: ProviderSnapshotDao,
-    private val vodRepository: VodRepository
+    private val vodRepository: VodRepository,
+    private val preferencesRepository: PreferencesRepository
 ) : SearchRepository {
     override fun searchContent(
         providerId: Long,
@@ -60,12 +69,64 @@ class SearchRepositoryImpl @Inject constructor(
     ): Flow<SearchRepositoryResult> {
         val normalizedQuery = query.trim()
         val ftsQuery = normalizedQuery.toFtsPrefixQuery()
-        val startedAtNanos = System.nanoTime()
-        val scopeLabel = searchScopeLabel(includeLive, includeMovies, includeSeries)
         if (ftsQuery.isNullOrBlank() || maxResultsPerSection <= 0) {
             return flowOf(SearchRepositoryResult())
         }
 
+        return flow {
+            if (!includeMovies && !includeSeries) {
+                emitAll(searchCatalog(providerId, normalizedQuery, ftsQuery, includeLive, false, false, maxResultsPerSection, maxResultsPerSection))
+                return@flow
+            }
+
+            val settings = preferencesRepository.observeVodPresentationSettings().first()
+            val showProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                preferencesRepository.parentalControlLevel.first()
+            )
+            val hiddenMovies = if (includeMovies) {
+                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE).first()
+            } else emptySet()
+            val hiddenSeries = if (includeSeries) {
+                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.SERIES).first()
+            } else emptySet()
+
+            // Each accepted group accounts for at most this many ranked VOD hits.
+            val candidateLimit = if (settings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
+                maxResultsPerSection
+            } else {
+                (maxResultsPerSection.toLong() * MAX_VOD_GROUP_MEMBERS).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            }
+            emitAll(searchCatalog(
+                providerId, normalizedQuery, ftsQuery, includeLive, includeMovies, includeSeries,
+                maxResultsPerSection, candidateLimit
+            ).map { result ->
+                val movies = result.movies.filter {
+                    (showProtected || !it.isAdult && !it.isUserProtected) && it.categoryId !in hiddenMovies
+                }
+                val series = result.series.filter {
+                    (showProtected || !it.isAdult && !it.isUserProtected) && it.categoryId !in hiddenSeries
+                }
+                result.copy(
+                    channels = result.channels.take(maxResultsPerSection),
+                    movies = buildPresentedMovies(movies, settings).take(maxResultsPerSection),
+                    series = buildPresentedSeries(series, settings).take(maxResultsPerSection)
+                )
+            })
+        }
+    }
+
+    private fun searchCatalog(
+        providerId: Long,
+        normalizedQuery: String,
+        ftsQuery: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        maxResultsPerSection: Int,
+        vodCandidateLimit: Int
+    ): Flow<SearchRepositoryResult> {
+        val startedAtNanos = System.nanoTime()
+        val scopeLabel = searchScopeLabel(includeLive, includeMovies, includeSeries)
         val localResults = searchHits(
             providerId = providerId,
             ftsQuery = ftsQuery,
@@ -74,7 +135,8 @@ class SearchRepositoryImpl @Inject constructor(
             includeLive = includeLive,
             includeMovies = includeMovies,
             includeSeries = includeSeries,
-            maxResultsPerSection = maxResultsPerSection
+            maxResultsPerSection = maxResultsPerSection,
+            vodCandidateLimit = vodCandidateLimit
         )
             .map { hits: List<SearchHitEntity> ->
                 logFtsLookup(
@@ -113,7 +175,7 @@ class SearchRepositoryImpl @Inject constructor(
                         includeLive = includeLive,
                         includeMovies = includeMovies,
                         includeSeries = includeSeries,
-                        maxResultsPerSection = maxResultsPerSection
+                        maxResultsPerSection = vodCandidateLimit
                     ).onEach { result ->
                         logSearchResult(
                             source = "legacy-fallback",
@@ -183,10 +245,10 @@ class SearchRepositoryImpl @Inject constructor(
                         query = normalizedQuery,
                         includeMovies = includeMovies,
                         includeSeries = includeSeries,
-                        maxResultsPerSection = maxResultsPerSection
+                        maxResultsPerSection = vodCandidateLimit
                     )
                         .onStart { emit(SearchRepositoryResult()) }
-                ) { local, remote -> mergeVodSearchResults(local, remote, maxResultsPerSection) }
+                ) { local, remote -> mergeVodSearchResults(local, remote, vodCandidateLimit) }
             )
         }
     }
@@ -298,19 +360,20 @@ class SearchRepositoryImpl @Inject constructor(
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        vodCandidateLimit: Int
     ): Flow<List<SearchHitEntity>> =
         when {
             includeLive && includeMovies && includeSeries ->
-                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection)
+                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, vodCandidateLimit)
             includeLive && !includeMovies && !includeSeries ->
                 searchDao.searchLive(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection)
             !includeLive && includeMovies && !includeSeries ->
-                searchDao.searchMovies(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection)
+                searchDao.searchMovies(providerId, ftsQuery, rawQuery, prefixLike, vodCandidateLimit)
             !includeLive && !includeMovies && includeSeries ->
-                searchDao.searchSeries(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection)
+                searchDao.searchSeries(providerId, ftsQuery, rawQuery, prefixLike, vodCandidateLimit)
             includeLive || includeMovies || includeSeries ->
-                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection)
+                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, vodCandidateLimit)
                     .map { hits ->
                         hits.filter { hit ->
                             (includeLive && hit.contentType == LIVE_TYPE) ||

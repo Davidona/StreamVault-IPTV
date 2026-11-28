@@ -452,4 +452,7 @@
     <item quantity="few">%1$d alegeri</item>
     <item quantity="other">%1$d de alegeri</item>
   </plurals>
+  <string name="vod_version_audio">Audio în %1$s</string>
+  <string name="vod_version_subtitles">Subtitrări în %1$s</string>
+  <string name="vod_version_number">Versiunea %1$d</string>
 </resources>

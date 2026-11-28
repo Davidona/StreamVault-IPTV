@@ -435,4 +435,7 @@
     <item quantity="one">%1$d انتخاب</item>
     <item quantity="other">%1$d انتخاب</item>
   </plurals>
+  <string name="vod_version_audio">صدای %1$s</string>
+  <string name="vod_version_subtitles">زیرنویس %1$s</string>
+  <string name="vod_version_number">نسخهٔ %1$d</string>
 </resources>

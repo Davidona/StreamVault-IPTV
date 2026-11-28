@@ -30,7 +30,8 @@ data class VodMovieVariant(
     val qualityScore: Int,
     val recencyScore: Long,
     val reliabilityScore: Int,
-    val label: String
+    val label: String,
+    val metadata: VodVariantMetadata = VodVariantMetadata()
 ) : Serializable
 
 data class VodSeriesVariant(
@@ -46,5 +47,13 @@ data class VodSeriesVariant(
     val qualityScore: Int,
     val recencyScore: Long,
     val reliabilityScore: Int,
-    val label: String
+    val label: String,
+    val metadata: VodVariantMetadata = VodVariantMetadata()
+) : Serializable
+
+data class VodVariantMetadata(
+    val audioLanguage: String? = null,
+    val subtitleLanguage: String? = null,
+    val source: String? = null,
+    val lowQualityTag: String? = null
 ) : Serializable

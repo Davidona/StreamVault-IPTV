@@ -446,4 +446,7 @@
   <plurals name="vod_chip_picks_count">
     <item quantity="other">%1$d lựa chọn</item>
   </plurals>
+  <string name="vod_version_audio">Âm thanh tiếng %1$s</string>
+  <string name="vod_version_subtitles">Phụ đề tiếng %1$s</string>
+  <string name="vod_version_number">Phiên bản %1$d</string>
 </resources>

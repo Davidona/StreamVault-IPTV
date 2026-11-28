@@ -449,4 +449,7 @@
     <item quantity="one">%1$d seçki</item>
     <item quantity="other">%1$d seçki</item>
   </plurals>
+  <string name="vod_version_audio">%1$s ses</string>
+  <string name="vod_version_subtitles">%1$s altyazı</string>
+  <string name="vod_version_number">Sürüm %1$d</string>
 </resources>

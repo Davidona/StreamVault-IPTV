@@ -435,4 +435,7 @@
     <item quantity="one">%1$d избор</item>
     <item quantity="other">%1$d избора</item>
   </plurals>
+  <string name="vod_version_audio">Аудио на %1$s</string>
+  <string name="vod_version_subtitles">Субтитри на %1$s</string>
+  <string name="vod_version_number">Версия %1$d</string>
 </resources>

@@ -449,4 +449,7 @@
     <item quantity="one">%1$d επιλογή</item>
     <item quantity="other">%1$d επιλογές</item>
   </plurals>
+  <string name="vod_version_audio">Ήχος στα %1$s</string>
+  <string name="vod_version_subtitles">Υπότιτλοι στα %1$s</string>
+  <string name="vod_version_number">Έκδοση %1$d</string>
 </resources>

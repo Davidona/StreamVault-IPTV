@@ -452,4 +452,7 @@
     <item quantity="two">%1$d בחירות</item>
     <item quantity="other">%1$d בחירות</item>
   </plurals>
+  <string name="vod_version_audio">שמע ב%1$s</string>
+  <string name="vod_version_subtitles">כתוביות ב%1$s</string>
+  <string name="vod_version_number">גרסה %1$d</string>
 </resources>

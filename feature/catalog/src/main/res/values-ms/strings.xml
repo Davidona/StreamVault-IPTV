@@ -435,4 +435,7 @@
     <item quantity="one">%1$d pilihan</item>
     <item quantity="other">%1$d pilihan</item>
   </plurals>
+  <string name="vod_version_audio">Audio %1$s</string>
+  <string name="vod_version_subtitles">Sari kata %1$s</string>
+  <string name="vod_version_number">Versi %1$d</string>
 </resources>

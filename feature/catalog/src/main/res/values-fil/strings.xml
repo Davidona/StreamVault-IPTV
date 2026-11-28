@@ -435,4 +435,7 @@
     <item quantity="one">%1$d napili</item>
     <item quantity="other">%1$d napili</item>
   </plurals>
+  <string name="vod_version_audio">Audio sa %1$s</string>
+  <string name="vod_version_subtitles">Mga subtitle sa %1$s</string>
+  <string name="vod_version_number">Bersyon %1$d</string>
 </resources>

@@ -435,4 +435,7 @@
     <item quantity="one">%1$d zgjedhje</item>
     <item quantity="other">%1$d zgjedhje</item>
   </plurals>
+  <string name="vod_version_audio">Audio në %1$s</string>
+  <string name="vod_version_subtitles">Titra në %1$s</string>
+  <string name="vod_version_number">Versioni %1$d</string>
 </resources>

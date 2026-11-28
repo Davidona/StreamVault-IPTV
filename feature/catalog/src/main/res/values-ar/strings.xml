@@ -461,4 +461,7 @@
     <item quantity="many">%1$d اختيارًا</item>
     <item quantity="other">%1$d اختيار</item>
   </plurals>
+  <string name="vod_version_audio">صوت %1$s</string>
+  <string name="vod_version_subtitles">ترجمة %1$s</string>
+  <string name="vod_version_number">النسخة %1$d</string>
 </resources>

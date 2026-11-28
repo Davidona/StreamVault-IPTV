@@ -455,4 +455,7 @@
     <item quantity="many">%1$d wyborów</item>
     <item quantity="other">%1$d wyboru</item>
   </plurals>
+  <string name="vod_version_audio">Dźwięk w języku %1$s</string>
+  <string name="vod_version_subtitles">Napisy w języku %1$s</string>
+  <string name="vod_version_number">Wersja %1$d</string>
 </resources>

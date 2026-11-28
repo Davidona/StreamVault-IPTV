@@ -484,4 +484,7 @@
     <item quantity="one">%1$d pick</item>
     <item quantity="other">%1$d picks</item>
   </plurals>
+  <string name="vod_version_audio">%1$s audio</string>
+  <string name="vod_version_subtitles">%1$s subtitles</string>
+  <string name="vod_version_number">Version %1$d</string>
 </resources>

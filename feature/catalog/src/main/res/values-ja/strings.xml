@@ -446,4 +446,7 @@
   <plurals name="vod_chip_picks_count">
     <item quantity="other">おすすめ %1$d 件</item>
   </plurals>
+  <string name="vod_version_audio">%1$s音声</string>
+  <string name="vod_version_subtitles">%1$s字幕</string>
+  <string name="vod_version_number">バージョン%1$d</string>
 </resources>

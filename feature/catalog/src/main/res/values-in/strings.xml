@@ -446,4 +446,7 @@
   <plurals name="vod_chip_picks_count">
     <item quantity="other">%1$d pilihan</item>
   </plurals>
+  <string name="vod_version_audio">Audio %1$s</string>
+  <string name="vod_version_subtitles">Takarir %1$s</string>
+  <string name="vod_version_number">Versi %1$d</string>
 </resources>

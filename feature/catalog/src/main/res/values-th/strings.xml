@@ -432,4 +432,7 @@
   <plurals name="vod_chip_picks_count">
     <item quantity="other">%1$d รายการแนะนำ</item>
   </plurals>
+  <string name="vod_version_audio">เสียงภาษา%1$s</string>
+  <string name="vod_version_subtitles">คำบรรยายภาษา%1$s</string>
+  <string name="vod_version_number">เวอร์ชัน %1$d</string>
 </resources>

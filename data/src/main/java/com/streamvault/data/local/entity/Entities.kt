@@ -446,7 +446,8 @@ data class MovieBrowseEntity(
     @ColumnInfo(name = "last_watched_at") val lastWatchedAt: Long = 0L,
     @ColumnInfo(name = "is_adult") val isAdult: Boolean = false,
     @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean = false,
-    @ColumnInfo(name = "added_at") val addedAt: Long = 0L
+    @ColumnInfo(name = "added_at") val addedAt: Long = 0L,
+    @ColumnInfo(name = "tmdb_id") val tmdbId: Long? = null
 )
 
 @Entity(
@@ -517,7 +518,8 @@ data class SeriesBrowseEntity(
     @ColumnInfo(name = "is_adult") val isAdult: Boolean = false,
     @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean = false,
     @ColumnInfo(name = "catalog_origin") val catalogOrigin: SeriesCatalogOrigin = SeriesCatalogOrigin.NATIVE,
-    @ColumnInfo(name = "episode_playback_template_url") val episodePlaybackTemplateUrl: String? = null
+    @ColumnInfo(name = "episode_playback_template_url") val episodePlaybackTemplateUrl: String? = null,
+    @ColumnInfo(name = "episode_run_time") val episodeRunTime: String? = null
 )
 
 @Fts4(

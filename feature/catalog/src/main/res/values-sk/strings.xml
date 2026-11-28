@@ -441,4 +441,7 @@
     <item quantity="many">%1$d výberu</item>
     <item quantity="other">%1$d výberov</item>
   </plurals>
+  <string name="vod_version_audio">Zvuk v jazyku %1$s</string>
+  <string name="vod_version_subtitles">Titulky v jazyku %1$s</string>
+  <string name="vod_version_number">Verzia %1$d</string>
 </resources>

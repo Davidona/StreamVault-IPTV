@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +68,7 @@ import com.streamvault.feature.catalog.presentation.components.DetailActionButto
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
+import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.formatVodRatingLabel
@@ -81,11 +83,13 @@ import com.streamvault.core.ui.components.shell.ContentMetadataStrip
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.localization.episodeDisplayName
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.VodSeriesVariant
+import com.streamvault.domain.model.VodVariantMetadata
 import com.streamvault.domain.trakt.TraktCustomListItem
 import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
@@ -170,8 +174,10 @@ fun SeriesDetailScreen(
         onToggleFavorite = viewModel::toggleFavorite,
         onSelectVariant = viewModel::selectSeriesVariant,
         onSeasonSelected = viewModel::selectSeason,
-        onEpisodeClick = { episode -> onEpisodeClick(episode, series) },
-        onResumeClick = onResumeClick ?: { episode -> onEpisodeClick(episode, series) },
+        episodeVersions = uiState.episodeVersions,
+        onSelectEpisodeVersion = viewModel::selectEpisodeVersion,
+        onEpisodeClick = { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
+        onResumeClick = onResumeClick ?: { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
         onCopyEpisodeUrl = { episode ->
             when (val result = viewModel.resolveCopyStreamUrl(episode)) {
                 is Result.Success -> result.data
@@ -246,6 +252,8 @@ private fun SeriesDetailContent(
     onToggleFavorite: () -> Unit,
     onSelectVariant: (Long) -> Unit,
     onSeasonSelected: (Season) -> Unit,
+    episodeVersions: Map<EpisodeSlot, List<Episode>>,
+    onSelectEpisodeVersion: (Episode) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onResumeClick: (Episode) -> Unit,
     onCopyEpisodeUrl: suspend (Episode) -> String?,
@@ -580,16 +588,29 @@ private fun SeriesDetailContent(
                             )
                         }
                         val fallbackCover = series.posterUrl ?: series.backdropUrl
-                        items(visibleEpisodes, key = { it.id }) { episode ->
-                            EpisodeItem(
-                                episode = episode,
-                                fallbackImageUrl = fallbackCover,
-                                onClick = { onEpisodeClick(episode) },
-                                onCopyUrl = { copyEpisodeUrl(episode) },
-                                onDownload = { onDownloadEpisode(episode) },
-                                onCast = { onCastEpisode(episode) },
-                                isCasting = isCasting
-                            )
+                        items(visibleEpisodes, key = {
+                            it.slot()?.let { slot -> "episode/" + slot.seasonNumber + "/" + slot.episodeNumber }
+                                ?: "row/" + it.id
+                        }) { episode ->
+                            Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+                                EpisodeItem(
+                                    episode = episode,
+                                    fallbackImageUrl = fallbackCover,
+                                    onClick = { onEpisodeClick(episode) },
+                                    onCopyUrl = { copyEpisodeUrl(episode) },
+                                    onDownload = { onDownloadEpisode(episode) },
+                                    onCast = { onCastEpisode(episode) },
+                                    isCasting = isCasting
+                                )
+                                episode.slot()?.let(episodeVersions::get)?.let { versions ->
+                                    EpisodeVersionSelector(
+                                        selected = episode,
+                                        versions = versions,
+                                        seriesVersions = series.variants,
+                                        onSelect = onSelectEpisodeVersion
+                                    )
+                                }
+                            }
                         }
                         if (visibleEpisodes.size < season.episodes.size) {
                             item {
@@ -660,6 +681,36 @@ private fun Series.traktNestedListItems(): List<TraktCustomListItem> {
     return items
 }
 
+private fun Series.sourceFor(episode: Episode): Series {
+    if (id == episode.seriesId) return this
+    val source = variants.firstOrNull { it.rawSeriesId == episode.seriesId } ?: return this
+    return copy(id = source.rawSeriesId, seriesId = source.seriesId, providerSeriesId = source.providerSeriesId)
+}
+
+@Composable
+private fun EpisodeVersionSelector(
+    selected: Episode,
+    versions: List<Episode>,
+    seriesVersions: List<VodSeriesVariant>,
+    onSelect: (Episode) -> Unit
+) {
+    val sources = seriesVersions.associateBy { it.rawSeriesId }
+    val labels = vodVersionLabels(
+        versions,
+        technicalLabel = { sources[it.seriesId]?.label.orEmpty() },
+        metadata = { sources[it.seriesId]?.metadata ?: VodVariantMetadata() }
+    )
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+        itemsIndexed(versions, key = { _, episode -> episode.id }) { index, episode ->
+            DetailVariantButton(
+                label = labels[index],
+                selected = episode.id == selected.id,
+                onClick = { onSelect(episode) }
+            )
+        }
+    }
+}
+
 @Composable
 private fun SeriesVersionSelector(
     variants: List<VodSeriesVariant>,
@@ -667,6 +718,7 @@ private fun SeriesVersionSelector(
     onSelectVariant: (Long) -> Unit
 ) {
     if (variants.size <= 1) return
+    val labels = vodVersionLabels(variants, VodSeriesVariant::label, VodSeriesVariant::metadata)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.series_detail_versions),
@@ -674,10 +726,10 @@ private fun SeriesVersionSelector(
             color = AppColors.TextPrimary
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(variants, key = { it.rawSeriesId }) { variant ->
+            itemsIndexed(variants, key = { _, variant -> variant.rawSeriesId }) { index, variant ->
                 val selected = variant.rawSeriesId == selectedVariantId
                 DetailVariantButton(
-                    label = variant.label,
+                    label = labels[index],
                     selected = selected,
                     onClick = { onSelectVariant(variant.rawSeriesId) }
                 )

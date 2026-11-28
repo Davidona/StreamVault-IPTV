@@ -438,4 +438,7 @@
     <item quantity="few">%1$d izbora</item>
     <item quantity="other">%1$d izbora</item>
   </plurals>
+  <string name="vod_version_audio">Zvuk na jeziku %1$s</string>
+  <string name="vod_version_subtitles">Titlovi na jeziku %1$s</string>
+  <string name="vod_version_number">Verzija %1$d</string>
 </resources>

@@ -432,4 +432,7 @@
   <plurals name="vod_chip_picks_count">
     <item quantity="other">%1$d 個精選</item>
   </plurals>
+  <string name="vod_version_audio">%1$s音軌</string>
+  <string name="vod_version_subtitles">%1$s字幕</string>
+  <string name="vod_version_number">版本 %1$d</string>
 </resources>

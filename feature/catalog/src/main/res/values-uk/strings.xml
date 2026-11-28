@@ -455,4 +455,7 @@
     <item quantity="many">%1$d добірок</item>
     <item quantity="other">%1$d добірки</item>
   </plurals>
+  <string name="vod_version_audio">Аудіо мовою %1$s</string>
+  <string name="vod_version_subtitles">Субтитри мовою %1$s</string>
+  <string name="vod_version_number">Версія %1$d</string>
 </resources>

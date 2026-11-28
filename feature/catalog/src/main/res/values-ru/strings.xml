@@ -455,4 +455,7 @@
     <item quantity="many">%1$d подборок</item>
     <item quantity="other">%1$d подборки</item>
   </plurals>
+  <string name="vod_version_audio">Звук на языке %1$s</string>
+  <string name="vod_version_subtitles">Субтитры на языке %1$s</string>
+  <string name="vod_version_number">Версия %1$d</string>
 </resources>

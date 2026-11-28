@@ -449,4 +449,7 @@
     <item quantity="one">%1$d Tipp</item>
     <item quantity="other">%1$d Tipps</item>
   </plurals>
+  <string name="vod_version_audio">Ton auf %1$s</string>
+  <string name="vod_version_subtitles">Untertitel auf %1$s</string>
+  <string name="vod_version_number">Version %1$d</string>
 </resources>
