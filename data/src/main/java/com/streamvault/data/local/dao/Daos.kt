@@ -1020,6 +1020,25 @@ interface TmdbIdentityDao {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface MovieDao {
+    @Query(
+        """
+        SELECT id, name, category_id, tmdb_id, release_date, year, duration_seconds, NULL AS episode_run_time
+        FROM movies
+        WHERE provider_id = :providerId
+          AND (:categoryId IS NULL OR category_id = :categoryId)
+          AND (:hideProtected = 0 OR is_user_protected = 0)
+          AND (:sortBy != 'RATING' OR rating > 0)
+        ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
+                 CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
+                 CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(year, '') END DESC,
+                 CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN added_at END DESC,
+                 name ASC, id ASC
+        """
+    )
+    suspend fun getGroupingRows(
+        providerId: Long, categoryId: Long?, hideProtected: Boolean, sortBy: String
+    ): List<VodGroupingRow>
+
     @Query("SELECT * FROM movies WHERE id IN (:ids) AND provider_id > 0")
     suspend fun getByIdsSync(ids: List<Long>): List<MovieEntity>
     @Query("SELECT * FROM movies WHERE tmdb_id IN (:ids) AND provider_id > 0")
@@ -1946,6 +1965,24 @@ interface MovieDao {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface SeriesDao {
+    @Query(
+        """
+        SELECT id, name, category_id, tmdb_id, release_date, NULL AS year, 0 AS duration_seconds, episode_run_time
+        FROM series
+        WHERE provider_id = :providerId
+          AND (:categoryId IS NULL OR category_id = :categoryId)
+          AND (:hideProtected = 0 OR is_user_protected = 0)
+          AND (:sortBy != 'RATING' OR rating > 0)
+        ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
+                 CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
+                 CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN last_modified END DESC,
+                 name ASC, id ASC
+        """
+    )
+    suspend fun getGroupingRows(
+        providerId: Long, categoryId: Long?, hideProtected: Boolean, sortBy: String
+    ): List<VodGroupingRow>
+
     @Query("SELECT * FROM series WHERE id IN (:ids) AND provider_id > 0")
     suspend fun getByIdsSync(ids: List<Long>): List<SeriesEntity>
     @Query("SELECT * FROM series WHERE tmdb_id IN (:ids) AND provider_id > 0")

@@ -391,4 +391,7 @@
     <string name="featured_for_you">为你推荐</string>
     <string name="featured_up_next">下一集</string>
   <string name="featured_details">查看详情</string>
+  <string name="vod_version_audio">%1$s音轨</string>
+  <string name="vod_version_subtitles">%1$s字幕</string>
+  <string name="vod_version_number">版本 %1$d</string>
 </resources>

@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.dao.VodGroupingRow
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.MovieCategoryHydrationDao
@@ -1269,17 +1270,20 @@ class MovieRepositoryImplTest {
     }
 
     @Test
-    fun `browseMovies groups duplicates while using the cursor window`() = runTest {
+    fun `browseMovies groups duplicates before paging`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(movieDao.getCount(7L)).thenReturn(flowOf(2))
-        whenever(movieDao.getFreshCursorPage(7L, 40)).thenReturn(
-            listOf(
-                movieEntity(id = 101L, name = "Arrival HD", genre = "Sci-Fi", categoryId = 42L, rating = 7.9f)
-                    .copy(year = "2016", releaseDate = "2016-11-11", addedAt = 20L),
-                movieEntity(id = 102L, name = "Arrival 4K", genre = "Sci-Fi", categoryId = 42L, rating = 7.9f)
-                    .copy(year = "2016", releaseDate = "2016-11-11", addedAt = 10L)
-            )
+        val versions = listOf(
+            movieEntity(id = 101L, name = "Arrival HD", genre = "Sci-Fi", categoryId = 42L, rating = 7.9f)
+                .copy(year = "2016", releaseDate = "2016-11-11", addedAt = 20L),
+            movieEntity(id = 102L, name = "Arrival 4K", genre = "Sci-Fi", categoryId = 42L, rating = 7.9f)
+                .copy(year = "2016", releaseDate = "2016-11-11", addedAt = 10L)
         )
+        whenever(movieDao.getGroupingRows(7L, null, false, "LIBRARY")).thenReturn(
+            versions.map { VodGroupingRow(it.id, it.name, it.categoryId, it.tmdbId, it.releaseDate, it.year, it.durationSeconds, null) }
+        )
+        whenever(movieDao.getByIds(listOf(101L, 102L))).thenReturn(flowOf(versions))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.MOVIE)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository(
@@ -1297,7 +1301,7 @@ class MovieRepositoryImplTest {
         assertThat(result.totalCount).isEqualTo(1)
         assertThat(result.items).hasSize(1)
         assertThat(result.items.single().selectedVariantId).isEqualTo(102L)
-        verify(movieDao).getFreshCursorPage(7L, 40)
+        verify(movieDao, never()).getFreshCursorPage(7L, 40)
         verify(movieDao, never()).getByProviderPage(any(), any(), any())
     }
 
@@ -1311,6 +1315,7 @@ class MovieRepositoryImplTest {
         whenever(preferencesRepository.vodVariantPreferenceMode).thenReturn(flowOf(variantPreferenceMode))
         whenever(preferencesRepository.vodVariantSelections).thenReturn(flowOf(preferredVariants))
         whenever(preferencesRepository.vodVariantObservations).thenReturn(flowOf(variantObservations))
+        whenever(preferencesRepository.preferredAudioLanguage).thenReturn(flowOf(null))
         return MovieRepositoryImpl(
             movieDao = movieDao,
             categoryDao = categoryDao,

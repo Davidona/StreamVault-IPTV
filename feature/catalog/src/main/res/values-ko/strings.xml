@@ -391,4 +391,7 @@
     <string name="featured_for_you">맞춤 추천</string>
     <string name="featured_up_next">다음 에피소드</string>
   <string name="featured_details">상세 정보 보기</string>
+  <string name="vod_version_audio">%1$s 음성</string>
+  <string name="vod_version_subtitles">%1$s 자막</string>
+  <string name="vod_version_number">버전 %1$d</string>
 </resources>

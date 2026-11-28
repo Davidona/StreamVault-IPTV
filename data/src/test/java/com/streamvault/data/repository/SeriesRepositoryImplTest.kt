@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.dao.VodGroupingRow
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.EpisodeDao
 import com.streamvault.data.local.dao.FavoriteDao
@@ -1381,8 +1382,7 @@ class SeriesRepositoryImplTest {
     fun `browseSeries groups duplicate series when duplicate handling is enabled`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(seriesDao.getCount(7L)).thenReturn(flowOf(2))
-        whenever(seriesDao.getFreshCursorPage(7L, 40)).thenReturn(
-            listOf(
+        val versions = listOf(
                 SeriesBrowseEntity(
                     id = 17L,
                     seriesId = 1700L,
@@ -1404,7 +1404,11 @@ class SeriesRepositoryImplTest {
                     lastModified = 20L
                 )
             )
+        whenever(seriesDao.getGroupingRows(7L, null, false, "LIBRARY")).thenReturn(
+            versions.map { VodGroupingRow(it.id, it.name, it.categoryId, it.tmdbId, it.releaseDate, null, 0, it.episodeRunTime) }
         )
+        whenever(seriesDao.getByIds(listOf(17L, 18L))).thenReturn(flowOf(versions))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.SERIES)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
@@ -1424,7 +1428,7 @@ class SeriesRepositoryImplTest {
         assertThat(result.items).hasSize(1)
         assertThat(result.items.single().selectedVariantId).isEqualTo(18L)
         assertThat(result.items.single().variants.map { it.rawSeriesId }).containsExactly(18L, 17L).inOrder()
-        verify(seriesDao).getFreshCursorPage(7L, 40)
+        verify(seriesDao, never()).getFreshCursorPage(7L, 40)
         verify(seriesDao, never()).getByProviderPage(any(), any(), any())
     }
 
@@ -1527,6 +1531,7 @@ class SeriesRepositoryImplTest {
         whenever(preferencesRepository.vodVariantPreferenceMode).thenReturn(flowOf(variantPreferenceMode))
         whenever(preferencesRepository.vodVariantSelections).thenReturn(flowOf(preferredVariants))
         whenever(preferencesRepository.vodVariantObservations).thenReturn(flowOf(variantObservations))
+        whenever(preferencesRepository.preferredAudioLanguage).thenReturn(flowOf(null))
         return SeriesRepositoryImpl(
             seriesDao = seriesDao,
             episodeDao = episodeDao,

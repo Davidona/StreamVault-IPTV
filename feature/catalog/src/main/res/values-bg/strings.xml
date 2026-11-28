@@ -377,4 +377,7 @@
     <string name="featured_for_you">За теб</string>
     <string name="featured_up_next">Следващ епизод</string>
   <string name="featured_details">Виж подробности</string>
+  <string name="vod_version_audio">Аудио на %1$s</string>
+  <string name="vod_version_subtitles">Субтитри на %1$s</string>
+  <string name="vod_version_number">Версия %1$d</string>
 </resources>

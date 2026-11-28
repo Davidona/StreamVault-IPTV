@@ -391,4 +391,7 @@
     <string name="featured_for_you">Pour vous</string>
     <string name="featured_up_next">Épisode suivant</string>
   <string name="featured_details">Voir les détails</string>
+  <string name="vod_version_audio">Audio en %1$s</string>
+  <string name="vod_version_subtitles">Sous-titres en %1$s</string>
+  <string name="vod_version_number">Version %1$d</string>
 </resources>

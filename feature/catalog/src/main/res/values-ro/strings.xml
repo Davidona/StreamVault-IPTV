@@ -391,4 +391,7 @@
     <string name="featured_for_you">Pentru tine</string>
     <string name="featured_up_next">Episodul următor</string>
   <string name="featured_details">Vezi detalii</string>
+  <string name="vod_version_audio">Audio în %1$s</string>
+  <string name="vod_version_subtitles">Subtitrări în %1$s</string>
+  <string name="vod_version_number">Versiunea %1$d</string>
 </resources>

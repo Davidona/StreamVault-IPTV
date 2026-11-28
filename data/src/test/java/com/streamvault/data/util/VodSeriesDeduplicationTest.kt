@@ -16,7 +16,7 @@ class VodSeriesDeduplicationTest {
 
         val presented = buildPresentedSeries(
             series = listOf(accented, ascii),
-            settings = SeriesPresentationSettings(
+            settings = VodPresentationSettings(
                 duplicateHandlingMode = VodDuplicateHandlingMode.SMART,
                 preferenceMode = VodVariantPreferenceMode.BALANCED
             )
@@ -24,6 +24,23 @@ class VodSeriesDeduplicationTest {
 
         assertThat(presented).hasSize(1)
         assertThat(presented.single().duplicateConfidence).isEqualTo(VodDuplicateConfidence.STRONG)
+    }
+
+    @Test
+    fun compatibleTmdbCopiesStayGroupedWhenOneTitleHasAConflictingIdentity() {
+        val versions = listOf(
+            "4K-NF - Russian Doll (US)", "EN - Russian Doll (US)",
+            "AR-SUBS - Russian Doll", "Unrelated"
+        ).mapIndexed { index, title ->
+            series((index + 1).toLong(), title, "2019-02-01").copy(tmdbId = 84977L)
+        }
+
+        val grouped = buildPresentedSeries(
+            versions, VodPresentationSettings(VodDuplicateHandlingMode.GROUPED, VodVariantPreferenceMode.BEST_QUALITY)
+        )
+        assertThat(grouped).hasSize(2)
+        assertThat(grouped.first().variants.map { it.rawSeriesId }).containsExactly(1L, 2L, 3L)
+        assertThat(grouped.last().id).isEqualTo(4L)
     }
 
     private fun series(id: Long, name: String, releaseDate: String): Series = Series(

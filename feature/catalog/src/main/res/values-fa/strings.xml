@@ -377,4 +377,7 @@
     <string name="featured_for_you">برای شما</string>
     <string name="featured_up_next">قسمت بعدی</string>
   <string name="featured_details">نمایش جزئیات</string>
+  <string name="vod_version_audio">صدای %1$s</string>
+  <string name="vod_version_subtitles">زیرنویس %1$s</string>
+  <string name="vod_version_number">نسخهٔ %1$d</string>
 </resources>

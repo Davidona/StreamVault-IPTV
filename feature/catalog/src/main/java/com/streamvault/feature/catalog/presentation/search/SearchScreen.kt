@@ -248,8 +248,7 @@ class SearchViewModel @Inject constructor(
                     },
                     isLoading = false,
                     hasSearched = true,
-                    hasSearchError = results.isPartialResult &&
-                        results.catalogCompleteness == CatalogCompleteness.COMPLETE,
+                    hasSearchError = results.searchFailed,
                     catalogCompleteness = results.catalogCompleteness,
                     parentalControlLevel = level,
                     hasActiveProvider = true,

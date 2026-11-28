@@ -377,4 +377,7 @@
     <string name="featured_for_you">Për ju</string>
     <string name="featured_up_next">Episodi tjetër</string>
   <string name="featured_details">Shiko hollësitë</string>
+  <string name="vod_version_audio">Audio në %1$s</string>
+  <string name="vod_version_subtitles">Titra në %1$s</string>
+  <string name="vod_version_number">Versioni %1$d</string>
 </resources>

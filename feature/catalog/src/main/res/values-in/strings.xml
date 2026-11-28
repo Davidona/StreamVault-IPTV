@@ -391,4 +391,7 @@
     <string name="featured_for_you">Untuk Anda</string>
     <string name="featured_up_next">Episode berikutnya</string>
   <string name="featured_details">Lihat detail</string>
+  <string name="vod_version_audio">Audio %1$s</string>
+  <string name="vod_version_subtitles">Takarir %1$s</string>
+  <string name="vod_version_number">Versi %1$d</string>
 </resources>

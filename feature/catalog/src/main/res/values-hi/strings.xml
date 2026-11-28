@@ -377,4 +377,7 @@
     <string name="featured_for_you">आपके लिए</string>
     <string name="featured_up_next">अगला एपिसोड</string>
   <string name="featured_details">विवरण देखें</string>
+  <string name="vod_version_audio">%1$s ऑडियो</string>
+  <string name="vod_version_subtitles">%1$s उपशीर्षक</string>
+  <string name="vod_version_number">संस्करण %1$d</string>
 </resources>

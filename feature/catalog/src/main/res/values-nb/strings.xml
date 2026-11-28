@@ -391,4 +391,7 @@
     <string name="featured_for_you">For deg</string>
     <string name="featured_up_next">Neste episode</string>
   <string name="featured_details">Vis detaljer</string>
+  <string name="vod_version_audio">%1$s lyd</string>
+  <string name="vod_version_subtitles">%1$s undertekster</string>
+  <string name="vod_version_number">Versjon %1$d</string>
 </resources>

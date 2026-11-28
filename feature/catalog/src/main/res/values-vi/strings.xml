@@ -391,4 +391,7 @@
     <string name="featured_for_you">Dành cho bạn</string>
     <string name="featured_up_next">Tập tiếp theo</string>
   <string name="featured_details">Xem chi tiết</string>
+  <string name="vod_version_audio">Âm thanh tiếng %1$s</string>
+  <string name="vod_version_subtitles">Phụ đề tiếng %1$s</string>
+  <string name="vod_version_number">Phiên bản %1$d</string>
 </resources>

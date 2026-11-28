@@ -31,7 +31,7 @@ abstract class SearchDao {
             JOIN channels_fts ON c.id = channels_fts.rowid
             WHERE c.provider_id = :providerId
               AND channels_fts MATCH :ftsQuery
-            ORDER BY match_rank ASC, c.name ASC
+            ORDER BY match_rank ASC, c.name ASC, c.id ASC
             LIMIT :limitPerSection
         )
         UNION ALL
@@ -49,8 +49,8 @@ abstract class SearchDao {
             JOIN movies_fts ON m.id = movies_fts.rowid
             WHERE m.provider_id = :providerId
               AND movies_fts MATCH :ftsQuery
-            ORDER BY match_rank ASC, m.name ASC
-            LIMIT :limitPerSection
+            ORDER BY match_rank ASC, m.name ASC, m.id ASC
+            LIMIT :vodLimitPerSection
         )
         UNION ALL
         SELECT * FROM (
@@ -67,10 +67,10 @@ abstract class SearchDao {
             JOIN series_fts ON s.id = series_fts.rowid
             WHERE s.provider_id = :providerId
               AND series_fts MATCH :ftsQuery
-            ORDER BY match_rank ASC, s.name ASC
-            LIMIT :limitPerSection
+            ORDER BY match_rank ASC, s.name ASC, s.id ASC
+            LIMIT :vodLimitPerSection
         )
-        ORDER BY section_rank ASC, match_rank ASC, title ASC
+        ORDER BY section_rank ASC, match_rank ASC, title ASC, content_id ASC
         """
     )
     abstract fun searchAll(
@@ -78,7 +78,8 @@ abstract class SearchDao {
         ftsQuery: String,
         rawQuery: String,
         prefixLike: String,
-        limitPerSection: Int
+        limitPerSection: Int,
+        vodLimitPerSection: Int = limitPerSection
     ): Flow<List<SearchHitEntity>>
 
     @Query(
@@ -96,7 +97,7 @@ abstract class SearchDao {
         JOIN channels_fts ON c.id = channels_fts.rowid
         WHERE c.provider_id = :providerId
           AND channels_fts MATCH :ftsQuery
-        ORDER BY match_rank ASC, c.name ASC
+        ORDER BY match_rank ASC, c.name ASC, c.id ASC
         LIMIT :limitPerSection
         """
     )
@@ -123,7 +124,7 @@ abstract class SearchDao {
         JOIN movies_fts ON m.id = movies_fts.rowid
         WHERE m.provider_id = :providerId
           AND movies_fts MATCH :ftsQuery
-        ORDER BY match_rank ASC, m.name ASC
+        ORDER BY match_rank ASC, m.name ASC, m.id ASC
         LIMIT :limitPerSection
         """
     )
@@ -150,7 +151,7 @@ abstract class SearchDao {
         JOIN series_fts ON s.id = series_fts.rowid
         WHERE s.provider_id = :providerId
           AND series_fts MATCH :ftsQuery
-        ORDER BY match_rank ASC, s.name ASC
+        ORDER BY match_rank ASC, s.name ASC, s.id ASC
         LIMIT :limitPerSection
         """
     )

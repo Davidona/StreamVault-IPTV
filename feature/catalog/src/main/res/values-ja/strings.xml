@@ -391,4 +391,7 @@
     <string name="featured_for_you">あなたへのおすすめ</string>
     <string name="featured_up_next">次のエピソード</string>
   <string name="featured_details">詳細を見る</string>
+  <string name="vod_version_audio">%1$s音声</string>
+  <string name="vod_version_subtitles">%1$s字幕</string>
+  <string name="vod_version_number">バージョン%1$d</string>
 </resources>

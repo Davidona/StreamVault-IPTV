@@ -391,4 +391,7 @@
     <string name="featured_for_you">Pro vás</string>
     <string name="featured_up_next">Další epizoda</string>
   <string name="featured_details">Zobrazit podrobnosti</string>
+  <string name="vod_version_audio">Zvuk: %1$s</string>
+  <string name="vod_version_subtitles">Titulky: %1$s</string>
+  <string name="vod_version_number">Verze %1$d</string>
 </resources>
