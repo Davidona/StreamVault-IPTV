@@ -2,6 +2,8 @@
 
 package com.streamvault.feature.catalog.presentation.search
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.design.secondarySurfaceColors
@@ -1341,6 +1343,7 @@ private fun SearchItemActionsDialog(
     }
 
     val safeDismiss = { if (canInteract) onDismiss() }
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
 
     Dialog(
         onDismissRequest = safeDismiss,
@@ -1352,6 +1355,7 @@ private fun SearchItemActionsDialog(
             modifier = Modifier
                 .width(360.dp)
                 .padding(16.dp)
+                .onPreviewKeyEvent(blockOpenGesture)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 // Header

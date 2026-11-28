@@ -59,21 +59,6 @@ import com.streamvault.core.ui.design.FocusSpec
 
 internal val LocalDialogCanInteract = compositionLocalOf { true }
 
-@Composable
-fun rememberDialogOpenGestureBlocker(canInteract: Boolean): (KeyEvent) -> Boolean = remember(canInteract) {
-    { event ->
-        !canInteract &&
-            event.nativeKeyEvent.action == AndroidKeyEvent.ACTION_UP &&
-            when (event.nativeKeyEvent.keyCode) {
-                AndroidKeyEvent.KEYCODE_DPAD_CENTER,
-                AndroidKeyEvent.KEYCODE_ENTER,
-                AndroidKeyEvent.KEYCODE_NUMPAD_ENTER,
-                AndroidKeyEvent.KEYCODE_BUTTON_A -> true
-                else -> false
-            }
-    }
-}
-
 private val dialogPalette: AppPalette
     @Composable get() = if (LocalBrowseVisuals.current) BrowseColors.current else AppColors.current
 
@@ -94,7 +79,7 @@ fun PremiumDialog(
 ) {
     var canInteract by remember { mutableStateOf(false) }
     val isTelevisionDevice = rememberIsTelevisionDevice()
-    val blockOpenGesture = rememberDialogOpenGestureBlocker(canInteract)
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
     LaunchedEffect(Unit) { delay(500); canInteract = true }
     BackHandler(enabled = canInteract, onBack = onDismissRequest)
     Dialog(

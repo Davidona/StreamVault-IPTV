@@ -241,6 +241,7 @@ All notable product changes are recorded in this document.
 - Fixed Live Channels refreshes loading the whole channel list into memory; only channels that changed are now updated.
 - Fixed Live Channels setup changing the app's active provider. The TV input keeps its own provider when none is active.
 - Fixed untitled episodes showing "Season N Episode N" in English and playlist guide sources showing "Playlist EPG N"; both now appear in your language.
+- Fixed releasing OK after a long press also activating a button in the menu that had just opened. This closed the "Remove from Continue Watching" prompt for movies and series before you could choose, and could trigger the first action in category, channel, guide, search and saved-item menus.
 
 ## [1.2.6]
 

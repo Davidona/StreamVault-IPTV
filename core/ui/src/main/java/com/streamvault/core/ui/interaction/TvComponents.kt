@@ -229,6 +229,10 @@ internal fun remoteActivationHandling(
  * Without this guard the orphaned UP would be treated as that control's own
  * activation, making a single OK press both open the overlay and immediately
  * dismiss it.
+ *
+ * A long press adds a second case: the overlay opens while OK is still held, so
+ * the newly focused control also receives key repeats (DOWN with a non-zero
+ * repeat count). Only the initial DOWN of a press arms the control.
  */
 internal class RemoteKeyActivationTracker {
     private var downReceived = false
@@ -238,6 +242,7 @@ internal class RemoteKeyActivationTracker {
         keyCode: Int,
         action: Int,
         hasLongClick: Boolean,
+        repeatCount: Int = 0,
     ): RemoteActivationHandling =
         when (remoteActivationHandling(enabled, keyCode, action, hasLongClick)) {
             RemoteActivationHandling.Ignore -> {
@@ -245,7 +250,7 @@ internal class RemoteKeyActivationTracker {
                 RemoteActivationHandling.Ignore
             }
             RemoteActivationHandling.Consume -> {
-                downReceived = true
+                if (repeatCount == 0) downReceived = true
                 RemoteActivationHandling.Consume
             }
             RemoteActivationHandling.Activate -> {
@@ -268,6 +273,7 @@ private fun Modifier.activateOnRemoteKey(
             keyCode = nativeEvent.keyCode,
             action = nativeEvent.action,
             hasLongClick = false,
+            repeatCount = nativeEvent.repeatCount,
         )
     ) {
         RemoteActivationHandling.Ignore -> false

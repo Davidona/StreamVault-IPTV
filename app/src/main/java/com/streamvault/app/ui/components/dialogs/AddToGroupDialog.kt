@@ -1,7 +1,7 @@
 package com.streamvault.app.ui.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.selectableFocusBorder
-import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -21,7 +21,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,13 +73,7 @@ fun AddToGroupDialog(
             canInteract = true
         }
     }
-    val blockOpenGesture: (KeyEvent) -> Boolean = { event ->
-        !canInteract && event.nativeKeyEvent.action == AndroidKeyEvent.ACTION_UP &&
-            event.nativeKeyEvent.keyCode in listOf(
-                AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_ENTER,
-                AndroidKeyEvent.KEYCODE_NUMPAD_ENTER, AndroidKeyEvent.KEYCODE_BUTTON_A
-            )
-    }
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
 
     if (showCreateGroup && onCreateGroup != null) {
         CreateGroupDialog(
