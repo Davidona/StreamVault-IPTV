@@ -230,6 +230,7 @@ fun PlayerScreen(
     // Remote Back is consumed here before the overlay's BackHandler sees it, so panel closes are signalled down.
     var channelInfoPanelCloseRequests by remember { mutableIntStateOf(0) }
     var showClosePlaybackConfirmation by rememberSaveable { mutableStateOf(false) }
+    val connectionPrompt by viewModel.connectionPromptController.prompt.collectAsStateWithLifecycle()
     var showScheduleByTimeDialog by remember { mutableStateOf(false) }
     var closePlaybackConfirmationOpenedAtMs by remember { mutableStateOf(0L) }
     var showTransientTraktStatus by remember { mutableStateOf(false) }
@@ -329,7 +330,7 @@ fun PlayerScreen(
     // The error panel owns focus (its Retry button), so the root must not take it back.
     val errorOverlayVisible = playbackResolutionUiState is PlaybackResolutionUiState.Failure ||
         (playbackResolutionUiState == PlaybackResolutionUiState.Idle && playbackState == PlaybackState.ERROR)
-    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || errorOverlayVisible
+    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || errorOverlayVisible
     val backButtonHasBlockingOverlay =
         (liveOverlayVisible && !channelInfoOverlayVisible) ||
             nextEpisodeCountdownVisible ||
@@ -533,6 +534,7 @@ fun PlayerScreen(
     val handleBackPress: () -> Unit = {
             when (playerBackActionAtEvent {
                 PlayerBackNavigationState(
+                    hasConnectionPrompt = connectionPrompt != null,
                     showClosePlaybackConfirmation = showClosePlaybackConfirmation,
                     hasPendingNumericChannelInput = viewModel.hasPendingNumericChannelInput(),
                     hasAutoPlayCountdown = autoPlayCountdown != null,
@@ -560,6 +562,7 @@ fun PlayerScreen(
                     showControls = showControls
                 )
             }) {
+                PlayerBackAction.ANSWER_CONNECTION_PROMPT -> viewModel.connectionPromptController.onBack()
                 PlayerBackAction.CLEAR_NUMERIC_CHANNEL_INPUT -> viewModel.clearNumericChannelInput()
                 PlayerBackAction.CANCEL_AUTO_PLAY -> viewModel.cancelAutoPlay()
                 PlayerBackAction.DISMISS_PLAYER_NOTICE -> viewModel.dismissPlayerNotice()
@@ -631,6 +634,7 @@ fun PlayerScreen(
                 viewModel.currentSeries.value?.seasons.sanitizedForPlayer()
                     ?.any { it.episodes.isNotEmpty() } == true,
             showClosePlaybackConfirmation = showClosePlaybackConfirmation,
+            showConnectionPrompt = connectionPrompt != null,
             showResumePrompt = resumePrompt.show,
             showErrorOverlay = errorOverlayVisible
         )
@@ -1079,6 +1083,13 @@ fun PlayerScreen(
 
         if (!isInPictureInPictureMode) {
             PlayerParentalPinDialogHost(viewModel = viewModel)
+            connectionPrompt?.let { prompt ->
+                PlayerConnectionPromptDialog(
+                    prompt = prompt,
+                    onPrimary = viewModel.connectionPromptController::confirmPrimary,
+                    onSecondary = viewModel.connectionPromptController::confirmSecondary,
+                )
+            }
         }
 
         // Close Playback Confirmation

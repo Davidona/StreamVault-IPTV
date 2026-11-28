@@ -110,6 +110,11 @@ class PlayerViewModel @Inject constructor(
     internal val savedStateHandle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
     internal val webhookState = PlayerWebhookState()
+    /** Connection-limit dialogs: zap vs recording, record another channel, scheduled recording due. */
+    internal val connectionPromptController = PlayerConnectionPromptController(viewModelScope, playerRecordingCoordinator)
+    /** True while a zap the viewer already approved is being committed, so it is not gated again. */
+    internal var zapGateBypass = false
+    internal var zapConnectionCheckJob: Job? = null
     companion object {
         private const val MIN_WATCHED_FOR_AUTO_PLAY_MS = 5_000L
         private const val AUTO_PLAY_COUNTDOWN_SECONDS = 10
@@ -791,6 +796,11 @@ class PlayerViewModel @Inject constructor(
                     message = appContext.getString(R.string.player_audio_focus_waiting),
                     durationMs = 8_000L
                 )
+            }
+        }
+        viewModelScope.launch {
+            playerRecordingCoordinator.connectionConflicts.collect { conflict ->
+                onScheduledRecordingConflict(conflict)
             }
         }
         viewModelScope.launch {

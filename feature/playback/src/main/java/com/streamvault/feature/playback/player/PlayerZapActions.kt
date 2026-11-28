@@ -231,8 +231,9 @@ internal fun PlayerViewModel.switchToSelectedChannel(channelId: Long, fromOverla
     return true
 }
 
-private fun PlayerViewModel.playChannelOutsideZappingList(channel: Channel) {
+internal fun PlayerViewModel.playChannelOutsideZappingList(channel: Channel) {
     if (channel.streamUrl.isBlank()) return
+    if (deferZapForConnectionCheck(channel) { playChannelOutsideZappingList(channel) }) return
     endOverlayCategoryBrowse()
     currentChannelFlow.value?.takeIf { it.id != channel.id }?.let { previousChannel = it }
     prepare(
@@ -383,6 +384,13 @@ fun PlayerViewModel.clearNumericChannelInput() {
 internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean = false) {
     check(index in channelList.indices) {
         "changeChannel index=$index out of channelList bounds (size=${channelList.size})"
+    }
+    if (!isAutoFallback) {
+        val targetChannelId = channelList[index].id
+        val deferred = deferZapForConnectionCheck(channelList[index]) {
+            channelList.indexOfFirst { it.id == targetChannelId }.takeIf { it != -1 }?.let { index -> changeChannel(index) }
+        }
+        if (deferred) return
     }
     clearNumericChannelInput()
     endOverlayCategoryBrowse()

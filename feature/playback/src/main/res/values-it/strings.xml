@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Consenti sveglie e promemoria per StreamVault nelle impostazioni Android, quindi riprova a registrare.</string>
+    <string name="player_conn_zap_title">La registrazione usa la tua unica connessione</string>
+    <string name="player_conn_zap_title_limit">La registrazione usa il tuo limite di connessioni</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Registrazione in corso: %1$s. Il tuo account consente %2$d connessione, quindi guardare %3$s interromperebbe la registrazione.</item>
+        <item quantity="other">Registrazione in corso: %1$s. Il tuo account consente %2$d connessioni, quindi guardare %3$s interromperebbe la registrazione.</item>
+    </plurals>
+    <string name="player_conn_stay">Resta su %1$s</string>
+    <string name="player_conn_zap_switch">Cambia e interrompi la registrazione</string>
+    <string name="player_conn_record_title">Un altro canale usa la tua connessione</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Il tuo account consente %1$d connessione e stai guardando %2$s. Per registrare %3$s, il player deve passare a quel canale.</item>
+        <item quantity="other">Il tuo account consente %1$d connessioni e stai guardando %2$s. Per registrare %3$s, il player deve passare a quel canale.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Passa a %1$s e registra</string>
+    <string name="player_conn_cancel">Annulla</string>
+    <string name="player_conn_sched_title">Sta per iniziare la registrazione di %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Il tuo account consente %1$d connessione e stai guardando %2$s. Passa a %3$s per registrarlo, oppure continua a guardare e salta questa registrazione.</item>
+        <item quantity="other">Il tuo account consente %1$d connessioni e stai guardando %2$s. Passa a %3$s per registrarlo, oppure continua a guardare e salta questa registrazione.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Continua a guardare %1$s</string>
+    <string name="player_conn_sched_countdown">Cambio tra %1$d s</string>
+    <string name="player_conn_other_channel">un altro canale</string>
 </resources>

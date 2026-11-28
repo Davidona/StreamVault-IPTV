@@ -8,6 +8,8 @@ import com.google.common.truth.Truth.assertThat
 import com.google.gson.Gson
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ProviderDao
+import com.streamvault.data.local.dao.ProviderSnapshotDao
+import com.streamvault.data.local.entity.ProviderAccountRuntimeEntity
 import com.streamvault.data.local.dao.RecordingRunDao
 import com.streamvault.data.local.dao.RecordingScheduleDao
 import com.streamvault.data.local.dao.RecordingStorageDao
@@ -22,7 +24,12 @@ import com.streamvault.data.manager.recording.RecordingSourceResolver
 import com.streamvault.data.manager.recording.ResolvedRecordingSource
 import com.streamvault.data.manager.recording.TsPassThroughCaptureEngine
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.LivePlaybackIdentity
+import com.streamvault.domain.model.ProviderConnectionInUseException
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.util.LivePlaybackSession
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
+import com.streamvault.domain.util.LivePlaybackStreamKind
 import com.streamvault.domain.model.ExactRecordingAlarmAccessException
 import com.streamvault.domain.model.RecordingFailureCategory
 import com.streamvault.domain.model.RecordingFailureReasonCodes
@@ -35,6 +42,7 @@ import com.streamvault.domain.model.Result
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -141,6 +149,156 @@ class RecordingManagerImplTest {
         verify(recordingRunDao).insert(argThat { status == RecordingStatus.RECORDING })
         verify(alarmScheduler).scheduleStop(any(), eq(request.scheduledEndMs))
         verify(recordingServiceLauncher).startCapture(eq(context), any())
+    }
+
+    @Test
+    fun `manual recording is refused when playback of another channel holds the only connection`() = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        val registry = playingRegistry(channelId = 55L)
+        val manager = createManager(registry, snapshotDaoWithLimit(1))
+
+        val result = manager.startManualRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        val failure = (result as Result.Error).exception as ProviderConnectionInUseException
+        assertThat(failure.playingChannelId).isEqualTo(55L)
+        assertThat(failure.limit).isEqualTo(1)
+        verify(recordingSourceResolver, never()).resolveLiveSource(any(), any(), any())
+        verify(recordingRunDao, never()).insert(any())
+    }
+
+    @Test
+    fun `manual recording of the channel being played shares the connection`() = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val registry = playingRegistry(channelId = 100L)
+
+        val result = createManager(registry, snapshotDaoWithLimit(1)).startManualRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+    }
+
+    @Test
+    fun `playback does not block a recording on a provider that never reported a limit`() = runBlocking {
+        // M3U playlists have no connection limit to enforce.
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val registry = playingRegistry(channelId = 55L)
+
+        val result = createManager(registry, snapshotDaoWithLimit(1)).startManualRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(createManager(registry, snapshotDaoWithLimit(1)).getProviderConnectionLimit(7L)).isNull()
+    }
+
+    @Test
+    fun `scheduled start waits for the player and records after the user switches`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-switch")
+        scheduledConflictSetup(run)
+        val manager = createManager(playingRegistry(channelId = 55L), snapshotDaoWithLimit(1))
+        val events = collectConflicts(manager)
+
+        val result = async(Dispatchers.IO) { manager.promoteScheduledRecording(run.id) }
+        val conflict = withTimeout(2_000L) { events.await() }
+        assertThat(conflict.recordingChannelId).isEqualTo(100L)
+        assertThat(conflict.playingChannelId).isEqualTo(55L)
+        assertThat(conflict.limit).isEqualTo(1)
+        assertThat(manager.resolveScheduledConflict(run.id, switchToRecording = true)).isTrue()
+
+        assertThat(withTimeout(2_000L) { result.await() }).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.RECORDING })
+    }
+
+    @Test
+    fun `scheduled start is skipped as a provider limit failure when the user keeps watching`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-keep")
+        scheduledConflictSetup(run)
+        val manager = createManager(playingRegistry(channelId = 55L), snapshotDaoWithLimit(1))
+        val events = collectConflicts(manager)
+
+        val result = async(Dispatchers.IO) { manager.promoteScheduledRecording(run.id) }
+        withTimeout(2_000L) { events.await() }
+        manager.resolveScheduledConflict(run.id, switchToRecording = false)
+
+        assertThat(withTimeout(2_000L) { result.await() }).isInstanceOf(Result.Error::class.java)
+        verify(recordingRunDao).update(
+            argThat {
+                id == run.id &&
+                    status == RecordingStatus.FAILED &&
+                    failureCategory == RecordingFailureCategory.PROVIDER_LIMIT &&
+                    !failureReason.isNullOrBlank()
+            }
+        )
+        verify(alarmScheduler, never()).scheduleStop(any(), any())
+    }
+
+    @Test
+    fun `scheduled start with no answer lets the recording win`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-timeout")
+        scheduledConflictSetup(run)
+        val manager = createManager(playingRegistry(channelId = 55L), snapshotDaoWithLimit(1))
+        manager.scheduledConflictTimeoutMs = 150L
+        val events = collectConflicts(manager)
+
+        val result = async(Dispatchers.IO) { manager.promoteScheduledRecording(run.id) }
+        assertThat(withTimeout(2_000L) { events.await() }.timeoutMs).isEqualTo(150L)
+
+        assertThat(withTimeout(3_000L) { result.await() }).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.RECORDING })
+    }
+
+    @Test
+    fun `scheduled start does not prompt without a listening player`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-no-player")
+        scheduledConflictSetup(run)
+        val manager = createManager(playingRegistry(channelId = 55L), snapshotDaoWithLimit(1))
+
+        val result = withTimeout(2_000L) { manager.promoteScheduledRecording(run.id) }
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+    }
+
+    @Test
+    fun `scheduled start of the channel being played shares the connection without a prompt`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-same")
+        scheduledConflictSetup(run)
+        val manager = createManager(playingRegistry(channelId = 100L), snapshotDaoWithLimit(1))
+        val events = collectConflicts(manager)
+
+        val result = withTimeout(2_000L) { manager.promoteScheduledRecording(run.id) }
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(events.isCompleted).isFalse()
+        events.cancel()
+    }
+
+    private suspend fun scheduledConflictSetup(run: RecordingRunEntity) {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+    }
+
+    private fun kotlinx.coroutines.CoroutineScope.collectConflicts(
+        manager: RecordingManagerImpl
+    ): kotlinx.coroutines.Deferred<com.streamvault.domain.manager.ScheduledRecordingConflict> {
+        return async(Dispatchers.IO, start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            manager.connectionConflicts.first()
+        }
+    }
+
+    @Test
+    fun `active recording connections and limit are exposed for the UI`() = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(
+            listOf(scheduledRun(id = "r1", status = RecordingStatus.RECORDING))
+        )
+        val manager = createManager(LivePlaybackSessionRegistry(), snapshotDaoWithLimit(2))
+
+        assertThat(manager.getProviderConnectionLimit(7L)).isEqualTo(2)
+        val connections = manager.getActiveRecordingConnections(7L)
+        assertThat(connections.map { it.recordingId to it.channelId }).containsExactly("r1" to 100L)
+        assertThat(manager.getActiveRecordingConnections(8L)).isEmpty()
     }
 
     @Test
@@ -703,7 +861,29 @@ class RecordingManagerImplTest {
         return run to overlapping
     }
 
-    private fun createManager() = RecordingManagerImpl(
+    private fun playingRegistry(channelId: Long) = LivePlaybackSessionRegistry().also {
+        it.register(
+            Any(),
+            LivePlaybackSession(
+                identity = LivePlaybackIdentity(7L, channelId),
+                url = "https://example.com/live/$channelId.ts",
+                streamKind = LivePlaybackStreamKind.MPEG_TS
+            )
+        )
+    }
+
+    private suspend fun snapshotDaoWithLimit(limit: Int): ProviderSnapshotDao {
+        val dao: ProviderSnapshotDao = mock()
+        whenever(dao.getRuntime(any())).thenReturn(
+            ProviderAccountRuntimeEntity(providerId = 7L, maxConnections = limit)
+        )
+        return dao
+    }
+
+    private fun createManager(
+        registry: LivePlaybackSessionRegistry = LivePlaybackSessionRegistry(),
+        snapshotDao: ProviderSnapshotDao? = null
+    ) = RecordingManagerImpl(
         context = context,
         gson = Gson(),
         transactionRunner = transactionRunner,
@@ -716,7 +896,9 @@ class RecordingManagerImplTest {
         hlsLiveCaptureEngine = hlsEngine,
         alarmScheduler = alarmScheduler,
         preferencesRepository = preferencesRepository,
-        recordingServiceLauncher = recordingServiceLauncher
+        recordingServiceLauncher = recordingServiceLauncher,
+        providerSnapshotDao = snapshotDao,
+        livePlaybackSessionRegistry = registry
     )
 
     private fun defaultStorage(maxSimultaneousRecordings: Int = 2) = RecordingStorageEntity(

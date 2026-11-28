@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Tillåt alarm och påminnelser för StreamVault i Android-inställningarna och försök sedan spela in igen.</string>
+    <string name="player_conn_zap_title">Inspelningen använder din enda anslutning</string>
+    <string name="player_conn_zap_title_limit">Inspelningen använder din anslutningsgräns</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Spelar in nu: %1$s. Ditt konto tillåter %2$d anslutning, så att titta på %3$s skulle stoppa inspelningen.</item>
+        <item quantity="other">Spelar in nu: %1$s. Ditt konto tillåter %2$d anslutningar, så att titta på %3$s skulle stoppa inspelningen.</item>
+    </plurals>
+    <string name="player_conn_stay">Stanna på %1$s</string>
+    <string name="player_conn_zap_switch">Byt och stoppa inspelningen</string>
+    <string name="player_conn_record_title">En annan kanal använder din anslutning</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Ditt konto tillåter %1$d anslutning och du tittar på %2$s. För att spela in %3$s måste spelaren byta till den.</item>
+        <item quantity="other">Ditt konto tillåter %1$d anslutningar och du tittar på %2$s. För att spela in %3$s måste spelaren byta till den.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Byt till %1$s och spela in</string>
+    <string name="player_conn_cancel">Avbryt</string>
+    <string name="player_conn_sched_title">Inspelningen av %1$s startar</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Ditt konto tillåter %1$d anslutning och du tittar på %2$s. Byt till %3$s för att spela in, eller fortsätt titta och hoppa över den här inspelningen.</item>
+        <item quantity="other">Ditt konto tillåter %1$d anslutningar och du tittar på %2$s. Byt till %3$s för att spela in, eller fortsätt titta och hoppa över den här inspelningen.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Fortsätt titta på %1$s</string>
+    <string name="player_conn_sched_countdown">Byter om %1$d s</string>
+    <string name="player_conn_other_channel">en annan kanal</string>
 </resources>

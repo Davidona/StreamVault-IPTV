@@ -1,5 +1,6 @@
 package com.streamvault.domain.manager
 
+import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingRequest
 import com.streamvault.domain.model.RecordingReconciliationResult
@@ -9,7 +10,32 @@ import com.streamvault.domain.model.RecordingSmbStorageConfig
 import com.streamvault.domain.model.RecordingStorageState
 import com.streamvault.domain.model.Result
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
+
+/** Shared by managers that never raise scheduled connection conflicts. */
+private val NoScheduledConflicts: SharedFlow<ScheduledRecordingConflict> =
+    MutableSharedFlow<ScheduledRecordingConflict>().asSharedFlow()
+
+/**
+ * A scheduled recording is due while another channel of the same provider is being played and
+ * that playback is what would exceed the provider's connection limit. The manager holds the
+ * recording for [timeoutMs] waiting for [RecordingManager.resolveScheduledConflict].
+ */
+data class ScheduledRecordingConflict(
+    val recordingId: String,
+    val providerId: Long,
+    val recordingChannelId: Long,
+    val recordingChannelName: String,
+    /** The channel being played, which the recording would displace. */
+    val playingChannelId: Long,
+    val limit: Int,
+    val timeoutMs: Long = SCHEDULED_CONFLICT_DECISION_TIMEOUT_MS
+)
+
+const val SCHEDULED_CONFLICT_DECISION_TIMEOUT_MS = 20_000L
 
 interface RecordingManager {
     fun observeRecordingItems(): Flow<List<RecordingItem>>
@@ -50,4 +76,40 @@ interface RecordingManager {
      * Android may stop it early. Used to warn right after scheduling or starting a recording.
      */
     suspend fun mayExceedBackgroundTimeAllowance(recordingId: String): Boolean = false
+
+    /** Running recordings (status RECORDING) of [providerId], with their channel, for connection accounting. */
+    suspend fun getActiveRecordingConnections(providerId: Long): List<ActiveRecordingConnection> = emptyList()
+
+    /** The provider's simultaneous connection limit, or null when it never reported one (treated as unlimited). */
+    suspend fun getProviderConnectionLimit(providerId: Long): Int? = null
+
+    /**
+     * Answers whether [change] fits the provider's connection limit given the running recordings and
+     * [currentPlayback] (the foreground live channel, if any). See [connectionsInUseAfter].
+     */
+    suspend fun checkConnections(change: ConnectionChange, currentPlayback: LivePlaybackIdentity?): ConnectionCheck {
+        val providerId = when (change) {
+            is ConnectionChange.PlayChannel -> change.providerId
+            is ConnectionChange.StartRecording -> change.providerId
+        }
+        return connectionsInUseAfter(
+            change = change,
+            activeRecordings = getActiveRecordingConnections(providerId),
+            currentPlayback = currentPlayback,
+            providerMaxConnections = getProviderConnectionLimit(providerId)
+        )
+    }
+
+    /**
+     * Emits when a scheduled recording is due and current playback of another channel blocks it.
+     * Only a live player screen should collect this; with no collector the recording just starts.
+     */
+    val connectionConflicts: SharedFlow<ScheduledRecordingConflict> get() = NoScheduledConflicts
+
+    /**
+     * Answers a [ScheduledRecordingConflict]: [switchToRecording] true lets the recording start (the
+     * player has moved to its channel); false skips the run. Unanswered conflicts resolve to true.
+     * Returns false when no conflict is waiting for [recordingId].
+     */
+    fun resolveScheduledConflict(recordingId: String, switchToRecording: Boolean): Boolean = false
 }

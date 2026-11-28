@@ -32,6 +32,7 @@ import com.streamvault.data.manager.recording.SmbRecordingStorage
 import com.streamvault.data.manager.recording.TsPassThroughCaptureEngine
 import com.streamvault.data.manager.recording.UnexpectedRecordingStreamEndException
 import com.streamvault.data.manager.recording.UnsupportedRecordingException
+import com.streamvault.data.manager.recording.reportsConnectionLimit
 import com.streamvault.data.platform.DataSyncInterval
 import com.streamvault.data.platform.DataSyncQuotaOwner
 import com.streamvault.data.platform.DataSyncTimeAllowance
@@ -54,7 +55,15 @@ import com.streamvault.data.manager.recording.resolveStorageDetails
 import com.streamvault.data.manager.recording.sanitizeRecordingFileName
 import com.streamvault.data.manager.recording.toEntity
 import com.streamvault.data.manager.recording.toDomain
+import com.streamvault.domain.manager.ActiveRecordingConnection
+import com.streamvault.domain.manager.ConnectionBlocker
+import com.streamvault.domain.manager.ConnectionChange
 import com.streamvault.domain.manager.RecordingManager
+import com.streamvault.domain.manager.SCHEDULED_CONFLICT_DECISION_TIMEOUT_MS
+import com.streamvault.domain.manager.ScheduledRecordingConflict
+import com.streamvault.domain.manager.connectionsInUseAfter
+import com.streamvault.domain.model.ProviderConnectionInUseException
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.model.RecordingFailureCategory
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingRecurrence
@@ -84,6 +93,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +101,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -98,6 +111,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "RecordingManager"
 private const val MIN_FREE_SPACE_BYTES = 512L * 1024L * 1024L // 512 MB
@@ -111,6 +125,9 @@ internal fun isTransientRecordingReconciliationFailure(error: Throwable): Boolea
     }
     else -> false
 }
+private const val SCHEDULED_CONFLICT_SKIPPED_MESSAGE =
+    "Skipped: you chose to keep watching another channel on your only connection."
+private const val PROVIDER_CONNECTION_LIMIT_MESSAGE = "Recording exceeds the provider connection limit for this account."
 private const val FAILURE_NOTIFICATION_CHANNEL_ID = "streamvault_recording_failure"
 private const val FAILURE_NOTIFICATION_ID_BASE = 5000
 private const val FOREGROUND_SERVICE_TIMEOUT_REASON = RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT
@@ -151,7 +168,8 @@ class RecordingManagerImpl @Inject constructor(
     private val recordingServiceLauncher: RecordingServiceLauncher,
     private val providerSnapshotDao: ProviderSnapshotDao? = null,
     private val dataSyncQuotaOwner: DataSyncQuotaOwner? = null,
-    private val credentialCrypto: CredentialCrypto = AndroidKeystoreCredentialCrypto(context)
+    private val credentialCrypto: CredentialCrypto = AndroidKeystoreCredentialCrypto(context),
+    private val livePlaybackSessionRegistry: LivePlaybackSessionRegistry = LivePlaybackSessionRegistry()
 ) : RecordingManager {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -160,6 +178,10 @@ class RecordingManagerImpl @Inject constructor(
     private val foregroundServiceTimeoutRecordingIds = ConcurrentHashMap.newKeySet<String>()
     private val promotingRecordingIds = ConcurrentHashMap.newKeySet<String>()
     private val recordingMutex = Mutex()
+    private val scheduledConflictEvents = MutableSharedFlow<ScheduledRecordingConflict>(extraBufferCapacity = 4)
+    /** How long a due scheduled recording waits for the player's answer; tests shorten it. */
+    internal var scheduledConflictTimeoutMs: Long = SCHEDULED_CONFLICT_DECISION_TIMEOUT_MS
+    private val pendingScheduledConflicts = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
     private val legacyStateFile by lazy { File(File(context.filesDir, "recordings"), "recordings_state.json") }
 
     init {
@@ -216,7 +238,12 @@ class RecordingManagerImpl @Inject constructor(
             // A manual recording needs no exact alarm: the capture ends itself at the scheduled
             // end, and the stop alarm is only a backstop that falls back to an inexact alarm.
             failureStage = "recording_window"
-            validateRecordingWindowOrThrow(request.scheduledStartMs, request.scheduledEndMs, request.providerId)
+            validateRecordingWindowOrThrow(
+                request.scheduledStartMs,
+                request.scheduledEndMs,
+                request.providerId,
+                startsNowChannelId = request.channelId
+            )
             failureStage = "source_resolution"
             val source = resolveRecordableSource(request.providerId, request.channelId, request.streamUrl)
             failureStage = "output_creation"
@@ -842,7 +869,59 @@ class RecordingManagerImpl @Inject constructor(
         }
     }
 
+    override val connectionConflicts: SharedFlow<ScheduledRecordingConflict> =
+        scheduledConflictEvents.asSharedFlow()
+
+    override fun resolveScheduledConflict(recordingId: String, switchToRecording: Boolean): Boolean =
+        pendingScheduledConflicts[recordingId]?.complete(switchToRecording) == true
+
+    /**
+     * A scheduled run is due while the player shows another channel of the same provider and that
+     * playback is what fills the connection limit. Asks the player (when one is listening) and waits
+     * up to [scheduledConflictTimeoutMs] (20 s); no answer means the recording wins. Returns a
+     * failure when the user chose to keep watching, null to go ahead. Runs before the recording mutex
+     * is taken so a pending prompt never blocks stop/cancel.
+     */
+    private suspend fun resolveScheduledPlaybackConflict(recordingId: String): Result<Unit>? {
+        val run = recordingRunDao.getById(recordingId)?.takeIf { it.status == RecordingStatus.SCHEDULED } ?: return null
+        val playing = livePlaybackSessionRegistry.current.value?.identity ?: return null
+        val provider = providerDao.getById(run.providerId) ?: return null
+        val limit = connectionLimitFor(provider.reportsConnectionLimit(), run.providerId) ?: return null
+        val check = connectionsInUseAfter(
+            change = ConnectionChange.StartRecording(run.providerId, run.channelId),
+            activeRecordings = getActiveRecordingConnections(run.providerId),
+            currentPlayback = playing,
+            providerMaxConnections = limit
+        )
+        val playingChannelId = check.playingChannelId
+        if (check.allowed || check.blockedBy != ConnectionBlocker.PLAYBACK || playingChannelId == null) return null
+        if (scheduledConflictEvents.subscriptionCount.value == 0) return null
+
+        val decision = CompletableDeferred<Boolean>()
+        pendingScheduledConflicts[recordingId] = decision
+        try {
+            scheduledConflictEvents.emit(
+                ScheduledRecordingConflict(
+                    recordingId = recordingId,
+                    providerId = run.providerId,
+                    recordingChannelId = run.channelId,
+                    recordingChannelName = run.channelName,
+                    playingChannelId = playingChannelId,
+                    limit = limit,
+                    timeoutMs = scheduledConflictTimeoutMs
+                )
+            )
+            val switchToRecording = withTimeoutOrNull(scheduledConflictTimeoutMs) { decision.await() } ?: true
+            if (switchToRecording) return null
+        } finally {
+            pendingScheduledConflicts.remove(recordingId)
+        }
+        markRunFailed(recordingId, SCHEDULED_CONFLICT_SKIPPED_MESSAGE, RecordingFailureCategory.PROVIDER_LIMIT)
+        return Result.error(SCHEDULED_CONFLICT_SKIPPED_MESSAGE)
+    }
+
     private suspend fun promoteScheduledRecordingOrThrow(recordingId: String): Result<Unit> {
+        resolveScheduledPlaybackConflict(recordingId)?.let { return it }
         val runToStart = recordingMutex.withLock {
             val run = recordingRunDao.getById(recordingId) ?: return Result.error("Recording not found")
             when (run.status) {
@@ -1417,7 +1496,12 @@ class RecordingManagerImpl @Inject constructor(
         source: ResolvedRecordingSource,
         outputTarget: RecordingOutputTarget
     ): RecordingRunEntity = recordingMutex.withLock {
-        validateRecordingWindowOrThrow(request.scheduledStartMs, request.scheduledEndMs, request.providerId)
+        validateRecordingWindowOrThrow(
+            request.scheduledStartMs,
+            request.scheduledEndMs,
+            request.providerId,
+            startsNowChannelId = request.channelId
+        )
         transactionRunner.inTransaction {
             val scheduleId = recordingScheduleDao.insert(
                 buildScheduleEntity(
@@ -1659,7 +1743,18 @@ class RecordingManagerImpl @Inject constructor(
         return nextStartMs to nextEndMs
     }
 
-    private suspend fun validateRecordingWindow(startMs: Long, endMs: Long, providerId: Long): String? {
+    /**
+     * Returns a failure message, or null when the window is fine. For a recording that starts now
+     * ([startsNowChannelId] set), current playback of the same provider counts as a connection unless
+     * it is the same channel (shared); when that is what overflows the limit this throws
+     * [ProviderConnectionInUseException] so the UI can offer "switch and record".
+     */
+    private suspend fun validateRecordingWindow(
+        startMs: Long,
+        endMs: Long,
+        providerId: Long,
+        startsNowChannelId: Long? = null
+    ): String? {
         val storage = ensureStorageStateSync()
         val overlapping = recordingRunDao.getOverlapping(startMs, endMs)
             .filter { it.status == RecordingStatus.SCHEDULED || it.status == RecordingStatus.RECORDING }
@@ -1672,13 +1767,56 @@ class RecordingManagerImpl @Inject constructor(
             ?: return "Recording provider no longer exists."
         val providerMaxConnections = providerSnapshotDao?.getRuntime(providerId)?.maxConnections ?: 1
         if (overlapping.count { it.providerId == providerId } >= providerMaxConnections) {
-            return "Recording exceeds the provider connection limit for this account."
+            return PROVIDER_CONNECTION_LIMIT_MESSAGE
+        }
+        if (startsNowChannelId != null) {
+            val playing = livePlaybackSessionRegistry.current.value?.identity
+            val limit = connectionLimitFor(provider.reportsConnectionLimit(), providerId)
+            val check = connectionsInUseAfter(
+                change = ConnectionChange.StartRecording(providerId, startsNowChannelId),
+                activeRecordings = getActiveRecordingConnections(providerId),
+                currentPlayback = playing,
+                providerMaxConnections = limit
+            )
+            if (!check.allowed) {
+                val playingChannelId = check.playingChannelId
+                if (check.blockedBy == ConnectionBlocker.PLAYBACK && playingChannelId != null && limit != null) {
+                    throw ProviderConnectionInUseException(
+                        providerId = providerId,
+                        playingChannelId = playingChannelId,
+                        limit = limit,
+                        message = PROVIDER_CONNECTION_LIMIT_MESSAGE
+                    )
+                }
+                return PROVIDER_CONNECTION_LIMIT_MESSAGE
+            }
         }
         return null
     }
 
-    private suspend fun validateRecordingWindowOrThrow(startMs: Long, endMs: Long, providerId: Long) {
-        validateRecordingWindow(startMs, endMs, providerId)?.let { message ->
+    override suspend fun getActiveRecordingConnections(providerId: Long): List<ActiveRecordingConnection> =
+        recordingRunDao.getRecordingRuns()
+            .filter { it.providerId == providerId }
+            .map { ActiveRecordingConnection(it.id, it.providerId, it.channelId, it.channelName) }
+
+    override suspend fun getProviderConnectionLimit(providerId: Long): Int? {
+        val provider = providerDao.getById(providerId) ?: return null
+        return connectionLimitFor(provider.reportsConnectionLimit(), providerId)
+    }
+
+    /** Providers that never report a limit, and a missing runtime row, mean "unknown" (never full). */
+    private suspend fun connectionLimitFor(reportsLimit: Boolean, providerId: Long): Int? {
+        if (!reportsLimit) return null
+        return providerSnapshotDao?.getRuntime(providerId)?.maxConnections
+    }
+
+    private suspend fun validateRecordingWindowOrThrow(
+        startMs: Long,
+        endMs: Long,
+        providerId: Long,
+        startsNowChannelId: Long? = null
+    ) {
+        validateRecordingWindow(startMs, endMs, providerId, startsNowChannelId)?.let { message ->
             throw IllegalStateException(message)
         }
     }

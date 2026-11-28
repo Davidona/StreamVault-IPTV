@@ -124,4 +124,16 @@ class PlayerBackNavigationPolicyTest {
 
         assertThat(playerBackAction(state)).isEqualTo(PlayerBackAction.NAVIGATE_BACK)
     }
+
+    @Test
+    fun `connection prompt answers Back before every other layer`() {
+        val state = PlayerBackNavigationState(
+            hasConnectionPrompt = true,
+            showClosePlaybackConfirmation = true,
+            hasPendingNumericChannelInput = true,
+            showControls = true
+        )
+
+        assertThat(playerBackAction(state)).isEqualTo(PlayerBackAction.ANSWER_CONNECTION_PROMPT)
+    }
 }

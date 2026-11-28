@@ -103,6 +103,11 @@ fun PlayerViewModel.playChannelFromGuideOverlay(
         return
     }
 
+    val deferred = deferZapForConnectionCheck(channel) {
+        playChannelFromGuideOverlay(channel, selectedGuideCategoryId, favoritesOnly, combinedProfileId)
+    }
+    if (deferred) return
+
     currentChannelFlow.value?.takeIf { it.id != channel.id }?.let { previousChannel = it }
     prepare(
         streamUrl = channel.streamUrl,

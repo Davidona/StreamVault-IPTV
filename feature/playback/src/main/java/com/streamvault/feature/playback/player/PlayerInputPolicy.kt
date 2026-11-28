@@ -54,6 +54,8 @@ internal data class PlayerInputState(
     val hasPendingNumericChannelInput: Boolean = false,
     val canOpenEpisodePicker: Boolean = false,
     val showClosePlaybackConfirmation: Boolean = false,
+    /** A provider connection-limit dialog is open; it owns the D-pad and Back. */
+    val showConnectionPrompt: Boolean = false,
     val showResumePrompt: Boolean = false,
     /** The playback error panel (Retry / Back) is shown and holds focus. */
     val showErrorOverlay: Boolean = false
@@ -135,6 +137,7 @@ internal fun playerPreviewInputDecision(
         state.showEpisodePicker ||
         state.showControls ||
         state.showClosePlaybackConfirmation ||
+        state.showConnectionPrompt ||
         (state.showChannelInfoOverlay && state.channelInfoSubPanelOpen)
     ) {
         return PlayerInputDecision(PlayerInputAction.Pass)
@@ -165,6 +168,8 @@ internal fun playerInputDecision(
     }
 
     when {
+        state.showConnectionPrompt ->
+            return modalInputDecision(PlayerInputAction.DelegateBack, key)
         state.showClosePlaybackConfirmation ->
             return modalInputDecision(PlayerInputAction.CancelClosePlayback, key)
         state.showAudioVideoOffsetDialog ->

@@ -29,6 +29,7 @@ import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.player.di.MainPlayerEngine
 import com.streamvault.domain.util.LivePlaybackByteTap
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -164,14 +165,16 @@ object NetworkModule {
         playbackCompatibilityRepository: com.streamvault.domain.repository.PlaybackCompatibilityRepository,
         audioCompatibilityMemoryStore: AudioCompatibilityMemoryStore,
         playbackSupportSnapshotStore: PlaybackSupportSnapshotStore,
-        livePlaybackByteTap: LivePlaybackByteTap
+        livePlaybackByteTap: LivePlaybackByteTap,
+        livePlaybackSessionRegistry: LivePlaybackSessionRegistry
     ): PlayerEngine = Media3PlayerEngine(
         context,
         okHttpClient,
         playbackCompatibilityRepository,
         audioCompatibilityMemoryStore,
         playbackSupportSnapshotStore,
-        livePlaybackByteTap
+        livePlaybackByteTap,
+        livePlaybackSessionRegistry
     )
 
     /**

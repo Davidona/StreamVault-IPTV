@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Sta alarmen en herinneringen voor StreamVault toe in de Android-instellingen en probeer opnieuw op te nemen.</string>
+    <string name="player_conn_zap_title">Opname gebruikt je enige verbinding</string>
+    <string name="player_conn_zap_title_limit">Opname gebruikt je verbindingslimiet</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Opname bezig: %1$s. Je account staat %2$d verbinding toe, dus als je %3$s bekijkt, stopt de opname.</item>
+        <item quantity="other">Opname bezig: %1$s. Je account staat %2$d verbindingen toe, dus als je %3$s bekijkt, stopt de opname.</item>
+    </plurals>
+    <string name="player_conn_stay">Blijf op %1$s</string>
+    <string name="player_conn_zap_switch">Overschakelen en opname stoppen</string>
+    <string name="player_conn_record_title">Een ander kanaal gebruikt je verbinding</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Je account staat %1$d verbinding toe en je kijkt naar %2$s. Om %3$s op te nemen, moet de speler naar dat kanaal overschakelen.</item>
+        <item quantity="other">Je account staat %1$d verbindingen toe en je kijkt naar %2$s. Om %3$s op te nemen, moet de speler naar dat kanaal overschakelen.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Naar %1$s overschakelen en opnemen</string>
+    <string name="player_conn_cancel">Annuleren</string>
+    <string name="player_conn_sched_title">Opname van %1$s begint</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Je account staat %1$d verbinding toe en je kijkt naar %2$s. Schakel over naar %3$s om op te nemen, of blijf kijken en sla deze opname over.</item>
+        <item quantity="other">Je account staat %1$d verbindingen toe en je kijkt naar %2$s. Schakel over naar %3$s om op te nemen, of blijf kijken en sla deze opname over.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Blijf %1$s kijken</string>
+    <string name="player_conn_sched_countdown">Overschakelen over %1$d s</string>
+    <string name="player_conn_other_channel">een ander kanaal</string>
 </resources>

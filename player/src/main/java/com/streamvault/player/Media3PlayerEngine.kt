@@ -48,6 +48,9 @@ import com.streamvault.domain.model.PlaybackCompatibilityRecord
 import com.streamvault.domain.model.PlayerSurfaceMode
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.util.LivePlaybackByteTap
+import com.streamvault.domain.util.LivePlaybackSession
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
+import com.streamvault.domain.util.LivePlaybackStreamKind
 import com.streamvault.domain.settings.PlaybackConnectionType
 import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.model.VideoFormat
@@ -165,7 +168,12 @@ class Media3PlayerEngine @Inject constructor(
     private val playbackCompatibilityRepository: PlaybackCompatibilityRepository,
     private val audioCompatibilityMemoryStore: AudioCompatibilityMemoryStore,
     private val playbackSupportSnapshotStore: PlaybackSupportSnapshotStore,
-    private val livePlaybackByteTap: LivePlaybackByteTap
+    private val livePlaybackByteTap: LivePlaybackByteTap,
+    /**
+     * Only the foreground (main) engine passes one: preview and multiview engines never register,
+     * so a recording can only share the stream the user is actually watching.
+     */
+    private val livePlaybackSessionRegistry: LivePlaybackSessionRegistry? = null
 ) : PlayerEngine {
 
     constructor(
@@ -180,7 +188,8 @@ class Media3PlayerEngine @Inject constructor(
         playbackCompatibilityRepository,
         audioCompatibilityMemoryStore,
         playbackSupportSnapshotStore,
-        LivePlaybackByteTap()
+        LivePlaybackByteTap(),
+        null
     )
 
     companion object {
@@ -762,6 +771,7 @@ class Media3PlayerEngine @Inject constructor(
         currentTimeoutProfile = playbackPlan.timeoutProfile
         currentRetryContext = playbackPlan.retryContext
         currentRetryPolicy = playbackPlan.retryPolicy
+        publishLivePlaybackSession(streamInfo)
         retryAttempt = 0
         _retryStatus.value = null
         playbackStarted = false
@@ -836,6 +846,7 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     override fun stop() {
+        livePlaybackSessionRegistry?.clear(this)
         startupTimedOut = false
         liveStartupWatchdog.reset()
         startupRefreshGate.clear()
@@ -1509,6 +1520,7 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     override fun release() {
+        livePlaybackSessionRegistry?.clear(this)
         com.streamvault.domain.sync.AutomaticSyncActivity.stopped(this)
         if (isDisposed) return
         isDisposed = true
@@ -1525,7 +1537,42 @@ class Media3PlayerEngine @Inject constructor(
         resetEngineState(restartCollectors = true)
     }
 
+    /**
+     * Publishes the foreground live request (exact url/headers/transport and stream kind) so a recording
+     * of the same channel reads the player's bytes instead of opening another provider connection, and
+     * so a recording that already has its own connection to this channel hands it over before we open ours.
+     * Called before the media source is built. Non-live playback clears it.
+     */
+    private fun publishLivePlaybackSession(streamInfo: StreamInfo) {
+        val registry = livePlaybackSessionRegistry ?: return
+        val identity = streamInfo.livePlaybackIdentity
+        if (identity == null || streamInfo.playbackContentKind != PlaybackContentKind.LIVE) {
+            registry.clear(this)
+            return
+        }
+        registry.register(
+            this,
+            LivePlaybackSession(
+                identity = identity,
+                url = streamInfo.url,
+                headers = streamInfo.headers,
+                userAgent = streamInfo.userAgent,
+                playbackTransportPolicy = streamInfo.playbackTransportPolicy,
+                allowInvalidSsl = streamInfo.allowInvalidSsl,
+                proxyHost = streamInfo.proxyHost,
+                proxyPort = streamInfo.proxyPort,
+                streamKind = when (currentResolvedStreamType) {
+                    ResolvedStreamType.MPEG_TS_LIVE -> LivePlaybackStreamKind.MPEG_TS
+                    ResolvedStreamType.HLS -> LivePlaybackStreamKind.HLS
+                    else -> LivePlaybackStreamKind.OTHER
+                },
+                expirationTime = streamInfo.expirationTime
+            )
+        )
+    }
+
     private fun resetEngineState(restartCollectors: Boolean) {
+        livePlaybackSessionRegistry?.clear(this)
         audioRendererRecoveryPolicy.reset()
         clearAdaptiveDecodePressure()
         retryJob?.cancel()
@@ -1707,6 +1754,7 @@ class Media3PlayerEngine @Inject constructor(
         currentTimeoutProfile = playbackPlan.timeoutProfile
         currentRetryContext = playbackPlan.retryContext
         currentRetryPolicy = playbackPlan.retryPolicy
+        publishLivePlaybackSession(streamInfo)
         if (!preserveRetryState) {
             clearDecoderRecoveryOverrides()
         }

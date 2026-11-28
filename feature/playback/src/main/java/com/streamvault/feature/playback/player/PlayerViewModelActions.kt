@@ -196,6 +196,8 @@ fun PlayerViewModel.startManualRecording() {
                 programTitle = currentProgram.value?.title
             )
         )
+        // Playback of another channel holds the only connection: offer to switch to this one and record.
+        if (promptSwitchAndRecordIfBlocked(result, channel)) return@launch
         val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
         showPlayerNotice(
             message = if (result is Result.Error) {

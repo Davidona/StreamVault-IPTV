@@ -10,4 +10,27 @@
     <string name="player_trakt_failed">Trakt tracking failed</string>
     <string name="player_trakt_sent">Sent to Trakt</string>
     <string name="player_recording_exact_alarm_required">Allow alarms and reminders for StreamVault in Android settings, then try recording again.</string>
+    <string name="player_conn_zap_title">Recording uses your only connection</string>
+    <string name="player_conn_zap_title_limit">Recording uses your connection limit</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Now recording: %1$s. Your account allows %2$d connection, so watching %3$s would stop the recording.</item>
+        <item quantity="other">Now recording: %1$s. Your account allows %2$d connections, so watching %3$s would stop the recording.</item>
+    </plurals>
+    <string name="player_conn_stay">Stay on %1$s</string>
+    <string name="player_conn_zap_switch">Switch and stop recording</string>
+    <string name="player_conn_record_title">Another channel is using your connection</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Your account allows %1$d connection and you are watching %2$s. To record %3$s, the player has to switch to it.</item>
+        <item quantity="other">Your account allows %1$d connections and you are watching %2$s. To record %3$s, the player has to switch to it.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Switch to %1$s and record</string>
+    <string name="player_conn_cancel">Cancel</string>
+    <string name="player_conn_sched_title">Recording of %1$s is starting</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Your account allows %1$d connection and you are watching %2$s. Switch to %3$s to record it, or keep watching and skip this recording.</item>
+        <item quantity="other">Your account allows %1$d connections and you are watching %2$s. Switch to %3$s to record it, or keep watching and skip this recording.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Keep watching %1$s</string>
+    <string name="player_conn_sched_countdown">Switching in %1$d s</string>
+    <string name="player_conn_other_channel">another channel</string>
 </resources>

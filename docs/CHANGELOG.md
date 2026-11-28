@@ -12,6 +12,10 @@ All notable product changes are recorded in this document.
 - Added playback of channels with `udp://` and `rtp://` (multicast) links, including the playlist form `udp://@:port`. The app holds a Wi-Fi multicast lock while it receives a multicast channel.
 - Added a choice of provider in Live Channels setup when you have more than one; picking one doesn't change your active provider.
 - Added an unsaved-changes prompt on the category lock screen: pressing Back with pending changes asks whether to save, discard or keep editing.
+- Added recording while watching on accounts with a connection limit. Recording the channel you're watching shares the player's connection, so a 1-connection account can watch and record the same channel. Opening a channel that is already recording takes over the recording's connection instead of opening a second one.
+- Added a prompt when switching channels would stop a recording that uses your only connection, with a choice to stay or switch and stop the recording.
+- Added a prompt when a scheduled recording starts while you're watching another channel on a full account. It offers to switch to the recording's channel or keep watching, and switches after 20 seconds if you don't answer.
+- Added an offer to switch channels and record when "Record now" is refused because the channel you're watching uses the account's last connection.
 
 ### Changed
 - Simplified VOD controls by moving chapter navigation to the chapter list and using Back to dismiss the controls and side sheets.
@@ -20,6 +24,7 @@ All notable product changes are recorded in this document.
 - Playback, live rewind, recordings and Live Channels no longer write the video they stream into the app's disk cache. Each live segment used to be stored there, which wasted disk writes and pushed out the app's other cached data.
 
 ### Fixed
+- Fixed recordings of the channel you're watching opening a second provider connection when the provider's stream link changed between playback and recording, which failed on 1-connection accounts.
 - Fixed Trakt history sync aborting for accounts with more than 5,000 plays. Sync now reads up to 100,000 plays and waits for all pages before importing or uploading.
 - Centered the VOD timeline thumb on the track and kept the track alignment stable as focus changes.
 - Kept D-pad focus inside the VOD playback settings sheet and restored Left/Right seeking when VOD opens. While the Resume prompt is open, those keys move between the prompt's buttons.

@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Дозволите аларме и подсетнике за StreamVault у подешавањима Android-а, па покушајте поново да снимате.</string>
+    <string name="player_conn_zap_title">Снимање користи вашу једину везу</string>
+    <string name="player_conn_zap_title_limit">Снимање користи ваше ограничење веза</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Снима се: %1$s. Ваш налог дозвољава %2$d везу, па би гледање канала %3$s зауставило снимање.</item>
+        <item quantity="few">Снима се: %1$s. Ваш налог дозвољава %2$d везе, па би гледање канала %3$s зауставило снимање.</item>
+        <item quantity="other">Снима се: %1$s. Ваш налог дозвољава %2$d веза, па би гледање канала %3$s зауставило снимање.</item>
+    </plurals>
+    <string name="player_conn_stay">Остани на %1$s</string>
+    <string name="player_conn_zap_switch">Пребаци и заустави снимање</string>
+    <string name="player_conn_record_title">Други канал користи вашу везу</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Ваш налог дозвољава %1$d везу, а гледате %2$s. Да бисте снимили %3$s, плејер мора да пређе на њега.</item>
+        <item quantity="few">Ваш налог дозвољава %1$d везе, а гледате %2$s. Да бисте снимили %3$s, плејер мора да пређе на њега.</item>
+        <item quantity="other">Ваш налог дозвољава %1$d веза, а гледате %2$s. Да бисте снимили %3$s, плејер мора да пређе на њега.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Пређи на %1$s и сними</string>
+    <string name="player_conn_cancel">Откажи</string>
+    <string name="player_conn_sched_title">Почиње снимање канала %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Ваш налог дозвољава %1$d везу, а гледате %2$s. Пређите на %3$s да бисте га снимили или наставите да гледате и прескочите ово снимање.</item>
+        <item quantity="few">Ваш налог дозвољава %1$d везе, а гледате %2$s. Пређите на %3$s да бисте га снимили или наставите да гледате и прескочите ово снимање.</item>
+        <item quantity="other">Ваш налог дозвољава %1$d веза, а гледате %2$s. Пређите на %3$s да бисте га снимили или наставите да гледате и прескочите ово снимање.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Настави да гледаш %1$s</string>
+    <string name="player_conn_sched_countdown">Пребацивање за %1$d с</string>
+    <string name="player_conn_other_channel">други канал</string>
 </resources>

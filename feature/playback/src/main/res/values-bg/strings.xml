@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Разрешете аларми и напомняния за StreamVault в настройките на Android, след което опитайте отново да записвате.</string>
+    <string name="player_conn_zap_title">Записът използва единствената ви връзка</string>
+    <string name="player_conn_zap_title_limit">Записът използва лимита ви за връзки</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">В момента се записва: %1$s. Акаунтът ви позволява %2$d връзка, затова гледането на %3$s ще спре записа.</item>
+        <item quantity="other">В момента се записва: %1$s. Акаунтът ви позволява %2$d връзки, затова гледането на %3$s ще спре записа.</item>
+    </plurals>
+    <string name="player_conn_stay">Остани на %1$s</string>
+    <string name="player_conn_zap_switch">Превключи и спри записа</string>
+    <string name="player_conn_record_title">Друг канал използва връзката ви</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Акаунтът ви позволява %1$d връзка и гледате %2$s. За да запишете %3$s, плейърът трябва да превключи към него.</item>
+        <item quantity="other">Акаунтът ви позволява %1$d връзки и гледате %2$s. За да запишете %3$s, плейърът трябва да превключи към него.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Превключи към %1$s и запиши</string>
+    <string name="player_conn_cancel">Отказ</string>
+    <string name="player_conn_sched_title">Записът на %1$s започва</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Акаунтът ви позволява %1$d връзка и гледате %2$s. Превключете към %3$s, за да го запишете, или продължете да гледате и пропуснете този запис.</item>
+        <item quantity="other">Акаунтът ви позволява %1$d връзки и гледате %2$s. Превключете към %3$s, за да го запишете, или продължете да гледате и пропуснете този запис.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Продължи да гледаш %1$s</string>
+    <string name="player_conn_sched_countdown">Превключване след %1$d с</string>
+    <string name="player_conn_other_channel">друг канал</string>
 </resources>
