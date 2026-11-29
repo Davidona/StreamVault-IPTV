@@ -53,24 +53,30 @@ class VodTrackSelectionSheetTest {
         }
         rule.onNodeWithText("Subtitle language 1").assertIsDisplayed().assertIsFocused()
         capture("vod-subtitle-main")
-        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("OpenSubtitles"))
+        val list = rule.onNode(hasScrollToIndexAction())
+        list.performScrollToNode(hasText("OpenSubtitles"))
         rule.onNodeWithText("OpenSubtitles").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        list.performScrollToNode(hasText("Load SRT from device"))
         rule.onNodeWithText("Load SRT from device").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        list.performScrollToNode(hasText("Subtitle appearance"))
         rule.onNodeWithText("Subtitle appearance").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick) { it() }
         capture("vod-subtitle-appearance")
+        rule.onNodeWithContentDescription("Decrease Subtitle delay").assertIsFocused().performKeyInput {
+            pressKey(Key.DirectionLeft)
+        }
+        rule.onNodeWithContentDescription("Decrease Subtitle delay").assertIsFocused()
         rule.onNodeWithContentDescription("Increase Subtitle delay").performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.onNodeWithText("100 ms").assertExists()
         rule.onNodeWithContentDescription("Reset delay").performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.onNodeWithText("0 ms").assertExists()
         rule.onNodeWithContentDescription("Increase Font size").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.onNodeWithText("125%").assertExists()
+        list.performScrollToNode(hasContentDescription("Increase Background opacity"))
         rule.onNodeWithContentDescription("Increase Background opacity").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.onNodeWithText("60%").assertExists()
-        rule.onNodeWithContentDescription("Decrease Subtitle delay").assertIsFocused().performKeyInput {
-            pressKey(Key.DirectionLeft)
-        }
+        rule.onNodeWithContentDescription("Back to menu").performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.onNodeWithText("Subtitle appearance").assertIsFocused()
-        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Subtitle language 30"))
+        list.performScrollToNode(hasText("Subtitle language 30"))
         rule.onNodeWithText("Subtitle language 30").performSemanticsAction(SemanticsActions.OnClick) { it() }
         assertEquals("30", selected)
         assertEquals(1, searches)
