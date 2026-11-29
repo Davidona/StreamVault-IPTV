@@ -35,6 +35,7 @@ import com.streamvault.data.util.findMovieGroups
 import com.streamvault.data.util.observeVodPresentationSettings
 import com.streamvault.data.util.pageVodGroups
 import com.streamvault.data.util.buildPresentedMovies
+import com.streamvault.data.util.presentMovieGroup
 import com.streamvault.data.util.movieLogicalGroupId
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
@@ -108,7 +109,8 @@ class MovieRepositoryImpl @Inject constructor(
     private val transactionRunner: DatabaseTransactionRunner,
     private val stalkerRequestCoordinator: StalkerRequestCoordinator,
     private val providerCapabilityResolver: ProviderCapabilityResolver,
-    private val typedProviderClientFactory: TypedProviderClientFactory
+    private val typedProviderClientFactory: TypedProviderClientFactory,
+    private val vodGroupIndex: VodGroupIndex
 ) : MovieRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
@@ -1399,6 +1401,41 @@ class MovieRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Pages over stored duplicate groups. Null when the index is unavailable. */
+    private suspend fun indexedMovieWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings,
+        hideProtected: Boolean,
+        hiddenCategories: Set<Long>
+    ): CursorWindowResult<Movie>? {
+        val page = vodGroupIndex.page(
+            ContentType.MOVIE,
+            VodGroupPageRequest(
+                providerId = query.providerId,
+                categoryId = query.categoryId,
+                hideProtected = hideProtected,
+                sortBy = query.sortBy.name,
+                hiddenCategoryIds = hiddenCategories,
+                includeLikely = settings.duplicateHandlingMode == VodDuplicateHandlingMode.GROUPED,
+                offset = query.offset,
+                limit = query.limit
+            )
+        ) ?: return null
+        val byId = getMoviesByIds(page.slots.flatMap { it.memberIds }).first().associateBy { it.id }
+        val items = page.slots.mapNotNull { slot ->
+            val members = slot.memberIds.mapNotNull(byId::get)
+                .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+            val confidence = slot.confidence
+            when {
+                members.isEmpty() -> null
+                members.size == 1 || confidence == null -> members.first()
+                else -> presentMovieGroup(members, confidence, settings)
+            }
+        }
+        return CursorWindowResult(items = items, totalVisibleCount = page.totalCount, exhausted = true)
+    }
+
     private suspend fun fetchGroupedMovieWindow(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
@@ -1408,6 +1445,7 @@ class MovieRepositoryImpl @Inject constructor(
         val hiddenCategories = if (query.categoryId == null) {
             preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.MOVIE).first()
         } else emptySet()
+        indexedMovieWindow(query, favoriteIds, settings, hideProtected, hiddenCategories)?.let { return it }
         val orderedRows = movieDao.getGroupingRows(query.providerId, query.categoryId, hideProtected, query.sortBy.name)
             .asSequence()
             .filterNot { it.categoryId in hiddenCategories }

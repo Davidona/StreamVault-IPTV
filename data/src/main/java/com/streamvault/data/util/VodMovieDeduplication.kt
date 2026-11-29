@@ -71,6 +71,10 @@ private val QUALITY_CLEANUP_REGEX = Regex(
 )
 private val NON_ASCII_REGEX = Regex("[^\\u0000-\\u007F]")
 private val COMBINING_MARKS_REGEX = Regex("\\p{Mn}+")
+private val TOKEN_SEPARATOR_REGEX = Regex("""[^a-z0-9]+""")
+private val WHITESPACE_REGEX = Regex("""\s+""")
+// Tokens come from the fixed lists above, so this stays small.
+private val normalizedTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private data class MovieDisplayYearCacheKey(
     val name: String,
@@ -101,6 +105,13 @@ internal fun findMovieGroups(
     movies, mode, ::movieLogicalGroupId, { normalizedMovieTitle(it.name) }, ::movieDisplayYear,
     ::movieDuplicateConfidence
 )
+
+/** Presents a group read from the stored index, whose membership and confidence are already decided. */
+internal fun presentMovieGroup(
+    members: List<Movie>,
+    confidence: VodDuplicateConfidence,
+    settings: VodPresentationSettings
+): Movie = buildGroupedMovie(members, confidence, settings)
 
 fun movieDuplicateConfidence(movies: List<Movie>): VodDuplicateConfidence {
     if (movies.size < 2) return VodDuplicateConfidence.NONE
@@ -137,10 +148,18 @@ fun selectPreferredMovieVariant(
             movies.firstOrNull { it.id == preferredId }?.let { return it }
         }
     }
-    return preferredVodCandidates(movies, preferredAudioLanguage) {
-        vodVariantMetadata(it.name, it.categoryName)
-    }.maxWith(movieVariantComparator(preferenceMode, observations))
+    return rankMovieVariants(movies, preferenceMode, observations, preferredAudioLanguage).first()
 }
+
+private fun rankMovieVariants(
+    movies: List<Movie>,
+    preferenceMode: VodVariantPreferenceMode,
+    observations: Map<Long, VodVariantObservation>,
+    preferredAudioLanguage: String?
+): List<Movie> = rankVodCandidates(
+    movies, preferredAudioLanguage, { vodVariantMetadata(it.name, it.categoryName) },
+    movieVariantComparator(preferenceMode, observations)
+)
 
 fun movieQualityScore(movie: Movie): Int = movieQualityScore(
     listOf(movie.name, movie.containerExtension, movie.streamUrl).filterNotNull().joinToString(" ")
@@ -175,9 +194,8 @@ private fun buildGroupedMovie(
         observations = settings.observations,
         preferredAudioLanguage = settings.preferredAudioLanguage
     ) ?: group.first()
-    val orderedVariants = group
-        .sortedWith(movieVariantComparator(settings.preferenceMode, settings.observations).reversed())
-        .let { sorted -> listOf(selected) + sorted.filterNot { it.id == selected.id } }
+    val orderedVariants = rankMovieVariants(group, settings.preferenceMode, settings.observations, settings.preferredAudioLanguage)
+        .let { ranked -> listOf(selected) + ranked.filterNot { it.id == selected.id } }
     val variants = orderedVariants.map(::toVodMovieVariant)
     val favorite = group.any(Movie::isFavorite)
     val watchProgress = group.maxOf(Movie::watchProgress)
@@ -349,17 +367,19 @@ private fun normalizeTokenText(value: String): String {
         value
     }
         .lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
+        .replace(TOKEN_SEPARATOR_REGEX, " ")
+        .replace(WHITESPACE_REGEX, " ")
         .trim()
     return " $normalized "
 }
 
 private fun containsToken(normalizedValue: String, token: String): Boolean {
-    val normalizedToken = token.lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
-        .trim()
+    val normalizedToken = normalizedTokens.getOrPut(token) {
+        token.lowercase(Locale.ROOT)
+            .replace(TOKEN_SEPARATOR_REGEX, " ")
+            .replace(WHITESPACE_REGEX, " ")
+            .trim()
+    }
     if (normalizedToken.isBlank()) return false
     return normalizedValue.contains(" $normalizedToken ")
 }

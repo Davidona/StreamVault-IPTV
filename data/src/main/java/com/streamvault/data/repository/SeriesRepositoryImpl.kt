@@ -25,6 +25,7 @@ import com.streamvault.data.util.findSeriesGroups
 import com.streamvault.data.util.observeVodPresentationSettings
 import com.streamvault.data.util.pageVodGroups
 import com.streamvault.data.util.buildPresentedSeries
+import com.streamvault.data.util.presentSeriesGroup
 import com.streamvault.data.util.seriesLogicalGroupId
 import com.streamvault.domain.model.*
 import com.streamvault.domain.model.LegacyProvider as Provider
@@ -82,7 +83,8 @@ class SeriesRepositoryImpl @Inject constructor(
     private val seriesCategoryHydrationDao: SeriesCategoryHydrationDao,
     private val stalkerRequestCoordinator: StalkerRequestCoordinator,
     private val providerCapabilityResolver: ProviderCapabilityResolver,
-    private val typedProviderClientFactory: TypedProviderClientFactory
+    private val typedProviderClientFactory: TypedProviderClientFactory,
+    private val vodGroupIndex: VodGroupIndex
 ) : SeriesRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
@@ -1425,6 +1427,41 @@ class SeriesRepositoryImpl @Inject constructor(
         )
     }
 
+    /** Pages over stored duplicate groups. Null when the index is unavailable. */
+    private suspend fun indexedSeriesWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings,
+        hideProtected: Boolean,
+        hiddenCategories: Set<Long>
+    ): CursorWindowResult<Series>? {
+        val page = vodGroupIndex.page(
+            ContentType.SERIES,
+            VodGroupPageRequest(
+                providerId = query.providerId,
+                categoryId = query.categoryId,
+                hideProtected = hideProtected,
+                sortBy = query.sortBy.name,
+                hiddenCategoryIds = hiddenCategories,
+                includeLikely = settings.duplicateHandlingMode == VodDuplicateHandlingMode.GROUPED,
+                offset = query.offset,
+                limit = query.limit
+            )
+        ) ?: return null
+        val byId = getSeriesByIds(page.slots.flatMap { it.memberIds }).first().associateBy { it.id }
+        val items = page.slots.mapNotNull { slot ->
+            val members = slot.memberIds.mapNotNull(byId::get)
+                .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+            val confidence = slot.confidence
+            when {
+                members.isEmpty() -> null
+                members.size == 1 || confidence == null -> members.first()
+                else -> presentSeriesGroup(members, confidence, settings)
+            }
+        }
+        return CursorWindowResult(items = items, totalVisibleCount = page.totalCount, exhausted = true)
+    }
+
     private suspend fun fetchGroupedSeriesWindow(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
@@ -1434,6 +1471,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val hiddenCategories = if (query.categoryId == null) {
             preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.SERIES).first()
         } else emptySet()
+        indexedSeriesWindow(query, favoriteIds, settings, hideProtected, hiddenCategories)?.let { return it }
         val orderedRows = seriesDao.getGroupingRows(query.providerId, query.categoryId, hideProtected, query.sortBy.name)
             .asSequence()
             .filterNot { it.categoryId in hiddenCategories }

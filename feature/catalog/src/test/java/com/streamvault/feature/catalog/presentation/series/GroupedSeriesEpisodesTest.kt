@@ -21,6 +21,18 @@ class GroupedSeriesEpisodesTest {
         assertThat(result.series.seasons.single().episodes.last().seriesId).isEqualTo(2L)
     }
 
+    @Test
+    fun missingEpisodeComesFromTheFirstAlternateInVersionOrder() {
+        val selected = series(1L, 1..2)
+        val ranked = listOf(series(2L, 3..3), series(3L, 3..4))
+
+        val result = groupSeriesEpisodes(selected, ranked)
+        val episodes = result.series.seasons.single().episodes
+
+        assertThat(episodes.map { it.seriesId }).containsExactly(1L, 1L, 2L, 3L).inOrder()
+        assertThat(result.versions.getValue(EpisodeSlot(1, 3)).map { it.seriesId }).containsExactly(2L, 3L).inOrder()
+    }
+
     private fun series(id: Long, numbers: IntRange) = Series(
         id = id,
         name = "Russian Doll",

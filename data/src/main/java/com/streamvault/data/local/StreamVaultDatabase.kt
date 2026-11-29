@@ -12,7 +12,7 @@ import org.json.JSONObject
 import java.net.URI
 import java.security.MessageDigest
 
-internal const val STREAM_VAULT_DATABASE_VERSION = 96
+internal const val STREAM_VAULT_DATABASE_VERSION = 97
 
 @Database(
     entities = [
@@ -76,7 +76,9 @@ internal const val STREAM_VAULT_DATABASE_VERSION = 96
         M3uClassificationOverrideEntity::class,
         M3uCategoryClassificationRuleEntity::class,
         StremioAddonEntity::class,
-        StremioPlaybackHistoryEntity::class
+        StremioPlaybackHistoryEntity::class,
+        VodGroupMemberEntity::class,
+        VodGroupIndexStateEntity::class
     ],
     version = STREAM_VAULT_DATABASE_VERSION,
     exportSchema = true   // ← was false; schema JSON now tracked in version control
@@ -136,6 +138,7 @@ abstract class StreamVaultDatabase : RoomDatabase() {
     abstract fun m3uClassificationDao(): M3uClassificationDao
     abstract fun stremioAddonDao(): StremioAddonDao
     abstract fun stremioPlaybackHistoryDao(): StremioPlaybackHistoryDao
+    abstract fun vodGroupIndexDao(): VodGroupIndexDao
 
     companion object {
         val MIGRATION_1_2 = LegacyMigrationsV1To24.MIGRATION_1_2

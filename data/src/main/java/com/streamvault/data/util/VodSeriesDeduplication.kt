@@ -58,6 +58,11 @@ private val SERIES_QUALITY_CLEANUP_REGEX = Regex(
 )
 private val SERIES_NON_ASCII_REGEX = Regex("[^\\u0000-\\u007F]")
 private val SERIES_COMBINING_MARKS_REGEX = Regex("\\p{Mn}+")
+private val SERIES_TOKEN_SEPARATOR_REGEX = Regex("""[^a-z0-9]+""")
+private val SERIES_WHITESPACE_REGEX = Regex("""\s+""")
+private val SERIES_DIGITS_REGEX = Regex("""\d+""")
+// Tokens come from the fixed lists above, so this stays small.
+private val normalizedSeriesTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private data class SeriesDisplayYearCacheKey(
     val name: String,
@@ -87,6 +92,13 @@ internal fun findSeriesGroups(
     series, mode, ::seriesLogicalGroupId, { normalizedSeriesTitle(it.name) }, ::seriesDisplayYear,
     ::seriesDuplicateConfidence
 )
+
+/** Presents a group read from the stored index, whose membership and confidence are already decided. */
+internal fun presentSeriesGroup(
+    members: List<Series>,
+    confidence: VodDuplicateConfidence,
+    settings: VodPresentationSettings
+): Series = buildGroupedSeries(members, confidence, settings)
 
 fun seriesDuplicateConfidence(series: List<Series>): VodDuplicateConfidence {
     if (series.size < 2) return VodDuplicateConfidence.NONE
@@ -123,10 +135,18 @@ fun selectPreferredSeriesVariant(
             series.firstOrNull { it.id == preferredId }?.let { return it }
         }
     }
-    return preferredVodCandidates(series, preferredAudioLanguage) {
-        vodVariantMetadata(it.name, it.categoryName)
-    }.maxWith(seriesVariantComparator(preferenceMode, observations))
+    return rankSeriesVariants(series, preferenceMode, observations, preferredAudioLanguage).first()
 }
+
+private fun rankSeriesVariants(
+    series: List<Series>,
+    preferenceMode: VodVariantPreferenceMode,
+    observations: Map<Long, VodVariantObservation>,
+    preferredAudioLanguage: String?
+): List<Series> = rankVodCandidates(
+    series, preferredAudioLanguage, { vodVariantMetadata(it.name, it.categoryName) },
+    seriesVariantComparator(preferenceMode, observations)
+)
 
 fun seriesLogicalGroupId(series: Series): String {
     val tmdbId = series.tmdbId?.takeIf { it > 0L }
@@ -144,16 +164,19 @@ private fun buildGroupedSeries(
         ?: settings.preferredVariants.entries.firstOrNull { (key, id) ->
             key.startsWith(group.first().providerId.toString() + "|series:") && group.any { it.id == id }
         }?.value
+    // settings.observations holds playback history for movies only, keyed by movie id. Series ids are
+    // a separate id space, so reading it here would rank a series by an unrelated movie's history.
+    // Series get no reliability score until series playback history is recorded under its own key.
     val selected = selectPreferredSeriesVariant(
         series = group,
         preferenceMode = settings.preferenceMode,
         preferredSeriesId = preferredSeriesId,
-        observations = settings.observations,
+        observations = emptyMap(),
         preferredAudioLanguage = settings.preferredAudioLanguage
     ) ?: group.first()
-    val orderedVariants = group
-        .sortedWith(seriesVariantComparator(settings.preferenceMode, settings.observations).reversed())
-        .let { sorted -> listOf(selected) + sorted.filterNot { it.id == selected.id } }
+    // Grouped series detail merges episodes in this order, so it is also each episode's fallback order.
+    val orderedVariants = rankSeriesVariants(group, settings.preferenceMode, emptyMap(), settings.preferredAudioLanguage)
+        .let { ranked -> listOf(selected) + ranked.filterNot { it.id == selected.id } }
     val variants = orderedVariants.map(::toVodSeriesVariant)
 
     return selected.copy(
@@ -318,16 +341,16 @@ private fun normalizeSeriesTokenText(value: String): String {
         value
     }
         .lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
+        .replace(SERIES_TOKEN_SEPARATOR_REGEX, " ")
+        .replace(SERIES_WHITESPACE_REGEX, " ")
         .trim()
     return " $normalized "
 }
 
 private fun containsSeriesToken(normalizedValue: String, token: String): Boolean {
-    val normalizedToken = token.lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .trim()
+    val normalizedToken = normalizedSeriesTokens.getOrPut(token) {
+        token.lowercase(Locale.ROOT).replace(SERIES_TOKEN_SEPARATOR_REGEX, " ").trim()
+    }
     return normalizedValue.contains(" $normalizedToken ")
 }
 
@@ -335,7 +358,7 @@ private fun runtimeMinutes(value: String?): Int? = value
     ?.trim()
     ?.takeIf { it.isNotBlank() }
     ?.let { raw ->
-        raw.toIntOrNull() ?: Regex("""\d+""").find(raw)?.value?.toIntOrNull()
+        raw.toIntOrNull() ?: SERIES_DIGITS_REGEX.find(raw)?.value?.toIntOrNull()
     }
 
 private fun Int?.orZero(): Int = this ?: 0
