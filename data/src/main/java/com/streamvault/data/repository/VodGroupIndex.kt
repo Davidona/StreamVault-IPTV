@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -100,9 +101,9 @@ class RoomVodGroupIndex @Inject constructor(
         val state = dao.getState(providerId, type.name)
         if (state == null || state.builtAt == 0L) {
             rebuild(providerId, type)
-            return (dao.getState(providerId, type.name)?.builtAt ?: 0L) > 0L
+            return (dao.getState(providerId, type.name)?.builtAt ?: 0L) != 0L
         }
-        if (state.dirty) {
+        if (state.needsRebuild()) {
             scope.launch {
                 try {
                     rebuild(providerId, type)
@@ -119,10 +120,13 @@ class RoomVodGroupIndex @Inject constructor(
     internal suspend fun rebuild(providerId: Long, type: ContentType) {
         locks.getOrPut("$providerId:${type.name}") { Mutex() }.withLock {
             val before = dao.getState(providerId, type.name)
-            if (before != null && before.builtAt > 0L && !before.dirty) return
+            if (before != null && before.builtAt != 0L && !before.needsRebuild()) return
             // Clear the flag before reading rows. A write after this point sets it again, so the
             // next browse rebuilds; a write is never lost to a rebuild that read older rows.
-            dao.upsertState(VodGroupIndexStateEntity(providerId, type.name, dirty = false, builtAt = before?.builtAt ?: 0L))
+            // builtAt stays negative until the new groups are committed, so a rebuild cut short by
+            // process death is run again instead of leaving old groups marked current.
+            val unfinished = -abs(before?.builtAt ?: 0L)
+            dao.upsertState(VodGroupIndexStateEntity(providerId, type.name, dirty = false, builtAt = unfinished))
             try {
                 val startedAt = System.nanoTime()
                 val members = withContext(Dispatchers.Default) { computeMembers(providerId, type) }
@@ -142,6 +146,9 @@ class RoomVodGroupIndex @Inject constructor(
             }
         }
     }
+
+    /** A negative [VodGroupIndexStateEntity.builtAt] is a rebuild that has not committed. */
+    private fun VodGroupIndexStateEntity.needsRebuild(): Boolean = dirty || builtAt < 0L
 
     private suspend fun computeMembers(providerId: Long, type: ContentType): List<VodGroupMemberEntity> =
         when (type) {

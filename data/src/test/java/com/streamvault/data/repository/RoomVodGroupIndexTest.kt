@@ -126,6 +126,25 @@ class RoomVodGroupIndexTest {
     }
 
     @Test
+    fun rebuildCutShortByProcessDeathRunsAgain() = runBlocking<Unit> {
+        val ids = insertTempleGrandinFarApart()
+        index.page(ContentType.MOVIE, request())!!
+        val added = database.movieDao().insert(
+            MovieEntity(name = "4K-NF - Temple Grandin (2010)", streamId = 9, providerId = PROVIDER, tmdbId = 33602, addedAt = 1)
+        )
+        // What a rebuild leaves behind if the process dies before it commits the new groups.
+        val stateDao = database.vodGroupIndexDao()
+        val state = stateDao.getState(PROVIDER, "MOVIE")!!
+        stateDao.upsertState(state.copy(dirty = false, builtAt = -state.builtAt))
+
+        index.rebuild(PROVIDER, ContentType.MOVIE)
+
+        assertThat(stateDao.getState(PROVIDER, "MOVIE")!!.builtAt).isGreaterThan(0L)
+        val temple = index.page(ContentType.MOVIE, request(limit = 100))!!.slots.filter { slot -> slot.memberIds.any(ids::contains) }
+        assertThat(temple.single().memberIds).containsExactlyElementsIn(ids + added)
+    }
+
+    @Test
     fun seriesCopiesWithAndWithoutCountrySuffixAreOneSlot() = runBlocking<Unit> {
         val dao = database.seriesDao()
         val ids = listOf("4K-NF - Russian Doll (US)", "EN - Russian Doll (US)", "NF - Russian Doll (US)", "AR-SUBS - Russian Doll")

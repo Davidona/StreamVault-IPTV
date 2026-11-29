@@ -34,7 +34,8 @@ data class VodGroupMemberEntity(
 
 /**
  * Build state of [VodGroupMemberEntity] rows for one provider and content type.
- * `built_at = 0` means the index has never finished building. Triggers on `movies` and `series`
+ * `built_at = 0` means the index has never finished building; a negative value means a rebuild
+ * started and has not committed. Triggers on `movies` and `series`
  * set `dirty = 1` when a column that grouping reads changes.
  */
 @Entity(
