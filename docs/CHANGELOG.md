@@ -22,7 +22,8 @@ All notable product changes are recorded in this document.
 - Added an offer to switch channels and record when "Record now" is refused because the channel you're watching uses the account's last connection.
 
 ### Changed
-- Simplified VOD controls by moving chapter navigation to the chapter list and using Back to dismiss the controls and side sheets.
+- Redesigned VOD playback controls with video and audio format badges, an estimated finish time, and direct skips between chapters and episodes.
+- Moved audio, subtitles, playback settings, chapters, and episodes into matching side panels. Back returns focus to the control that opened the panel.
 - The aspect-ratio indicator now appears only after a manual change.
 - Changed the provider guide setting "Skip" so it only skips the provider's own guide; external guide sources you added keep refreshing and new channels still get guide data.
 - Playback, live rewind, recordings and Live Channels no longer write the video they stream into the app's disk cache. Each live segment used to be stored there, which wasted disk writes and pushed out the app's other cached data.
@@ -31,6 +32,8 @@ All notable product changes are recorded in this document.
 - Fixed recordings of the channel you're watching opening a second provider connection when the provider's stream link changed between playback and recording, which failed on 1-connection accounts.
 - Fixed Trakt history sync aborting for accounts with more than 5,000 plays. Sync now reads up to 100,000 plays and waits for all pages before importing or uploading.
 - Centered the VOD timeline thumb on the track and kept the track alignment stable as focus changes.
+- Kept VOD settings reachable on narrow screens and aligned seek feedback and season navigation in right-to-left layouts.
+- Fixed chapter navigation when the video lists chapter starts without end times.
 - Kept D-pad focus inside the VOD playback settings sheet and restored Left/Right seeking when VOD opens. While the Resume prompt is open, those keys move between the prompt's buttons.
 - Applied the audio output preference during playback. Prefer passthrough tries the platform renderer first, and Disable passthrough decodes audio to PCM.
 - Fixed the app crashing when a scheduled recording could not start (provider offline, unsupported stream, or recording folder unavailable); the recording is now marked as failed instead.
