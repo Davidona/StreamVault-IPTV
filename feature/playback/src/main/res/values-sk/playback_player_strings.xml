@@ -77,8 +77,8 @@
     <string name="player_close_chapters">Zavrieť kapitoly</string>
     <string name="player_previous_chapter">Predchádzajúca kapitola</string>
     <string name="player_next_chapter">Ďalšia kapitola</string>
-    <string name="player_rewind_10_seconds">Pretočiť o 10 sekúnd vzad</string>
-    <string name="player_forward_10_seconds">Pretočiť o 10 sekúnd vpred</string>
+    <string name="player_rewind_10_seconds">Späť o 10 s</string>
+    <string name="player_forward_10_seconds">Vpred o 10 s</string>
     <string name="player_vod_timeline">Časová os VOD</string>
     <string name="player_close_controls">Zavrieť ovládacie prvky</string>
     <string name="player_back_to_menu">Späť do ponuky</string>
@@ -368,7 +368,7 @@
     <string name="player_no_stream_url">Nebola k dispozícii žiadna prehrateľná adresa URL streamu.</string>
     <string name="player_provider_type_m3u">Zoznam M3U</string>
     <string name="player_aspect_fit">Prispôsobiť</string>
-    <string name="player_aspect_stretch">Natiahnuť</string>
+    <string name="player_aspect_stretch">Roztiahnuť</string>
     <string name="player_aspect_zoom">Priblížiť</string>
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Preklad naživo nie je dostupný: %1$s</string>
@@ -398,4 +398,7 @@
     <string name="player_recording_failure_time_limit">Dosiahol sa denný limit Androidu 6 hodín na nahrávanie na pozadí.</string>
     <string name="player_recording_scheduled_time_limit_notice">Nahrávanie naplánované: %1$s. Android obmedzuje nahrávanie na pozadí na 6 hodín denne, takže sa môže zastaviť predčasne. Otvorením aplikácie sa limit obnoví.</string>
     <string name="player_recording_started_time_limit_notice">Nahrávanie spustené pre %1$s. Android obmedzuje nahrávanie na pozadí na 6 hodín denne, takže sa môže zastaviť predčasne. Otvorením aplikácie sa limit obnoví.</string>
+    <string name="player_season_label">Séria %1$d</string>
+    <string name="player_episode_label">Epizóda %1$d</string>
+    <string name="player_vod_ends_at">Skončí o %1$s</string>
 </resources>

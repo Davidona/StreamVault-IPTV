@@ -425,4 +425,7 @@
     <string name="player_recording_failure_time_limit">Đã đạt giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền.</string>
     <string name="player_recording_scheduled_time_limit_notice">Đã lên lịch ghi: %1$s. Android giới hạn việc ghi trong nền ở mức 6 giờ mỗi ngày, vì vậy bản ghi có thể dừng sớm. Mở ứng dụng sẽ đặt lại giới hạn.</string>
     <string name="player_recording_started_time_limit_notice">Đã bắt đầu ghi cho %1$s. Android giới hạn việc ghi trong nền ở mức 6 giờ mỗi ngày, vì vậy bản ghi có thể dừng sớm. Mở ứng dụng sẽ đặt lại giới hạn.</string>
+    <string name="player_season_label">Phần %1$d</string>
+    <string name="player_episode_label">Tập %1$d</string>
+    <string name="player_vod_ends_at">Kết thúc lúc %1$s</string>
 </resources>

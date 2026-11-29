@@ -365,7 +365,7 @@
     <string name="player_no_stream_url">沒有可播放的串流 URL。</string>
     <string name="player_provider_type_m3u">M3U 播放清單</string>
     <string name="player_aspect_fit">符合</string>
-    <string name="player_aspect_stretch">延展</string>
+    <string name="player_aspect_stretch">延伸</string>
     <string name="player_aspect_zoom">縮放</string>
     <string name="player_subtitle_source_stream">串流</string>
     <string name="player_live_translation_unavailable">即時翻譯無法使用：%1$s</string>
@@ -395,4 +395,7 @@
     <string name="player_recording_failure_time_limit">已達到 Android 背景錄影每天 6 小時的上限。</string>
     <string name="player_recording_scheduled_time_limit_notice">已預約錄影：%1$s。Android 將背景錄影限制為每天 6 小時，因此錄影可能提前停止。開啟應用程式會重設該上限。</string>
     <string name="player_recording_started_time_limit_notice">已開始為 %1$s 錄影。Android 將背景錄影限制為每天 6 小時，因此錄影可能提前停止。開啟應用程式會重設該上限。</string>
+    <string name="player_season_label">第 %1$d 季</string>
+    <string name="player_episode_label">第 %1$d 集</string>
+    <string name="player_vod_ends_at">結束於 %1$s</string>
 </resources>

@@ -429,4 +429,7 @@
     <string name="player_recording_failure_time_limit">تم بلوغ حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية.</string>
     <string name="player_recording_scheduled_time_limit_notice">تمت جدولة التسجيل: %1$s. يحدّ Android التسجيل في الخلفية بـ 6 ساعات يوميًا، لذا قد يتوقف مبكرًا. يؤدي فتح التطبيق إلى إعادة ضبط الحد.</string>
     <string name="player_recording_started_time_limit_notice">بدأ التسجيل لـ %1$s. يحدّ Android التسجيل في الخلفية بـ 6 ساعات يوميًا، لذا قد يتوقف مبكرًا. يؤدي فتح التطبيق إلى إعادة ضبط الحد.</string>
+    <string name="player_season_label">الموسم %1$d</string>
+    <string name="player_episode_label">الحلقة %1$d</string>
+    <string name="player_vod_ends_at">ينتهي في %1$s</string>
 </resources>

@@ -238,7 +238,7 @@
     <string name="player_subtitle_delay_current">Huidige vertraging: %1$+d ms</string>
     <string name="player_subtitle_load_from_device">SRT van apparaat laden</string>
     <string name="player_subtitle_search_languages_hint">Kies een taal en selecteer vervolgens een versie.</string>
-    <string name="player_rewind_10_seconds">10 seconden terugspoelen</string>
+    <string name="player_rewind_10_seconds">10 s terug</string>
     <string name="player_vod_timeline">VOD-tijdlijn</string>
     <string name="player_chapter_count">%1$d hoofdstukken</string>
     <string name="player_playback_settings">Afspeelinstellingen</string>
@@ -247,7 +247,7 @@
     <string name="player_close_playback_settings">Afspeelinstellingen sluiten</string>
     <string name="player_diagnostics_frame_rate">Framerate</string>
     <string name="player_subtitle_search_signed_out">U kunt zoeken zonder in te loggen als anonieme toegang is ingeschakeld. Log in om de downloadlimiet van uw account te gebruiken.</string>
-    <string name="player_forward_10_seconds">10 seconden vooruitspoelen</string>
+    <string name="player_forward_10_seconds">10 s vooruit</string>
     <string name="player_subtitle_search_open_settings">Account verbinden (optioneel)</string>
     <string name="player_chapters">Hoofdstukken</string>
     <string name="epg_catchup_available_unknown">Inhalen beschikbaar</string>
@@ -375,9 +375,9 @@
     <string name="player_stremio_invalid_headers">De geselecteerde add-onstream leverde ongeldige mediaverzoekheaders.</string>
     <string name="player_no_stream_url">Er was geen afspeelbare stream-URL beschikbaar.</string>
     <string name="player_provider_type_m3u">M3U-afspeellijst</string>
-    <string name="player_aspect_fit">Passend</string>
+    <string name="player_aspect_fit">Aanpassen</string>
     <string name="player_aspect_stretch">Uitrekken</string>
-    <string name="player_aspect_zoom">Zoomen</string>
+    <string name="player_aspect_zoom">Zoom</string>
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Livevertaling niet beschikbaar: %1$s</string>
     <string name="player_live_translation_service_error">servicefout</string>
@@ -406,4 +406,7 @@
     <string name="player_recording_failure_time_limit">De dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond is bereikt.</string>
     <string name="player_recording_scheduled_time_limit_notice">Opname gepland: %1$s. Android beperkt opnemen op de achtergrond tot 6 uur per dag, dus de opname kan vroegtijdig stoppen. Door de app te openen wordt de limiet gereset.</string>
     <string name="player_recording_started_time_limit_notice">Opname gestart voor %1$s. Android beperkt opnemen op de achtergrond tot 6 uur per dag, dus de opname kan vroegtijdig stoppen. Door de app te openen wordt de limiet gereset.</string>
+    <string name="player_season_label">Seizoen %1$d</string>
+    <string name="player_episode_label">Aflevering %1$d</string>
+    <string name="player_vod_ends_at">Eindigt om %1$s</string>
 </resources>

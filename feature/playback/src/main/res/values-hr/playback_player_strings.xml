@@ -76,8 +76,8 @@
     <string name="player_close_chapters">Zatvori poglavlja</string>
     <string name="player_previous_chapter">Prethodno poglavlje</string>
     <string name="player_next_chapter">Sljedeće poglavlje</string>
-    <string name="player_rewind_10_seconds">Premotaj 10 sekundi unatrag</string>
-    <string name="player_forward_10_seconds">Premotaj 10 sekundi naprijed</string>
+    <string name="player_rewind_10_seconds">Natrag 10 s</string>
+    <string name="player_forward_10_seconds">Naprijed 10 s</string>
     <string name="player_vod_timeline">VOD vremenska crta</string>
     <string name="player_close_controls">Zatvori kontrole</string>
     <string name="player_back_to_menu">Natrag na izbornik</string>
@@ -397,4 +397,7 @@
     <string name="player_recording_failure_time_limit">Dosegnuto je Androidovo dnevno ograničenje od 6 sati za snimanje u pozadini.</string>
     <string name="player_recording_scheduled_time_limit_notice">Snimanje zakazano: %1$s. Android ograničava snimanje u pozadini na 6 sati dnevno, pa se može prijevremeno zaustaviti. Otvaranjem aplikacije ograničenje se poništava.</string>
     <string name="player_recording_started_time_limit_notice">Snimanje je započelo za %1$s. Android ograničava snimanje u pozadini na 6 sati dnevno, pa se može prijevremeno zaustaviti. Otvaranjem aplikacije ograničenje se poništava.</string>
+    <string name="player_season_label">Sezona %1$d</string>
+    <string name="player_episode_label">Epizoda %1$d</string>
+    <string name="player_vod_ends_at">Završava u %1$s</string>
 </resources>

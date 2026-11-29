@@ -406,4 +406,7 @@
     <string name="player_recording_failure_time_limit">已达到 Android 后台录制每天 6 小时的上限。</string>
     <string name="player_recording_scheduled_time_limit_notice">已预约录制：%1$s。Android 将后台录制限制为每天 6 小时，因此录制可能提前停止。打开应用会重置该上限。</string>
     <string name="player_recording_started_time_limit_notice">已开始为 %1$s 录制。Android 将后台录制限制为每天 6 小时，因此录制可能提前停止。打开应用会重置该上限。</string>
+    <string name="player_season_label">第 %1$d 季</string>
+    <string name="player_episode_label">第 %1$d 集</string>
+    <string name="player_vod_ends_at">结束于 %1$s</string>
 </resources>

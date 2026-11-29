@@ -414,4 +414,7 @@
     <string name="player_recording_failure_time_limit">ถึงขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลังแล้ว</string>
     <string name="player_recording_scheduled_time_limit_notice">กำหนดเวลาบันทึกแล้ว: %1$s Android จำกัดการบันทึกในเบื้องหลังไว้ที่ 6 ชั่วโมงต่อวัน จึงอาจหยุดก่อนกำหนด การเปิดแอปจะรีเซ็ตขีดจำกัด</string>
     <string name="player_recording_started_time_limit_notice">เริ่มบันทึกสำหรับ %1$s Android จำกัดการบันทึกในเบื้องหลังไว้ที่ 6 ชั่วโมงต่อวัน จึงอาจหยุดก่อนกำหนด การเปิดแอปจะรีเซ็ตขีดจำกัด</string>
+    <string name="player_season_label">ซีซัน %1$d</string>
+    <string name="player_episode_label">ตอนที่ %1$d</string>
+    <string name="player_vod_ends_at">จบเวลา %1$s</string>
 </resources>

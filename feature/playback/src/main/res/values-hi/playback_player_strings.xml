@@ -385,7 +385,7 @@
     <string name="player_no_stream_url">चलाने योग्य कोई स्ट्रीम URL उपलब्ध नहीं था।</string>
     <string name="player_provider_type_m3u">M3U प्लेलिस्ट</string>
     <string name="player_aspect_fit">फ़िट</string>
-    <string name="player_aspect_stretch">स्ट्रेच</string>
+    <string name="player_aspect_stretch">खींचें</string>
     <string name="player_aspect_zoom">ज़ूम</string>
     <string name="player_subtitle_source_stream">स्ट्रीम</string>
     <string name="player_live_translation_unavailable">लाइव अनुवाद उपलब्ध नहीं है: %1$s</string>
@@ -415,4 +415,7 @@
     <string name="player_recording_failure_time_limit">बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा पूरी हो गई।</string>
     <string name="player_recording_scheduled_time_limit_notice">रिकॉर्डिंग शेड्यूल की गई: %1$s। Android बैकग्राउंड रिकॉर्डिंग को प्रतिदिन 6 घंटे तक सीमित करता है, इसलिए यह समय से पहले रुक सकती है। ऐप खोलने से सीमा रीसेट हो जाती है।</string>
     <string name="player_recording_started_time_limit_notice">%1$s के लिए रिकॉर्डिंग शुरू हुई। Android बैकग्राउंड रिकॉर्डिंग को प्रतिदिन 6 घंटे तक सीमित करता है, इसलिए यह समय से पहले रुक सकती है। ऐप खोलने से सीमा रीसेट हो जाती है।</string>
+    <string name="player_season_label">सीज़न %1$d</string>
+    <string name="player_episode_label">एपिसोड %1$d</string>
+    <string name="player_vod_ends_at">%1$s पर समाप्त</string>
 </resources>

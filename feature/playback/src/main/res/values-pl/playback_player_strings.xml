@@ -230,8 +230,8 @@
     <string name="player_close_chapters">Zamknij rozdziały</string>
     <string name="player_previous_chapter">Poprzedni rozdział</string>
     <string name="player_next_chapter">Następny rozdział</string>
-    <string name="player_rewind_10_seconds">Przewiń 10 sekund do tyłu</string>
-    <string name="player_forward_10_seconds">Przewiń 10 sekund do przodu</string>
+    <string name="player_rewind_10_seconds">Cofnij 10 s</string>
+    <string name="player_forward_10_seconds">Do przodu 10 s</string>
     <string name="player_vod_timeline">Oś czasu VOD</string>
     <string name="player_close_controls">Zamknij elementy sterujące</string>
     <string name="player_back_to_menu">Powrót do menu</string>
@@ -408,4 +408,7 @@
     <string name="player_recording_failure_time_limit">Osiągnięto dzienny limit Androida wynoszący 6 godzin nagrywania w tle.</string>
     <string name="player_recording_scheduled_time_limit_notice">Zaplanowano nagrywanie: %1$s. Android ogranicza nagrywanie w tle do 6 godzin dziennie, więc może się ono zakończyć przedwcześnie. Otwarcie aplikacji resetuje limit.</string>
     <string name="player_recording_started_time_limit_notice">Rozpoczęto nagrywanie dla %1$s. Android ogranicza nagrywanie w tle do 6 godzin dziennie, więc może się ono zakończyć przedwcześnie. Otwarcie aplikacji resetuje limit.</string>
+    <string name="player_season_label">Sezon %1$d</string>
+    <string name="player_episode_label">Odcinek %1$d</string>
+    <string name="player_vod_ends_at">Koniec o %1$s</string>
 </resources>

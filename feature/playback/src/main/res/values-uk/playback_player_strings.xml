@@ -244,8 +244,8 @@
     <string name="player_close_chapters">Закрити розділи</string>
     <string name="player_previous_chapter">Попередній розділ</string>
     <string name="player_next_chapter">Наступний розділ</string>
-    <string name="player_rewind_10_seconds">Перемотати на 10 секунд назад</string>
-    <string name="player_forward_10_seconds">Перемотати на 10 секунд уперед</string>
+    <string name="player_rewind_10_seconds">Назад 10 с</string>
+    <string name="player_forward_10_seconds">Уперед 10 с</string>
     <string name="player_vod_timeline">Таймлайн VOD</string>
     <string name="player_close_controls">Закрити керування</string>
     <string name="player_back_to_menu">Назад до меню</string>
@@ -396,7 +396,7 @@
     <string name="player_stremio_invalid_headers">Потік вибраного додатка надав недійсні заголовки медіазапиту.</string>
     <string name="player_no_stream_url">Немає доступної URL-адреси потоку для відтворення.</string>
     <string name="player_provider_type_m3u">Плейлист M3U</string>
-    <string name="player_aspect_fit">Вписати</string>
+    <string name="player_aspect_fit">Вмістити</string>
     <string name="player_aspect_stretch">Розтягнути</string>
     <string name="player_aspect_zoom">Збільшити</string>
     <string name="player_subtitle_source_stream">Потік</string>
@@ -427,4 +427,7 @@
     <string name="player_recording_failure_time_limit">Досягнуто добового ліміту Android у 6 годин на запис у фоновому режимі.</string>
     <string name="player_recording_scheduled_time_limit_notice">Запис заплановано: %1$s. Android обмежує запис у фоновому режимі 6 годинами на добу, тому він може зупинитися достроково. Відкриття застосунку скидає ліміт.</string>
     <string name="player_recording_started_time_limit_notice">Запис розпочато для %1$s. Android обмежує запис у фоновому режимі 6 годинами на добу, тому він може зупинитися достроково. Відкриття застосунку скидає ліміт.</string>
+    <string name="player_season_label">Сезон %1$d</string>
+    <string name="player_episode_label">Епізод %1$d</string>
+    <string name="player_vod_ends_at">Закінчиться о %1$s</string>
 </resources>

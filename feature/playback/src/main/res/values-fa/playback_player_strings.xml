@@ -384,8 +384,8 @@
     <string name="player_stremio_invalid_headers">جریان افزونه انتخاب‌شده سرآیندهای درخواست رسانه نامعتبر ارائه کرد.</string>
     <string name="player_no_stream_url">نشانی جریان قابل پخشی در دسترس نبود.</string>
     <string name="player_provider_type_m3u">فهرست پخش M3U</string>
-    <string name="player_aspect_fit">جا دادن</string>
-    <string name="player_aspect_stretch">کشیدن</string>
+    <string name="player_aspect_fit">متناسب</string>
+    <string name="player_aspect_stretch">کشیده</string>
     <string name="player_aspect_zoom">بزرگ‌نمایی</string>
     <string name="player_subtitle_source_stream">جریان</string>
     <string name="player_live_translation_unavailable">ترجمه زنده در دسترس نیست: %1$s</string>
@@ -415,4 +415,7 @@
     <string name="player_recording_failure_time_limit">محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه به پایان رسید.</string>
     <string name="player_recording_scheduled_time_limit_notice">ضبط زمانبندی شد: %1$s. Android ضبط در پس‌زمینه را به ۶ ساعت در روز محدود می‌کند، بنابراین ممکن است زودتر متوقف شود. باز کردن برنامه این محدودیت را بازنشانی می‌کند.</string>
     <string name="player_recording_started_time_limit_notice">ضبط برای %1$s آغاز شد. Android ضبط در پس‌زمینه را به ۶ ساعت در روز محدود می‌کند، بنابراین ممکن است زودتر متوقف شود. باز کردن برنامه این محدودیت را بازنشانی می‌کند.</string>
+    <string name="player_season_label">سیزن %1$d</string>
+    <string name="player_episode_label">قسمت %1$d</string>
+    <string name="player_vod_ends_at">پایان در %1$s</string>
 </resources>

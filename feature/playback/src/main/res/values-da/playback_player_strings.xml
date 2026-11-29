@@ -251,8 +251,8 @@
     <string name="player_vod_timeline">VOD-tidslinje</string>
     <string name="player_aspect_ratio">Billedformat</string>
     <string name="player_track_live_translation">Realtidsoversættelse</string>
-    <string name="player_rewind_10_seconds">Spol 10 sekunder tilbage</string>
-    <string name="player_forward_10_seconds">Spol 10 sekunder frem</string>
+    <string name="player_rewind_10_seconds">Spol 10 s tilbage</string>
+    <string name="player_forward_10_seconds">Spol 10 s frem</string>
     <string name="player_diagnostics_stream_bitrate">Stream-bitrate</string>
     <string name="player_diagnostics_bandwidth_estimate">Netværksbåndbredde</string>
     <string name="player_diagnostics_frame_rate">Billedhastighed</string>
@@ -406,4 +406,7 @@
     <string name="player_recording_failure_time_limit">Androids daglige grænse på 6 timer for optagelse i baggrunden blev nået.</string>
     <string name="player_recording_scheduled_time_limit_notice">Optagelse planlagt: %1$s. Android begrænser optagelse i baggrunden til 6 timer om dagen, så den kan stoppe for tidligt. Når appen åbnes, nulstilles grænsen.</string>
     <string name="player_recording_started_time_limit_notice">Optagelse startet for %1$s. Android begrænser optagelse i baggrunden til 6 timer om dagen, så den kan stoppe for tidligt. Når appen åbnes, nulstilles grænsen.</string>
+    <string name="player_season_label">Sæson %1$d</string>
+    <string name="player_episode_label">Afsnit %1$d</string>
+    <string name="player_vod_ends_at">Slutter kl. %1$s</string>
 </resources>

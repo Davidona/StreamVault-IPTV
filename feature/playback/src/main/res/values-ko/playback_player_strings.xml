@@ -425,4 +425,7 @@
     <string name="player_recording_failure_time_limit">백그라운드 녹화에 대한 Android의 하루 6시간 한도에 도달했습니다.</string>
     <string name="player_recording_scheduled_time_limit_notice">녹화 예약됨: %1$s. Android는 백그라운드 녹화를 하루 6시간으로 제한하므로 일찍 중지될 수 있습니다. 앱을 열면 한도가 초기화됩니다.</string>
     <string name="player_recording_started_time_limit_notice">%1$s 녹화를 시작했습니다. Android는 백그라운드 녹화를 하루 6시간으로 제한하므로 일찍 중지될 수 있습니다. 앱을 열면 한도가 초기화됩니다.</string>
+    <string name="player_season_label">시즌 %1$d</string>
+    <string name="player_episode_label">에피소드 %1$d</string>
+    <string name="player_vod_ends_at">%1$s에 종료</string>
 </resources>

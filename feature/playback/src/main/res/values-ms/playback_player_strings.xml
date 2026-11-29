@@ -74,8 +74,8 @@
     <string name="player_close_chapters">Tutup bab</string>
     <string name="player_previous_chapter">Bab sebelumnya</string>
     <string name="player_next_chapter">Bab seterusnya</string>
-    <string name="player_rewind_10_seconds">Putar balik 10 saat</string>
-    <string name="player_forward_10_seconds">Mara 10 saat</string>
+    <string name="player_rewind_10_seconds">Undur 10 s</string>
+    <string name="player_forward_10_seconds">Maju 10 s</string>
     <string name="player_vod_timeline">Garis masa VOD</string>
     <string name="player_close_controls">Tutup kawalan</string>
     <string name="player_back_to_menu">Kembali ke menu</string>
@@ -395,4 +395,7 @@
     <string name="player_recording_failure_time_limit">Had harian Android sebanyak 6 jam untuk rakaman di latar belakang telah dicapai.</string>
     <string name="player_recording_scheduled_time_limit_notice">Rakaman dijadualkan: %1$s. Android mengehadkan rakaman di latar belakang kepada 6 jam sehari, jadi rakaman mungkin berhenti awal. Membuka apl akan menetapkan semula had tersebut.</string>
     <string name="player_recording_started_time_limit_notice">Rakaman dimulakan untuk %1$s. Android mengehadkan rakaman di latar belakang kepada 6 jam sehari, jadi rakaman mungkin berhenti awal. Membuka apl akan menetapkan semula had tersebut.</string>
+    <string name="player_season_label">Musim %1$d</string>
+    <string name="player_episode_label">Episod %1$d</string>
+    <string name="player_vod_ends_at">Tamat pada %1$s</string>
 </resources>

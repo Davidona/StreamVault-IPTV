@@ -395,7 +395,7 @@
     <string name="player_no_stream_url">再生可能なストリーム URL がありませんでした。</string>
     <string name="player_provider_type_m3u">M3U プレイリスト</string>
     <string name="player_aspect_fit">フィット</string>
-    <string name="player_aspect_stretch">ストレッチ</string>
+    <string name="player_aspect_stretch">引き伸ばし</string>
     <string name="player_aspect_zoom">ズーム</string>
     <string name="player_subtitle_source_stream">ストリーム</string>
     <string name="player_live_translation_unavailable">リアルタイム翻訳を利用できません: %1$s</string>
@@ -425,4 +425,7 @@
     <string name="player_recording_failure_time_limit">バックグラウンド録画に対する Android の 1 日 6 時間の上限に達しました。</string>
     <string name="player_recording_scheduled_time_limit_notice">録画を予約しました: %1$s。Android ではバックグラウンド録画が 1 日 6 時間に制限されているため、途中で停止する可能性があります。アプリを開くと上限はリセットされます。</string>
     <string name="player_recording_started_time_limit_notice">%1$s の録画を開始しました。Android ではバックグラウンド録画が 1 日 6 時間に制限されているため、途中で停止する可能性があります。アプリを開くと上限はリセットされます。</string>
+    <string name="player_season_label">シーズン %1$d</string>
+    <string name="player_episode_label">エピソード %1$d</string>
+    <string name="player_vod_ends_at">%1$s に終了</string>
 </resources>

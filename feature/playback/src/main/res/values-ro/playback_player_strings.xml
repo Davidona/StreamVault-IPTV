@@ -238,8 +238,8 @@
     <string name="player_close_chapters">Închideți capitolele</string>
     <string name="player_previous_chapter">Capitolul anterior</string>
     <string name="player_next_chapter">Capitolul următor</string>
-    <string name="player_rewind_10_seconds">Derulați înapoi 10 secunde</string>
-    <string name="player_forward_10_seconds">Derulați înainte 10 secunde</string>
+    <string name="player_rewind_10_seconds">Înapoi 10 s</string>
+    <string name="player_forward_10_seconds">Înainte 10 s</string>
     <string name="player_vod_timeline">Cronologie VOD</string>
     <string name="player_close_controls">Închideți controalele</string>
     <string name="player_back_to_menu">Înapoi la meniu</string>
@@ -378,7 +378,7 @@
     <string name="player_provider_type_m3u">Listă M3U</string>
     <string name="player_aspect_fit">Potrivire</string>
     <string name="player_aspect_stretch">Întindere</string>
-    <string name="player_aspect_zoom">Mărire</string>
+    <string name="player_aspect_zoom">Zoom</string>
     <string name="player_subtitle_source_stream">Flux</string>
     <string name="player_live_translation_unavailable">Traducerea în timp real nu este disponibilă: %1$s</string>
     <string name="player_live_translation_service_error">eroare de serviciu</string>
@@ -407,4 +407,7 @@
     <string name="player_recording_failure_time_limit">A fost atinsă limita zilnică Android de 6 ore pentru înregistrarea în fundal.</string>
     <string name="player_recording_scheduled_time_limit_notice">Înregistrare programată: %1$s. Android limitează înregistrarea în fundal la 6 ore pe zi, așa că se poate opri prematur. Deschiderea aplicației resetează limita.</string>
     <string name="player_recording_started_time_limit_notice">Înregistrarea a început pentru %1$s. Android limitează înregistrarea în fundal la 6 ore pe zi, așa că se poate opri prematur. Deschiderea aplicației resetează limita.</string>
+    <string name="player_season_label">Sezonul %1$d</string>
+    <string name="player_episode_label">Episodul %1$d</string>
+    <string name="player_vod_ends_at">Se termină la %1$s</string>
 </resources>

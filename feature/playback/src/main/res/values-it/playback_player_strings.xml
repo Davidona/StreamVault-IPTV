@@ -237,8 +237,8 @@
     <string name="player_close_chapters">Chiudi capitoli</string>
     <string name="player_previous_chapter">Capitolo precedente</string>
     <string name="player_next_chapter">Capitolo successivo</string>
-    <string name="player_rewind_10_seconds">Riavvolgi 10 secondi</string>
-    <string name="player_forward_10_seconds">Avanza di 10 secondi</string>
+    <string name="player_rewind_10_seconds">Indietro 10 s</string>
+    <string name="player_forward_10_seconds">Avanti 10 s</string>
     <string name="player_vod_timeline">Linea temporale VOD</string>
     <string name="player_close_controls">Chiudi controlli</string>
     <string name="player_back_to_menu">Torna al menu</string>
@@ -406,4 +406,7 @@
     <string name="player_recording_failure_time_limit">È stato raggiunto il limite giornaliero di Android di 6 ore per la registrazione in background.</string>
     <string name="player_recording_scheduled_time_limit_notice">Registrazione programmata: %1$s. Android limita la registrazione in background a 6 ore al giorno, quindi potrebbe interrompersi in anticipo. Aprire l\'app azzera il limite.</string>
     <string name="player_recording_started_time_limit_notice">Registrazione avviata per %1$s. Android limita la registrazione in background a 6 ore al giorno, quindi potrebbe interrompersi in anticipo. Aprire l\'app azzera il limite.</string>
+    <string name="player_season_label">Stagione %1$d</string>
+    <string name="player_episode_label">Episodio %1$d</string>
+    <string name="player_vod_ends_at">Termina alle %1$s</string>
 </resources>

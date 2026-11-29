@@ -374,7 +374,7 @@ fun PlayerNumericInputOverlay(
 @Composable
 fun PlayerAspectRatioToast(
     aspectRatioChanges: Flow<String>,
-    controlsVisible: Boolean,
+    allowVisible: Boolean,
     modifier: Modifier = Modifier
 ) {
     var show by remember { mutableStateOf(false) }
@@ -389,7 +389,7 @@ fun PlayerAspectRatioToast(
     }
 
     AnimatedVisibility(
-        visible = show && !controlsVisible,
+        visible = show && allowVisible,
         enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
         exit = fadeOut() + slideOutVertically(targetOffsetY = { -it }),
         modifier = modifier
@@ -1464,14 +1464,6 @@ private fun PlayerSeekPreviewCard(
                 )
             }
         }
-    }
-}
-
-private fun formatPlaybackSpeedLabel(speed: Float): String {
-    return if (speed % 1f == 0f) {
-        "${speed.toInt()}x"
-    } else {
-        "${("%.2f".format(Locale.US, speed)).trimEnd('0').trimEnd('.')}x"
     }
 }
 

@@ -8,6 +8,9 @@ internal data class VodOverlayState(
     val chapters: List<PlayerChapter>,
     val currentChapter: PlayerChapter?,
     val showChapterAction: Boolean,
+    val showChapterSkipActions: Boolean,
+    val showPreviousEpisodeAction: Boolean,
+    val showNextEpisodeAction: Boolean,
     val showEpisodesAction: Boolean,
     val showSubtitleAction: Boolean,
     val showAudioAction: Boolean,
@@ -23,6 +26,8 @@ internal fun buildVodOverlayState(
     chapters: List<PlayerChapter>,
     currentPositionMs: Long,
     showEpisodesAction: Boolean,
+    hasPreviousEpisode: Boolean = false,
+    hasNextEpisode: Boolean = false,
     subtitleTrackCount: Int,
     showStremioSubtitleAction: Boolean = false,
     audioTrackCount: Int,
@@ -34,7 +39,7 @@ internal fun buildVodOverlayState(
     isCastConnected: Boolean
 ): VodOverlayState {
     val normalizedContentType = contentType.uppercase(Locale.ROOT)
-    val isVod = !isCatchUpPlayback && normalizedContentType in VOD_CONTENT_TYPES
+    val isVod = isVodPlayback(contentType, isCatchUpPlayback)
     val visibleChapters = if (isVod) {
         chapters.sortedBy(PlayerChapter::startTimeMs)
     } else {
@@ -46,6 +51,9 @@ internal fun buildVodOverlayState(
         chapters = visibleChapters,
         currentChapter = currentChapter(visibleChapters, currentPositionMs),
         showChapterAction = isVod && visibleChapters.isNotEmpty() && !isCastConnected,
+        showChapterSkipActions = isVod && visibleChapters.size > 1 && !isCastConnected,
+        showPreviousEpisodeAction = isVod && normalizedContentType == "SERIES_EPISODE" && hasPreviousEpisode,
+        showNextEpisodeAction = isVod && normalizedContentType == "SERIES_EPISODE" && hasNextEpisode,
         showEpisodesAction = isVod && normalizedContentType == "SERIES_EPISODE" && showEpisodesAction,
         showSubtitleAction = isVod &&
             (subtitleTrackCount > 0 || showStremioSubtitleAction || onlineSubtitleSearchAvailable || localSubtitleLoadingAvailable),
@@ -58,3 +66,7 @@ internal fun buildVodOverlayState(
 }
 
 private val VOD_CONTENT_TYPES = setOf("VOD", "MOVIE", "SERIES_EPISODE")
+
+/** True when the VOD overlay (not the live one) is the one on screen. */
+internal fun isVodPlayback(contentType: String, isCatchUpPlayback: Boolean): Boolean =
+    !isCatchUpPlayback && contentType.uppercase(Locale.ROOT) in VOD_CONTENT_TYPES

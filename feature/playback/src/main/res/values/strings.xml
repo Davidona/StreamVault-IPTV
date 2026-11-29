@@ -33,4 +33,8 @@
     <string name="player_conn_sched_keep">Keep watching %1$s</string>
     <string name="player_conn_sched_countdown">Switching in %1$d s</string>
     <string name="player_conn_other_channel">another channel</string>
+    <string name="player_season_label">Season %1$d</string>
+    <string name="player_episode_label">Episode %1$d</string>
+    <string name="player_vod_ends_at">Ends at %1$s</string>
+    <string name="vod_subtitle_appearance">Subtitle appearance</string>
 </resources>
