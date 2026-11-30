@@ -91,6 +91,7 @@ internal fun VodTimeline(
 ) {
     val timelineDescription = stringResource(R.string.player_vod_timeline)
     val layoutDirection = LocalLayoutDirection.current
+    val isRtl = layoutDirection == LayoutDirection.Rtl
     val safeDurationMs = durationMs.coerceAtLeast(1L)
     var scrubFraction by remember { mutableFloatStateOf(0f) }
     var isScrubbing by remember { mutableStateOf(false) }
@@ -202,7 +203,8 @@ internal fun VodTimeline(
                 ChapterSegmentedTrack(
                     sliderState = sliderState,
                     chapterCutFractions = chapterCutFractions,
-                    currentChapterStartFraction = currentChapterStartFraction
+                    currentChapterStartFraction = currentChapterStartFraction,
+                    isRtl = isRtl
                 )
             },
             colors = SliderDefaults.colors(
@@ -224,7 +226,8 @@ internal fun VodTimeline(
 private fun ChapterSegmentedTrack(
     sliderState: SliderState,
     chapterCutFractions: List<Float>,
-    currentChapterStartFraction: Float?
+    currentChapterStartFraction: Float?,
+    isRtl: Boolean
 ) {
     Canvas(
         modifier = Modifier
@@ -235,21 +238,40 @@ private fun ChapterSegmentedTrack(
         val centerY = size.height / 2f
         val halfGap = CHAPTER_GAP.toPx() / 2f
         val minWidth = CHAPTER_SEGMENT_MIN_WIDTH.toPx()
-        val playedX = width * sliderState.value.coerceIn(0f, 1f)
-        val currentStartX = currentChapterStartFraction?.let { width * it } ?: -1f
+        val cutXs = chapterCutFractions
+            .map { width * vodTimelinePhysicalFraction(it, isRtl) }
+            .sorted()
+        val playedX = width * vodTimelinePhysicalFraction(sliderState.value.coerceIn(0f, 1f), isRtl)
+        val currentStartX = currentChapterStartFraction
+            ?.let { width * vodTimelinePhysicalFraction(it, isRtl) }
+            ?: -1f
         var segmentStart = 0f
         // One extra pass at the end closes the last segment at the track's right edge.
-        for (i in 0..chapterCutFractions.size) {
-            val cutX = if (i < chapterCutFractions.size) width * chapterCutFractions[i] else width
-            val isLast = i == chapterCutFractions.size
+        for (i in 0..cutXs.size) {
+            val cutX = if (i < cutXs.size) cutXs[i] else width
+            val isLast = i == cutXs.size
             if (!isLast && (cutX - segmentStart < minWidth || width - cutX < minWidth)) continue
             val left = if (segmentStart == 0f) 0f else segmentStart + halfGap
             val right = if (isLast) width else cutX - halfGap
             val isCurrent = currentStartX >= segmentStart && currentStartX < cutX
-            drawChapterSegment(left, right, centerY, isCurrent, playedX)
+            drawChapterSegment(left, right, centerY, isCurrent, playedX, isRtl)
             segmentStart = cutX
         }
     }
+}
+
+internal fun vodTimelinePhysicalFraction(fraction: Float, isRtl: Boolean): Float =
+    if (isRtl) 1f - fraction else fraction
+
+internal fun vodTimelinePlayedBounds(
+    left: Float,
+    right: Float,
+    playedX: Float,
+    isRtl: Boolean
+): Pair<Float, Float>? {
+    val playedLeft = if (isRtl) maxOf(left, playedX) else left
+    val playedRight = if (isRtl) right else minOf(right, playedX)
+    return if (playedRight > playedLeft) playedLeft to playedRight else null
 }
 
 private fun DrawScope.drawChapterSegment(
@@ -257,15 +279,17 @@ private fun DrawScope.drawChapterSegment(
     right: Float,
     centerY: Float,
     isCurrent: Boolean,
-    playedX: Float
+    playedX: Float,
+    isRtl: Boolean
 ) {
     val thickness = (if (isCurrent) CHAPTER_SEGMENT_CURRENT_THICKNESS else VOD_TIMELINE_TRACK_THICKNESS).toPx()
     val top = centerY - thickness / 2f
     val segmentSize = Size(right - left, thickness)
     val corner = CornerRadius(thickness / 2f)
     drawRoundRect(Color.White.copy(alpha = 0.28f), Offset(left, top), segmentSize, corner)
-    if (playedX > left) {
-        clipRect(left = left, top = top, right = minOf(playedX, right), bottom = top + thickness) {
+    val playedBounds = vodTimelinePlayedBounds(left, right, playedX, isRtl)
+    if (playedBounds != null) {
+        clipRect(left = playedBounds.first, top = top, right = playedBounds.second, bottom = top + thickness) {
             drawRoundRect(Color.White, Offset(left, top), segmentSize, corner)
         }
     }
