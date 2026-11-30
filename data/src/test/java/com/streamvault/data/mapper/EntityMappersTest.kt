@@ -257,7 +257,7 @@ class EntityMappersTest {
         assertThat(legacy("My Playlist EPG 1")).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.USER)
         // An origin carried by the backup always wins over the name.
         val explicitUser = com.google.gson.Gson().fromJson(
-            """{"id":5,"name":"Playlist EPG 1","url":"http://p/epg.xml","origin":"USER"}""",
+            """{"id":5,"name":"Playlist EPG 1","url":"http://p/epg.xml","timezonePolicy":"UTC","origin":"USER"}""",
             com.streamvault.domain.model.EpgSource::class.java
         )
         assertThat(explicitUser.toEntity().origin).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.USER)
