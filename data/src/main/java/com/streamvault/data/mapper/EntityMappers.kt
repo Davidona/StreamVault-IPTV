@@ -716,16 +716,26 @@ fun com.streamvault.domain.model.EpgSource.toEntity() = EpgSourceEntity(
     lastModifiedHeader = lastModifiedHeader,
     timezonePolicy = timezonePolicy,
     timezoneId = timezoneId,
-    origin = originOrUser()
+    origin = originOrLegacyRule()
 )
 
 /**
  * Gson builds backup entries without running the constructor, so a backup written before the
- * origin field existed yields null here despite the non-null type.
+ * origin field existed (DB < v96) yields null here despite the non-null type. Those sources get
+ * the same rule as the v95 -> v96 migration: a name starting with "Playlist EPG " (case-sensitive)
+ * is PLAYLIST, everything else USER.
  */
 @Suppress("SENSELESS_COMPARISON")
-internal fun com.streamvault.domain.model.EpgSource.originOrUser(): com.streamvault.domain.model.EpgSourceOrigin =
-    if (origin == null) com.streamvault.domain.model.EpgSourceOrigin.USER else origin
+internal fun com.streamvault.domain.model.EpgSource.originOrLegacyRule(): com.streamvault.domain.model.EpgSourceOrigin =
+    when {
+        origin != null -> origin
+        name != null && name.startsWith(LEGACY_PLAYLIST_EPG_NAME_PREFIX) ->
+            com.streamvault.domain.model.EpgSourceOrigin.PLAYLIST
+        else -> com.streamvault.domain.model.EpgSourceOrigin.USER
+    }
+
+/** Frozen copy of the playlist EPG source name prefix; see FeatureMigrationsV95To96. */
+private const val LEGACY_PLAYLIST_EPG_NAME_PREFIX = "Playlist EPG "
 
 // ── Provider EPG Source Assignment ─────────────────────────────────
 

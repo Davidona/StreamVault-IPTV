@@ -757,6 +757,36 @@ class BackupManagerImpl @Inject constructor(
                 }
             }
             countSkipped("playback history", playbackHistory.size - portablePlaybackHistory.size)
+            // Channel preferences whose channel row is gone (schema v95 grace period) export from
+            // their stored key and restore through the deferred ledger once the channel is back.
+            val orphanContentPreferences = if (!plan.exportPreferences) {
+                emptyList()
+            } else {
+                channelPreferenceDao?.getAllSync().orEmpty().mapNotNull { preference ->
+                    val channel = channelDao.getById(preference.channelId)
+                    if (channel != null && channel.providerId == preference.providerId) return@mapNotNull null
+                    val aspectRatio = preference.aspectRatio?.trim()?.takeIf { it.isNotEmpty() }
+                    val audioVideoOffsetMs = preference.audioVideoOffsetMs?.coerceIn(-2_000, 2_000)
+                    if (aspectRatio == null && audioVideoOffsetMs == null) return@mapNotNull null
+                    val provider = providersById[preference.providerId]
+                    val remoteId = preference.remoteContentId
+                        ?.takeIf { key -> key.toLongOrNull()?.let { it > 0L } == true }
+                    if (provider == null || remoteId == null) {
+                        countSkipped("channel preferences", 1)
+                        return@mapNotNull null
+                    }
+                    PortableContentPreferenceBackup(
+                        content = com.streamvault.domain.manager.PortableContentReference(
+                            provider = provider.toBackupProviderReference(),
+                            contentType = ContentType.LIVE,
+                            remoteContentId = remoteId,
+                            name = preference.matchTitle?.takeIf { it.isNotBlank() }
+                        ),
+                        aspectRatio = aspectRatio,
+                        audioVideoOffsetMs = audioVideoOffsetMs
+                    )
+                }
+            }
             if (skippedOrphans.isNotEmpty()) {
                 android.util.Log.w(
                     "BackupManager",
@@ -819,7 +849,7 @@ class BackupManagerImpl @Inject constructor(
                     aspectRatio = preference.aspectRatio,
                     audioVideoOffsetMs = preference.audioVideoOffsetMs
                 )
-            }
+            } + orphanContentPreferences
             val portableVariantChoices = buildList {
                 portableProviderPreferences.liveVariantSelections.forEach { choice ->
                     choice.remoteItemId?.let { remoteId ->
@@ -3969,10 +3999,15 @@ class BackupManagerImpl @Inject constructor(
             .toPortableVariantSelections(referencesById, unresolved, "VOD", ContentType.MOVIE)
         val channelPreferences = channelPreferenceDao?.getAllSync().orEmpty().mapNotNull { preference ->
             val channel = channels.getById(preference.channelId)
-            val provider = channel?.let { referencesById[it.providerId] }
+                ?.takeIf { it.providerId == preference.providerId }
+                // Since schema v95 a preference outlives its channel row for the binder's grace
+                // period. Its restore here is all-or-nothing, so orphans are left out and the
+                // export writes them to portableContentPreferences from their stored key.
+                ?: return@mapNotNull null
+            val provider = referencesById[channel.providerId]
             val aspectRatio = preference.aspectRatio?.trim()?.takeIf { it.isNotEmpty() }
             val audioVideoOffsetMs = preference.audioVideoOffsetMs?.coerceIn(-2_000, 2_000)
-            if (channel == null || provider == null) {
+            if (provider == null) {
                 unresolved += "Channel preference for channel ${preference.channelId} was not found during export"
                 null
             } else if (aspectRatio == null && audioVideoOffsetMs == null) {

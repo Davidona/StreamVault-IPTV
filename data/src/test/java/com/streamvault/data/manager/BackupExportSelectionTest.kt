@@ -9,6 +9,7 @@ import com.google.gson.JsonParser
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.entity.ChannelPreferenceEntity
 import com.streamvault.data.local.entity.FavoriteEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
@@ -199,6 +200,34 @@ class BackupExportSelectionTest {
         assertThat(orphanFavorite["urlFallback"].asString).isEqualTo("https://example.com/sports")
         val history = json["portablePlaybackHistory"].asJsonArray.map { it.asJsonObject["content"].asJsonObject }
         assertThat(history.map { it["remoteContentId"].asString }).containsExactly("42", "77")
+        Unit
+    }
+
+    @Test
+    fun `channel preferences whose channel left the catalog export from their stored key`() = runBlocking {
+        val prefs = database.channelPreferenceDao()
+        prefs.upsert(ChannelPreferenceEntity(providerId = 18, channelId = 900, audioVideoOffsetMs = 120))
+        database.channelDao().insert(ChannelEntity(id = 906, streamId = 88, providerId = 18, name = "Movies HD",
+            streamUrl = "https://example.com/movies"))
+        prefs.upsert(ChannelPreferenceEntity(providerId = 18, channelId = 906, aspectRatio = "16:9"))
+        // The provider drops the channel; since v95 the preference survives with its stored key.
+        database.channelDao().deleteById(906)
+        // An orphan that never had a key (pre-v95 leftover) is skipped, not fatal.
+        prefs.upsert(ChannelPreferenceEntity(providerId = 18, channelId = 907, aspectRatio = "4:3"))
+        assertThat(prefs.getAllSync().single { it.channelId == 906L }.remoteContentId).isEqualTo("88")
+
+        val result = manager.exportConfig(output.toURI().toString(), BackupExportPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val json = JsonParser.parseString(output.readText()).asJsonObject
+        val contentPreferences = json["portableContentPreferences"].asJsonArray.map { it.asJsonObject }
+        assertThat(contentPreferences.map { it["content"].asJsonObject["remoteContentId"].asString })
+            .containsExactly("42", "88")
+        val orphan = contentPreferences.single { it["content"].asJsonObject["remoteContentId"].asString == "88" }
+        assertThat(orphan["content"].asJsonObject["name"].asString).isEqualTo("Movies HD")
+        assertThat(orphan["aspectRatio"].asString).isEqualTo("16:9")
+        // The all-or-nothing provider-preference list only carries channels that still exist.
+        assertThat(json["portableProviderPreferences"].toString()).doesNotContain("Movies HD")
         Unit
     }
 

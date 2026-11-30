@@ -242,4 +242,24 @@ class EntityMappersTest {
         )
         assertThat(legacy.toEntity().origin).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.USER)
     }
+
+    @Test
+    fun `an old backup's playlist epg sources restore as playlist by the v96 migration name rule`() {
+        fun legacy(name: String) = com.google.gson.Gson().fromJson(
+            """{"id":4,"name":"$name","url":"http://p/epg.xml","timezonePolicy":"UTC"}""",
+            com.streamvault.domain.model.EpgSource::class.java
+        ).toEntity().origin
+
+        assertThat(legacy("Playlist EPG 1")).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.PLAYLIST)
+        assertThat(legacy("Playlist EPG 12")).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.PLAYLIST)
+        // Same case-sensitive prefix as the migration's GLOB: anything else stays a user source.
+        assertThat(legacy("playlist epg 1")).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.USER)
+        assertThat(legacy("My Playlist EPG 1")).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.USER)
+        // An origin carried by the backup always wins over the name.
+        val explicitUser = com.google.gson.Gson().fromJson(
+            """{"id":5,"name":"Playlist EPG 1","url":"http://p/epg.xml","origin":"USER"}""",
+            com.streamvault.domain.model.EpgSource::class.java
+        )
+        assertThat(explicitUser.toEntity().origin).isEqualTo(com.streamvault.domain.model.EpgSourceOrigin.USER)
+    }
 }
