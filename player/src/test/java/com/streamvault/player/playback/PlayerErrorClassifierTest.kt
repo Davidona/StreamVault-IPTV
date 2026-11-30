@@ -54,6 +54,23 @@ class PlayerErrorClassifierTest {
     }
 
     @Test
+    fun `explicit response code text maps to its http status`() {
+        assertThat(PlayerErrorClassifier.classify(IOException("Response code: 403")))
+            .isEqualTo(PlaybackErrorCategory.HTTP_AUTH)
+    }
+
+    @Test
+    fun `ts pid numbers in a format string are not treated as http statuses`() {
+        val error = IllegalStateException(
+            "Format(1/502, null, null, audio/mpeg-L2, null, -1, und, [-1, -1, -1.0, null], [2, 48000])"
+        )
+
+        assertThat(PlayerErrorClassifier.classify(error)).isEqualTo(PlaybackErrorCategory.UNKNOWN)
+        assertThat(PlayerErrorClassifier.classify(IOException("decoder failed for track 401")))
+            .isEqualTo(PlaybackErrorCategory.UNKNOWN)
+    }
+
+    @Test
     fun `ssl exception maps to ssl`() {
         assertThat(PlayerErrorClassifier.classify(SSLHandshakeException("certificate verify failed")))
             .isEqualTo(PlaybackErrorCategory.SSL)

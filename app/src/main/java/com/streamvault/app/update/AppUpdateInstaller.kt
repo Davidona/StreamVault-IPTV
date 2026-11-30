@@ -1,5 +1,6 @@
 package com.streamvault.app.update
 
+import com.streamvault.app.R
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -11,6 +12,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import com.streamvault.app.BuildConfig
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.Result
@@ -80,7 +82,12 @@ class AppUpdateInstaller @Inject constructor(
         val downloadId = preferencesRepository.appUpdateDownloadId.first()
         val downloadingVersionName = preferencesRepository.appUpdateDownloadVersionName.first()
         val downloadedVersionName = preferencesRepository.downloadedAppUpdateVersionName.first()
-        val apkFile = downloadedVersionName?.let(::apkFileForVersion)
+        var apkFile = downloadedVersionName?.let(::apkFileForVersion)
+        if (downloadId == null && apkFile?.exists() == true && isStaleDownloadedApk(apkFile)) {
+            // The update was installed (or the running build is newer): drop the leftover APK.
+            runCatching { apkFile.delete() }
+            apkFile = null
+        }
 
         if (downloadId == null) {
             preferencesRepository.setAppUpdateDownloadVersionName(null)
@@ -161,9 +168,9 @@ class AppUpdateInstaller @Inject constructor(
 
     suspend fun startDownload(releaseInfo: GitHubReleaseInfo): Result<Unit> = withContext(Dispatchers.IO) {
         val downloadUrl = releaseInfo.downloadUrl
-            ?: return@withContext Result.error("Update download is unavailable for this release")
+            ?: return@withContext Result.error(context.getString(R.string.update_error_download_unavailable))
         if (!isHttpsUrl(downloadUrl)) {
-            return@withContext Result.error("Update download is unavailable because the download URL is not HTTPS")
+            return@withContext Result.error(context.getString(R.string.update_error_download_unavailable))
         }
 
         try {
@@ -182,8 +189,8 @@ class AppUpdateInstaller @Inject constructor(
             }
 
             val request = DownloadManager.Request(Uri.parse(downloadUrl))
-                .setTitle("StreamVault ${releaseInfo.versionName}")
-                .setDescription("Downloading the latest StreamVault update")
+                .setTitle(context.getString(R.string.update_download_title, releaseInfo.versionName))
+                .setDescription(context.getString(R.string.update_download_description))
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setMimeType("application/vnd.android.package-archive")
                 .setAllowedOverMetered(true)
@@ -207,16 +214,16 @@ class AppUpdateInstaller @Inject constructor(
             syncPollingForState(state)
             Result.success(Unit)
         } catch (error: IllegalArgumentException) {
-            Result.error("Failed to start update download", error)
+            Result.error(context.getString(R.string.update_error_download_start_failed), error)
         } catch (error: SecurityException) {
-            Result.error("Update download requires additional permissions", error)
+            Result.error(context.getString(R.string.update_error_download_permission), error)
         }
     }
 
     suspend fun installDownloadedUpdate(expectedSha256: String? = null): Result<Unit> = withContext(Dispatchers.IO) {
         val currentState = refreshState()
         if (currentState.status != AppUpdateDownloadStatus.Downloaded || currentState.versionName.isNullOrBlank()) {
-            return@withContext Result.error("No downloaded update is ready to install")
+            return@withContext Result.error(context.getString(R.string.update_error_nothing_downloaded))
         }
 
         if (requiresInstallPermission()) {
@@ -228,11 +235,11 @@ class AppUpdateInstaller @Inject constructor(
             _downloadState.value = permissionRequiredState
             return@withContext try {
                 context.startActivity(settingsIntent)
-                Result.error("Allow installs from this app, then try Install update again")
+                Result.error(context.getString(R.string.update_error_allow_installs))
             } catch (error: ActivityNotFoundException) {
-                Result.error("Open Android settings, allow installs from this app, then try Install update again", error)
+                Result.error(context.getString(R.string.update_error_allow_installs_settings), error)
             } catch (error: SecurityException) {
-                Result.error("The install permission settings screen could not be opened", error)
+                Result.error(context.getString(R.string.update_error_allow_installs_settings), error)
             }
         }
 
@@ -241,7 +248,7 @@ class AppUpdateInstaller @Inject constructor(
             preferencesRepository.setAppUpdateDownloadId(null)
             preferencesRepository.setAppUpdateDownloadVersionName(null)
             preferencesRepository.setDownloadedAppUpdateVersionName(null)
-            return@withContext Result.error("Downloaded update file is missing")
+            return@withContext Result.error(context.getString(R.string.update_error_nothing_downloaded))
         }
 
         // SEC-L02: Verify SHA-256 integrity before handing the APK to the package manager.
@@ -259,7 +266,7 @@ class AppUpdateInstaller @Inject constructor(
                 preferencesRepository.setAppUpdateDownloadVersionName(null)
                 preferencesRepository.setDownloadedAppUpdateVersionName(null)
                 return@withContext Result.error(
-                    "Downloaded update failed integrity check. The file has been removed; please download again."
+                    context.getString(R.string.update_error_integrity)
                 )
             }
             android.util.Log.i("AppUpdateInstaller", "APK SHA-256 verified OK for ${apkFile.name}")
@@ -281,9 +288,9 @@ class AppUpdateInstaller @Inject constructor(
             context.startActivity(installIntent)
             Result.success(Unit)
         } catch (error: ActivityNotFoundException) {
-            Result.error("No package installer is available on this device", error)
+            Result.error(context.getString(R.string.update_error_installer_unavailable), error)
         } catch (error: SecurityException) {
-            Result.error("The package installer could not be launched", error)
+            Result.error(context.getString(R.string.update_error_installer_unavailable), error)
         }
     }
 
@@ -313,6 +320,24 @@ class AppUpdateInstaller @Inject constructor(
         val downloadsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
             ?: File(context.cacheDir, "downloads")
         return File(downloadsDir, "StreamVault-$sanitizedVersion.apk")
+    }
+
+    private fun isStaleDownloadedApk(apkFile: File): Boolean {
+        val packageManager = context.packageManager
+        val archiveInfo = runCatching {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageArchiveInfo(apkFile.absolutePath, 0)
+        }.getOrNull()
+        val installedAtMs = runCatching {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        }.getOrDefault(0L)
+        return isDownloadedApkStale(
+            apkVersionCode = archiveInfo?.let(PackageInfoCompat::getLongVersionCode),
+            apkModifiedAtMs = apkFile.lastModified(),
+            currentVersionCode = BuildConfig.VERSION_CODE.toLong(),
+            currentInstalledAtMs = installedAtMs
+        )
     }
 
     private fun downloadedState(versionName: String): AppUpdateDownloadState {

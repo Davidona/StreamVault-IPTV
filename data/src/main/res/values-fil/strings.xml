@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Hindi naibalik ang ilang setting ng pagkakasunod-sunod ng Live TV.</string>
+    <string name="recording_failure_channel_name">Mga nabigong recording</string>
+    <string name="recording_failure_channel_description">Mga alerto kapag nabigo ang naka-iskedyul na recording</string>
+    <string name="recording_failure_title">Nabigo ang recording: %1$s</string>
+    <string name="recording_failure_stream_ended">Natapos ang stream bago ang nakaiskedyul na pagtatapos ng recording.</string>
+    <string name="recording_failure_network">Nawala o hindi available ang koneksyon sa stream.</string>
+    <string name="recording_failure_storage">Kulang ang libreng storage o hindi masulatan ang lokasyon ng recording.</string>
+    <string name="recording_failure_access">Tinanggihan ng provider ang access sa stream o nag-expire na ang link ng stream.</string>
+    <string name="recording_failure_unsupported">Protektado ang stream na ito o nasa format na hindi ma-record.</string>
+    <string name="recording_failure_conflict">May ibang recording na nagsasapawan sa isang ito.</string>
+    <string name="recording_failure_provider_limit">Naabot na ang limitasyon ng koneksyon ng provider.</string>
+    <string name="recording_failure_unknown">Huminto ang recording dahil sa hindi inaasahang error.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Mga kasalukuyang recording: %1$d</string>
+    <string name="recording_service_starting">Sinisimulan ang serbisyo ng recording</string>
+    <string name="recording_service_preparing">Inihahanda ang serbisyo ng recording</string>
+    <string name="recording_service_channel_description">Katayuan ng mga aktibong recording at pag-iiskedyul</string>
+    <string name="reminder_channel_name">Mga paalala sa programa</string>
+    <string name="reminder_channel_description">Mga alerto bago magsimula ang mga naka-iskedyul na live na programa</string>
+    <string name="reminder_notification_title">Magsisimula na: %1$s</string>
+    <string name="reminder_notification_starting_now">Nagsisimula na ang %1$s.</string>
+    <string name="reminder_notification_starts_in">Magsisimula ang %1$s sa loob ng %2$d min.</string>
+    <string name="recording_time_limit_title">Maagang huminto ang pag-record: %1$s</string>
+    <string name="recording_time_limit_body_kept">Naabot na ang 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background. Naitago ang bahaging na-record hanggang ngayon.</string>
+    <string name="recording_time_limit_body_empty">Naabot ang 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background bago may na-record.</string>
 </resources>

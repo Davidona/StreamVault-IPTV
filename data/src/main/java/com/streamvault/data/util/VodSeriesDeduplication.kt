@@ -52,15 +52,17 @@ private val SERIES_QUALITY_BONUS_TOKENS: List<Pair<String, Int>> = listOf(
     "av1" to 22
 )
 
-private val SERIES_YEAR_REGEX = Regex("""(19|20)\d{2}""")
-private val SERIES_YEAR_SUFFIX_REGEX = Regex("""\s*\((19|20)\d{2}\)\s*$""")
 private val SERIES_QUALITY_CLEANUP_REGEX = Regex(
     """\b(8k|4320p|uhd|ultra\s*hd|4k|2160p|2k|qhd|1440p|full\s*hd|fullhd|fhd|1080p|1080i|hd|720p|576p|540p|hq|sd|480p|hdr10|hdr|dolby\s*vision|remux|blu\s*ray|bluray|web\s*dl|web-dl|webrip|hevc|h265|x265|av1)\b""",
     RegexOption.IGNORE_CASE
 )
-private val SERIES_NON_ALPHANUMERIC_REGEX = Regex("""[^a-z0-9]+""")
 private val SERIES_NON_ASCII_REGEX = Regex("[^\\u0000-\\u007F]")
 private val SERIES_COMBINING_MARKS_REGEX = Regex("\\p{Mn}+")
+private val SERIES_TOKEN_SEPARATOR_REGEX = Regex("""[^a-z0-9]+""")
+private val SERIES_WHITESPACE_REGEX = Regex("""\s+""")
+private val SERIES_DIGITS_REGEX = Regex("""\d+""")
+// Tokens come from the fixed lists above, so this stays small.
+private val normalizedSeriesTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private data class SeriesDisplayYearCacheKey(
     val name: String,
@@ -76,33 +78,27 @@ private val normalizedSeriesTitleCache = BoundedExpiringCache<String, String>(
     ttlMillis = 6L * 60L * 60L * 1000L
 )
 
-data class SeriesPresentationSettings(
-    val duplicateHandlingMode: VodDuplicateHandlingMode,
-    val preferenceMode: VodVariantPreferenceMode,
-    val preferredVariants: Map<String, Long> = emptyMap(),
-    val observations: Map<Long, VodVariantObservation> = emptyMap()
-)
-
 fun buildPresentedSeries(
     series: List<Series>,
-    settings: SeriesPresentationSettings
-): List<Series> {
-    if (settings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL || series.size < 2) {
-        return series
-    }
-
-    return series
-        .groupBy(::seriesLogicalGroupId)
-        .values
-        .flatMap { group ->
-            val confidence = seriesDuplicateConfidence(group)
-            if (!shouldGroupSeries(confidence, settings.duplicateHandlingMode) || group.size < 2) {
-                group
-            } else {
-                listOf(buildGroupedSeries(group, confidence, settings))
-            }
-        }
+    settings: VodPresentationSettings
+): List<Series> = presentVodGroups(series, Series::id, findSeriesGroups(series, settings.duplicateHandlingMode)) {
+    buildGroupedSeries(it.members, it.confidence, settings)
 }
+
+internal fun findSeriesGroups(
+    series: List<Series>,
+    mode: VodDuplicateHandlingMode
+): List<VodGroup<Series>> = findVodGroups(
+    series, mode, ::seriesLogicalGroupId, { normalizedSeriesTitle(it.name) }, ::seriesDisplayYear,
+    ::seriesDuplicateConfidence
+)
+
+/** Presents a group read from the stored index, whose membership and confidence are already decided. */
+internal fun presentSeriesGroup(
+    members: List<Series>,
+    confidence: VodDuplicateConfidence,
+    settings: VodPresentationSettings
+): Series = buildGroupedSeries(members, confidence, settings)
 
 fun seriesDuplicateConfidence(series: List<Series>): VodDuplicateConfidence {
     if (series.size < 2) return VodDuplicateConfidence.NONE
@@ -111,20 +107,17 @@ fun seriesDuplicateConfidence(series: List<Series>): VodDuplicateConfidence {
         return VodDuplicateConfidence.NONE
     }
 
-    val tmdbIds = series.mapNotNull { it.tmdbId?.takeIf { id -> id > 0L } }.toSet()
-    if (tmdbIds.size == 1 && tmdbIds.isNotEmpty()) {
-        return VodDuplicateConfidence.EXACT
-    }
-
+    val tmdbIds = series.map { it.tmdbId?.takeIf { id -> id > 0L } }.toSet()
     val years = series.mapNotNull(::seriesDisplayYear).toSet()
-    if (years.size == 1 && years.isNotEmpty()) {
-        return VodDuplicateConfidence.STRONG
+    val durations = series.mapNotNull { runtimeMinutes(it.episodeRunTime) }
+    if (tmdbIds.count { it != null } > 1 || years.size > 1 ||
+        durations.size >= 2 && durations.maxOrNull().orZero() - durations.minOrNull().orZero() > 5
+    ) {
+        return VodDuplicateConfidence.WEAK
     }
 
-    val runtimes = series.mapNotNull { runtimeMinutes(it.episodeRunTime) }
-    if (runtimes.size >= 2 && runtimes.maxOrNull().orZero() - runtimes.minOrNull().orZero() <= 5) {
-        return VodDuplicateConfidence.LIKELY
-    }
+    if (tmdbIds.size == 1 && tmdbIds.single() != null) return VodDuplicateConfidence.EXACT
+    if (years.size == 1 && series.all { seriesDisplayYear(it) != null }) return VodDuplicateConfidence.STRONG
 
     return VodDuplicateConfidence.WEAK
 }
@@ -133,7 +126,8 @@ fun selectPreferredSeriesVariant(
     series: List<Series>,
     preferenceMode: VodVariantPreferenceMode,
     preferredSeriesId: Long? = null,
-    observations: Map<Long, VodVariantObservation> = emptyMap()
+    observations: Map<Long, VodVariantObservation> = emptyMap(),
+    preferredAudioLanguage: String? = null
 ): Series? {
     if (series.isEmpty()) return null
     if (preferenceMode == VodVariantPreferenceMode.MANUAL_LAST_CHOICE) {
@@ -141,8 +135,18 @@ fun selectPreferredSeriesVariant(
             series.firstOrNull { it.id == preferredId }?.let { return it }
         }
     }
-    return series.maxWith(seriesVariantComparator(preferenceMode, observations))
+    return rankSeriesVariants(series, preferenceMode, observations, preferredAudioLanguage).first()
 }
+
+private fun rankSeriesVariants(
+    series: List<Series>,
+    preferenceMode: VodVariantPreferenceMode,
+    observations: Map<Long, VodVariantObservation>,
+    preferredAudioLanguage: String?
+): List<Series> = rankVodCandidates(
+    series, preferredAudioLanguage, { vodVariantMetadata(it.name, it.categoryName) },
+    seriesVariantComparator(preferenceMode, observations)
+)
 
 fun seriesLogicalGroupId(series: Series): String {
     val tmdbId = series.tmdbId?.takeIf { it > 0L }
@@ -153,19 +157,26 @@ fun seriesLogicalGroupId(series: Series): String {
 private fun buildGroupedSeries(
     group: List<Series>,
     confidence: VodDuplicateConfidence,
-    settings: SeriesPresentationSettings
+    settings: VodPresentationSettings
 ): Series {
     val groupId = seriesLogicalGroupId(group.first())
     val preferredSeriesId = settings.preferredVariants["${group.first().providerId}|$groupId"]
+        ?: settings.preferredVariants.entries.firstOrNull { (key, id) ->
+            key.startsWith(group.first().providerId.toString() + "|series:") && group.any { it.id == id }
+        }?.value
+    // settings.observations holds playback history for movies only, keyed by movie id. Series ids are
+    // a separate id space, so reading it here would rank a series by an unrelated movie's history.
+    // Series get no reliability score until series playback history is recorded under its own key.
     val selected = selectPreferredSeriesVariant(
         series = group,
         preferenceMode = settings.preferenceMode,
         preferredSeriesId = preferredSeriesId,
-        observations = settings.observations
+        observations = emptyMap(),
+        preferredAudioLanguage = settings.preferredAudioLanguage
     ) ?: group.first()
-    val orderedVariants = group
-        .sortedWith(seriesVariantComparator(settings.preferenceMode, settings.observations).reversed())
-        .let { sorted -> listOf(selected) + sorted.filterNot { it.id == selected.id } }
+    // Grouped series detail merges episodes in this order, so it is also each episode's fallback order.
+    val orderedVariants = rankSeriesVariants(group, settings.preferenceMode, emptyMap(), settings.preferredAudioLanguage)
+        .let { ranked -> listOf(selected) + ranked.filterNot { it.id == selected.id } }
     val variants = orderedVariants.map(::toVodSeriesVariant)
 
     return selected.copy(
@@ -176,17 +187,6 @@ private fun buildGroupedSeries(
         duplicateConfidence = confidence,
         variantLabel = toVodSeriesVariant(selected).label
     )
-}
-
-private fun shouldGroupSeries(
-    confidence: VodDuplicateConfidence,
-    mode: VodDuplicateHandlingMode
-): Boolean = when (mode) {
-    VodDuplicateHandlingMode.SHOW_ALL -> false
-    VodDuplicateHandlingMode.SMART -> confidence == VodDuplicateConfidence.EXACT || confidence == VodDuplicateConfidence.STRONG
-    VodDuplicateHandlingMode.GROUPED -> confidence == VodDuplicateConfidence.EXACT ||
-        confidence == VodDuplicateConfidence.STRONG ||
-        confidence == VodDuplicateConfidence.LIKELY
 }
 
 private fun seriesVariantComparator(
@@ -241,7 +241,8 @@ private fun toVodSeriesVariant(series: Series): VodSeriesVariant = VodSeriesVari
     qualityScore = seriesQualityScore(series),
     recencyScore = seriesRecencyScore(series),
     reliabilityScore = 0,
-    label = seriesVariantLabel(series)
+    label = seriesVariantLabel(series),
+    metadata = vodVariantMetadata(series.name, series.categoryName)
 )
 
 private fun seriesQualityScore(series: Series): Int = seriesQualityScore(series.name)
@@ -286,16 +287,7 @@ private fun seriesRecencyBucket(series: Series): Int {
 
 private fun normalizedSeriesTitle(value: String): String {
     normalizedSeriesTitleCache.get(value)?.let { return it }
-    val withoutProviderPrefix = value.substringAfter(" - ", value)
-    val withoutYearSuffix = SERIES_YEAR_SUFFIX_REGEX.replace(withoutProviderPrefix, "")
-    val withoutQuality = SERIES_QUALITY_CLEANUP_REGEX.replace(withoutYearSuffix, " ")
-    val normalized = if (SERIES_NON_ASCII_REGEX.containsMatchIn(withoutQuality)) {
-        Normalizer.normalize(withoutQuality, Normalizer.Form.NFD)
-            .replace(SERIES_COMBINING_MARKS_REGEX, "")
-    } else {
-        withoutQuality
-    }
-    val result = SERIES_NON_ALPHANUMERIC_REGEX.replace(normalized.lowercase(Locale.ROOT), "").trim()
+    val result = normalizeVodTitle(value, SERIES_QUALITY_CLEANUP_REGEX)
     normalizedSeriesTitleCache.put(value, result)
     return result
 }
@@ -303,8 +295,7 @@ private fun normalizedSeriesTitle(value: String): String {
 private fun seriesDisplayYear(series: Series): Int? {
     val key = SeriesDisplayYearCacheKey(series.name, series.releaseDate)
     seriesDisplayYearCache.get(key)?.let { return it }
-    val result = series.releaseDate?.filter(Char::isDigit)?.take(4)?.toIntOrNull()
-        ?: SERIES_YEAR_REGEX.find(series.name)?.value?.toIntOrNull()
+    val result = vodReleaseYear(series.name, series.releaseDate)
     if (result != null) seriesDisplayYearCache.put(key, result)
     return result
 }
@@ -339,7 +330,7 @@ private fun seriesVariantLabel(series: Series): String {
         }
     }
     seriesDisplayYear(series)?.let { parts += it.toString() }
-    return parts.distinct().joinToString(" ").ifBlank { "Version ${series.id}" }
+    return parts.distinct().joinToString(" ")
 }
 
 private fun normalizeSeriesTokenText(value: String): String {
@@ -350,16 +341,16 @@ private fun normalizeSeriesTokenText(value: String): String {
         value
     }
         .lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
+        .replace(SERIES_TOKEN_SEPARATOR_REGEX, " ")
+        .replace(SERIES_WHITESPACE_REGEX, " ")
         .trim()
     return " $normalized "
 }
 
 private fun containsSeriesToken(normalizedValue: String, token: String): Boolean {
-    val normalizedToken = token.lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .trim()
+    val normalizedToken = normalizedSeriesTokens.getOrPut(token) {
+        token.lowercase(Locale.ROOT).replace(SERIES_TOKEN_SEPARATOR_REGEX, " ").trim()
+    }
     return normalizedValue.contains(" $normalizedToken ")
 }
 
@@ -367,7 +358,7 @@ private fun runtimeMinutes(value: String?): Int? = value
     ?.trim()
     ?.takeIf { it.isNotBlank() }
     ?.let { raw ->
-        raw.toIntOrNull() ?: Regex("""\d+""").find(raw)?.value?.toIntOrNull()
+        raw.toIntOrNull() ?: SERIES_DIGITS_REGEX.find(raw)?.value?.toIntOrNull()
     }
 
 private fun Int?.orZero(): Int = this ?: 0

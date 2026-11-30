@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- API 34+: downloads run as user-initiated data transfer jobs (no dataSync 6 h/24 h cap). -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
@@ -22,6 +24,11 @@
 
     <uses-feature
         android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <!-- ACCESS_WIFI_STATE implies a required Wi-Fi radio; Ethernet-only TV boxes must stay eligible. -->
+    <uses-feature
+        android:name="android.hardware.wifi"
         android:required="false" />
 
     <queries>
@@ -180,7 +187,7 @@
         <service
             android:name=".tvinput.StreamVaultTvInputService"
             android:exported="true"
-            android:label="StreamVault Live Channels"
+            android:label="@string/tv_input_service_label"
             android:permission="android.permission.BIND_TV_INPUT">
 
             <intent-filter>
@@ -196,6 +203,22 @@
             android:name=".service.DownloadForegroundService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".service.DownloadTransferJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Boot / app update: re-host downloads that were queued or running (DownloadRecoveryWorker). -->
+        <receiver
+            android:name=".service.DownloadRecoveryReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name="com.streamvault.torrent.TorrentPlaybackService"

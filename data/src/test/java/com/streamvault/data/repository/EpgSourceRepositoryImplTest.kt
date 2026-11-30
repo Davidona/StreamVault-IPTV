@@ -20,9 +20,11 @@ import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.parser.XmltvIngestionLimits
 import com.streamvault.data.parser.XmltvLimitExceeded
 import com.streamvault.data.parser.XmltvLimitKind
+import com.streamvault.data.parser.XmltvProgramme
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.EpgMatchType
+import com.streamvault.domain.model.EpgSource
 import com.streamvault.domain.model.EpgSourceType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.XmltvTimezonePolicy
@@ -312,11 +314,77 @@ class EpgSourceRepositoryImplTest {
         whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream(byteArrayOf(1, 2, 3)))
         whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenReturn(decompressedStream)
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
+        stubParserEmitsOneProgramme()
 
         val result = repository.refreshSource(10L)
 
         assertThat(result is Result.Success).isTrue()
         assertThat(decompressedStream.closed).isTrue()
+    }
+
+    @Test
+    fun `refreshSource records programme channel ids that have no channel element`() = runTest {
+        val source = EpgSourceEntity(id = 10L, name = "Primary", url = "content://epg/source.xml")
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream(byteArrayOf(1)))
+        whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
+        stubParserEmitsOneProgramme()
+
+        val result = repository.refreshSource(10L)
+
+        assertThat(result is Result.Success).isTrue()
+        val channelCaptor = argumentCaptor<List<EpgChannelEntity>>()
+        verify(epgChannelDao).insertAll(channelCaptor.capture())
+        val synthesized = channelCaptor.firstValue.single()
+        assertThat(synthesized.xmltvChannelId).isEqualTo("channel-1")
+        assertThat(synthesized.epgSourceId).isEqualTo(-10L)
+    }
+
+    @Test
+    fun `updateSource clears validators and rate limit when timezone policy changes`() = runTest {
+        val existing = EpgSourceEntity(
+            id = 10L,
+            name = "Primary",
+            url = "https://example.com/epg.xml",
+            lastRefreshAt = 5_000L,
+            etag = "etag-1",
+            lastModifiedHeader = "Wed, 01 Jan 2025 00:00:00 GMT",
+            timezonePolicy = XmltvTimezonePolicy.REQUIRE_OFFSET
+        )
+        whenever(epgSourceDao.getById(10L)).thenReturn(existing)
+
+        val result = repository.updateSource(
+            EpgSource(id = 10L, name = "Primary", url = existing.url, timezonePolicy = XmltvTimezonePolicy.UTC)
+        )
+
+        assertThat(result is Result.Success).isTrue()
+        val captor = argumentCaptor<EpgSourceEntity>()
+        verify(epgSourceDao).update(captor.capture())
+        assertThat(captor.firstValue.timezonePolicy).isEqualTo(XmltvTimezonePolicy.UTC)
+        assertThat(captor.firstValue.etag).isNull()
+        assertThat(captor.firstValue.lastModifiedHeader).isNull()
+        assertThat(captor.firstValue.lastRefreshAt).isEqualTo(0L)
+    }
+
+    @Test
+    fun `updateSource keeps validators when only the name changes`() = runTest {
+        val existing = EpgSourceEntity(
+            id = 10L,
+            name = "Primary",
+            url = "https://example.com/epg.xml",
+            lastRefreshAt = 5_000L,
+            etag = "etag-1"
+        )
+        whenever(epgSourceDao.getById(10L)).thenReturn(existing)
+
+        repository.updateSource(EpgSource(id = 10L, name = "Renamed", url = existing.url))
+
+        val captor = argumentCaptor<EpgSourceEntity>()
+        verify(epgSourceDao).update(captor.capture())
+        assertThat(captor.firstValue.name).isEqualTo("Renamed")
+        assertThat(captor.firstValue.etag).isEqualTo("etag-1")
+        assertThat(captor.firstValue.lastRefreshAt).isEqualTo(5_000L)
     }
 
     @Test
@@ -456,6 +524,7 @@ class EpgSourceRepositoryImplTest {
         enqueueResponse(call, response)
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
         whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        stubParserEmitsOneProgramme()
 
         val result = repository.refreshSource(10L)
 
@@ -519,6 +588,7 @@ class EpgSourceRepositoryImplTest {
         enqueueResponse(call, response)
         whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L, 8L))
+        stubParserEmitsOneProgramme()
 
         val result = repository.refreshSource(10L)
 
@@ -548,6 +618,7 @@ class EpgSourceRepositoryImplTest {
         enqueueResponse(call, response)
         whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L, 8L))
+        stubParserEmitsOneProgramme()
 
         val result = repository.refreshSource(10L)
 
@@ -573,6 +644,75 @@ class EpgSourceRepositoryImplTest {
         assertThat((valid as Result.Success).data).isEqualTo("Europe/Amsterdam")
         assertThat(invalid).isInstanceOf(Result.Error::class.java)
         assertThat(missing).isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `refreshSource keeps existing guide and validators when feed has no programmes`() = runTest {
+        val source = EpgSourceEntity(
+            id = 10L,
+            name = "Primary",
+            url = "https://example.com/epg.xml",
+            etag = "etag-old",
+            lastModifiedHeader = "Mon, 01 Jan 2024 00:00:00 GMT"
+        )
+        val response = Response.Builder()
+            .request(Request.Builder().url(source.url).build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .header("ETag", "etag-empty")
+            .header("Last-Modified", "Tue, 02 Jan 2024 00:00:00 GMT")
+            .body("<tv></tv>".toResponseBody("application/xml".toMediaType()))
+            .build()
+        val call: Call = mock()
+        val repositoryWithRealParser = EpgSourceRepositoryImpl(
+            context = context,
+            epgSourceDao = epgSourceDao,
+            providerEpgSourceDao = providerEpgSourceDao,
+            channelEpgMappingDao = channelEpgMappingDao,
+            epgChannelDao = epgChannelDao,
+            epgProgrammeDao = epgProgrammeDao,
+            xmltvParser = XmltvParser(),
+            okHttpClient = okHttpClient,
+            resolutionEngine = resolutionEngine,
+            preferencesRepository = preferencesRepository,
+            transactionRunner = transactionRunner
+        )
+
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(okHttpClient.newCall(any())).thenReturn(call)
+        enqueueResponse(call, response)
+        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L))
+
+        val result = repositoryWithRealParser.refreshSource(10L)
+
+        assertThat(result is Result.Error).isTrue()
+        verify(epgProgrammeDao, never()).deleteBySource(10L)
+        verify(epgChannelDao, never()).deleteBySource(10L)
+        verify(epgProgrammeDao, never()).moveToSource(any(), any())
+        verify(epgChannelDao, never()).moveToSource(any(), any())
+        verify(epgProgrammeDao, times(2)).deleteBySource(-10L)
+        verify(epgSourceDao, never()).updateRefreshSuccess(any(), any())
+        verify(epgSourceDao, never()).updateConditionalHeaders(any(), anyOrNull(), anyOrNull())
+        verify(epgSourceDao).updateRefreshError(eq(10L), eq(EpgSourceRepositoryImpl.EMPTY_SOURCE_ERROR), any())
+        verify(resolutionEngine, never()).resolveForProvider(any(), any())
+    }
+
+    private suspend fun stubParserEmitsOneProgramme() {
+        doAnswer { invocation ->
+            val onProgramme = invocation.getArgument<suspend (XmltvProgramme) -> Unit>(3)
+            runBlocking {
+                onProgramme(
+                    XmltvProgramme(
+                        channelId = "channel-1",
+                        title = "News",
+                        startTime = 1L,
+                        endTime = 2L
+                    )
+                )
+            }
+            Unit
+        }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any())
     }
 
     private class CloseTrackingInputStream : ByteArrayInputStream(byteArrayOf()) {

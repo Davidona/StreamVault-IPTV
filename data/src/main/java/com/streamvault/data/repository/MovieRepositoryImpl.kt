@@ -29,8 +29,13 @@ import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
-import com.streamvault.data.util.MoviePresentationSettings
+import com.streamvault.data.util.VodPresentationSettings
+import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
+import com.streamvault.data.util.findMovieGroups
+import com.streamvault.data.util.observeVodPresentationSettings
+import com.streamvault.data.util.pageVodGroups
 import com.streamvault.data.util.buildPresentedMovies
+import com.streamvault.data.util.presentMovieGroup
 import com.streamvault.data.util.movieLogicalGroupId
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
@@ -104,7 +109,8 @@ class MovieRepositoryImpl @Inject constructor(
     private val transactionRunner: DatabaseTransactionRunner,
     private val stalkerRequestCoordinator: StalkerRequestCoordinator,
     private val providerCapabilityResolver: ProviderCapabilityResolver,
-    private val typedProviderClientFactory: TypedProviderClientFactory
+    private val typedProviderClientFactory: TypedProviderClientFactory,
+    private val vodGroupIndex: VodGroupIndex
 ) : MovieRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
@@ -156,19 +162,7 @@ class MovieRepositoryImpl @Inject constructor(
     private val repositoryScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO.limitedParallelism(XTREAM_CATEGORY_HYDRATION_CONCURRENCY)
     )
-    private val moviePresentationSettingsFlow: Flow<MoviePresentationSettings> = combine(
-        preferencesRepository.vodDuplicateHandlingMode,
-        preferencesRepository.vodVariantPreferenceMode,
-        preferencesRepository.vodVariantSelections,
-        preferencesRepository.vodVariantObservations
-    ) { duplicateHandlingMode, preferenceMode, preferredVariants, observations ->
-        MoviePresentationSettings(
-            duplicateHandlingMode = duplicateHandlingMode,
-            preferenceMode = preferenceMode,
-            preferredVariants = preferredVariants,
-            observations = observations
-        )
-    }
+    private val moviePresentationSettingsFlow = preferencesRepository.observeVodPresentationSettings()
 
     override fun getMovies(providerId: Long): Flow<List<Movie>> =
         preferencesRepository.parentalControlLevel.flatMapLatest { level ->
@@ -415,7 +409,8 @@ class MovieRepositoryImpl @Inject constructor(
         }
 
     override fun getMoviesByIds(ids: List<Long>): Flow<List<Movie>> =
-        movieDao.getByIds(ids).map { entities -> entities.map { it.toDomain() } }
+        observeInChunks(ids.distinct()) { chunk -> movieDao.getByIds(chunk) }
+            .map { entities -> entities.map { it.toDomain() } }
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
         combine(
@@ -1109,7 +1104,7 @@ class MovieRepositoryImpl @Inject constructor(
                         ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchIfMissing = true, refreshStaleInBackground = true, requiredCount = fetchLimit)
                         emitAll(
                             combine(
-                                movieDao.getByWatchCountCategoryPage(query.providerId, categoryId, fetchLimit, 0),
+                                movieDao.getByRecentActivityCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
                                 if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1117,7 +1112,7 @@ class MovieRepositoryImpl @Inject constructor(
                         )
                     }
                 } ?: combine(
-                    movieDao.getByWatchCountProviderPage(query.providerId, fetchLimit, 0),
+                    movieDao.getByRecentActivityProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
                     if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1230,16 +1225,16 @@ class MovieRepositoryImpl @Inject constructor(
                 .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
                 .map { it.contentId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.watchCount }
+                .associate { it.contentId to it.lastWatchedAt }
             val filteredResults = applyMovieBrowseQuery(
                 movies = searchResults,
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedMovies(results, presentationSettings) }
             val items = filteredResults.drop(query.offset).take(query.limit)
 
@@ -1260,7 +1255,13 @@ class MovieRepositoryImpl @Inject constructor(
             .map { it.contentId }
             .toSet()
 
-        val cursorWindow = if (supportsCursorBrowse(query)) {
+        val useCursor = supportsCursorBrowse(query)
+        val groupBeforePaging = presentationSettings.duplicateHandlingMode != VodDuplicateHandlingMode.SHOW_ALL &&
+            (useCursor || (query.searchQuery.isBlank() && query.filterBy.type == LibraryFilterType.ALL &&
+                query.sortBy == LibrarySortBy.RELEASE))
+        val cursorWindow = if (groupBeforePaging) {
+            fetchGroupedMovieWindow(query, favoriteIds, presentationSettings)
+        } else if (useCursor) {
             fetchMovieCursorWindow(query, favoriteIds, presentationSettings)
         } else {
             null
@@ -1274,17 +1275,17 @@ class MovieRepositoryImpl @Inject constructor(
                 .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
                 .map { it.contentId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.watchCount }
+                .associate { it.contentId to it.lastWatchedAt }
 
             applyMovieBrowseQuery(
                 movies = movies,
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedMovies(results, presentationSettings) }
                 .drop(query.offset)
                 .take(query.limit)
@@ -1303,17 +1304,17 @@ class MovieRepositoryImpl @Inject constructor(
                 .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
                 .map { it.contentId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.MOVIE }
-                .associate { it.contentId to it.watchCount }
+                .associate { it.contentId to it.lastWatchedAt }
             buildPresentedMovies(
                 applyMovieBrowseQuery(
                     movies = movies,
                     query = query,
                     favoriteIds = favoriteIds,
                     inProgressIds = inProgressIds,
-                    watchCounts = watchCounts
+                    lastWatchedAtById = lastWatchedAtById
                 ),
                 presentationSettings
             ).size
@@ -1340,7 +1341,7 @@ class MovieRepositoryImpl @Inject constructor(
     private suspend fun fetchFastMovieSearchBrowseResult(
         query: LibraryBrowseQuery,
         normalizedSearch: String,
-        presentationSettings: MoviePresentationSettings
+        presentationSettings: VodPresentationSettings
     ): PagedResult<Movie> {
         val ftsQuery = normalizedSearch.toFtsPrefixQuery() ?: return PagedResult(
             items = emptyList(),
@@ -1349,7 +1350,12 @@ class MovieRepositoryImpl @Inject constructor(
             limit = query.limit
         )
         val includeProtected = if (preferencesRepository.parentalControlLevel.first() >= 3) 0 else 1
-        val pageLimit = query.limit + 1
+        val grouping = presentationSettings.duplicateHandlingMode != VodDuplicateHandlingMode.SHOW_ALL
+        val pageLimit = if (grouping) {
+            ((query.offset.toLong() + query.limit + 1) * MAX_VOD_GROUP_MEMBERS)
+                .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        } else query.limit + 1
+        val rawOffset = if (grouping) 0 else query.offset
         val rows = query.categoryId?.let { categoryId ->
             movieDao.searchByCategoryPage(
                 providerId = query.providerId,
@@ -1359,7 +1365,7 @@ class MovieRepositoryImpl @Inject constructor(
                 prefixLike = normalizedSearch.toSqlPrefixLikePattern(),
                 includeProtected = includeProtected,
                 limit = pageLimit,
-                offset = query.offset
+                offset = rawOffset
             )
         } ?: movieDao.searchPage(
             providerId = query.providerId,
@@ -1368,34 +1374,108 @@ class MovieRepositoryImpl @Inject constructor(
             prefixLike = normalizedSearch.toSqlPrefixLikePattern(),
             includeProtected = includeProtected,
             limit = pageLimit,
-            offset = query.offset
+            offset = rawOffset
         )
-        val hasMore = rows.size > query.limit
         val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.MOVIE.name)
             .first()
             .asSequence()
             .filter { it.groupId == null }
             .map { it.contentId }
             .toSet()
-        val rawItems = rows
-            .take(query.limit)
-            .map { it.toDomain() }
-            .map { movie -> if (movie.id in favoriteIds) movie.copy(isFavorite = true) else movie }
-        val items = buildPresentedMovies(rawItems, presentationSettings)
+        val hiddenCategories = if (grouping && query.categoryId == null) {
+            preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.MOVIE).first()
+        } else emptySet()
+        val candidates = rows.filterNot { it.categoryId in hiddenCategories }.map { it.toDomain() }
+            .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+        val presented = buildPresentedMovies(candidates, presentationSettings)
+        val items = presented.drop(if (grouping) query.offset else 0).take(query.limit)
+        val hasMore = if (grouping) presented.size > query.offset + query.limit else rows.size > query.limit
 
         return PagedResult(
             items = items,
-            totalCount = query.offset + items.size + if (hasMore) 1 else 0,
+            totalCount = if (grouping && rows.size < pageLimit) presented.size
+                else query.offset + items.size + if (hasMore) 1 else 0,
             offset = query.offset,
             limit = query.limit,
             hasMoreRemote = hasMore
         )
     }
 
+    /** Pages over stored duplicate groups. Null when the index is unavailable. */
+    private suspend fun indexedMovieWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings,
+        hideProtected: Boolean,
+        hiddenCategories: Set<Long>
+    ): CursorWindowResult<Movie>? {
+        val page = vodGroupIndex.page(
+            ContentType.MOVIE,
+            VodGroupPageRequest(
+                providerId = query.providerId,
+                categoryId = query.categoryId,
+                hideProtected = hideProtected,
+                sortBy = query.sortBy.name,
+                hiddenCategoryIds = hiddenCategories,
+                includeLikely = settings.duplicateHandlingMode == VodDuplicateHandlingMode.GROUPED,
+                offset = query.offset,
+                limit = query.limit
+            )
+        ) ?: return null
+        val byId = getMoviesByIds(page.slots.flatMap { it.memberIds }).first().associateBy { it.id }
+        val items = page.slots.mapNotNull { slot ->
+            val members = slot.memberIds.mapNotNull(byId::get)
+                .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+            val confidence = slot.confidence
+            when {
+                members.isEmpty() -> null
+                members.size == 1 || confidence == null -> members.first()
+                else -> presentMovieGroup(members, confidence, settings)
+            }
+        }
+        return CursorWindowResult(items = items, totalVisibleCount = page.totalCount, exhausted = true)
+    }
+
+    private suspend fun fetchGroupedMovieWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings
+    ): CursorWindowResult<Movie> {
+        val hideProtected = preferencesRepository.parentalControlLevel.first() >= 3
+        val hiddenCategories = if (query.categoryId == null) {
+            preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.MOVIE).first()
+        } else emptySet()
+        indexedMovieWindow(query, favoriteIds, settings, hideProtected, hiddenCategories)?.let { return it }
+        val orderedRows = movieDao.getGroupingRows(query.providerId, query.categoryId, hideProtected, query.sortBy.name)
+            .asSequence()
+            .filterNot { it.categoryId in hiddenCategories }
+            .map {
+                Movie(
+                    id = it.id, name = it.name, providerId = query.providerId,
+                    tmdbId = it.tmdbId, releaseDate = it.releaseDate, year = it.year, durationSeconds = it.durationSeconds
+                )
+            }.toList()
+        val groups = findMovieGroups(orderedRows, settings.duplicateHandlingMode)
+        val (ids, totalCount) = pageVodGroups(orderedRows, Movie::id, groups, query.offset, query.limit)
+        val byId = getMoviesByIds(ids).first().associateBy { it.id }
+        val ordered = ids.mapNotNull { id ->
+            byId[id]?.takeIf {
+                (query.sortBy != LibrarySortBy.RATING || it.rating > 0) &&
+                    (!hideProtected || !it.isUserProtected) && it.categoryId !in hiddenCategories &&
+                    (query.categoryId == null || it.categoryId == query.categoryId)
+            }?.let { if (id in favoriteIds) it.copy(isFavorite = true) else it }
+        }
+        return CursorWindowResult(
+            items = buildPresentedMovies(ordered, settings),
+            totalVisibleCount = totalCount,
+            exhausted = true
+        )
+    }
+
     private suspend fun fetchMovieCursorWindow(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
-        presentationSettings: MoviePresentationSettings
+        presentationSettings: VodPresentationSettings
     ): CursorWindowResult<Movie> {
         val parentalLevel = preferencesRepository.parentalControlLevel.first()
         val targetVisibleCount = (query.offset + query.limit).coerceAtLeast(query.limit)
@@ -1453,7 +1533,7 @@ class MovieRepositoryImpl @Inject constructor(
         parentalLevel: Int,
         collected: MutableList<Movie>,
         favoriteIds: Set<Long>,
-        presentationSettings: MoviePresentationSettings,
+        presentationSettings: VodPresentationSettings,
         extractCursor: (MovieBrowseEntity) -> C,
         loadPage: suspend (limit: Int, cursor: C?) -> List<MovieBrowseEntity>
     ): Boolean {
@@ -1483,7 +1563,7 @@ class MovieRepositoryImpl @Inject constructor(
 
     private fun presentedMovieCount(
         movies: List<Movie>,
-        presentationSettings: MoviePresentationSettings
+        presentationSettings: VodPresentationSettings
     ): Int = if (presentationSettings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
         movies.size
     } else {
@@ -1549,7 +1629,7 @@ class MovieRepositoryImpl @Inject constructor(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
         inProgressIds: Set<Long>,
-        watchCounts: Map<Long, Int>
+        lastWatchedAtById: Map<Long, Long>
     ): List<Movie> {
         val withFavoriteState = movies.map { movie ->
             movie.copy(isFavorite = movie.id in favoriteIds)
@@ -1564,7 +1644,11 @@ class MovieRepositoryImpl @Inject constructor(
             LibrarySortBy.RELEASE -> filtered.sortedByDescending(::movieReleaseScore)
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::movieAddedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
-            LibrarySortBy.WATCH_COUNT -> filtered.sortedByDescending { watchCounts[it.id] ?: 0 }
+            LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
+                compareByDescending<Movie> { lastWatchedAtById[it.id] ?: 0L }
+                    .thenBy { it.name }
+                    .thenBy { it.id }
+            )
         }
 
         return if (query.searchQuery.isBlank() || query.sortBy != LibrarySortBy.LIBRARY) {

@@ -2,9 +2,48 @@ package com.streamvault.player.playback
 
 import androidx.media3.common.C
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.PlaybackContentKind
 import org.junit.Test
 
 class PlayerRetrySeekPositionPolicyTest {
+
+    @Test
+    fun `network retry for an on-demand ts episode preserves current position`() {
+        val seekPosition = resolveRetrySeekPositionMs(
+            category = PlaybackErrorCategory.NETWORK,
+            resolvedStreamType = ResolvedStreamType.MPEG_TS_LIVE,
+            currentPositionMs = 2_400_000L,
+            durationMs = C.TIME_UNSET,
+            isCurrentMediaItemLive = false,
+            playbackStarted = true,
+            playbackContentKind = PlaybackContentKind.ON_DEMAND
+        )
+
+        assertThat(seekPosition).isEqualTo(2_400_000L)
+    }
+
+    @Test
+    fun `network retry for a live ts channel does not preserve position`() {
+        val seekPosition = resolveRetrySeekPositionMs(
+            category = PlaybackErrorCategory.NETWORK,
+            resolvedStreamType = ResolvedStreamType.MPEG_TS_LIVE,
+            currentPositionMs = 2_400_000L,
+            durationMs = C.TIME_UNSET,
+            isCurrentMediaItemLive = false,
+            playbackStarted = true,
+            playbackContentKind = PlaybackContentKind.LIVE
+        )
+
+        assertThat(seekPosition).isNull()
+    }
+
+    @Test
+    fun `on-demand ts and progressive preserve position on reprepare but live ts does not`() {
+        assertThat(preservesPositionOnReprepare(ResolvedStreamType.MPEG_TS_LIVE, PlaybackContentKind.ON_DEMAND)).isTrue()
+        assertThat(preservesPositionOnReprepare(ResolvedStreamType.PROGRESSIVE, PlaybackContentKind.UNKNOWN)).isTrue()
+        assertThat(preservesPositionOnReprepare(ResolvedStreamType.MPEG_TS_LIVE, PlaybackContentKind.LIVE)).isFalse()
+        assertThat(preservesPositionOnReprepare(ResolvedStreamType.MPEG_TS_LIVE, PlaybackContentKind.UNKNOWN)).isFalse()
+    }
 
     @Test
     fun `network retry for progressive movie preserves current position`() {

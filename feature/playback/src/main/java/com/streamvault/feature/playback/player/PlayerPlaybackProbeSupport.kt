@@ -1,37 +1,38 @@
 package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.playback.R
 import java.net.URI
 import java.util.Locale
 
 internal data class PlaybackProbeFailure(
-    val message: String,
+    val message: UiMessage,
     val recoveryType: PlayerRecoveryType
 )
 
 internal fun resolvePlaybackProbeFailure(responseCode: Int): PlaybackProbeFailure? = when (responseCode) {
     204 -> PlaybackProbeFailure(
-        message = "Portal issued an empty temporary link for this stream (HTTP 204). Retrying the channel may refresh the portal session.",
+        message = UiMessage.of(R.string.player_probe_empty_link),
         recoveryType = PlayerRecoveryType.SOURCE
     )
 
     401, 403 -> PlaybackProbeFailure(
-        message = "This provider stream was rejected ($responseCode Unauthorized/Forbidden).",
+        message = UiMessage.of(R.string.player_probe_rejected, responseCode),
         recoveryType = PlayerRecoveryType.SOURCE
     )
 
     456 -> PlaybackProbeFailure(
-        message = "This provider rejected playback for this channel (HTTP 456). The MAC or subscription may not have access to this stream.",
+        message = UiMessage.of(R.string.player_probe_mac_rejected),
         recoveryType = PlayerRecoveryType.SOURCE
     )
 
     404 -> PlaybackProbeFailure(
-        message = "This provider stream is unavailable right now (404).",
+        message = UiMessage.of(R.string.player_probe_not_found),
         recoveryType = PlayerRecoveryType.SOURCE
     )
 
     in 500..599 -> PlaybackProbeFailure(
-        message = "The provider returned a server error for this stream ($responseCode).",
+        message = UiMessage.of(R.string.player_probe_server_error, responseCode),
         recoveryType = PlayerRecoveryType.NETWORK
     )
 

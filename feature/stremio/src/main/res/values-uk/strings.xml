@@ -113,6 +113,7 @@
     <string name="stremio_phone_qr_warning">Безпека: Під час сполучення дані для входу передаються локальною мережею без шифрування. Використовуйте лише довірену приватну мережу Wi-Fi.</string>
     <string name="stremio_phone_qr_complete">Додано</string>
     <string name="stremio_phone_qr_error">Помилка</string>
+    <string name="stremio_phone_qr_expired">Термін дії цього QR-коду минув. Покажіть новий код, щоб продовжити.</string>
     <string name="stremio_item_videos">Відео</string>
     <string name="stremio_guide">Телепрограма</string>
     <string name="stremio_today">Сьогодні</string>
@@ -158,4 +159,6 @@
     <string name="stremio_streaming_service_description">Підключіть запущений Stremio Service для відтворення архівів, FTP і Usenet.</string>
     <string name="stremio_service_required">Налаштуйте Stremio Service.</string>
     <string name="stremio_service_save">Зберегти</string>
+    <string name="stremio_parental_pin_not_set">Батьківський PIN-код не задано. Створіть його в Налаштування &gt; Конфіденційність, щоб відкрити захищений вміст.</string>
+    <string name="stremio_parental_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
 </resources>

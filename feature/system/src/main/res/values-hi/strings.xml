@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">रीफ़्रेश करें</string>
     <string name="plugins_save_configuration">सहेजें</string>
 <string name="welcome_dont_ask_again">मुझसे दोबारा न पूछें</string>
+    <string name="downloads_delete_failed">डाउनलोड हटाया नहीं जा सका।</string>
+    <string name="downloads_resume_failed">डाउनलोड फिर से शुरू नहीं किया जा सका।</string>
+    <string name="download_folder_permission_failed">इस फ़ोल्डर की पहुँच बनाए नहीं रखी जा सकी। कोई दूसरा फ़ोल्डर चुनें।</string>
+    <string name="plugins_install_url_dialog_subtitle">सीधा APK URL दर्ज करें। StreamVault इसे डाउनलोड करेगा और इंस्टॉलर खोलेगा।</string>
+    <string name="plugins_apk_url_label">प्लगइन APK URL</string>
+    <string name="plugins_installing">इंस्टॉल हो रहा है...</string>
+    <string name="plugins_download_and_install">डाउनलोड और इंस्टॉल करें</string>
+    <string name="plugins_settings_need_attention">सहेजने से पहले कुछ प्लगइन सेटिंग पर ध्यान देना ज़रूरी है।</string>
+    <string name="plugins_actions_title">कार्रवाइयां</string>
+    <string name="plugins_enter_apk_url">पहले प्लगइन APK URL दर्ज करें</string>
+    <string name="plugins_preparing_installer">प्लगइन इंस्टॉलर तैयार किया जा रहा है...</string>
+    <string name="plugins_preparing_apk">चयनित APK तैयार किया जा रहा है...</string>
+    <string name="plugins_installer_opened">प्लगइन इंस्टॉलर खुल गया</string>
+    <string name="plugins_activating">%1$s सक्रिय किया जा रहा है...</string>
+    <string name="plugins_deactivating">%1$s निष्क्रिय किया जा रहा है...</string>
+    <string name="plugins_review_settings">हाइलाइट की गई प्लगइन सेटिंग की समीक्षा करें</string>
+    <string name="plugins_operation_running">प्लगइन ऑपरेशन अभी चल रहा है</string>
 </resources>

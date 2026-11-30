@@ -178,14 +178,15 @@ internal fun DriveBackupSnapshotChoiceDialog(
     )
 }
 
+@Composable
 private fun formatDriveSnapshotDetails(snapshot: DriveBackupSnapshot): String {
     val date = snapshot.modifiedAtMs?.let {
         java.text.DateFormat.getDateTimeInstance(
             java.text.DateFormat.SHORT,
             java.text.DateFormat.SHORT,
         ).format(java.util.Date(it))
-    } ?: "Date unavailable"
-    val size = if (snapshot.sizeBytes > 0L) "${snapshot.sizeBytes / 1024L} KB" else "Size unavailable"
+    } ?: stringResource(R.string.setup_drive_date_unavailable)
+    val size = if (snapshot.sizeBytes > 0L) "${snapshot.sizeBytes / 1024L} KB" else stringResource(R.string.setup_drive_size_unavailable)
     return "$date · $size"
 }
 

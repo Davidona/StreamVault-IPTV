@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Android की सेटिंग में StreamVault के लिए अलार्म और रिमाइंडर की अनुमति दें, फिर रिकॉर्डिंग दोबारा शुरू करें।</string>
+    <string name="player_conn_zap_title">रिकॉर्डिंग आपका एकमात्र कनेक्शन इस्तेमाल कर रही है</string>
+    <string name="player_conn_zap_title_limit">रिकॉर्डिंग आपकी कनेक्शन सीमा इस्तेमाल कर रही है</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">रिकॉर्ड हो रहा है: %1$s. आपका खाता %2$d कनेक्शन की अनुमति देता है, इसलिए %3$s देखने से रिकॉर्डिंग रुक जाएगी।</item>
+        <item quantity="other">रिकॉर्ड हो रहा है: %1$s. आपका खाता %2$d कनेक्शन की अनुमति देता है, इसलिए %3$s देखने से रिकॉर्डिंग रुक जाएगी।</item>
+    </plurals>
+    <string name="player_conn_stay">%1$s पर बने रहें</string>
+    <string name="player_conn_zap_switch">बदलें और रिकॉर्डिंग रोकें</string>
+    <string name="player_conn_record_title">दूसरा चैनल आपका कनेक्शन इस्तेमाल कर रहा है</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">आपका खाता %1$d कनेक्शन की अनुमति देता है और आप %2$s देख रहे हैं। %3$s रिकॉर्ड करने के लिए प्लेयर को उस पर जाना होगा।</item>
+        <item quantity="other">आपका खाता %1$d कनेक्शन की अनुमति देता है और आप %2$s देख रहे हैं। %3$s रिकॉर्ड करने के लिए प्लेयर को उस पर जाना होगा।</item>
+    </plurals>
+    <string name="player_conn_record_switch">%1$s पर जाएँ और रिकॉर्ड करें</string>
+    <string name="player_conn_cancel">रद्द करें</string>
+    <string name="player_conn_sched_title">%1$s की रिकॉर्डिंग शुरू हो रही है</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">आपका खाता %1$d कनेक्शन की अनुमति देता है और आप %2$s देख रहे हैं। इसे रिकॉर्ड करने के लिए %3$s पर जाएँ, या देखते रहें और यह रिकॉर्डिंग छोड़ दें।</item>
+        <item quantity="other">आपका खाता %1$d कनेक्शन की अनुमति देता है और आप %2$s देख रहे हैं। इसे रिकॉर्ड करने के लिए %3$s पर जाएँ, या देखते रहें और यह रिकॉर्डिंग छोड़ दें।</item>
+    </plurals>
+    <string name="player_conn_sched_keep">%1$s देखते रहें</string>
+    <string name="player_conn_sched_countdown">%1$d सेकंड में बदलाव</string>
+    <string name="player_conn_other_channel">दूसरा चैनल</string>
 </resources>

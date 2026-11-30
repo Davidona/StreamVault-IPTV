@@ -117,6 +117,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsWithoutErrors(any(), any())).thenReturn(flowOf(emptyList()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(programReminderManager.observeUpcomingReminders()).thenReturn(flowOf(emptyList()))
+        whenever(application.getString(any())).thenAnswer { "resource-${it.arguments[0]}" }
+        whenever(application.getString(any(), any())).thenAnswer { "resource-${it.arguments[0]}" }
     }
 
     @After
@@ -181,6 +183,18 @@ class EpgViewModelTest {
         whenever(preferencesRepository.guideFavoritesOnly).thenReturn(flowOf(false))
         whenever(preferencesRepository.guideScheduledOnly).thenReturn(flowOf(false))
         whenever(preferencesRepository.guideAnchorTime).thenReturn(flowOf(null))
+    }
+
+    @Test fun `saved guide anchor is restored only while its window still shows now`() {
+        val now = 1_700_000_000_000L
+        val hour = 60 * 60 * 1000L
+        assertThat(EpgViewModel.restorableGuideAnchor(now - 2 * hour, now)).isEqualTo(now - 2 * hour)
+        assertThat(EpgViewModel.restorableGuideAnchor(now + 30 * 60 * 1000L, now)).isEqualTo(now + 30 * 60 * 1000L)
+        assertThat(EpgViewModel.restorableGuideAnchor(now - 7 * hour, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(now - 7 * 24 * hour, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(now + 24 * hour, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(null, now)).isNull()
+        assertThat(EpgViewModel.restorableGuideAnchor(0L, now)).isNull()
     }
 
     @Test fun `guide sorts complete membership before paging and follows saved overrides`() = runTest {
@@ -339,6 +353,33 @@ class EpgViewModelTest {
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 180 && !viewModel.uiState.value.isLoadingMoreChannels }
         assertThat(viewModel.uiState.value.channels).hasSize(120)
         assertThat(viewModel.uiState.value.hasMoreChannels).isFalse()
+    }
+
+    @Test
+    fun `guide keeps loaded channel pages when the snapshot is republished`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..150L).map {
+            Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it)
+        }
+        configureGuide(provider, channels)
+        val emissions = MutableStateFlow(channels)
+        whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+
+        viewModel.requestMoreChannels()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 120 && !viewModel.uiState.value.isLoadingMoreChannels }
+
+        emissions.value = channels.map { if (it.id == 1L) it.copy(name = "Renamed") else it }
+        waitForUiState { viewModel.uiState.value.channels.firstOrNull()?.name == "Renamed" }
+        assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(120)
+
+        viewModel.jumpForward()
+        advanceUntilIdle()
+        waitForUiState { !viewModel.uiState.value.isRefreshing }
+        assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(120)
+        assertThat(viewModel.uiState.value.hasMoreChannels).isTrue()
     }
 
     @Test
@@ -982,5 +1023,64 @@ class EpgViewModelTest {
         assertThat(viewModel.uiState.value.channels.map { it.id })
             .containsExactly(providerOneChannel.id, providerTwoChannel.id)
         verify(favoriteRepository, atLeastOnce()).getFavorites(argThat<List<Long>> { this == listOf(1L, 2L) }, eq(ContentType.LIVE))
+    }
+
+    // ── navigation arguments vs saved guide preferences (07 #18) ─────────────
+
+    private fun configureSavedGuidePreferences(provider: Provider, savedAnchor: Long, gate: kotlinx.coroutines.CompletableDeferred<Unit>?) {
+        val channels = listOf(Channel(id = 1L, name = "News One", providerId = provider.id, streamId = 1L, categoryId = 10L))
+        configureGuide(provider, channels)
+        runBlocking { whenever(providerRepository.getProvider(provider.id)).thenReturn(provider) }
+        whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(channels))
+        // Saved preferences that differ from every navigation argument below.
+        whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
+        whenever(preferencesRepository.guideFavoritesOnly).thenReturn(flowOf(true))
+        // The anchor is read last; holding it back makes the restore finish after navigation.
+        whenever(preferencesRepository.guideAnchorTime).thenReturn(
+            kotlinx.coroutines.flow.flow {
+                gate?.await()
+                emit(savedAnchor)
+            }
+        )
+    }
+
+    @Test
+    fun `navigation arguments override saved guide preferences that finish restoring later`() = runTest(testDispatcher) {
+        val provider = Provider(id = 73L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val now = System.currentTimeMillis()
+        val savedAnchor = now - 30 * 60 * 1000L
+        val requestedAnchor = now + 15 * 60 * 1000L
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        configureSavedGuidePreferences(provider, savedAnchor, gate)
+
+        val viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = requestedAnchor, favoritesOnly = false)
+        gate.complete(Unit) // the saved preferences now finish restoring
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        waitForUiState {
+            viewModel.uiState.value.selectedCategoryId == 10L && viewModel.uiState.value.guideAnchorTime == requestedAnchor
+        }
+        val state = viewModel.uiState.value
+        assertThat(state.selectedCategoryId).isEqualTo(10L)
+        assertThat(state.guideAnchorTime).isEqualTo(requestedAnchor)
+        assertThat(state.showFavoritesOnly).isFalse()
+    }
+
+    @Test
+    fun `saved guide preferences apply when navigation passes no arguments`() = runTest(testDispatcher) {
+        val provider = Provider(id = 74L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val savedAnchor = System.currentTimeMillis() - 30 * 60 * 1000L
+        configureSavedGuidePreferences(provider, savedAnchor, gate = null)
+
+        val viewModel = createViewModel()
+        viewModel.applyNavigationContext(categoryId = null, anchorTime = null, favoritesOnly = null)
+
+        waitForUiState { viewModel.uiState.value.guideAnchorTime == savedAnchor }
+        val state = viewModel.uiState.value
+        assertThat(state.selectedCategoryId).isEqualTo(ChannelRepository.ALL_CHANNELS_ID)
+        assertThat(state.showFavoritesOnly).isTrue()
     }
 }

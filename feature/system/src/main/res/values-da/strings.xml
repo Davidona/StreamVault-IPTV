@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Opdater</string>
     <string name="plugins_save_configuration">Gem</string>
 <string name="welcome_dont_ask_again">Spørg mig ikke igen</string>
+    <string name="downloads_delete_failed">Downloaden kunne ikke slettes.</string>
+    <string name="downloads_resume_failed">Downloaden kunne ikke genoptages.</string>
+    <string name="download_folder_permission_failed">Adgangen til denne mappe kunne ikke bevares. Vælg en anden mappe.</string>
+    <string name="plugins_install_url_dialog_subtitle">Indtast den direkte APK-URL. StreamVault henter den og åbner installationsprogrammet.</string>
+    <string name="plugins_apk_url_label">Plugin-APK-URL</string>
+    <string name="plugins_installing">Installerer...</string>
+    <string name="plugins_download_and_install">Download og installer</string>
+    <string name="plugins_settings_need_attention">Nogle plugin-indstillinger kræver opmærksomhed, før de kan gemmes.</string>
+    <string name="plugins_actions_title">Handlinger</string>
+    <string name="plugins_enter_apk_url">Indtast først en plugin-APK-URL</string>
+    <string name="plugins_preparing_installer">Forbereder plugin-installationsprogram...</string>
+    <string name="plugins_preparing_apk">Forbereder valgt APK...</string>
+    <string name="plugins_installer_opened">Plugin-installationsprogrammet er åbnet</string>
+    <string name="plugins_activating">Aktiverer %1$s...</string>
+    <string name="plugins_deactivating">Deaktiverer %1$s...</string>
+    <string name="plugins_review_settings">Gennemgå de markerede plugin-indstillinger</string>
+    <string name="plugins_operation_running">Plugin-handlingen kører stadig</string>
 </resources>

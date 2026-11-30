@@ -188,6 +188,7 @@ class SettingsViewModel @Inject constructor(
         exportBackup = exportBackup,
         importBackup = importBackup,
         uiState = _uiState,
+        appContext = appContext,
         stremioAddonSectionLabel = { appContext.getString(R.string.settings_backup_section_stremio_addons) },
         loadRestoreProviders = { providerRepository.getProviders().first() }
     )
@@ -195,7 +196,8 @@ class SettingsViewModel @Inject constructor(
         driveManager = driveBackupSyncManager,
         importBackup = importBackup,
         providerRepository = providerRepository,
-        uiState = _uiState
+        uiState = _uiState,
+        appContext = appContext
     )
     private val recordingActions = SettingsRecordingActions(
         appContext = application,
@@ -228,7 +230,8 @@ class SettingsViewModel @Inject constructor(
     )
     private val epgActions = SettingsEpgActions(
         epgSourceRepository = epgSourceRepository,
-        uiState = _uiState
+        uiState = _uiState,
+        appContext = appContext
     )
 
     init {
@@ -920,7 +923,7 @@ class SettingsViewModel @Inject constructor(
                 categoryId = category.id,
                 hidden = false
             )
-            _uiState.update { it.copy(userMessage = "Unhid ${category.name}") }
+            _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_category_restored, category.name)) }
         }
     }
 
@@ -1063,6 +1066,18 @@ class SettingsViewModel @Inject constructor(
     fun setZapAutoRevert(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setZapAutoRevert(enabled)
+        }
+    }
+
+    fun setInvertLiveZapDirection(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setInvertLiveZapDirection(enabled)
+        }
+    }
+
+    fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPauseDownloadsDuringPlayback(enabled)
         }
     }
 
@@ -1370,7 +1385,7 @@ class SettingsViewModel @Inject constructor(
             preferencesRepository.setXtreamBase64TextCompatibility(!current)
             preferencesRepository.bumpXtreamTextImportGeneration()
             _uiState.update {
-                it.copy(userMessage = "Xtream text decoding changed. Refresh each Xtream provider once to re-import titles.")
+                it.copy(userMessage = appContext.getString(R.string.settings_msg_xtream_text_decoding_changed))
             }
         }
     }
@@ -1405,7 +1420,7 @@ class SettingsViewModel @Inject constructor(
                             syncStartedAt = 0L,
                             syncSectionLabel = null,
                             syncCanCancel = false,
-                            userMessage = "Failed to clear history: ${result.message}"
+                            userMessage = appContext.getString(R.string.settings_msg_clear_history_failed, result.message)
                         )
                     }
                 }
@@ -1579,7 +1594,7 @@ class SettingsViewModel @Inject constructor(
                 backupActions.dismissRestoreSyncChooser()
                 return@launch
             }
-            _uiState.update { it.copy(isSyncing = true, syncProgress = "Syncing restored providers…", syncCanCancel = false) }
+            _uiState.update { it.copy(isSyncing = true, syncProgress = appContext.getString(R.string.settings_msg_restore_syncing), syncCanCancel = false) }
             val failures = mutableListOf<String>()
             providers.forEach { provider ->
                 if (settingsOperations.syncProvider(provider.id, force = true) is Result.Error) {
@@ -1592,9 +1607,9 @@ class SettingsViewModel @Inject constructor(
                     isSyncing = false,
                     syncProgress = null,
                     userMessage = if (failures.isEmpty()) {
-                        "Selected restored providers synced successfully"
+                        appContext.getString(R.string.settings_msg_restore_sync_ok)
                     } else {
-                        "Some restored providers could not sync: ${failures.joinToString()}"
+                        appContext.getString(R.string.settings_msg_restore_sync_partial, failures.joinToString())
                     }
                 )
             }

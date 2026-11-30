@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
+import com.streamvault.feature.provider.R
 import org.junit.Test
 
 class ProviderSetupErrorMessagesTest {
@@ -14,8 +15,8 @@ class ProviderSetupErrorMessagesTest {
             exception = TestProviderSetupFailure(ProviderSetupFailureKind.AUTHENTICATION),
         )
 
-        assertThat(ProviderSetupErrorMessages.xtream(result))
-            .isEqualTo("Login failed - please check your credentials and server URL")
+        assertThat(ProviderSetupErrorMessages.xtream(fakeStringContext(), result))
+            .isEqualTo(fakeString(R.string.setup_error_login_failed))
     }
 
     @Test
@@ -28,8 +29,8 @@ class ProviderSetupErrorMessagesTest {
             ),
         )
 
-        assertThat(ProviderSetupErrorMessages.xtream(result))
-            .isEqualTo("Server is temporarily busy - try syncing again in a moment")
+        assertThat(ProviderSetupErrorMessages.xtream(fakeStringContext(), result))
+            .isEqualTo(fakeString(R.string.setup_error_server_busy))
     }
 
     @Test
@@ -42,7 +43,7 @@ class ProviderSetupErrorMessagesTest {
             ),
         )
 
-        assertThat(ProviderSetupErrorMessages.jellyfin(result))
+        assertThat(ProviderSetupErrorMessages.jellyfin(fakeStringContext(), result))
             .isEqualTo("Re-enter these credentials.")
     }
 

@@ -21,7 +21,9 @@ internal class PlayerDataSourceReadStatsFactory(
     private val livePlaybackByteTap: LivePlaybackByteTap? = null,
     private val livePlaybackIdentity: LivePlaybackIdentity? = null,
     private val sensitiveTargetOrigin: String? = null,
-    private val livePlaybackRequestFingerprint: String? = null
+    private val livePlaybackRequestFingerprint: String? = null,
+    /** False while a preloaded source has not been handed to playback; checked per open. */
+    private val livePlaybackByteTapEnabled: () -> Boolean = { true }
 ) : DataSource.Factory {
     override fun createDataSource(): DataSource =
         PlayerDataSourceReadStatsDataSource(
@@ -32,7 +34,8 @@ internal class PlayerDataSourceReadStatsFactory(
             livePlaybackByteTap = livePlaybackByteTap,
             livePlaybackIdentity = livePlaybackIdentity,
             sensitiveTargetOrigin = sensitiveTargetOrigin,
-            livePlaybackRequestFingerprint = livePlaybackRequestFingerprint
+            livePlaybackRequestFingerprint = livePlaybackRequestFingerprint,
+            livePlaybackByteTapEnabled = livePlaybackByteTapEnabled
         )
 }
 
@@ -49,7 +52,8 @@ private class PlayerDataSourceReadStatsDataSource(
     private val livePlaybackByteTap: LivePlaybackByteTap?,
     private val livePlaybackIdentity: LivePlaybackIdentity?,
     private val sensitiveTargetOrigin: String?,
-    private val livePlaybackRequestFingerprint: String?
+    private val livePlaybackRequestFingerprint: String?,
+    private val livePlaybackByteTapEnabled: () -> Boolean
 ) : DataSource {
     private val tracker = PlayerDataSourceReadStatsTracker()
     private var target = sanitizeTarget(initialTargetUrl)
@@ -82,7 +86,7 @@ private class PlayerDataSourceReadStatsDataSource(
         ) {
             val identity = livePlaybackIdentity
             val fingerprint = livePlaybackRequestFingerprint
-            if (identity != null && fingerprint != null) {
+            if (identity != null && fingerprint != null && livePlaybackByteTapEnabled()) {
                 if (resolvedStreamType == ResolvedStreamType.MPEG_TS_LIVE) {
                     livePlaybackPublisher = livePlaybackByteTap?.begin(identity, fingerprint)
                 } else {

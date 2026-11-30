@@ -1,5 +1,7 @@
 package com.streamvault.domain.sync
 
+import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.SyncMetadata
 
@@ -47,6 +49,14 @@ data class ProviderRefreshPlan(val sections: List<RefreshSection>, val nextDueAt
 
 /** Used by both explicit refreshes and automatic checks; it never uses attempt timestamps. */
 object ProviderRefreshPlanner {
+    /**
+     * Whether a guide pass has work to do. SKIP stops only the provider's own guide: external
+     * XMLTV sources (policy AUTO or EXTERNAL_ONLY) keep refreshing and mappings are re-resolved.
+     */
+    fun guideWorkAvailable(epgSyncMode: ProviderEpgSyncMode, guidePolicy: GuideSourcePolicy): Boolean =
+        epgSyncMode != ProviderEpgSyncMode.SKIP ||
+            guidePolicy == GuideSourcePolicy.AUTO || guidePolicy == GuideSourcePolicy.EXTERNAL_ONLY
+
     fun plan(
         type: ProviderType,
         metadata: SyncMetadata?,

@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">安全提示：配对会通过本地网络以未加密的方式发送登录凭据。请仅使用可信的私人 Wi-Fi 网络。</string>
     <string name="stremio_phone_qr_complete">已添加</string>
     <string name="stremio_phone_qr_error">错误</string>
+    <string name="stremio_phone_qr_expired">此二维码已过期。请显示新的二维码以继续。</string>
     <string name="stremio_item_videos">视频</string>
     <string name="stremio_guide">节目指南</string>
     <string name="stremio_today">今天</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">连接正在运行的 Stremio Service 以播放压缩文件、FTP 和 Usenet。</string>
     <string name="stremio_service_required">请配置 Stremio Service。</string>
     <string name="stremio_service_save">保存</string>
+    <string name="stremio_parental_pin_not_set">尚未设置家长控制 PIN。请在 设置 &gt; 隐私 中创建 PIN，以打开受保护的内容。</string>
+    <string name="stremio_parental_pin_locked_out">PIN 错误次数过多。请在 %1$d 分钟后重试。</string>
 </resources>

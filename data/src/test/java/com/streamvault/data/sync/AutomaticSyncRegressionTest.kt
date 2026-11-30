@@ -78,9 +78,99 @@ class AutomaticSyncRegressionTest {
         whenever(sources.refreshAllForProvider(7L)).thenReturn(Result.success(Unit))
         whenever(sources.resolveForProvider(7L, emptySet()))
             .thenReturn(com.streamvault.domain.model.EpgResolutionSummary())
-        val executor = ProviderEpgSyncExecutor(
+        val executor = externalGuideExecutor(sources, programs)
+        val provider = LegacyProvider(
+            id = 7L, name = "Playlist", type = ProviderType.M3U,
+            serverUrl = "https://example.test/list.m3u",
+            guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
+        )
+        val result = executor.syncM3uProviderEpg(provider, SyncMetadata(7L), 1000L, true, null)
+        assertThat(result.warnings).isEmpty()
+        verify(sources).refreshAllForProvider(7L)
+        verify(metadata).updateMetadata(argThat { lastEpgSuccess > 0L })
+    }
+
+    @Test fun `failing external source still re-resolves guide mappings`() = runTest {
+        val sources: EpgSourceRepository = mock()
+        val programs: com.streamvault.data.local.dao.ProgramDao = mock()
+        whenever(programs.countByProvider(7L)).thenReturn(0)
+        whenever(preferences.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(flowOf(setOf(3L)))
+        whenever(sources.refreshAllForProvider(7L)).thenReturn(Result.error("Some sources failed: Source 2: HTTP 404"))
+        whenever(sources.resolveForProvider(7L, setOf(3L)))
+            .thenReturn(com.streamvault.domain.model.EpgResolutionSummary())
+        val executor = externalGuideExecutor(sources, programs)
+        val provider = LegacyProvider(
+            id = 7L, name = "Playlist", type = ProviderType.M3U,
+            serverUrl = "https://example.test/list.m3u",
+            guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
+        )
+
+        val result = executor.syncM3uProviderEpg(provider, SyncMetadata(7L), 1000L, true, null)
+
+        verify(sources).resolveForProvider(7L, setOf(3L))
+        assertThat(result.warnings).containsExactly("External EPG source refresh failed.")
+    }
+
+    @Test fun `skipped provider guide still refreshes assigned external sources and re-resolves`() = runTest {
+        val sources: EpgSourceRepository = mock()
+        val programs: com.streamvault.data.local.dao.ProgramDao = mock()
+        val guide: com.streamvault.domain.repository.EpgRepository = mock()
+        whenever(programs.countByProvider(7L)).thenReturn(0)
+        whenever(preferences.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(flowOf(emptySet()))
+        whenever(sources.refreshAllForProvider(7L)).thenReturn(Result.success(Unit))
+        whenever(sources.resolveForProvider(7L, emptySet()))
+            .thenReturn(com.streamvault.domain.model.EpgResolutionSummary())
+        val executor = externalGuideExecutor(sources, programs, guide)
+        val provider = LegacyProvider(
+            id = 7L, name = "Playlist", type = ProviderType.M3U,
+            serverUrl = "https://example.test/list.m3u",
+            epgUrl = "https://example.test/provider-guide.xml",
+            epgSyncMode = ProviderEpgSyncMode.SKIP
+        )
+
+        val result = executor.syncM3uProviderEpg(provider, SyncMetadata(7L), 1000L, true, null)
+
+        assertThat(result.warnings).isEmpty()
+        verify(guide, never()).refreshEpg(any(), any())
+        verify(sources).refreshAllForProvider(7L)
+        verify(sources).resolveForProvider(7L, emptySet())
+        // The completed external pass is the whole guide run, so the schedule does not re-run it hourly.
+        verify(metadata).updateMetadata(argThat { lastEpgSuccess == 1000L })
+    }
+
+    @Test fun `background guide mode still fetches the provider guide`() = runTest {
+        val sources: EpgSourceRepository = mock()
+        val programs: com.streamvault.data.local.dao.ProgramDao = mock()
+        val guide: com.streamvault.domain.repository.EpgRepository = mock()
+        whenever(programs.countByProvider(7L)).thenReturn(0)
+        whenever(preferences.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(flowOf(emptySet()))
+        whenever(guide.refreshEpg(7L, "https://example.test/provider-guide.xml")).thenReturn(Result.success(Unit))
+        whenever(sources.refreshAllForProvider(7L)).thenReturn(Result.success(Unit))
+        whenever(sources.resolveForProvider(7L, emptySet()))
+            .thenReturn(com.streamvault.domain.model.EpgResolutionSummary())
+        val executor = externalGuideExecutor(sources, programs, guide)
+        val provider = LegacyProvider(
+            id = 7L, name = "Playlist", type = ProviderType.M3U,
+            serverUrl = "https://example.test/list.m3u",
+            epgUrl = "https://example.test/provider-guide.xml",
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND
+        )
+
+        executor.syncM3uProviderEpg(provider, SyncMetadata(7L), 1000L, true, null)
+
+        verify(guide).refreshEpg(7L, "https://example.test/provider-guide.xml")
+        verify(sources).refreshAllForProvider(7L)
+        verify(sources).resolveForProvider(7L, emptySet())
+    }
+
+    private fun externalGuideExecutor(
+        sources: EpgSourceRepository,
+        programs: com.streamvault.data.local.dao.ProgramDao,
+        guide: com.streamvault.domain.repository.EpgRepository = mock()
+    ): ProviderEpgSyncExecutor =
+        ProviderEpgSyncExecutor(
             preferencesRepository = preferences,
-            epgRepository = mock(),
+            epgRepository = guide,
             epgSourceRepository = sources,
             channelDao = mock(),
             programDao = programs,
@@ -103,14 +193,4 @@ class AutomaticSyncRegressionTest {
             progress = { _, _, _ -> },
             sanitizeThrowableMessage = { it?.message.orEmpty() }
         )
-        val provider = LegacyProvider(
-            id = 7L, name = "Playlist", type = ProviderType.M3U,
-            serverUrl = "https://example.test/list.m3u",
-            guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
-        )
-        val result = executor.syncM3uProviderEpg(provider, SyncMetadata(7L), 1000L, true, null)
-        assertThat(result.warnings).isEmpty()
-        verify(sources).refreshAllForProvider(7L)
-        verify(metadata).updateMetadata(argThat { lastEpgSuccess > 0L })
-    }
 }

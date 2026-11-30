@@ -82,7 +82,7 @@ internal data class SportsClassification(
     val confidence: Float,
     val reasons: Set<SportsClassificationReason>,
     val eventType: SportsEventType = SportsEventType.UNKNOWN,
-    val session: String? = null,
+    val session: SportsSession? = null,
     val leagueInfo: SportsLeague? = null,
 )
 
@@ -115,7 +115,7 @@ internal data class SportsEvent(
     val broadcasts: List<SportsBroadcast>,
     val confidence: Float,
     val competitors: List<SportsCompetitor>,
-    val session: String?,
+    val session: SportsSession?,
     val eventType: SportsEventType,
     val rawProgrammeRefs: List<Program>,
     val rememberedChannelKey: String? = null,

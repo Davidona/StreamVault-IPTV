@@ -1,9 +1,7 @@
 package com.streamvault.app.service
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.pm.ServiceInfo
@@ -11,10 +9,7 @@ import android.content.Intent
 import android.util.Log
 import android.os.Build
 import android.os.IBinder
-import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.streamvault.app.MainActivity
-import com.streamvault.app.R
 import com.streamvault.data.local.dao.DownloadDao
 import com.streamvault.data.platform.DataSyncQuotaAcquireResult
 import com.streamvault.data.platform.DataSyncQuotaLease
@@ -23,10 +18,15 @@ import com.streamvault.data.platform.DataSyncServiceOwner
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.feature.system.api.SystemDownloadServiceStarter
+import dagger.Binds
+import dagger.Module
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,7 +34,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
 
 class DownloadForegroundService : Service() {
 
@@ -87,40 +86,21 @@ class DownloadForegroundService : Service() {
 
         observeJob?.cancel()
         if (startMode == DownloadServiceStartMode.RECOVER_INTERRUPTED) {
-            Log.w(TAG, "Sticky restart without download_id; reconciling interrupted downloads")
-            observeJob = serviceScope.launch {
-                val manager = entryPoint.downloadManager()
-                if (manager.recoverInterruptedDownloads() is com.streamvault.domain.model.Result.Error) {
-                    stopSelf(startId)
-                    return@launch
-                }
-                manager.observeAllDownloads().collectLatest { downloads ->
-                    val active = downloads.firstOrNull {
-                        it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.PENDING
-                    }
-                    currentDownloadId = active?.id
-                    updateNotification(active)
-                    if (active == null) stopSelf(startId)
-                }
-            }
-            return START_STICKY
+            Log.w(TAG, "Start without download_id; reconciling interrupted downloads")
         }
-
-        val downloadFlow = entryPoint.downloadManager().observeDownload(requireNotNull(downloadId))
+        // Every start keeps the service alive while any download still needs it (queued, running,
+        // or waiting for an automatic retry), not only the one that was requested: the queue runs
+        // one download after another, and a deleted or finished item must not strand the service.
         observeJob = serviceScope.launch {
-            downloadFlow.collectLatest { downloadItem ->
-                updateNotification(downloadItem)
-                if (downloadItem != null) {
-                    when (downloadItem.status) {
-                        DownloadStatus.COMPLETED,
-                        DownloadStatus.FAILED,
-                        DownloadStatus.CANCELLED -> {
-                            updateNotification(downloadItem)
-                            stopSelf()
-                        }
-                        else -> Unit
-                    }
-                }
+            val manager = entryPoint.downloadManager()
+            if (manager.recoverInterruptedDownloads() is com.streamvault.domain.model.Result.Error) {
+                Log.w(TAG, "Interrupted download recovery failed; observing the current queue")
+            }
+            manager.observeAllDownloads().collectLatest { downloads ->
+                val active = selectForegroundDownload(downloads)
+                currentDownloadId = active?.id
+                updateNotification(active)
+                if (active == null) stopSelf(startId)
             }
         }
 
@@ -143,7 +123,10 @@ class DownloadForegroundService : Service() {
         // shared lease before doing database work so another dataSync service cannot be blocked
         // by a slow pause/reconciliation operation.
         DownloadForegroundServiceTimeoutHandler(
-            releaseQuotaLease = { releaseDataSyncQuotaLease("android_timeout") },
+            releaseQuotaLease = {
+                runCatching { entryPoint().dataSyncQuotaOwner().onPlatformTimeout() }
+                releaseDataSyncQuotaLease("android_timeout")
+            },
             pauseDownload = {
                 if (!downloadId.isNullOrBlank()) {
                     entryPoint().downloadManager().pauseDownloadForForegroundServiceTimeout(downloadId)
@@ -161,82 +144,9 @@ class DownloadForegroundService : Service() {
     private fun buildNotification(
         downloadItem: DownloadItem?,
         pendingCommand: Boolean = false
-    ): Notification {
-        val title = if (pendingCommand) {
-            "Preparing download service"
-        } else if (downloadItem != null) {
-            downloadItem.contentName
-        } else {
-            "Preparing download service"
-        }
+    ): Notification = buildDownloadNotification(this, downloadItem, pendingCommand)
 
-        val contentText = when {
-            pendingCommand -> "Starting download service"
-            downloadItem != null -> {
-                when (downloadItem.status) {
-                    DownloadStatus.COMPLETED -> {
-                        getString(R.string.download_completed)
-                    }
-                    DownloadStatus.FAILED -> {
-                        val reason = downloadItem.failureReason ?: "Download failed"
-                        getString(R.string.download_failed, reason)
-                    }
-                    DownloadStatus.CANCELLED -> {
-                        getString(R.string.download_cancelled)
-                    }
-                    DownloadStatus.DOWNLOADING -> {
-                        val totalBytesLocal = downloadItem.totalBytes
-                        val progressText = if (totalBytesLocal != null && totalBytesLocal > 0L) {
-                            val written = formatBytes(downloadItem.bytesWritten)
-                            val total = formatBytes(totalBytesLocal)
-                            "Downloading: $written / $total"
-                        } else {
-                            "Downloading: ${formatBytes(downloadItem.bytesWritten)} written"
-                        }
-                        getString(R.string.download_in_progress, downloadItem.contentName) + "\n$progressText"
-                    }
-                    else -> {
-                        "Download in progress: ${downloadItem.contentName}"
-                    }
-                }
-            }
-            else -> "Preparing download service"
-        }
-
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(title)
-            .setContentText(contentText)
-            .setOngoing(downloadItem?.status == DownloadStatus.DOWNLOADING || pendingCommand)
-            .setOnlyAlertOnce(true)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setContentIntent(defaultContentIntent())
-            .build()
-    }
-
-    private fun defaultContentIntent(): PendingIntent? {
-        val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return null
-        return PendingIntent.getActivity(
-            this,
-            1001,
-            launchIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-    }
-
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            getString(R.string.download_notification_channel) ?: "Downloads",
-            NotificationManager.IMPORTANCE_LOW
-        ).apply {
-            description = getString(R.string.download_notification_channel_description) ?: "Shows download progress and completion"
-        }
-        manager.createNotificationChannel(channel)
-    }
+    private fun createNotificationChannel() = createDownloadNotificationChannel(this)
 
     private fun entryPoint(): DownloadServiceEntryPoint =
         EntryPointAccessors.fromApplication(applicationContext, DownloadServiceEntryPoint::class.java)
@@ -288,29 +198,46 @@ class DownloadForegroundService : Service() {
         )
     }
 
-    private fun formatBytes(bytes: Long): String {
-        val formatter = NumberFormat.getNumberInstance()
-        formatter.maximumFractionDigits = 1
-        return when {
-            bytes < 1024L -> "$bytes B"
-            bytes < 1024L * 1024L -> "${formatter.format(bytes / 1024.0)} KB"
-            bytes < 1024L * 1024L * 1024L -> "${formatter.format(bytes / (1024.0 * 1024.0))} MB"
-            else -> "${formatter.format(bytes / (1024.0 * 1024.0 * 1024.0))} GB"
-        }
-    }
-
     companion object {
         private const val TAG = "DownloadFgService"
-        private const val CHANNEL_ID = "streamvault_downloads"
         private const val NOTIFICATION_ID = 2001
         private const val EXTRA_DOWNLOAD_ID = "download_id"
 
-        fun startDownload(context: Context, downloadId: String) {
+        /** Starts the dataSync host; a null [downloadId] reconciles and follows the whole queue. */
+        fun startDownload(context: Context, downloadId: String?) {
             val intent = Intent(context, DownloadForegroundService::class.java)
-                .putExtra(EXTRA_DOWNLOAD_ID, downloadId)
+            if (!downloadId.isNullOrBlank()) intent.putExtra(EXTRA_DOWNLOAD_ID, downloadId)
             ContextCompat.startForegroundService(context, intent)
         }
     }
+}
+
+/**
+ * The download the service represents: the running one first (so a foreground-service timeout
+ * pauses the transfer that is actually active), then a queued one, then one waiting for an
+ * automatic retry. Null means nothing needs the service any more.
+ */
+internal fun selectForegroundDownload(downloads: List<DownloadItem>): DownloadItem? =
+    downloads.firstOrNull { it.status == DownloadStatus.DOWNLOADING }
+        ?: downloads.firstOrNull { it.status == DownloadStatus.PENDING }
+        ?: downloads.firstOrNull { it.status == DownloadStatus.PAUSED && it.retryCount > 0 }
+
+/** Starts the download service from feature code that cannot reference the app module. */
+@Singleton
+class AppSystemDownloadServiceStarter @Inject constructor(
+    private val hostLauncher: DownloadHostLauncher
+) : SystemDownloadServiceStarter {
+    // Called from the Downloads screen (resume), so the app is visible: a UIDT job on API 34+.
+    override fun startDownloadService() {
+        hostLauncher.startForUserAction(downloadId = null)
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DownloadServiceStarterModule {
+    @Binds
+    abstract fun bindSystemDownloadServiceStarter(impl: AppSystemDownloadServiceStarter): SystemDownloadServiceStarter
 }
 
 internal enum class DownloadServiceStartMode {

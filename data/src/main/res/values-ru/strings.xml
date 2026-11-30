@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Не удалось восстановить некоторые настройки порядка телеканалов.</string>
+    <string name="recording_failure_channel_name">Сбои записи</string>
+    <string name="recording_failure_channel_description">Уведомления о сбое запланированной записи</string>
+    <string name="recording_failure_title">Не удалось записать: %1$s</string>
+    <string name="recording_failure_stream_ended">Трансляция завершилась раньше запланированного окончания записи.</string>
+    <string name="recording_failure_network">Соединение с трансляцией потеряно или недоступно.</string>
+    <string name="recording_failure_storage">Недостаточно свободного места или невозможно записать в выбранное место.</string>
+    <string name="recording_failure_access">Поставщик отклонил доступ к трансляции, либо срок действия ссылки истёк.</string>
+    <string name="recording_failure_unsupported">Эта трансляция защищена или имеет формат, который нельзя записать.</string>
+    <string name="recording_failure_conflict">Другая запись пересекается с этой.</string>
+    <string name="recording_failure_provider_limit">Достигнут лимит подключений поставщика.</string>
+    <string name="recording_failure_unknown">Запись остановлена из-за непредвиденной ошибки.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Идёт записей: %1$d</string>
+    <string name="recording_service_starting">Запуск службы записи</string>
+    <string name="recording_service_preparing">Подготовка службы записи</string>
+    <string name="recording_service_channel_description">Состояние активных записей и расписания</string>
+    <string name="reminder_channel_name">Напоминания о передачах</string>
+    <string name="reminder_channel_description">Уведомления перед началом запланированных прямых эфиров</string>
+    <string name="reminder_notification_title">Скоро начнётся: %1$s</string>
+    <string name="reminder_notification_starting_now">«%1$s» начинается сейчас.</string>
+    <string name="reminder_notification_starts_in">«%1$s» начнётся через %2$d мин.</string>
+    <string name="recording_time_limit_title">Запись остановлена досрочно: %1$s</string>
+    <string name="recording_time_limit_body_kept">Достигнут суточный лимит Android в 6 часов на запись в фоновом режиме. Уже записанная часть сохранена.</string>
+    <string name="recording_time_limit_body_empty">Суточный лимит Android в 6 часов на запись в фоновом режиме был достигнут до того, как что-либо было записано.</string>
 </resources>

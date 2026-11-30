@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.streamvault.data.R
 import com.streamvault.data.local.entity.ProgramReminderEntity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -42,13 +43,13 @@ class ProgramReminderNotifier @Inject constructor(
             val now = System.currentTimeMillis()
             val minutesUntilStart = ((reminder.programStartTime - now) / 60000L).coerceAtLeast(0L)
             val contentText = if (minutesUntilStart <= 0L) {
-                "${reminder.channelName} is starting now."
+                context.getString(R.string.reminder_notification_starting_now, reminder.channelName)
             } else {
-                "${reminder.channelName} starts in ${minutesUntilStart} min."
+                context.getString(R.string.reminder_notification_starts_in, reminder.channelName, minutesUntilStart)
             }
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Starting soon: ${reminder.programTitle}")
+                .setContentTitle(context.getString(R.string.reminder_notification_title, reminder.programTitle))
                 .setContentText(contentText)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -89,10 +90,10 @@ class ProgramReminderNotifier @Inject constructor(
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Program reminders",
+            context.getString(R.string.reminder_channel_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Alerts before scheduled live programs start"
+            description = context.getString(R.string.reminder_channel_description)
         }
         manager.createNotificationChannel(channel)
     }

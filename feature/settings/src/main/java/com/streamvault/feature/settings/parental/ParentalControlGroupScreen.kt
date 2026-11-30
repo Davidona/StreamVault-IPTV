@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -54,6 +55,12 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.components.dialogs.PremiumDialog
+import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 import com.streamvault.core.ui.components.shell.UiDestination
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Category
@@ -88,6 +95,8 @@ fun ParentalControlGroupScreen(
     categoryOrderContent: (@Composable (Long, () -> Unit) -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val showUnsavedChangesPrompt by viewModel.showUnsavedChangesPrompt.collectAsStateWithLifecycle()
+    val exitRequested by viewModel.exitRequested.collectAsStateWithLifecycle()
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val searchWidth = if (screenWidth < 700.dp) {
         (screenWidth * 0.56f).coerceIn(180.dp, 260.dp)
@@ -108,7 +117,9 @@ fun ParentalControlGroupScreen(
     var showPinDialog by rememberSaveable { mutableStateOf(false) }
     var pinAction by rememberSaveable { mutableStateOf<CategoryPinAction?>(null) }
     var pinError by rememberSaveable { mutableStateOf<String?>(null) }
-    val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
+    // First entry of a new PIN, held in memory only until a second entry confirms it.
+    var newPinAwaitingConfirmation by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     val filteredCategories = uiState.categories.filter { item ->
         item.category.type == selectedType &&
             (uiState.searchQuery.isBlank() || item.category.name.contains(uiState.searchQuery, ignoreCase = true))
@@ -120,7 +131,28 @@ fun ParentalControlGroupScreen(
         item.category.type == selectedType && !item.isHidden
     }
 
-    BackHandler(enabled = categoryToReorder == null && !showCategoryOrder && !showPinDialog, onBack = onBack)
+    fun openSavePinDialog() {
+        pinError = null
+        pinAction = if (uiState.hasParentalPin) {
+            CategoryPinAction.VERIFY_EXISTING
+        } else {
+            CategoryPinAction.SET_NEW
+        }
+        showPinDialog = true
+    }
+
+    // Back (and the header back button) asks first when category-lock changes are pending.
+    BackHandler(
+        enabled = categoryToReorder == null && !showCategoryOrder && !showPinDialog && !showUnsavedChangesPrompt,
+        onBack = viewModel::requestExit
+    )
+
+    LaunchedEffect(exitRequested) {
+        if (exitRequested) {
+            viewModel.onExitHandled()
+            onBack()
+        }
+    }
 
     LaunchedEffect(uiState.isLoading, firstContentPlaced) {
         if (!uiState.isLoading && firstContentPlaced) {
@@ -156,7 +188,7 @@ fun ParentalControlGroupScreen(
                 title = stringResource(R.string.settings_provider_category_controls_title),
                 description = stringResource(R.string.settings_provider_category_controls_subtitle),
                 parentTitle = stringResource(R.string.settings_privacy),
-                onBack = onBack,
+                onBack = viewModel::requestExit,
                 backModifier = Modifier
                     .focusRequester(headerBackFocusRequester)
                     .focusProperties { down = firstContentFocusRequester },
@@ -216,15 +248,7 @@ fun ParentalControlGroupScreen(
                             hasChanges = uiState.hasPendingProtectionChanges,
                             changeCount = uiState.pendingProtectionChangeCount,
                             hasParentalPin = uiState.hasParentalPin,
-                            onSave = {
-                                pinError = null
-                                pinAction = if (uiState.hasParentalPin) {
-                                    CategoryPinAction.VERIFY_EXISTING
-                                } else {
-                                    CategoryPinAction.SET_NEW
-                                }
-                                showPinDialog = true
-                            },
+                            onSave = ::openSavePinDialog,
                             onReset = viewModel::resetProtectionChanges
                         )
                         CategoryControlsMode.VISIBILITY -> VisibilitySummaryCard(
@@ -303,19 +327,34 @@ fun ParentalControlGroupScreen(
         PinDialog(
             cancelLabel = stringResource(R.string.pin_dialog_cancel),
             onDismissRequest = {
+                viewModel.cancelSaveAndExit()
                 showPinDialog = false
                 pinAction = null
                 pinError = null
+                newPinAwaitingConfirmation = null
             },
             onPinEntered = { pin ->
                 scope.launch {
                     when (pinAction) {
                         CategoryPinAction.SET_NEW -> {
-                            viewModel.setParentalPin(pin)
-                            viewModel.saveProtectionChanges()
-                            showPinDialog = false
-                            pinAction = null
-                            pinError = null
+                            when (val step = nextNewPinEntryStep(newPinAwaitingConfirmation, pin)) {
+                                is NewPinEntryStep.NeedsConfirmation -> {
+                                    newPinAwaitingConfirmation = step.firstPin
+                                    pinError = null
+                                }
+                                NewPinEntryStep.Mismatch -> {
+                                    newPinAwaitingConfirmation = null
+                                    pinError = context.getString(R.string.settings_pin_mismatch)
+                                }
+                                is NewPinEntryStep.Confirmed -> {
+                                    newPinAwaitingConfirmation = null
+                                    viewModel.setParentalPin(step.pin)
+                                    viewModel.saveProtectionChanges()
+                                    showPinDialog = false
+                                    pinAction = null
+                                    pinError = null
+                                }
+                            }
                         }
                         CategoryPinAction.VERIFY_EXISTING -> {
                             if (viewModel.verifyPin(pin)) {
@@ -324,7 +363,7 @@ fun ParentalControlGroupScreen(
                                 pinAction = null
                                 pinError = null
                             } else {
-                                pinError = incorrectPinMessage
+                                pinError = parentalPinRejectedMessage(context, viewModel.pinLockoutRemainingMs())
                             }
                         }
                         null -> Unit
@@ -332,13 +371,85 @@ fun ParentalControlGroupScreen(
                 }
             },
             title = if (pinAction == CategoryPinAction.SET_NEW) {
-                stringResource(R.string.settings_enter_new_pin)
+                if (newPinAwaitingConfirmation != null) {
+                    stringResource(R.string.settings_confirm_new_pin)
+                } else {
+                    stringResource(R.string.settings_enter_new_pin)
+                }
             } else {
                 stringResource(R.string.settings_enter_pin)
             },
             error = pinError
         )
     }
+
+    if (showUnsavedChangesPrompt) {
+        UnsavedCategoryLockChangesDialog(
+            onSave = {
+                viewModel.saveAndExitRequested()
+                openSavePinDialog()
+            },
+            onDiscard = viewModel::discardChangesAndExit,
+            onKeepEditing = viewModel::keepEditing
+        )
+    }
+}
+
+/**
+ * Back with pending category-lock changes. Save is the single primary CTA and takes initial
+ * focus; Discard is secondary and Keep editing is tertiary (AGENTS rules 12, 13, 17).
+ * Drawn with browse visuals: the base settings palette's brand fails 4.5:1 for onPrimary in
+ * some themes, the browse palette passes in all nine (BrowseDialogFooterContrastTest).
+ */
+@Composable
+private fun UnsavedCategoryLockChangesDialog(
+    onSave: () -> Unit,
+    onDiscard: () -> Unit,
+    onKeepEditing: () -> Unit
+) {
+    val saveFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        // The dialog window attaches a frame after composition.
+        withFrameNanos { }
+        saveFocusRequester.requestFocusSafely(
+            tag = "ParentalControlGroupScreen",
+            target = "Unsaved changes save button"
+        )
+    }
+    BrowseVisualStyle {
+    PremiumDialog(
+        title = stringResource(R.string.settings_category_lock_unsaved_title),
+        subtitle = stringResource(R.string.settings_category_lock_unsaved_body),
+        onDismissRequest = onKeepEditing,
+        widthFraction = 0.5f,
+        heightFraction = null,
+        content = {},
+        footer = {
+            TvTertiaryButton(onClick = onKeepEditing) {
+                DialogActionLabel(stringResource(R.string.settings_category_lock_unsaved_keep_editing))
+            }
+            TvSecondaryButton(onClick = onDiscard) {
+                DialogActionLabel(stringResource(R.string.settings_category_lock_unsaved_discard))
+            }
+            TvPrimaryButton(
+                onClick = onSave,
+                modifier = Modifier.focusRequester(saveFocusRequester)
+            ) {
+                DialogActionLabel(stringResource(R.string.settings_save))
+            }
+        }
+    )
+    }
+}
+
+@Composable
+private fun DialogActionLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 @Composable

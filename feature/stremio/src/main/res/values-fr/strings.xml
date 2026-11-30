@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Sécurité : l’association envoie les identifiants sans chiffrement sur votre réseau local. Utilisez uniquement un réseau Wi-Fi privé de confiance.</string>
     <string name="stremio_phone_qr_complete">Ajouté</string>
     <string name="stremio_phone_qr_error">Erreur</string>
+    <string name="stremio_phone_qr_expired">Ce code QR a expiré. Affichez-en un nouveau pour continuer.</string>
     <string name="stremio_item_videos">Vidéos</string>
     <string name="stremio_guide">Guide des programmes</string>
     <string name="stremio_today">Aujourd’hui</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Connectez un Stremio Service en cours d’exécution pour lire les archives, FTP et Usenet.</string>
     <string name="stremio_service_required">Configurez Stremio Service.</string>
     <string name="stremio_service_save">Enregistrer</string>
+    <string name="stremio_parental_pin_not_set">Aucun code PIN parental n\'est défini. Créez-en un dans Paramètres &gt; Confidentialité pour ouvrir le contenu protégé.</string>
+    <string name="stremio_parental_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
 </resources>

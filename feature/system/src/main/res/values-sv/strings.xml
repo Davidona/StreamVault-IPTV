@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Uppdatera</string>
     <string name="plugins_save_configuration">Spara</string>
 <string name="welcome_dont_ask_again">Fråga mig inte igen</string>
+    <string name="downloads_delete_failed">Det gick inte att ta bort nedladdningen.</string>
+    <string name="downloads_resume_failed">Det gick inte att återuppta nedladdningen.</string>
+    <string name="download_folder_permission_failed">Det gick inte att behålla åtkomsten till den här mappen. Välj en annan mapp.</string>
+    <string name="plugins_install_url_dialog_subtitle">Ange den direkta APK-URL:en. StreamVault hämtar den och öppnar installationsprogrammet.</string>
+    <string name="plugins_apk_url_label">APK-URL för tillägget</string>
+    <string name="plugins_installing">Installerar...</string>
+    <string name="plugins_download_and_install">Hämta och installera</string>
+    <string name="plugins_settings_need_attention">Vissa tilläggsinställningar behöver ses över innan du sparar.</string>
+    <string name="plugins_actions_title">Åtgärder</string>
+    <string name="plugins_enter_apk_url">Ange först en APK-URL för tillägget</string>
+    <string name="plugins_preparing_installer">Förbereder tilläggsinstallationen...</string>
+    <string name="plugins_preparing_apk">Förbereder vald APK...</string>
+    <string name="plugins_installer_opened">Tilläggsinstallationen har öppnats</string>
+    <string name="plugins_activating">Aktiverar %1$s...</string>
+    <string name="plugins_deactivating">Inaktiverar %1$s...</string>
+    <string name="plugins_review_settings">Granska de markerade tilläggsinställningarna</string>
+    <string name="plugins_operation_running">Tilläggsåtgärden pågår fortfarande</string>
 </resources>

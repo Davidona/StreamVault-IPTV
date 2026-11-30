@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player
 
 import android.graphics.Bitmap
+import androidx.annotation.StringRes
 import com.streamvault.core.navigation.StremioPlaybackReference
 import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
 import com.streamvault.domain.model.Channel
@@ -20,6 +21,7 @@ import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.settings.PlaybackQualityConstraintSource
+import com.streamvault.feature.playback.R
 import com.streamvault.player.timeshift.LiveTimeshiftState
 import java.util.Locale
 
@@ -275,10 +277,11 @@ sealed interface PlaybackResolutionUiState {
     data class Failure(val message: String) : PlaybackResolutionUiState
 }
 
-enum class AspectRatio(val modeName: String) {
-    FIT("Fit"),
-    FILL("Stretch"),
-    ZOOM("Zoom")
+/** [modeName] is the stable English name; show [labelRes] to the user. */
+enum class AspectRatio(val modeName: String, @StringRes val labelRes: Int) {
+    FIT("Fit", R.string.player_aspect_fit),
+    FILL("Stretch", R.string.player_aspect_stretch),
+    ZOOM("Zoom", R.string.player_aspect_zoom)
 }
 
 internal data class EpgRequestKey(

@@ -278,8 +278,8 @@ class VodRepositoryImpl @Inject constructor(
             val movieIds = entries.filter { it.itemType == ContentType.MOVIE }.map { it.targetId }.distinct()
             val seriesIds = entries.filter { it.itemType == ContentType.SERIES }.map { it.targetId }.distinct()
             combine(
-                if (movieIds.isEmpty()) flowOf(emptyList()) else movieDao.observeByStreamIds(providerId, movieIds),
-                if (seriesIds.isEmpty()) flowOf(emptyList()) else seriesDao.observeBySeriesIds(providerId, seriesIds)
+                observeInChunks(movieIds) { chunk -> movieDao.observeByStreamIds(providerId, chunk) },
+                observeInChunks(seriesIds) { chunk -> seriesDao.observeBySeriesIds(providerId, chunk) }
             ) { movies, series ->
                 val moviesById = movies.associateBy { it.streamId }
                 val seriesById = series.associateBy { it.seriesId }
@@ -292,4 +292,20 @@ class VodRepositoryImpl @Inject constructor(
                 }.take(limit).toList()
             }
         }
+}
+
+/**
+ * SQLite before Android 12 caps bound variables at 999, so a category with more items than that
+ * cannot be observed with one `IN (...)` query. Split the ids and merge the chunk results.
+ */
+internal const val MAX_SQL_IN_CLAUSE_IDS = 900
+
+internal fun <T> observeInChunks(
+    ids: List<Long>,
+    query: (List<Long>) -> Flow<List<T>>
+): Flow<List<T>> {
+    if (ids.isEmpty()) return flowOf(emptyList())
+    return ids.chunked(MAX_SQL_IN_CLAUSE_IDS)
+        .map(query)
+        .reduce { merged, next -> combine(merged, next) { left, right -> left + right } }
 }

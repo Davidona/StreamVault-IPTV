@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Nặng</string>
     <string name="multiview_thermal_critical">Nguy cấp</string>
     <string name="multiview_low_memory_warning">Áp lực bộ nhớ đang cao. Các ô bổ sung sẽ ở trạng thái chờ cho đến khi phát lại ổn định.</string>
+    <string name="multiview_controls_title">Điều khiển chia đôi màn hình</string>
+    <string name="multiview_standby_active">Đang ở chế độ chờ</string>
+    <string name="multiview_presets_heading">Cài đặt sẵn</string>
+    <string name="multiview_preset_label_count">Cài đặt sẵn %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Chọn một danh mục, rồi chọn kênh</string>
+    <string name="multiview_search_categories_hint">Tìm danh mục…</string>
+    <string name="multiview_search_channels_hint">Tìm kênh…</string>
+    <string name="multiview_no_categories">Không tìm thấy danh mục</string>
+    <string name="multiview_no_channels">Không tìm thấy kênh</string>
+    <string name="multiview_replace_back">Quay lại</string>
+    <string name="multiview_held_provider_limit">Bị giữ lại do giới hạn kết nối của nhà cung cấp (số luồng tối đa: %1$d).</string>
+    <string name="multiview_held_device_policy">Bị giữ lại do chính sách “%1$s” cho hạng thiết bị này.</string>
+    <string name="multiview_throttled_thermal">Áp lực nhiệt buộc chế độ chia đôi màn hình giữ các ô bổ sung ở chế độ chờ.</string>
+    <string name="multiview_throttled_load">Tải kéo dài buộc chế độ chia đôi màn hình giảm số bộ giải mã đang hoạt động trên thiết bị này.</string>
+    <string name="multiview_reco_thermal">Thiết bị đang chịu áp lực nhiệt. Hãy giữ chế độ chia đôi màn hình ở chế độ “%1$s” và giới hạn phát đang hoạt động ở %2$d ô.</string>
+    <string name="multiview_reco_load">Tải giải mã kéo dài ở mức cao. Các ô ở chế độ chờ sẽ bảo vệ thiết bị Android TV cấu hình thấp khỏi giật lag.</string>
+    <string name="multiview_reco_stabilizing">Quá trình phát đang ổn định. Chế độ chia đôi màn hình sẽ khôi phục thêm các ô đang hoạt động khi tình trạng rớt khung hình và đệm giảm bớt.</string>
+    <string name="multiview_reco_healthy">Số liệu vận hành ổn định. Thiết bị này đáp ứng được tải hiện tại của chế độ chia đôi màn hình.</string>
+    <string name="multiview_tier_low">Thấp</string>
+    <string name="multiview_tier_mid">Trung bình</string>
+    <string name="multiview_tier_high">Cao</string>
 </resources>

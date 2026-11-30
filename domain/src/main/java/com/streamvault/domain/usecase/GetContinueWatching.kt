@@ -6,8 +6,10 @@ import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.domain.util.shouldRethrowDomainFlowFailure
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.util.logging.Level
@@ -52,22 +54,14 @@ class GetContinueWatching @Inject constructor(
             return flowOf(ContinueWatchingResult.Items(emptyList()))
         }
 
-        val historyFlow = if (normalizedProviderIds.size == 1) {
-            playbackHistoryRepository.getRecentlyWatchedByProvider(normalizedProviderIds.first(), limit)
-        } else {
-            playbackHistoryRepository.getRecentlyWatchedByProviders(normalizedProviderIds, limit)
-        }
-
-        return historyFlow
-            .map<List<PlaybackHistory>, ContinueWatchingResult> { history ->
-                ContinueWatchingResult.Items(
-                    history.toContinueWatching(
-                        limit = limit,
-                        scope = scope,
-                        requireResumePosition = requireResumePosition
-                    )
-                )
-            }
+        return continueWatchingWindow(
+            providerIds = normalizedProviderIds,
+            limit = limit,
+            scope = scope,
+            requireResumePosition = requireResumePosition,
+            fetchLimit = limit.coerceAtLeast(1)
+        )
+            .map<List<PlaybackHistory>, ContinueWatchingResult> { items -> ContinueWatchingResult.Items(items) }
             .catch { error ->
                 if (error.shouldRethrowDomainFlowFailure()) {
                     throw error
@@ -76,6 +70,41 @@ class GetContinueWatching @Inject constructor(
                 emit(ContinueWatchingResult.Degraded)
             }
     }
+
+    /**
+     * History mixes live zapping and finished titles with resumable ones, and the repository
+     * applies its LIMIT before this filter. Widen the window until [limit] eligible rows are
+     * found, the history is exhausted, or [MAX_HISTORY_WINDOW] rows have been scanned.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun continueWatchingWindow(
+        providerIds: Set<Long>,
+        limit: Int,
+        scope: ContinueWatchingScope,
+        requireResumePosition: Boolean,
+        fetchLimit: Int
+    ): Flow<List<PlaybackHistory>> = recentHistory(providerIds, fetchLimit).flatMapLatest { rows ->
+        val items = rows.toContinueWatching(limit, scope, requireResumePosition)
+        if (items.size >= limit || rows.size < fetchLimit || fetchLimit >= MAX_HISTORY_WINDOW) {
+            flowOf(items)
+        } else {
+            continueWatchingWindow(
+                providerIds = providerIds,
+                limit = limit,
+                scope = scope,
+                requireResumePosition = requireResumePosition,
+                fetchLimit = (fetchLimit.toLong() * HISTORY_WINDOW_GROWTH)
+                    .coerceAtMost(MAX_HISTORY_WINDOW.toLong()).toInt()
+            )
+        }
+    }
+
+    private fun recentHistory(providerIds: Set<Long>, fetchLimit: Int): Flow<List<PlaybackHistory>> =
+        if (providerIds.size == 1) {
+            playbackHistoryRepository.getRecentlyWatchedByProvider(providerIds.first(), fetchLimit)
+        } else {
+            playbackHistoryRepository.getRecentlyWatchedByProviders(providerIds, fetchLimit)
+        }
 
     private fun List<PlaybackHistory>.toContinueWatching(
         limit: Int,
@@ -117,5 +146,10 @@ class GetContinueWatching @Inject constructor(
         ContentType.SERIES,
         ContentType.LIVE,
         ContentType.VOD -> false
+    }
+
+    private companion object {
+        const val HISTORY_WINDOW_GROWTH = 4
+        const val MAX_HISTORY_WINDOW = 2_000
     }
 }

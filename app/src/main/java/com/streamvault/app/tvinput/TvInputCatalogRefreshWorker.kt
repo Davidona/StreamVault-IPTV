@@ -25,14 +25,15 @@ class TvInputCatalogRefreshWorker(
     override suspend fun doWork(): Result {
         val manager = EntryPointAccessors.fromApplication(applicationContext, Entry::class.java)
             .tvInputChannelSyncManager()
-        return manager.refreshTvInputCatalogResult().fold(
+        return manager.refreshTvInputCatalogResult(onlyIfSetUp = true).fold(
             onSuccess = { Result.success() },
-            onFailure = { Result.retry() }
+            onFailure = { if (runAttemptCount >= MAX_ATTEMPTS) Result.failure() else Result.retry() }
         )
     }
 
     companion object {
         private const val UNIQUE_WORK_NAME = "tv-input-catalog-refresh"
+        private const val MAX_ATTEMPTS = 5
 
         fun enqueue(context: Context) {
             WorkManager.getInstance(context).enqueueUniqueWork(

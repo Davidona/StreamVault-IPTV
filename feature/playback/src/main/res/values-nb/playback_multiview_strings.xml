@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Alvorlig</string>
     <string name="multiview_thermal_critical">Kritisk</string>
     <string name="multiview_low_memory_warning">Minnebruken er høy. Ekstra spor forblir i standby til avspillingen stabiliseres.</string>
+    <string name="multiview_controls_title">Kontroller for delt skjerm</string>
+    <string name="multiview_standby_active">Hvilemodus aktiv</string>
+    <string name="multiview_presets_heading">Forhåndsvalg</string>
+    <string name="multiview_preset_label_count">Forhåndsvalg %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Velg en kategori, og deretter en kanal</string>
+    <string name="multiview_search_categories_hint">Søk i kategorier…</string>
+    <string name="multiview_search_channels_hint">Søk i kanaler…</string>
+    <string name="multiview_no_categories">Fant ingen kategorier</string>
+    <string name="multiview_no_channels">Fant ingen kanaler</string>
+    <string name="multiview_replace_back">Tilbake</string>
+    <string name="multiview_held_provider_limit">Holdt tilbake av leverandørens tilkoblingsgrense (maks. strømmer: %1$d).</string>
+    <string name="multiview_held_device_policy">Holdt tilbake av «%1$s»-regelen for dette enhetsnivået.</string>
+    <string name="multiview_throttled_thermal">Varmebelastning tvang delt skjerm til å holde ekstra plasser i hvilemodus.</string>
+    <string name="multiview_throttled_load">Vedvarende belastning tvang delt skjerm til å redusere aktive dekodere på denne enheten.</string>
+    <string name="multiview_reco_thermal">Enheten er under varmebelastning. La delt skjerm stå i modusen «%1$s», og begrens aktiv avspilling til %2$d plasser.</string>
+    <string name="multiview_reco_load">Den vedvarende dekodingsbelastningen er høy. Plasser i hvilemodus beskytter svakere Android TV-enheter mot hakking.</string>
+    <string name="multiview_reco_stabilizing">Avspillingen stabiliseres. Delt skjerm gjenoppretter flere aktive plasser når tapte bilder og bufring har roet seg.</string>
+    <string name="multiview_reco_healthy">Kjøretidsdata ser fine ut. Denne enheten klarer dagens belastning fra delt skjerm.</string>
+    <string name="multiview_tier_low">Lav</string>
+    <string name="multiview_tier_mid">Middels</string>
+    <string name="multiview_tier_high">Høy</string>
 </resources>

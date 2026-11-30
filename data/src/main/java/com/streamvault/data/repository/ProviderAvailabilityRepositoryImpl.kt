@@ -110,13 +110,34 @@ class ProviderAvailabilityRepositoryImpl @Inject constructor(
             else -> return ProviderAvailabilityStatus.UNKNOWN
         }
         return when (val result = authenticator.authenticate()) {
-            is com.streamvault.domain.model.Result.Success -> when (result.data.status) {
+            is com.streamvault.domain.model.Result.Success -> {
+                backfillServerTimezone(snapshot, result.data.serverTimezone)
+                when (result.data.status) {
                 ProviderStatus.EXPIRED,
                 ProviderStatus.DISABLED -> ProviderAvailabilityStatus.AUTHENTICATION_REQUIRED
                 else -> ProviderAvailabilityStatus.ONLINE
+                }
             }
             is com.streamvault.domain.model.Result.Error -> result.exception.toAvailabilityStatus()
             is com.streamvault.domain.model.Result.Loading -> ProviderAvailabilityStatus.UNKNOWN
+        }
+    }
+
+    /**
+     * Providers added before the server timezone was stored only learn it on a later login. The
+     * availability check already logs in, so record a newly reported zone here; catch-up URLs use it.
+     */
+    private suspend fun backfillServerTimezone(
+        snapshot: com.streamvault.domain.model.ProviderSnapshot,
+        reported: String?
+    ) {
+        if (reported.isNullOrBlank() || reported == snapshot.accountRuntime.serverTimezone) return
+        try {
+            snapshots.updateServerTimezone(snapshot.provider.id, reported)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Best effort: the next successful check retries.
         }
     }
 

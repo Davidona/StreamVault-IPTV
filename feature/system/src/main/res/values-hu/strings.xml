@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Frissítés</string>
     <string name="plugins_save_configuration">Mentés</string>
 <string name="welcome_dont_ask_again">Ne kérdezz meg újra</string>
+    <string name="downloads_delete_failed">A letöltést nem sikerült törölni.</string>
+    <string name="downloads_resume_failed">A letöltést nem sikerült folytatni.</string>
+    <string name="download_folder_permission_failed">Nem sikerült megőrizni a hozzáférést ehhez a mappához. Válassz másik mappát.</string>
+    <string name="plugins_install_url_dialog_subtitle">Adja meg az APK közvetlen URL-jét. A StreamVault letölti, és megnyitja a telepítőt.</string>
+    <string name="plugins_apk_url_label">A bővítmény APK URL-je</string>
+    <string name="plugins_installing">Telepítés...</string>
+    <string name="plugins_download_and_install">Letöltés és telepítés</string>
+    <string name="plugins_settings_need_attention">Egyes bővítménybeállításokat mentés előtt ellenőrizni kell.</string>
+    <string name="plugins_actions_title">Műveletek</string>
+    <string name="plugins_enter_apk_url">Először adja meg a bővítmény APK URL-jét</string>
+    <string name="plugins_preparing_installer">A bővítmény telepítőjének előkészítése...</string>
+    <string name="plugins_preparing_apk">A kijelölt APK előkészítése...</string>
+    <string name="plugins_installer_opened">A bővítmény telepítője megnyílt</string>
+    <string name="plugins_activating">%1$s aktiválása...</string>
+    <string name="plugins_deactivating">%1$s deaktiválása...</string>
+    <string name="plugins_review_settings">Ellenőrizze a kiemelt bővítménybeállításokat</string>
+    <string name="plugins_operation_running">A bővítmény művelete még folyamatban van</string>
 </resources>

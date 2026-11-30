@@ -514,7 +514,9 @@ fun ReorderSidePanel(
             }
 
             Text(
-                if (draggingChannel != null) "UP/DOWN to move.\nOK to drop." else "OK to grab channel.",
+                stringResource(
+                    if (draggingChannel != null) R.string.home_reorder_hint_dragging else R.string.home_reorder_hint_idle
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = OnSurfaceDim,
                 modifier = Modifier

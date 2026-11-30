@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Vernieuwen</string>
     <string name="plugins_save_configuration">Opslaan</string>
 <string name="welcome_dont_ask_again">Vraag het me niet opnieuw</string>
+    <string name="downloads_delete_failed">Kan de download niet verwijderen.</string>
+    <string name="downloads_resume_failed">Kan de download niet hervatten.</string>
+    <string name="download_folder_permission_failed">Toegang tot deze map kon niet worden behouden. Kies een andere map.</string>
+    <string name="plugins_install_url_dialog_subtitle">Voer de directe APK-URL in. StreamVault downloadt het bestand en opent het installatieprogramma.</string>
+    <string name="plugins_apk_url_label">APK-URL van de plug-in</string>
+    <string name="plugins_installing">Installeren...</string>
+    <string name="plugins_download_and_install">Downloaden en installeren</string>
+    <string name="plugins_settings_need_attention">Sommige plug-in-instellingen moeten worden nagekeken voordat je opslaat.</string>
+    <string name="plugins_actions_title">Acties</string>
+    <string name="plugins_enter_apk_url">Voer eerst een plug-in-APK-URL in</string>
+    <string name="plugins_preparing_installer">Plug-in-installatieprogramma voorbereiden...</string>
+    <string name="plugins_preparing_apk">Geselecteerde APK voorbereiden...</string>
+    <string name="plugins_installer_opened">Plug-in-installatieprogramma geopend</string>
+    <string name="plugins_activating">%1$s activeren...</string>
+    <string name="plugins_deactivating">%1$s deactiveren...</string>
+    <string name="plugins_review_settings">Controleer de gemarkeerde plug-in-instellingen</string>
+    <string name="plugins_operation_running">De plug-in-bewerking wordt nog uitgevoerd</string>
 </resources>

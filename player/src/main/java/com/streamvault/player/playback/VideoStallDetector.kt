@@ -1,9 +1,11 @@
 package com.streamvault.player.playback
 
+import android.os.SystemClock
 import com.streamvault.player.PlaybackState
 
 class VideoStallDetector(
-    private val nowMs: () -> Long = System::currentTimeMillis,
+    // Monotonic: an NTP step of the wall clock must not look like minutes without a frame.
+    private val nowMs: () -> Long = SystemClock::elapsedRealtime,
     private val initialGraceMs: Long = 8_000L,
     private val stallThresholdMs: Long = 5_000L,
     private val bufferingStallThresholdMs: Long = 8_000L,

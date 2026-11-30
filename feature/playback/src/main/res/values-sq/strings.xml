@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Lejo alarmet dhe rikujtuesit për StreamVault te cilësimet e Androidit, pastaj provo të regjistrosh përsëri.</string>
+    <string name="player_conn_zap_title">Regjistrimi po përdor lidhjen tuaj të vetme</string>
+    <string name="player_conn_zap_title_limit">Regjistrimi po përdor kufirin tuaj të lidhjeve</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Po regjistrohet: %1$s. Llogaria juaj lejon %2$d lidhje, ndaj shikimi i %3$s do ta ndalonte regjistrimin.</item>
+        <item quantity="other">Po regjistrohet: %1$s. Llogaria juaj lejon %2$d lidhje, ndaj shikimi i %3$s do ta ndalonte regjistrimin.</item>
+    </plurals>
+    <string name="player_conn_stay">Qëndro te %1$s</string>
+    <string name="player_conn_zap_switch">Kalo dhe ndalo regjistrimin</string>
+    <string name="player_conn_record_title">Një kanal tjetër po përdor lidhjen tuaj</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Llogaria juaj lejon %1$d lidhje dhe po shihni %2$s. Për të regjistruar %3$s, luajtësi duhet të kalojë te ai.</item>
+        <item quantity="other">Llogaria juaj lejon %1$d lidhje dhe po shihni %2$s. Për të regjistruar %3$s, luajtësi duhet të kalojë te ai.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Kalo te %1$s dhe regjistro</string>
+    <string name="player_conn_cancel">Anulo</string>
+    <string name="player_conn_sched_title">Regjistrimi i %1$s po fillon</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Llogaria juaj lejon %1$d lidhje dhe po shihni %2$s. Kaloni te %3$s për ta regjistruar, ose vazhdoni të shihni dhe kapërceni këtë regjistrim.</item>
+        <item quantity="other">Llogaria juaj lejon %1$d lidhje dhe po shihni %2$s. Kaloni te %3$s për ta regjistruar, ose vazhdoni të shihni dhe kapërceni këtë regjistrim.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Vazhdo të shohësh %1$s</string>
+    <string name="player_conn_sched_countdown">Kalim pas %1$d s</string>
+    <string name="player_conn_other_channel">një kanal tjetër</string>
 </resources>

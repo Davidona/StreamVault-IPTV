@@ -735,7 +735,7 @@ internal class SportsHubRepository @Inject constructor(
             competitors = providerEvent.competitors.map { competitor ->
                 SportsCompetitor(competitor.name, logoUrl = competitor.logoUrl)
             },
-            session = providerEvent.session,
+            session = SportsSession.fromProvider(providerEvent.session),
             eventType = providerEvent.status?.state.toSportsEventType(),
             rawProgrammeRefs = emptyList(),
             leagueInfo = league?.let { SportsLeagueRegistry.detectNormalized(SportsTextNormalizer.normalize(it)) },

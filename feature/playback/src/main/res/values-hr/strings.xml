@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Dopustite alarme i podsjetnike za StreamVault u postavkama Androida, a zatim ponovno pokušajte snimati.</string>
+    <string name="player_conn_zap_title">Snimanje koristi vašu jedinu vezu</string>
+    <string name="player_conn_zap_title_limit">Snimanje koristi vaše ograničenje veza</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Snima se: %1$s. Vaš račun dopušta %2$d vezu, pa bi gledanje kanala %3$s zaustavilo snimanje.</item>
+        <item quantity="few">Snima se: %1$s. Vaš račun dopušta %2$d veze, pa bi gledanje kanala %3$s zaustavilo snimanje.</item>
+        <item quantity="other">Snima se: %1$s. Vaš račun dopušta %2$d veza, pa bi gledanje kanala %3$s zaustavilo snimanje.</item>
+    </plurals>
+    <string name="player_conn_stay">Ostani na %1$s</string>
+    <string name="player_conn_zap_switch">Prebaci i zaustavi snimanje</string>
+    <string name="player_conn_record_title">Drugi kanal koristi vašu vezu</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Vaš račun dopušta %1$d vezu, a gledate %2$s. Da bi se snimio %3$s, reproduktor mora prijeći na njega.</item>
+        <item quantity="few">Vaš račun dopušta %1$d veze, a gledate %2$s. Da bi se snimio %3$s, reproduktor mora prijeći na njega.</item>
+        <item quantity="other">Vaš račun dopušta %1$d veza, a gledate %2$s. Da bi se snimio %3$s, reproduktor mora prijeći na njega.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Prijeđi na %1$s i snimaj</string>
+    <string name="player_conn_cancel">Odustani</string>
+    <string name="player_conn_sched_title">Počinje snimanje kanala %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Vaš račun dopušta %1$d vezu, a gledate %2$s. Prijeđite na %3$s da biste ga snimili ili nastavite gledati i preskočite ovo snimanje.</item>
+        <item quantity="few">Vaš račun dopušta %1$d veze, a gledate %2$s. Prijeđite na %3$s da biste ga snimili ili nastavite gledati i preskočite ovo snimanje.</item>
+        <item quantity="other">Vaš račun dopušta %1$d veza, a gledate %2$s. Prijeđite na %3$s da biste ga snimili ili nastavite gledati i preskočite ovo snimanje.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Nastavi gledati %1$s</string>
+    <string name="player_conn_sched_countdown">Prebacivanje za %1$d s</string>
+    <string name="player_conn_other_channel">drugi kanal</string>
 </resources>

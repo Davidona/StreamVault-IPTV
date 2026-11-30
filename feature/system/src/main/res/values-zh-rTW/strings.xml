@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">重新整理</string>
     <string name="plugins_save_configuration">儲存</string>
 <string name="welcome_dont_ask_again">不要再詢問</string>
+    <string name="downloads_delete_failed">無法刪除下載項目。</string>
+    <string name="downloads_resume_failed">無法繼續下載。</string>
+    <string name="download_folder_permission_failed">無法保留此資料夾的存取權。請選擇其他資料夾。</string>
+    <string name="plugins_install_url_dialog_subtitle">輸入 APK 直接連結。StreamVault 會下載並開啟安裝程式。</string>
+    <string name="plugins_apk_url_label">外掛程式 APK 連結</string>
+    <string name="plugins_installing">正在安裝...</string>
+    <string name="plugins_download_and_install">下載並安裝</string>
+    <string name="plugins_settings_need_attention">儲存前需要檢查部分外掛程式設定。</string>
+    <string name="plugins_actions_title">動作</string>
+    <string name="plugins_enter_apk_url">請先輸入外掛程式 APK 連結</string>
+    <string name="plugins_preparing_installer">正在準備外掛程式安裝程式...</string>
+    <string name="plugins_preparing_apk">正在準備所選 APK...</string>
+    <string name="plugins_installer_opened">已開啟外掛程式安裝程式</string>
+    <string name="plugins_activating">正在啟用 %1$s...</string>
+    <string name="plugins_deactivating">正在停用 %1$s...</string>
+    <string name="plugins_review_settings">請檢查標示的外掛程式設定</string>
+    <string name="plugins_operation_running">外掛程式作業仍在執行</string>
 </resources>

@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Tillat alarmer og påminnelser for StreamVault i Android-innstillingene, og prøv å ta opp igjen.</string>
+    <string name="player_conn_zap_title">Opptaket bruker din eneste tilkobling</string>
+    <string name="player_conn_zap_title_limit">Opptaket bruker tilkoblingsgrensen din</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Tar opp nå: %1$s. Kontoen din tillater %2$d tilkobling, så å se på %3$s vil stoppe opptaket.</item>
+        <item quantity="other">Tar opp nå: %1$s. Kontoen din tillater %2$d tilkoblinger, så å se på %3$s vil stoppe opptaket.</item>
+    </plurals>
+    <string name="player_conn_stay">Bli på %1$s</string>
+    <string name="player_conn_zap_switch">Bytt og stopp opptaket</string>
+    <string name="player_conn_record_title">En annen kanal bruker tilkoblingen din</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Kontoen din tillater %1$d tilkobling, og du ser på %2$s. For å ta opp %3$s må spilleren bytte til den.</item>
+        <item quantity="other">Kontoen din tillater %1$d tilkoblinger, og du ser på %2$s. For å ta opp %3$s må spilleren bytte til den.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Bytt til %1$s og ta opp</string>
+    <string name="player_conn_cancel">Avbryt</string>
+    <string name="player_conn_sched_title">Opptaket av %1$s starter</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Kontoen din tillater %1$d tilkobling, og du ser på %2$s. Bytt til %3$s for å ta opp, eller fortsett å se og hopp over dette opptaket.</item>
+        <item quantity="other">Kontoen din tillater %1$d tilkoblinger, og du ser på %2$s. Bytt til %3$s for å ta opp, eller fortsett å se og hopp over dette opptaket.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Fortsett å se %1$s</string>
+    <string name="player_conn_sched_countdown">Bytter om %1$d s</string>
+    <string name="player_conn_other_channel">en annen kanal</string>
 </resources>

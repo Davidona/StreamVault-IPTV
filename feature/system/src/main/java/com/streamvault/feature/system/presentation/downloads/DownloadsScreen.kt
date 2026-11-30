@@ -538,7 +538,9 @@ private fun DownloadCard(
                         Text(text = stringResource(R.string.download_play))
                     }
                 }
-                if (download.status == DownloadStatus.FAILED) {
+                // PAUSED too: an automatic retry whose timer died with the app process would
+                // otherwise leave the item paused with only Delete.
+                if (download.status == DownloadStatus.FAILED || download.status == DownloadStatus.PAUSED) {
                     TextButton(onClick = onResumeClick) {
                         Text(text = stringResource(R.string.download_resume))
                     }

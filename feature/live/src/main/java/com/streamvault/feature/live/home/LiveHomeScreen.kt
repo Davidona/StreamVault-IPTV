@@ -971,11 +971,15 @@ fun LiveHomeScreen(
                             showCategoriesContentDescription = stringResource(R.string.home_show_categories)
                         )
 
+                        // Key the transition on the category id only: Category is a data class that
+                        // includes `count`, so keying on the instance re-created the list (scroll and
+                        // focus lost) whenever the selected category's count changed.
                         Crossfade(
-                            targetState = uiState.selectedCategory,
+                            targetState = uiState.selectedCategory?.id,
                             animationSpec = tween(durationMillis = 200),
                             label = "category_content_transition"
-                        ) { selectedCategory ->
+                        ) { _ ->
+                        val selectedCategory = uiState.selectedCategory
                         var ignoreNextClick by remember { mutableStateOf(false) }
                         var draggingChannel by remember { mutableStateOf<Channel?>(null) }
 
@@ -1007,7 +1011,9 @@ fun LiveHomeScreen(
                                 selectedCategory?.isVirtual == true && selectedCategory.id == VirtualCategoryIds.RECENT ->
                                     stringResource(R.string.home_recent_channels_hint)
                                 else -> null
-                            }
+                            },
+                            retryLabel = stringResource(R.string.epg_retry),
+                            onRetry = viewModel::retryChannels
                         ) {
                             LiveChannelListHost(
                                 channels = uiState.filteredChannels,

@@ -12,6 +12,9 @@ import com.streamvault.domain.model.RecordingFailureCategory
 import com.streamvault.domain.model.RecordingSourceType
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
+import com.streamvault.domain.util.LivePlaybackSession
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
+import com.streamvault.domain.util.LivePlaybackStreamKind
 import com.streamvault.domain.util.effectiveHttpRequestProperties
 import java.io.IOException
 import java.util.Locale
@@ -39,14 +42,29 @@ class RecordingSourceResolver @Inject constructor(
     private val recordingHttpClientFactory: RecordingHttpClientFactory,
     private val providerDao: ProviderDao,
     private val xtreamStreamUrlResolver: XtreamStreamUrlResolver,
-    private val channelDao: ChannelDao
+    private val channelDao: ChannelDao,
+    private val livePlaybackSessionRegistry: LivePlaybackSessionRegistry
 ) {
+    constructor(
+        recordingHttpClientFactory: RecordingHttpClientFactory,
+        providerDao: ProviderDao,
+        xtreamStreamUrlResolver: XtreamStreamUrlResolver,
+        channelDao: ChannelDao
+    ) : this(recordingHttpClientFactory, providerDao, xtreamStreamUrlResolver, channelDao, LivePlaybackSessionRegistry())
 
     suspend fun resolveLiveSource(
         providerId: Long,
         channelId: Long,
         logicalUrl: String
     ): ResolvedRecordingSource {
+        val identity = if (providerId > 0L && channelId > 0L) LivePlaybackIdentity(providerId, channelId) else null
+        // The channel is playing in the foreground: record the player's exact request. Re-resolving could
+        // return a different tokenised URL and probing makes an extra request; either would open a second
+        // provider connection instead of sharing the player's.
+        identity?.let(livePlaybackSessionRegistry::currentFor)
+            ?.takeIf { it.streamKind != LivePlaybackStreamKind.OTHER }
+            ?.let { return it.toRecordingSource(providerLabel(providerId)) }
+
         val resolved = xtreamStreamUrlResolver.resolveAndCommitMetadata(
             url = logicalUrl,
             fallbackProviderId = providerId,
@@ -59,14 +77,7 @@ class RecordingSourceResolver @Inject constructor(
             preferStableUrl = false
         ) ?: throw IOException("Recording stream URL could not be resolved.")
 
-        val providerLabel = providerDao.getById(providerId)?.let { provider ->
-            when {
-                provider.type == com.streamvault.domain.model.ProviderType.XTREAM_CODES -> "${provider.name} • Xtream"
-                provider.type == com.streamvault.domain.model.ProviderType.M3U -> "${provider.name} • M3U"
-                provider.type == com.streamvault.domain.model.ProviderType.STALKER_PORTAL -> "${provider.name} • Stalker"
-                else -> provider.name
-            }
-        }
+        val providerLabel = providerLabel(providerId)
         val networkProfile = RecordingNetworkProfile(
             playbackTransportPolicy = resolved.playbackTransportPolicy,
             allowInvalidSsl = resolved.allowInvalidSsl,
@@ -112,6 +123,34 @@ class RecordingSourceResolver @Inject constructor(
             providerLabel = providerLabel
         )
     }
+
+    private suspend fun providerLabel(providerId: Long): String? = providerDao.getById(providerId)?.let { provider ->
+        when {
+            provider.type == com.streamvault.domain.model.ProviderType.XTREAM_CODES -> "${provider.name} • Xtream"
+            provider.type == com.streamvault.domain.model.ProviderType.M3U -> "${provider.name} • M3U"
+            provider.type == com.streamvault.domain.model.ProviderType.STALKER_PORTAL -> "${provider.name} • Stalker"
+            else -> provider.name
+        }
+    }
+
+    private fun LivePlaybackSession.toRecordingSource(providerLabel: String?) = ResolvedRecordingSource(
+        url = url,
+        sourceType = when (streamKind) {
+            LivePlaybackStreamKind.HLS -> RecordingSourceType.HLS
+            else -> RecordingSourceType.TS
+        },
+        headers = headers,
+        userAgent = userAgent,
+        networkProfile = RecordingNetworkProfile(
+            playbackTransportPolicy = playbackTransportPolicy,
+            allowInvalidSsl = allowInvalidSsl,
+            proxyHost = proxyHost,
+            proxyPort = proxyPort
+        ),
+        livePlaybackIdentity = identity,
+        expirationTime = expirationTime,
+        providerLabel = providerLabel
+    )
 
     private fun sourceTypeFromUrl(url: String): RecordingSourceType? {
         val parsedUrl = url.toHttpUrlOrNull() ?: return null

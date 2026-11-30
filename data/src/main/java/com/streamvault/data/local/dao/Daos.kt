@@ -272,7 +272,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -701,8 +701,18 @@ interface ChannelPreferenceDao {
     @Query("SELECT * FROM channel_preferences")
     suspend fun getAllSync(): List<ChannelPreferenceEntity>
 
-    @Query("DELETE FROM channel_preferences WHERE channel_id IN (SELECT id FROM channels WHERE provider_id = :providerId)")
+    @Query("DELETE FROM channel_preferences WHERE provider_id = :providerId")
     suspend fun deleteByProvider(providerId: Long)
+
+    @Query("SELECT * FROM channel_preferences WHERE channel_id = :channelId LIMIT 1")
+    suspend fun getByChannelId(channelId: Long): ChannelPreferenceEntity?
+
+    @Query("SELECT provider_id FROM channels WHERE id = :channelId LIMIT 1")
+    suspend fun getChannelProviderId(channelId: Long): Long?
+
+    /** Copies `stream_id`/name of the bound channel into the row; keeps stored values for an orphan. */
+    @Query(UserContentKeySql.REFRESH_CHANNEL_PREFERENCE_KEYS)
+    suspend fun refreshRemoteKeys(channelId: Long)
 
     @Query("SELECT aspect_ratio FROM channel_preferences WHERE channel_id = :channelId LIMIT 1")
     fun observeAspectRatio(channelId: Long): Flow<String?>
@@ -710,8 +720,22 @@ interface ChannelPreferenceDao {
     @Query("SELECT audio_video_offset_ms FROM channel_preferences WHERE channel_id = :channelId LIMIT 1")
     fun observeAudioVideoOffset(channelId: Long): Flow<Int?>
 
+    /** Raw REPLACE; use [upsert], which keeps the stored identity and refreshes it. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(preference: ChannelPreferenceEntity)
+    suspend fun upsertReplacing(preference: ChannelPreferenceEntity)
+
+    @Transaction
+    suspend fun upsert(preference: ChannelPreferenceEntity) {
+        val existing = getByChannelId(preference.channelId)
+        upsertReplacing(
+            preference.copy(
+                remoteContentId = preference.remoteContentId ?: existing?.remoteContentId,
+                matchTitle = preference.matchTitle ?: existing?.matchTitle,
+                catalogMissingSince = preference.catalogMissingSince ?: existing?.catalogMissingSince
+            )
+        )
+        refreshRemoteKeys(preference.channelId)
+    }
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIgnore(preference: ChannelPreferenceEntity): Long
@@ -722,12 +746,18 @@ interface ChannelPreferenceDao {
     @Query("UPDATE channel_preferences SET audio_video_offset_ms = :offsetMs, updated_at = :updatedAt WHERE channel_id = :channelId")
     suspend fun updateAudioVideoOffset(channelId: Long, offsetMs: Int?, updatedAt: Long): Int
 
+    /**
+     * The owning provider is read from the channel row. A preference for a channel that does not
+     * exist is not stored (before v95 the channel FK rejected it with an exception).
+     */
     @Transaction
     suspend fun setAspectRatio(channelId: Long, aspectRatio: String) {
         val updatedAt = System.currentTimeMillis()
         if (updateAspectRatio(channelId, aspectRatio, updatedAt) == 0) {
+            val providerId = getChannelProviderId(channelId) ?: return
             val inserted = insertIgnore(
                 ChannelPreferenceEntity(
+                    providerId = providerId,
                     channelId = channelId,
                     aspectRatio = aspectRatio,
                     updatedAt = updatedAt
@@ -737,14 +767,17 @@ interface ChannelPreferenceDao {
                 updateAspectRatio(channelId, aspectRatio, updatedAt)
             }
         }
+        refreshRemoteKeys(channelId)
     }
 
     @Transaction
     suspend fun setAudioVideoOffset(channelId: Long, offsetMs: Int?) {
         val updatedAt = System.currentTimeMillis()
         if (updateAudioVideoOffset(channelId, offsetMs, updatedAt) == 0) {
+            val providerId = getChannelProviderId(channelId) ?: return
             val inserted = insertIgnore(
                 ChannelPreferenceEntity(
+                    providerId = providerId,
                     channelId = channelId,
                     audioVideoOffsetMs = offsetMs,
                     updatedAt = updatedAt
@@ -754,6 +787,7 @@ interface ChannelPreferenceDao {
                 updateAudioVideoOffset(channelId, offsetMs, updatedAt)
             }
         }
+        refreshRemoteKeys(channelId)
     }
 
     @Query("DELETE FROM channel_preferences")
@@ -1019,7 +1053,26 @@ interface TmdbIdentityDao {
 
 @Dao
 @RewriteQueriesToDropUnusedColumns
-interface MovieDao {
+interface MovieDao : UserContentBindingQueries {
+    @Query(
+        """
+        SELECT id, name, category_id, tmdb_id, release_date, year, duration_seconds, NULL AS episode_run_time
+        FROM movies
+        WHERE provider_id = :providerId
+          AND (:categoryId IS NULL OR category_id = :categoryId)
+          AND (:hideProtected = 0 OR is_user_protected = 0)
+          AND (:sortBy != 'RATING' OR rating > 0)
+        ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
+                 CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
+                 CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(year, '') END DESC,
+                 CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN added_at END DESC,
+                 name ASC, id ASC
+        """
+    )
+    suspend fun getGroupingRows(
+        providerId: Long, categoryId: Long?, hideProtected: Boolean, sortBy: String
+    ): List<VodGroupingRow>
+
     @Query("SELECT * FROM movies WHERE id IN (:ids) AND provider_id > 0")
     suspend fun getByIdsSync(ids: List<Long>): List<MovieEntity>
     @Query("SELECT * FROM movies WHERE tmdb_id IN (:ids) AND provider_id > 0")
@@ -1157,44 +1210,45 @@ interface MovieDao {
     )
     fun getUnwatchedCountByProvider(providerId: Long): Flow<Int>
 
+    // Recent Activity (LibrarySortBy.WATCH_COUNT): last watched first, never watched last.
     @Query(
         """
         SELECT movies.* FROM movies
         WHERE movies.provider_id = :providerId
-        ORDER BY COALESCE(movies.watch_count, 0) DESC, movies.name ASC
+        ORDER BY COALESCE(movies.last_watched_at, 0) DESC, movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
-    fun getByWatchCountProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<MovieBrowseEntity>>
+    fun getByRecentActivityProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<MovieBrowseEntity>>
 
     @Query(
         """
         SELECT movies.* FROM movies
         WHERE movies.provider_id = :providerId
-        ORDER BY COALESCE(movies.watch_count, 0) DESC, movies.name ASC, movies.id ASC
+        ORDER BY COALESCE(movies.last_watched_at, 0) DESC, movies.name ASC, movies.id ASC
         LIMIT :limit
         """
     )
-    suspend fun getByWatchCountProviderCursorPage(providerId: Long, limit: Int): List<MovieBrowseEntity>
+    suspend fun getByRecentActivityProviderCursorPage(providerId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
         """
         SELECT movies.* FROM movies
         WHERE movies.provider_id = :providerId
           AND (
-              COALESCE(movies.watch_count, 0) < :lastWatchCount
+              COALESCE(movies.last_watched_at, 0) < :lastWatchedAt
               OR (
-                  COALESCE(movies.watch_count, 0) = :lastWatchCount
+                  COALESCE(movies.last_watched_at, 0) = :lastWatchedAt
                   AND (movies.name > :lastName OR (movies.name = :lastName AND movies.id > :lastId))
               )
           )
-        ORDER BY COALESCE(movies.watch_count, 0) DESC, movies.name ASC, movies.id ASC
+        ORDER BY COALESCE(movies.last_watched_at, 0) DESC, movies.name ASC, movies.id ASC
         LIMIT :limit
         """
     )
-    suspend fun getByWatchCountProviderCursorPageAfter(
+    suspend fun getByRecentActivityProviderCursorPageAfter(
         providerId: Long,
-        lastWatchCount: Int,
+        lastWatchedAt: Long,
         lastName: String,
         lastId: Long,
         limit: Int
@@ -1342,22 +1396,22 @@ interface MovieDao {
         SELECT movies.* FROM movies
         WHERE movies.provider_id = :providerId
           AND movies.category_id = :categoryId
-        ORDER BY COALESCE(movies.watch_count, 0) DESC, movies.name ASC
+        ORDER BY COALESCE(movies.last_watched_at, 0) DESC, movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
-    fun getByWatchCountCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<MovieBrowseEntity>>
+    fun getByRecentActivityCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<MovieBrowseEntity>>
 
     @Query(
         """
         SELECT movies.* FROM movies
         WHERE movies.provider_id = :providerId
           AND movies.category_id = :categoryId
-        ORDER BY COALESCE(movies.watch_count, 0) DESC, movies.name ASC, movies.id ASC
+        ORDER BY COALESCE(movies.last_watched_at, 0) DESC, movies.name ASC, movies.id ASC
         LIMIT :limit
         """
     )
-    suspend fun getByWatchCountCategoryCursorPage(providerId: Long, categoryId: Long, limit: Int): List<MovieBrowseEntity>
+    suspend fun getByRecentActivityCategoryCursorPage(providerId: Long, categoryId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
         """
@@ -1365,20 +1419,20 @@ interface MovieDao {
         WHERE movies.provider_id = :providerId
           AND movies.category_id = :categoryId
           AND (
-              COALESCE(movies.watch_count, 0) < :lastWatchCount
+              COALESCE(movies.last_watched_at, 0) < :lastWatchedAt
               OR (
-                  COALESCE(movies.watch_count, 0) = :lastWatchCount
+                  COALESCE(movies.last_watched_at, 0) = :lastWatchedAt
                   AND (movies.name > :lastName OR (movies.name = :lastName AND movies.id > :lastId))
               )
           )
-        ORDER BY COALESCE(movies.watch_count, 0) DESC, movies.name ASC, movies.id ASC
+        ORDER BY COALESCE(movies.last_watched_at, 0) DESC, movies.name ASC, movies.id ASC
         LIMIT :limit
         """
     )
-    suspend fun getByWatchCountCategoryCursorPageAfter(
+    suspend fun getByRecentActivityCategoryCursorPageAfter(
         providerId: Long,
         categoryId: Long,
-        lastWatchCount: Int,
+        lastWatchedAt: Long,
         lastName: String,
         lastId: Long,
         limit: Int
@@ -1881,17 +1935,22 @@ interface MovieDao {
 
     @Transaction
     suspend fun replaceAll(providerId: Long, movies: List<MovieEntity>) {
+        // Rows this write inserts get ids above the floor; only they are fallback candidates.
+        val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
         val existingByRemoteId = getIdMappings(providerId).associate { it.remoteId to it.id }
         val remapped = movies
             .distinctBy { it.streamId }
             .map { entity -> entity.copy(id = existingByRemoteId[entity.streamId] ?: 0L) }
         deleteByProvider(providerId)
         insertAll(remapped)
+        bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.MOVIE_TYPES, System.currentTimeMillis(), bindingFloor)
         restoreWatchProgress(providerId)
     }
 
     @Transaction
     suspend fun replaceCategory(providerId: Long, categoryId: Long, movies: List<MovieEntity>) {
+        // Rows this write inserts get ids above the floor; only they are fallback candidates.
+        val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
         val existingByRemoteId = getIdMappingsByCategory(providerId, categoryId).associate { it.remoteId to it.id }
         val remapped = movies
             .distinctBy { it.streamId }
@@ -1903,6 +1962,7 @@ interface MovieDao {
             insertAll(remapped)
             deleteMissingByCategory(providerId, categoryId, remapped.map { it.streamId })
         }
+        bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.MOVIE_TYPES, System.currentTimeMillis(), bindingFloor)
 
         restoreWatchProgress(providerId)
     }
@@ -1910,11 +1970,14 @@ interface MovieDao {
     @Transaction
     suspend fun upsertCategoryPage(providerId: Long, movies: List<MovieEntity>) {
         if (movies.isEmpty()) return
+        // Rows this write inserts get ids above the floor; only they are fallback candidates.
+        val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
         val existingByRemoteId = getIdMappings(providerId).associate { it.remoteId to it.id }
         val remapped = movies
             .distinctBy { it.streamId }
             .map { entity -> entity.copy(id = existingByRemoteId[entity.streamId] ?: 0L) }
         insertAll(remapped)
+        bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.MOVIE_TYPES, System.currentTimeMillis(), bindingFloor)
         restoreWatchProgress(providerId)
     }
 
@@ -1945,7 +2008,25 @@ interface MovieDao {
 
 @Dao
 @RewriteQueriesToDropUnusedColumns
-interface SeriesDao {
+interface SeriesDao : UserContentBindingQueries {
+    @Query(
+        """
+        SELECT id, name, category_id, tmdb_id, release_date, NULL AS year, 0 AS duration_seconds, episode_run_time
+        FROM series
+        WHERE provider_id = :providerId
+          AND (:categoryId IS NULL OR category_id = :categoryId)
+          AND (:hideProtected = 0 OR is_user_protected = 0)
+          AND (:sortBy != 'RATING' OR rating > 0)
+        ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
+                 CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
+                 CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN last_modified END DESC,
+                 name ASC, id ASC
+        """
+    )
+    suspend fun getGroupingRows(
+        providerId: Long, categoryId: Long?, hideProtected: Boolean, sortBy: String
+    ): List<VodGroupingRow>
+
     @Query("SELECT * FROM series WHERE id IN (:ids) AND provider_id > 0")
     suspend fun getByIdsSync(ids: List<Long>): List<SeriesEntity>
     @Query("SELECT * FROM series WHERE tmdb_id IN (:ids) AND provider_id > 0")
@@ -2128,7 +2209,7 @@ interface SeriesDao {
         SELECT series.* FROM series
         WHERE series.provider_id = :providerId
         ORDER BY COALESCE((
-            SELECT MAX(playback_history.watch_count)
+            SELECT MAX(playback_history.last_watched_at)
             FROM playback_history
             WHERE playback_history.provider_id = series.provider_id
               AND (
@@ -2142,18 +2223,18 @@ interface SeriesDao {
                       )
                   )
               )
-        ), 0) DESC, series.name ASC
+        ), 0) DESC, series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
-    fun getByWatchCountProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
+    fun getByRecentActivityProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
 
     @Query(
         """
         SELECT series.* FROM series
         WHERE series.provider_id = :providerId
         ORDER BY COALESCE((
-            SELECT MAX(playback_history.watch_count)
+            SELECT MAX(playback_history.last_watched_at)
             FROM playback_history
             WHERE playback_history.provider_id = series.provider_id
               AND (
@@ -2171,7 +2252,7 @@ interface SeriesDao {
         LIMIT :limit
         """
     )
-    suspend fun getByWatchCountProviderCursorPage(providerId: Long, limit: Int): List<SeriesBrowseEntity>
+    suspend fun getByRecentActivityProviderCursorPage(providerId: Long, limit: Int): List<SeriesBrowseEntity>
 
     @Query(
         """
@@ -2179,7 +2260,7 @@ interface SeriesDao {
         WHERE series.provider_id = :providerId
           AND (
               COALESCE((
-                  SELECT MAX(playback_history.watch_count)
+                  SELECT MAX(playback_history.last_watched_at)
                   FROM playback_history
                   WHERE playback_history.provider_id = series.provider_id
                     AND (
@@ -2193,10 +2274,10 @@ interface SeriesDao {
                             )
                         )
                     )
-              ), 0) < :lastWatchCount
+              ), 0) < :lastWatchedAt
               OR (
                   COALESCE((
-                      SELECT MAX(playback_history.watch_count)
+                      SELECT MAX(playback_history.last_watched_at)
                       FROM playback_history
                       WHERE playback_history.provider_id = series.provider_id
                         AND (
@@ -2210,12 +2291,12 @@ interface SeriesDao {
                                 )
                             )
                         )
-                  ), 0) = :lastWatchCount
+                  ), 0) = :lastWatchedAt
                   AND (series.name > :lastName OR (series.name = :lastName AND series.id > :lastId))
               )
           )
         ORDER BY COALESCE((
-            SELECT MAX(playback_history.watch_count)
+            SELECT MAX(playback_history.last_watched_at)
             FROM playback_history
             WHERE playback_history.provider_id = series.provider_id
               AND (
@@ -2233,9 +2314,9 @@ interface SeriesDao {
         LIMIT :limit
         """
     )
-    suspend fun getByWatchCountProviderCursorPageAfter(
+    suspend fun getByRecentActivityProviderCursorPageAfter(
         providerId: Long,
-        lastWatchCount: Int,
+        lastWatchedAt: Long,
         lastName: String,
         lastId: Long,
         limit: Int
@@ -2407,7 +2488,7 @@ interface SeriesDao {
         WHERE series.provider_id = :providerId
           AND series.category_id = :categoryId
         ORDER BY COALESCE((
-            SELECT MAX(playback_history.watch_count)
+            SELECT MAX(playback_history.last_watched_at)
             FROM playback_history
             WHERE playback_history.provider_id = series.provider_id
               AND (
@@ -2421,11 +2502,11 @@ interface SeriesDao {
                       )
                   )
               )
-        ), 0) DESC, series.name ASC
+        ), 0) DESC, series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
-    fun getByWatchCountCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
+    fun getByRecentActivityCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
 
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
     fun getByCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
@@ -2834,6 +2915,8 @@ interface SeriesDao {
 
     @Transaction
     suspend fun replaceAll(providerId: Long, series: List<SeriesEntity>) {
+        // Rows this write inserts get ids above the floor; only they are fallback candidates.
+        val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
         val existingByRemoteId = getIdMappings(providerId).associate { it.remoteId to it.id }
         fun SeriesEntity.remoteKey(): String = providerSeriesId?.takeIf { it.isNotBlank() } ?: seriesId.toString()
         val remapped = series
@@ -2841,6 +2924,7 @@ interface SeriesDao {
             .map { entity -> entity.copy(id = existingByRemoteId[entity.remoteKey()] ?: 0L) }
         deleteByProvider(providerId)
         insertAll(remapped)
+        bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor)
     }
 
     @Query(
@@ -2855,6 +2939,8 @@ interface SeriesDao {
 
     @Transaction
     suspend fun replaceCategory(providerId: Long, categoryId: Long, series: List<SeriesEntity>) {
+        // Rows this write inserts get ids above the floor; only they are fallback candidates.
+        val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
         val existingByRemoteId = getIdMappingsByCategory(providerId, categoryId).associate { it.remoteId to it.id }
         fun SeriesEntity.remoteKey(): String = providerSeriesId?.takeIf { it.isNotBlank() } ?: seriesId.toString()
         val remapped = series
@@ -2867,11 +2953,14 @@ interface SeriesDao {
             insertAll(remapped)
             deleteMissingByCategory(providerId, categoryId, remapped.map { it.remoteKey() })
         }
+        bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor)
     }
 
     @Transaction
     suspend fun upsertCategoryPage(providerId: Long, series: List<SeriesEntity>) {
         if (series.isEmpty()) return
+        // Rows this write inserts get ids above the floor; only they are fallback candidates.
+        val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
         val existing = getByProviderSync(providerId)
         val existingByRemoteId = existing.associateBy {
             it.providerSeriesId?.takeIf(String::isNotBlank) ?: it.seriesId.toString()
@@ -2913,6 +3002,7 @@ interface SeriesDao {
                 }
             }
         insertAll(remapped)
+        bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor)
     }
 
     @Query("SELECT category_id, COUNT(*) as item_count FROM series WHERE provider_id = :providerId AND category_id IS NOT NULL GROUP BY category_id")
@@ -2943,7 +3033,7 @@ interface SeriesDao {
 
 @Dao
 @RewriteQueriesToDropUnusedColumns
-interface EpisodeDao {
+interface EpisodeDao : UserContentBindingQueries {
     @Query("UPDATE episodes SET is_user_protected = :isProtected WHERE id = :id AND provider_id = :providerId")
     suspend fun updateItemProtection(id: Long, providerId: Long, isProtected: Boolean): Int
 
@@ -3010,6 +3100,9 @@ interface EpisodeDao {
 
     @Query("SELECT id, episode_id AS remote_id FROM episodes WHERE provider_id = :providerId AND series_id = :seriesId")
     suspend fun getIdMappings(providerId: Long, seriesId: Long): List<RemoteIdMapping>
+
+    @Query("SELECT episode_id FROM episodes WHERE provider_id = :providerId AND series_id = :seriesId AND is_user_protected = 1")
+    suspend fun getProtectedRemoteIds(providerId: Long, seriesId: Long): List<Long>
 
     @Query(
         """
@@ -3101,13 +3194,24 @@ interface EpisodeDao {
 
     @Transaction
     suspend fun replaceAll(seriesId: Long, providerId: Long, episodes: List<EpisodeEntity>) {
+        // Rows this write inserts get ids above the floor; only they are fallback candidates.
+        val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.EPISODE_TYPES)
         val existingByRemoteId = getIdMappings(providerId, seriesId).associate { it.remoteId to it.id }
+        // User-owned protection must survive a remote refresh of the episode list.
+        val protectedRemoteIds = getProtectedRemoteIds(providerId, seriesId).toHashSet()
         val remapped = episodes
             .distinctBy { it.episodeId }
-            .map { entity -> entity.copy(id = existingByRemoteId[entity.episodeId] ?: 0L) }
+            .map { entity ->
+                entity.copy(
+                    id = existingByRemoteId[entity.episodeId] ?: 0L,
+                    isUserProtected = entity.isUserProtected || entity.episodeId in protectedRemoteIds
+                )
+            }
         deleteBySeries(seriesId)
         insertAll(remapped)
         restoreWatchProgress(seriesId)
+        // New episode rows (or a re-added series) get their history and favorites back.
+        bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.EPISODE_TYPES, System.currentTimeMillis(), bindingFloor)
     }
 }
 
@@ -3320,6 +3424,7 @@ interface ProgramDao {
           AND channel_id = :channelId
           AND start_time <= :now
           AND end_time > :now
+        ORDER BY start_time DESC, end_time ASC, id ASC
         LIMIT 1
         """
     )
@@ -3349,6 +3454,7 @@ interface ProgramDao {
           AND channel_id IN (:channelIds)
           AND start_time <= :now
           AND end_time > :now
+        ORDER BY channel_id ASC, start_time DESC, end_time ASC, id ASC
         """
     )
     fun getNowPlayingForChannels(providerId: Long, channelIds: List<String>, now: Long): Flow<List<ProgramBrowseEntity>>
@@ -3377,6 +3483,7 @@ interface ProgramDao {
           AND channel_id IN (:channelIds)
           AND start_time <= :now
           AND end_time > :now
+        ORDER BY channel_id ASC, start_time DESC, end_time ASC, id ASC
         """
     )
     suspend fun getNowPlayingForChannelsSync(providerId: Long, channelIds: List<String>, now: Long): List<ProgramBrowseEntity>
@@ -3435,8 +3542,22 @@ interface ProgramDao {
     @Query("DELETE FROM programs WHERE provider_id = :providerId")
     suspend fun deleteByProvider(providerId: Long)
 
-    @Query("UPDATE programs SET provider_id = :targetProviderId WHERE provider_id = :sourceProviderId")
-    suspend fun moveToProvider(sourceProviderId: Long, targetProviderId: Long)
+    /** Deletes at most [limit] rows of [providerId]; callers loop so no single statement is huge. */
+    @Query("DELETE FROM programs WHERE id IN (SELECT id FROM programs WHERE provider_id = :providerId LIMIT :limit)")
+    suspend fun deleteByProviderChunk(providerId: Long, limit: Int): Int
+
+    @Query("SELECT DISTINCT channel_id FROM programs WHERE provider_id = :providerId")
+    suspend fun getChannelIdsForProvider(providerId: Long): List<String>
+
+    @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id IN (:channelIds)")
+    suspend fun deleteForChannels(providerId: Long, channelIds: List<String>): Int
+
+    /** Moves the staged rows of [channelIds] from [sourceProviderId] to [targetProviderId]. */
+    @Query(
+        "UPDATE programs SET provider_id = :targetProviderId " +
+            "WHERE provider_id = :sourceProviderId AND channel_id IN (:channelIds)"
+    )
+    suspend fun moveChannelsToProvider(sourceProviderId: Long, targetProviderId: Long, channelIds: List<String>): Int
 
     @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId")
     suspend fun deleteForChannel(providerId: Long, channelId: String)
@@ -3506,7 +3627,20 @@ abstract class FavoriteDao {
     protected abstract suspend fun insertDirect(favorite: FavoriteEntity)
 
     @Update
-    abstract suspend fun updateAll(favorites: List<FavoriteEntity>)
+    protected abstract suspend fun updateAllDirect(favorites: List<FavoriteEntity>)
+
+    /** Copies the stable key and hints of the bound catalog row; keeps stored values for an orphan. */
+    @Query(UserContentKeySql.REFRESH_FAVORITE_KEYS)
+    abstract suspend fun refreshRemoteKeys(providerId: Long, contentId: Long, contentType: String)
+
+    /**
+     * Full-row update that keeps the stored identity columns: callers pass entities rebuilt from
+     * the domain model, which carries neither the parent key, the match hints nor `catalog_missing_since`.
+     */
+    @Transaction
+    open suspend fun updateAll(favorites: List<FavoriteEntity>) {
+        updateAllDirect(favorites.map { favorite -> getById(favorite.id)?.let(favorite::keepingIdentityOf) ?: favorite })
+    }
 
     @Query("DELETE FROM favorites WHERE provider_id = :providerId AND content_id = :contentId AND content_type = :contentType AND (:groupId IS NULL AND group_id IS NULL OR group_id = :groupId)")
     abstract suspend fun delete(providerId: Long, contentId: Long, contentType: String, groupId: Long?)
@@ -3520,12 +3654,43 @@ abstract class FavoriteDao {
     @Query("DELETE FROM favorites WHERE provider_id = :providerId AND content_type = :contentType AND group_id IS NULL")
     abstract suspend fun deleteGlobalByProviderAndType(providerId: Long, contentType: String)
 
+    /** Group members must be removed explicitly: deleting the group only nulls `group_id`, not `group_key`. */
+    @Query("DELETE FROM favorites WHERE provider_id = :providerId AND content_type = :contentType AND group_id IS NOT NULL")
+    abstract suspend fun deleteGroupedByProviderAndType(providerId: Long, contentType: String)
+
+    /**
+     * [migrateContent] folds every row of a content item into the global partition (`group_key = 0`).
+     * Delete the rows that would collide there first: grouped rows when a global row exists, otherwise
+     * every grouped row except the oldest one.
+     */
+    @Query(
+        """
+        DELETE FROM favorites
+        WHERE provider_id = :providerId AND content_id = :contentId AND content_type = :contentType
+          AND group_key != 0
+          AND (
+            EXISTS (
+                SELECT 1 FROM favorites AS g
+                WHERE g.provider_id = :providerId AND g.content_id = :contentId
+                  AND g.content_type = :contentType AND g.group_key = 0
+            )
+            OR id != (
+                SELECT MIN(m.id) FROM favorites AS m
+                WHERE m.provider_id = :providerId AND m.content_id = :contentId
+                  AND m.content_type = :contentType AND m.group_key != 0
+            )
+          )
+        """
+    )
+    abstract suspend fun deleteRowsCollidingOnContentMigration(providerId: Long, contentId: Long, contentType: String)
+
     @Query(
         "UPDATE favorites SET content_id = :newContentId, content_type = :newContentType, " +
-            "group_id = NULL, group_key = 0 WHERE provider_id = :providerId " +
+            "group_id = NULL, group_key = 0, remote_content_id = NULL, parent_remote_content_id = NULL, " +
+            "match_title = NULL, match_url = NULL WHERE provider_id = :providerId " +
             "AND content_id = :oldContentId AND content_type = :oldContentType"
     )
-    abstract suspend fun migrateContent(
+    protected abstract suspend fun migrateContentDirect(
         providerId: Long,
         oldContentId: Long,
         oldContentType: String,
@@ -3533,14 +3698,18 @@ abstract class FavoriteDao {
         newContentType: String
     )
 
-    @Query("DELETE FROM favorites WHERE content_type = 'LIVE' AND content_id NOT IN (SELECT id FROM channels)")
-    abstract suspend fun deleteMissingLiveFavorites(): Int
-
-    @Query("DELETE FROM favorites WHERE content_type = 'MOVIE' AND content_id NOT IN (SELECT id FROM movies)")
-    abstract suspend fun deleteMissingMovieFavorites(): Int
-
-    @Query("DELETE FROM favorites WHERE content_type = 'SERIES' AND content_id NOT IN (SELECT id FROM series)")
-    abstract suspend fun deleteMissingSeriesFavorites(): Int
+    /** Re-points the rows at the reclassified item and re-keys them from it. */
+    @Transaction
+    open suspend fun migrateContent(
+        providerId: Long,
+        oldContentId: Long,
+        oldContentType: String,
+        newContentId: Long,
+        newContentType: String
+    ) {
+        migrateContentDirect(providerId, oldContentId, oldContentType, newContentId, newContentType)
+        refreshRemoteKeys(providerId, newContentId, newContentType)
+    }
 
     @Query("SELECT * FROM favorites WHERE id = :favoriteId LIMIT 1")
     protected abstract suspend fun getById(favoriteId: Long): FavoriteEntity?
@@ -3558,7 +3727,11 @@ abstract class FavoriteDao {
             contentType = favorite.contentType.name,
             groupId = favorite.groupId
         )
-        insertDirect(favorite)
+        // REPLACE deletes a conflicting row first: carry its identity over, then refresh it from
+        // the catalog row (this covers every caller, restore included).
+        val existing = get(favorite.providerId, favorite.contentId, favorite.contentType.name, favorite.groupId)
+        insertDirect(existing?.let(favorite::keepingIdentityOf) ?: favorite)
+        refreshRemoteKeys(favorite.providerId, favorite.contentId, favorite.contentType.name)
     }
 
     @Transaction
@@ -3598,6 +3771,10 @@ interface VirtualGroupDao {
     @Query("SELECT * FROM virtual_groups WHERE provider_id = :providerId AND content_type = :contentType ORDER BY position ASC")
     fun getByType(providerId: Long, contentType: String): Flow<List<VirtualGroupEntity>>
 
+    /** One-shot read that sees uncommitted writes of the surrounding transaction. */
+    @Query("SELECT * FROM virtual_groups WHERE provider_id = :providerId AND content_type = :contentType ORDER BY position ASC")
+    suspend fun getByTypeSync(providerId: Long, contentType: String): List<VirtualGroupEntity>
+
     @Query("SELECT * FROM virtual_groups WHERE provider_id IN (:providerIds) AND content_type = :contentType ORDER BY provider_id ASC, position ASC")
     fun getByTypeForProviders(providerIds: List<Long>, contentType: String): Flow<List<VirtualGroupEntity>>
 
@@ -3629,16 +3806,19 @@ interface PlaybackHistoryDao {
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND series_id = :seriesId AND content_type = 'SERIES_EPISODE' ORDER BY last_watched_at DESC, content_id DESC LIMIT 1")
     suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistoryEntity?
 
-    @Query("SELECT * FROM playback_history ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit")
+    // The recent lists (Continue Watching, recent history) hide orphans: rows whose catalog item
+    // is gone stay stored for the binder's grace period but cannot be opened. An episode stays
+    // visible while its series exists, since the series page reloads the episode list.
+    @Query("SELECT * FROM playback_history WHERE ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit")
     fun getRecentlyWatched(limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
 
     @Query("SELECT * FROM playback_history ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit OFFSET :offset")
     fun getRecentlyWatchedPage(limit: Int, offset: Int): Flow<List<PlaybackHistoryLiteEntity>>
 
-    @Query("SELECT * FROM playback_history WHERE provider_id = :providerId ORDER BY last_watched_at DESC LIMIT :limit")
+    @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProvider(providerId: Long, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
 
-    @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) ORDER BY last_watched_at DESC LIMIT :limit")
+    @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
 
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId ORDER BY last_watched_at DESC")
@@ -3716,17 +3896,48 @@ interface PlaybackHistoryDao {
         episodeNumber: Int
     ): PlaybackHistoryEntity?
 
+    /** Raw REPLACE; use [insertOrUpdate], which keeps the stored identity and refreshes it. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertOrUpdate(history: PlaybackHistoryEntity)
+    suspend fun insertOrUpdateReplacing(history: PlaybackHistoryEntity)
+
+    /** Copies the stable key of the bound catalog row; keeps stored values for an orphan. */
+    @Query(UserContentKeySql.REFRESH_HISTORY_KEYS)
+    suspend fun refreshRemoteKeys(contentId: Long, contentType: String, providerId: Long)
+
+    /**
+     * REPLACE deletes the old row, so null identity columns of [history] (a progress save built
+     * from the player, not from the stored row) would wipe the stored key. Keep the stored values
+     * for those, then refresh from the catalog row while it exists.
+     */
+    @Transaction
+    suspend fun insertOrUpdate(history: PlaybackHistoryEntity) {
+        val existing = get(history.contentId, history.contentType.name, history.providerId)
+        insertOrUpdateReplacing(existing?.let(history::keepingIdentityOf) ?: history)
+        refreshRemoteKeys(history.contentId, history.contentType.name, history.providerId)
+    }
 
     @Query("DELETE FROM playback_history WHERE content_id = :contentId AND content_type = :contentType AND provider_id = :providerId")
     suspend fun delete(contentId: Long, contentType: String, providerId: Long)
 
     @Query(
         "UPDATE playback_history SET content_id = :newContentId, content_type = :newContentType, " +
-            "series_id = :newSeriesId, season_number = :seasonNumber, episode_number = :episodeNumber " +
+            "series_id = :newSeriesId, season_number = :seasonNumber, episode_number = :episodeNumber, " +
+            "remote_content_id = NULL, parent_remote_content_id = NULL " +
             "WHERE content_id = :oldContentId AND content_type = :oldContentType AND provider_id = :providerId"
     )
+    suspend fun migrateContentDirect(
+        oldContentId: Long,
+        oldContentType: String,
+        newContentId: Long,
+        newContentType: String,
+        providerId: Long,
+        newSeriesId: Long?,
+        seasonNumber: Int?,
+        episodeNumber: Int?
+    )
+
+    /** Re-points the row at the reclassified item and re-keys it from that item. */
+    @Transaction
     suspend fun migrateContent(
         oldContentId: Long,
         oldContentType: String,
@@ -3736,7 +3947,13 @@ interface PlaybackHistoryDao {
         newSeriesId: Long? = null,
         seasonNumber: Int? = null,
         episodeNumber: Int? = null
-    )
+    ) {
+        migrateContentDirect(
+            oldContentId, oldContentType, newContentId, newContentType, providerId,
+            newSeriesId, seasonNumber, episodeNumber
+        )
+        refreshRemoteKeys(newContentId, newContentType, providerId)
+    }
 
     @Query("DELETE FROM playback_history")
     suspend fun deleteAll()
@@ -3825,8 +4042,22 @@ interface SyncMetadataDao {
     @Query("SELECT * FROM sync_metadata WHERE provider_id = :providerId")
     suspend fun getSync(providerId: Long): SyncMetadataEntity?
 
+    /**
+     * Writes [metadata] but keeps the stored `m3u_identity_version`: the domain model does not carry
+     * it, so a REPLACE from `SyncMetadata.toEntity()` would otherwise reset a re-keyed provider to 1
+     * and re-run the M3U re-key on every sync. Only M3uIdentityRekeyer moves the version.
+     */
+    @Transaction
+    suspend fun insertOrUpdate(metadata: SyncMetadataEntity) {
+        val storedVersion = getStoredM3uIdentityVersion(metadata.providerId)
+        replace(if (storedVersion != null) metadata.copy(m3uIdentityVersion = storedVersion) else metadata)
+    }
+
+    @Query("SELECT m3u_identity_version FROM sync_metadata WHERE provider_id = :providerId")
+    suspend fun getStoredM3uIdentityVersion(providerId: Long): Int?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertOrUpdate(metadata: SyncMetadataEntity)
+    suspend fun replace(metadata: SyncMetadataEntity)
 
     @Query("DELETE FROM sync_metadata WHERE provider_id = :providerId")
     suspend fun delete(providerId: Long)
@@ -3957,7 +4188,7 @@ interface EpgSourceDao {
 @Dao
 abstract class ProviderEpgSourceDao {
     @Query("""
-        SELECT pes.*, es.name AS epg_source_name, es.url AS epg_source_url
+        SELECT pes.*, es.name AS epg_source_name, es.url AS epg_source_url, es.origin AS epg_source_origin
         FROM provider_epg_sources pes
         JOIN epg_sources es ON es.id = pes.epg_source_id
         WHERE pes.provider_id = :providerId
@@ -4015,7 +4246,10 @@ data class ProviderEpgSourceWithDetails(
     val priority: Int,
     val enabled: Boolean,
     @ColumnInfo(name = "epg_source_name") val epgSourceName: String,
-    @ColumnInfo(name = "epg_source_url") val epgSourceUrl: String
+    @ColumnInfo(name = "epg_source_url") val epgSourceUrl: String,
+    @ColumnInfo(name = "epg_source_origin")
+    val epgSourceOrigin: com.streamvault.domain.model.EpgSourceOrigin =
+        com.streamvault.domain.model.EpgSourceOrigin.USER
 )
 
 @Dao
@@ -4187,4 +4421,20 @@ data class EpgResolutionStatRow(
     @ColumnInfo(name = "source_type") val sourceType: String,
     @ColumnInfo(name = "match_type") val matchType: String?,
     val cnt: Int
+)
+
+/** Takes the identity columns of [existing] for the ones this incoming row leaves null. */
+internal fun FavoriteEntity.keepingIdentityOf(existing: FavoriteEntity): FavoriteEntity = copy(
+    remoteContentId = remoteContentId ?: existing.remoteContentId,
+    parentRemoteContentId = parentRemoteContentId ?: existing.parentRemoteContentId,
+    matchTitle = matchTitle ?: existing.matchTitle,
+    matchUrl = matchUrl ?: existing.matchUrl,
+    catalogMissingSince = catalogMissingSince ?: existing.catalogMissingSince
+)
+
+/** Takes the identity columns of [existing] for the ones this incoming row leaves null. */
+internal fun PlaybackHistoryEntity.keepingIdentityOf(existing: PlaybackHistoryEntity): PlaybackHistoryEntity = copy(
+    remoteContentId = remoteContentId ?: existing.remoteContentId,
+    parentRemoteContentId = parentRemoteContentId ?: existing.parentRemoteContentId,
+    catalogMissingSince = catalogMissingSince ?: existing.catalogMissingSince
 )

@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Δεν ήταν δυνατή η επαναφορά ορισμένων ρυθμίσεων ταξινόμησης ζωντανής τηλεόρασης.</string>
+    <string name="recording_failure_channel_name">Αποτυχίες εγγραφής</string>
+    <string name="recording_failure_channel_description">Ειδοποιήσεις όταν αποτυγχάνει μια προγραμματισμένη εγγραφή</string>
+    <string name="recording_failure_title">Η εγγραφή απέτυχε: %1$s</string>
+    <string name="recording_failure_stream_ended">Η ροή τερματίστηκε πριν ολοκληρωθεί η προγραμματισμένη εγγραφή.</string>
+    <string name="recording_failure_network">Η σύνδεση με τη ροή χάθηκε ή δεν είναι διαθέσιμη.</string>
+    <string name="recording_failure_storage">Δεν υπήρχε αρκετός ελεύθερος χώρος ή δεν ήταν δυνατή η εγγραφή στη θέση αποθήκευσης.</string>
+    <string name="recording_failure_access">Ο πάροχος απέρριψε την πρόσβαση στη ροή ή ο σύνδεσμος της ροής έληξε.</string>
+    <string name="recording_failure_unsupported">Αυτή η ροή είναι προστατευμένη ή έχει μορφή που δεν μπορεί να εγγραφεί.</string>
+    <string name="recording_failure_conflict">Μια άλλη εγγραφή επικαλύπτεται με αυτή.</string>
+    <string name="recording_failure_provider_limit">Συμπληρώθηκε το όριο συνδέσεων του παρόχου.</string>
+    <string name="recording_failure_unknown">Η εγγραφή σταμάτησε λόγω μη αναμενόμενου σφάλματος.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Εγγραφές σε εξέλιξη: %1$d</string>
+    <string name="recording_service_starting">Έναρξη της υπηρεσίας εγγραφής</string>
+    <string name="recording_service_preparing">Προετοιμασία της υπηρεσίας εγγραφής</string>
+    <string name="recording_service_channel_description">Κατάσταση ενεργών εγγραφών και προγραμματισμού</string>
+    <string name="reminder_channel_name">Υπενθυμίσεις προγραμμάτων</string>
+    <string name="reminder_channel_description">Ειδοποιήσεις πριν ξεκινήσουν προγραμματισμένες ζωντανές εκπομπές</string>
+    <string name="reminder_notification_title">Ξεκινά σύντομα: %1$s</string>
+    <string name="reminder_notification_starting_now">Το «%1$s» ξεκινά τώρα.</string>
+    <string name="reminder_notification_starts_in">Το «%1$s» ξεκινά σε %2$d λεπτά.</string>
+    <string name="recording_time_limit_title">Η εγγραφή σταμάτησε νωρίτερα: %1$s</string>
+    <string name="recording_time_limit_body_kept">Συμπληρώθηκε το ημερήσιο όριο 6 ωρών του Android για εγγραφή στο παρασκήνιο. Το τμήμα που έχει εγγραφεί μέχρι τώρα διατηρήθηκε.</string>
+    <string name="recording_time_limit_body_empty">Το ημερήσιο όριο 6 ωρών του Android για εγγραφή στο παρασκήνιο συμπληρώθηκε πριν εγγραφεί οτιδήποτε.</string>
 </resources>

@@ -80,7 +80,11 @@ internal fun PlayerViewModel.finalizePreparedPlaybackContext(
                     requestVersionOverride = requestVersion
                 )
             } else {
-                val reason = resolveCatchUpFailureMessage(currentChannelFlow.value, archiveRequested = true, programHasArchive = true)
+                val reason = resolveCatchUpFailureMessage(
+                    currentChannelFlow.value,
+                    archiveRequested = true,
+                    programHasArchive = true
+                ).resolve(appContext)
                 setLastFailureReason(reason)
                 showPlayerNotice(
                     message = reason,
@@ -104,19 +108,9 @@ internal fun PlayerViewModel.finalizePreparedPlaybackContext(
     observeRecentChannels()
     observeLastVisitedCategory()
 
-    aspectRatioJob?.cancel()
-    _aspectRatio.value = AspectRatio.FIT
-    if (shouldResolveChannelPlaybackContext(currentContentType.name, internalChannelId)) {
-        aspectRatioJob = playbackSessionScope(requestVersion)?.launch {
-            playerPreferencesCoordinator.getAspectRatioForChannel(internalChannelId).collect { savedRatio ->
-                _aspectRatio.value = try {
-                    savedRatio?.let { AspectRatio.valueOf(it) } ?: AspectRatio.FIT
-                } catch (_: Exception) {
-                    AspectRatio.FIT
-                }
-            }
-        }
-
+    val resolvesChannelContext = shouldResolveChannelPlaybackContext(currentContentType.name, internalChannelId)
+    observeChannelAspectRatio(internalChannelId.takeIf { resolvesChannelContext })
+    if (resolvesChannelContext) {
         playbackSessionScope(requestVersion)?.launch {
             val channel = playerChannelCoordinator.getChannel(internalChannelId)
             if (!isActivePlaybackSession(requestVersion, streamUrl)) return@launch
@@ -152,3 +146,23 @@ internal fun PlayerViewModel.finalizePreparedPlaybackContext(
 
     startProgressTracking()
 }
+
+/**
+ * Applies the saved aspect ratio of the live channel on screen, FIT when none is saved. Called on
+ * every channel change (prepare and zap), so a ratio never carries over from the previous channel.
+ * It lives in [viewModelScope] because recovery restarts the playback session on the same channel.
+ */
+internal fun PlayerViewModel.observeChannelAspectRatio(channelId: Long?) {
+    aspectRatioJob?.cancel()
+    aspectRatioJob = null
+    _aspectRatio.value = AspectRatio.FIT
+    val id = channelId?.takeIf { it > 0L } ?: return
+    aspectRatioJob = viewModelScope.launch {
+        playerPreferencesCoordinator.getAspectRatioForChannel(id).collect { savedRatio ->
+            _aspectRatio.value = parseSavedAspectRatio(savedRatio)
+        }
+    }
+}
+
+internal fun parseSavedAspectRatio(savedRatio: String?): AspectRatio =
+    savedRatio?.let { name -> AspectRatio.entries.firstOrNull { it.name == name } } ?: AspectRatio.FIT

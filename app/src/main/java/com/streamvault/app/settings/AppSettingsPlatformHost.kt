@@ -1,5 +1,6 @@
 package com.streamvault.app.settings
 
+import com.streamvault.app.R
 import android.content.Context
 import android.net.Uri
 import com.streamvault.app.BuildConfig
@@ -24,10 +25,10 @@ class AppSettingsPlatformHost(
     override val backupFiles: SettingsBackupFileHost,
     private val playRecordingOperation: (SettingsRecordingPlaybackRequest) -> Unit = {},
     private val shareBackupOperation: (Uri) -> Result<Unit> = {
-        Result.error("Backup sharing is unavailable")
+        Result.error(context.getString(R.string.settings_backup_share_failed))
     },
     private val shareCrashReportOperation: () -> Result<Unit> = {
-        Result.error("Crash-report sharing is unavailable")
+        Result.error(context.getString(R.string.settings_crash_report_share_failed))
     },
 ) : SettingsPlatformHost {
     override val buildInfo: SettingsBuildInfo = SettingsBuildInfo(

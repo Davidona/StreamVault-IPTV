@@ -104,7 +104,7 @@ internal fun ProviderEpgAssignmentsCard(
                             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                         ) {
                             Text(
-                                "+ ${source.name}",
+                                "+ ${epgSourceDisplayName(source.name, source.origin)}",
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Primary
@@ -128,7 +128,7 @@ private fun ProviderEpgAssignmentRow(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
-            stringResource(R.string.settings_epg_assignment_priority, assignment.epgSourceName, assignment.priority),
+            stringResource(R.string.settings_epg_assignment_priority, epgSourceDisplayName(assignment.epgSourceName, assignment.epgSourceOrigin), assignment.priority),
             style = MaterialTheme.typography.bodySmall,
             color = OnSurface,
             modifier = Modifier.weight(1f)

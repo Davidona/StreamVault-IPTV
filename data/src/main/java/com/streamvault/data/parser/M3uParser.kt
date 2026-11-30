@@ -128,7 +128,11 @@ class M3uParser {
         onHeader: suspend (M3uHeader) -> Unit = {},
         onEntry: suspend (M3uEntry) -> Unit,
         onInvalidEntry: suspend () -> Unit = {},
-        declaredCharset: Charset? = null
+        declaredCharset: Charset? = null,
+        // Entries with a well-formed URL whose scheme is not playable (e.g. acestream://).
+        // They are reported separately so callers can warn instead of treating them as
+        // malformed input. Defaults to the malformed-entry callback.
+        onUnsupportedUrl: suspend () -> Unit = onInvalidEntry
     ) {
         val source = playlistLines(inputStream, declaredCharset)
         var header = M3uHeader()
@@ -160,6 +164,8 @@ class M3uParser {
                             onInvalidEntry()
                         }
                         pendingExtinf = parseExtinf(line)
+                        // An unparseable #EXTINF drops the entry that follows it; count it.
+                        if (pendingExtinf == null) onInvalidEntry()
                         pendingPlaybackMetadata = pendingExtinf?.let { extinf ->
                             M3uPlaybackMetadataBuilder().also { builder ->
                                 (extinf.userAgent ?: header.userAgent)
@@ -176,15 +182,18 @@ class M3uParser {
                         suffixHeaders.forEach { (name, value) ->
                             pendingPlaybackMetadata?.applyHeader(name, value)
                         }
-                        parseEntry(
+                        val parsedEntry = parseEntry(
                             pendingExtinf!!,
                             streamUrl,
                             header.userAgent,
                             header.catchUpCorrectionSeconds,
                             pendingPlaybackMetadata?.build()
                         )
-                            ?.let { onEntry(it) }
-                            ?: onInvalidEntry()
+                        when {
+                            parsedEntry != null -> onEntry(parsedEntry)
+                            hasUnsupportedScheme(pendingExtinf!!, streamUrl) -> onUnsupportedUrl()
+                            else -> onInvalidEntry()
+                        }
                         pendingExtinf = null
                         pendingPlaybackMetadata = null
                     }
@@ -228,10 +237,15 @@ class M3uParser {
         globalCatchUpCorrectionSeconds: Int,
         playbackMetadata: M3uPlaybackMetadata?
     ): M3uEntry? {
-        if (url.isBlank() || extinf.name.isBlank()) return null
-        if (!isAllowedStreamUrl(url)) return null
+        if (url.isBlank()) return null
+        // Real playlists contain unescaped spaces, brackets and similar characters in VOD
+        // paths. Escape them instead of dropping the entry; already valid URLs are unchanged.
+        val streamUrl = StreamEntryUrlPolicy.encodeIllegalCharacters(url)
+        if (!isAllowedStreamUrl(streamUrl)) return null
+        val name = extinf.name.ifBlank { nameFromUrl(streamUrl) }
+        if (name.isBlank()) return null
         return M3uEntry(
-            name = extinf.name.take(500),
+            name = name.take(500),
             groupTitle = (extinf.groupTitle ?: "Uncategorized").take(200),
             tvgId = extinf.tvgId,
             tvgName = extinf.tvgName,
@@ -245,7 +259,7 @@ class M3uParser {
                 ?: extinf.timeshift?.toIntOrNull()?.takeIf { it in 1..365 },
             catchUpSource = extinf.catchUpSource,
             timeshift = extinf.timeshift,
-            url = url,
+            url = streamUrl,
             userAgent = extinf.userAgent ?: playbackMetadata?.userAgent ?: globalUserAgent,
             rating = extinf.rating,
             year = extinf.year,
@@ -260,6 +274,15 @@ class M3uParser {
             catchUpCorrectionSeconds = parseCatchUpCorrectionSeconds(extinf.catchUpCorrection)
                 ?: globalCatchUpCorrectionSeconds
         )
+    }
+
+    /** Last path segment without its extension, e.g. `.../live/BBC_One.m3u8` -> `BBC_One`. */
+    private fun nameFromUrl(url: String): String {
+        val path = runCatching { java.net.URI(url).path }.getOrNull()
+            ?: url.substringBefore('#').substringBefore('?')
+        val segment = path.trimEnd('/').substringAfterLast('/').trim()
+        val base = segment.substringBeforeLast('.', segment).trim()
+        return base.ifEmpty { segment }
     }
 
     private fun M3uEntry.supportsCatchUp(): Boolean {
@@ -424,14 +447,17 @@ class M3uParser {
         val payload = line.substring(colonIndex + 1).trim()
         if (payload.isEmpty()) return null
 
+        // A missing comma or an empty title is common with generators that only fill
+        // tvg-name; keep the entry and fall back to tvg-name, then tvg-id. parseEntry falls
+        // back further to the URL's last path segment.
         val commaIndex = findFirstUnquotedComma(payload)
-        if (commaIndex < 0) return null
-
-        val metadata = payload.substring(0, commaIndex).trim()
-        val name = payload.substring(commaIndex + 1).trim()
-        if (name.isEmpty()) return null
+        val metadata = if (commaIndex < 0) payload else payload.substring(0, commaIndex).trim()
+        val title = if (commaIndex < 0) "" else payload.substring(commaIndex + 1).trim()
 
         val attributes = parseAttributes(metadata, findAttributeStart(metadata))
+        val name = title
+            .ifEmpty { attributes["tvg-name"]?.trim().orEmpty() }
+            .ifEmpty { attributes["tvg-id"]?.trim().orEmpty() }
         return ParsedExtinf(
             name = name,
             durationSeconds = extractDuration(metadata),
@@ -633,6 +659,13 @@ class M3uParser {
         val trimmed = url.trim()
         if (trimmed.length > 8192) return false
         return StreamEntryUrlPolicy.isAllowed(trimmed)
+    }
+
+    /** True when an otherwise usable entry was rejected only because of its URL scheme. */
+    private fun hasUnsupportedScheme(extinf: ParsedExtinf, url: String): Boolean {
+        if (url.isBlank() || url.length > 8192) return false
+        val scheme = StreamEntryUrlPolicy.schemeOf(url) ?: return false
+        return !StreamEntryUrlPolicy.isAllowedScheme(scheme)
     }
 
     companion object {

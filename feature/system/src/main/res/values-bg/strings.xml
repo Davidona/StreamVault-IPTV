@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Обнови</string>
     <string name="plugins_save_configuration">Запази</string>
 <string name="welcome_dont_ask_again">Не ме питай отново</string>
+    <string name="downloads_delete_failed">Изтеглянето не можа да бъде изтрито.</string>
+    <string name="downloads_resume_failed">Изтеглянето не можа да бъде продължено.</string>
+    <string name="download_folder_permission_failed">Достъпът до тази папка не може да бъде запазен. Изберете друга папка.</string>
+    <string name="plugins_install_url_dialog_subtitle">Въведете директния URL на APK. StreamVault ще го изтегли и ще отвори инсталатора.</string>
+    <string name="plugins_apk_url_label">URL на APK на добавката</string>
+    <string name="plugins_installing">Инсталиране...</string>
+    <string name="plugins_download_and_install">Изтегляне и инсталиране</string>
+    <string name="plugins_settings_need_attention">Някои настройки на добавката изискват внимание преди запазване.</string>
+    <string name="plugins_actions_title">Действия</string>
+    <string name="plugins_enter_apk_url">Първо въведете URL на APK на добавката</string>
+    <string name="plugins_preparing_installer">Подготовка на инсталатора на добавката...</string>
+    <string name="plugins_preparing_apk">Подготовка на избрания APK...</string>
+    <string name="plugins_installer_opened">Инсталаторът на добавката е отворен</string>
+    <string name="plugins_activating">Активиране на %1$s...</string>
+    <string name="plugins_deactivating">Деактивиране на %1$s...</string>
+    <string name="plugins_review_settings">Прегледайте маркираните настройки на добавката</string>
+    <string name="plugins_operation_running">Операцията с добавката още се изпълнява</string>
 </resources>

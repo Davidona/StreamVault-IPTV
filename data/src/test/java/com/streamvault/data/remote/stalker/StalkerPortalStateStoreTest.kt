@@ -276,6 +276,28 @@ class StalkerPortalStateStoreTest {
         assertThat(store.resumableAuth(providerId = 11L, configurationGeneration = 7L, now = 70_000L)).isNull()
     }
 
+    @Test
+    fun `resumable session ignores a past or zero account billing date`() = runTest {
+        listOf(0L, 1L).forEach { expiry ->
+            val store = StalkerPortalStateStore(FakePortalStateDao(), TestCredentialCrypto())
+            store.recordAuthentication(
+                providerId = 12L,
+                session = StalkerSession(
+                    loadUrl = "https://portal.test/load.php",
+                    portalReferer = "https://portal.test/c/",
+                    token = "tok456"
+                ).copy(authenticatedAtMillis = 10_000L),
+                profile = StalkerProviderProfile(accountName = "Room", expirationDate = expiry),
+                now = 10_000L,
+                configurationGeneration = 3L
+            )
+
+            val resumed = store.resumableAuth(providerId = 12L, configurationGeneration = 3L, now = 70_000L)
+
+            assertThat(resumed?.session?.token).isEqualTo("tok456")
+        }
+    }
+
     private class FakePortalStateDao : StalkerPortalStateDao {
         private val rows = mutableMapOf<Long, StalkerPortalStateEntity>()
 

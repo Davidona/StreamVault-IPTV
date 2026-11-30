@@ -84,8 +84,8 @@ public fun rememberSettingsScreenLabels(
     val playbackSpeedLabel = remember(uiState.playerPlaybackSpeed) {
         formatPlaybackSpeedLabel(uiState.playerPlaybackSpeed)
     }
-    val audioVideoOffsetLabel = remember(uiState.playerAudioVideoOffsetMs) {
-        formatAudioVideoOffsetLabel(uiState.playerAudioVideoOffsetMs)
+    val audioVideoOffsetLabel = remember(uiState.playerAudioVideoOffsetMs, context) {
+        formatAudioVideoOffsetLabel(uiState.playerAudioVideoOffsetMs, context)
     }
     val audioDecoderModeLabel = remember(uiState.playerAudioDecoderMode, context) {
         formatDecoderModeLabel(uiState.playerAudioDecoderMode, context)

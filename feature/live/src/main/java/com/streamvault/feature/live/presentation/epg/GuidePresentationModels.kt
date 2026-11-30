@@ -15,13 +15,19 @@ enum class GuideDensity {
     CINEMATIC
 }
 
-fun programReminderDeliveryIssueMessage(reminders: List<ProgramReminder>): String? {
+/** A reminder whose notification was blocked or failed. [reason] is null when the system gave none. */
+data class ProgramReminderDeliveryIssue(
+    val programTitle: String,
+    val reason: String?
+)
+
+fun programReminderDeliveryIssue(reminders: List<ProgramReminder>): ProgramReminderDeliveryIssue? {
     val issue = reminders.firstOrNull {
         it.deliveryState == ProgramReminderDeliveryState.BLOCKED ||
             it.deliveryState == ProgramReminderDeliveryState.FAILED
     } ?: return null
-    val reason = issue.deliveryFailureReason
-        ?.takeIf { it.isNotBlank() }
-        ?: "The notification was not accepted."
-    return "Reminder for ${issue.programTitle} was not delivered: $reason"
+    return ProgramReminderDeliveryIssue(
+        programTitle = issue.programTitle,
+        reason = issue.deliveryFailureReason?.takeIf { it.isNotBlank() }
+    )
 }

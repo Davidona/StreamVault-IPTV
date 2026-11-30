@@ -65,15 +65,16 @@ private val EDITION_TOKENS: List<String> = listOf(
     "uncut"
 )
 
-private val YEAR_REGEX = Regex("""(19|20)\d{2}""")
-private val YEAR_SUFFIX_REGEX = Regex("""\s*\((19|20)\d{2}\)\s*$""")
 private val QUALITY_CLEANUP_REGEX = Regex(
     """\b(8k|4320p|uhd|ultra\s*hd|4k|2160p|2k|qhd|1440p|full\s*hd|fullhd|fhd|1080p|1080i|hd|720p|576p|540p|hq|sd|480p|360p|240p|hdr10|hdr|dolby\s*vision|remux|blu\s*ray|bluray|bdrip|web\s*dl|web-dl|webrip|hevc|h[ ._-]*265|x265|hev1|hvc1|avc|h[ ._-]*264|x264|av1)\b""",
     RegexOption.IGNORE_CASE
 )
-private val NON_ALPHANUMERIC_REGEX = Regex("""[^a-z0-9]+""")
 private val NON_ASCII_REGEX = Regex("[^\\u0000-\\u007F]")
 private val COMBINING_MARKS_REGEX = Regex("\\p{Mn}+")
+private val TOKEN_SEPARATOR_REGEX = Regex("""[^a-z0-9]+""")
+private val WHITESPACE_REGEX = Regex("""\s+""")
+// Tokens come from the fixed lists above, so this stays small.
+private val normalizedTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private data class MovieDisplayYearCacheKey(
     val name: String,
@@ -90,33 +91,27 @@ private val normalizedTitleCache = BoundedExpiringCache<String, String>(
     ttlMillis = 6L * 60L * 60L * 1000L
 )
 
-data class MoviePresentationSettings(
-    val duplicateHandlingMode: VodDuplicateHandlingMode,
-    val preferenceMode: VodVariantPreferenceMode,
-    val preferredVariants: Map<String, Long> = emptyMap(),
-    val observations: Map<Long, VodVariantObservation> = emptyMap()
-)
-
 fun buildPresentedMovies(
     movies: List<Movie>,
-    settings: MoviePresentationSettings
-): List<Movie> {
-    if (settings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL || movies.size < 2) {
-        return movies
-    }
-
-    return movies
-        .groupBy(::movieLogicalGroupId)
-        .values
-        .flatMap { group ->
-            val confidence = movieDuplicateConfidence(group)
-            if (!shouldGroupMovies(confidence, settings.duplicateHandlingMode) || group.size < 2) {
-                group
-            } else {
-                listOf(buildGroupedMovie(group, confidence, settings))
-            }
-        }
+    settings: VodPresentationSettings
+): List<Movie> = presentVodGroups(movies, Movie::id, findMovieGroups(movies, settings.duplicateHandlingMode)) {
+    buildGroupedMovie(it.members, it.confidence, settings)
 }
+
+internal fun findMovieGroups(
+    movies: List<Movie>,
+    mode: VodDuplicateHandlingMode
+): List<VodGroup<Movie>> = findVodGroups(
+    movies, mode, ::movieLogicalGroupId, { normalizedMovieTitle(it.name) }, ::movieDisplayYear,
+    ::movieDuplicateConfidence
+)
+
+/** Presents a group read from the stored index, whose membership and confidence are already decided. */
+internal fun presentMovieGroup(
+    members: List<Movie>,
+    confidence: VodDuplicateConfidence,
+    settings: VodPresentationSettings
+): Movie = buildGroupedMovie(members, confidence, settings)
 
 fun movieDuplicateConfidence(movies: List<Movie>): VodDuplicateConfidence {
     if (movies.size < 2) return VodDuplicateConfidence.NONE
@@ -125,20 +120,17 @@ fun movieDuplicateConfidence(movies: List<Movie>): VodDuplicateConfidence {
         return VodDuplicateConfidence.NONE
     }
 
-    val tmdbIds = movies.mapNotNull { it.tmdbId?.takeIf { id -> id > 0L } }.toSet()
-    if (tmdbIds.size == 1 && tmdbIds.isNotEmpty()) {
-        return VodDuplicateConfidence.EXACT
-    }
-
+    val tmdbIds = movies.map { it.tmdbId?.takeIf { id -> id > 0L } }.toSet()
     val years = movies.mapNotNull(::movieDisplayYear).toSet()
-    if (years.size == 1 && years.isNotEmpty()) {
-        return VodDuplicateConfidence.STRONG
+    val durations = movies.mapNotNull { it.durationSeconds.takeIf { seconds -> seconds > 0 } }
+    if (tmdbIds.count { it != null } > 1 || years.size > 1 ||
+        durations.size >= 2 && durations.maxOrNull().orZero() - durations.minOrNull().orZero() > 180
+    ) {
+        return VodDuplicateConfidence.WEAK
     }
 
-    val durations = movies.mapNotNull { it.durationSeconds.takeIf { seconds -> seconds > 0 } }
-    if (durations.size >= 2 && durations.maxOrNull().orZero() - durations.minOrNull().orZero() <= 180) {
-        return VodDuplicateConfidence.LIKELY
-    }
+    if (tmdbIds.size == 1 && tmdbIds.single() != null) return VodDuplicateConfidence.EXACT
+    if (years.size == 1 && movies.all { movieDisplayYear(it) != null }) return VodDuplicateConfidence.STRONG
 
     return VodDuplicateConfidence.WEAK
 }
@@ -147,7 +139,8 @@ fun selectPreferredMovieVariant(
     movies: List<Movie>,
     preferenceMode: VodVariantPreferenceMode,
     preferredMovieId: Long? = null,
-    observations: Map<Long, VodVariantObservation> = emptyMap()
+    observations: Map<Long, VodVariantObservation> = emptyMap(),
+    preferredAudioLanguage: String? = null
 ): Movie? {
     if (movies.isEmpty()) return null
     if (preferenceMode == VodVariantPreferenceMode.MANUAL_LAST_CHOICE) {
@@ -155,8 +148,18 @@ fun selectPreferredMovieVariant(
             movies.firstOrNull { it.id == preferredId }?.let { return it }
         }
     }
-    return movies.maxWith(movieVariantComparator(preferenceMode, observations))
+    return rankMovieVariants(movies, preferenceMode, observations, preferredAudioLanguage).first()
 }
+
+private fun rankMovieVariants(
+    movies: List<Movie>,
+    preferenceMode: VodVariantPreferenceMode,
+    observations: Map<Long, VodVariantObservation>,
+    preferredAudioLanguage: String?
+): List<Movie> = rankVodCandidates(
+    movies, preferredAudioLanguage, { vodVariantMetadata(it.name, it.categoryName) },
+    movieVariantComparator(preferenceMode, observations)
+)
 
 fun movieQualityScore(movie: Movie): Int = movieQualityScore(
     listOf(movie.name, movie.containerExtension, movie.streamUrl).filterNotNull().joinToString(" ")
@@ -177,19 +180,22 @@ fun movieLogicalGroupId(movie: Movie): String {
 private fun buildGroupedMovie(
     group: List<Movie>,
     confidence: VodDuplicateConfidence,
-    settings: MoviePresentationSettings
+    settings: VodPresentationSettings
 ): Movie {
     val groupId = movieLogicalGroupId(group.first())
     val preferredMovieId = settings.preferredVariants["${group.first().providerId}|$groupId"]
+        ?: settings.preferredVariants.entries.firstOrNull { (key, id) ->
+            key.startsWith(group.first().providerId.toString() + "|movie:") && group.any { it.id == id }
+        }?.value
     val selected = selectPreferredMovieVariant(
         movies = group,
         preferenceMode = settings.preferenceMode,
         preferredMovieId = preferredMovieId,
-        observations = settings.observations
+        observations = settings.observations,
+        preferredAudioLanguage = settings.preferredAudioLanguage
     ) ?: group.first()
-    val orderedVariants = group
-        .sortedWith(movieVariantComparator(settings.preferenceMode, settings.observations).reversed())
-        .let { sorted -> listOf(selected) + sorted.filterNot { it.id == selected.id } }
+    val orderedVariants = rankMovieVariants(group, settings.preferenceMode, settings.observations, settings.preferredAudioLanguage)
+        .let { ranked -> listOf(selected) + ranked.filterNot { it.id == selected.id } }
     val variants = orderedVariants.map(::toVodMovieVariant)
     val favorite = group.any(Movie::isFavorite)
     val watchProgress = group.maxOf(Movie::watchProgress)
@@ -205,17 +211,6 @@ private fun buildGroupedMovie(
         duplicateConfidence = confidence,
         variantLabel = toVodMovieVariant(selected).label
     )
-}
-
-private fun shouldGroupMovies(
-    confidence: VodDuplicateConfidence,
-    mode: VodDuplicateHandlingMode
-): Boolean = when (mode) {
-    VodDuplicateHandlingMode.SHOW_ALL -> false
-    VodDuplicateHandlingMode.SMART -> confidence == VodDuplicateConfidence.EXACT || confidence == VodDuplicateConfidence.STRONG
-    VodDuplicateHandlingMode.GROUPED -> confidence == VodDuplicateConfidence.EXACT ||
-        confidence == VodDuplicateConfidence.STRONG ||
-        confidence == VodDuplicateConfidence.LIKELY
 }
 
 private fun movieVariantComparator(
@@ -271,7 +266,8 @@ private fun toVodMovieVariant(movie: Movie): VodMovieVariant = VodMovieVariant(
     qualityScore = movieQualityScore(movie),
     recencyScore = movieRecencyScore(movie),
     reliabilityScore = 0,
-    label = movieVariantLabel(movie)
+    label = movieVariantLabel(movie),
+    metadata = vodVariantMetadata(movie.name, movie.categoryName)
 )
 
 private fun movieQualityScore(value: String): Int {
@@ -313,22 +309,12 @@ private fun movieVariantLabel(movie: Movie): String {
     }
     movieDisplayYear(movie)?.let { parts += it.toString() }
     movie.containerExtension?.takeIf { it.isNotBlank() }?.let { parts += it.uppercase(Locale.ROOT) }
-    return parts.distinct().joinToString(" ").ifBlank { "Version ${movie.id}" }
+    return parts.distinct().joinToString(" ")
 }
 
 private fun normalizedMovieTitle(value: String): String {
     normalizedTitleCache.get(value)?.let { return it }
-    val withoutProviderPrefix = value.substringAfter(" - ", value)
-    val withoutYearSuffix = YEAR_SUFFIX_REGEX.replace(withoutProviderPrefix, "")
-    val withoutQuality = QUALITY_CLEANUP_REGEX.replace(withoutYearSuffix, " ")
-    // Most IPTV titles are ASCII. Avoid the expensive ICU normalization path for them.
-    val normalized = if (NON_ASCII_REGEX.containsMatchIn(withoutQuality)) {
-        Normalizer.normalize(withoutQuality, Normalizer.Form.NFD)
-            .replace(COMBINING_MARKS_REGEX, "")
-    } else {
-        withoutQuality
-    }
-    val result = NON_ALPHANUMERIC_REGEX.replace(normalized.lowercase(Locale.ROOT), "").trim()
+    val result = normalizeVodTitle(value, QUALITY_CLEANUP_REGEX)
     normalizedTitleCache.put(value, result)
     return result
 }
@@ -336,9 +322,7 @@ private fun normalizedMovieTitle(value: String): String {
 private fun movieDisplayYear(movie: Movie): Int? {
     val key = MovieDisplayYearCacheKey(movie.name, movie.year, movie.releaseDate)
     displayYearCache.get(key)?.let { return it }
-    val result = movie.year?.trim()?.toIntOrNull()
-        ?: movie.releaseDate?.filter(Char::isDigit)?.take(4)?.toIntOrNull()
-        ?: YEAR_REGEX.find(movie.name)?.value?.toIntOrNull()
+    val result = vodReleaseYear(movie.name, movie.releaseDate, movie.year)
     if (result != null) displayYearCache.put(key, result)
     return result
 }
@@ -383,17 +367,19 @@ private fun normalizeTokenText(value: String): String {
         value
     }
         .lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
+        .replace(TOKEN_SEPARATOR_REGEX, " ")
+        .replace(WHITESPACE_REGEX, " ")
         .trim()
     return " $normalized "
 }
 
 private fun containsToken(normalizedValue: String, token: String): Boolean {
-    val normalizedToken = token.lowercase(Locale.ROOT)
-        .replace(Regex("""[^a-z0-9]+"""), " ")
-        .replace(Regex("""\s+"""), " ")
-        .trim()
+    val normalizedToken = normalizedTokens.getOrPut(token) {
+        token.lowercase(Locale.ROOT)
+            .replace(TOKEN_SEPARATOR_REGEX, " ")
+            .replace(WHITESPACE_REGEX, " ")
+            .trim()
+    }
     if (normalizedToken.isBlank()) return false
     return normalizedValue.contains(" $normalizedToken ")
 }

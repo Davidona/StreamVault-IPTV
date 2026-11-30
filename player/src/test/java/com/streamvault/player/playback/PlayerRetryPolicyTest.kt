@@ -182,6 +182,25 @@ class PlayerRetryPolicyTest {
     }
 
     @Test
+    fun `mid-stream decoding failure on live hls allows one source refresh`() {
+        val error = TestPlaybackException("decoding failed", PlaybackException.ERROR_CODE_DECODING_FAILED)
+
+        assertThat(policy.shouldRetryWholeSource(error, playbackStarted = true, attempt = 1)).isTrue()
+        assertThat(policy.shouldRetryWholeSource(error, playbackStarted = true, attempt = 2)).isFalse()
+        assertThat(policy.maxWholeSourceRetryAttempts(error, playbackStarted = true)).isEqualTo(1)
+        assertThat(policy.shouldRetryWholeSource(error, playbackStarted = false, attempt = 1)).isFalse()
+        assertThat(progressivePolicy.shouldRetryWholeSource(error, playbackStarted = true, attempt = 1)).isFalse()
+    }
+
+    @Test
+    fun `decoder init failure on live hls stays terminal`() {
+        val error = TestPlaybackException("decoder init failed", PlaybackException.ERROR_CODE_DECODER_INIT_FAILED)
+
+        assertThat(policy.shouldRetryWholeSource(error, playbackStarted = true, attempt = 1)).isFalse()
+        assertThat(policy.retryReason(error)).isEqualTo("terminal-decoder")
+    }
+
+    @Test
     fun `behind live window retries once`() {
         val error = BehindLiveWindowException()
         assertThat(policy.shouldRetry(error, liveContext, playbackStarted = false, attempt = 1)).isTrue()

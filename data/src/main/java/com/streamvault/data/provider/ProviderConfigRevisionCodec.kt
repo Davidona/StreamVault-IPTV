@@ -121,6 +121,7 @@ fun ProviderConfiguration.toLegacyProvider(
         maxConnections = runtime.maxConnections,
         expirationDate = runtime.expirationDate,
         apiVersion = runtime.apiVersion,
+        serverTimezone = runtime.serverTimezone,
         allowedOutputFormats = runtime.allowedOutputFormats,
         catalogLayout = runtime.catalogLayout,
         catalogLayoutDetectionVersion = runtime.catalogLayoutDetectionVersion,

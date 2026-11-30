@@ -85,6 +85,7 @@ internal fun PlayerViewModel.applyPrepareSessionState(
     }
 
     clearSeekPreview()
+    endOverlayCategoryBrowse()
     currentResolvedPlaybackUrl = ""
     currentResolvedStreamInfo = null
     currentStreamUrl = streamUrl

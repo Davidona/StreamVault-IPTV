@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Siguria: Çiftimi dërgon të dhënat e hyrjes pa enkriptim përmes rrjetit lokal. Përdor vetëm një rrjet privat Wi-Fi të besuar.</string>
     <string name="stremio_phone_qr_complete">U shtua</string>
     <string name="stremio_phone_qr_error">Gabim</string>
+    <string name="stremio_phone_qr_expired">Ky kod QR ka skaduar. Shfaqni një kod të ri për të vazhduar.</string>
     <string name="stremio_item_videos">Video</string>
     <string name="stremio_guide">Udhëzuesi i programeve</string>
     <string name="stremio_today">Sot</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Lidhni një Stremio Service në punë për të luajtur arkiva, FTP dhe Usenet.</string>
     <string name="stremio_service_required">Konfiguroni Stremio Service.</string>
     <string name="stremio_service_save">Ruaj</string>
+    <string name="stremio_parental_pin_not_set">Nuk është caktuar asnjë PIN prindëror. Krijoni një te Cilësimet &gt; Privatësia për të hapur përmbajtjen e mbrojtur.</string>
+    <string name="stremio_parental_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
 </resources>

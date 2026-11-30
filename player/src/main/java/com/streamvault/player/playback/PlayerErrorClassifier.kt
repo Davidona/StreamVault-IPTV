@@ -3,6 +3,7 @@ package com.streamvault.player.playback
 import androidx.media3.common.ParserException
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.source.BehindLiveWindowException
 import java.io.EOFException
@@ -40,7 +41,14 @@ object PlayerErrorClassifier {
                 PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> parseHttpStatus(playbackException.message)
                 else -> null
             }
-            ?: chain.firstNotNullOfOrNull { parseHttpStatus(it.message) }
+            // Other message text is trusted only when it explicitly names an HTTP status ("HTTP 403",
+            // "Response code: 404"). Renderer errors embed Format strings such as "Format(1/502, ...)" whose
+            // TS PIDs would otherwise read as HTTP statuses, so they never use message parsing.
+            ?: if (chain.any { it is ExoPlaybackException && it.type == ExoPlaybackException.TYPE_RENDERER }) {
+                null
+            } else {
+                chain.firstNotNullOfOrNull { parseExplicitHttpStatus(it.message) }
+            }
 
         return when {
             chain.any { it is BehindLiveWindowException } ||
@@ -91,6 +99,17 @@ object PlayerErrorClassifier {
             ?.getOrNull(1)
             ?.toIntOrNull()
     }
+
+    private fun parseExplicitHttpStatus(message: String?): Int? {
+        return explicitHttpStatusPattern.find(message.orEmpty())
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.toIntOrNull()
+    }
+
+    private val explicitHttpStatusPattern = Regex(
+        """(?i)\b(?:HTTP(?:/\d(?:\.\d)?)?|response code:?|status(?: code)?:?)\s*(204|401|403|404|408|429|456|500|502|503|504|509)\b"""
+    )
 
     private val networkErrors = setOf(
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,

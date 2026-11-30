@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">No se pudieron restaurar algunos ajustes de orden de la TV en directo.</string>
+    <string name="recording_failure_channel_name">Grabaciones fallidas</string>
+    <string name="recording_failure_channel_description">Avisos cuando falla una grabación programada</string>
+    <string name="recording_failure_title">Error de grabación: %1$s</string>
+    <string name="recording_failure_stream_ended">La transmisión terminó antes de la hora prevista para finalizar la grabación.</string>
+    <string name="recording_failure_network">Se perdió la conexión con la transmisión o no está disponible.</string>
+    <string name="recording_failure_storage">No había suficiente espacio libre o no se pudo escribir en la ubicación de la grabación.</string>
+    <string name="recording_failure_access">El proveedor rechazó el acceso a la transmisión o el enlace caducó.</string>
+    <string name="recording_failure_unsupported">Esta transmisión está protegida o tiene un formato que no se puede grabar.</string>
+    <string name="recording_failure_conflict">Otra grabación se solapa con esta.</string>
+    <string name="recording_failure_provider_limit">Se alcanzó el límite de conexiones del proveedor.</string>
+    <string name="recording_failure_unknown">La grabación se detuvo por un error inesperado.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Grabaciones en curso: %1$d</string>
+    <string name="recording_service_starting">Iniciando el servicio de grabación</string>
+    <string name="recording_service_preparing">Preparando el servicio de grabación</string>
+    <string name="recording_service_channel_description">Estado de las grabaciones activas y la programación</string>
+    <string name="reminder_channel_name">Recordatorios de programas</string>
+    <string name="reminder_channel_description">Avisos antes de que empiecen los programas en directo programados</string>
+    <string name="reminder_notification_title">Empieza pronto: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s empieza ahora.</string>
+    <string name="reminder_notification_starts_in">%1$s empieza en %2$d min.</string>
+    <string name="recording_time_limit_title">La grabación se detuvo antes de tiempo: %1$s</string>
+    <string name="recording_time_limit_body_kept">Se alcanzó el límite diario de Android de 6 horas para grabar en segundo plano. Se conservó la parte grabada hasta ahora.</string>
+    <string name="recording_time_limit_body_empty">Se alcanzó el límite diario de Android de 6 horas para grabar en segundo plano antes de grabar nada.</string>
 </resources>

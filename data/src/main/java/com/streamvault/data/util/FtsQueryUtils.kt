@@ -1,6 +1,6 @@
 package com.streamvault.data.util
 
-import com.streamvault.domain.util.SearchTextNormalizer
+import java.util.Locale
 
 /**
  * Builds a Room FTS MATCH query string from a raw user search term.
@@ -9,10 +9,15 @@ import com.streamvault.domain.util.SearchTextNormalizer
  * turned into a prefix token (`token*`), joined with whitespace.
  * Tokens shorter than 2 characters are ignored.
  *
+ * Do not decompose or strip accents here. The FTS index holds titles as the provider sent them,
+ * and its `unicode61` tokenizer folds the query the same way it folds those titles. Decomposing
+ * only the query (see `SearchTextNormalizer`) stops letters such as أ, й or 한 from matching.
+ *
  * Example: "star wars" → "star* wars*"
  */
 internal fun String.toFtsPrefixQuery(): String? {
-    val tokens = SearchTextNormalizer.normalize(trim())
+    val tokens = trim()
+        .lowercase(Locale.ROOT)
         .split(Regex("\\s+"))
         .map { token -> token.replace(Regex("[^\\p{L}\\p{M}\\p{N}_]"), "") }
         .filter { it.length >= 2 }

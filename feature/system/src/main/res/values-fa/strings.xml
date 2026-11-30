@@ -62,4 +62,21 @@
     <string name="torrent_cache_clear_failed">پاک کردن حافظه موقت انجام نشد.</string>
     <string name="torrent_cache_cleared">حافظه موقت پاک شد.</string>
 <string name="welcome_dont_ask_again">دیگر از من نپرس</string>
+    <string name="downloads_delete_failed">حذف دانلود ممکن نشد.</string>
+    <string name="downloads_resume_failed">ادامهٔ دانلود ممکن نشد.</string>
+    <string name="download_folder_permission_failed">حفظ دسترسی به این پوشه ممکن نشد. پوشهٔ دیگری انتخاب کنید.</string>
+    <string name="plugins_install_url_dialog_subtitle">نشانی مستقیم APK را وارد کنید. StreamVault آن را دانلود می‌کند و نصب‌کننده را باز می‌کند.</string>
+    <string name="plugins_apk_url_label">نشانی APK افزونه</string>
+    <string name="plugins_installing">در حال نصب...</string>
+    <string name="plugins_download_and_install">دانلود و نصب</string>
+    <string name="plugins_settings_need_attention">برخی تنظیمات افزونه پیش از ذخیره نیاز به بررسی دارند.</string>
+    <string name="plugins_actions_title">اقدام‌ها</string>
+    <string name="plugins_enter_apk_url">ابتدا نشانی APK افزونه را وارد کنید</string>
+    <string name="plugins_preparing_installer">در حال آماده‌سازی نصب‌کننده افزونه...</string>
+    <string name="plugins_preparing_apk">در حال آماده‌سازی APK انتخاب‌شده...</string>
+    <string name="plugins_installer_opened">نصب‌کننده افزونه باز شد</string>
+    <string name="plugins_activating">در حال فعال‌سازی %1$s...</string>
+    <string name="plugins_deactivating">در حال غیرفعال‌سازی %1$s...</string>
+    <string name="plugins_review_settings">تنظیمات برجسته‌شده افزونه را بررسی کنید</string>
+    <string name="plugins_operation_running">عملیات افزونه هنوز در حال اجراست</string>
 </resources>

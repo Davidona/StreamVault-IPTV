@@ -11,6 +11,8 @@ internal data class PendingWebhook(
     val destinationId: String, val revision: String, val eventId: String, val sessionId: String,
     val type: PlaybackEventType, val body: String, val expiresAtMs: Long,
     val durable: Boolean, var attempts: Int = 0, var nextAttemptMs: Long = 0,
+    /** Transport failures (receiver or network unreachable); they back off but do not spend [attempts]. */
+    var transportFailures: Int = 0,
 )
 
 internal data class StoredWebhooks(

@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">在 Android 設定中允許 StreamVault 使用鬧鐘和提醒，然後重新嘗試錄影。</string>
+    <string name="player_conn_zap_title">錄製正在佔用您唯一的連線</string>
+    <string name="player_conn_zap_title_limit">錄製正在佔用您的連線上限</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="other">正在錄製：%1$s。您的帳戶允許%2$d 個連線，因此觀看 %3$s 會停止錄製。</item>
+    </plurals>
+    <string name="player_conn_stay">留在 %1$s</string>
+    <string name="player_conn_zap_switch">切換並停止錄製</string>
+    <string name="player_conn_record_title">另一個頻道正在佔用您的連線</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="other">您的帳戶允許%1$d 個連線，而您正在觀看 %2$s。若要錄製 %3$s，播放器必須切換到該頻道。</item>
+    </plurals>
+    <string name="player_conn_record_switch">切換到 %1$s 並錄製</string>
+    <string name="player_conn_cancel">取消</string>
+    <string name="player_conn_sched_title">%1$s 的錄製即將開始</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="other">您的帳戶允許%1$d 個連線，而您正在觀看 %2$s。切換到 %3$s 進行錄製，或繼續觀看並略過這次錄製。</item>
+    </plurals>
+    <string name="player_conn_sched_keep">繼續觀看 %1$s</string>
+    <string name="player_conn_sched_countdown">%1$d 秒後切換</string>
+    <string name="player_conn_other_channel">另一個頻道</string>
 </resources>

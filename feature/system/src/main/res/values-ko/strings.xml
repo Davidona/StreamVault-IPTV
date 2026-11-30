@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">새로고침</string>
     <string name="plugins_save_configuration">저장</string>
 <string name="welcome_dont_ask_again">다시 묻지 않기</string>
+    <string name="downloads_delete_failed">다운로드를 삭제할 수 없습니다.</string>
+    <string name="downloads_resume_failed">다운로드를 다시 시작할 수 없습니다.</string>
+    <string name="download_folder_permission_failed">이 폴더에 대한 접근 권한을 유지할 수 없습니다. 다른 폴더를 선택하세요.</string>
+    <string name="plugins_install_url_dialog_subtitle">APK 직접 URL을 입력하세요. StreamVault가 다운로드한 후 설치 프로그램을 엽니다.</string>
+    <string name="plugins_apk_url_label">플러그인 APK URL</string>
+    <string name="plugins_installing">설치하는 중...</string>
+    <string name="plugins_download_and_install">다운로드 및 설치</string>
+    <string name="plugins_settings_need_attention">저장하기 전에 확인이 필요한 플러그인 설정이 있습니다.</string>
+    <string name="plugins_actions_title">작업</string>
+    <string name="plugins_enter_apk_url">먼저 플러그인 APK URL을 입력하세요</string>
+    <string name="plugins_preparing_installer">플러그인 설치 프로그램을 준비하는 중...</string>
+    <string name="plugins_preparing_apk">선택한 APK를 준비하는 중...</string>
+    <string name="plugins_installer_opened">플러그인 설치 프로그램이 열렸습니다</string>
+    <string name="plugins_activating">%1$s 활성화하는 중...</string>
+    <string name="plugins_deactivating">%1$s 비활성화하는 중...</string>
+    <string name="plugins_review_settings">강조 표시된 플러그인 설정을 확인하세요</string>
+    <string name="plugins_operation_running">플러그인 작업이 아직 실행 중입니다</string>
 </resources>

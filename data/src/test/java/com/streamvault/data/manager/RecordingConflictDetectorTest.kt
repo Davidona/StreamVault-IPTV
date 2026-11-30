@@ -85,6 +85,60 @@ class RecordingConflictDetectorTest {
     }
 
     @Test
+    fun `capacity conflict allows an overlap while slots and provider connections remain`() {
+        val otherProvider = recordingRun(
+            id = "film-1",
+            startMs = 10_000L,
+            endMs = 30_000L,
+            status = RecordingStatus.SCHEDULED,
+            recurrence = RecordingRecurrence.NONE
+        ).copy(providerId = 2L)
+
+        val conflict = listOf(otherProvider).findRecordingRunCapacityConflict(
+            candidateStartMs = 20_000L,
+            candidateEndMs = 40_000L,
+            candidateProviderId = 1L,
+            maxSimultaneousRecordings = 2,
+            providerMaxConnections = 1,
+            statuses = setOf(RecordingStatus.SCHEDULED, RecordingStatus.RECORDING)
+        )
+
+        assertThat(conflict).isNull()
+    }
+
+    @Test
+    fun `capacity conflict reports a full slot count or an exhausted provider`() {
+        val sameProvider = recordingRun(
+            id = "film-2",
+            startMs = 10_000L,
+            endMs = 30_000L,
+            status = RecordingStatus.RECORDING,
+            recurrence = RecordingRecurrence.NONE
+        )
+        val statuses = setOf(RecordingStatus.SCHEDULED, RecordingStatus.RECORDING)
+
+        val slotsFull = listOf(sameProvider.copy(providerId = 2L)).findRecordingRunCapacityConflict(
+            candidateStartMs = 20_000L,
+            candidateEndMs = 40_000L,
+            candidateProviderId = 1L,
+            maxSimultaneousRecordings = 1,
+            providerMaxConnections = 3,
+            statuses = statuses
+        )
+        val providerFull = listOf(sameProvider).findRecordingRunCapacityConflict(
+            candidateStartMs = 20_000L,
+            candidateEndMs = 40_000L,
+            candidateProviderId = 1L,
+            maxSimultaneousRecordings = 2,
+            providerMaxConnections = 1,
+            statuses = statuses
+        )
+
+        assertThat(slotsFull?.id).isEqualTo("film-2")
+        assertThat(providerFull?.id).isEqualTo("film-2")
+    }
+
+    @Test
     fun `toConflictFailure marks skipped recurring run as failed conflict`() {
         val failed = recordingRun(
             id = "recurring-1",

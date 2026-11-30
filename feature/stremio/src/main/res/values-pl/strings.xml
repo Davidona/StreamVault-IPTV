@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Bezpieczeństwo: Parowanie wysyła dane logowania bez szyfrowania przez sieć lokalną. Korzystaj tylko z zaufanej, prywatnej sieci Wi-Fi.</string>
     <string name="stremio_phone_qr_complete">Dodano</string>
     <string name="stremio_phone_qr_error">Błąd</string>
+    <string name="stremio_phone_qr_expired">Ten kod QR wygasł. Wyświetl nowy kod, aby kontynuować.</string>
     <string name="stremio_item_videos">Filmy wideo</string>
     <string name="stremio_guide">Program telewizyjny</string>
     <string name="stremio_today">Dzisiaj</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Połącz działającą usługę Stremio Service, aby odtwarzać archiwa, FTP i Usenet.</string>
     <string name="stremio_service_required">Skonfiguruj Stremio Service.</string>
     <string name="stremio_service_save">Zapisz</string>
+    <string name="stremio_parental_pin_not_set">Nie ustawiono rodzicielskiego kodu PIN. Utwórz go w Ustawienia &gt; Prywatność, aby otworzyć chronione treści.</string>
+    <string name="stremio_parental_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
 </resources>

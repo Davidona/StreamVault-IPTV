@@ -5,6 +5,8 @@ import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
+import com.streamvault.domain.model.XmltvTimezonePolicy
+import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
 import kotlinx.coroutines.CancellationException
@@ -46,7 +48,17 @@ internal class M3uCatalogSyncExecutor(
 ) {
     suspend fun refreshCatalog(provider: Provider, live: Boolean, movies: Boolean, onProgress: ((String) -> Unit)? = null): SyncOutcome {
         require(live || movies)
-        val stats = withContext(Dispatchers.IO) { importer.importPlaylist(provider, onProgress, includeLive = live, includeMovies = movies) }
+        val previous = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
+        val stats = withContext(Dispatchers.IO) {
+            importer.importPlaylist(
+                provider,
+                onProgress,
+                includeLive = live,
+                includeMovies = movies,
+                previousLiveCount = previous.liveCount,
+                previousMovieCount = previous.movieCount
+            )
+        }
         if (stats.liveCount == 0 && stats.movieCount == 0) throw IllegalStateException("Playlist contains no supported entries for the selected sections")
         val now = System.currentTimeMillis()
         val metadata = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
@@ -68,7 +80,9 @@ internal class M3uCatalogSyncExecutor(
         provider: Provider,
         force: Boolean,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: suspend () -> Unit = {},
+        // True for a deliberate provider edit, whose new playlist may legitimately be smaller.
+        allowCatalogShrink: Boolean = false
     ): SyncOutcome {
         val warnings = mutableListOf<String>()
         val continuationWork = mutableListOf<SyncContinuation>()
@@ -78,7 +92,14 @@ internal class M3uCatalogSyncExecutor(
 
         if (force || ContentCachePolicy.shouldRefresh(metadata.lastLiveSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
             val stats = withContext(Dispatchers.IO) {
-                importer.importPlaylist(provider, onProgress, afterCatalogApply = afterCatalogApply)
+                importer.importPlaylist(
+                    provider,
+                    onProgress,
+                    afterCatalogApply = afterCatalogApply,
+                    previousLiveCount = metadata.liveCount,
+                    previousMovieCount = metadata.movieCount,
+                    allowCatalogShrink = allowCatalogShrink
+                )
             }
             if (stats.liveCount == 0 && stats.movieCount == 0) {
                 throw IllegalStateException("Playlist is empty or contains no supported entries")
@@ -124,7 +145,9 @@ internal class M3uCatalogSyncExecutor(
                 epgResult.warnings.takeIf { it.isNotEmpty() }?.joinToString("; ")
             )
             warnings += epgResult.warnings
-        } else if (provider.epgSyncMode != ProviderEpgSyncMode.SKIP) {
+        } else {
+            // SKIP only stops the playlist's own guide; the background pass still refreshes
+            // assigned external sources and re-resolves mappings for the updated channel list.
             markBackgroundEpgQueued(provider.id, now)
             continuationWork += SyncContinuation(
                 operation = SyncContinuationOperation.REFRESH_GUIDE,
@@ -152,8 +175,15 @@ internal class M3uCatalogSyncExecutor(
     ): SyncOutcome {
         val now = System.currentTimeMillis()
         progress(provider.id, onProgress, "Retrying Live TV...")
+        val previous = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val stats = withContext(Dispatchers.IO) {
-            importer.importPlaylist(provider, onProgress, includeLive = true, includeMovies = false)
+            importer.importPlaylist(
+                provider,
+                onProgress,
+                includeLive = true,
+                includeMovies = false,
+                previousLiveCount = previous.liveCount
+            )
         }
         if (stats.liveCount == 0) {
             throw IllegalStateException("Playlist contains no live TV entries")
@@ -175,8 +205,15 @@ internal class M3uCatalogSyncExecutor(
     ): SyncOutcome {
         val now = System.currentTimeMillis()
         progress(provider.id, onProgress, "Retrying Movies...")
+        val previous = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val stats = withContext(Dispatchers.IO) {
-            importer.importPlaylist(provider, onProgress, includeLive = false, includeMovies = true)
+            importer.importPlaylist(
+                provider,
+                onProgress,
+                includeLive = false,
+                includeMovies = true,
+                previousMovieCount = previous.movieCount
+            )
         }
         if (stats.movieCount == 0) {
             throw IllegalStateException("Playlist contains no movie entries")
@@ -206,13 +243,37 @@ internal class M3uCatalogSyncExecutor(
         warnings: MutableList<String>
     ) {
         val existingSourcesByUrl = epgSourceRepository.getAllSources().first().associateBy { it.url }
-        val assignedSourceIds = epgSourceRepository.getAssignmentsForProvider(provider.id)
-            .first()
-            .mapTo(mutableSetOf()) { it.epgSourceId }
+        val currentAssignments = epgSourceRepository.getAssignmentsForProvider(provider.id).first()
+        val assignedSourceIds = currentAssignments.mapTo(mutableSetOf()) { it.epgSourceId }
+        // Reconcile: playlist-derived assignments (origin PLAYLIST) whose URL is no longer
+        // advertised by the playlist header are removed so stale feeds stop syncing.
+        // The playlist header guide is the provider's own guide, so SKIP mode unassigns it and
+        // does not add it; sources the user assigned keep refreshing.
+        val skipProviderGuide = provider.epgSyncMode == ProviderEpgSyncMode.SKIP
+        val headerUrls = if (skipProviderGuide) emptySet() else stats.header.tvgUrls.toSet()
+        currentAssignments
+            .filter { it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls }
+            .forEach { stale ->
+                try {
+                    epgSourceRepository.unassignSourceFromProvider(provider.id, stale.epgSourceId)
+                    assignedSourceIds.remove(stale.epgSourceId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    warnings += "Could not remove outdated playlist EPG source: ${sanitizeThrowableMessage(e)}"
+                }
+            }
+        if (skipProviderGuide) return
         stats.header.tvgUrls.forEachIndexed { priority, url ->
             try {
                 val source = existingSourcesByUrl[url] ?: when (
-                    val addResult = epgSourceRepository.addSource("Playlist EPG ${priority + 1}", url)
+                    val addResult = epgSourceRepository.addSource(
+                        "$PLAYLIST_EPG_SOURCE_NAME_PREFIX${priority + 1}",
+                        url,
+                        // Playlist feeds are commonly offset-less; the XMLTV convention for that is UTC.
+                        timezonePolicy = XmltvTimezonePolicy.UTC,
+                        origin = EpgSourceOrigin.PLAYLIST
+                    )
                 ) {
                     is Result.Success -> addResult.data
                     is Result.Error -> {
@@ -233,5 +294,9 @@ internal class M3uCatalogSyncExecutor(
                 warnings += "Could not configure playlist EPG source ${priority + 1}: ${sanitizeThrowableMessage(e)}"
             }
         }
+    }
+
+    private companion object {
+        const val PLAYLIST_EPG_SOURCE_NAME_PREFIX = "Playlist EPG "
     }
 }

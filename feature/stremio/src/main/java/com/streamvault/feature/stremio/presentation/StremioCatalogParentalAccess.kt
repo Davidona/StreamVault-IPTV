@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.launch
@@ -100,6 +101,11 @@ data class StremioCatalogCategoryAccess(
 interface StremioCatalogParentalAccess {
     val state: StateFlow<StremioCatalogParentalState>
     suspend fun verifyPin(pin: String): Boolean
+
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        com.streamvault.domain.usecase.ParentalPinRejection.Incorrect
+
     fun unlockCategories(providerId: Long, categoryIds: Set<Long>)
 }
 
@@ -172,6 +178,12 @@ class StremioCatalogParentalAccessManager @Inject constructor(
     }
 
     override suspend fun verifyPin(pin: String): Boolean = preferences.verifyParentalPin(pin)
+
+    override suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        com.streamvault.domain.usecase.parentalPinRejection(
+            hasParentalPin = preferences.hasParentalPin.first(),
+            lockoutRemainingMs = preferences.parentalPinLockoutRemainingMs()
+        )
 
     override fun unlockCategories(providerId: Long, categoryIds: Set<Long>) {
         categoryIds.forEach { categoryId ->

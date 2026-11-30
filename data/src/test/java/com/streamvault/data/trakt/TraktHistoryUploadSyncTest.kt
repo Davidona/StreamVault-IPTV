@@ -68,6 +68,24 @@ class TraktHistoryUploadSyncTest {
         Unit
     }
 
+    @Test fun scrobbled_play_before_a_later_local_completion_suppresses_duplicate_upload() = runBlocking {
+        val scrobbledAt = 1_700_000_000_000L / 60_000 * 60_000
+        val localCompletion = scrobbledAt + 7L * 60_000 // credits kept running after the STOP
+        whenever(source.history(1)).thenReturn(TraktHistoryResult.Success(TraktHistoryPage(
+            listOf(TraktHistoryEntry(1, TraktMediaIdentity.MovieId(603), scrobbledAt)), 1, false)))
+        whenever(movies.getByTmdbIdsSync(listOf(603))).thenReturn(emptyList())
+        val row = completedMovie(77, 603, localCompletion).copy(totalDurationMs = 2L * 60 * 60_000)
+        whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(listOf(row)))
+        whenever(movies.getByIdsSync(listOf(77))).thenReturn(listOf(
+            Movie(id = 77, name = "Movie 77", providerId = 5, tmdbId = 603).toEntity()))
+
+        val result = service().sync()
+
+        assertTrue(result is TraktHistorySyncResult.Success)
+        verify(source, never()).upload(any(), any())
+        Unit
+    }
+
     @Test fun upload_batch_is_capped_at_one_hundred_and_reports_remaining_work() = runBlocking {
         val rows = (1L..101L).map { id -> completedMovie(id, 1_000 + id, 1_700_000_000_000L + id) }
         whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(rows))

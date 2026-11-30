@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import com.streamvault.feature.playback.api.PlaybackStreamPreparer
 import com.streamvault.domain.model.ContentType
+import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result as DomainResult
 import com.streamvault.domain.model.StreamInfo
@@ -57,7 +58,7 @@ class PlayerPreparationCoordinator @Inject constructor(
         ) : Result
 
         data class Failure(
-            val message: String,
+            val message: UiMessage,
             val recoveryType: PlayerRecoveryType
         ) : Result
     }
@@ -71,7 +72,7 @@ class PlayerPreparationCoordinator @Inject constructor(
         val expiry = request.streamInfo.expirationTime
         if (expiry != null && expiry > 0L && expiry < System.currentTimeMillis()) {
             return Result.Failure(
-                message = "This stream's subscription has expired. Please renew your subscription with the provider.",
+                message = UiMessage.of(R.string.player_subscription_expired),
                 recoveryType = PlayerRecoveryType.SOURCE
             )
         }
@@ -80,7 +81,7 @@ class PlayerPreparationCoordinator @Inject constructor(
         when (val pluginPrepareResult = streamPreparer.prepare(request.streamInfo)) {
             is DomainResult.Error -> {
                 return Result.Failure(
-                    message = pluginPrepareResult.message,
+                    message = UiMessage.raw(pluginPrepareResult.message),
                     recoveryType = PlayerRecoveryType.NETWORK
                 )
             }
@@ -107,8 +108,12 @@ class PlayerPreparationCoordinator @Inject constructor(
         if (request.requiredSourceType != null &&
             (StreamTypeResolver.resolve(preparedStreamInfo) != request.requiredSourceType ||
                 preparedStreamInfo.playbackContentKind != PlaybackContentKind.ON_DEMAND)) {
-            val contentLabel = if (request.contentType == ContentType.MOVIE) "movie" else "episode"
-            return Result.Failure("The compatible $contentLabel is not a progressive on-demand source.", PlayerRecoveryType.SOURCE)
+            val notProgressive = if (request.contentType == ContentType.MOVIE) {
+                R.string.player_movie_fallback_not_progressive
+            } else {
+                R.string.player_episode_fallback_not_progressive_ondemand
+            }
+            return Result.Failure(UiMessage.of(notProgressive), PlayerRecoveryType.SOURCE)
         }
         applyPlaybackPreferences(
             engine = playerEngineCoordinator.currentEngine,

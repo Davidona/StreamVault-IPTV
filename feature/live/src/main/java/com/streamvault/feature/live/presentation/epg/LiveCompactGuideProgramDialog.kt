@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -231,6 +233,7 @@ private fun LiveCompactGuideModal(
     onDismiss: () -> Unit,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -240,7 +243,9 @@ private fun LiveCompactGuideModal(
         )
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent(blockOpenGesture),
             contentAlignment = androidx.compose.ui.Alignment.Center
         ) {
             Box(

@@ -120,7 +120,9 @@ class BackgroundEpgSyncWorker(
                                 }
                             }
                             is com.streamvault.domain.model.Result.Error -> {
-                                if (result.message.contains("not found", ignoreCase = true)) {
+                                // Only a provider deleted mid-run ends quietly; message text such as
+                                // "Host not found" must still fail and retry.
+                                if (entryPoint.providerDao().getById(providerId) == null) {
                                     ProviderWorkflowOutcome.Success()
                                 } else {
                                     ProviderWorkflowOutcome.Failure(

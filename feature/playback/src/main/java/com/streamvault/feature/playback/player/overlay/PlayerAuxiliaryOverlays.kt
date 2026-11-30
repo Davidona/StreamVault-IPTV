@@ -616,7 +616,7 @@ fun DiagnosticsOverlay(
                             PlayerMetaRow(stringResource(R.string.player_diagnostics_last_frame), "${diagnostics.lastVideoFrameAgoMs} ms")
                         }
                         if (stats.ttffMs > 0L) {
-                            PlayerMetaRow("TTFF", "${stats.ttffMs} ms")
+                            PlayerMetaRow(stringResource(R.string.player_diagnostics_ttff), "${stats.ttffMs} ms")
                         }
                     }
 
@@ -637,9 +637,10 @@ fun DiagnosticsOverlay(
                         PlayerMetaRow(
                             stringResource(R.string.player_diagnostics_ffmpeg),
                             if (diagnostics.ffmpegAvailable) {
-                                diagnostics.ffmpegVersion?.let { "Available ($it)" } ?: "Available"
+                                diagnostics.ffmpegVersion?.let { stringResource(R.string.player_diagnostics_ffmpeg_available_version, it) }
+                                    ?: stringResource(R.string.player_diagnostics_ffmpeg_available)
                             } else {
-                                "Unavailable"
+                                stringResource(R.string.player_diagnostics_ffmpeg_unavailable)
                             }
                         )
                         PlayerMetaRow(
@@ -742,20 +743,23 @@ private fun DiagnosticsScrollCue(label: String) {
  * both known. Falls back to the declared value alone, then "Unknown". Many live MPEG-TS streams
  * declare no frame rate at all, which is why the measured value comes first.
  */
+@Composable
 private fun formatDiagnosticsFrameRateLabel(stats: PlayerStats): String {
     val measured = com.streamvault.domain.model.formatFrameRateLabel(stats.measuredFrameRate)
     val declared = com.streamvault.domain.model.formatFrameRateLabel(stats.frameRate)
     return when {
-        measured != null && declared != null && measured != declared -> "$measured fps (stream $declared)"
+        measured != null && declared != null && measured != declared ->
+            stringResource(R.string.player_diagnostics_frame_rate_with_stream, measured, declared)
         measured != null -> "$measured fps"
         declared != null -> "$declared fps"
-        else -> "Unknown"
+        else -> stringResource(R.string.player_diagnostics_quality_capability_unknown)
     }
 }
 
 /** Bits-per-second as "8.4 Mbps" / "640 kbps", or "Unknown" for 0. */
+@Composable
 private fun formatBitsPerSecondLabel(bps: Long): String = when {
-    bps <= 0L -> "Unknown"
+    bps <= 0L -> stringResource(R.string.player_diagnostics_quality_capability_unknown)
     bps >= 1_000_000L -> String.format(java.util.Locale.US, "%.1f Mbps", bps / 1_000_000.0)
     else -> "${bps / 1000} kbps"
 }

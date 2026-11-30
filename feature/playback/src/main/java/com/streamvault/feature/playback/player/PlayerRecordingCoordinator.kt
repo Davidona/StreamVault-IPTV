@@ -1,6 +1,10 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.manager.ConnectionCheck
+import com.streamvault.domain.manager.ConnectionChange
 import com.streamvault.domain.manager.RecordingManager
+import com.streamvault.domain.manager.ScheduledRecordingConflict
+import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingRequest
 import com.streamvault.domain.model.Result
@@ -9,6 +13,7 @@ import com.streamvault.domain.usecase.ScheduleRecordingCommand
 import com.streamvault.domain.usecase.ScheduleRecordingWindow
 import com.streamvault.domain.usecase.ScheduleRecordingWindowCommand
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import javax.inject.Inject
 
 /** Owns recording observation and player-originated recording commands. */
@@ -29,6 +34,24 @@ class PlayerRecordingCoordinator @Inject constructor(
     internal suspend fun scheduleRecordingWindow(command: ScheduleRecordingWindowCommand): Result<RecordingItem> =
         scheduleRecordingWindow.invoke(command)
 
+    /** Due scheduled recordings that need the viewer to choose between them and the playing channel. */
+    internal val connectionConflicts: SharedFlow<ScheduledRecordingConflict>
+        get() = recordingManager.connectionConflicts
+
+    internal suspend fun checkConnections(
+        change: ConnectionChange,
+        currentPlayback: LivePlaybackIdentity?
+    ): ConnectionCheck = recordingManager.checkConnections(change, currentPlayback)
+
+    internal fun resolveScheduledConflict(recordingId: String, switchToRecording: Boolean): Boolean =
+        recordingManager.resolveScheduledConflict(recordingId, switchToRecording)
+
     internal suspend fun stopRecording(recordingId: String): Result<Unit> =
         recordingManager.stopRecording(recordingId)
+
+    /** Android 15+ background allowance projection for a just scheduled or started recording. */
+    internal suspend fun mayExceedBackgroundTimeAllowance(result: Result<RecordingItem>): Boolean {
+        val item = (result as? Result.Success)?.data ?: return false
+        return runCatching { recordingManager.mayExceedBackgroundTimeAllowance(item.id) }.getOrDefault(false)
+    }
 }

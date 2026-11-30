@@ -1,6 +1,8 @@
 package com.streamvault.data.util
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.entity.MovieBrowseEntity
+import com.streamvault.data.mapper.toDomain
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.VodDuplicateConfidence
 import com.streamvault.domain.model.VodDuplicateHandlingMode
@@ -16,7 +18,7 @@ class VodMovieDeduplicationTest {
             val counterpart = movie(2L, "Resilience Fixture 720p $avc", "2026")
             val unrelated = movie(3L, "Unrelated Fixture 720p $avc", "2026")
             val remake = movie(4L, "Resilience Fixture 720p $avc", "2025")
-            val settings = MoviePresentationSettings(VodDuplicateHandlingMode.SMART, VodVariantPreferenceMode.BEST_QUALITY)
+            val settings = VodPresentationSettings(VodDuplicateHandlingMode.SMART, VodVariantPreferenceMode.BEST_QUALITY)
             val grouped = buildPresentedMovies(listOf(source, counterpart, unrelated, remake), settings)
             assertThat(grouped).hasSize(3)
             assertThat(grouped.single { it.id == 1L }.variants.map { it.rawMovieId }).containsExactly(1L, 2L)
@@ -77,7 +79,7 @@ class VodMovieDeduplicationTest {
 
         val presented = buildPresentedMovies(
             movies = listOf(original, remake),
-            settings = MoviePresentationSettings(
+            settings = VodPresentationSettings(
                 duplicateHandlingMode = VodDuplicateHandlingMode.SMART,
                 preferenceMode = VodVariantPreferenceMode.BALANCED
             )
@@ -94,7 +96,7 @@ class VodMovieDeduplicationTest {
 
         val presented = buildPresentedMovies(
             movies = listOf(sd, hd),
-            settings = MoviePresentationSettings(
+            settings = VodPresentationSettings(
                 duplicateHandlingMode = VodDuplicateHandlingMode.SMART,
                 preferenceMode = VodVariantPreferenceMode.BEST_QUALITY
             )
@@ -113,7 +115,7 @@ class VodMovieDeduplicationTest {
 
         val presented = buildPresentedMovies(
             movies = listOf(accented, ascii),
-            settings = MoviePresentationSettings(
+            settings = VodPresentationSettings(
                 duplicateHandlingMode = VodDuplicateHandlingMode.SMART,
                 preferenceMode = VodVariantPreferenceMode.BALANCED
             )
@@ -121,6 +123,67 @@ class VodMovieDeduplicationTest {
 
         assertThat(presented).hasSize(1)
         assertThat(presented.single().duplicateConfidence).isEqualTo(VodDuplicateConfidence.STRONG)
+    }
+
+    @Test
+    fun templeGrandinGroupsThroughBrowseProjection() {
+        val versions = listOf(
+            "AR-SUBS - Temple Grandin (2010)", "EN - Temple Grandin (2010)", "NF - Temple Grandin"
+        ).mapIndexed { index, name ->
+            MovieBrowseEntity(id = (index + 1).toLong(), name = name, providerId = 7L, tmdbId = 33602L).toDomain()
+        }
+
+        val grouped = buildPresentedMovies(versions, settings)
+        assertThat(grouped.single().variants.map { it.rawMovieId }).containsExactly(1L, 2L, 3L)
+        assertThat(grouped.single().duplicateConfidence).isEqualTo(VodDuplicateConfidence.EXACT)
+    }
+
+    @Test
+    fun titleGuardsKeepBroadcastsAndSubtitleTitlesSeparate() {
+        val movies = listOf(
+            movie(1L, "EN - WWE SmackDown (11/07/2025)").copy(durationSeconds = 7_200),
+            movie(2L, "EN - WWE SmackDown (04/07/2025)").copy(durationSeconds = 7_200),
+            movie(3L, "EN - Same Name").copy(durationSeconds = 6_000),
+            movie(4L, "NF - Same Name").copy(durationSeconds = 6_000),
+            movie(5L, "Mission Impossible - Fallout (2018)"),
+            movie(6L, "Fallout (2018)")
+        )
+
+        assertThat(buildPresentedMovies(movies, settings).map { it.id }).containsExactlyElementsIn(movies.map { it.id })
+    }
+
+    @Test
+    fun unicodeWithReliableYearGroupsAndSourceTagsRespectAudioAndQuality() {
+        val arabic = "\u0627\u0633\u062f"
+        val movies = listOf(
+            movie(1L, "4K-AR-DO - " + arabic + " (2026)"),
+            movie(2L, "EN - " + arabic + " (2026)"),
+            movie(3L, "4K-EN-CAM - " + arabic + " (2026)"),
+            movie(4L, "AR-SUBS - " + arabic + " (2026)")
+        )
+
+        val result = buildPresentedMovies(movies, settings.copy(preferredAudioLanguage = "en-US")).single()
+        assertThat(result.selectedVariantId).isEqualTo(2L)
+        assertThat(result.variants.single { it.rawMovieId == 4L }.metadata.subtitleLanguage).isEqualTo("ar")
+        assertThat(result.variants.single { it.rawMovieId == 4L }.metadata.audioLanguage).isNull()
+        assertThat(result.variants.single { it.rawMovieId == 3L }.metadata.lowQualityTag).isEqualTo("CAM")
+        assertThat(result.variants.single { it.rawMovieId == 1L }.metadata.source).isEqualTo("DO")
+    }
+
+    private val settings = VodPresentationSettings(VodDuplicateHandlingMode.GROUPED, VodVariantPreferenceMode.BEST_QUALITY)
+
+    @Test
+    fun versionOrderMatchesTheAutomaticPickAndKeepsCamLast() {
+        val copies = listOf("4K-AR-CAM - Rocky (1976)", "FR - Rocky (1976)", "NF - Rocky (1976)", "EN - Rocky (1976)")
+            .mapIndexed { index, name -> movie((index + 1).toLong(), name, year = "1976").copy(tmdbId = 1366L) }
+
+        val presented = buildPresentedMovies(
+            copies,
+            VodPresentationSettings(VodDuplicateHandlingMode.GROUPED, VodVariantPreferenceMode.BEST_QUALITY, preferredAudioLanguage = "en")
+        ).single()
+
+        assertThat(presented.id).isEqualTo(4L)
+        assertThat(presented.variants.map { it.rawMovieId }).containsExactly(4L, 3L, 2L, 1L).inOrder()
     }
 
     private fun movie(

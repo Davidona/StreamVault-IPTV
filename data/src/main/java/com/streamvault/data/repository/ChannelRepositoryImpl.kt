@@ -36,6 +36,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
+import com.streamvault.domain.repository.ChannelPage
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.util.ChannelNormalizer
 import com.streamvault.domain.util.SearchTextNormalizer
@@ -107,18 +108,18 @@ class ChannelRepositoryImpl @Inject constructor(
     override fun getChannelsByCategory(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeChannels(channelFlow(providerId, categoryId), providerId)
 
-    override fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<List<Channel>> =
-        observeChannels(channelFlowPage(providerId, categoryId, limit), providerId)
+    override fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<ChannelPage> =
+        observeChannelPage(channelFlowPage(providerId, categoryId, limit), providerId)
 
     override fun searchChannelsByCategoryPaged(
         providerId: Long,
         categoryId: Long,
         query: String,
         limit: Int
-    ): Flow<List<Channel>> = searchChannelEntities(providerId, categoryId, query, limit)
-        .let { flow ->
-            observeChannels(flow, providerId)
-        }
+    ): Flow<ChannelPage> = observeChannelPage(
+        searchChannelEntities(providerId, categoryId, query, limit),
+        providerId
+    )
 
     override fun getChannelsByNumber(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeChannels(channelFlow(providerId, categoryId), providerId)
@@ -141,14 +142,17 @@ class ChannelRepositoryImpl @Inject constructor(
         categoryId: Long,
         limit: Int,
         offset: Int
-    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = false)
+    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = false).channels
+
+    override suspend fun getChannelsPageSnapshot(providerId: Long, limit: Int, offset: Int): ChannelPage =
+        channelPageOneShot(providerId, ChannelRepository.ALL_CHANNELS_ID, limit, offset, withoutErrors = false)
 
     override suspend fun getChannelsWithoutErrorsPageOffset(
         providerId: Long,
         categoryId: Long,
         limit: Int,
         offset: Int
-    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = true)
+    ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = true).channels
 
     private suspend fun channelPageOneShot(
         providerId: Long,
@@ -156,7 +160,7 @@ class ChannelRepositoryImpl @Inject constructor(
         limit: Int,
         offset: Int,
         withoutErrors: Boolean
-    ): List<Channel> = withContext(Dispatchers.Default) {
+    ): ChannelPage = withContext(Dispatchers.Default) {
         val settings = currentPresentationSettings()
         val level = preferencesRepository.parentalControlLevel.first()
         val unlockedCats = parentalControlManager.unlockedCategoriesForProvider(providerId).first()
@@ -177,7 +181,7 @@ class ChannelRepositoryImpl @Inject constructor(
             unlockedCats,
             stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
         )
-        applyNumbering(presented, settings.numberingMode, offset)
+        ChannelPage(applyNumbering(presented, settings.numberingMode, offset), rawRowCount = entities.size)
     }
 
     override fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>> =
@@ -374,7 +378,16 @@ class ChannelRepositoryImpl @Inject constructor(
     private fun observeChannels(
         source: Flow<List<ChannelBrowseEntity>>,
         providerId: Long
-    ): Flow<List<Channel>> = combine(
+    ): Flow<List<Channel>> = observeChannelPage(source, providerId).map { it.channels }
+
+    /**
+     * Like [observeChannels], but keeps the number of rows [source] emitted before the
+     * visibility filter, so LIMIT-ed callers can decide whether another page exists.
+     */
+    private fun observeChannelPage(
+        source: Flow<List<ChannelBrowseEntity>>,
+        providerId: Long
+    ): Flow<ChannelPage> = combine(
         combine(
             source,
             preferencesRepository.parentalControlLevel,
@@ -394,14 +407,17 @@ class ChannelRepositoryImpl @Inject constructor(
         val hiddenIds = values[4] as Set<Long>
         val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows)
             .filterNot { it.id in hiddenIds }
-        applyNumbering(
-            buildPresentedChannels(
-                filtered,
-                settings,
-                unlockedCats,
-                stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
+        ChannelPage(
+            channels = applyNumbering(
+                buildPresentedChannels(
+                    filtered,
+                    settings,
+                    unlockedCats,
+                    stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
+                ),
+                settings.numberingMode
             ),
-            settings.numberingMode
+            rawRowCount = entities.size
         )
     }.flowOn(Dispatchers.Default)
 

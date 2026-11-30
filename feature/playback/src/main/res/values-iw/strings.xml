@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">יש לאפשר שעונים מעוררים ותזכורות ל־StreamVault בהגדרות Android ולנסות להקליט שוב.</string>
+    <string name="player_conn_zap_title">ההקלטה משתמשת בחיבור היחיד שלך</string>
+    <string name="player_conn_zap_title_limit">ההקלטה משתמשת במגבלת החיבורים שלך</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">מקליט כעת: %1$s. החשבון שלך מאפשר %2$d חיבור, ולכן צפייה ב-%3$s תעצור את ההקלטה.</item>
+        <item quantity="two">מקליט כעת: %1$s. החשבון שלך מאפשר %2$d חיבורים, ולכן צפייה ב-%3$s תעצור את ההקלטה.</item>
+        <item quantity="many">מקליט כעת: %1$s. החשבון שלך מאפשר %2$d חיבורים, ולכן צפייה ב-%3$s תעצור את ההקלטה.</item>
+        <item quantity="other">מקליט כעת: %1$s. החשבון שלך מאפשר %2$d חיבורים, ולכן צפייה ב-%3$s תעצור את ההקלטה.</item>
+    </plurals>
+    <string name="player_conn_stay">הישאר ב-%1$s</string>
+    <string name="player_conn_zap_switch">עבור ועצור הקלטה</string>
+    <string name="player_conn_record_title">ערוץ אחר משתמש בחיבור שלך</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">החשבון שלך מאפשר %1$d חיבור ואתה צופה ב-%2$s. כדי להקליט את %3$s, הנגן צריך לעבור אליו.</item>
+        <item quantity="two">החשבון שלך מאפשר %1$d חיבורים ואתה צופה ב-%2$s. כדי להקליט את %3$s, הנגן צריך לעבור אליו.</item>
+        <item quantity="many">החשבון שלך מאפשר %1$d חיבורים ואתה צופה ב-%2$s. כדי להקליט את %3$s, הנגן צריך לעבור אליו.</item>
+        <item quantity="other">החשבון שלך מאפשר %1$d חיבורים ואתה צופה ב-%2$s. כדי להקליט את %3$s, הנגן צריך לעבור אליו.</item>
+    </plurals>
+    <string name="player_conn_record_switch">עבור ל-%1$s והקלט</string>
+    <string name="player_conn_cancel">ביטול</string>
+    <string name="player_conn_sched_title">ההקלטה של %1$s מתחילה</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">החשבון שלך מאפשר %1$d חיבור ואתה צופה ב-%2$s. עבור ל-%3$s כדי להקליט, או המשך לצפות ודלג על הקלטה זו.</item>
+        <item quantity="two">החשבון שלך מאפשר %1$d חיבורים ואתה צופה ב-%2$s. עבור ל-%3$s כדי להקליט, או המשך לצפות ודלג על הקלטה זו.</item>
+        <item quantity="many">החשבון שלך מאפשר %1$d חיבורים ואתה צופה ב-%2$s. עבור ל-%3$s כדי להקליט, או המשך לצפות ודלג על הקלטה זו.</item>
+        <item quantity="other">החשבון שלך מאפשר %1$d חיבורים ואתה צופה ב-%2$s. עבור ל-%3$s כדי להקליט, או המשך לצפות ודלג על הקלטה זו.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">המשך לצפות ב-%1$s</string>
+    <string name="player_conn_sched_countdown">מעבר בעוד %1$d שנ׳</string>
+    <string name="player_conn_other_channel">ערוץ אחר</string>
 </resources>

@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">אבטחה: הצימוד שולח פרטי התחברות ללא הצפנה דרך הרשת המקומית. יש להשתמש רק ברשת Wi-Fi פרטית ומהימנה.</string>
     <string name="stremio_phone_qr_complete">נוסף</string>
     <string name="stremio_phone_qr_error">שגיאה</string>
+    <string name="stremio_phone_qr_expired">קוד ה-QR הזה פג תוקף. הציגו קוד חדש כדי להמשיך.</string>
     <string name="stremio_item_videos">סרטונים</string>
     <string name="stremio_guide">לוח שידורים</string>
     <string name="stremio_today">היום</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">יש להתחבר לשירות Stremio Service פעיל כדי לנגן ארכיונים, FTP ו־Usenet.</string>
     <string name="stremio_service_required">יש להגדיר את Stremio Service.</string>
     <string name="stremio_service_save">שמור</string>
+    <string name="stremio_parental_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
+    <string name="stremio_parental_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
 </resources>

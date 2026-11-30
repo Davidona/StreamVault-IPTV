@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Keamanan: Proses pemasangan mengirim kredensial tanpa enkripsi melalui jaringan lokal Anda. Gunakan hanya Wi-Fi pribadi yang tepercaya.</string>
     <string name="stremio_phone_qr_complete">Ditambahkan</string>
     <string name="stremio_phone_qr_error">Kesalahan</string>
+    <string name="stremio_phone_qr_expired">Kode QR ini telah kedaluwarsa. Tampilkan kode baru untuk melanjutkan.</string>
     <string name="stremio_item_videos">Video</string>
     <string name="stremio_guide">Panduan program</string>
     <string name="stremio_today">Hari ini</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Hubungkan Stremio Service yang berjalan untuk memutar arsip, FTP, dan Usenet.</string>
     <string name="stremio_service_required">Konfigurasikan Stremio Service.</string>
     <string name="stremio_service_save">Simpan</string>
+    <string name="stremio_parental_pin_not_set">PIN orang tua belum diatur. Buat PIN di Pengaturan &gt; Privasi untuk membuka konten yang dilindungi.</string>
+    <string name="stremio_parental_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
 </resources>

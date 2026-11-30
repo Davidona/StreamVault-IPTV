@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Det gick inte att återställa vissa inställningar för ordningen på direktsänd tv.</string>
+    <string name="recording_failure_channel_name">Misslyckade inspelningar</string>
+    <string name="recording_failure_channel_description">Aviseringar när en schemalagd inspelning misslyckas</string>
+    <string name="recording_failure_title">Inspelningen misslyckades: %1$s</string>
+    <string name="recording_failure_stream_ended">Strömmen avslutades innan inspelningen enligt schemat skulle ta slut.</string>
+    <string name="recording_failure_network">Anslutningen till strömmen bröts eller är inte tillgänglig.</string>
+    <string name="recording_failure_storage">Det fanns inte tillräckligt med ledigt utrymme, eller så gick det inte att skriva till inspelningsplatsen.</string>
+    <string name="recording_failure_access">Leverantören nekade åtkomst till strömmen, eller så har strömlänken gått ut.</string>
+    <string name="recording_failure_unsupported">Den här strömmen är skyddad eller har ett format som inte kan spelas in.</string>
+    <string name="recording_failure_conflict">En annan inspelning överlappar den här.</string>
+    <string name="recording_failure_provider_limit">Leverantörens anslutningsgräns har nåtts.</string>
+    <string name="recording_failure_unknown">Inspelningen stoppades på grund av ett oväntat fel.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Pågående inspelningar: %1$d</string>
+    <string name="recording_service_starting">Startar inspelningstjänsten</string>
+    <string name="recording_service_preparing">Förbereder inspelningstjänsten</string>
+    <string name="recording_service_channel_description">Status för aktiva inspelningar och schemaläggning</string>
+    <string name="reminder_channel_name">Programpåminnelser</string>
+    <string name="reminder_channel_description">Aviseringar innan schemalagda livesändningar startar</string>
+    <string name="reminder_notification_title">Startar snart: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s startar nu.</string>
+    <string name="reminder_notification_starts_in">%1$s startar om %2$d min.</string>
+    <string name="recording_time_limit_title">Inspelningen stoppades i förtid: %1$s</string>
+    <string name="recording_time_limit_body_kept">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden har nåtts. Den del som spelats in hittills har sparats.</string>
+    <string name="recording_time_limit_body_empty">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden nåddes innan något spelades in.</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.presentation.components
 
 import com.streamvault.core.ui.design.BrowseShapes
+import androidx.compose.ui.res.stringResource
+import com.streamvault.feature.live.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,9 +51,9 @@ fun <T : Any> LiveCategoryRow(
     isPinned: Boolean = false,
     keySelector: (T) -> Any,
     contentTypeSelector: ((T) -> Any?)? = null,
-    seeAllLabel: String = "See all",
-    pinLabel: String = "Pin category",
-    unpinLabel: String = "Unpin category",
+    seeAllLabel: String = stringResource(R.string.category_row_see_all),
+    pinLabel: String = stringResource(R.string.category_options_pin),
+    unpinLabel: String = stringResource(R.string.category_options_unpin),
     itemContent: @Composable (T) -> Unit
 ) {
     val resolvedContentTypeSelector: (T) -> Any? = contentTypeSelector ?: { null }

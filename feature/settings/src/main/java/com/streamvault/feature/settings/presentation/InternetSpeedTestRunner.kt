@@ -1,6 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
 import android.content.Context
+import com.streamvault.feature.settings.R
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.SystemClock
@@ -43,11 +44,11 @@ class InternetSpeedTestRunner @Inject constructor(
 ) {
     suspend fun run(): InternetSpeedTestResult = withContext(Dispatchers.IO) {
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return@withContext InternetSpeedTestResult.Error("Network service unavailable")
+            ?: return@withContext InternetSpeedTestResult.Error(context.getString(R.string.settings_speedtest_network_service_unavailable))
         val network = connectivityManager.activeNetwork
-            ?: return@withContext InternetSpeedTestResult.Error("No active network connection")
+            ?: return@withContext InternetSpeedTestResult.Error(context.getString(R.string.settings_speedtest_no_connection))
         val capabilities = connectivityManager.getNetworkCapabilities(network)
-            ?: return@withContext InternetSpeedTestResult.Error("Unable to inspect active network")
+            ?: return@withContext InternetSpeedTestResult.Error(context.getString(R.string.settings_speedtest_cannot_inspect_network))
 
         val transport = capabilities.toTransport()
         val measuredAtMs = System.currentTimeMillis()
@@ -64,7 +65,13 @@ class InternetSpeedTestRunner @Inject constructor(
                 )
             )
         }.getOrElse {
-            InternetSpeedTestResult.Error(it.message ?: "Speed test failed")
+            InternetSpeedTestResult.Error(
+                when (it) {
+                    is SpeedTestHttpException -> context.getString(R.string.settings_speedtest_http_error, it.code)
+                    is SpeedTestNoDataException -> context.getString(R.string.settings_speedtest_no_data)
+                    else -> it.message ?: context.getString(R.string.settings_speedtest_failed)
+                }
+            )
         }
     }
 
@@ -87,6 +94,11 @@ class InternetSpeedTestRunner @Inject constructor(
         }
     }
 }
+
+/** Typed failures so the UI can show a localized message instead of the exception text. */
+internal class SpeedTestHttpException(val code: Int) : IllegalStateException("Speed test failed with HTTP $code")
+
+internal class SpeedTestNoDataException : IllegalStateException("Speed test returned no data")
 
 class InternetDownloadSpeedProbe @Inject constructor(
     private val okHttpClient: OkHttpClient
@@ -113,9 +125,9 @@ class InternetDownloadSpeedProbe @Inject constructor(
         val startedAtNs = nanoTime()
         okHttpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                error("Speed test failed with HTTP ${response.code}")
+                throw SpeedTestHttpException(response.code)
             }
-            val body = response.body ?: error("Speed test returned no data")
+            val body = response.body ?: throw SpeedTestNoDataException()
             val bytesRead = body.source().use { source ->
                 val sink = Buffer()
                 var total = 0L
@@ -128,7 +140,7 @@ class InternetDownloadSpeedProbe @Inject constructor(
                 total
             }
             if (bytesRead <= 0L) {
-                error("Speed test returned no data")
+                throw SpeedTestNoDataException()
             }
             val elapsedSeconds = (nanoTime() - startedAtNs)
                 .coerceAtLeast(TimeUnit.MILLISECONDS.toNanos(1)) / 1_000_000_000.0

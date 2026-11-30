@@ -221,7 +221,13 @@ interface SettingsPreferences {
 
     val zapAutoRevert: Flow<Boolean>
 
+    val invertLiveZapDirection: Flow<Boolean>
+
     val recordingWifiOnly: Flow<Boolean>
+
+    /** Pause running downloads while the in-app player plays (default off). */
+    val pauseDownloadsDuringPlayback: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(false)
 
     val recordingPaddingBeforeMinutes: Flow<Int>
 
@@ -229,7 +235,11 @@ interface SettingsPreferences {
 
     suspend fun setZapAutoRevert(enabled: Boolean)
 
+    suspend fun setInvertLiveZapDirection(enabled: Boolean)
+
     suspend fun setRecordingWifiOnly(enabled: Boolean)
+
+    suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) = Unit
 
     suspend fun setRecordingPaddingBeforeMinutes(minutes: Int)
 
@@ -351,7 +361,11 @@ interface SettingsPreferences {
 
     suspend fun setParentalPin(pin: String)
 
+    /** Returns false when no PIN is stored; such calls never count toward the lockout. */
     suspend fun verifyParentalPin(pin: String): Boolean
+
+    /** Time left before PIN entry is accepted again after too many wrong PINs; 0 when not locked out. */
+    fun parentalPinLockoutRemainingMs(): Long = 0L
 
     val appLanguage: Flow<String>
 

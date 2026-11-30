@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">安全性：配對會透過本機網路以未加密方式傳送登入憑證。請只使用可信任的私人 Wi-Fi 網路。</string>
     <string name="stremio_phone_qr_complete">已新增</string>
     <string name="stremio_phone_qr_error">錯誤</string>
+    <string name="stremio_phone_qr_expired">此 QR 碼已過期。請顯示新的 QR 碼以繼續。</string>
     <string name="stremio_item_videos">影片</string>
     <string name="stremio_guide">節目指南</string>
     <string name="stremio_today">今天</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">連線至執行中的 Stremio Service 以播放壓縮檔、FTP 和 Usenet。</string>
     <string name="stremio_service_required">請設定 Stremio Service。</string>
     <string name="stremio_service_save">儲存</string>
+    <string name="stremio_parental_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
+    <string name="stremio_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
 </resources>

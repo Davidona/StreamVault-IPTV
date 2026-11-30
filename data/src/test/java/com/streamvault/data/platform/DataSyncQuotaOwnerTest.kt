@@ -6,7 +6,7 @@ import org.junit.Test
 class DataSyncQuotaOwnerTest {
 
     @Test
-    fun `recording and download sessions consume one shared budget`() {
+    fun `parallel recording and download sessions are charged once as wall-clock time`() {
         val ledger = DataSyncQuotaLedger(
             windowStartedAtMs = 1_000L,
             consumedMs = 0L,
@@ -22,13 +22,71 @@ class DataSyncQuotaOwnerTest {
 
         ledger.snapshot(4_000L)
 
-        assertThat(ledger.snapshot(4_000L).consumedMs).isEqualTo(6_000L)
+        // Android counts parallel dataSync services once: 3 s of wall-clock time, not 6 s.
+        assertThat(ledger.snapshot(4_000L).consumedMs).isEqualTo(3_000L)
         assertThat(ledger.snapshot(4_000L).activeOwners)
             .containsExactly(DataSyncServiceOwner.RECORDING, DataSyncServiceOwner.DOWNLOAD)
 
         ledger.release(recording.lease, 5_000L)
         ledger.release(download.lease, 6_000L)
-        assertThat(ledger.snapshot(6_000L).consumedMs).isEqualTo(9_000L)
+        assertThat(ledger.snapshot(6_000L).consumedMs).isEqualTo(5_000L)
+    }
+
+    @Test
+    fun `bringing the app to the foreground resets the allowance but keeps charging running sessions`() {
+        val ledger = DataSyncQuotaLedger(
+            windowStartedAtMs = 1_000L,
+            consumedMs = 0L,
+            sessions = mutableMapOf(),
+            maxQuotaMs = 10_000L,
+            windowMs = 100_000L
+        )
+        val recording = ledger.acquire(DataSyncServiceOwner.RECORDING, 1_000L)
+            as DataSyncQuotaAcquireResult.Granted
+
+        assertThat(ledger.snapshot(9_000L).consumedMs).isEqualTo(8_000L)
+        ledger.resetForForeground(9_000L)
+        assertThat(ledger.snapshot(9_000L).consumedMs).isEqualTo(0L)
+        assertThat(ledger.snapshot(9_000L).windowStartedAtMs).isEqualTo(9_000L)
+
+        ledger.release(recording.lease, 12_000L)
+        assertThat(ledger.snapshot(12_000L).consumedMs).isEqualTo(3_000L)
+        assertThat(ledger.snapshot(12_000L).activeOwners).isEmpty()
+    }
+
+    @Test
+    fun `platform timeout marks the window exhausted until it rolls over`() {
+        val ledger = DataSyncQuotaLedger(
+            windowStartedAtMs = 1_000L,
+            consumedMs = 2_000L,
+            sessions = mutableMapOf(),
+            maxQuotaMs = 10_000L,
+            windowMs = 100_000L
+        )
+
+        ledger.markExhausted(5_000L)
+
+        assertThat(ledger.snapshot(5_000L).remainingMs).isEqualTo(0L)
+        assertThat(ledger.acquire(DataSyncServiceOwner.RECORDING, 6_000L))
+            .isInstanceOf(DataSyncQuotaAcquireResult.Exhausted::class.java)
+        assertThat(ledger.acquire(DataSyncServiceOwner.RECORDING, 101_000L))
+            .isInstanceOf(DataSyncQuotaAcquireResult.Granted::class.java)
+    }
+
+    @Test
+    fun `window rollover keeps a running session and charges it in the new window`() {
+        val ledger = DataSyncQuotaLedger(
+            windowStartedAtMs = 1_000L,
+            consumedMs = 0L,
+            sessions = mutableMapOf(),
+            maxQuotaMs = 10_000L,
+            windowMs = 10_000L
+        )
+        ledger.acquire(DataSyncServiceOwner.RECORDING, 1_000L)
+
+        ledger.snapshot(12_000L)
+        assertThat(ledger.snapshot(12_000L).activeOwners).containsExactly(DataSyncServiceOwner.RECORDING)
+        assertThat(ledger.snapshot(15_000L).consumedMs).isEqualTo(3_000L)
     }
 
     @Test

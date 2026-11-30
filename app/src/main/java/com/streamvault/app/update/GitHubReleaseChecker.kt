@@ -1,7 +1,10 @@
 package com.streamvault.app.update
 
+import android.content.Context
 import com.streamvault.app.BuildConfig
+import com.streamvault.app.R
 import com.streamvault.domain.model.Result
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -29,7 +32,8 @@ data class GitHubReleaseInfo(
 
 @Singleton
 class GitHubReleaseChecker @Inject constructor(
-    private val okHttpClient: OkHttpClient
+    private val okHttpClient: OkHttpClient,
+    @param:ApplicationContext private val context: Context
 ) {
     private companion object {
         private const val MAX_RESPONSE_BYTES = 512 * 1024L
@@ -47,7 +51,7 @@ class GitHubReleaseChecker @Inject constructor(
 
             okHttpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    return@withContext Result.error("Update check failed: HTTP ${response.code}")
+                    return@withContext Result.error(context.getString(R.string.update_check_http_failed, response.code))
                 }
 
                 val body = when (val bodyResult = response.body?.let(::readResponseBodyCapped)) {
@@ -57,27 +61,27 @@ class GitHubReleaseChecker @Inject constructor(
                     Result.Loading -> ""
                 }
                 if (body.isBlank()) {
-                    return@withContext Result.error("Update check failed: empty GitHub release response")
+                    return@withContext Result.error(context.getString(R.string.update_check_invalid_response))
                 }
 
                 val json = selectReleaseJson(body, updateChannel)
                     ?: return@withContext Result.error(
                         if (updateChannel == AppUpdateChannel.Beta) {
-                            "Update check failed: no beta release found"
+                            context.getString(R.string.update_check_invalid_response)
                         } else {
-                            "Update check failed: latest release response was invalid"
+                            context.getString(R.string.update_check_invalid_response)
                         }
                     )
                 val parsedTag = parseTagVersionInfo(json.optString("tag_name"))
                 if (parsedTag.versionName.isBlank()) {
-                    return@withContext Result.error("Update check failed: latest release tag is missing")
+                    return@withContext Result.error(context.getString(R.string.update_check_invalid_response))
                 }
 
                 val notes = json.optString("body").trim()
                 val assets = json.optJSONArray("assets")
                 val releaseUrl = json.optString("html_url").takeIf(::isHttpsUrl).orEmpty()
                 if (releaseUrl.isBlank()) {
-                    return@withContext Result.error("Update check failed: latest release URL is not HTTPS")
+                    return@withContext Result.error(context.getString(R.string.update_check_invalid_response))
                 }
                 val downloadAsset = findApkAsset(assets, updateChannel)
 
@@ -94,9 +98,9 @@ class GitHubReleaseChecker @Inject constructor(
                 )
             }
         } catch (error: IOException) {
-            Result.error("Update check failed: network error", error)
+            Result.error(context.getString(R.string.update_check_network_error), error)
         } catch (error: Exception) {
-            Result.error("Update check failed: ${error.message}", error)
+            Result.error(context.getString(R.string.update_check_failed), error)
         }
     }
 
@@ -124,7 +128,7 @@ class GitHubReleaseChecker @Inject constructor(
     private fun readResponseBodyCapped(body: ResponseBody): Result<String> {
         val contentLength = body.contentLength()
         if (contentLength > MAX_RESPONSE_BYTES) {
-            return Result.error("Update check failed: GitHub release response exceeded 512 KB")
+            return Result.error(context.getString(R.string.update_check_invalid_response))
         }
 
         val charset = body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
@@ -139,7 +143,7 @@ class GitHubReleaseChecker @Inject constructor(
 
                 totalBytesRead += bytesRead
                 if (totalBytesRead > MAX_RESPONSE_BYTES) {
-                    return Result.error("Update check failed: GitHub release response exceeded 512 KB")
+                    return Result.error(context.getString(R.string.update_check_invalid_response))
                 }
 
                 output.write(buffer, 0, bytesRead)

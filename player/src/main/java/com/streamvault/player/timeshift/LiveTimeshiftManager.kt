@@ -3,11 +3,21 @@ package com.streamvault.player.timeshift
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
+import android.util.Log
+import androidx.annotation.StringRes
+import com.streamvault.player.R
+import com.streamvault.player.getLocalizedPlayerString
+import com.streamvault.domain.model.LivePlaybackIdentity
+import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.TimeshiftBackendPreference
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
+import com.streamvault.domain.util.LivePlaybackByteTap
+import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
+import com.streamvault.domain.util.livePlaybackRequestFingerprint
 import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.playback.applyPlaybackTransportPolicy
+import com.streamvault.player.playback.effectivePlaybackRequestProperties
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -22,8 +32,6 @@ import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +57,22 @@ internal interface LiveTimeshiftManager {
     suspend fun stopSession()
     suspend fun createSnapshot(): LiveTimeshiftSnapshot?
     suspend fun releaseRetiredSnapshots()
+
+    /** The player left [snapshot] (back to live): release its pins at the next [releaseRetiredSnapshots]. */
+    suspend fun retireSnapshot(snapshot: LiveTimeshiftSnapshot)
+
+    /** Total media duration appended to the active session since it started, including pruned media. */
+    fun capturedTotalMs(): Long
+
+    /** The live source the player is currently reading; MPEG-TS capture follows its byte tap. */
+    fun updatePlaybackSource(streamInfo: StreamInfo)
+
+    /**
+     * False while the player shows a local rewind snapshot (no provider connection open), true when it
+     * reads the live source. HLS capture reuses the player's loads while true and polls the provider
+     * itself only while false.
+     */
+    fun setPlayerReadingLive(reading: Boolean) = Unit
     fun detachComponentCallbacks()
     suspend fun close()
 }
@@ -71,6 +95,57 @@ internal suspend fun stopOwnedTimeshiftCapture(
     deleteSessionFiles()
 }
 
+/**
+ * Copies the foreground player's MPEG-TS bytes into the timeshift buffer instead of opening a
+ * second provider connection (single-connection Xtream lines drop one of two parallel streams).
+ *
+ * The loop re-attaches whenever the player's source closes or is replaced (reconnect, URL
+ * renewal). While the player is not reading live (for example while it plays a snapshot),
+ * nothing is captured; [onDetached] lets the caller close the partial chunk so the gap is not
+ * counted as buffered media.
+ */
+internal suspend fun captureFromLivePlaybackTap(
+    attach: () -> LivePlaybackByteTap.Capture?,
+    onBytes: suspend (ByteArray) -> Unit,
+    onDetached: suspend () -> Unit,
+    attachPollMs: Long
+) {
+    while (true) {
+        currentCoroutineContext().ensureActive()
+        val capture = attach()
+        if (capture == null) {
+            delay(attachPollMs)
+            continue
+        }
+        capture.use { source ->
+            while (true) {
+                val chunk = try {
+                    source.readChunk()
+                } catch (backpressure: IOException) {
+                    // The writer fell behind the player; re-attach at the next packet boundary.
+                    null
+                } ?: break
+                if (chunk.isNotEmpty()) onBytes(chunk)
+            }
+        }
+        // The player's source closed or was replaced (reconnect, snapshot playback, zap).
+        onDetached()
+        delay(attachPollMs)
+    }
+}
+
+/**
+ * Substitutes a DASH SegmentTemplate identifier (`$Number$`, `$Time$`, ...) including the
+ * printf-style width tag form such as `$Number%05d$`.
+ */
+internal fun substituteDashTemplateIdentifier(template: String, identifier: String, value: Long): String {
+    val pattern = Regex("""\$""" + Regex.escape(identifier) + """(?:%0(\d+)d)?\$""")
+    return pattern.replace(template) { match ->
+        val width = match.groupValues[1].toIntOrNull()
+        if (width != null) value.toString().padStart(width, '0') else value.toString()
+    }
+}
+
 internal fun buildDashSnapshotPlaylist(
     targetDurationSeconds: Int,
     segments: List<DashSnapshotPlaylistSegment>
@@ -79,20 +154,25 @@ internal fun buildDashSnapshotPlaylist(
     appendLine("#EXT-X-VERSION:7")
     appendLine("#EXT-X-TARGETDURATION:$targetDurationSeconds")
     appendLine("#EXT-X-MEDIA-SEQUENCE:0")
-    segments.firstOrNull { it.isInit }?.let { initSegment ->
-        appendLine("#EXT-X-MAP:URI=\"${initSegment.fileName}\"")
-    }
-    segments.filterNot(DashSnapshotPlaylistSegment::isInit).forEach { segment ->
-        appendLine("#EXTINF:${"%.3f".format(Locale.US, segment.durationMs / 1000.0)},")
-        appendLine(segment.fileName)
+    // In order: an init entry (re)declares the EXT-X-MAP for the media segments after it.
+    segments.forEach { segment ->
+        if (segment.isInit) {
+            appendLine("#EXT-X-MAP:URI=\"${segment.fileName}\"")
+        } else {
+            appendLine("#EXTINF:${"%.3f".format(Locale.US, segment.durationMs / 1000.0)},")
+            appendLine(segment.fileName)
+        }
     }
     appendLine("#EXT-X-ENDLIST")
 }
 
 internal class DefaultLiveTimeshiftManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val okHttpClient: OkHttpClient
+    appOkHttpClient: OkHttpClient,
+    private val livePlaybackByteTap: LivePlaybackByteTap
 ) : LiveTimeshiftManager, ComponentCallbacks2 {
+    // Rewind capture downloads live media; keep it out of the app's HTTP disk cache.
+    private val okHttpClient: OkHttpClient = appOkHttpClient.newBuilder().cache(null).build()
     private val unsafeOkHttpClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
             .applyUnsafeTlsBypass()
@@ -113,7 +193,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                         stopSessionLocked()
                         _state.value = _state.value.copy(
                             status = LiveTimeshiftStatus.FAILED,
-                            message = "Local rewind stopped: low memory."
+                            message = text(R.string.player_timeshift_low_memory)
                         )
                     }
                 }
@@ -130,8 +210,13 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
     override val state: StateFlow<LiveTimeshiftState> = _state.asStateFlow()
     private val diskManager = TimeshiftDiskManager(context)
 
-    private var activeSession: Session? = null
-    private val retiredSnapshotDirs = ArrayDeque<File>()
+    /** User-visible state messages are localized; log text stays English. */
+    private fun text(@StringRes id: Int, vararg args: Any): String = context.getLocalizedPlayerString(id, *args)
+
+    @Volatile private var activeSession: Session? = null
+    @Volatile private var playbackSource: StreamInfo? = null
+    @Volatile private var playerReadingLive: Boolean = true
+    private val retiredSnapshots = ArrayDeque<SnapshotLease>()
     private var closed = false
     private val callbacksRegistered = AtomicBoolean(true)
 
@@ -140,6 +225,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             mutex.withLock {
                 if (closed) return@withLock
                 stopSessionLocked()
+                playbackSource = streamInfo
                 if (!config.enabled) {
                     _state.value = LiveTimeshiftState(enabled = false, status = LiveTimeshiftStatus.DISABLED)
                     return@withLock
@@ -161,7 +247,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                         enabled = true,
                         supported = false,
                         status = LiveTimeshiftStatus.FAILED,
-                        message = "App storage is unavailable for local live rewind."
+                        message = text(R.string.player_timeshift_storage_unavailable)
                     )
                     return@withLock
                 }
@@ -194,7 +280,10 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                             enabled = true,
                             supported = false,
                             status = LiveTimeshiftStatus.FAILED,
-                            message = "Not enough storage for local live rewind (limit: ${diskManager.maxBudgetBytes / (1024 * 1024 * 1024)} GB)."
+                            message = text(
+                                R.string.player_timeshift_not_enough_storage,
+                                diskManager.maxBudgetBytes / (1024 * 1024 * 1024)
+                            )
                         )
                         return@withLock
                     }
@@ -213,7 +302,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                         enabled = true,
                         supported = false,
                         status = LiveTimeshiftStatus.UNSUPPORTED,
-                        message = "This live stream type cannot use local rewind yet."
+                        message = text(R.string.player_timeshift_stream_unsupported)
                     )
                     return@withLock
                 }
@@ -223,7 +312,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                     supported = true,
                     backend = backend,
                     status = LiveTimeshiftStatus.PREPARING,
-                    message = "Preparing local live rewind…"
+                    message = text(R.string.player_timeshift_preparing)
                 )
                 session.job = scope.launch {
                     try {
@@ -231,12 +320,13 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (t: Throwable) {
+                        Log.w("LiveTimeshift", "Local live rewind capture failed: ${t.message}", t)
                         _state.value = _state.value.copy(
                             enabled = true,
                             supported = true,
                             backend = session.backend,
                             status = LiveTimeshiftStatus.FAILED,
-                            message = t.message ?: "Local live rewind failed."
+                            message = text(R.string.player_timeshift_failed)
                         )
                     }
                 }
@@ -279,29 +369,55 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             // so startSession/stopSession are not blocked for hundreds of milliseconds.
             val session = mutex.withLock {
                 val s = activeSession ?: return@withLock null
-                s.activeSnapshotDir?.let { retiredSnapshotDirs.addLast(it) }
+                s.activeSnapshot?.let { retiredSnapshots.addLast(it) }
+                s.activeSnapshot = null
                 s
             } ?: return@withContext null
             session.createSnapshot()
         }
     }
 
+    override fun capturedTotalMs(): Long = activeSession?.capturedTotalMs ?: 0L
+
+    override fun updatePlaybackSource(streamInfo: StreamInfo) {
+        playbackSource = streamInfo
+    }
+
+    override fun setPlayerReadingLive(reading: Boolean) {
+        if (playerReadingLive == reading) return
+        playerReadingLive = reading
+        activeSession?.onPlayerReadingLiveChanged(reading)
+    }
+
     override suspend fun releaseRetiredSnapshots() {
         withContext(Dispatchers.IO) {
             // Grab the list under the mutex, then release it before the potentially slow
             // deleteRecursively() calls so startSession/stopSession are not blocked.
-            val dirs = mutex.withLock {
-                val copy = retiredSnapshotDirs.toList()
-                retiredSnapshotDirs.clear()
+            val leases = mutex.withLock {
+                val copy = retiredSnapshots.toList()
+                retiredSnapshots.clear()
                 copy
             }
-            dirs.forEach { it.deleteRecursively() }
+            leases.forEach { it.release() }
+        }
+    }
+
+    override suspend fun retireSnapshot(snapshot: LiveTimeshiftSnapshot) {
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                val session = activeSession ?: return@withLock
+                // Only the snapshot the player left: a newer one may already be active.
+                val lease = session.activeSnapshot?.takeIf { it.url == snapshot.url } ?: return@withLock
+                session.activeSnapshot = null
+                retiredSnapshots.addLast(lease)
+            }
         }
     }
 
     private suspend fun stopSessionLocked() {
-        retiredSnapshotDirs.forEach { it.deleteRecursively() }
-        retiredSnapshotDirs.clear()
+        retiredSnapshots.forEach { it.release() }
+        retiredSnapshots.clear()
+        activeSession?.activeSnapshot?.release()
         activeSession?.stop()
         activeSession = null
     }
@@ -315,11 +431,11 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
 
     private fun backendUnavailableMessage(preference: TimeshiftBackendPreference): String = when (preference) {
         TimeshiftBackendPreference.STORAGE ->
-            "The storage backend is unavailable for local live rewind right now."
+            text(R.string.player_timeshift_storage_backend_unavailable)
 
         TimeshiftBackendPreference.AUTOMATIC,
         TimeshiftBackendPreference.MEMORY ->
-            "App storage is unavailable for local live rewind."
+            text(R.string.player_timeshift_storage_unavailable)
     }
 
     private fun isSnapshotStorageAvailableForTimeshift(): Boolean {
@@ -342,12 +458,12 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
 
     private fun determineSupport(streamInfo: StreamInfo): SupportResult {
         if (streamInfo.drmInfo != null) {
-            return SupportResult(false, "DRM-protected streams cannot use local rewind yet.", streamInfo.streamType)
+            return SupportResult(false, text(R.string.player_timeshift_drm_unsupported), streamInfo.streamType)
         }
         val type = inferType(streamInfo)
         return when (type) {
-            StreamType.RTSP -> SupportResult(false, "RTSP streams cannot use local rewind yet.", type)
-            StreamType.SMOOTH_STREAMING -> SupportResult(false, "SmoothStreaming streams cannot use local rewind yet.", type)
+            StreamType.RTSP -> SupportResult(false, text(R.string.player_timeshift_rtsp_unsupported), type)
+            StreamType.SMOOTH_STREAMING -> SupportResult(false, text(R.string.player_timeshift_smooth_unsupported), type)
             else -> SupportResult(true, null, type)
         }
     }
@@ -362,6 +478,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                 StreamType.SMOOTH_STREAMING
             url.endsWith(".ts") -> StreamType.MPEG_TS
             url.startsWith("rtsp") -> StreamType.RTSP
+            url.startsWith("udp://") || url.startsWith("rtp://") -> StreamType.MPEG_TS
             else -> StreamType.PROGRESSIVE
         }
     }
@@ -372,6 +489,25 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         val streamType: StreamType
     )
 
+    /**
+     * A snapshot pins the window items it plays (no bytes are copied); its directory only holds the
+     * generated playlist or concat manifest. [release] deletes that directory and drops the pins,
+     * which lets files the rolling window pruned meanwhile be deleted.
+     */
+    private class SnapshotLease(
+        val url: String,
+        val dir: File,
+        private val releasePins: () -> Unit
+    ) {
+        private val released = AtomicBoolean(false)
+
+        fun release() {
+            if (!released.compareAndSet(false, true)) return
+            releasePins()
+            dir.deleteRecursively()
+        }
+    }
+
     private abstract inner class Session(
         val streamInfo: StreamInfo,
         val config: TimeshiftConfig,
@@ -379,14 +515,40 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         val sessionDir: File
     ) {
         var job: Job? = null
-        var activeSnapshotDir: File? = null
+        @Volatile var activeSnapshot: SnapshotLease? = null
+        /** Monotonic total of appended media (includes pruned media). */
+        @Volatile var capturedTotalMs: Long = 0L
         val effectiveDepthMs: Long = config.effectiveDepthMs(backend)
         protected val sequence = AtomicLong(0L)
         protected val stateStartMs = System.currentTimeMillis()
         private val activeCall = AtomicReference<okhttp3.Call?>()
+        protected val references = TimeshiftFileReferences()
+
+        /**
+         * Rolling-window byte budget. Over budget the oldest media is pruned; capture never stops
+         * for budget reasons. Disk: the global budget, limited by free space (see
+         * [timeshiftWindowByteBudget]). Memory: a quarter of the heap.
+         */
+        val windowByteBudget: Long = if (backend == LiveTimeshiftBackend.DISK) {
+            timeshiftWindowByteBudget(
+                globalBudgetBytes = diskManager.maxBudgetBytes,
+                usableSpaceBytes = runCatching { context.cacheDir.usableSpace }.getOrDefault(0L),
+                minFreeBytes = MIN_FREE_DISK_BYTES
+            )
+        } else {
+            (Runtime.getRuntime().maxMemory() / 4).coerceAtLeast(MIN_TIMESHIFT_WINDOW_BYTES)
+        }
+        @Volatile private var lastFreeSpaceCheckMs = 0L
 
         abstract suspend fun capture()
         abstract suspend fun createSnapshot(): LiveTimeshiftSnapshot?
+
+        /** See [LiveTimeshiftManager.setPlayerReadingLive]. */
+        open fun onPlayerReadingLiveChanged(reading: Boolean) = Unit
+
+        protected fun cancelActiveCall() {
+            activeCall.get()?.cancel()
+        }
 
         open suspend fun stop() {
             stopOwnedTimeshiftCapture(activeCall, job) {
@@ -394,9 +556,10 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             }
         }
 
-        protected fun makeRequest(url: String) = Request.Builder().url(url).apply {
+        protected fun makeRequest(url: String, byteRange: HlsByteRange? = null) = Request.Builder().url(url).apply {
             streamInfo.userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
             streamInfo.headers.forEach { (key, value) -> header(key, value) }
+            byteRange?.let { header("Range", it.rangeHeader) }
         }.build()
 
         protected fun trackCall(request: Request): okhttp3.Call {
@@ -457,6 +620,60 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             }
         }
 
+        protected fun fetchText(url: String): String {
+            return executeRequest(makeRequest(url)) { response ->
+                if (!response.isSuccessful) throw IOException("Timeshift playlist failed with HTTP ${response.code}")
+                response.body?.string().orEmpty()
+            }
+        }
+
+        /** Downloads [url] (or its [byteRange]) to [target]; returns the bytes written. */
+        protected fun downloadToFile(url: String, target: File, byteRange: HlsByteRange? = null): Long {
+            return executeRequest(makeRequest(url, byteRange)) { response ->
+                if (!response.isSuccessful) throw IOException("Timeshift segment failed with HTTP ${response.code}")
+                val body = response.body ?: throw IOException("Timeshift segment returned an empty body")
+                body.byteStream().use { input ->
+                    target.outputStream().buffered().use { output ->
+                        copyRange(input, output, if (response.code == 200) byteRange else null)
+                    }
+                }
+            }
+        }
+
+        protected fun downloadBytes(url: String, byteRange: HlsByteRange? = null): ByteArray {
+            return executeRequest(makeRequest(url, byteRange)) { response ->
+                if (!response.isSuccessful) throw IOException("Timeshift segment failed with HTTP ${response.code}")
+                val body = response.body ?: return@executeRequest ByteArray(0)
+                val output = ByteArrayOutputStream()
+                body.byteStream().use { input -> copyRange(input, output, if (response.code == 200) byteRange else null) }
+                output.toByteArray()
+            }
+        }
+
+        /** Copies [input]; when the server ignored the Range header (HTTP 200), cuts [ignoredRange] out locally. */
+        private fun copyRange(input: java.io.InputStream, output: java.io.OutputStream, ignoredRange: HlsByteRange?): Long {
+            if (ignoredRange == null) return input.copyTo(output, bufferSize = PROGRESSIVE_READ_BUFFER_SIZE)
+            var toSkip = ignoredRange.offset
+            while (toSkip > 0L) {
+                val skipped = input.skip(toSkip)
+                if (skipped <= 0L) {
+                    if (input.read() < 0) throw IOException("Timeshift segment shorter than its byte range")
+                    toSkip--
+                } else {
+                    toSkip -= skipped
+                }
+            }
+            var remaining = ignoredRange.length
+            val buffer = ByteArray(PROGRESSIVE_READ_BUFFER_SIZE)
+            while (remaining > 0L) {
+                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                if (read < 0) break
+                output.write(buffer, 0, read)
+                remaining -= read
+            }
+            return ignoredRange.length - remaining
+        }
+
         protected fun updateWindow(windowDurationMs: Long, message: String? = null) {
             val now = System.currentTimeMillis()
             _state.value = _state.value.copy(
@@ -469,7 +686,11 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                 liveEdgePositionMs = windowDurationMs,
                 bufferedDurationMs = windowDurationMs,
                 currentOffsetFromLiveMs = 0L,
-                message = message ?: if (windowDurationMs > 0L) "Local live rewind ready." else "Preparing local live rewind…"
+                message = message ?: if (windowDurationMs > 0L) {
+                    text(R.string.player_timeshift_ready)
+                } else {
+                    text(R.string.player_timeshift_preparing)
+                }
             )
         }
 
@@ -477,16 +698,58 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             return runCatching { URI(baseUrl).resolve(value).toString() }.getOrDefault(value)
         }
 
-        protected fun checkDiskAndBudget() {
-            val freeSpace = context.cacheDir.usableSpace
-            if (freeSpace < MIN_FREE_DISK_BYTES) {
-                throw IOException("Insufficient disk space for live rewind (${freeSpace / (1024 * 1024)} MB free, need 200 MB).")
-            }
-            if (!diskManager.isWithinBudget()) {
-                throw IOException("Live rewind storage limit reached (${diskManager.maxBudgetBytes / (1024 * 1024 * 1024)} GB max).")
+        /**
+         * Low free disk prunes the oldest media instead of failing capture. Pinned (snapshot) files
+         * are only deleted once their snapshot retires. Checked at most once per second.
+         */
+        protected fun <T : TimeshiftWindowItem> pruneForFreeDisk(window: TimeshiftRollingWindow<T>) {
+            if (backend != LiveTimeshiftBackend.DISK) return
+            val now = System.currentTimeMillis()
+            if (now - lastFreeSpaceCheckMs < FREE_SPACE_CHECK_INTERVAL_MS) return
+            lastFreeSpaceCheckMs = now
+            var freeSpace = runCatching { context.cacheDir.usableSpace }.getOrDefault(Long.MAX_VALUE)
+            while (freeSpace < MIN_FREE_DISK_BYTES) {
+                val evicted = window.evictOldest() ?: break
+                freeSpace += evicted.sizeBytes
             }
         }
+
+        /**
+         * Pins the current window for a snapshot. Memory-backend payloads are spilled to a file once
+         * (later snapshots reuse it); disk-backend items are referenced in place.
+         */
+        protected fun <T : TimeshiftMediaItem> leaseWindow(
+            window: TimeshiftRollingWindow<T>,
+            extensionOf: (T) -> String
+        ): TimeshiftWindowLease<T>? {
+            val lease = window.lease() ?: return null
+            lease.items.forEach { item ->
+                if (item.file != null) return@forEach
+                val payload = item.payload ?: return@forEach
+                val spilled = File(sessionDir, "spill-${item.id}.${extensionOf(item)}")
+                spilled.writeBytes(payload)
+                window.pinSpilledFile(
+                    lease = lease,
+                    item = item,
+                    spilled = spilled,
+                    currentFile = { it.file },
+                    attach = { target, file -> target.attachSpilledFile(file) }
+                )
+            }
+            return lease
+        }
+
+        protected fun newSnapshotDir(): File =
+            File(sessionDir, "snapshot-${sequence.incrementAndGet()}").apply { mkdirs() }
     }
+
+    private class ProgressiveChunk(
+        id: Long,
+        durationMs: Long,
+        sizeBytes: Long,
+        file: File?,
+        payload: ByteArray?
+    ) : TimeshiftMediaItem(id, durationMs, sizeBytes, file, payload)
 
     private inner class ProgressiveSession(
         streamInfo: StreamInfo,
@@ -495,15 +758,59 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         sessionDir: File
     ) : Session(streamInfo, config, backend, sessionDir) {
 
-        private val chunks = ArrayDeque<ProgressiveChunk>()
-        private val chunkMutex = Mutex()
-        private var runningChunkDurationMs = 0L
+        private val window = TimeshiftRollingWindow<ProgressiveChunk>(effectiveDepthMs, windowByteBudget, references)
+        /** Re-bases timestamps after each connection join so the concatenated snapshot stays continuous. */
+        private val continuity = TsTimestampContinuity()
 
         override suspend fun capture() {
+            val identity = streamInfo.livePlaybackIdentity
+                ?.takeIf { streamInfo.playbackContentKind == PlaybackContentKind.LIVE }
+            if (identity != null) {
+                captureFromPlayback(identity)
+            } else {
+                // Without a playback identity the player publishes no byte tap for this source.
+                captureFromOwnConnection()
+            }
+        }
+
+        private suspend fun captureFromPlayback(identity: LivePlaybackIdentity) {
+            var current: ActiveProgressiveChunk? = null
+            captureFromLivePlaybackTap(
+                attach = {
+                    val source = playbackSource ?: streamInfo
+                    val headers = effectivePlaybackRequestProperties(source.headers, source.userAgent)
+                    livePlaybackByteTap.attach(identity, livePlaybackRequestFingerprint(source.url, headers))
+                },
+                onBytes = { bytes ->
+                    val packets = continuity.process(bytes)
+                    if (packets.isNotEmpty()) {
+                        val active = current ?: createChunk().also { current = it }
+                        active.write(packets, packets.size)
+                        if (System.currentTimeMillis() - active.startedAtMs >= PROGRESSIVE_CHUNK_MS) {
+                            finalizeChunk(active)
+                            current = null
+                        }
+                    }
+                },
+                onDetached = {
+                    // The next attach is a different connection: its timestamps restart.
+                    continuity.markJoin()
+                    current?.let { active ->
+                        current = null
+                        if (active.bytesWritten > 0L) finalizeChunk(active)
+                    }
+                },
+                attachPollMs = PLAYBACK_TAP_ATTACH_POLL_MS
+            )
+        }
+
+        private suspend fun captureFromOwnConnection() {
             var retryDelay = 1_000L
             var retryCount = 0
             while (true) {
                 currentCoroutineContext().ensureActive()
+                var receivedBytes = false
+                continuity.markJoin()
                 try {
                     val request = makeRequest(streamInfo.url)
                     val call = trackCall(request)
@@ -511,8 +818,6 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                         call.execute().use { response ->
                             if (!response.isSuccessful) throw IOException("Timeshift stream failed with HTTP ${response.code}")
                             val input = response.body?.byteStream() ?: throw IOException("Timeshift stream returned an empty body")
-                            retryDelay = 1_000L
-                            retryCount = 0
                             input.use { source ->
                                 var current = createChunk()
                                 val buffer = ByteArray(PROGRESSIVE_READ_BUFFER_SIZE)
@@ -520,7 +825,14 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                                     currentCoroutineContext().ensureActive()
                                     val read = source.read(buffer)
                                     if (read <= 0) break
-                                    current.write(buffer, read)
+                                    if (!receivedBytes) {
+                                        // Only a connection that delivered data resets the failure budget.
+                                        receivedBytes = true
+                                        retryDelay = 1_000L
+                                        retryCount = 0
+                                    }
+                                    val packets = continuity.process(buffer, read)
+                                    if (packets.isNotEmpty()) current.write(packets, packets.size)
                                     if (System.currentTimeMillis() - current.startedAtMs >= PROGRESSIVE_CHUNK_MS) {
                                         finalizeChunk(current)
                                         current = createChunk()
@@ -534,7 +846,10 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                     } finally {
                         clearTrackedCall(call)
                     }
-                    break  // stream ended normally
+                    // Live servers routinely close the socket cleanly; a live source never really ends, so
+                    // reconnect instead of silently freezing the rewind window. An empty response counts as a failure.
+                    if (!receivedBytes) throw IOException("Timeshift stream ended without data")
+                    delay(PROGRESSIVE_EOF_RECONNECT_DELAY_MS)
                 } catch (t: Throwable) {
                     currentCoroutineContext().ensureActive()
                     retryCount++
@@ -545,26 +860,28 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             }
         }
 
+        /**
+         * The snapshot is a concat manifest over the live chunk files (read back by
+         * [TimeshiftConcatDataSource] as one continuous TS stream), not a copy of them.
+         */
         override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
-            val snapshotId = sequence.incrementAndGet()
-            val snapshotDir = File(sessionDir, "snapshot-$snapshotId").apply { mkdirs() }
-            activeSnapshotDir = snapshotDir
-            val snapshotFile = File(snapshotDir, "buffer.ts")
-            val orderedChunks = chunkMutex.withLock { chunks.toList() }
-            if (orderedChunks.isEmpty()) return null
-            snapshotFile.outputStream().use { output ->
-                orderedChunks.forEach { chunk ->
-                    when {
-                        chunk.file != null && chunk.file.exists() -> chunk.file.inputStream().use { it.copyTo(output) }
-                        chunk.payload != null -> output.write(chunk.payload)
-                    }
-                }
+            val lease = leaseWindow(window) { "ts" } ?: run {
+                activeSnapshot = null
+                return null
             }
-            val durationMs = orderedChunks.sumOf { it.durationMs }
+            val snapshotDir = newSnapshotDir()
+            val manifest = File(snapshotDir, "buffer$TIMESHIFT_CONCAT_SUFFIX")
+            val parts = lease.items.mapNotNull { chunk ->
+                chunk.file?.let { TimeshiftConcatPart(it, chunk.sizeBytes) }
+            }
+            manifest.writeText(buildTimeshiftConcatManifest(parts))
+            val url = manifest.toURI().toString()
+            activeSnapshot = SnapshotLease(url, snapshotDir) { window.release(lease) }
             return LiveTimeshiftSnapshot(
-                url = snapshotFile.toURI().toString(),
-                durationMs = durationMs,
-                backend = backend
+                url = url,
+                durationMs = lease.durationMs,
+                backend = backend,
+                capturedEndMs = lease.capturedEndMs
             )
         }
 
@@ -582,27 +899,22 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             )
         }
 
-        private suspend fun finalizeChunk(active: ActiveProgressiveChunk) {
+        private fun finalizeChunk(active: ActiveProgressiveChunk) {
             val output = active.output ?: return  // never written — nothing to finalize
-            if (backend == LiveTimeshiftBackend.DISK) checkDiskAndBudget()
             output.flush()
             output.close()
             val endedAtMs = System.currentTimeMillis()
             val chunk = ProgressiveChunk(
                 id = active.id,
-                startedAtMs = active.startedAtMs,
-                endedAtMs = endedAtMs,
                 durationMs = (endedAtMs - active.startedAtMs).coerceAtLeast(1L),
+                sizeBytes = active.bytesWritten,
                 file = active.file,
                 payload = if (backend == LiveTimeshiftBackend.MEMORY) (output as ByteArrayOutputStream).toByteArray() else null
             )
-            val windowDuration = chunkMutex.withLock {
-                runningChunkDurationMs += chunk.durationMs
-                chunks += chunk
-                pruneProgressiveChunksLocked()
-                runningChunkDurationMs
-            }
-            updateWindow(windowDuration)
+            window.append(chunk)
+            pruneForFreeDisk(window)
+            capturedTotalMs = window.capturedTotalMs
+            updateWindow(window.retainedDurationMs)
         }
 
         private fun ActiveProgressiveChunk.write(buffer: ByteArray, read: Int) {
@@ -614,16 +926,42 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             out.write(buffer, 0, read)
             bytesWritten += read
         }
-
-        private fun pruneProgressiveChunksLocked() {
-            while (runningChunkDurationMs > effectiveDepthMs && chunks.isNotEmpty()) {
-                val removed = chunks.removeFirst()
-                removed.file?.delete()
-                runningChunkDurationMs -= removed.durationMs
-            }
-        }
     }
 
+    private class HlsSegmentItem(
+        id: Long,
+        val remote: RemoteHlsSegment,
+        sizeBytes: Long,
+        file: File?,
+        payload: ByteArray?,
+        val mapFile: File?,
+        val keyFile: File?,
+        val forceDiscontinuity: Boolean
+    ) : TimeshiftMediaItem(id, remote.durationMs, sizeBytes, file, payload, listOfNotNull(mapFile, keyFile))
+
+    /** One captured HLS media playlist (the video variant, or its separate audio rendition). */
+    private class HlsTrack(
+        val label: String,
+        /** The playlist the capture follows; in shared mode it moves with the player's variant. */
+        @Volatile var playlistUrl: String,
+        depthMs: Long,
+        maxBytes: Long,
+        references: TimeshiftFileReferences
+    ) {
+        val window = TimeshiftRollingWindow<HlsSegmentItem>(depthMs, maxBytes, references)
+        val cursor = HlsCaptureCursor()
+        val mapFiles = HashMap<String, File>()
+    }
+
+    /**
+     * HLS live rewind. With a live playback identity, capture reuses the playlists, segments, maps
+     * and keys the foreground player already loads ([LivePlaybackByteTap.attachHls]), so it opens no
+     * second provider connection while the player reads live; it follows the variant and audio
+     * rendition the player is on. Only while the player shows a local rewind snapshot (it then has no
+     * provider connection open) does capture poll the provider itself, and that request is cancelled
+     * as soon as the player goes back to live ([onPlayerReadingLiveChanged]). Without an identity the
+     * session polls the provider itself, as before.
+     */
     private inner class HlsSession(
         streamInfo: StreamInfo,
         config: TimeshiftConfig,
@@ -631,214 +969,373 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         sessionDir: File
     ) : Session(streamInfo, config, backend, sessionDir) {
 
-        private val segments = ArrayDeque<HlsSegmentSnapshot>()
-        private val segmentMutex = Mutex()
-        private var runningSegmentDurationMs = 0L
-        // Track the highest media sequence number we have processed so far.
-        // Segments with sequence <= lastProcessedSequence are skipped (already captured or expired).
-        private var lastProcessedSequence = -1L
-        // Track discontinuity sequence so ad-break / stream-restart boundaries don't
-        // cause us to re-download segments whose sequence numbers reset after a discontinuity.
-        private var lastDiscontinuitySequence = -1L
+        @Volatile private var video = HlsTrack("video", streamInfo.url, effectiveDepthMs, windowByteBudget, references)
+        @Volatile private var audio: HlsTrack? = null
+        @Volatile private var master: ParsedHlsPlaylist.Master? = null
+        /** Attributes and audio rendition of the variant the snapshot master playlist describes. */
+        @Volatile private var activeVariantAttributes: Map<String, String> = emptyMap()
+        @Volatile private var activeAudio: HlsAudioRendition? = null
+        /** Localized identity keys, by key URI. Never logged. */
+        private val keyFiles = HashMap<String, File>()
+        private val identity = streamInfo.livePlaybackIdentity
+            ?.takeIf { streamInfo.playbackContentKind == PlaybackContentKind.LIVE }
+        private var sharedCapture: LivePlaybackByteTap.HlsCapture? = null
+        @Volatile private var ownRequestCancelledForLive = false
+
+        override fun onPlayerReadingLiveChanged(reading: Boolean) {
+            // The player is about to reconnect to the provider: drop our own request so the two never overlap.
+            if (reading && identity != null) {
+                ownRequestCancelledForLive = true
+                cancelActiveCall()
+            }
+        }
 
         override suspend fun capture() {
-            var currentPlaylistUrl = streamInfo.url
             var consecutiveErrors = 0
-            while (true) {
-                currentCoroutineContext().ensureActive()
-                try {
-                    val playlistText = fetchText(currentPlaylistUrl)
-                    consecutiveErrors = 0
-                    val parsed = parsePlaylist(currentPlaylistUrl, playlistText)
-                    when (parsed) {
-                        is ParsedHlsPlaylist.Master -> currentPlaylistUrl = parsed.bestVariantUrl
-                        is ParsedHlsPlaylist.Media -> {
-                            // On a discontinuity-sequence change, reset media-sequence tracking
-                            // so segments from the new period are captured fresh.
-                            if (parsed.discontinuitySequence != lastDiscontinuitySequence && lastDiscontinuitySequence >= 0L) {
-                                lastProcessedSequence = -1L
-                            }
-                            lastDiscontinuitySequence = parsed.discontinuitySequence
-
-                            parsed.segments.forEach { remoteSegment ->
-                                currentCoroutineContext().ensureActive()
-                                if (remoteSegment.mediaSequence <= lastProcessedSequence) return@forEach
-                                lastProcessedSequence = remoteSegment.mediaSequence
-                                if (backend == LiveTimeshiftBackend.DISK) checkDiskAndBudget()
-                                val retained = retainHlsSegment(remoteSegment)
-                                val windowDuration = segmentMutex.withLock {
-                                    runningSegmentDurationMs += retained.durationMs
-                                    segments += retained
-                                    pruneHlsSegmentsLocked()
-                                    runningSegmentDurationMs
-                                }
-                                updateWindow(windowDuration)
-                            }
-                            if (parsed.endList) break
-                            delay((parsed.targetDurationSeconds.coerceAtLeast(2) * 1000L) / 2L)
-                        }
-                    }
-                } catch (t: Throwable) {
+            try {
+                while (true) {
                     currentCoroutineContext().ensureActive()
-                    consecutiveErrors++
-                    if (consecutiveErrors > MAX_HLS_CONSECUTIVE_ERRORS) throw t
-                    delay(consecutiveErrors.coerceAtMost(5) * HLS_ERROR_RETRY_DELAY_MS)
+                    try {
+                        val nextPollMs = if (identity != null && playerReadingLive) {
+                            ownRequestCancelledForLive = false
+                            pollShared(identity)
+                        } else {
+                            closeSharedCapture()
+                            pollOwnConnection()
+                        }
+                        consecutiveErrors = 0
+                        if (nextPollMs < 0L) break
+                        delay(nextPollMs)
+                    } catch (t: Throwable) {
+                        currentCoroutineContext().ensureActive()
+                        // Our own request cancelled because the player went back to live is not a failure.
+                        if (ownRequestCancelledForLive) {
+                            ownRequestCancelledForLive = false
+                            continue
+                        }
+                        consecutiveErrors++
+                        if (consecutiveErrors > MAX_HLS_CONSECUTIVE_ERRORS) throw t
+                        delay(consecutiveErrors.coerceAtMost(5) * HLS_ERROR_RETRY_DELAY_MS)
+                    }
+                }
+            } finally {
+                closeSharedCapture()
+            }
+        }
+
+        private fun closeSharedCapture() {
+            sharedCapture?.close()
+            sharedCapture = null
+        }
+
+        /** First master playlist seen: set up the video track and, for demuxed audio, the audio track. */
+        private fun adoptMaster(parsed: ParsedHlsPlaylist.Master) {
+            if (master != null) return
+            master = parsed
+            activeVariantAttributes = parsed.variantAttributes
+            activeAudio = parsed.audio
+            // Demuxed audio gets its own capture; the video window keeps most of the byte budget.
+            val hasAudio = parsed.audio != null || parsed.audioRenditions.isNotEmpty()
+            video = HlsTrack(
+                "video",
+                parsed.variantUrl,
+                effectiveDepthMs,
+                if (hasAudio) windowByteBudget * 9 / 10 else windowByteBudget,
+                references
+            )
+            audio = if (hasAudio) {
+                HlsTrack("audio", parsed.audio?.uri ?: parsed.audioRenditions.first().uri, effectiveDepthMs, windowByteBudget / 10, references)
+            } else {
+                null
+            }
+        }
+
+        /** Polls the provider directly. Returns the delay before the next poll, or -1 at the end of the stream. */
+        private suspend fun pollOwnConnection(): Long {
+            if (master == null) {
+                when (val parsed = parseHlsTimeshiftPlaylist(video.playlistUrl, fetchText(video.playlistUrl))) {
+                    is ParsedHlsPlaylist.Master -> {
+                        adoptMaster(parsed)
+                        return 0L
+                    }
+                    is ParsedHlsPlaylist.Media -> return captureOwnMedia(parsed)
                 }
             }
+            val parsed = parseHlsTimeshiftPlaylist(video.playlistUrl, fetchText(video.playlistUrl))
+            return if (parsed is ParsedHlsPlaylist.Media) captureOwnMedia(parsed) else 0L
+        }
+
+        private suspend fun captureOwnMedia(parsed: ParsedHlsPlaylist.Media): Long {
+            captureNewSegments(video, parsed)
+            capturedTotalMs = video.window.capturedTotalMs
+            updateWindow(video.window.retainedDurationMs)
+            audio?.let { track -> captureAudioRendition(track) }
+            if (parsed.endList) return -1L
+            return (parsed.targetDurationSeconds.coerceAtLeast(2) * 1000L) / 2L
+        }
+
+        /**
+         * Reads what the player loaded since the last poll. Returns the delay before the next poll,
+         * or -1 when the stream ended.
+         */
+        private suspend fun pollShared(identity: LivePlaybackIdentity): Long {
+            val capture = sharedCapture ?: run {
+                val source = playbackSource ?: streamInfo
+                val headers = effectivePlaybackRequestProperties(source.headers, source.userAgent)
+                livePlaybackByteTap.attachHls(identity, livePlaybackRequestFingerprint(source.url, headers))
+            }?.also { attached ->
+                // Media loaded before this attach is not readable; a skipped media sequence becomes a
+                // discontinuity in the snapshot playlist.
+                sharedCapture = attached
+            } ?: return SHARED_HLS_POLL_MS
+            try {
+                capture.throwIfFailed()
+            } catch (backpressure: LivePlaybackCaptureBackpressureException) {
+                // The tap's bounded cache overflowed; re-attach (later media follows a gap).
+                closeSharedCapture()
+                return SHARED_HLS_POLL_MS
+            }
+            if (master == null) {
+                val source = playbackSource ?: streamInfo
+                val top = capture.resource(source.url)?.takeIf { it.isPlaylist } ?: return SHARED_HLS_POLL_MS
+                when (val parsed = parseHlsTimeshiftPlaylist(top.url, top.bytes.toString(Charsets.UTF_8))) {
+                    is ParsedHlsPlaylist.Master -> adoptMaster(parsed)
+                    is ParsedHlsPlaylist.Media -> {
+                        // A media playlist without a master: capture it directly.
+                        video.playlistUrl = source.url
+                        return captureSharedMedia(video, capture, parsed, isVideo = true)
+                    }
+                }
+            }
+            val masterInfo = master ?: return SHARED_HLS_POLL_MS
+            val variant = newestSharedVariant(capture, masterInfo) ?: return SHARED_HLS_POLL_MS
+            val (activeVariant, videoResource) = variant
+            // The player switched variants (ABR): keep one window. Variants share the media timeline
+            // (an fMP4 map change is re-declared with EXT-X-MAP in the snapshot).
+            video.playlistUrl = activeVariant.url
+            activeVariantAttributes = activeVariant.attributes
+            val parsed = parseHlsTimeshiftPlaylist(videoResource.url, videoResource.bytes.toString(Charsets.UTF_8))
+                as? ParsedHlsPlaylist.Media ?: return SHARED_HLS_POLL_MS
+            val next = captureSharedMedia(video, capture, parsed, isVideo = true)
+            val audioTrack = audio
+            if (audioTrack != null) {
+                try {
+                    captureSharedAudio(audioTrack, capture, masterInfo, activeVariant)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (t: Throwable) {
+                    Log.w("LiveTimeshift", "Live rewind shared audio capture failed: ${t.javaClass.simpleName}")
+                }
+            }
+            return next
+        }
+
+        private fun newestSharedVariant(
+            capture: LivePlaybackByteTap.HlsCapture,
+            masterInfo: ParsedHlsPlaylist.Master
+        ): Pair<HlsVariant, LivePlaybackByteTap.HlsResource>? {
+            val variants = masterInfo.variants.ifEmpty {
+                listOf(HlsVariant(masterInfo.variantUrl, masterInfo.variantAttributes))
+            }
+            return variants.mapNotNull { variant ->
+                capture.resource(variant.url)?.takeIf { it.isPlaylist }?.let { variant to it }
+            }.maxWithOrNull(compareBy<Pair<HlsVariant, LivePlaybackByteTap.HlsResource>> { it.second.updatedAtMs }
+                .thenBy { it.second.resourceId })
+        }
+
+        private suspend fun captureSharedAudio(
+            track: HlsTrack,
+            capture: LivePlaybackByteTap.HlsCapture,
+            masterInfo: ParsedHlsPlaylist.Master,
+            variant: HlsVariant
+        ) {
+            val renditions = masterInfo.audioRenditionsFor(variant).ifEmpty { listOfNotNull(masterInfo.audio) }
+            val (rendition, resource) = renditions.mapNotNull { rendition ->
+                capture.resource(rendition.uri)?.takeIf { it.isPlaylist }?.let { rendition to it }
+            }.maxByOrNull { it.second.updatedAtMs } ?: return
+            track.playlistUrl = rendition.uri
+            activeAudio = rendition
+            val parsed = parseHlsTimeshiftPlaylist(resource.url, resource.bytes.toString(Charsets.UTF_8))
+                as? ParsedHlsPlaylist.Media ?: return
+            captureSharedMedia(track, capture, parsed, isVideo = false)
+        }
+
+        /** Takes the segments of [parsed] the player has loaded since attach, in order. */
+        private suspend fun captureSharedMedia(
+            track: HlsTrack,
+            capture: LivePlaybackByteTap.HlsCapture,
+            parsed: ParsedHlsPlaylist.Media,
+            isVideo: Boolean
+        ): Long {
+            val selected = track.cursor.selectNew(parsed)
+            val available = selected.map { remote -> capture.recordingResource(remote.uri, remote.rangeStart, remote.rangeLength) }
+            for ((index, remote) in selected.withIndex()) {
+                currentCoroutineContext().ensureActive()
+                val resource = available[index]
+                if (resource == null) {
+                    // Not loaded (yet). If a later one is, the player skipped this one: leave a gap (the
+                    // media sequence jump becomes EXT-X-DISCONTINUITY in the snapshot).
+                    if (available.drop(index + 1).any { it != null }) {
+                        track.cursor.markCaptured(remote)
+                        continue
+                    }
+                    break
+                }
+                val restarted = track.cursor.markCaptured(remote)
+                val mapFile = remote.map?.let { map -> localMapFile(track, map, capture) }
+                val keyFile = remote.key?.takeIf(HlsKeyInfo::isLocalizable)?.let { key -> localKeyFile(key, capture) }
+                val id = sequence.incrementAndGet()
+                val item = if (backend == LiveTimeshiftBackend.DISK) {
+                    val target = File(sessionDir, "${track.label}-$id.${hlsLocalFileExtension(remote.uri)}")
+                    target.writeBytes(resource.bytes)
+                    HlsSegmentItem(id, remote, resource.bytes.size.toLong(), target, null, mapFile, keyFile, restarted)
+                } else {
+                    HlsSegmentItem(id, remote, resource.bytes.size.toLong(), null, resource.bytes, mapFile, keyFile, restarted)
+                }
+                track.window.append(item)
+                pruneForFreeDisk(track.window)
+                capture.consume(resource)
+            }
+            // Segments the cursor already passed will never be taken: release them from the shared cache.
+            parsed.segments.filter { it.mediaSequence <= track.cursor.lastMediaSequence }.forEach { remote ->
+                capture.recordingResource(remote.uri, remote.rangeStart, remote.rangeLength)?.let(capture::consume)
+            }
+            if (isVideo) {
+                capturedTotalMs = video.window.capturedTotalMs
+                updateWindow(video.window.retainedDurationMs)
+            }
+            if (parsed.endList && selected.isEmpty()) return -1L
+            // Poll faster than the player refreshes so its segments are taken soon after they land.
+            return (parsed.targetDurationSeconds.coerceAtLeast(2) * 1000L / 4L).coerceAtLeast(SHARED_HLS_POLL_MS)
+        }
+
+        /** Audio failures degrade the snapshot to video-only; they never stop video capture. */
+        private suspend fun captureAudioRendition(track: HlsTrack) {
+            try {
+                val parsed = parseHlsTimeshiftPlaylist(track.playlistUrl, fetchText(track.playlistUrl))
+                if (parsed is ParsedHlsPlaylist.Media) captureNewSegments(track, parsed)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (t: Throwable) {
+                Log.w("LiveTimeshift", "Live rewind audio rendition poll failed: ${t.javaClass.simpleName}")
+            }
+        }
+
+        private suspend fun captureNewSegments(track: HlsTrack, playlist: ParsedHlsPlaylist.Media) {
+            track.cursor.selectNew(playlist).forEach { remote ->
+                currentCoroutineContext().ensureActive()
+                // Marked before the download: a segment that keeps failing is skipped next poll (the
+                // sequence gap becomes a discontinuity in the snapshot) instead of failing capture.
+                val restarted = track.cursor.markCaptured(remote)
+                val mapFile = remote.map?.let { map -> localMapFile(track, map, null) }
+                val keyFile = remote.key?.takeIf(HlsKeyInfo::isLocalizable)?.let { key -> localKeyFile(key, null) }
+                val id = sequence.incrementAndGet()
+                val extension = hlsLocalFileExtension(remote.uri)
+                val item = if (backend == LiveTimeshiftBackend.DISK) {
+                    val target = File(sessionDir, "${track.label}-$id.$extension")
+                    val size = downloadToFile(remote.uri, target, remote.byteRange)
+                    HlsSegmentItem(id, remote, size, target, null, mapFile, keyFile, restarted)
+                } else {
+                    val bytes = downloadBytes(remote.uri, remote.byteRange)
+                    HlsSegmentItem(id, remote, bytes.size.toLong(), null, bytes, mapFile, keyFile, restarted)
+                }
+                track.window.append(item)
+                pruneForFreeDisk(track.window)
+            }
+        }
+
+        /**
+         * The init segment is stored once per `EXT-X-MAP` change and shared by its segments. In shared
+         * mode it comes from the player's load; only a map the shared cache no longer holds is fetched.
+         */
+        private fun localMapFile(track: HlsTrack, map: HlsMapInfo, capture: LivePlaybackByteTap.HlsCapture?): File {
+            track.mapFiles[map.dedupeKey]?.takeIf { it.exists() }?.let { return it }
+            val target = File(sessionDir, "${track.label}-init-${sequence.incrementAndGet()}.${hlsLocalFileExtension(map.uri, "mp4")}")
+            val shared = capture?.resource(map.uri, map.byteRange?.offset ?: 0L, map.byteRange?.length ?: -1L)
+            if (shared != null) {
+                target.writeBytes(shared.bytes)
+                capture.consume(shared)
+            } else {
+                downloadToFile(map.uri, target, map.byteRange)
+            }
+            track.mapFiles[map.dedupeKey] = target
+            return target
+        }
+
+        /**
+         * AES-128 identity keys are stored once per key URI and served from the session directory
+         * (app-private cache, deleted with the session), because key URIs often carry short-lived
+         * tokens. Key bytes and key URIs are never logged.
+         */
+        private fun localKeyFile(key: HlsKeyInfo, capture: LivePlaybackByteTap.HlsCapture?): File {
+            val uri = key.uri ?: throw IOException("Timeshift key without URI")
+            keyFiles[uri]?.takeIf { it.exists() }?.let { return it }
+            val bytes = capture?.resource(uri)?.bytes ?: downloadBytes(uri)
+            if (bytes.isEmpty()) throw IOException("Timeshift key response was empty")
+            val target = File(sessionDir, "key-${sequence.incrementAndGet()}.key")
+            target.writeBytes(bytes)
+            keyFiles[uri] = target
+            return target
         }
 
         override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
-            val snapshotId = sequence.incrementAndGet()
-            val snapshotDir = File(sessionDir, "snapshot-$snapshotId").apply { mkdirs() }
-            activeSnapshotDir = snapshotDir
-            val snapshotSegments = segmentMutex.withLock { segments.toList() }
-            if (snapshotSegments.isEmpty()) return null
-            val playlist = File(snapshotDir, "index.m3u8")
-            val targetDurationSeconds = snapshotSegments.maxOf { ((it.durationMs + 999L) / 1000L).toInt().coerceAtLeast(1) }
-            val body = buildString {
-                appendLine("#EXTM3U")
-                appendLine("#EXT-X-VERSION:3")
-                appendLine("#EXT-X-TARGETDURATION:$targetDurationSeconds")
-                appendLine("#EXT-X-MEDIA-SEQUENCE:0")
-                snapshotSegments.forEachIndexed { index, segment ->
-                    val fileName = "segment-$index.ts"
-                    val outputFile = File(snapshotDir, fileName)
-                    when {
-                        segment.file != null && segment.file.exists() -> segment.file.copyTo(outputFile, overwrite = true)
-                        segment.payload != null -> outputFile.writeBytes(segment.payload)
-                    }
-                    appendLine("#EXTINF:${"%.3f".format(Locale.US, segment.durationMs / 1000.0)},")
-                    appendLine(fileName)
-                }
-                appendLine("#EXT-X-ENDLIST")
+            val videoTrack = video
+            val videoLease = leaseWindow(videoTrack.window) { hlsLocalFileExtension(it.remote.uri) } ?: run {
+                activeSnapshot = null
+                return null
             }
-            playlist.writeText(body)
-            return LiveTimeshiftSnapshot(
-                url = playlist.toURI().toString(),
-                durationMs = snapshotSegments.sumOf { it.durationMs },
-                backend = backend
-            )
-        }
-
-        private fun retainHlsSegment(remote: RemoteHlsSegment): HlsSegmentSnapshot {
-            val id = sequence.incrementAndGet()
-            return if (backend == LiveTimeshiftBackend.DISK) {
-                val target = File(sessionDir, "segment-$id.ts")
-                streamSegmentToDisk(remote.uri, target)
-                HlsSegmentSnapshot(remote.uri, remote.durationMs, target, null)
+            val audioTrack = audio
+            val audioLease = audioTrack?.let { track -> leaseWindow(track.window) { hlsLocalFileExtension(it.remote.uri, "aac") } }
+            val snapshotDir = newSnapshotDir()
+            val index = File(snapshotDir, "index.m3u8")
+            val masterAudio = activeAudio
+            val withAudio = audioLease != null && masterAudio != null
+            if (audioLease != null && masterAudio != null) {
+                val videoPlaylist = File(snapshotDir, "video.m3u8").apply { writeText(snapshotMediaPlaylist(videoLease)) }
+                val audioPlaylist = File(snapshotDir, "audio.m3u8").apply { writeText(snapshotMediaPlaylist(audioLease)) }
+                index.writeText(
+                    buildHlsSnapshotMasterPlaylist(
+                        videoPlaylistUri = videoPlaylist.toURI().toString(),
+                        audioPlaylistUri = audioPlaylist.toURI().toString(),
+                        variantAttributes = activeVariantAttributes,
+                        audio = masterAudio
+                    )
+                )
             } else {
-                val bytes = fetchBytes(remote.uri)
-                HlsSegmentSnapshot(remote.uri, remote.durationMs, null, bytes)
+                audioLease?.let { lease -> audioTrack.window.release(lease) }
+                index.writeText(snapshotMediaPlaylist(videoLease))
             }
-        }
-
-        private fun streamSegmentToDisk(url: String, target: File) {
-            executeRequest(makeRequest(url)) { response ->
-                if (!response.isSuccessful) throw IOException("Timeshift segment failed with HTTP ${response.code}")
-                val body = response.body ?: throw IOException("Timeshift segment returned an empty body")
-                body.byteStream().use { input -> target.outputStream().use { output -> input.copyTo(output, bufferSize = PROGRESSIVE_READ_BUFFER_SIZE) } }
+            val url = index.toURI().toString()
+            activeSnapshot = SnapshotLease(url, snapshotDir) {
+                videoTrack.window.release(videoLease)
+                if (withAudio && audioLease != null) audioTrack?.window?.release(audioLease)
             }
-        }
-
-        private fun pruneHlsSegmentsLocked() {
-            while (runningSegmentDurationMs > effectiveDepthMs && segments.isNotEmpty()) {
-                val removed = segments.removeFirst()
-                removed.file?.delete()
-                runningSegmentDurationMs -= removed.durationMs
-            }
-        }
-
-        private fun fetchText(url: String): String {
-            return executeRequest(makeRequest(url)) { response ->
-                if (!response.isSuccessful) throw IOException("Timeshift playlist failed with HTTP ${response.code}")
-                response.body?.string().orEmpty()
-            }
-        }
-
-        private fun fetchBytes(url: String): ByteArray {
-            return executeRequest(makeRequest(url)) { response ->
-                if (!response.isSuccessful) throw IOException("Timeshift segment failed with HTTP ${response.code}")
-                response.body?.bytes() ?: ByteArray(0)
-            }
-        }
-
-        private fun parsePlaylist(baseUrl: String, rawText: String): ParsedHlsPlaylist {
-            val lines = rawText.lineSequence().map(String::trim).filter { it.isNotEmpty() }.toList()
-            if (lines.any { it.startsWith("#EXT-X-STREAM-INF", ignoreCase = true) }) {
-                val variants = mutableListOf<Pair<Int, String>>()
-                var pendingBandwidth = 0
-                lines.forEachIndexed { index, line ->
-                    if (line.startsWith("#EXT-X-STREAM-INF", ignoreCase = true)) {
-                        pendingBandwidth = Regex("""BANDWIDTH=(\d+)""")
-                            .find(line)
-                            ?.groupValues
-                            ?.getOrNull(1)
-                            ?.toIntOrNull()
-                            ?: 0
-                        val next = lines.getOrNull(index + 1)?.takeIf { !it.startsWith("#") } ?: return@forEachIndexed
-                        variants += pendingBandwidth to resolveRelativeUrl(baseUrl, next)
-                    }
-                }
-                val bestVariantUrl = variants.sortedBy { it.first }.getOrNull(variants.size / 2)?.second
-                    ?: throw IOException("No playable HLS variants were available.")
-                return ParsedHlsPlaylist.Master(bestVariantUrl)
-            }
-
-            var targetDurationSeconds = 6
-            var endList = false
-            var mediaSequence = 0L
-            var discontinuitySequence = 0L
-            val segments = mutableListOf<RemoteHlsSegment>()
-            var currentDurationMs = 6_000L
-            var nextSequence = 0L  // assigned after we see EXT-X-MEDIA-SEQUENCE
-            var sequenceInitialized = false
-            lines.forEach { line ->
-                when {
-                    line.startsWith("#EXT-X-TARGETDURATION", ignoreCase = true) -> {
-                        targetDurationSeconds = line.substringAfter(':', "6").toIntOrNull() ?: 6
-                    }
-                    line.startsWith("#EXT-X-MEDIA-SEQUENCE", ignoreCase = true) -> {
-                        mediaSequence = line.substringAfter(':', "0").trim().toLongOrNull() ?: 0L
-                        nextSequence = mediaSequence
-                        sequenceInitialized = true
-                    }
-                    line.startsWith("#EXT-X-DISCONTINUITY-SEQUENCE", ignoreCase = true) -> {
-                        discontinuitySequence = line.substringAfter(':', "0").trim().toLongOrNull() ?: 0L
-                    }
-                    line.startsWith("#EXTINF", ignoreCase = true) -> {
-                        currentDurationMs = ((line.substringAfter(':').substringBefore(',').toDoubleOrNull() ?: 6.0) * 1000.0).toLong()
-                    }
-                    line.startsWith("#EXT-X-ENDLIST", ignoreCase = true) -> endList = true
-                    line.startsWith("#") -> Unit
-                    else -> {
-                        if (!sequenceInitialized) { nextSequence = 0L; sequenceInitialized = true }
-                        segments += RemoteHlsSegment(
-                            uri = resolveRelativeUrl(baseUrl, line),
-                            durationMs = currentDurationMs.coerceAtLeast(1L),
-                            mediaSequence = nextSequence
-                        )
-                        nextSequence++
-                    }
-                }
-            }
-            return ParsedHlsPlaylist.Media(
-                targetDurationSeconds = targetDurationSeconds,
-                endList = endList,
-                mediaSequence = mediaSequence,
-                discontinuitySequence = discontinuitySequence,
-                segments = segments
+            return LiveTimeshiftSnapshot(
+                url = url,
+                durationMs = videoLease.durationMs,
+                backend = backend,
+                capturedEndMs = videoLease.capturedEndMs
             )
         }
-    }
 
-    private class ProgressiveChunk(
-        val id: Long,
-        val startedAtMs: Long,
-        val endedAtMs: Long,
-        val durationMs: Long,
-        val file: File?,
-        val payload: ByteArray?
-    )
+        private fun snapshotMediaPlaylist(lease: TimeshiftWindowLease<HlsSegmentItem>): String =
+            buildHlsSnapshotMediaPlaylist(
+                lease.items.mapNotNull { item ->
+                    val file = item.file ?: return@mapNotNull null
+                    HlsSnapshotSegment(
+                        uri = file.toURI().toString(),
+                        durationMs = item.durationMs,
+                        mediaSequence = item.remote.mediaSequence,
+                        discontinuitySequence = item.remote.discontinuitySequence,
+                        forceDiscontinuity = item.forceDiscontinuity,
+                        key = item.remote.key?.let { key ->
+                            item.keyFile?.let { key.copy(uri = it.toURI().toString()) } ?: key
+                        },
+                        mapUri = item.mapFile?.toURI()?.toString()
+                    )
+                }
+            )
+    }
 
     private class ActiveProgressiveChunk(
         val id: Long,
@@ -848,35 +1345,22 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         var bytesWritten: Long = 0L
     )
 
-    private class HlsSegmentSnapshot(
+    private class DashSegmentItem(
+        id: Long,
         val remoteUrl: String,
-        val durationMs: Long,
-        val file: File?,
-        val payload: ByteArray?
-    )
-
-    private data class RemoteHlsSegment(
-        val uri: String,
-        val durationMs: Long,
-        val mediaSequence: Long = 0L
-    )
-
-    private sealed interface ParsedHlsPlaylist {
-        data class Master(val bestVariantUrl: String) : ParsedHlsPlaylist
-        data class Media(
-            val targetDurationSeconds: Int,
-            val endList: Boolean,
-            val mediaSequence: Long,
-            val discontinuitySequence: Long,
-            val segments: List<RemoteHlsSegment>
-        ) : ParsedHlsPlaylist
-    }
+        durationMs: Long,
+        sizeBytes: Long,
+        file: File?,
+        payload: ByteArray?,
+        val initFile: File?
+    ) : TimeshiftMediaItem(id, durationMs, sizeBytes, file, payload, listOfNotNull(initFile))
 
     /**
      * Captures a DASH live stream by polling the MPD manifest, resolving segments via
-     * SegmentTemplate+SegmentTimeline, and writing them to disk/memory. On snapshot,
-     * the captured segments are re-packaged as a static HLS playlist so ExoPlayer can
-     * play them the same way as HLS snapshots.
+     * SegmentTemplate+SegmentTimeline, and writing them to disk/memory. The median video
+     * representation and the default audio adaptation set (when separate) are captured. On snapshot,
+     * the captured segments are referenced from static HLS playlists (a master with one audio
+     * rendition when audio was captured) so ExoPlayer plays them the same way as HLS snapshots.
      */
     private inner class DashSession(
         streamInfo: StreamInfo,
@@ -885,10 +1369,37 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         sessionDir: File
     ) : Session(streamInfo, config, backend, sessionDir) {
 
-        private val segments = ArrayDeque<HlsSegmentSnapshot>()
-        private val segmentMutex = Mutex()
-        private val seenSegments = linkedSetOf<String>()
-        private var runningSegmentDurationMs = 0L
+        /** One captured adaptation set (video, or the default audio one). */
+        private inner class DashTrack(val label: String, maxBytes: Long) {
+            val window = TimeshiftRollingWindow<DashSegmentItem>(effectiveDepthMs, maxBytes, references)
+            // Bounded and never trimmed by pruning: a pruned segment still listed in the MPD must not be re-fetched.
+            private val seenSegments = LinkedHashSet<String>()
+            private var initUrl: String? = null
+            private var initFile: File? = null
+
+            fun hasSeen(uri: String) = uri in seenSegments
+            val isFirstPass: Boolean get() = seenSegments.isEmpty()
+
+            fun rememberSeen(uri: String) {
+                seenSegments += uri
+                while (seenSegments.size > MAX_REMEMBERED_DASH_SEGMENTS) seenSegments.remove(seenSegments.first())
+            }
+
+            /** Downloaded once per init URL; shared (ref-counted) by the media segments that need it. */
+            fun localInitFile(url: String): File {
+                initFile?.takeIf { initUrl == url && it.exists() }?.let { return it }
+                val target = File(sessionDir, "$label-init-${sequence.incrementAndGet()}.mp4")
+                downloadToFile(url, target)
+                initUrl = url
+                initFile = target
+                return target
+            }
+        }
+
+        // The video window keeps most of the byte budget, as for HLS demuxed audio.
+        private val video = DashTrack("video", windowByteBudget * 9 / 10)
+        private val audio = DashTrack("audio", windowByteBudget / 10)
+        @Volatile private var lastManifest: ParsedDashTimeshiftManifest? = null
 
         override suspend fun capture() {
             var consecutiveErrors = 0
@@ -897,29 +1408,23 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                 try {
                     val mpdText = fetchText(streamInfo.url)
                     consecutiveErrors = 0
-                    val parsed = parseMpd(streamInfo.url, mpdText)
-
-                    // Download init segment once (identified by URL; seenSegments deduplicates it).
-                    parsed.initSegmentUrl?.let { initUrl ->
-                        if (seenSegments.add("__init__:$initUrl")) {
-                            if (backend == LiveTimeshiftBackend.DISK) checkDiskAndBudget()
-                            val retained = retainSegment(RemoteHlsSegment(initUrl, 0L), isInit = true)
-                            segmentMutex.withLock { segments += retained }
+                    val parsed = parseDashTimeshiftManifest(
+                        baseUrl = streamInfo.url,
+                        rawXml = mpdText,
+                        nowMs = System.currentTimeMillis(),
+                        depthMs = effectiveDepthMs
+                    )
+                    lastManifest = parsed
+                    captureTrack(video, parsed.video)
+                    parsed.audio?.let { audioManifest ->
+                        // Audio failures degrade the snapshot to video-only; they never stop video capture.
+                        try {
+                            captureTrack(audio, audioManifest)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (t: Throwable) {
+                            Log.w("LiveTimeshift", "Live rewind DASH audio capture failed: ${t.javaClass.simpleName}")
                         }
-                    }
-
-                    parsed.mediaSegments.forEach { remote ->
-                        currentCoroutineContext().ensureActive()
-                        if (!seenSegments.add(remote.uri)) return@forEach
-                        if (backend == LiveTimeshiftBackend.DISK) checkDiskAndBudget()
-                        val retained = retainSegment(remote, isInit = false)
-                        val windowDuration = segmentMutex.withLock {
-                            runningSegmentDurationMs += retained.durationMs
-                            segments += retained
-                            pruneSegmentsLocked()
-                            runningSegmentDurationMs
-                        }
-                        updateWindow(windowDuration)
                     }
 
                     if (!parsed.isDynamic) break  // VOD / static — no need to re-poll
@@ -933,309 +1438,97 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             }
         }
 
+        private suspend fun captureTrack(track: DashTrack, manifest: DashTimeshiftTrack) {
+            val currentInit = manifest.initSegmentUrl?.let(track::localInitFile)
+            val fresh = manifest.mediaSegments.filter { !track.hasSeen(it.uri) }
+            // First pass: start near the live edge rather than downloading the whole timeline window.
+            val toCapture = if (track.isFirstPass) dashLiveEdgeTail(fresh) else fresh
+            fresh.forEach { track.rememberSeen(it.uri) }
+            toCapture.forEach { remote ->
+                currentCoroutineContext().ensureActive()
+                val id = sequence.incrementAndGet()
+                val item = if (backend == LiveTimeshiftBackend.DISK) {
+                    val target = File(sessionDir, "${track.label}-segment-$id.mp4")
+                    val size = downloadToFile(remote.uri, target)
+                    DashSegmentItem(id, remote.uri, remote.durationMs, size, target, null, currentInit)
+                } else {
+                    val bytes = downloadBytes(remote.uri)
+                    DashSegmentItem(id, remote.uri, remote.durationMs, bytes.size.toLong(), null, bytes, currentInit)
+                }
+                track.window.append(item)
+                pruneForFreeDisk(track.window)
+                if (track === video) {
+                    capturedTotalMs = video.window.capturedTotalMs
+                    updateWindow(video.window.retainedDurationMs)
+                }
+            }
+        }
+
         override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
-            val snapshotId = sequence.incrementAndGet()
-            val snapshotDir = File(sessionDir, "snapshot-$snapshotId").apply { mkdirs() }
-            activeSnapshotDir = snapshotDir
-            val snapshotSegments = segmentMutex.withLock { segments.toList() }
-                .filter { it.durationMs > 0L }  // exclude init segment from HLS timing
-            if (snapshotSegments.isEmpty()) return null
-
-            // Re-package captured DASH segments as a static HLS playlist.
-            // ExoPlayer already handles both HLS and DASH, and our snapshot infrastructure
-            // is built around HLS output, so DASH snapshots follow the same pattern.
-            val playlist = File(snapshotDir, "index.m3u8")
-            val targetDurationSeconds = snapshotSegments.maxOf { ((it.durationMs + 999L) / 1000L).toInt().coerceAtLeast(1) }
-            val all = segmentMutex.withLock { segments.toList() }  // includes init
-            var mediaIndex = 0
-            val playlistSegments = all.mapIndexed { index, segment ->
-                val isInit = segment.durationMs == 0L
-                val fileName = if (isInit) "init-$index.mp4" else "segment-${mediaIndex++}.mp4"
-                val outputFile = File(snapshotDir, fileName)
-                when {
-                    segment.file != null && segment.file.exists() -> segment.file.copyTo(outputFile, overwrite = true)
-                    segment.payload != null -> outputFile.writeBytes(segment.payload)
-                }
-                DashSnapshotPlaylistSegment(
-                    fileName = fileName,
-                    durationMs = segment.durationMs,
-                    isInit = isInit
+            val videoLease = leaseWindow(video.window) { "mp4" } ?: run {
+                activeSnapshot = null
+                return null
+            }
+            val manifest = lastManifest
+            val audioInfo = manifest?.audio
+            val audioLease = if (audioInfo != null) leaseWindow(audio.window) { "mp4" } else null
+            val snapshotDir = newSnapshotDir()
+            val index = File(snapshotDir, "index.m3u8")
+            val withAudio = audioLease != null && audioInfo != null
+            if (audioLease != null && audioInfo != null) {
+                val videoPlaylist = File(snapshotDir, "video.m3u8").apply { writeText(dashSnapshotPlaylist(videoLease)) }
+                val audioPlaylist = File(snapshotDir, "audio.m3u8").apply { writeText(dashSnapshotPlaylist(audioLease)) }
+                index.writeText(
+                    buildHlsSnapshotMasterPlaylist(
+                        videoPlaylistUri = videoPlaylist.toURI().toString(),
+                        audioPlaylistUri = audioPlaylist.toURI().toString(),
+                        variantAttributes = dashSnapshotVariantAttributes(manifest.video, audioInfo),
+                        audio = HlsAudioRendition(
+                            uri = audioPlaylist.toURI().toString(),
+                            name = audioInfo.label,
+                            language = audioInfo.language,
+                            channels = audioInfo.channels
+                        )
+                    )
                 )
+            } else {
+                audioLease?.let { audio.window.release(it) }
+                index.writeText(dashSnapshotPlaylist(videoLease))
             }
-            val body = buildDashSnapshotPlaylist(
-                targetDurationSeconds = targetDurationSeconds,
-                segments = playlistSegments
-            )
-            playlist.writeText(body)
+            val url = index.toURI().toString()
+            activeSnapshot = SnapshotLease(url, snapshotDir) {
+                video.window.release(videoLease)
+                if (withAudio && audioLease != null) audio.window.release(audioLease)
+            }
             return LiveTimeshiftSnapshot(
-                url = playlist.toURI().toString(),
-                durationMs = snapshotSegments.sumOf { it.durationMs },
-                backend = backend
+                url = url,
+                durationMs = videoLease.durationMs,
+                backend = backend,
+                capturedEndMs = videoLease.capturedEndMs
             )
         }
 
-        private fun retainSegment(remote: RemoteHlsSegment, isInit: Boolean): HlsSegmentSnapshot {
-            val id = sequence.incrementAndGet()
-            val ext = if (isInit) "init-$id.mp4" else "segment-$id.mp4"
-            return if (backend == LiveTimeshiftBackend.DISK) {
-                val target = File(sessionDir, ext)
-                streamSegmentToDisk(remote.uri, target)
-                HlsSegmentSnapshot(remote.uri, remote.durationMs, target, null)
-            } else {
-                val bytes = fetchBytes(remote.uri)
-                HlsSegmentSnapshot(remote.uri, remote.durationMs, null, bytes)
-            }
-        }
-
-        private fun pruneSegmentsLocked() {
-            while (runningSegmentDurationMs > effectiveDepthMs && segments.isNotEmpty()) {
-                val candidate = segments.first()
-                if (candidate.durationMs == 0L) break  // never prune the init segment
-                val removed = segments.removeFirst()
-                seenSegments.remove(removed.remoteUrl)
-                removed.file?.delete()
-                runningSegmentDurationMs -= removed.durationMs
-            }
-        }
-
-        private fun streamSegmentToDisk(url: String, target: File) {
-            executeRequest(makeRequest(url)) { response ->
-                if (!response.isSuccessful) throw IOException("DASH segment fetch failed: HTTP ${response.code}")
-                val body = response.body ?: throw IOException("DASH segment returned empty body")
-                body.byteStream().use { input -> target.outputStream().use { out -> input.copyTo(out, bufferSize = PROGRESSIVE_READ_BUFFER_SIZE) } }
-            }
-        }
-
-        private fun fetchText(url: String): String {
-            return executeRequest(makeRequest(url)) { response ->
-                if (!response.isSuccessful) throw IOException("MPD fetch failed: HTTP ${response.code}")
-                response.body?.string().orEmpty()
-            }
-        }
-
-        private fun fetchBytes(url: String): ByteArray {
-            return executeRequest(makeRequest(url)) { response ->
-                if (!response.isSuccessful) throw IOException("DASH segment fetch failed: HTTP ${response.code}")
-                response.body?.bytes() ?: ByteArray(0)
-            }
-        }
-
-        /**
-         * Parses a DASH MPD and extracts:
-         * - Whether it is a live (dynamic) stream
-         * - The minimumUpdatePeriod in ms (for live re-poll timing)
-         * - The init segment URL for the selected representation
-         * - The list of new media segments via SegmentTemplate + SegmentTimeline
-         *
-         * Selects the middle-bandwidth video Adaptation Set to balance quality vs storage,
-         * consistent with the HLS variant selection policy.
-         */
-        private fun parseMpd(baseUrl: String, rawXml: String): ParsedDashManifest {
-            val factory = XmlPullParserFactory.newInstance().apply { isNamespaceAware = false }
-            val xpp = factory.newPullParser()
-            xpp.setInput(rawXml.reader())
-
-            var isDynamic = false
-            var minimumUpdatePeriodMs = 5_000L
-            var availabilityStartTimeMs = 0L
-            var timescale = 1L
-            var segmentDuration = 0L
-            var startNumber = 1L
-            var mediaTemplate = ""
-            var initTemplate = ""
-            var representationBandwidth = 0
-            var representationId = ""
-
-            // Collect all Representations from the first video AdaptationSet.
-            // Structure: MPD > Period > AdaptationSet (contentType=video) > Representation
-            data class RepresentationInfo(val id: String, val bandwidth: Int, val initTemplate: String, val mediaTemplate: String, val timescale: Long, val segmentDuration: Long, val startNumber: Long)
-            val representations = mutableListOf<RepresentationInfo>()
-            val timelineSegments = mutableListOf<Pair<Long, Long>>()  // (t, d) pairs
-
-            var inAdaptationSet = false
-            var inVideoAdaptationSet = false
-            var inRepresentation = false
-            var inSegmentTemplate = false
-            var inSegmentTimeline = false
-            var currentRepBandwidth = 0
-            var currentRepId = ""
-            var currentInitTemplate = ""
-            var currentMediaTemplate = ""
-            var currentTimescale = 1L
-            var currentSegDuration = 0L
-            var currentStartNumber = 1L
-            var currentTimelineSegments = mutableListOf<Pair<Long, Long>>()
-
-            var eventType = xpp.eventType
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                when (eventType) {
-                    XmlPullParser.START_TAG -> when (xpp.name) {
-                        "MPD" -> {
-                            isDynamic = xpp.getAttributeValue(null, "type")?.equals("dynamic", ignoreCase = true) == true
-                            val mup = xpp.getAttributeValue(null, "minimumUpdatePeriod")
-                            if (mup != null) minimumUpdatePeriodMs = parsePtDuration(mup)
-                            val ast = xpp.getAttributeValue(null, "availabilityStartTime")
-                            if (ast != null) availabilityStartTimeMs = parseIso8601ToMs(ast)
-                        }
-                        "AdaptationSet" -> {
-                            inAdaptationSet = true
-                            val contentType = xpp.getAttributeValue(null, "contentType")
-                                ?: xpp.getAttributeValue(null, "mimeType") ?: ""
-                            inVideoAdaptationSet = contentType.contains("video", ignoreCase = true)
-                        }
-                        "Representation" -> if (inVideoAdaptationSet) {
-                            inRepresentation = true
-                            currentRepBandwidth = xpp.getAttributeValue(null, "bandwidth")?.toIntOrNull() ?: 0
-                            currentRepId = xpp.getAttributeValue(null, "id") ?: ""
-                            currentInitTemplate = initTemplate
-                            currentMediaTemplate = mediaTemplate
-                            currentTimescale = timescale
-                            currentSegDuration = segmentDuration
-                            currentStartNumber = startNumber
-                            currentTimelineSegments = mutableListOf()
-                        }
-                        "SegmentTemplate" -> {
-                            inSegmentTemplate = true
-                            val ts = xpp.getAttributeValue(null, "timescale")?.toLongOrNull() ?: 1L
-                            val sd = xpp.getAttributeValue(null, "duration")?.toLongOrNull() ?: 0L
-                            val sn = xpp.getAttributeValue(null, "startNumber")?.toLongOrNull() ?: 1L
-                            val it = xpp.getAttributeValue(null, "initialization") ?: ""
-                            val mt = xpp.getAttributeValue(null, "media") ?: ""
-                            if (inRepresentation) {
-                                currentTimescale = ts; currentSegDuration = sd; currentStartNumber = sn
-                                currentInitTemplate = it; currentMediaTemplate = mt
-                            } else {
-                                timescale = ts; segmentDuration = sd; startNumber = sn
-                                initTemplate = it; mediaTemplate = mt
-                            }
-                        }
-                        "SegmentTimeline" -> inSegmentTimeline = true
-                        "S" -> if (inSegmentTimeline) {
-                            val t = xpp.getAttributeValue(null, "t")?.toLongOrNull()
-                                ?: (currentTimelineSegments.lastOrNull()?.let { it.first + it.second } ?: 0L)
-                            val d = xpp.getAttributeValue(null, "d")?.toLongOrNull() ?: 0L
-                            val r = xpp.getAttributeValue(null, "r")?.toIntOrNull() ?: 0
-                            var tCurrent = t
-                            repeat(r + 1) {
-                                currentTimelineSegments += tCurrent to d
-                                tCurrent += d
-                            }
-                        }
-                    }
-                    XmlPullParser.END_TAG -> when (xpp.name) {
-                        "Representation" -> if (inVideoAdaptationSet && inRepresentation) {
-                            representations += RepresentationInfo(
-                                id = currentRepId,
-                                bandwidth = currentRepBandwidth,
-                                initTemplate = currentInitTemplate,
-                                mediaTemplate = currentMediaTemplate,
-                                timescale = currentTimescale,
-                                segmentDuration = currentSegDuration,
-                                startNumber = currentStartNumber
-                            )
-                            if (currentTimelineSegments.isNotEmpty()) {
-                                timelineSegments.clear()
-                                timelineSegments += currentTimelineSegments
-                            }
-                            inRepresentation = false
-                        }
-                        "AdaptationSet" -> { inAdaptationSet = false; inVideoAdaptationSet = false }
-                        "SegmentTemplate" -> inSegmentTemplate = false
-                        "SegmentTimeline" -> inSegmentTimeline = false
-                    }
-                }
-                eventType = xpp.next()
-            }
-
-            // Pick the median-bandwidth representation (same policy as HLS variant selection).
-            val rep = representations.sortedBy { it.bandwidth }.getOrNull(representations.size / 2)
-                ?: throw IOException("No video representations found in MPD.")
-
-            val resolvedInit: String? = rep.initTemplate.takeIf { it.isNotEmpty() }
-                ?.replace("\$RepresentationID\$", rep.id)
-                ?.replace("\$Bandwidth\$", rep.bandwidth.toString())
-                ?.let { resolveRelativeUrl(baseUrl, it) }
-
-            val ts = rep.timescale.takeIf { it > 0L } ?: 1L
-            val mediaSegments: List<RemoteHlsSegment> = if (timelineSegments.isNotEmpty()) {
-                // SegmentTimeline mode: each (t, d) pair is one segment.
-                timelineSegments.mapIndexed { index, (t, d) ->
-                    val number = rep.startNumber + index
-                    val uri = rep.mediaTemplate
-                        .replace("\$RepresentationID\$", rep.id)
-                        .replace("\$Bandwidth\$", rep.bandwidth.toString())
-                        .replace("\$Number\$", number.toString())
-                        .replace("\$Time\$", t.toString())
-                        .let { resolveRelativeUrl(baseUrl, it) }
-                    RemoteHlsSegment(uri = uri, durationMs = if (ts > 0L) d * 1000L / ts else d)
-                }
-            } else if (rep.segmentDuration > 0L) {
-                // Fixed-duration mode: compute number from wall clock and availabilityStartTime.
-                val nowMs = System.currentTimeMillis()
-                val elapsedSecs = ((nowMs - availabilityStartTimeMs) / 1000L).coerceAtLeast(0L)
-                val totalSegments = elapsedSecs * ts / rep.segmentDuration
-                val windowSegments = (effectiveDepthMs / 1000L * ts / rep.segmentDuration + 2L).toInt()
-                val firstNumber = (totalSegments - windowSegments).coerceAtLeast(rep.startNumber)
-                (firstNumber..totalSegments).map { number ->
-                    val uri = rep.mediaTemplate
-                        .replace("\$RepresentationID\$", rep.id)
-                        .replace("\$Bandwidth\$", rep.bandwidth.toString())
-                        .replace("\$Number\$", number.toString())
-                        .let { resolveRelativeUrl(baseUrl, it) }
-                    RemoteHlsSegment(uri = uri, durationMs = rep.segmentDuration * 1000L / ts)
-                }
-            } else {
-                emptyList()
-            }
-
-            return ParsedDashManifest(
-                isDynamic = isDynamic,
-                minimumUpdatePeriodMs = minimumUpdatePeriodMs,
-                initSegmentUrl = resolvedInit,
-                mediaSegments = mediaSegments
+        private fun dashSnapshotPlaylist(lease: TimeshiftWindowLease<DashSegmentItem>): String =
+            buildDashSnapshotPlaylist(
+                targetDurationSeconds = lease.items.maxOf { ((it.durationMs + 999L) / 1000L).toInt().coerceAtLeast(1) },
+                segments = dashSnapshotPlaylistSegments(lease.items.map { it.initFile to it.file }, lease.items.map { it.durationMs })
             )
-        }
-
-        /** Parses ISO 8601 duration strings like `PT2.5S`, `PT1M30S`, `P1DT2H`. */
-        private fun parsePtDuration(value: String): Long {
-            val upper = value.uppercase(Locale.ROOT)
-            if (!upper.startsWith("P")) return 5_000L
-            var ms = 0L
-            val afterP = upper.removePrefix("P")
-            val (datePart, timePart) = if (afterP.contains('T')) {
-                afterP.substringBefore('T') to afterP.substringAfter('T')
-            } else {
-                afterP to ""
-            }
-            Regex("""(\d+(?:\.\d+)?)D""").find(datePart)?.groupValues?.get(1)?.toDoubleOrNull()?.let { ms += (it * 86_400_000).toLong() }
-            Regex("""(\d+(?:\.\d+)?)H""").find(timePart)?.groupValues?.get(1)?.toDoubleOrNull()?.let { ms += (it * 3_600_000).toLong() }
-            Regex("""(\d+(?:\.\d+)?)M""").find(timePart)?.groupValues?.get(1)?.toDoubleOrNull()?.let { ms += (it * 60_000).toLong() }
-            Regex("""(\d+(?:\.\d+)?)S""").find(timePart)?.groupValues?.get(1)?.toDoubleOrNull()?.let { ms += (it * 1_000).toLong() }
-            return ms.takeIf { it > 0L } ?: 5_000L
-        }
-
-        /** Parses an ISO 8601 datetime string to milliseconds since epoch, best-effort. */
-        private fun parseIso8601ToMs(value: String): Long = runCatching {
-            java.time.OffsetDateTime.parse(value).toInstant().toEpochMilli()
-        }.getOrDefault(0L)
     }
-
-    private data class ParsedDashManifest(
-        val isDynamic: Boolean,
-        val minimumUpdatePeriodMs: Long,
-        val initSegmentUrl: String?,
-        val mediaSegments: List<RemoteHlsSegment>
-    )
 
     private companion object {
         private const val PROGRESSIVE_CHUNK_MS = 2_000L
+        private const val PLAYBACK_TAP_ATTACH_POLL_MS = 250L
+        private const val SHARED_HLS_POLL_MS = 500L
         private const val PROGRESSIVE_READ_BUFFER_SIZE = 65_536
         private const val MAX_PROGRESSIVE_RETRIES = 10
+        private const val PROGRESSIVE_EOF_RECONNECT_DELAY_MS = 500L
         private const val MAX_HLS_CONSECUTIVE_ERRORS = 10
         private const val MAX_DASH_CONSECUTIVE_ERRORS = 10
         private const val MAX_RETRY_DELAY_MS = 30_000L
         private const val HLS_ERROR_RETRY_DELAY_MS = 2_000L
         private const val DASH_ERROR_RETRY_DELAY_MS = 2_000L
         private const val MIN_FREE_DISK_BYTES = 200L * 1024 * 1024  // 200 MB
+        private const val FREE_SPACE_CHECK_INTERVAL_MS = 1_000L
+        private const val MAX_REMEMBERED_DASH_SEGMENTS = 4_096
     }
 }

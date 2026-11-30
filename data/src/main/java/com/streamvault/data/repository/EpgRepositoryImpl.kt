@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import android.util.Log
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.preferences.PreferencesRepository
@@ -9,6 +10,9 @@ import com.streamvault.data.local.entity.ProgramBrowseEntity
 import com.streamvault.data.local.entity.ProgramEntity
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.mapper.toEntity
+import com.streamvault.data.parser.XmltvIngestionLimits
+import com.streamvault.data.parser.XmltvLimitExceeded
+import com.streamvault.data.parser.XmltvLimitKind
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.remote.http.HttpRequestProfile
 import com.streamvault.data.remote.http.useCancellableResponse
@@ -65,7 +69,8 @@ class EpgRepositoryImpl @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val providerCapabilityResolver: ProviderCapabilityResolver? = null,
     private val retryAfterStore: EpgRetryAfterStore? = null,
-    private val externalScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val externalScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val channelDao: ChannelDao? = null
 ) : EpgRepository {
 
     private suspend fun shiftMsFor(providerId: Long): Long =
@@ -88,10 +93,17 @@ class EpgRepositoryImpl @Inject constructor(
 
     companion object {
         private const val MAX_EPG_SIZE_BYTES = NetworkTimeoutConfig.EPG_MAX_SIZE_BYTES
+        private const val BYTES_PER_MIB = 1_048_576L
         private const val EPG_PROGRAM_BATCH_SIZE = 5_000
+        internal const val PROGRAM_DELETE_CHUNK_ROWS = 5_000
+
+        /** Channels per swap transaction; also keeps `IN (...)` well under SQLite's 999 bound args. */
+        internal const val PROGRAM_SWAP_CHANNEL_CHUNK = 100
         private const val NOW_AND_NEXT_LOOKBACK_MS = 60L * 60L * 1000L
         private const val NOW_AND_NEXT_LOOKAHEAD_MS = 2L * 60L * 60L * 1000L
         private const val NOW_AND_NEXT_REFRESH_INTERVAL_MS = 60L * 1000L
+        private const val PROVIDER_XMLTV_DEFAULT_TIMEZONE = "UTC"
+        internal const val EMPTY_GUIDE_MESSAGE = "EPG contained no programmes; kept the existing guide"
 
         private fun String.escapeSqlLike(escape: Char = '\\'): String =
             this.replace("$escape", "$escape$escape")
@@ -119,15 +131,21 @@ class EpgRepositoryImpl @Inject constructor(
     ): Flow<Map<String, List<Program>>> {
         if (channelIds.isEmpty()) return flowOf(emptyMap())
         val chunks = channelIds.chunked(500)
-        if (chunks.size == 1) {
-            return preferencesRepository.epgTimeShiftMinutes(providerId).flatMapLatest { minutes ->
-                val offsetMs = minutes * 60_000L
+        return preferencesRepository.epgTimeShiftMinutes(providerId).flatMapLatest { minutes ->
+            val offsetMs = minutes * 60_000L
+            if (chunks.size == 1) {
                 programDao.getForChannels(providerId, channelIds, startTime - offsetMs, endTime - offsetMs)
                     .map { entities -> entities.map { it.toDomain().shifted(offsetMs) }.groupBy { it.channelId } }
+            } else {
+                // Stay reactive for large guides: combine the chunked Room flows.
+                combine(chunks.map { chunk ->
+                    programDao.getForChannels(providerId, chunk, startTime - offsetMs, endTime - offsetMs)
+                }) { arrays ->
+                    arrays.flatMap { it.toList() }
+                        .map { it.toDomain().shifted(offsetMs) }
+                        .groupBy { it.channelId }
+                }
             }
-        }
-        return flow {
-            emit(getProgramsForChannelsSnapshot(providerId, channelIds, startTime, endTime))
         }
     }
 
@@ -276,11 +294,24 @@ class EpgRepositoryImpl @Inject constructor(
                     ))
                 }
                 val stagingProviderId = -providerId
+                // Provider XMLTV has no per-provider timezone policy. Stalker portals report a device
+                // timezone; everything else follows the XMLTV convention that an offset-less
+                // timestamp is UTC instead of silently dropping the programme.
                 val providerTimezoneId = (providerCapabilityResolver?.snapshot(providerId)?.configuration as? StalkerConfig)
                     ?.device
                     ?.timezone
                     ?.trim()
                     ?.takeIf(String::isNotEmpty)
+                    ?: PROVIDER_XMLTV_DEFAULT_TIMEZONE
+                // OkHttp may already have removed transport gzip, so the outer bound uses the
+                // decompressed ceiling; the inner bound still caps gzip payloads we inflate ourselves.
+                val ingestionLimits = XmltvIngestionLimits(maxRawBytes = MAX_EPG_SIZE_BYTES)
+                // Panel-wide xmltv.php files often cover far more channels than this account
+                // carries. Keep only programmes the guide can actually show for this provider.
+                val knownGuideKeys = loadKnownGuideKeys(providerId)
+                var stagedProgramCount = 0
+                var skippedProgramCount = 0
+                val stagedChannelIds = LinkedHashSet<String>()
                 val batch = ArrayList<ProgramEntity>(EPG_PROGRAM_BATCH_SIZE)
                 suspend fun flushBatch() {
                     if (batch.isEmpty()) return
@@ -323,33 +354,37 @@ class EpgRepositoryImpl @Inject constructor(
                         retryAfterStore?.clear(providerId, epgUrl)
                         val contentLength = response.header("Content-Length")?.toLongOrNull() ?: -1L
                         if (contentLength > MAX_EPG_SIZE_BYTES) {
-                            return@withLock Result.error("EPG file too large (${contentLength / 1_048_576}MB)")
+                            return@withLock Result.error(
+                                "EPG file too large (${contentLength / BYTES_PER_MIB} MB; limit ${MAX_EPG_SIZE_BYTES / BYTES_PER_MIB} MB)"
+                            )
                         }
 
                         val body = response.body ?: return@withLock Result.error("Empty EPG response")
 
-                        transactionRunner.inTransaction {
-                            programDao.deleteByProvider(stagingProviderId)
-                        }
+                        clearProgrammes(stagingProviderId)
 
                         body.byteStream().use { rawStream ->
                             // Let OkHttp negotiate/decompress standard gzip responses. We still
                             // inspect the bytes so download-style URLs that return raw `.gz`
                             // payloads without transparent decompression continue to work.
-                            val limitedStream = object : FilterInputStream(rawStream) {
-                                private var bytesRead = 0L
-                                override fun read(): Int {
-                                    if (bytesRead >= MAX_EPG_SIZE_BYTES) throw IOException("EPG response too large (>200 MB)")
-                                    return super.read().also { if (it >= 0) bytesRead++ }
-                                }
-                                override fun read(b: ByteArray, off: Int, len: Int): Int {
-                                    if (bytesRead >= MAX_EPG_SIZE_BYTES) throw IOException("EPG response too large (>200 MB)")
-                                    return super.read(b, off, len).also { if (it > 0) bytesRead += it }
-                                }
-                            }
-                            xmltvParser.maybeDecompressGzip(epgUrl, limitedStream).use { xmlInput ->
+                            openLimitedXmltvInput(rawStream, epgUrl, xmltvParser, ingestionLimits).use { xmlInput ->
                                 xmltvParser.parseStreaming(xmlInput, timezoneId = providerTimezoneId) { program ->
+                                    if (knownGuideKeys != null &&
+                                        program.channelId !in knownGuideKeys &&
+                                        program.channelId.trim() !in knownGuideKeys
+                                    ) {
+                                        skippedProgramCount++
+                                        return@parseStreaming
+                                    }
+                                    if (stagedProgramCount >= ingestionLimits.maxProgrammes) {
+                                        throw XmltvLimitExceeded(
+                                            XmltvLimitKind.PROGRAMMES,
+                                            ingestionLimits.maxProgrammes.toLong()
+                                        )
+                                    }
                                     batch.add(program.copy(providerId = stagingProviderId).toEntity())
+                                    stagedChannelIds += program.channelId
+                                    stagedProgramCount++
                                     if (batch.size >= EPG_PROGRAM_BATCH_SIZE) {
                                         flushBatch()
                                     }
@@ -359,24 +394,94 @@ class EpgRepositoryImpl @Inject constructor(
                     }
 
                     flushBatch()
-
-                    transactionRunner.inTransaction {
-                        programDao.deleteByProvider(providerId)
-                        programDao.moveToProvider(stagingProviderId, providerId)
+                    if (skippedProgramCount > 0) {
+                        Log.d(
+                            "EpgRepository",
+                            "EPG for provider $providerId: skipped $skippedProgramCount programmes for channels not in the catalog"
+                        )
                     }
+
+                    if (stagedProgramCount == 0) {
+                        // An empty or fully unparseable feed (e.g. `<tv></tv>` while the panel
+                        // regenerates its guide) must not wipe the guide we already have.
+                        Log.w("EpgRepository", "EPG for provider $providerId contained no programmes; keeping the existing guide")
+                        clearProgrammes(stagingProviderId)
+                        return@withLock Result.error(EMPTY_GUIDE_MESSAGE)
+                    }
+
+                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds)
 
                     Result.success(Unit)
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
-                    programDao.deleteByProvider(stagingProviderId)
-                    if (e is IOException && e.message?.contains("too large", ignoreCase = true) == true) {
-                        Result.error("EPG response exceeded 200 MB limit", e)
+                    clearProgrammes(stagingProviderId)
+                    if (e is XmltvLimitExceeded) {
+                        Result.error(
+                            "EPG ${e.kind.label} exceeded safety limit (${formatXmltvLimit(e.kind, e.maximum)})",
+                            e
+                        )
                     } else {
                         Result.error("Failed to refresh EPG: ${e.message}", e)
                     }
                 }
             }
         }
+
+    /** Deletes every row of [providerId] in bounded statements so no write holds the DB for long. */
+    private suspend fun clearProgrammes(providerId: Long) {
+        while (programDao.deleteByProviderChunk(providerId, PROGRAM_DELETE_CHUNK_ROWS) >= PROGRAM_DELETE_CHUNK_ROWS) {
+            yield()
+        }
+    }
+
+    /**
+     * Publishes a fully staged guide. Downloading and parsing already happened into staging rows
+     * (written in short batch transactions), so this only moves rows. It runs one short
+     * transaction per group of channels: each one replaces those channels' live programmes with the
+     * staged ones, so a reader sees every channel either fully old or fully new, never empty. If
+     * the swap stops part way, unswapped channels keep their old guide and the leftover staging
+     * rows are cleared by the next refresh. Channels the new feed no longer lists are removed last.
+     */
+    private suspend fun swapStagedGuide(
+        stagingProviderId: Long,
+        providerId: Long,
+        stagedChannelIds: Collection<String>
+    ) {
+        val previousChannelIds = programDao.getChannelIdsForProvider(providerId)
+        stagedChannelIds.chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
+            transactionRunner.inTransaction {
+                programDao.deleteForChannels(providerId, channels)
+                programDao.moveChannelsToProvider(stagingProviderId, providerId, channels)
+            }
+            yield()
+        }
+        val staged = stagedChannelIds.toHashSet()
+        previousChannelIds.filterNot(staged::contains).chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
+            programDao.deleteForChannels(providerId, channels)
+            yield()
+        }
+    }
+
+    private suspend fun loadKnownGuideKeys(providerId: Long): Set<String>? {
+        val entries = channelDao?.getGuideSyncEntriesByProvider(providerId).orEmpty()
+        // Without a catalog (first sync, or no channel DAO in tests) keep the previous
+        // behaviour and import everything rather than dropping the whole guide.
+        if (entries.isEmpty()) return null
+        val keys = HashSet<String>(entries.size * 2)
+        entries.forEach { entry ->
+            entry.epgChannelId?.let { raw ->
+                if (raw.isNotEmpty()) keys += raw
+                raw.trim().takeIf(String::isNotEmpty)?.let(keys::add)
+            }
+            entry.streamId.takeIf { it > 0L }?.let { keys += it.toString() }
+        }
+        return keys.takeIf { it.isNotEmpty() }
+    }
+
+    private fun formatXmltvLimit(kind: XmltvLimitKind, limit: Long): String = when (kind) {
+        XmltvLimitKind.RAW_BYTES, XmltvLimitKind.DECOMPRESSED_BYTES -> "${limit / BYTES_PER_MIB} MB"
+        else -> limit.toString()
+    }
 
     override suspend fun clearOldPrograms(beforeTime: Long) {
         programDao.deleteOld(beforeTime)

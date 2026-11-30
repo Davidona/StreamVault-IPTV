@@ -250,7 +250,7 @@ fun LiveGuideGridRow(
                 ) {
                     val markers = remember(windowStart, windowEnd, markerStepMs) {
                         buildList {
-                            val firstMarker = windowStart - (windowStart % markerStepMs)
+                            val firstMarker = liveGuideFirstMarker(windowStart, markerStepMs)
                             var marker = firstMarker
                             while (marker <= windowEnd) {
                                 add(marker)
@@ -273,9 +273,12 @@ fun LiveGuideGridRow(
                             Text(labels.noSchedule, color = OnSurfaceDim)
                         }
                     } else {
-                        programs.forEach { program ->
+                        // Start order is the D-pad order; each cell is clipped at the next cell's start.
+                        val orderedPrograms = remember(programs) { programs.sortedBy { it.startTime } }
+                        orderedPrograms.forEachIndexed { index, program ->
                             LiveGuideProgramItem(
                                 program = program,
+                                nextProgramStart = orderedPrograms.getOrNull(index + 1)?.startTime,
                                 density = density,
                                 transparentOverlay = transparentOverlay,
                                 windowStart = windowStart,
@@ -301,7 +304,8 @@ fun LiveGuideProgramItem(
     windowEnd: Long,
     totalTimelineWidth: Dp,
     onClick: () -> Unit,
-    onFocused: () -> Unit
+    onFocused: () -> Unit,
+    nextProgramStart: Long? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val now = currentLiveGuideNow()
@@ -323,7 +327,16 @@ fun LiveGuideProgramItem(
         GuideDensity.COMFORTABLE -> 48.dp
         GuideDensity.CINEMATIC -> 56.dp
     }
-    val itemWidth = (totalTimelineWidth * widthRatio).coerceAtLeast(minimumItemWidth)
+    val nextStartDp = nextProgramStart?.let { next ->
+        val nextRatio = ((max(next, windowStart) - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
+        (totalTimelineWidth * nextRatio).value
+    }
+    val itemWidth = liveGuideCellWidthDp(
+        naturalWidthDp = (totalTimelineWidth * widthRatio).value,
+        minimumWidthDp = minimumItemWidth.value,
+        startDp = itemStart.value,
+        nextStartDp = nextStartDp
+    ).dp
     val isCompactCell = itemWidth < 148.dp
     val isVeryCompactCell = itemWidth < 116.dp
     val outerVerticalPadding = when (density) {
@@ -424,3 +437,20 @@ fun LiveGuideProgramItem(
         }
     }
 }
+
+/**
+ * Width of a programme cell. Short programmes are widened to [minimumWidthDp] so they stay
+ * focusable, but never past the next programme's start: overlapping focusable cells skew the
+ * geometric D-pad search. A programme squeezed below 1dp stays a 1dp sliver rather than vanishing.
+ */
+internal fun liveGuideCellWidthDp(
+    naturalWidthDp: Float,
+    minimumWidthDp: Float,
+    startDp: Float,
+    nextStartDp: Float?
+): Float {
+    val widened = maxOf(naturalWidthDp, minimumWidthDp)
+    val room = nextStartDp?.let { it - startDp } ?: return widened
+    return minOf(widened, room).coerceAtLeast(1f)
+}
+

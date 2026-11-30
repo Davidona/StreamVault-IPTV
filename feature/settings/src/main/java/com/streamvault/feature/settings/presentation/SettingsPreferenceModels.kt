@@ -140,6 +140,7 @@ data class SettingsPreferenceSnapshot(
     val playerRefreshRateMatchingEnabled: Boolean = true,
     val preventStandbyDuringPlayback: Boolean,
     val zapAutoRevert: Boolean,
+    val invertLiveZapDirection: Boolean = false,
     val autoPlayNextEpisode: Boolean,
     val autoCheckAppUpdates: Boolean,
     val autoDownloadAppUpdates: Boolean,

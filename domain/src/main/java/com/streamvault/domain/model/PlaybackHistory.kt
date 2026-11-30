@@ -5,7 +5,7 @@ data class PlaybackHistory(
     val contentId: Long,
     val contentType: ContentType,
     val providerId: Long,
-    /** Provider/catalog identity used by backup restore; not persisted in playback history. */
+    /** Stable provider/catalog key (`playback_history.remote_content_id`, schema v95); never a local Room id. */
     val remoteContentId: String? = null,
     /** Stable provider/catalog identity of the parent series for episode history. */
     val remoteSeriesId: String? = null,

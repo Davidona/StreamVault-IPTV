@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -44,6 +45,7 @@ import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.OnSurfaceDim
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.LocalAppSpacing
 
 /** One focus and activation target shared by touch, keyboard, and remote controls. */
 @Composable
@@ -64,6 +66,7 @@ internal fun SettingsActionSurface(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (overview) colors.groupSurface else AppColors.current.surfaceElevated,
             focusedContainerColor = colors.focusedSurface,
+            pressedContainerColor = colors.focusedSurface,
             disabledContainerColor = colors.groupSurface.copy(alpha = 0.58f)
         ),
         border = ClickableSurfaceDefaults.border(
@@ -149,7 +152,9 @@ public fun SwitchSettingsRow(
     indent: Dp = 0.dp,
     modifier: Modifier = Modifier,
 ) {
-    val colors = SettingsDesignTokens.colors(AppColors.current)
+    val palette = AppColors.current
+    val colors = SettingsDesignTokens.colors(palette)
+    val spacing = LocalAppSpacing.current
     SettingsActionSurface(
         onClick = { onCheckedChange(!checked) },
         enabled = enabled,
@@ -159,26 +164,29 @@ public fun SwitchSettingsRow(
         }
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = SettingsDesignTokens.explanatoryRowMinHeight)
-            .padding(start = SettingsDesignTokens.space16 + indent, end = SettingsDesignTokens.space16,
-                top = SettingsDesignTokens.space8, bottom = SettingsDesignTokens.space8),
-            horizontalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space16), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            .padding(start = spacing.md + indent, end = spacing.md,
+                top = spacing.xs, bottom = spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.md), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis,
                     color = if (enabled) colors.primaryText else colors.disabledText)
-                if (value.isNotBlank()) Text(value, style = MaterialTheme.typography.bodySmall,
+                if (value.isNotBlank()) Text(value, style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 5, overflow = TextOverflow.Ellipsis,
                     color = if (enabled) colors.secondaryText else colors.disabledText)
             }
             Switch(checked = checked, onCheckedChange = null, enabled = enabled,
                 thumbContent = if (checked) ({
                     androidx.tv.material3.Icon(Icons.Rounded.Check, contentDescription = null,
-                        tint = colors.accent, modifier = Modifier.size(14.dp))
+                        tint = palette.brandStrong, modifier = Modifier.size(14.dp))
                 }) else null,
                 colors = androidx.compose.material3.SwitchDefaults.colors(
-                    checkedTrackColor = colors.accent,
-                    checkedThumbColor = com.streamvault.core.ui.design.contentOnColor(colors.accent),
-                    uncheckedTrackColor = colors.canvas,
-                    uncheckedThumbColor = colors.secondaryText,
-                    uncheckedBorderColor = colors.secondaryText.copy(alpha = 0.55f)
+                    checkedTrackColor = palette.brandStrong,
+                    checkedThumbColor = palette.canvas,
+                    uncheckedTrackColor = palette.textSecondary,
+                    uncheckedThumbColor = palette.canvas,
+                    uncheckedBorderColor = Color.Transparent,
+                    disabledUncheckedBorderColor = Color.Transparent,
                 ))
         }
     }

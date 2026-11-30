@@ -29,14 +29,14 @@ class TraktHistoryApiTest {
             assertEquals(Instant.parse("2026-10-11T12:00:00Z").toEpochMilli(), page.entries[0].watchedAtMs)
             assertEquals(TraktMediaIdentity.EpisodeId(1396, 0, 3), page.entries[1].media)
             val request = server.takeRequest()
-            assertEquals("/sync/history?page=2&limit=100", request.path)
+            assertEquals("/sync/history?page=2&limit=250", request.path)
             assertEquals("GET", request.method)
             assertEquals("Bearer test-access", request.getHeader("Authorization"))
             assertEquals("client", request.getHeader("trakt-api-key"))
         }
     }
 
-    @Test fun `missing pagination header uses raw row count even if every row is skipped`() = runBlocking {
+    @Test fun `missing page count reads past a short page even if every row is skipped`() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody(List(100) { "{}" }.joinToString(",", "[", "]")))
             server.enqueue(MockResponse().setBody("[]"))

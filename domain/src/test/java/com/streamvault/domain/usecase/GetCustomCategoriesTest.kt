@@ -7,6 +7,7 @@ import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.model.VirtualCategoryIds
 import com.streamvault.domain.model.VirtualGroup
+import com.streamvault.domain.repository.ChannelPage
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import kotlinx.coroutines.flow.Flow
@@ -175,14 +176,14 @@ class GetCustomCategoriesTest {
         override fun getChannels(providerId: Long): Flow<List<Channel>> = error("Not used in test")
         override fun getChannelCount(providerId: Long): Flow<Int> = error("Not used in test")
         override fun getChannelsByCategory(providerId: Long, categoryId: Long): Flow<List<Channel>> = error("Not used in test")
-        override fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<List<Channel>> = error("Not used in test")
+        override fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<ChannelPage> = error("Not used in test")
         override fun getChannelsByNumber(providerId: Long, categoryId: Long): Flow<List<Channel>> = error("Not used in test")
         override fun getChannelsWithoutErrors(providerId: Long, categoryId: Long): Flow<List<Channel>> = error("Not used in test")
         override fun getChannelsWithoutErrorsPage(providerId: Long, categoryId: Long, limit: Int): Flow<List<Channel>> = error("Not used in test")
         override suspend fun getChannelsByCategoryPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel> = error("Not used in test")
         override suspend fun getChannelsWithoutErrorsPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel> = error("Not used in test")
         override fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>> = error("Not used in test")
-        override fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<List<Channel>> = error("Not used in test")
+        override fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<ChannelPage> = error("Not used in test")
         override fun getCategories(providerId: Long): Flow<List<com.streamvault.domain.model.Category>> = error("Not used in test")
         override suspend fun getCategoriesSnapshot(providerId: Long): List<com.streamvault.domain.model.Category> =
             error("Not used in test")

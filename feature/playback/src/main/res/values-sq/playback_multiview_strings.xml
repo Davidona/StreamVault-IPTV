@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">E rëndë</string>
     <string name="multiview_thermal_critical">Kritike</string>
     <string name="multiview_low_memory_warning">Presioni i kujtesës është i lartë. Vendet shtesë qëndrojnë në pritje derisa riprodhimi të stabilizohet.</string>
+    <string name="multiview_controls_title">Kontrollet e ekranit të ndarë</string>
+    <string name="multiview_standby_active">Gatishmëria është aktive</string>
+    <string name="multiview_presets_heading">Paracaktimet</string>
+    <string name="multiview_preset_label_count">Paracaktimi %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Zgjidhni një kategori, pastaj një kanal</string>
+    <string name="multiview_search_categories_hint">Kërko kategori…</string>
+    <string name="multiview_search_channels_hint">Kërko kanale…</string>
+    <string name="multiview_no_categories">Nuk u gjetën kategori</string>
+    <string name="multiview_no_channels">Nuk u gjetën kanale</string>
+    <string name="multiview_replace_back">Prapa</string>
+    <string name="multiview_held_provider_limit">I mbajtur për shkak të kufirit të lidhjeve të ofruesit (maks. transmetime: %1$d).</string>
+    <string name="multiview_held_device_policy">I mbajtur nga politika «%1$s» për këtë nivel pajisjeje.</string>
+    <string name="multiview_throttled_thermal">Presioni termik e detyroi ekranin e ndarë t’i mbajë vendet shtesë në gatishmëri.</string>
+    <string name="multiview_throttled_load">Ngarkesa e vazhdueshme e detyroi ekranin e ndarë të ulë dekoduesit aktivë në këtë pajisje.</string>
+    <string name="multiview_reco_thermal">Pajisja është nën presion termik. Mbajeni ekranin e ndarë në modalitetin «%1$s» dhe kufizoni riprodhimin aktiv në %2$d vende.</string>
+    <string name="multiview_reco_load">Ngarkesa e vazhdueshme e dekodimit është e lartë. Vendet në gatishmëri i mbrojnë pajisjet më të dobëta Android TV nga ngecjet.</string>
+    <string name="multiview_reco_stabilizing">Riprodhimi po stabilizohet. Ekrani i ndarë do të rikthejë më shumë vende aktive kur të qetësohen kuadrot e humbura dhe ngarkimi.</string>
+    <string name="multiview_reco_healthy">Telemetria është në rregull. Kjo pajisje e përballon ngarkesën aktuale të ekranit të ndarë.</string>
+    <string name="multiview_tier_low">E ulët</string>
+    <string name="multiview_tier_mid">Mesatare</string>
+    <string name="multiview_tier_high">E lartë</string>
 </resources>

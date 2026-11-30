@@ -6,10 +6,10 @@ import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.EpgProgrammeDao
 import com.streamvault.data.local.dao.EpisodeDao
-import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProgramReminderDao
 import com.streamvault.data.local.dao.SearchHistoryDao
+import com.streamvault.data.local.dao.UserContentBindingDao
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,7 +31,7 @@ class DatabaseMaintenanceManager @Inject constructor(
     private val programDao: ProgramDao,
     private val epgProgrammeDao: EpgProgrammeDao,
     private val episodeDao: EpisodeDao,
-    private val favoriteDao: FavoriteDao,
+    private val userContentBindingDao: UserContentBindingDao,
     private val programReminderDao: ProgramReminderDao,
     private val searchHistoryDao: SearchHistoryDao,
     private val providerWorkLocks: ProviderWorkLockRegistry
@@ -55,9 +55,9 @@ class DatabaseMaintenanceManager @Inject constructor(
         val deletedPrograms = programDao.deleteOld(oldProgramThreshold)
         val deletedExternalProgrammes = epgProgrammeDao.deleteOld(oldProgramThreshold)
         val deletedOrphanEpisodes = episodeDao.deleteOrphans()
-        val deletedStaleFavorites = favoriteDao.deleteMissingLiveFavorites() +
-            favoriteDao.deleteMissingMovieFavorites() +
-            favoriteDao.deleteMissingSeriesFavorites()
+        // Orphaned user rows get a grace period instead of a next-day purge: a later sync may
+        // re-add the item and the binder re-points them (docs/review/PLAN-stable-content-identity.md §4).
+        val purgedOrphans = userContentBindingDao.purgeExpiredOrphans(now, ORPHAN_GRACE_MILLIS)
 
         val statsBeforeVacuum = collectStorageStats()
         val vacuumNeeded = shouldVacuum(statsBeforeVacuum)
@@ -74,7 +74,9 @@ class DatabaseMaintenanceManager @Inject constructor(
             deletedPrograms = deletedPrograms,
             deletedExternalProgrammes = deletedExternalProgrammes,
             deletedOrphanEpisodes = deletedOrphanEpisodes,
-            deletedStaleFavorites = deletedStaleFavorites,
+            deletedStaleFavorites = purgedOrphans.favorites,
+            deletedOrphanHistory = purgedOrphans.history,
+            deletedOrphanChannelPreferences = purgedOrphans.channelPreferences,
             vacuumRan = vacuumRan,
             statsBeforeVacuum = statsBeforeVacuum,
             statsAfterVacuum = statsAfterVacuum,
@@ -191,7 +193,10 @@ class DatabaseMaintenanceManager @Inject constructor(
         val deletedPrograms: Int,
         val deletedExternalProgrammes: Int = 0,
         val deletedOrphanEpisodes: Int,
+        /** Favorites purged after the orphan grace period. */
         val deletedStaleFavorites: Int,
+        val deletedOrphanHistory: Int = 0,
+        val deletedOrphanChannelPreferences: Int = 0,
         val vacuumRan: Boolean,
         val statsBeforeVacuum: DatabaseStorageStats,
         val statsAfterVacuum: DatabaseStorageStats,
@@ -228,5 +233,7 @@ class DatabaseMaintenanceManager @Inject constructor(
         private const val MIN_RECLAIMABLE_BYTES = 32L * 1024 * 1024
         private const val MIN_DATABASE_BYTES = 128L * 1024 * 1024
         private const val RECLAIMABLE_PERCENT_THRESHOLD = 20L
+        /** Orphans are purged after this long, and only after a later successful sync of their section. */
+        internal const val ORPHAN_GRACE_MILLIS = 30L * MILLIS_PER_DAY
     }
 }

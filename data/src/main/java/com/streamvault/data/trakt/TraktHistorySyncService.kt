@@ -8,6 +8,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.trakt.*
 import kotlinx.coroutines.CancellationException
@@ -43,24 +44,32 @@ class TraktHistorySyncService @Inject constructor(
                 fun sameAccount() = account.state.value.connected && account.state.value.username == owner
                 val entries = mutableListOf<TraktHistoryEntry>()
                 var skipped = 0
-                for (page in 1..50) {
+                for (page in 1..MAX_REMOTE_HISTORY_PAGES) {
                     if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.ACCOUNT_CHANGED)
                     when (val result = source.history(page)) {
                         is TraktHistoryResult.Success -> {
-                            if (result.history.page != page || result.history.entries.size > 100) {
+                            val remotePage = result.history
+                            if (remotePage.page != page || remotePage.entries.size > TRAKT_HISTORY_PAGE_SIZE ||
+                                remotePage.skippedEntries !in 0..(TRAKT_HISTORY_PAGE_SIZE - remotePage.entries.size)
+                            ) {
                                 return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.READ_FAILED)
                             }
-                            entries += result.history.entries
-                            skipped += result.history.skippedEntries
-                            if (!result.history.hasMore) break
-                            if (page == 50) return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.READ_LIMIT)
+                            val totalRows = entries.size + skipped + remotePage.entries.size + remotePage.skippedEntries
+                            if (totalRows > MAX_REMOTE_HISTORY_ROWS ||
+                                (remotePage.hasMore && page == MAX_REMOTE_HISTORY_PAGES)
+                            ) {
+                                return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.READ_LIMIT)
+                            }
+                            entries += remotePage.entries
+                            skipped += remotePage.skippedEntries
+                            if (!remotePage.hasMore) break
                         }
                         else -> return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.READ_FAILED)
                     }
                 }
-                val index = TraktHistoryIndex(entries)
                 if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.ACCOUNT_CHANGED)
-                val identities = entries.map { it.media }.distinct()
+                val index = TraktHistoryIndex(entries)
+                val identities = entries.mapTo(linkedSetOf()) { it.media }
                 val movieIds = identities.filterIsInstance<TraktMediaIdentity.MovieId>().map { it.tmdbId }
                 val showIds = identities.filterIsInstance<TraktMediaIdentity.EpisodeId>().map { it.showTmdbId }.distinct()
                 val movieRows = movieIds.chunked(400).flatMap { movies.getByTmdbIdsSync(it) }.groupBy { it.tmdbId }
@@ -86,7 +95,7 @@ class TraktHistorySyncService @Inject constructor(
                                 .map { it.toDomain() }.also { episodeCache[show.id] = it }
                             localEpisodes.filter { TraktMediaIdentityResolver.episode(show, it) == identity }.map { episode ->
                                 PlaybackHistory(contentId = episode.id, contentType = ContentType.SERIES_EPISODE,
-                                    providerId = episode.providerId, title = "${show.name} - ${episode.title}",
+                                    providerId = episode.providerId, title = "${show.name} - ${episode.titleOrCode()}",
                                     posterUrl = episode.coverUrl ?: show.posterUrl, streamUrl = episode.streamUrl,
                                     totalDurationMs = episode.durationSeconds.toLong() * 1000, seriesId = show.id,
                                     seasonNumber = episode.seasonNumber, episodeNumber = episode.episodeNumber,
@@ -113,6 +122,7 @@ class TraktHistorySyncService @Inject constructor(
                 var hasMoreLocalRows = firstLocalRows.size > LOCAL_HISTORY_PAGE_SIZE
                 val localEpisodes = mutableMapOf<Long, List<com.streamvault.domain.model.Episode>>()
                 val newestByIdentity = linkedMapOf<TraktMediaIdentity, TraktHistoryUpload>()
+                val coverageToleranceByIdentity = mutableMapOf<TraktMediaIdentity, Long>()
                 var unresolvedLocal = 0
                 while (localRows.isNotEmpty()) {
                     if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(
@@ -163,6 +173,8 @@ class TraktHistorySyncService @Inject constructor(
                             val existing = newestByIdentity[identity]
                             if (existing == null || upload.watchedAtMs > existing.watchedAtMs) {
                                 newestByIdentity[identity] = upload
+                                coverageToleranceByIdentity[identity] =
+                                    TraktHistoryIndex.scrobbleCoverageToleranceMs(row.totalDurationMs)
                             }
                         }
                     }
@@ -177,7 +189,10 @@ class TraktHistorySyncService @Inject constructor(
                     localOffset += localRows.size
                     hasMoreLocalRows = localRows.size == LOCAL_HISTORY_PAGE_SIZE
                 }
-                val missingEvents = newestByIdentity.values.filterNot { index.contains(it.media, it.watchedAtMs) }
+                // A scrobbled play is recorded when STOP is sent, before lastWatchedAt stops moving.
+                val missingEvents = newestByIdentity.values.filterNot {
+                    index.contains(it.media, it.watchedAtMs, coverageToleranceByIdentity[it.media] ?: 0L)
+                }
                 val uploadBatch = missingEvents.take(MAX_UPLOADS_PER_SYNC)
                 if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(
                     TraktSyncFailure.ACCOUNT_CHANGED, imported, uploaded)
@@ -208,6 +223,9 @@ class TraktHistorySyncService @Inject constructor(
     }
 
     private companion object {
+        // Cover Trakt's published history allowance. Also allow 100-item responses and an empty final probe.
+        const val MAX_REMOTE_HISTORY_ROWS = 100_000
+        const val MAX_REMOTE_HISTORY_PAGES = 1_001
         const val LOCAL_HISTORY_PAGE_SIZE = 5_000
         const val MAX_UPLOADS_PER_SYNC = 100
     }

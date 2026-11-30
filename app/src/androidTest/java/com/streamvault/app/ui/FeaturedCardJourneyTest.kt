@@ -118,7 +118,7 @@ class FeaturedCardJourneyTest {
                     for ((label, route) in (if (settingsOnly) emptyList() else listOf("Movies" to "movies", "Series" to "series"))) {
                         prefs.setVodFeaturedMode(route == "series", if (route == "series") VodFeaturedMode.UP_NEXT.name else VodFeaturedMode.CONTINUE_WATCHING.name)
                         click(label)
-                        check(device.wait(Until.hasObject(By.descStartsWith("streamvault.destination:$route")), 15000))
+                        check(device.wait(Until.hasObject(By.res(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("streamvault.destination:$route") + ".*"))), 15000))
                         check(device.wait(Until.hasObject(By.text(if (route == "series") "Up next" else "Continue watching")), 15000)) { "Featured card missing: $route" }
                         capture("${theme.storageValue}_${route}_default")
                         click("Home")
@@ -210,7 +210,7 @@ class FeaturedCardJourneyTest {
                     }
                     for ((label, route) in listOf(movies to "movies", series to "series")) {
                         click(label)
-                        check(device.wait(Until.hasObject(By.descStartsWith("streamvault.destination:$route")), 15000))
+                        check(device.wait(Until.hasObject(By.res(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("streamvault.destination:$route") + ".*"))), 15000))
                         SystemClock.sleep(1500)
                         capture("rtl_${language}_${route}")
                     }

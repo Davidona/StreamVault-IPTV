@@ -78,15 +78,15 @@ class SportsProgrammeClassifierTest {
         val fightCard = classify("UFC 330: Main Card")
 
         assertThat(liveRace.eventType).isEqualTo(SportsEventType.LIVE_EVENT)
-        assertThat(liveRace.session).isEqualTo("Sprint Qualifying")
+        assertThat(liveRace.session).isEqualTo(SportsSession.Parsed(SportsSessionKind.SPRINT_QUALIFYING))
         assertThat(golfRound.sport).isEqualTo(SportType.GOLF)
-        assertThat(golfRound.session).isEqualTo("Day 2")
+        assertThat(golfRound.session).isEqualTo(SportsSession.Parsed(SportsSessionKind.DAY, 2))
         assertThat(golfRound.competitors).isEmpty()
         assertThat(tennisRound.eventType).isEqualTo(SportsEventType.SCHEDULED_EVENT)
-        assertThat(tennisRound.session).isEqualTo("Quarterfinals")
+        assertThat(tennisRound.session).isEqualTo(SportsSession.Parsed(SportsSessionKind.QUARTERFINALS))
         assertThat(tennisRound.competitors).isEmpty()
         assertThat(fightCard.sport).isEqualTo(SportType.MMA)
-        assertThat(fightCard.session).isEqualTo("Main Card")
+        assertThat(fightCard.session).isEqualTo(SportsSession.Parsed(SportsSessionKind.MAIN_CARD))
         assertThat(fightCard.competitors).isEmpty()
     }
 
@@ -213,9 +213,9 @@ class SportsProgrammeClassifierTest {
         assertThat(bundesligaRound.competitors)
             .containsExactly("Eintracht Frankfurt", "Koln")
             .inOrder()
-        assertThat(bundesligaRound.session).isEqualTo("Etapa 6")
+        assertThat(bundesligaRound.session).isEqualTo(SportsSession.Parsed(SportsSessionKind.ETAPA, 6))
         assertThat(tennisQuarterfinal.sport).isEqualTo(SportType.TENNIS)
-        assertThat(tennisQuarterfinal.session).isEqualTo("Quarterfinal 4")
+        assertThat(tennisQuarterfinal.session).isEqualTo(SportsSession.Parsed(SportsSessionKind.QUARTERFINAL_NUMBERED, 4))
         assertThat(tennisQuarterfinal.competitors).isEmpty()
     }
 

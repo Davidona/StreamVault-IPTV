@@ -31,6 +31,9 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val liveChannelNumberingMode get() = preferencesRepository.liveChannelNumberingMode
     internal val liveVariantObservations get() = preferencesRepository.liveVariantObservations
     internal val parentalControlLevel get() = preferencesRepository.parentalControlLevel
+    internal val hasParentalPin get() = preferencesRepository.hasParentalPin
+    internal suspend fun verifyParentalPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
+    internal fun parentalPinLockoutRemainingMs(): Long = preferencesRepository.parentalPinLockoutRemainingMs()
     internal val playerAudioDecoderMode get() = preferencesRepository.playerAudioDecoderMode
     internal val playerAudioOutputPreference get() = preferencesRepository.playerAudioOutputPreference
     internal val playerAudioVideoOffsetMs get() = preferencesRepository.playerAudioVideoOffsetMs
@@ -75,6 +78,7 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val remoteShortcutPreferences get() = preferencesRepository.remoteShortcutPreferences
     internal val vodVariantObservations get() = preferencesRepository.vodVariantObservations
     internal val zapAutoRevert get() = preferencesRepository.zapAutoRevert
+    internal val invertLiveZapDirection get() = preferencesRepository.invertLiveZapDirection
 
     internal fun getAspectRatioForChannel(channelId: Long) =
         preferencesRepository.getAspectRatioForChannel(channelId)

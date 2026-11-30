@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">I-refresh</string>
     <string name="plugins_save_configuration">I-save</string>
 <string name="welcome_dont_ask_again">Huwag na akong tanungin muli</string>
+    <string name="downloads_delete_failed">Hindi ma-delete ang download.</string>
+    <string name="downloads_resume_failed">Hindi ma-resume ang download.</string>
+    <string name="download_folder_permission_failed">Hindi mapanatili ang access sa folder na ito. Pumili ng ibang folder.</string>
+    <string name="plugins_install_url_dialog_subtitle">Ilagay ang direktang APK URL. I-do-download ito ng StreamVault at bubuksan ang installer.</string>
+    <string name="plugins_apk_url_label">URL ng plugin APK</string>
+    <string name="plugins_installing">Ini-install...</string>
+    <string name="plugins_download_and_install">I-download at i-install</string>
+    <string name="plugins_settings_need_attention">May ilang setting ng plugin na kailangang suriin bago i-save.</string>
+    <string name="plugins_actions_title">Mga aksyon</string>
+    <string name="plugins_enter_apk_url">Maglagay muna ng URL ng plugin APK</string>
+    <string name="plugins_preparing_installer">Inihahanda ang plugin installer...</string>
+    <string name="plugins_preparing_apk">Inihahanda ang napiling APK...</string>
+    <string name="plugins_installer_opened">Nabuksan ang plugin installer</string>
+    <string name="plugins_activating">Ina-activate ang %1$s...</string>
+    <string name="plugins_deactivating">Dini-deactivate ang %1$s...</string>
+    <string name="plugins_review_settings">Suriin ang mga naka-highlight na setting ng plugin</string>
+    <string name="plugins_operation_running">Tumatakbo pa ang operasyon ng plugin</string>
 </resources>

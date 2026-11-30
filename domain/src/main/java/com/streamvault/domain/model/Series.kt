@@ -46,7 +46,11 @@ enum class SeriesCatalogOrigin {
 
 data class Season(
     val seasonNumber: Int,
-    val name: String = "Season $seasonNumber",
+    /**
+     * The provider's own season name, or null when it has none. The UI then shows its localized
+     * "Season N" label for [seasonNumber]; the data layer never invents an English name.
+     */
+    val name: String? = null,
     val coverUrl: String? = null,
     val episodes: List<Episode> = emptyList(),
     val airDate: String? = null,
@@ -88,3 +92,9 @@ data class Episode(
         require(lastWatchedAt >= 0) { "lastWatchedAt must be non-negative" }
     }
 }
+
+/**
+ * The provider's own title, or a language-neutral "S1E3" code when the provider sent none (the
+ * stored title is blank then; UI that can reach resources shows a localized "Episode N" instead).
+ */
+fun Episode.titleOrCode(): String = title.ifBlank { "S${seasonNumber}E${episodeNumber}" }

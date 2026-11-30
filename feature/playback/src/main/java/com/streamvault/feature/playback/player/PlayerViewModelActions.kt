@@ -12,6 +12,7 @@ import com.streamvault.domain.usecase.ScheduleRecordingCommand
 import com.streamvault.domain.usecase.ScheduleRecordingWindowCommand
 import com.streamvault.feature.playback.R as PlaybackFeatureR
 import com.streamvault.feature.playback.api.CastMediaRequest
+import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.cast.CastMediaRequestBuildResult
 import com.streamvault.feature.playback.cast.CastMediaRequestUnsupportedReason
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
@@ -77,6 +78,42 @@ internal fun PlayerViewModel.observeCastPlaybackEvents() {
     }
 }
 
+/**
+ * Local playback is paused (or never started, for a zap) while a receiver plays. When the
+ * session ends, from the TV or the Cast notification, resume here instead of sitting paused.
+ */
+internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
+    viewModelScope.launch {
+        var castSessionWasActive = false
+        playerCastCoordinator.connectionState.collect { state ->
+            if (state == CastConnectionState.CONNECTED) {
+                castSessionWasActive = true
+            } else if (state == CastConnectionState.DISCONNECTED || state == CastConnectionState.UNAVAILABLE) {
+                // CONNECTING (suspended or resuming) is still the same session, so it is ignored.
+                val resumeHere = castSessionWasActive && castingFromThisPlayer
+                castSessionWasActive = false
+                castingFromThisPlayer = false
+                if (resumeHere) resumeLocalPlaybackAfterCast()
+            }
+        }
+    }
+}
+
+internal fun PlayerViewModel.resumeLocalPlaybackAfterCast() {
+    // Never start audio for a player screen that is not on screen.
+    if (!isLiveUsageScreenActive || !isAppInForeground) return
+    if (currentStreamUrl.isBlank()) return
+    val engineHasMedia = currentResolvedPlaybackUrl.isNotBlank() &&
+        playerEngine.playbackState.value != com.streamvault.player.PlaybackState.IDLE &&
+        playerEngine.playbackState.value != com.streamvault.player.PlaybackState.ERROR
+    if (engineHasMedia) {
+        playerEngine.play()
+    } else {
+        // Zaps made while casting only updated the receiver: start the current channel here.
+        retryStream(currentStreamUrl, currentChannelFlow.value?.epgChannelId)
+    }
+}
+
 private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
     if (event is CastPlaybackEvent.MediaLoadSucceeded) {
         finishWebhookPlayback()
@@ -87,6 +124,10 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
     if (event is CastPlaybackEvent.RouteSelectionCancelled) {
         castPlaybackReportMode = CastPlaybackReportMode.NONE
         return
+    }
+    if (event is CastPlaybackEvent.MediaLoadSucceeded) {
+        // Only casts this player requested set a report mode; another screen's cast does not.
+        castingFromThisPlayer = true
     }
     val isSuccess = event is CastPlaybackEvent.MediaLoadSucceeded
     if (isSuccess && reportMode == CastPlaybackReportMode.FAILURES_ONLY) {
@@ -111,6 +152,24 @@ fun PlayerViewModel.stopCasting() {
     )
 }
 
+/**
+ * Recordings always capture the live channel. During a catch-up replay [currentStreamUrl] is
+ * the archive URL, so use the channel's own live URL; otherwise keep the playing (possibly
+ * alternate) live URL.
+ */
+internal fun PlayerViewModel.liveRecordingStreamUrl(channel: com.streamvault.domain.model.Channel): String =
+    selectLiveRecordingStreamUrl(
+        isCatchUpPlayback = isCatchUpPlayback(),
+        playingStreamUrl = currentStreamUrl,
+        channelStreamUrl = channel.streamUrl
+    )
+
+internal fun selectLiveRecordingStreamUrl(
+    isCatchUpPlayback: Boolean,
+    playingStreamUrl: String,
+    channelStreamUrl: String
+): String = if (isCatchUpPlayback && channelStreamUrl.isNotBlank()) channelStreamUrl else playingStreamUrl
+
 internal fun recordingFailureMessageRes(error: Result.Error): Int =
     if (error.exception is ExactRecordingAlarmAccessException) {
         R.string.player_recording_exact_alarm_required
@@ -131,15 +190,20 @@ fun PlayerViewModel.startManualRecording() {
                 providerId = currentProviderId,
                 channelId = channel.id,
                 channelName = channel.name,
-                streamUrl = currentStreamUrl,
+                streamUrl = liveRecordingStreamUrl(channel),
                 scheduledStartMs = now,
                 scheduledEndMs = currentProgram.value?.endTime?.takeIf { it > now } ?: (now + 30 * 60_000L),
                 programTitle = currentProgram.value?.title
             )
         )
+        // Playback of another channel holds the only connection: offer to switch to this one and record.
+        if (promptSwitchAndRecordIfBlocked(result, channel)) return@launch
+        val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
         showPlayerNotice(
             message = if (result is Result.Error) {
                 appContext.getString(recordingFailureMessageRes(result))
+            } else if (mayStopEarly) {
+                appContext.getString(R.string.player_recording_started_time_limit_notice, channel.name)
             } else {
                 appContext.getString(R.string.player_recording_started_notice, channel.name)
             },
@@ -177,7 +241,7 @@ fun PlayerViewModel.scheduleRecordingByTime(
                 contentType = currentContentType,
                 providerId = currentProviderId,
                 channel = channel,
-                streamUrl = currentStreamUrl,
+                streamUrl = liveRecordingStreamUrl(channel),
                 startMs = startMs,
                 endMs = endMs,
                 recurrence = recurrence,
@@ -185,9 +249,12 @@ fun PlayerViewModel.scheduleRecordingByTime(
             )
         )
         val title = (result as? Result.Success)?.data?.programTitle ?: channel.name
+        val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
         showPlayerNotice(
             message = if (result is Result.Error) {
                 appContext.getString(recordingFailureMessageRes(result))
+            } else if (mayStopEarly) {
+                appContext.getString(R.string.player_recording_scheduled_time_limit_notice, title)
             } else {
                 recordingScheduledNotice(recurrence, title)
             },
@@ -203,7 +270,7 @@ private fun PlayerViewModel.scheduleRecordingInternal(recurrence: RecordingRecur
                 contentType = currentContentType,
                 providerId = currentProviderId,
                 channel = currentChannel.value,
-                streamUrl = currentStreamUrl,
+                streamUrl = currentChannel.value?.let(::liveRecordingStreamUrl) ?: currentStreamUrl,
                 currentProgram = currentProgram.value,
                 nextProgram = nextProgram.value,
                 recurrence = recurrence
@@ -211,9 +278,12 @@ private fun PlayerViewModel.scheduleRecordingInternal(recurrence: RecordingRecur
         )
         val scheduledItem = (result as? Result.Success)?.data
         val title = scheduledItem?.programTitle ?: currentTitle
+        val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
         showPlayerNotice(
             message = if (result is Result.Error) {
                 appContext.getString(recordingFailureMessageRes(result))
+            } else if (mayStopEarly) {
+                appContext.getString(R.string.player_recording_scheduled_time_limit_notice, title)
             } else {
                 recordingScheduledNotice(recurrence, title)
             },
@@ -269,7 +339,8 @@ internal suspend fun PlayerViewModel.buildCastRequestResult(): PlayerCastRequest
             toPlayerCastRequestResult(
                 playerCastCoordinator.buildFromStreamInfo(
                     streamInfo = streamInfo,
-                    title = mediaTitle.value ?: channel.name,
+                    // The engine's media title can still be the previous channel's right after a zap.
+                    title = channel.name.ifBlank { mediaTitle.value.orEmpty() },
                     subtitle = currentProgram.value?.title,
                     artworkUrl = channel.logoUrl ?: currentArtworkUrl,
                     isLive = true,
@@ -339,7 +410,7 @@ private suspend fun PlayerViewModel.buildSeriesCastRequestResult(): PlayerCastRe
         playerCastCoordinator.buildFromStreamInfo(
             streamInfo = streamInfo,
             title = castTitle,
-            subtitle = episode?.title,
+            subtitle = episode?.title?.takeIf { it.isNotBlank() },
             artworkUrl = currentArtworkUrl ?: episode?.coverUrl ?: series?.posterUrl ?: series?.backdropUrl,
             isLive = false,
             startPositionMs = playerEngine.currentPosition.value

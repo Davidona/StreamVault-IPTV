@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -258,7 +259,7 @@ private fun VodModernShelves(
                     VodActionChip(
                         key = "categories",
                         label = stringResource(R.string.movies_categories_title),
-                        detail = "${rows.size} groups",
+                        detail = pluralStringResource(R.plurals.vod_chip_groups_count, rows.size, rows.size),
                         onClick = { showCategoryPicker = true }
                     )
                 )
@@ -346,7 +347,7 @@ private fun VodClassicCategories(
                     VodActionChip(
                         key = "categories",
                         label = stringResource(R.string.movies_categories_title),
-                        detail = "${rows.size} groups",
+                        detail = pluralStringResource(R.plurals.vod_chip_groups_count, rows.size, rows.size),
                         onClick = { showCategoryPicker = true }
                     )
                 )
@@ -516,26 +517,21 @@ private fun SelectedVodCategory(
     }
 }
 
+@Composable
 private fun unifiedVodFilterChips(): List<SelectionChip> = listOf(
-    SelectionChip(LibraryFilterType.ALL.name, "All"),
-    SelectionChip(LibraryFilterType.FAVORITES.name, "Favorites"),
-    SelectionChip(LibraryFilterType.IN_PROGRESS.name, "Resume"),
-    SelectionChip(LibraryFilterType.UNWATCHED.name, "Unwatched"),
-    SelectionChip(LibraryFilterType.RECENTLY_UPDATED.name, "Recent"),
-    SelectionChip(LibraryFilterType.TOP_RATED.name, "Top Rated")
+    SelectionChip(LibraryFilterType.ALL.name, stringResource(R.string.library_filter_option_all)),
+    SelectionChip(LibraryFilterType.FAVORITES.name, stringResource(R.string.library_filter_option_favorites)),
+    SelectionChip(LibraryFilterType.IN_PROGRESS.name, stringResource(R.string.library_filter_option_resume)),
+    SelectionChip(LibraryFilterType.UNWATCHED.name, stringResource(R.string.library_filter_option_unwatched)),
+    SelectionChip(LibraryFilterType.RECENTLY_UPDATED.name, stringResource(R.string.library_filter_option_recent)),
+    SelectionChip(LibraryFilterType.TOP_RATED.name, stringResource(R.string.library_filter_option_top_rated))
 )
 
+@Composable
 private fun unifiedVodSortChips(): List<SelectionChip> = LibrarySortBy.entries.map { sort ->
     SelectionChip(
         sort.name,
-        when (sort) {
-            LibrarySortBy.LIBRARY -> "Library Order"
-            LibrarySortBy.TITLE -> "A-Z"
-            LibrarySortBy.RELEASE -> "Newest"
-            LibrarySortBy.UPDATED -> "Recently Updated"
-            LibrarySortBy.RATING -> "Rating"
-            LibrarySortBy.WATCH_COUNT -> "Recent Activity"
-        }
+        stringResource(vodSortOptionLabelRes(sort))
     )
 }
 

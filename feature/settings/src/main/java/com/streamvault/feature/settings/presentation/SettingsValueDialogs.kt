@@ -59,10 +59,9 @@ public fun PlaybackTimerPresetDialog(
     }
 }
 
-public fun formatAudioVideoOffsetLabel(offsetMs: Int): String = when {
-    offsetMs > 0 -> "+$offsetMs ms"
-    offsetMs < 0 -> "$offsetMs ms"
-    else -> "0 ms"
+public fun formatAudioVideoOffsetLabel(offsetMs: Int, context: Context): String {
+    val label = context.getString(R.string.settings_audio_video_offset_ms, offsetMs)
+    return if (offsetMs > 0) "+$label" else label
 }
 
 @Composable
@@ -73,6 +72,7 @@ public fun AudioVideoOffsetValueDialog(
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit
 ) {
+    val context = LocalContext.current
     var value by rememberSaveable(initialValue) { mutableStateOf(initialValue.coerceIn(-2_000, 2_000)) }
 
     PremiumDialog(
@@ -83,7 +83,7 @@ public fun AudioVideoOffsetValueDialog(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
-                    text = formatAudioVideoOffsetLabel(value),
+                    text = formatAudioVideoOffsetLabel(value, context),
                     style = MaterialTheme.typography.headlineSmall,
                     color = Primary
                 )

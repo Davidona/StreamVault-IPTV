@@ -49,6 +49,7 @@ import java.util.Base64
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 data class StalkerPlaybackInfo(
     val url: String,
@@ -525,12 +526,17 @@ internal companion object {
         )
     }
 
-    /** Streams one category with bounded row batches for isolated fallback staging. */
+    /**
+     * Streams one category with bounded row batches for isolated fallback staging.
+     * [onTruncated] fires once, after a successful read, when the category was cut at the
+     * transport's page limit; the rows already delivered are the kept partial category.
+     */
     suspend fun streamLiveCategory(
         categoryId: Long,
         batchRows: Int,
         batchBytes: Long,
         onAttemptStart: suspend () -> Unit = {},
+        onTruncated: suspend (StalkerCatalogTruncation) -> Unit = {},
         onMappedBatch: suspend (List<Channel>) -> Unit
     ): Result<Int> = runWithAuthorizedSession { session, _ ->
         val rawCategoryId = resolveRawCategoryId(ContentType.LIVE, categoryId)
@@ -538,11 +544,13 @@ internal companion object {
             ?: return@runWithAuthorizedSession Result.error("Live category $categoryId is unavailable")
         var attempt = 0
         var finalResult: Result<Int>? = null
+        val truncationSink = StalkerCatalogTruncationSink()
         while (finalResult == null) {
             // Each retry gets a new staging session only after the previous pipeline has
             // drained its consumer and returned, so no failed rows can cross attempts.
             onAttemptStart()
-            val result = runStalkerLivePipeline(
+            truncationSink.clear()
+            val result = withContext(truncationSink) { runStalkerLivePipeline(
                 batchRows = batchRows,
                 batchBytes = batchBytes,
                 localWork = {},
@@ -559,7 +567,7 @@ internal companion object {
                     val channels = items.mapNotNull(::toChannel)
                     if (channels.isNotEmpty()) onMappedBatch(channels)
                 }
-            )
+            ) }
             val error = (result as? Result.Error)?.exception
             val retryable = error is StalkerApiError.Transport ||
                 (error is StalkerApiError.Server && (error.httpStatus ?: 500) >= 500)
@@ -570,6 +578,8 @@ internal companion object {
                 attempt++
             }
         }
+        val truncation = truncationSink.truncation
+        if (finalResult is Result.Success && truncation != null) onTruncated(truncation)
         requireNotNull(finalResult)
     }
 
@@ -1782,10 +1792,9 @@ is Result.Success -> {
         sharedAuthMutexes.withLock(authMutexKey()) {
             val cachedSession = sessionCache
             val cachedProfile = accountProfileCache
-            if (cachedSession != null && cachedProfile != null &&
-                !cachedSession.isExpired() &&
-                cachedProfile.expirationDate?.let { it > System.currentTimeMillis() } != false
-            ) {
+            // Session reuse follows the session's own expiry and token rejection, not the account's
+            // billing date: portals send "0" or stale past dates for accounts that still work.
+            if (cachedSession != null && cachedProfile != null && !cachedSession.isExpired()) {
                 return@withLock Result.success(cachedSession to cachedProfile)
             }
             if (cachedSession != null || cachedProfile != null) {
@@ -1805,9 +1814,7 @@ is Result.Success -> {
                 sharedAuthFailureCache.remove(authCacheKey(), failure)
             }
             sharedAuthCache[authCacheKey()]?.let { cachedAuth ->
-                if (!cachedAuth.session.isExpired() &&
-                    cachedAuth.profile.expirationDate?.let { it > System.currentTimeMillis() } != false
-                ) {
+                if (!cachedAuth.session.isExpired()) {
                     sessionCache = cachedAuth.session
                     accountProfileCache = cachedAuth.profile
                     api.restoreSession(cachedAuth.session, currentDeviceProfile())
@@ -1819,9 +1826,7 @@ is Result.Success -> {
 
             if (providerId > 0L) {
                 sharedPortalAuthCache[portalIdentityKey()]?.let { cachedAuth ->
-                    if (!cachedAuth.session.isExpired() &&
-                        cachedAuth.profile.expirationDate?.let { it > System.currentTimeMillis() } != false
-                    ) {
+                    if (!cachedAuth.session.isExpired()) {
                         sessionCache = cachedAuth.session
                         accountProfileCache = cachedAuth.profile
                         sharedAuthCache[authCacheKey()] = cachedAuth
@@ -2792,7 +2797,7 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
                 }
                 Season(
                     seasonNumber = season.seasonNumber.coerceAtLeast(0),
-                    name = season.name.ifBlank { "Season ${season.seasonNumber}" },
+                    name = season.name.takeIf(String::isNotBlank),
                     coverUrl = season.coverUrl,
                     episodes = episodes,
                     episodeCount = episodes.size
@@ -2844,7 +2849,7 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
             ?: directStreamUrl.orEmpty()
         return Episode(
             id = numericId,
-            title = title.ifBlank { "Episode $fallbackEpisodeNumber" },
+            title = title.orEmpty(),
             episodeNumber = episodeNumber.coerceAtLeast(1),
             seasonNumber = seasonNumber.takeIf { it > 0 } ?: fallbackSeasonNumber.coerceAtLeast(1),
             streamUrl = resolvedStreamUrl,

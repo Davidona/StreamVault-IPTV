@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Malubha</string>
     <string name="multiview_thermal_critical">Kritikal</string>
     <string name="multiview_low_memory_warning">Mataas ang presyon sa memorya. Mananatili sa standby ang mga dagdag na slot hanggang sa maging stable ang playback.</string>
+    <string name="multiview_controls_title">Mga Kontrol ng Split Screen</string>
+    <string name="multiview_standby_active">Aktibo ang standby</string>
+    <string name="multiview_presets_heading">Mga Preset</string>
+    <string name="multiview_preset_label_count">Preset %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Pumili ng kategorya, pagkatapos ay ng channel</string>
+    <string name="multiview_search_categories_hint">Maghanap ng mga kategorya…</string>
+    <string name="multiview_search_channels_hint">Maghanap ng mga channel…</string>
+    <string name="multiview_no_categories">Walang nahanap na kategorya</string>
+    <string name="multiview_no_channels">Walang nahanap na channel</string>
+    <string name="multiview_replace_back">Bumalik</string>
+    <string name="multiview_held_provider_limit">Pinigilan dahil sa limitasyon ng koneksyon ng provider (pinakamaraming stream: %1$d).</string>
+    <string name="multiview_held_device_policy">Pinigilan ng patakarang %1$s para sa antas ng device na ito.</string>
+    <string name="multiview_throttled_thermal">Pinilit ng thermal pressure ang Split Screen na ilagay sa standby ang mga karagdagang slot.</string>
+    <string name="multiview_throttled_load">Pinilit ng tuloy-tuloy na load ang Split Screen na bawasan ang mga aktibong decoder sa device na ito.</string>
+    <string name="multiview_reco_thermal">Nasa thermal pressure ang device. Panatilihin ang Split Screen sa %1$s mode at limitahan ang aktibong pag-play sa %2$d slot.</string>
+    <string name="multiview_reco_load">Mataas ang tuloy-tuloy na decode load. Poprotektahan ng mga standby slot ang mas mahihinang Android TV device mula sa pagkautal.</string>
+    <string name="multiview_reco_stabilizing">Nagiging matatag ang pag-play. Ibabalik ng Split Screen ang mas maraming aktibong slot kapag humupa na ang mga nalaktawang frame at buffering.</string>
+    <string name="multiview_reco_healthy">Maayos ang runtime telemetry. Kaya ng device na ito ang kasalukuyang load ng Split Screen.</string>
+    <string name="multiview_tier_low">Mababa</string>
+    <string name="multiview_tier_mid">Katamtaman</string>
+    <string name="multiview_tier_high">Mataas</string>
 </resources>

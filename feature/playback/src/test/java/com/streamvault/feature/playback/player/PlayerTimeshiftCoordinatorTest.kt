@@ -4,9 +4,13 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.player.PlayerEngine
+import com.streamvault.player.timeshift.LiveTimeshiftState
 import com.streamvault.player.timeshift.TimeshiftConfig
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 import org.mockito.kotlin.never
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 
@@ -14,7 +18,7 @@ class PlayerTimeshiftCoordinatorTest {
 
     @Test
     fun `live stream starts rewind with resolved channel key`() {
-        val engine = mock<PlayerEngine>()
+        val engine = engine()
         val coordinator = PlayerTimeshiftCoordinator(PlayerEngineCoordinator(engine))
         val streamInfo = StreamInfo(url = "https://provider.example/live.m3u8")
         var preparing = false
@@ -48,7 +52,7 @@ class PlayerTimeshiftCoordinatorTest {
 
     @Test
     fun `catch up stream is detached without starting rewind`() {
-        val engine = mock<PlayerEngine>()
+        val engine = engine()
         val coordinator = PlayerTimeshiftCoordinator(PlayerEngineCoordinator(engine))
 
         coordinator.startOrStop(
@@ -116,4 +120,54 @@ class PlayerTimeshiftCoordinatorTest {
             org.mockito.kotlin.any()
         )
     }
+
+    @Test
+    fun `switching rewind off while behind live returns to live before detaching`() {
+        val engine = engine(LiveTimeshiftState(supported = true, currentOffsetFromLiveMs = 30_000L))
+        val coordinator = PlayerTimeshiftCoordinator(PlayerEngineCoordinator(engine))
+
+        coordinator.startOrStop(
+            request = disabledLiveRequest(),
+            onUnavailable = {},
+            onPreparing = {}
+        )
+
+        inOrder(engine) {
+            verify(engine).seekToLiveEdge()
+            verify(engine).stopLiveTimeshift()
+        }
+    }
+
+    @Test
+    fun `switching rewind off at the live edge does not re-prepare live`() {
+        val engine = engine(LiveTimeshiftState(supported = true, currentOffsetFromLiveMs = 0L))
+        val coordinator = PlayerTimeshiftCoordinator(PlayerEngineCoordinator(engine))
+
+        coordinator.startOrStop(
+            request = disabledLiveRequest(),
+            onUnavailable = {},
+            onPreparing = {}
+        )
+
+        verify(engine, never()).seekToLiveEdge()
+        verify(engine).stopLiveTimeshift()
+    }
+
+    private fun engine(state: LiveTimeshiftState = LiveTimeshiftState()): PlayerEngine = mock {
+        on { timeshiftState } doReturn MutableStateFlow(state)
+    }
+
+    private fun disabledLiveRequest() = PlayerTimeshiftCoordinator.Request(
+        contentType = ContentType.LIVE,
+        enabled = false,
+        streamClassLabel = "Live",
+        config = TimeshiftConfig(enabled = false),
+        streamInfoOverride = StreamInfo(url = "https://provider.example/live.m3u8"),
+        currentResolvedStreamInfo = null,
+        currentResolvedPlaybackUrl = "",
+        currentStreamUrl = null,
+        playbackTitle = "Channel",
+        currentTitle = "Channel",
+        channelKey = "channel-42"
+    )
 }

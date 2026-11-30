@@ -48,6 +48,8 @@ data class WebhookDeliveryResult(
     val category: WebhookDeliveryCategory,
     val httpStatus: Int? = null,
     val retryAfterMs: Long? = null,
+    /** True when no HTTP response arrived (offline, DNS, refused, timeout). */
+    val transportFailure: Boolean = false,
 )
 
 /** One attempt only. Queue ownership, ordering, expiry and retries belong to the dispatcher. */
@@ -87,7 +89,7 @@ class PlaybackWebhookSender(private val now: () -> Instant = { Instant.now() }) 
             }
         } catch (_: IOException) {
             currentCoroutineContext().ensureActive()
-            WebhookDeliveryResult(WebhookDeliveryCategory.RETRYABLE)
+            WebhookDeliveryResult(WebhookDeliveryCategory.RETRYABLE, transportFailure = true)
         }
     }
 

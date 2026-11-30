@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">लाइव टीवी के क्रम की कुछ सेटिंग बहाल नहीं की जा सकीं।</string>
+    <string name="recording_failure_channel_name">विफल रिकॉर्डिंग</string>
+    <string name="recording_failure_channel_description">शेड्यूल की गई रिकॉर्डिंग विफल होने पर अलर्ट</string>
+    <string name="recording_failure_title">रिकॉर्डिंग विफल रही: %1$s</string>
+    <string name="recording_failure_stream_ended">रिकॉर्डिंग के निर्धारित समाप्त होने से पहले स्ट्रीम समाप्त हो गई।</string>
+    <string name="recording_failure_network">स्ट्रीम से कनेक्शन टूट गया या उपलब्ध नहीं है।</string>
+    <string name="recording_failure_storage">पर्याप्त खाली स्टोरेज नहीं था या रिकॉर्डिंग स्थान पर लिखा नहीं जा सका।</string>
+    <string name="recording_failure_access">प्रदाता ने स्ट्रीम तक पहुँच अस्वीकार कर दी या स्ट्रीम लिंक की अवधि समाप्त हो गई।</string>
+    <string name="recording_failure_unsupported">यह स्ट्रीम सुरक्षित है या ऐसे फ़ॉर्मैट में है जिसे रिकॉर्ड नहीं किया जा सकता।</string>
+    <string name="recording_failure_conflict">कोई दूसरी रिकॉर्डिंग इसके साथ ओवरलैप हो रही है।</string>
+    <string name="recording_failure_provider_limit">प्रदाता की कनेक्शन सीमा पूरी हो गई।</string>
+    <string name="recording_failure_unknown">अप्रत्याशित त्रुटि के कारण रिकॉर्डिंग रुक गई।</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">जारी रिकॉर्डिंग: %1$d</string>
+    <string name="recording_service_starting">रिकॉर्डिंग सेवा शुरू हो रही है</string>
+    <string name="recording_service_preparing">रिकॉर्डिंग सेवा तैयार की जा रही है</string>
+    <string name="recording_service_channel_description">सक्रिय रिकॉर्डिंग और शेड्यूलिंग की स्थिति</string>
+    <string name="reminder_channel_name">कार्यक्रम रिमाइंडर</string>
+    <string name="reminder_channel_description">शेड्यूल किए गए लाइव कार्यक्रम शुरू होने से पहले अलर्ट</string>
+    <string name="reminder_notification_title">जल्द शुरू होगा: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s अभी शुरू हो रहा है।</string>
+    <string name="reminder_notification_starts_in">%1$s %2$d मिनट में शुरू होगा।</string>
+    <string name="recording_time_limit_title">रिकॉर्डिंग समय से पहले रुक गई: %1$s</string>
+    <string name="recording_time_limit_body_kept">बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा पूरी हो गई। अब तक रिकॉर्ड किया गया हिस्सा रखा गया है।</string>
+    <string name="recording_time_limit_body_empty">कुछ भी रिकॉर्ड होने से पहले ही बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा पूरी हो गई।</string>
 </resources>

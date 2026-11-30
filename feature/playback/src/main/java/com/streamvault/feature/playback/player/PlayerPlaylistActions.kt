@@ -9,7 +9,9 @@ import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.VirtualCategoryIds
+import com.streamvault.feature.playback.R
 import com.streamvault.domain.repository.ChannelRepository
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -17,6 +19,16 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+
+/** A category shown in the channel list overlay that has not become the zapping list yet. */
+internal data class PlayerOverlayCategoryBrowse(
+    val categoryId: Long,
+    val isVirtual: Boolean,
+    val channels: List<Channel> = emptyList()
+) {
+    fun isFor(categoryId: Long, isVirtual: Boolean): Boolean =
+        this.categoryId == categoryId && this.isVirtual == isVirtual
+}
 
 internal fun PlayerViewModel.observeCombinedLivePlaylist(
     profileId: Long,
@@ -75,7 +87,9 @@ internal fun PlayerViewModel.observeRecentChannels() {
         return
     }
 
-    recentChannelsJob = playbackSessionScope()?.launch {
+    // Playlist context, not playback-session work: a zap (which starts a new session) must not
+    // stop it. prepare() restarts it, and onCleared cancels it.
+    recentChannelsJob = viewModelScope.launch {
         val recentFlow = currentCombinedProfileId?.let { profileId ->
             combinedProviderIdsFlow(profileId)
                 .flatMapLatest { providerIds -> observeRecentLiveIds(effectiveCombinedProviderIds(providerIds), 12) }
@@ -116,7 +130,7 @@ internal fun PlayerViewModel.observeLastVisitedCategory() {
         return
     }
 
-    lastVisitedCategoryJob = playbackSessionScope()?.launch {
+    lastVisitedCategoryJob = viewModelScope.launch {
         val categoriesFlow = currentCombinedProfileId?.let { profileId ->
             combinedProviderIdsFlow(profileId).flatMapLatest { providerIds ->
                 combine(
@@ -124,7 +138,12 @@ internal fun PlayerViewModel.observeLastVisitedCategory() {
                     playerPlaylistCoordinator.getCustomCategories(providerIds)
                 ) { combinedCategories, customCategories ->
                     combinedCategoriesById = combinedCategories.associateBy { it.category.id }
-                    buildCombinedLiveCategories(combinedCategories, customCategories) to null
+                    buildCombinedLiveCategories(
+                        combinedCategories = combinedCategories,
+                        customCategories = customCategories,
+                        recentName = appContext.getString(R.string.player_recent_channels),
+                        allChannelsName = appContext.getString(R.string.player_category_all_channels)
+                    ) to null
                 }
             }
         } ?: combine(
@@ -166,17 +185,13 @@ internal fun PlayerViewModel.observeLastVisitedCategory() {
 fun PlayerViewModel.openLastVisitedCategory() {
     val category = _lastVisitedCategory.value ?: return
     if (currentContentType != ContentType.LIVE) return
+    if (isCategoryParentalLocked(category)) {
+        requestParentalUnlock(PlayerParentalUnlockTarget.LastVisitedCategory(category))
+        return
+    }
 
-    currentCategoryId = category.id
-    activeCategoryIdFlow.value = category.id
-    isVirtualCategory = category.isVirtual
-    loadPlaylist(
-        categoryId = category.id,
-        providerId = currentProviderId,
-        isVirtual = category.isVirtual,
-        initialChannelId = currentContentId
-    )
-    openChannelListOverlay()
+    browseOverlayCategory(categoryId = category.id, isVirtual = category.isVirtual)
+    openChannelListOverlay(preserveCategoryBrowse = true)
 }
 
 internal fun PlayerViewModel.loadPlaylist(
@@ -186,66 +201,14 @@ internal fun PlayerViewModel.loadPlaylist(
     initialChannelId: Long
 ) {
     playlistJob?.cancel()
-    playlistJob = playbackSessionScope()?.launch {
-        val flows = currentCombinedProfileId?.let { profileId ->
-            observeCombinedLivePlaylist(profileId, categoryId)
-        } ?: if (isVirtual) {
-            if (categoryId == VirtualCategoryIds.RECENT) {
-                playbackHistoryCoordinator.recentlyWatchedByProvider(providerId, limit = 24)
-                    .map { history ->
-                        history.asSequence()
-                            .filter { it.contentType == ContentType.LIVE }
-                            .sortedByDescending { it.lastWatchedAt }
-                            .distinctBy { it.contentId }
-                            .map { it.contentId }
-                            .toList()
-                    }
-                    .flatMapLatest { ids ->
-                        if (ids.isEmpty()) flowOf(emptyList())
-                        else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
-                            unsorted.orderedByRequestedRawIds(ids)
-                        }
-                    }
-            } else if (categoryId == VirtualCategoryIds.FAVORITES) {
-                playerPlaylistCoordinator.getFavorites(currentProviderId)
-                    .map { favorites -> favorites.sortedBy { it.position }.map { it.contentId } }
-                    .flatMapLatest { ids ->
-                        if (ids.isEmpty()) flowOf(emptyList())
-                        else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
-                            unsorted.orderedByRequestedRawIds(ids)
-                        }
-                    }
-            } else {
-                val groupId = if (categoryId < 0) -categoryId else categoryId
-                playerPlaylistCoordinator.getFavoritesByGroup(groupId)
-                    .map { favorites -> favorites.sortedBy { it.position }.map { it.contentId } }
-                    .flatMapLatest { ids ->
-                        if (ids.isEmpty()) flowOf(emptyList())
-                        else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
-                            unsorted.orderedByRequestedRawIds(ids)
-                        }
-                    }
-            }
-        } else {
-            playerPlaylistCoordinator.getChannelsByNumber(providerId, categoryId)
-        }
-
-        val orderedFlows = if (isVirtual && categoryId != VirtualCategoryIds.RECENT) {
-            playerPlaylistCoordinator.orderVirtual(providerId, currentCombinedProfileId, categoryId, flows)
-        } else flows
-        combine(orderedFlows, playerPreferencesCoordinator.liveChannelNumberingMode) { channels, numberingMode ->
-            val displayedChannels = when (numberingMode) {
-                ChannelNumberingMode.GROUP -> channels.mapIndexed { index, channel ->
-                    channel.copy(number = index + 1)
-                }
-                ChannelNumberingMode.PROVIDER -> channels
-                ChannelNumberingMode.HIDDEN -> channels.map { it.copy(number = 0) }
-            }
-            numberingMode to displayedChannels.sanitizedChannelsForPlayer()
-        }.collect { (numberingMode, displayedChannels) ->
+    // Outlives zaps so favourites, hidden channels and numbering changes keep updating the list.
+    playlistJob = viewModelScope.launch {
+        observePlaylistChannels(categoryId, providerId, isVirtual).collect { (numberingMode, displayedChannels) ->
             channelNumberingMode = numberingMode
             channelList = displayedChannels
-            currentChannelFlowList.value = displayedChannels
+            if (overlayCategoryBrowse == null) {
+                currentChannelFlowList.value = displayedChannels
+            }
             val targetId = if (currentContentId != -1L) currentContentId else initialChannelId
             if (targetId != -1L) {
                 currentChannelIndex = channelList.indexOfFirst { it.id == targetId }
@@ -261,12 +224,141 @@ internal fun PlayerViewModel.loadPlaylist(
                 displayChannelNumberFlow.value = resolveChannelNumber(channel, currentChannelIndex)
             } else if (displayedChannels.isNotEmpty() && currentContentId != -1L) {
                 showPlayerNotice(
-                    message = "Channel not found in current playlist",
+                    message = appContext.getString(R.string.player_channel_not_found),
                     recoveryType = PlayerRecoveryType.SOURCE,
                     actions = listOf(PlayerNoticeAction.OPEN_GUIDE)
                 )
             }
         }
+    }
+}
+
+/**
+ * Shows [categoryId] in the channel list overlay without touching the zapping list. CH+/CH-,
+ * number entry and Retry keep using the playing channel's category until a browsed channel is
+ * picked ([commitOverlayCategoryBrowse]). Choosing the zapping category again ends the browse.
+ */
+internal fun PlayerViewModel.browseOverlayCategory(categoryId: Long, isVirtual: Boolean) {
+    overlayCategoryBrowseJob?.cancel()
+    overlayCategoryBrowseJob = null
+    activeCategoryIdFlow.value = categoryId
+    if (categoryId == currentCategoryId && isVirtual == isVirtualCategory) {
+        overlayCategoryBrowse = null
+        currentChannelFlowList.value = channelList
+        return
+    }
+    overlayCategoryBrowse = PlayerOverlayCategoryBrowse(categoryId = categoryId, isVirtual = isVirtual)
+    overlayCategoryBrowseJob = viewModelScope.launch {
+        observePlaylistChannels(categoryId, currentProviderId, isVirtual).collect { (_, channels) ->
+            val browse = overlayCategoryBrowse
+            if (browse == null || !browse.isFor(categoryId, isVirtual)) return@collect
+            overlayCategoryBrowse = browse.copy(channels = channels)
+            currentChannelFlowList.value = channels
+        }
+    }
+}
+
+/** Drops an uncommitted browse so the overlay shows the zapping list again. */
+internal fun PlayerViewModel.endOverlayCategoryBrowse() {
+    if (overlayCategoryBrowse == null) return
+    overlayCategoryBrowseJob?.cancel()
+    overlayCategoryBrowseJob = null
+    overlayCategoryBrowse = null
+    activeCategoryIdFlow.value = currentCategoryId
+    currentChannelFlowList.value = channelList
+}
+
+/**
+ * Makes the browsed category the zapping list and plays [channelId] from it. Returns false
+ * when no browse is active or the channel is not in it.
+ */
+internal fun PlayerViewModel.commitOverlayCategoryBrowse(channelId: Long, dismissOverlays: Boolean): Boolean {
+    val browse = overlayCategoryBrowse ?: return false
+    val targetIndex = browse.channels.indexOfFirst { it.id == channelId }
+    if (targetIndex == -1) return false
+    val playingChannelId = currentContentId
+    overlayCategoryBrowseJob?.cancel()
+    overlayCategoryBrowseJob = null
+    overlayCategoryBrowse = null
+    currentCategoryId = browse.categoryId
+    isVirtualCategory = browse.isVirtual
+    activeCategoryIdFlow.value = browse.categoryId
+    channelList = browse.channels
+    currentChannelFlowList.value = browse.channels
+    // The last channel is kept by identity, so it survives the list swap.
+    currentChannelIndex = browse.channels.indexOfFirst { it.id == playingChannelId }
+    changeChannel(targetIndex)
+    if (dismissOverlays) closeOverlays()
+    // Observe the committed category from now on.
+    loadPlaylist(
+        categoryId = browse.categoryId,
+        providerId = currentProviderId,
+        isVirtual = browse.isVirtual,
+        initialChannelId = channelId
+    )
+    return true
+}
+
+private fun PlayerViewModel.observePlaylistChannels(
+    categoryId: Long,
+    providerId: Long,
+    isVirtual: Boolean
+): Flow<Pair<ChannelNumberingMode, List<Channel>>> {
+    val flows = currentCombinedProfileId?.let { profileId ->
+        observeCombinedLivePlaylist(profileId, categoryId)
+    } ?: if (isVirtual) {
+        if (categoryId == VirtualCategoryIds.RECENT) {
+            playbackHistoryCoordinator.recentlyWatchedByProvider(providerId, limit = 24)
+                .map { history ->
+                    history.asSequence()
+                        .filter { it.contentType == ContentType.LIVE }
+                        .sortedByDescending { it.lastWatchedAt }
+                        .distinctBy { it.contentId }
+                        .map { it.contentId }
+                        .toList()
+                }
+                .flatMapLatest { ids ->
+                    if (ids.isEmpty()) flowOf(emptyList())
+                    else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
+                        unsorted.orderedByRequestedRawIds(ids)
+                    }
+                }
+        } else if (categoryId == VirtualCategoryIds.FAVORITES) {
+            playerPlaylistCoordinator.getFavorites(currentProviderId)
+                .map { favorites -> favorites.sortedBy { it.position }.map { it.contentId } }
+                .flatMapLatest { ids ->
+                    if (ids.isEmpty()) flowOf(emptyList())
+                    else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
+                        unsorted.orderedByRequestedRawIds(ids)
+                    }
+                }
+        } else {
+            val groupId = if (categoryId < 0) -categoryId else categoryId
+            playerPlaylistCoordinator.getFavoritesByGroup(groupId)
+                .map { favorites -> favorites.sortedBy { it.position }.map { it.contentId } }
+                .flatMapLatest { ids ->
+                    if (ids.isEmpty()) flowOf(emptyList())
+                    else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
+                        unsorted.orderedByRequestedRawIds(ids)
+                    }
+                }
+        }
+    } else {
+        playerPlaylistCoordinator.getChannelsByNumber(providerId, categoryId)
+    }
+
+    val orderedFlows = if (isVirtual && categoryId != VirtualCategoryIds.RECENT) {
+        playerPlaylistCoordinator.orderVirtual(providerId, currentCombinedProfileId, categoryId, flows)
+    } else flows
+    return combine(orderedFlows, playerPreferencesCoordinator.liveChannelNumberingMode) { channels, numberingMode ->
+        val displayedChannels = when (numberingMode) {
+            ChannelNumberingMode.GROUP -> channels.mapIndexed { index, channel ->
+                channel.copy(number = index + 1)
+            }
+            ChannelNumberingMode.PROVIDER -> channels
+            ChannelNumberingMode.HIDDEN -> channels.map { it.copy(number = 0) }
+        }
+        numberingMode to displayedChannels.sanitizedChannelsForPlayer()
     }
 }
 
@@ -337,7 +429,9 @@ private fun PlayerViewModel.observeRecentLiveIds(providerIds: List<Long>, limit:
 
 private fun buildCombinedLiveCategories(
     combinedCategories: List<com.streamvault.domain.model.CombinedCategory>,
-    customCategories: List<Category>
+    customCategories: List<Category>,
+    recentName: String,
+    allChannelsName: String
 ): List<Category> = buildList {
     val favoritesCategory = customCategories.find { it.id == VirtualCategoryIds.FAVORITES }
     if (favoritesCategory != null) {
@@ -346,7 +440,7 @@ private fun buildCombinedLiveCategories(
     add(
         Category(
             id = VirtualCategoryIds.RECENT,
-            name = "Recent",
+            name = recentName,
             type = ContentType.LIVE,
             isVirtual = true,
             count = 0
@@ -356,7 +450,7 @@ private fun buildCombinedLiveCategories(
     add(
         Category(
             id = ChannelRepository.ALL_CHANNELS_ID,
-            name = "All Channels",
+            name = allChannelsName,
             type = ContentType.LIVE,
             count = combinedCategories.sumOf { it.category.count }
         )

@@ -9,7 +9,9 @@ import com.streamvault.feature.live.navigation.LiveRoutePatterns
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
 import com.streamvault.feature.system.navigation.SystemRoutePatterns
 import com.streamvault.feature.stremio.navigation.StremioRoutePatterns
+import androidx.navigation.NavBackStackEntry
 import java.net.URLDecoder
+import java.net.URLEncoder
 
 internal object AppRoutePatterns {
     const val WELCOME = SystemRoutePatterns.WELCOME
@@ -247,6 +249,43 @@ internal object Routes {
 
     fun parentalControlGroups(providerId: Long): String =
         AppRouteCodec.encode(AppDestination.ParentalControlGroups(providerId))
+}
+
+/**
+ * Rebuilds the concrete route of a back-stack entry. [androidx.navigation.NavDestination.route]
+ * is the registered pattern (for example `live_tv?categoryId={categoryId}`), so it must be filled
+ * with the entry's arguments before it can be passed to [AppRouteCodec.decode].
+ */
+internal fun NavBackStackEntry.concreteRoute(): String? {
+    val pattern = destination.route ?: return null
+    val args = arguments ?: return fillRoutePattern(pattern, emptyMap())
+    val values = args.keySet().associateWith { key ->
+        @Suppress("DEPRECATION")
+        args.get(key)
+    }
+    return fillRoutePattern(pattern, values)
+}
+
+private val ROUTE_PLACEHOLDER = Regex("""\{([^}]+)\}""")
+
+/**
+ * Substitutes `{name}` placeholders in [pattern] with [values]. Query parameters whose
+ * placeholder has no value are dropped; path placeholders without a value are left untouched.
+ */
+internal fun fillRoutePattern(pattern: String, values: Map<String, Any?>): String {
+    val path = pattern.substringBefore('?')
+    val filledPath = ROUTE_PLACEHOLDER.replace(path) { match ->
+        values[match.groupValues[1]]?.toString() ?: match.value
+    }
+    val query = pattern.substringAfter('?', missingDelimiterValue = "")
+    if (query.isBlank()) return filledPath
+    val filledQuery = query.split('&').mapNotNull { parameter ->
+        val placeholder = ROUTE_PLACEHOLDER.matchEntire(parameter.substringAfter('=', ""))
+            ?: return@mapNotNull parameter
+        val value = values[placeholder.groupValues[1]] ?: return@mapNotNull null
+        "${parameter.substringBefore('=')}=${URLEncoder.encode(value.toString(), Charsets.UTF_8.name())}"
+    }
+    return if (filledQuery.isEmpty()) filledPath else "$filledPath?${filledQuery.joinToString("&")}"
 }
 
 private fun String.queryParameters(): Map<String, String> {

@@ -19,8 +19,13 @@ import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
-import com.streamvault.data.util.SeriesPresentationSettings
+import com.streamvault.data.util.VodPresentationSettings
+import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
+import com.streamvault.data.util.findSeriesGroups
+import com.streamvault.data.util.observeVodPresentationSettings
+import com.streamvault.data.util.pageVodGroups
 import com.streamvault.data.util.buildPresentedSeries
+import com.streamvault.data.util.presentSeriesGroup
 import com.streamvault.data.util.seriesLogicalGroupId
 import com.streamvault.domain.model.*
 import com.streamvault.domain.model.LegacyProvider as Provider
@@ -78,7 +83,8 @@ class SeriesRepositoryImpl @Inject constructor(
     private val seriesCategoryHydrationDao: SeriesCategoryHydrationDao,
     private val stalkerRequestCoordinator: StalkerRequestCoordinator,
     private val providerCapabilityResolver: ProviderCapabilityResolver,
-    private val typedProviderClientFactory: TypedProviderClientFactory
+    private val typedProviderClientFactory: TypedProviderClientFactory,
+    private val vodGroupIndex: VodGroupIndex
 ) : SeriesRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
@@ -132,19 +138,7 @@ class SeriesRepositoryImpl @Inject constructor(
     private val repositoryScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO.limitedParallelism(XTREAM_CATEGORY_HYDRATION_CONCURRENCY)
     )
-    private val seriesPresentationSettingsFlow: Flow<SeriesPresentationSettings> = combine(
-        preferencesRepository.vodDuplicateHandlingMode,
-        preferencesRepository.vodVariantPreferenceMode,
-        preferencesRepository.vodVariantSelections,
-        preferencesRepository.vodVariantObservations
-    ) { duplicateHandlingMode, preferenceMode, preferredVariants, observations ->
-        SeriesPresentationSettings(
-            duplicateHandlingMode = duplicateHandlingMode,
-            preferenceMode = preferenceMode,
-            preferredVariants = preferredVariants,
-            observations = observations
-        )
-    }
+    private val seriesPresentationSettingsFlow = preferencesRepository.observeVodPresentationSettings()
 
     override fun getSeries(providerId: Long): Flow<List<Series>> =
         combine(
@@ -357,7 +351,8 @@ class SeriesRepositoryImpl @Inject constructor(
     }
 
     override fun getSeriesByIds(ids: List<Long>): Flow<List<Series>> =
-        seriesDao.getByIds(ids).map { entities -> entities.map { it.toDomain() } }
+        observeInChunks(ids.distinct()) { chunk -> seriesDao.getByIds(chunk) }
+            .map { entities -> entities.map { it.toDomain() } }
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
         combine(
@@ -732,7 +727,7 @@ class SeriesRepositoryImpl @Inject constructor(
                             val seasonMetadata = remoteSeasonMetadataByNumber[seasonNumber]
                             Season(
                                 seasonNumber = seasonNumber,
-                                name = seasonMetadata?.name?.takeIf { it.isNotBlank() } ?: "Season $seasonNumber",
+                                name = seasonMetadata?.name?.takeIf { it.isNotBlank() },
                                 coverUrl = seasonMetadata?.coverUrl,
                                 airDate = seasonMetadata?.airDate,
                                 episodes = episodes,
@@ -748,7 +743,6 @@ class SeriesRepositoryImpl @Inject constructor(
                         .map { (seasonNumber, episodes) ->
                             Season(
                                 seasonNumber = seasonNumber,
-                                name = "Season $seasonNumber",
                                 episodes = episodes,
                                 episodeCount = episodes.size
                             )
@@ -798,7 +792,7 @@ class SeriesRepositoryImpl @Inject constructor(
             Result.success(
                 StreamInfo(
                     url = resolvedStream.url,
-                    title = episode.title,
+                    title = episode.titleOrCode(),
                     headers = resolvedStream.headers,
                     userAgent = resolvedStream.userAgent,
                     playbackTransportPolicy = resolvedStream.playbackTransportPolicy,
@@ -811,9 +805,9 @@ class SeriesRepositoryImpl @Inject constructor(
                     playbackContentKind = PlaybackContentKind.ON_DEMAND
                 )
             )
-        } ?: Result.error("No stream URL available for episode: ${episode.title}")
+        } ?: Result.error("No stream URL available for episode: ${episode.titleOrCode()}")
     } catch (e: Exception) {
-        Result.error(e.message ?: "Failed to resolve stream URL for episode: ${episode.title}", e)
+        Result.error(e.message ?: "Failed to resolve stream URL for episode: ${episode.titleOrCode()}", e)
     }
 
     override suspend fun refreshSeries(providerId: Long): Result<Unit> =
@@ -842,7 +836,6 @@ class SeriesRepositoryImpl @Inject constructor(
             .map { (seasonNumber, seasonEpisodes) ->
                 Season(
                     seasonNumber = seasonNumber,
-                    name = "Season $seasonNumber",
                     episodes = seasonEpisodes,
                     episodeCount = seasonEpisodes.size
                 )
@@ -1106,7 +1099,7 @@ class SeriesRepositoryImpl @Inject constructor(
                         ensureXtreamCategoryLoaded(query.providerId, categoryId, fetchLimit)
                         emitAll(
                             combine(
-                                seriesDao.getByWatchCountCategoryPage(query.providerId, categoryId, fetchLimit, 0),
+                                seriesDao.getByRecentActivityCategoryPage(query.providerId, categoryId, fetchLimit, 0),
                                 preferencesRepository.parentalControlLevel
                             ) { entities, level ->
                                 if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1114,7 +1107,7 @@ class SeriesRepositoryImpl @Inject constructor(
                         )
                     }
                 } ?: combine(
-                    seriesDao.getByWatchCountProviderPage(query.providerId, fetchLimit, 0),
+                    seriesDao.getByRecentActivityProviderPage(query.providerId, fetchLimit, 0),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
                     if (level >= 3) entities.filter { !it.isUserProtected } else entities
@@ -1230,18 +1223,18 @@ class SeriesRepositoryImpl @Inject constructor(
                 .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
                 .mapNotNull { it.seriesId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
                 .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.watchCount } }
+                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
             val filteredResults = applySeriesBrowseQuery(
                 series = searchResults,
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
                 completedSeriesIds = completedSeriesIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedSeries(results, presentationSettings) }
             val items = filteredResults.drop(query.offset).take(query.limit)
 
@@ -1262,7 +1255,13 @@ class SeriesRepositoryImpl @Inject constructor(
             .map { it.contentId }
             .toSet()
 
-        val cursorWindow = if (supportsCursorBrowse(query)) {
+        val useCursor = supportsCursorBrowse(query)
+        val groupBeforePaging = presentationSettings.duplicateHandlingMode != VodDuplicateHandlingMode.SHOW_ALL &&
+            (useCursor || (query.searchQuery.isBlank() && query.filterBy.type == LibraryFilterType.ALL &&
+                query.sortBy == LibrarySortBy.RELEASE))
+        val cursorWindow = if (groupBeforePaging) {
+            fetchGroupedSeriesWindow(query, favoriteIds, presentationSettings)
+        } else if (useCursor) {
             fetchSeriesCursorWindow(query, favoriteIds, presentationSettings)
         } else {
             null
@@ -1287,11 +1286,11 @@ class SeriesRepositoryImpl @Inject constructor(
                 .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
                 .mapNotNull { it.seriesId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
                 .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.watchCount } }
+                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
 
             applySeriesBrowseQuery(
                 series = series,
@@ -1299,7 +1298,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
                 completedSeriesIds = completedSeriesIds,
-                watchCounts = watchCounts
+                lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedSeries(results, presentationSettings) }
                 .drop(query.offset)
                 .take(query.limit)
@@ -1329,11 +1328,11 @@ class SeriesRepositoryImpl @Inject constructor(
                 .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
                 .mapNotNull { it.seriesId }
                 .toSet()
-            val watchCounts = history
+            val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
                 .groupBy { it.seriesId ?: it.contentId }
-                .mapValues { (_, entries) -> entries.maxOf { it.watchCount } }
+                .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
             buildPresentedSeries(
                 applySeriesBrowseQuery(
                     series = series,
@@ -1341,7 +1340,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     favoriteIds = favoriteIds,
                     inProgressIds = inProgressIds,
                     completedSeriesIds = completedSeriesIds,
-                    watchCounts = watchCounts
+                    lastWatchedAtById = lastWatchedAtById
                 ),
                 presentationSettings
             ).size
@@ -1368,7 +1367,7 @@ class SeriesRepositoryImpl @Inject constructor(
     private suspend fun fetchFastSeriesSearchBrowseResult(
         query: LibraryBrowseQuery,
         normalizedSearch: String,
-        presentationSettings: SeriesPresentationSettings
+        presentationSettings: VodPresentationSettings
     ): PagedResult<Series> {
         val ftsQuery = normalizedSearch.toFtsPrefixQuery() ?: return PagedResult(
             items = emptyList(),
@@ -1377,7 +1376,12 @@ class SeriesRepositoryImpl @Inject constructor(
             limit = query.limit
         )
         val includeProtected = if (preferencesRepository.parentalControlLevel.first() >= 3) 0 else 1
-        val pageLimit = query.limit + 1
+        val grouping = presentationSettings.duplicateHandlingMode != VodDuplicateHandlingMode.SHOW_ALL
+        val pageLimit = if (grouping) {
+            ((query.offset.toLong() + query.limit + 1) * MAX_VOD_GROUP_MEMBERS)
+                .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        } else query.limit + 1
+        val rawOffset = if (grouping) 0 else query.offset
         val rows = query.categoryId?.let { categoryId ->
             seriesDao.searchByCategoryPage(
                 providerId = query.providerId,
@@ -1387,7 +1391,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 prefixLike = normalizedSearch.toSqlPrefixLikePattern(),
                 includeProtected = includeProtected,
                 limit = pageLimit,
-                offset = query.offset
+                offset = rawOffset
             )
         } ?: seriesDao.searchPage(
             providerId = query.providerId,
@@ -1396,34 +1400,108 @@ class SeriesRepositoryImpl @Inject constructor(
             prefixLike = normalizedSearch.toSqlPrefixLikePattern(),
             includeProtected = includeProtected,
             limit = pageLimit,
-            offset = query.offset
+            offset = rawOffset
         )
-        val hasMore = rows.size > query.limit
         val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.SERIES.name)
             .first()
             .asSequence()
             .filter { it.groupId == null }
             .map { it.contentId }
             .toSet()
-        val items = rows
-            .take(query.limit)
-            .map { it.toDomain() }
-            .map { series -> if (series.id in favoriteIds) series.copy(isFavorite = true) else series }
-            .let { rawItems -> buildPresentedSeries(rawItems, presentationSettings) }
+        val hiddenCategories = if (grouping && query.categoryId == null) {
+            preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.SERIES).first()
+        } else emptySet()
+        val candidates = rows.filterNot { it.categoryId in hiddenCategories }.map { it.toDomain() }
+            .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+        val presented = buildPresentedSeries(candidates, presentationSettings)
+        val items = presented.drop(if (grouping) query.offset else 0).take(query.limit)
+        val hasMore = if (grouping) presented.size > query.offset + query.limit else rows.size > query.limit
 
         return PagedResult(
             items = items,
-            totalCount = query.offset + items.size + if (hasMore) 1 else 0,
+            totalCount = if (grouping && rows.size < pageLimit) presented.size
+                else query.offset + items.size + if (hasMore) 1 else 0,
             offset = query.offset,
             limit = query.limit,
             hasMoreRemote = hasMore
         )
     }
 
+    /** Pages over stored duplicate groups. Null when the index is unavailable. */
+    private suspend fun indexedSeriesWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings,
+        hideProtected: Boolean,
+        hiddenCategories: Set<Long>
+    ): CursorWindowResult<Series>? {
+        val page = vodGroupIndex.page(
+            ContentType.SERIES,
+            VodGroupPageRequest(
+                providerId = query.providerId,
+                categoryId = query.categoryId,
+                hideProtected = hideProtected,
+                sortBy = query.sortBy.name,
+                hiddenCategoryIds = hiddenCategories,
+                includeLikely = settings.duplicateHandlingMode == VodDuplicateHandlingMode.GROUPED,
+                offset = query.offset,
+                limit = query.limit
+            )
+        ) ?: return null
+        val byId = getSeriesByIds(page.slots.flatMap { it.memberIds }).first().associateBy { it.id }
+        val items = page.slots.mapNotNull { slot ->
+            val members = slot.memberIds.mapNotNull(byId::get)
+                .map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
+            val confidence = slot.confidence
+            when {
+                members.isEmpty() -> null
+                members.size == 1 || confidence == null -> members.first()
+                else -> presentSeriesGroup(members, confidence, settings)
+            }
+        }
+        return CursorWindowResult(items = items, totalVisibleCount = page.totalCount, exhausted = true)
+    }
+
+    private suspend fun fetchGroupedSeriesWindow(
+        query: LibraryBrowseQuery,
+        favoriteIds: Set<Long>,
+        settings: VodPresentationSettings
+    ): CursorWindowResult<Series> {
+        val hideProtected = preferencesRepository.parentalControlLevel.first() >= 3
+        val hiddenCategories = if (query.categoryId == null) {
+            preferencesRepository.getHiddenCategoryIds(query.providerId, ContentType.SERIES).first()
+        } else emptySet()
+        indexedSeriesWindow(query, favoriteIds, settings, hideProtected, hiddenCategories)?.let { return it }
+        val orderedRows = seriesDao.getGroupingRows(query.providerId, query.categoryId, hideProtected, query.sortBy.name)
+            .asSequence()
+            .filterNot { it.categoryId in hiddenCategories }
+            .map {
+                Series(
+                    id = it.id, name = it.name, providerId = query.providerId,
+                    tmdbId = it.tmdbId, releaseDate = it.releaseDate, episodeRunTime = it.episodeRunTime
+                )
+            }.toList()
+        val groups = findSeriesGroups(orderedRows, settings.duplicateHandlingMode)
+        val (ids, totalCount) = pageVodGroups(orderedRows, Series::id, groups, query.offset, query.limit)
+        val byId = getSeriesByIds(ids).first().associateBy { it.id }
+        val ordered = ids.mapNotNull { id ->
+            byId[id]?.takeIf {
+                (query.sortBy != LibrarySortBy.RATING || it.rating > 0) &&
+                    (!hideProtected || !it.isUserProtected) && it.categoryId !in hiddenCategories &&
+                    (query.categoryId == null || it.categoryId == query.categoryId)
+            }?.let { if (id in favoriteIds) it.copy(isFavorite = true) else it }
+        }
+        return CursorWindowResult(
+            items = buildPresentedSeries(ordered, settings),
+            totalVisibleCount = totalCount,
+            exhausted = true
+        )
+    }
+
     private suspend fun fetchSeriesCursorWindow(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
-        presentationSettings: SeriesPresentationSettings
+        presentationSettings: VodPresentationSettings
     ): CursorWindowResult<Series> {
         val parentalLevel = preferencesRepository.parentalControlLevel.first()
         val targetVisibleCount = (query.offset + query.limit).coerceAtLeast(query.limit)
@@ -1481,7 +1559,7 @@ class SeriesRepositoryImpl @Inject constructor(
         parentalLevel: Int,
         collected: MutableList<Series>,
         favoriteIds: Set<Long>,
-        presentationSettings: SeriesPresentationSettings,
+        presentationSettings: VodPresentationSettings,
         extractCursor: (SeriesBrowseEntity) -> C,
         loadPage: suspend (limit: Int, cursor: C?) -> List<SeriesBrowseEntity>
     ): Boolean {
@@ -1511,7 +1589,7 @@ class SeriesRepositoryImpl @Inject constructor(
 
     private fun presentedSeriesCount(
         series: List<Series>,
-        presentationSettings: SeriesPresentationSettings
+        presentationSettings: VodPresentationSettings
     ): Int = if (presentationSettings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
         series.size
     } else {
@@ -1571,7 +1649,7 @@ class SeriesRepositoryImpl @Inject constructor(
         favoriteIds: Set<Long>,
         inProgressIds: Set<Long>,
         completedSeriesIds: Set<Long> = emptySet(),
-        watchCounts: Map<Long, Int>
+        lastWatchedAtById: Map<Long, Long>
     ): List<Series> {
         val withFavoriteState = series.map { item -> item.copy(isFavorite = item.id in favoriteIds) }
         val filtered = withFavoriteState.filter { item ->
@@ -1584,7 +1662,11 @@ class SeriesRepositoryImpl @Inject constructor(
             LibrarySortBy.RELEASE -> filtered.sortedByDescending(::seriesReleaseScore)
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::seriesUpdatedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
-            LibrarySortBy.WATCH_COUNT -> filtered.sortedByDescending { watchCounts[it.id] ?: 0 }
+            LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
+                compareByDescending<Series> { lastWatchedAtById[it.id] ?: 0L }
+                    .thenBy { it.name }
+                    .thenBy { it.id }
+            )
         }
 
         return if (query.searchQuery.isBlank() || query.sortBy != LibrarySortBy.LIBRARY) {

@@ -6,6 +6,8 @@ import android.content.Context
 import android.util.Log
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.CatalogSyncDao
+import com.streamvault.data.local.dao.ContentTypeNames
+import com.streamvault.data.local.dao.UserContentBindingFloor
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.EpisodeDao
@@ -483,7 +485,8 @@ class SyncManager @Inject constructor(
         progress = ::progress,
         emitProgress = ::emitProviderProgress,
         classificationDao = m3uClassificationDao,
-        classificationRepository = m3uClassificationRepository
+        classificationRepository = m3uClassificationRepository,
+        identityRekeyer = m3uClassificationDao?.let { dao -> M3uIdentityRekeyer(dao, transactionRunner) }
     )
     private val m3uCatalogExecutor by lazy {
         M3uCatalogSyncExecutor(
@@ -885,6 +888,10 @@ class SyncManager @Inject constructor(
         return providerWorkLocks.withProviderLock(providerId, block)
     }
 
+    /** Lock order is provider lock, then Stalker guide lock (same as [onProviderDeleted]). */
+    private suspend fun <T> withStalkerGuideLaneIf(enabled: Boolean, providerId: Long, block: suspend () -> T): T =
+        if (enabled) providerWorkLocks.withStalkerGuideLock(providerId, block) else block()
+
     private suspend fun <T> withStalkerIndexSectionLock(
         providerId: Long,
         section: ContentType,
@@ -1204,7 +1211,7 @@ class SyncManager @Inject constructor(
         lastError: String? = null
     ) {
         if (provider.type != ProviderType.XTREAM_CODES) return
-        if (provider.epgSyncMode == ProviderEpgSyncMode.SKIP) return
+        // SKIP still runs a guide pass (external sources + mapping), so its job state is tracked too.
         upsertXtreamIndexJob(
             providerId = provider.id,
             section = "EPG",
@@ -1329,8 +1336,10 @@ class SyncManager @Inject constructor(
 
         when (provider.epgSyncMode) {
             ProviderEpgSyncMode.UPFRONT,
-            ProviderEpgSyncMode.BACKGROUND -> scheduleBackgroundEpgSync(providerId)
-            ProviderEpgSyncMode.SKIP -> Unit
+            ProviderEpgSyncMode.BACKGROUND,
+            // SKIP stops only the portal's own guide (gated in ProviderEpgSyncExecutor); the
+            // pass still refreshes assigned external sources and maps the new channels.
+            ProviderEpgSyncMode.SKIP -> scheduleBackgroundEpgSync(providerId)
         }
         return Result.success(Unit)
     }
@@ -1692,7 +1701,12 @@ class SyncManager @Inject constructor(
             } else {
                 persistedSnapshot
             }
-            val sectionResult = withContext(Dispatchers.IO) {
+            // Stalker guide writers (background EPG worker, manual retries) share the guide lane;
+            // take it here as well so portal guide imports never interleave for one provider.
+            val sectionResult = withStalkerGuideLaneIf(
+                enabled = section == SyncRepairSection.EPG && providerEntity.type == ProviderType.STALKER_PORTAL,
+                providerId = providerId
+            ) { withContext(Dispatchers.IO) {
                 if (section == SyncRepairSection.EPG) {
                     epgAttemptAt = System.currentTimeMillis()
                     updateEpgJobState("RUNNING", epgAttemptAt)
@@ -1724,7 +1738,7 @@ class SyncManager @Inject constructor(
                         retryFailedCategoriesOnly = retryFailedCategoriesOnly
                     )
                 )
-            }
+            } }
             val outcome = when (sectionResult) {
                 is CapabilityResolution.Available -> sectionResult.capability
                 is CapabilityResolution.Unsupported -> {
@@ -2256,6 +2270,8 @@ class SyncManager @Inject constructor(
         if (updatedMovies.isNotEmpty() || movieIndexChanged) {
             transactionRunner.inTransaction {
                 providerWorkflowCommitFence.assertCanCommit(providerId)
+                val bindingFloor: UserContentBindingFloor? =
+                    movieDao.captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
                 if (updatedMovies.isNotEmpty()) movieDao.insertAll(updatedMovies)
                 val newlyInsertedStreamIds = updatedMovies
                     .filter { existingByStreamId[it.streamId] == null }
@@ -2276,6 +2292,11 @@ class SyncManager @Inject constructor(
                     existing == null || existing.indexedAt == 0L || existing.copy(indexedAt = row.indexedAt) != row
                 }
                 if (indexUpdates.isNotEmpty()) xtreamContentIndexDao.upsertAll(indexUpdates)
+                if (newlyInsertedStreamIds.isNotEmpty()) {
+                    movieDao.bindUserContentAfterCatalogWrite(
+                        providerId, ContentTypeNames.MOVIE_TYPES, System.currentTimeMillis(), bindingFloor
+                    )
+                }
             }
         }
         if (restoreWatchProgress) {
@@ -2317,6 +2338,8 @@ class SyncManager @Inject constructor(
         if (updatedSeries.isNotEmpty() || seriesIndexChanged) {
             transactionRunner.inTransaction {
                 providerWorkflowCommitFence.assertCanCommit(providerId)
+                val bindingFloor: UserContentBindingFloor? =
+                    seriesDao.captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
                 if (updatedSeries.isNotEmpty()) seriesDao.insertAll(updatedSeries)
                 val newlyInsertedSeriesIds = updatedSeries
                     .filter { existingBySeriesId[it.seriesId] == null }
@@ -2337,6 +2360,11 @@ class SyncManager @Inject constructor(
                     existing == null || existing.indexedAt == 0L || existing.copy(indexedAt = row.indexedAt) != row
                 }
                 if (indexUpdates.isNotEmpty()) xtreamContentIndexDao.upsertAll(indexUpdates)
+                if (newlyInsertedSeriesIds.isNotEmpty()) {
+                    seriesDao.bindUserContentAfterCatalogWrite(
+                        providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor
+                    )
+                }
             }
         }
         return incoming.size
@@ -2382,6 +2410,8 @@ class SyncManager @Inject constructor(
             }.distinctBy { it.categoryId }
             if (projectedCategories.isNotEmpty()) categoryDao.insertAll(projectedCategories)
             if (accepted.isNotEmpty()) {
+                val bindingFloor: UserContentBindingFloor? =
+                    seriesDao.captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
                 seriesDao.insertAll(accepted)
                 val persisted = seriesDao.getBySeriesIds(providerId, accepted.map { it.seriesId })
                     .associateBy { it.seriesId }
@@ -2389,6 +2419,9 @@ class SyncManager @Inject constructor(
                     accepted.map { item ->
                         item.toXtreamIndexRow(providerId, persisted[item.seriesId]?.id ?: item.id, indexedAt)
                     }
+                )
+                seriesDao.bindUserContentAfterCatalogWrite(
+                    providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor
                 )
             }
         }

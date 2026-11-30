@@ -6,18 +6,44 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * One page of a LIMIT-ed channel query.
+ *
+ * [channels] are the rows left after visibility filtering (decorative rows, hidden channels,
+ * parental control) and grouping. [rawRowCount] is the number of rows the query itself
+ * returned before that filtering, so callers can tell whether more rows exist even when
+ * some rows of this page were filtered out.
+ */
+data class ChannelPage(
+    val channels: List<Channel>,
+    val rawRowCount: Int
+) {
+    /** True when the query filled [limit], so a larger limit may return more rows. */
+    fun hasMoreAfter(limit: Int): Boolean = limit > 0 && rawRowCount >= limit
+}
+
 interface ChannelRepository {
     fun getChannels(providerId: Long): Flow<List<Channel>>
     fun getChannelCount(providerId: Long): Flow<Int>
     fun getChannelsByCategory(providerId: Long, categoryId: Long): Flow<List<Channel>>
-    fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<List<Channel>>
+    fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<ChannelPage>
     fun getChannelsByNumber(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     fun getChannelsWithoutErrors(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     fun getChannelsWithoutErrorsPage(providerId: Long, categoryId: Long = ALL_CHANNELS_ID, limit: Int): Flow<List<Channel>>
     suspend fun getChannelsByCategoryPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
     suspend fun getChannelsWithoutErrorsPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
+
+    /**
+     * One-shot page of all of a provider's channels in a stable order (number, then row id),
+     * for background exporters that must not hold the whole catalogue in memory. The returned
+     * [ChannelPage.rawRowCount] tells whether to ask for the next [offset].
+     */
+    suspend fun getChannelsPageSnapshot(providerId: Long, limit: Int, offset: Int): ChannelPage {
+        val channels = getChannelsByCategoryPageOffset(providerId, ALL_CHANNELS_ID, limit, offset)
+        return ChannelPage(channels, channels.size)
+    }
     fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>>
-    fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<List<Channel>>
+    fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<ChannelPage>
     fun getCategories(providerId: Long): Flow<List<Category>>
     suspend fun getCategoriesSnapshot(providerId: Long): List<Category>
     fun searchChannels(providerId: Long, query: String): Flow<List<Channel>>

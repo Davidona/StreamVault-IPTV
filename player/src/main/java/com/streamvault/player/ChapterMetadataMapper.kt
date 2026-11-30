@@ -9,7 +9,8 @@ import androidx.media3.extractor.metadata.Chapter
 internal fun mapChapterMetadata(
     metadata: Metadata?,
     windowOffsetMs: Long,
-    durationMs: Long
+    durationMs: Long,
+    fallbackTitle: (Int) -> String = { number -> "Chapter $number" }
 ): List<PlayerChapter> {
     val candidates = metadata
         ?.getEntriesOfType(Chapter::class.java)
@@ -51,7 +52,7 @@ internal fun mapChapterMetadata(
 
         PlayerChapter(
             index = index + 1,
-            title = candidate.title.ifBlank { "Chapter ${index + 1}" },
+            title = candidate.title.ifBlank { fallbackTitle(index + 1) },
             startTimeMs = candidate.startTimeMs,
             endTimeMs = endTimeMs
         )

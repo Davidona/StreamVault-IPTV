@@ -19,6 +19,7 @@ private const val FAST_TRANSIENT_RETRY_DELAY_MS = 500L
 private const val MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE = 1
 private const val LIVE_TRANSIENT_RETRY_ATTEMPTS = 10
 private const val LIVE_HLS_MALFORMED_RETRY_ATTEMPTS_AFTER_START = 12
+private val URL_IN_MESSAGE = Regex("""\w+://\S+""")
 
 data class PlaybackRetryContext(
     val resolvedStreamType: ResolvedStreamType,
@@ -71,11 +72,25 @@ class PlayerRetryPolicy(
     fun shouldRetryWholeSource(error: Throwable, playbackStarted: Boolean, attempt: Int): Boolean =
         attempt <= MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE &&
             (playbackStarted && isLiveMediaRefusal(error) ||
+                isLiveHlsMidStreamDecodingFailure(error, playbackStarted) ||
                 shouldRetry(error, streamContext, playbackStarted, attempt))
 
     fun maxWholeSourceRetryAttempts(error: Throwable, playbackStarted: Boolean): Int =
-        if (playbackStarted && isLiveMediaRefusal(error) || maxAttempts(error, playbackStarted) > 0)
-            MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE else 0
+        if (playbackStarted && isLiveMediaRefusal(error) ||
+            isLiveHlsMidStreamDecodingFailure(error, playbackStarted) ||
+            maxAttempts(error, playbackStarted) > 0
+        ) MAX_WHOLE_SOURCE_RETRIES_PER_OUTAGE else 0
+
+    /**
+     * A decode failure on one corrupt live HLS segment after playback started. The hardware decoder is kept for
+     * live HLS, so one source re-prepare per outage is the recovery; decoder init failures stay terminal.
+     */
+    internal fun isLiveHlsMidStreamDecodingFailure(error: Throwable, playbackStarted: Boolean): Boolean =
+        playbackStarted && streamContext.isLive &&
+            streamContext.resolvedStreamType == ResolvedStreamType.HLS &&
+            generateSequence(error) { it.cause }
+                .filterIsInstance<PlaybackException>()
+                .any { it.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED }
 
     internal fun isLiveMediaRefusal(error: Throwable): Boolean {
         val refusals = exhaustedMediaRefusals
@@ -144,7 +159,8 @@ class PlayerRetryPolicy(
             PlaybackErrorCategory.SSL -> "terminal-tls"
             PlaybackErrorCategory.CLEAR_TEXT_BLOCKED -> "terminal-cleartext"
             PlaybackErrorCategory.DRM -> "terminal-drm"
-            PlaybackErrorCategory.DECODER -> "terminal-decoder"
+            PlaybackErrorCategory.DECODER ->
+                if (isLiveHlsMidStreamDecodingFailure(error, playbackStarted())) "live-hls-decode-refresh" else "terminal-decoder"
             PlaybackErrorCategory.FORMAT_UNSUPPORTED -> "format-unsupported"
             PlaybackErrorCategory.UNKNOWN ->
                 if (streamContext.isLive) {
@@ -220,12 +236,16 @@ class PlayerRetryPolicy(
                 .map { it.javaClass.simpleName }
                 .distinct()
                 .joinToString(">")
+            val rootMessage = generateSequence<Throwable>(error) { it.cause }.last().message
+                ?.replace(URL_IN_MESSAGE, "<url>")
+                ?.take(160)
             Log.d(
                 PLAYBACK_PERF_TAG,
                 "load-retry category=$category attempt=$attempt delayMs=$retryDelayMs " +
                     "dataType=${loadErrorInfo.mediaLoadData.dataType} mediaRefusal=$mediaRefusal " +
                     "started=$started streamType=${streamContext.resolvedStreamType} " +
-                    "contentKind=${streamContext.playbackContentKind} causes=$causeTypes"
+                    "contentKind=${streamContext.playbackContentKind} causes=$causeTypes " +
+                    "rootMessage=$rootMessage"
             )
         }
         if (retryDelayMs != C.TIME_UNSET) {

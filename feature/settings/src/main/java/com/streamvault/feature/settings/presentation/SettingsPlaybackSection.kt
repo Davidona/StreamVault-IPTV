@@ -12,12 +12,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
-import com.streamvault.core.ui.theme.OnBackground
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveClockFont
 import com.streamvault.domain.model.LiveClockPosition
@@ -473,6 +475,13 @@ public fun LazyListScope.settingsPlaybackSection(
                     onCheckedChange = viewModel::setPlayerMediaSessionEnabled,
                     modifier = if (targetItemId == "playback.media_session") targetFocusModifier else Modifier,
                 )
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_pause_downloads_during_playback),
+                    value = stringResource(R.string.settings_pause_downloads_during_playback_subtitle),
+                    checked = uiState.pauseDownloadsDuringPlayback,
+                    onCheckedChange = viewModel::setPauseDownloadsDuringPlayback,
+                    modifier = if (targetItemId == "playback.pause_downloads") targetFocusModifier else Modifier,
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_external_playback),
                     value = externalPlaybackModeLabel,
@@ -605,6 +614,7 @@ public fun LazyListScope.settingsPlaybackSection(
                     modifier = if (targetItemId == "playback.subtitle_languages") targetFocusModifier else Modifier,)
             }
             if (page == null || page == SettingsPage.TIMESHIFT) {
+                val spacing = LocalAppSpacing.current
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_live_timeshift),
                     value = stringResource(R.string.settings_live_timeshift_subtitle),
@@ -634,15 +644,19 @@ public fun LazyListScope.settingsPlaybackSection(
                 )
                 Text(
                     text = stringResource(R.string.settings_m3u_catchup_query_format_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OnBackground.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppColors.current.textSecondary,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = spacing.xs)
                 )
                 Text(
                     text = stringResource(R.string.settings_live_timeshift_backend_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OnBackground.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppColors.current.textSecondary,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = spacing.xs)
                 )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_live_stream_format_title),
@@ -650,6 +664,13 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { showLiveStreamFormatDialog = true }
                 ,
                     modifier = if (targetItemId == "playback.live_format") targetFocusModifier else Modifier,)
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_invert_live_zap_direction),
+                    value = stringResource(R.string.settings_invert_live_zap_direction_subtitle),
+                    checked = uiState.invertLiveZapDirection,
+                    onCheckedChange = viewModel::setInvertLiveZapDirection,
+                    modifier = if (targetItemId == "live.invert_zap_direction") targetFocusModifier else Modifier,
+                )
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_zap_auto_revert),
                     value = stringResource(R.string.settings_zap_auto_revert_subtitle),

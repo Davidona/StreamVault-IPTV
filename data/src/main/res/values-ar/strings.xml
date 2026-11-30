@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">تعذرت استعادة بعض إعدادات ترتيب البث التلفزيوني المباشر.</string>
+    <string name="recording_failure_channel_name">إخفاقات التسجيل</string>
+    <string name="recording_failure_channel_description">تنبيهات عند فشل تسجيل مجدول</string>
+    <string name="recording_failure_title">فشل التسجيل: %1$s</string>
+    <string name="recording_failure_stream_ended">انتهى البث قبل الموعد المحدد لانتهاء التسجيل.</string>
+    <string name="recording_failure_network">انقطع الاتصال بالبث أو أنه غير متاح.</string>
+    <string name="recording_failure_storage">لا توجد مساحة تخزين كافية أو تعذّرت الكتابة في موقع التسجيل.</string>
+    <string name="recording_failure_access">رفض المزوّد الوصول إلى البث أو انتهت صلاحية رابط البث.</string>
+    <string name="recording_failure_unsupported">هذا البث محمي أو بصيغة لا يمكن تسجيلها.</string>
+    <string name="recording_failure_conflict">يتداخل تسجيل آخر مع هذا التسجيل.</string>
+    <string name="recording_failure_provider_limit">تم بلوغ حد الاتصالات لدى المزوّد.</string>
+    <string name="recording_failure_unknown">توقف التسجيل بسبب خطأ غير متوقع.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">التسجيلات الجارية: %1$d</string>
+    <string name="recording_service_starting">جارٍ بدء خدمة التسجيل</string>
+    <string name="recording_service_preparing">جارٍ تجهيز خدمة التسجيل</string>
+    <string name="recording_service_channel_description">حالة التسجيل النشط والجدولة</string>
+    <string name="reminder_channel_name">تذكيرات البرامج</string>
+    <string name="reminder_channel_description">تنبيهات قبل بدء البرامج المباشرة المجدولة</string>
+    <string name="reminder_notification_title">يبدأ قريبًا: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s يبدأ الآن.</string>
+    <string name="reminder_notification_starts_in">%1$s يبدأ بعد %2$d دقيقة.</string>
+    <string name="recording_time_limit_title">توقف التسجيل مبكرًا: %1$s</string>
+    <string name="recording_time_limit_body_kept">تم بلوغ حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية. تم الاحتفاظ بالجزء الذي سُجّل حتى الآن.</string>
+    <string name="recording_time_limit_body_empty">تم بلوغ حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية قبل تسجيل أي شيء.</string>
 </resources>

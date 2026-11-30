@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">일부 실시간 TV 정렬 설정을 복원하지 못했습니다.</string>
+    <string name="recording_failure_channel_name">녹화 실패</string>
+    <string name="recording_failure_channel_description">예약된 녹화가 실패하면 알려 드립니다</string>
+    <string name="recording_failure_title">녹화 실패: %1$s</string>
+    <string name="recording_failure_stream_ended">예약된 녹화 종료 시간 전에 스트림이 끝났습니다.</string>
+    <string name="recording_failure_network">스트림 연결이 끊어졌거나 사용할 수 없습니다.</string>
+    <string name="recording_failure_storage">여유 저장 공간이 부족하거나 녹화 위치에 쓸 수 없습니다.</string>
+    <string name="recording_failure_access">제공업체가 스트림 접근을 거부했거나 스트림 링크가 만료되었습니다.</string>
+    <string name="recording_failure_unsupported">이 스트림은 보호되어 있거나 녹화할 수 없는 형식입니다.</string>
+    <string name="recording_failure_conflict">다른 녹화와 시간이 겹칩니다.</string>
+    <string name="recording_failure_provider_limit">제공업체의 연결 한도에 도달했습니다.</string>
+    <string name="recording_failure_unknown">예기치 않은 오류로 녹화가 중지되었습니다.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">진행 중인 녹화: %1$d개</string>
+    <string name="recording_service_starting">녹화 서비스를 시작하는 중</string>
+    <string name="recording_service_preparing">녹화 서비스를 준비하는 중</string>
+    <string name="recording_service_channel_description">활성 녹화 및 예약 상태</string>
+    <string name="reminder_channel_name">프로그램 알림</string>
+    <string name="reminder_channel_description">예약된 라이브 프로그램이 시작되기 전에 알려 드립니다</string>
+    <string name="reminder_notification_title">곧 시작: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s이(가) 지금 시작됩니다.</string>
+    <string name="reminder_notification_starts_in">%1$s이(가) %2$d분 후 시작됩니다.</string>
+    <string name="recording_time_limit_title">녹화가 일찍 중지됨: %1$s</string>
+    <string name="recording_time_limit_body_kept">백그라운드 녹화에 대한 Android의 하루 6시간 한도에 도달했습니다. 지금까지 녹화된 부분은 보존되었습니다.</string>
+    <string name="recording_time_limit_body_empty">아무것도 녹화되기 전에 백그라운드 녹화에 대한 Android의 하루 6시간 한도에 도달했습니다.</string>
 </resources>

@@ -10,7 +10,9 @@ import androidx.media3.common.Timeline
 internal class LiveVideoStallRecovery {
     enum class Result { NONE, SEEKED, STOPPED }
     private var attempted = false
+    val hasAttempted: Boolean get() = attempted
 
+    /** Also used to re-arm the in-place seek after sustained healthy playback. */
     fun reset() {
         attempted = false
     }

@@ -166,7 +166,7 @@ class PlaybackWebhookService @Inject constructor(
                             pending.firstOrNull { it.destinationId == destination.id }
                         } ?: break
                         val time = System.currentTimeMillis()
-                        if (item.expiresAtMs <= time || item.attempts >= 5) {
+                        if (item.expiresAtMs <= time || item.attempts >= maxWebhookAttempts(item.durable)) {
                             gate.withLock {
                                 pending.remove(item)
                                 diagnostic(destination.id, PlaybackWebhookStatus.EXPIRED)
@@ -192,15 +192,15 @@ class PlaybackWebhookService @Inject constructor(
                         gate.withLock {
                             if (configuration.value.destinations.none { it.id == destination.id && it.revision == destination.revision }) return@withLock
                             inFlight.remove(destination.id)
-                            item.attempts++
+                            if (result.transportFailure) item.transportFailures++ else item.attempts++
                             val status = when (result.category) {
                                 WebhookDeliveryCategory.SUCCESS -> PlaybackWebhookStatus.SENT
                                 WebhookDeliveryCategory.REJECTED -> PlaybackWebhookStatus.REJECTED
                                 WebhookDeliveryCategory.RETRYABLE -> PlaybackWebhookStatus.RETRYING
                             }
                             if (status != PlaybackWebhookStatus.RETRYING) pending.remove(item)
-                            else item.nextAttemptMs = System.currentTimeMillis() +
-                                (result.retryAfterMs ?: Random.nextLong(1000, 2000) * (1L shl item.attempts.coerceAtMost(4)))
+                            else item.nextAttemptMs = System.currentTimeMillis() + webhookRetryDelayMs(
+                                item.durable, item.attempts + item.transportFailures, result.retryAfterMs)
                             diagnostic(destination.id, status, result.httpStatus,
                                 pending.count { it.destinationId == destination.id })
                             persist()
@@ -275,4 +275,19 @@ class PlaybackWebhookService @Inject constructor(
     }
 
     internal fun shutdown() { scope.cancel() }
+}
+
+/** History deliveries spread their attempts over the 24 h budget; immediate ones stay short. */
+internal fun maxWebhookAttempts(durable: Boolean): Int = if (durable) 12 else 5
+
+internal fun webhookRetryDelayMs(durable: Boolean, failures: Int, retryAfterMs: Long?, random: Random = Random): Long {
+    val n = failures.coerceAtLeast(1)
+    val backoff = if (durable) {
+        // 15 s, 1 min, 4 min, 16 min, 64 min, then 2 h, with up to 25% jitter.
+        val base = (15_000L shl (2 * (n - 1).coerceAtMost(8))).coerceAtMost(7_200_000L)
+        base + random.nextLong(0, base / 4 + 1)
+    } else {
+        random.nextLong(1000, 2000) * (1L shl n.coerceAtMost(4))
+    }
+    return if (durable) maxOf(backoff, retryAfterMs ?: 0L) else retryAfterMs ?: backoff
 }

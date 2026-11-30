@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Разрешите будильники и напоминания для StreamVault в настройках Android, затем повторите запись.</string>
+    <string name="player_conn_zap_title">Запись использует ваше единственное подключение</string>
+    <string name="player_conn_zap_title_limit">Запись использует ваш лимит подключений</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Идёт запись: %1$s. Ваш аккаунт допускает %2$d подключение, поэтому просмотр канала %3$s остановит запись.</item>
+        <item quantity="few">Идёт запись: %1$s. Ваш аккаунт допускает %2$d подключения, поэтому просмотр канала %3$s остановит запись.</item>
+        <item quantity="many">Идёт запись: %1$s. Ваш аккаунт допускает %2$d подключений, поэтому просмотр канала %3$s остановит запись.</item>
+        <item quantity="other">Идёт запись: %1$s. Ваш аккаунт допускает %2$d подключения, поэтому просмотр канала %3$s остановит запись.</item>
+    </plurals>
+    <string name="player_conn_stay">Остаться на %1$s</string>
+    <string name="player_conn_zap_switch">Переключить и остановить запись</string>
+    <string name="player_conn_record_title">Другой канал использует ваше подключение</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Ваш аккаунт допускает %1$d подключение, а вы смотрите %2$s. Чтобы записать %3$s, плеер должен переключиться на этот канал.</item>
+        <item quantity="few">Ваш аккаунт допускает %1$d подключения, а вы смотрите %2$s. Чтобы записать %3$s, плеер должен переключиться на этот канал.</item>
+        <item quantity="many">Ваш аккаунт допускает %1$d подключений, а вы смотрите %2$s. Чтобы записать %3$s, плеер должен переключиться на этот канал.</item>
+        <item quantity="other">Ваш аккаунт допускает %1$d подключения, а вы смотрите %2$s. Чтобы записать %3$s, плеер должен переключиться на этот канал.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Переключиться на %1$s и записать</string>
+    <string name="player_conn_cancel">Отмена</string>
+    <string name="player_conn_sched_title">Начинается запись %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Ваш аккаунт допускает %1$d подключение, а вы смотрите %2$s. Переключитесь на %3$s, чтобы записать его, или продолжайте смотреть и пропустите эту запись.</item>
+        <item quantity="few">Ваш аккаунт допускает %1$d подключения, а вы смотрите %2$s. Переключитесь на %3$s, чтобы записать его, или продолжайте смотреть и пропустите эту запись.</item>
+        <item quantity="many">Ваш аккаунт допускает %1$d подключений, а вы смотрите %2$s. Переключитесь на %3$s, чтобы записать его, или продолжайте смотреть и пропустите эту запись.</item>
+        <item quantity="other">Ваш аккаунт допускает %1$d подключения, а вы смотрите %2$s. Переключитесь на %3$s, чтобы записать его, или продолжайте смотреть и пропустите эту запись.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Продолжить смотреть %1$s</string>
+    <string name="player_conn_sched_countdown">Переключение через %1$d с</string>
+    <string name="player_conn_other_channel">другой канал</string>
 </resources>

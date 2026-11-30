@@ -77,6 +77,55 @@ class TvComponentsTest {
     }
 
     @Test
+    fun trackerIgnoresKeyRepeatsFromALongPressStartedElsewhere() {
+        val tracker = RemoteKeyActivationTracker()
+
+        // A long press opened a dialog: this control only sees the repeats and the release.
+        for (repeatCount in 1..3) {
+            tracker.handlingFor(
+                enabled = true,
+                keyCode = KeyEvent.KEYCODE_DPAD_CENTER,
+                action = KeyEvent.ACTION_DOWN,
+                hasLongClick = false,
+                repeatCount = repeatCount,
+            )
+        }
+
+        assertThat(
+            tracker.handlingFor(
+                enabled = true,
+                keyCode = KeyEvent.KEYCODE_DPAD_CENTER,
+                action = KeyEvent.ACTION_UP,
+                hasLongClick = false,
+            )
+        ).isEqualTo(RemoteActivationHandling.Consume)
+    }
+
+    @Test
+    fun trackerStillActivatesWhenOwnPressRepeats() {
+        val tracker = RemoteKeyActivationTracker()
+
+        for (repeatCount in 0..2) {
+            tracker.handlingFor(
+                enabled = true,
+                keyCode = KeyEvent.KEYCODE_DPAD_CENTER,
+                action = KeyEvent.ACTION_DOWN,
+                hasLongClick = false,
+                repeatCount = repeatCount,
+            )
+        }
+
+        assertThat(
+            tracker.handlingFor(
+                enabled = true,
+                keyCode = KeyEvent.KEYCODE_DPAD_CENTER,
+                action = KeyEvent.ACTION_UP,
+                hasLongClick = false,
+            )
+        ).isEqualTo(RemoteActivationHandling.Activate)
+    }
+
+    @Test
     fun trackerActivatesOnceAfterDownThenUp() {
         val tracker = RemoteKeyActivationTracker()
 

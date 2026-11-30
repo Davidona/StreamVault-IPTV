@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Actualizar</string>
     <string name="plugins_save_configuration">Guardar</string>
 <string name="welcome_dont_ask_again">No volver a preguntarme</string>
+    <string name="downloads_delete_failed">No se pudo eliminar la descarga.</string>
+    <string name="downloads_resume_failed">No se pudo reanudar la descarga.</string>
+    <string name="download_folder_permission_failed">No se pudo conservar el acceso a esta carpeta. Elige otra carpeta.</string>
+    <string name="plugins_install_url_dialog_subtitle">Introduce la URL directa del APK. StreamVault la descargará y abrirá el instalador.</string>
+    <string name="plugins_apk_url_label">URL del APK del complemento</string>
+    <string name="plugins_installing">Instalando...</string>
+    <string name="plugins_download_and_install">Descargar e instalar</string>
+    <string name="plugins_settings_need_attention">Algunos ajustes del complemento requieren atención antes de guardar.</string>
+    <string name="plugins_actions_title">Acciones</string>
+    <string name="plugins_enter_apk_url">Introduce primero la URL del APK del complemento</string>
+    <string name="plugins_preparing_installer">Preparando el instalador del complemento...</string>
+    <string name="plugins_preparing_apk">Preparando el APK seleccionado...</string>
+    <string name="plugins_installer_opened">Instalador del complemento abierto</string>
+    <string name="plugins_activating">Activando %1$s...</string>
+    <string name="plugins_deactivating">Desactivando %1$s...</string>
+    <string name="plugins_review_settings">Revisa los ajustes resaltados del complemento</string>
+    <string name="plugins_operation_running">La operación del complemento sigue en curso</string>
 </resources>

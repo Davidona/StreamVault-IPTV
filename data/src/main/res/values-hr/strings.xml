@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Neke postavke redoslijeda TV kanala uživo nije bilo moguće vratiti.</string>
+    <string name="recording_failure_channel_name">Neuspjela snimanja</string>
+    <string name="recording_failure_channel_description">Obavijesti kada zakazano snimanje ne uspije</string>
+    <string name="recording_failure_title">Snimanje nije uspjelo: %1$s</string>
+    <string name="recording_failure_stream_ended">Stream je završio prije zakazanog završetka snimanja.</string>
+    <string name="recording_failure_network">Veza sa streamom je izgubljena ili nije dostupna.</string>
+    <string name="recording_failure_storage">Nema dovoljno slobodnog prostora ili nije moguće pisati na lokaciju snimanja.</string>
+    <string name="recording_failure_access">Pružatelj je odbio pristup streamu ili je poveznica streama istekla.</string>
+    <string name="recording_failure_unsupported">Ovaj stream je zaštićen ili u formatu koji se ne može snimiti.</string>
+    <string name="recording_failure_conflict">Drugo snimanje preklapa se s ovim.</string>
+    <string name="recording_failure_provider_limit">Dosegnuto je ograničenje veza pružatelja.</string>
+    <string name="recording_failure_unknown">Snimanje je zaustavljeno zbog neočekivane pogreške.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Snimanja u tijeku: %1$d</string>
+    <string name="recording_service_starting">Pokretanje usluge snimanja</string>
+    <string name="recording_service_preparing">Priprema usluge snimanja</string>
+    <string name="recording_service_channel_description">Status aktivnih snimanja i zakazivanja</string>
+    <string name="reminder_channel_name">Podsjetnici za emisije</string>
+    <string name="reminder_channel_description">Obavijesti prije početka zakazanih emisija uživo</string>
+    <string name="reminder_notification_title">Uskoro počinje: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s počinje sada.</string>
+    <string name="reminder_notification_starts_in">%1$s počinje za %2$d min.</string>
+    <string name="recording_time_limit_title">Snimanje je prijevremeno zaustavljeno: %1$s</string>
+    <string name="recording_time_limit_body_kept">Dosegnuto je Androidovo dnevno ograničenje od 6 sati za snimanje u pozadini. Dosad snimljeni dio je sačuvan.</string>
+    <string name="recording_time_limit_body_empty">Androidovo dnevno ograničenje od 6 sati za snimanje u pozadini dosegnuto je prije nego što je išta snimljeno.</string>
 </resources>

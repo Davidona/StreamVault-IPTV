@@ -58,7 +58,7 @@ fun PinEntryDialog(
     var canInteract by remember { mutableStateOf(false) }
     val firstKeyFocusRequester = remember { FocusRequester() }
     val isTelevisionDevice = rememberIsTelevisionDevice()
-    val blockOpenGesture = rememberDialogOpenGestureBlocker(canInteract)
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
 
     LaunchedEffect(Unit) {
         firstKeyFocusRequester.requestFocusSafely(tag = "PinDialog", target = "PIN keypad")

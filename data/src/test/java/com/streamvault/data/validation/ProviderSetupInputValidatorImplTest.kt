@@ -212,4 +212,35 @@ class ProviderSetupInputValidatorImplTest {
         )
         assertThat(missingMac).isInstanceOf(Result.Error::class.java)
     }
+
+    @Test
+    fun `validateXtream adds http scheme to scheme-less hosts`() {
+        val result = validator.validateXtream(
+            serverUrl = "myiptv.example:8080",
+            username = "alice",
+            password = "secret",
+            allowBlankPassword = false,
+            name = "Premium"
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.serverUrl).isEqualTo("http://myiptv.example:8080")
+    }
+
+    @Test
+    fun `validateXtream splits pasted get php link into server username and password`() {
+        val result = validator.validateXtream(
+            serverUrl = "http://myiptv.example:8080/get.php?username=u1&password=p%401&type=m3u_plus&output=ts",
+            username = "",
+            password = "",
+            allowBlankPassword = false,
+            name = "Premium"
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val data = (result as Result.Success).data
+        assertThat(data.serverUrl).isEqualTo("http://myiptv.example:8080")
+        assertThat(data.username).isEqualTo("u1")
+        assertThat(data.password).isEqualTo("p@1")
+    }
 }

@@ -48,6 +48,32 @@ class BrowsePaletteContrastTest {
     }
 
     @Test
+    fun vodVersionButtonTextAndFocusAcrossThemes() {
+        allThemeIds.forEach { id ->
+            val palette = AppPalette.forTheme(id).forBrowsing()
+            listOf(
+                Triple("TextPrimary/ControlContainer", palette.textPrimary, palette.controlContainer),
+                Triple("TextPrimary/SurfaceAccent", palette.textPrimary, palette.surfaceAccent),
+                Triple("OnSelectedContainer/SelectedContainer", palette.onSelectedContainer, palette.selectedContainer)
+            ).forEach { (pair, text, background) ->
+                val ratio = contrast(text, background)
+                println("VOD $id $pair=$ratio")
+                assertTrue("$id $pair $ratio", ratio >= 4.5f)
+            }
+            listOf(
+                "ControlContainer" to palette.controlContainer,
+                "SurfaceAccent" to palette.surfaceAccent,
+                "SelectedContainer" to palette.selectedContainer,
+                "Canvas" to palette.canvas
+            ).forEach { (token, background) ->
+                val ratio = contrast(palette.focus, background)
+                println("VOD $id Focus/$token=$ratio")
+                assertTrue("$id Focus/$token $ratio", ratio >= 3f)
+            }
+        }
+    }
+
+    @Test
     fun allNineThemesResolveToDistinctPalettes() {
         assertEquals(9, allThemeIds.map { AppPalette.forTheme(it) }.toSet().size)
     }

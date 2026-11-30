@@ -4,6 +4,9 @@ import android.database.sqlite.SQLiteException
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.dao.SearchDao
 import com.streamvault.data.local.dao.SearchHitEntity
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.VodDuplicateHandlingMode
+import com.streamvault.domain.model.VodVariantPreferenceMode
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -28,6 +32,16 @@ class SearchRepositoryImplTest {
     private val movieRepository: MovieRepository = mock()
     private val seriesRepository: SeriesRepository = mock()
 
+    private val preferences: PreferencesRepository = mock {
+        on { vodDuplicateHandlingMode } doReturn(flowOf(VodDuplicateHandlingMode.SHOW_ALL))
+        on { vodVariantPreferenceMode } doReturn(flowOf(VodVariantPreferenceMode.BALANCED))
+        on { vodVariantSelections } doReturn(flowOf(emptyMap()))
+        on { vodVariantObservations } doReturn(flowOf(emptyMap()))
+        on { preferredAudioLanguage } doReturn(flowOf(null))
+        on { parentalControlLevel } doReturn(flowOf(0))
+        on { getHiddenCategoryIds(any(), any()) } doReturn(flowOf(emptySet()))
+    }
+
     private val repository = SearchRepositoryImpl(
         searchDao = searchDao,
         channelRepository = channelRepository,
@@ -36,12 +50,13 @@ class SearchRepositoryImplTest {
         providerDao = mock(),
         stalkerIndexJobDao = mock(),
         providerSnapshotDao = mock(),
-        vodRepository = mock()
+        vodRepository = mock(),
+        preferencesRepository = preferences
     )
 
     @Test
     fun `empty unified FTS result does not trigger legacy LIKE fallback`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT)))
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
             .thenReturn(flowOf(emptyList()))
 
         val result = repository.searchContent(
@@ -63,7 +78,7 @@ class SearchRepositoryImplTest {
 
     @Test
     fun `unified FTS failure falls back to legacy section search`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT)))
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
             .thenReturn(flow { throw SQLiteException("fts unavailable") })
         whenever(channelRepository.searchChannels(PROVIDER_ID, "star"))
             .thenReturn(flowOf(listOf(Channel(id = 1L, name = "Star News"))))
@@ -88,7 +103,7 @@ class SearchRepositoryImplTest {
 
     @Test
     fun `unified FTS hits hydrate only matching ids and preserve ranking order`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT)))
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
             .thenReturn(
                 flowOf(
                     listOf(
@@ -125,7 +140,7 @@ class SearchRepositoryImplTest {
 
     @Test
     fun `unified search uses the case-insensitive DAO path for mixed-case navbar queries`() = runTest {
-        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT)))
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
             .thenReturn(flowOf(emptyList()))
 
         repository.searchContent(
@@ -142,11 +157,34 @@ class SearchRepositoryImplTest {
             ftsQuery = eq("news*"),
             rawQuery = eq("NeWs"),
             prefixLike = eq("NeWs%"),
-            limitPerSection = eq(LIMIT)
+            limitPerSection = eq(LIMIT),
+            vodLimitPerSection = eq(LIMIT)
         )
         verify(channelRepository, never()).searchChannels(any(), any())
         verify(movieRepository, never()).searchMovies(any(), any())
         verify(seriesRepository, never()).searchSeries(any(), any())
+    }
+
+    @Test
+    fun groupsRankedVodHitsBeforeTakingTheSectionLimit() = runTest {
+        whenever(preferences.vodDuplicateHandlingMode).thenReturn(flowOf(VodDuplicateHandlingMode.GROUPED))
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(24))).thenReturn(flowOf(listOf(
+            hit("MOVIE", 1L, "AR-SUBS - Temple Grandin (2010)", 0),
+            hit("MOVIE", 2L, "EN - Temple Grandin (2010)", 1),
+            hit("MOVIE", 3L, "NF - Temple Grandin", 1),
+            hit("MOVIE", 4L, "Other Grandin", 2)
+        )))
+        whenever(movieRepository.getMoviesByIds(listOf(1L, 2L, 3L, 4L))).thenReturn(flowOf(listOf(
+            Movie(1L, "AR-SUBS - Temple Grandin (2010)", providerId = PROVIDER_ID, tmdbId = 33602L),
+            Movie(2L, "EN - Temple Grandin (2010)", providerId = PROVIDER_ID, tmdbId = 33602L),
+            Movie(3L, "NF - Temple Grandin", providerId = PROVIDER_ID, tmdbId = 33602L),
+            Movie(4L, "Other Grandin", providerId = PROVIDER_ID)
+        )))
+
+        val result = repository.searchContent(PROVIDER_ID, "grandin", false, true, false, 2).first()
+        assertThat(result.movies).hasSize(2)
+        assertThat(result.movies.first().variants.map { it.rawMovieId }).containsExactly(1L, 2L, 3L)
+        assertThat(result.movies.last().id).isEqualTo(4L)
     }
 
     private fun hit(
