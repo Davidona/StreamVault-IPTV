@@ -32,6 +32,7 @@ All notable product changes are recorded in this document.
 - Fixed recordings of the channel you're watching opening a second provider connection when the provider's stream link changed between playback and recording, which failed on 1-connection accounts.
 - Fixed Trakt history sync aborting for accounts with more than 5,000 plays. Sync now reads up to 100,000 plays and waits for all pages before importing or uploading.
 - Centered the VOD timeline thumb on the track and kept the track alignment stable as focus changes.
+- Fixed VOD chapter markers and played progress appearing from the wrong side in right-to-left layouts.
 - Kept VOD settings reachable on narrow screens and aligned seek feedback and season navigation in right-to-left layouts.
 - Fixed chapter navigation when the video lists chapter starts without end times.
 - Kept D-pad focus inside the VOD playback settings sheet and restored Left/Right seeking when VOD opens. While the Resume prompt is open, those keys move between the prompt's buttons.
