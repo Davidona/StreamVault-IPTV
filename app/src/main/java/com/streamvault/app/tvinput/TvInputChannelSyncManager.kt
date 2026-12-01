@@ -10,6 +10,7 @@ import android.media.tv.TvContract
 import android.os.SystemClock
 import android.provider.BaseColumns
 import android.util.Log
+import androidx.core.content.edit
 import com.streamvault.app.MainActivity
 import com.streamvault.app.device.isTelevisionDevice
 import com.streamvault.app.navigation.ExternalItemLinkCodec
@@ -98,7 +99,7 @@ class TvInputChannelSyncManager @Inject constructor(
      * changes the app's active provider.
      */
     fun setTvInputProvider(providerId: Long) {
-        setupPreferences().edit().putLong(KEY_TV_INPUT_PROVIDER_ID, providerId).apply()
+        setupPreferences().edit { putLong(KEY_TV_INPUT_PROVIDER_ID, providerId) }
     }
 
     fun tvInputProviderId(): Long? =
@@ -124,7 +125,7 @@ class TvInputChannelSyncManager @Inject constructor(
 
     private fun markTvInputSetUp(onlyIfSetUp: Boolean) {
         if (onlyIfSetUp) return
-        setupPreferences().edit().putBoolean(KEY_SETUP_COMPLETED, true).apply()
+        setupPreferences().edit { putBoolean(KEY_SETUP_COMPLETED, true) }
     }
 
     private fun isTvInputSetUp(): Boolean =

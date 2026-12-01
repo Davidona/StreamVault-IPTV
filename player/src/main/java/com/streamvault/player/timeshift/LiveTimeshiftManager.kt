@@ -1,5 +1,6 @@
 package com.streamvault.player.timeshift
 
+import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -449,12 +450,16 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
     private fun isDiskStorageAvailableForTimeshift(): Boolean {
         if (!isSnapshotStorageAvailableForTimeshift()) return false
         return try {
-            context.cacheDir.usableSpace >= MIN_FREE_DISK_BYTES &&
+            usableTimeshiftDiskBytes() >= MIN_FREE_DISK_BYTES &&
                 diskManager.isWithinBudget()
         } catch (_: Throwable) {
             false
         }
     }
+
+    // The rolling cache budgets already-free bytes and prunes its own oldest segments.
+    @SuppressLint("UsableSpace")
+    private fun usableTimeshiftDiskBytes(): Long = context.cacheDir.usableSpace
 
     private fun determineSupport(streamInfo: StreamInfo): SupportResult {
         if (streamInfo.drmInfo != null) {
@@ -532,7 +537,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         val windowByteBudget: Long = if (backend == LiveTimeshiftBackend.DISK) {
             timeshiftWindowByteBudget(
                 globalBudgetBytes = diskManager.maxBudgetBytes,
-                usableSpaceBytes = runCatching { context.cacheDir.usableSpace }.getOrDefault(0L),
+                usableSpaceBytes = runCatching { usableTimeshiftDiskBytes() }.getOrDefault(0L),
                 minFreeBytes = MIN_FREE_DISK_BYTES
             )
         } else {
@@ -707,7 +712,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             val now = System.currentTimeMillis()
             if (now - lastFreeSpaceCheckMs < FREE_SPACE_CHECK_INTERVAL_MS) return
             lastFreeSpaceCheckMs = now
-            var freeSpace = runCatching { context.cacheDir.usableSpace }.getOrDefault(Long.MAX_VALUE)
+            var freeSpace = runCatching { usableTimeshiftDiskBytes() }.getOrDefault(Long.MAX_VALUE)
             while (freeSpace < MIN_FREE_DISK_BYTES) {
                 val evicted = window.evictOldest() ?: break
                 freeSpace += evicted.sizeBytes

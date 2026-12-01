@@ -77,6 +77,13 @@ android {
     namespace = "com.streamvault.app"
     compileSdk = 36
 
+    bundle {
+        language {
+            // The in-app language picker needs every translation available offline.
+            enableSplit = false
+        }
+    }
+
     defaultConfig {
         applicationId = "com.streamvault.app"
         minSdk = 25
