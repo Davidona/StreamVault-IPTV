@@ -204,10 +204,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- DownloadHostLauncher schedules this service only on API 34 and later. -->
         <service
             android:name=".service.DownloadTransferJobService"
             android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            tools:targetApi="34" />
 
         <!-- Boot / app update: re-host downloads that were queued or running (DownloadRecoveryWorker). -->
         <receiver

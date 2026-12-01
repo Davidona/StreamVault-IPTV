@@ -1,5 +1,6 @@
 package com.streamvault.app.service
 
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.job.JobInfo
 import android.app.job.JobParameters
@@ -38,6 +39,8 @@ import kotlinx.coroutines.launch
  * One job (fixed id in its own namespace) hosts the whole queue. If the process dies, JobScheduler
  * reschedules the job and [onStartJob] re-runs interrupted-download recovery (Range resume).
  */
+// JobScheduler.forNamespace keeps this job ID separate from WorkManager's IDs.
+@SuppressLint("SpecifyJobSchedulerIdRange")
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class DownloadTransferJobService : JobService() {
 
