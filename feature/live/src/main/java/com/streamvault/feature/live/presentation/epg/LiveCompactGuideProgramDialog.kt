@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,7 +60,8 @@ data class LiveCompactGuideProgramLabels(
     val scheduleWeeklyRecording: String,
     val detailsShow: String,
     val detailsHide: String,
-    val cancel: String
+    val cancel: String,
+    val adjustEpgMatch: String? = null
 )
 
 @Composable
@@ -75,7 +78,8 @@ fun LiveCompactGuideProgramDialog(
     onToggleReminder: (() -> Unit)?,
     onScheduleRecording: (() -> Unit)?,
     onScheduleDailyRecording: (() -> Unit)?,
-    onScheduleWeeklyRecording: (() -> Unit)?
+    onScheduleWeeklyRecording: (() -> Unit)?,
+    onAdjustEpgMatch: (() -> Unit)? = null
 ) {
     var showDetails by rememberSaveable(program.startTime, program.endTime, program.title) { mutableStateOf(false) }
     val appTimeFormat = LocalLiveTimeFormat.current
@@ -149,6 +153,23 @@ fun LiveCompactGuideProgramDialog(
                         modifier = Modifier.fillMaxWidth().focusRequester(firstButtonFocusRequester),
                         scale = ButtonDefaults.scale(focusedScale = 1f)
                     ) { Text(labels.watchLive) }
+                    if (onAdjustEpgMatch != null && labels.adjustEpgMatch != null) {
+                        TvButton(
+                            onClick = onAdjustEpgMatch,
+                            modifier = Modifier.fillMaxWidth(),
+                            scale = ButtonDefaults.scale(focusedScale = 1f),
+                            colors = ButtonDefaults.colors(
+                                containerColor = SurfaceHighlight,
+                                contentColor = OnSurface
+                            )
+                        ) {
+                            Text(
+                                text = labels.adjustEpgMatch,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                     if (onWatchArchive != null) {
                         TvButton(
                             onClick = onWatchArchive,
@@ -212,6 +233,7 @@ private fun LiveCompactGuideModal(
     onDismiss: () -> Unit,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -221,7 +243,9 @@ private fun LiveCompactGuideModal(
         )
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent(blockOpenGesture),
             contentAlignment = androidx.compose.ui.Alignment.Center
         ) {
             Box(

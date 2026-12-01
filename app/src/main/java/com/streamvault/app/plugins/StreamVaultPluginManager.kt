@@ -158,13 +158,13 @@ class StreamVaultPluginManager @Inject constructor(
                                 _discoveryStates.update {
                                     it + (key to PluginDiscoveryStatus(
                                         PluginDiscoveryState.TIMED_OUT,
-                                        "Plugin discovery timed out"
+                                        context.getString(R.string.plugin_discovery_timeout)
                                     ))
                                 }
                             }
                             metadataOnlyPlugin(
                                 resolveInfo,
-                                "Plugin discovery timed out",
+                                context.getString(R.string.plugin_discovery_timeout),
                                 PluginDiscoveryState.TIMED_OUT
                             )
                         }
@@ -180,7 +180,7 @@ class StreamVaultPluginManager @Inject constructor(
                             }
                             metadataOnlyPlugin(
                                 resolveInfo,
-                                error?.message.orEmpty().ifBlank { "Plugin discovery failed" },
+                                error?.message.orEmpty().ifBlank { context.getString(R.string.plugin_error_operation_failed) },
                                 PluginDiscoveryState.ERROR
                             )
                         }
@@ -281,12 +281,12 @@ class StreamVaultPluginManager @Inject constructor(
     ): PluginActionResult = withContext(Dispatchers.IO) {
         pluginMutationMutex.withLock mutation@{
         if (!recordPendingMutation(plugin.owner, enabled)) {
-            return@mutation PluginActionResult(false, "Could not persist plugin operation checkpoint")
+            return@mutation PluginActionResult(false, context.getString(R.string.plugin_error_operation_failed))
         }
         val response = runPluginCatching {
             sendEnabledCommand(plugin, enabled)
         }.getOrElse { error ->
-            return@mutation PluginActionResult(false, error.message ?: "Plugin did not respond")
+            return@mutation PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_operation_failed))
         }
 
         if (!response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, true)) {
@@ -294,7 +294,7 @@ class StreamVaultPluginManager @Inject constructor(
             return@mutation PluginActionResult(
                 success = false,
                 message = response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                    .ifBlank { "Plugin rejected the request" }
+                    .ifBlank { context.getString(R.string.plugin_error_operation_failed) }
             )
         }
 
@@ -310,30 +310,30 @@ class StreamVaultPluginManager @Inject constructor(
         PluginActionResult(
             success = true,
             message = response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                .ifBlank { if (enabled) "Plugin activated" else "Plugin deactivated" }
+                .ifBlank { if (enabled) context.getString(R.string.plugin_activated) else context.getString(R.string.plugin_deactivated) }
         )
         }
     }
 
     fun openPluginConfiguration(plugin: InstalledStreamVaultPlugin): PluginActionResult {
         val action = plugin.manifest.configurationActivityAction?.takeIf { it.isNotBlank() }
-            ?: return PluginActionResult(false, "This plugin has no configuration screen")
+            ?: return PluginActionResult(false, context.getString(R.string.plugin_no_config_screen))
         val intent = Intent(action).apply {
             setPackage(plugin.packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return runCatching {
             context.startActivity(intent)
-            PluginActionResult(true, "Opening ${plugin.displayName}")
+            PluginActionResult(true, context.getString(R.string.plugin_opening_format, plugin.displayName))
         }.getOrElse { error ->
-            PluginActionResult(false, error.message ?: "Could not open plugin settings")
+            PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_open_settings))
         }
     }
 
     suspend fun loadPluginConfiguration(plugin: InstalledStreamVaultPlugin): Result<PluginConfigurationSnapshot> =
         withContext(Dispatchers.IO) {
             if (!plugin.manifest.supportsHostRenderedConfiguration) {
-                return@withContext Result.error("This plugin does not expose a StreamVault configuration schema")
+                return@withContext Result.error(context.getString(R.string.plugin_no_config_screen))
             }
 
             val schemaResponse = runPluginCatching {
@@ -344,12 +344,12 @@ class StreamVaultPluginManager @Inject constructor(
                     timeoutMillis = 10_000L
                 )
             }.getOrElse { error ->
-                return@withContext Result.error(error.message ?: "Plugin configuration schema is unavailable")
+                return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
             }
             if (!schemaResponse.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
                 return@withContext Result.error(
                     schemaResponse.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                        .ifBlank { "Plugin configuration schema is unavailable" }
+                        .ifBlank { context.getString(R.string.plugin_error_config_unavailable) }
                 )
             }
 
@@ -358,10 +358,10 @@ class StreamVaultPluginManager @Inject constructor(
                 .orEmpty()
             val schema = runCatching { json.decodeFromString<PluginConfigurationSchema>(schemaJson) }
                 .getOrElse { error ->
-                    return@withContext Result.error(error.message ?: "Plugin configuration schema is invalid")
+                    return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
                 }
             if (schema.sections.isEmpty() && schema.actions.isEmpty()) {
-                return@withContext Result.error("Plugin configuration schema is empty")
+                return@withContext Result.error(context.getString(R.string.plugin_error_config_unavailable))
             }
 
             val values = loadPluginConfigurationValues(plugin).getOrNull() ?: JsonObject(emptyMap())
@@ -378,12 +378,12 @@ class StreamVaultPluginManager @Inject constructor(
                     timeoutMillis = 10_000L
                 )
             }.getOrElse { error ->
-                return@withContext Result.error(error.message ?: "Plugin configuration values are unavailable")
+                return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
             }
             if (!valuesResponse.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
                 return@withContext Result.error(
                     valuesResponse.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                        .ifBlank { "Plugin configuration values are unavailable" }
+                        .ifBlank { context.getString(R.string.plugin_error_config_unavailable) }
                 )
             }
 
@@ -395,7 +395,7 @@ class StreamVaultPluginManager @Inject constructor(
             } else {
                 runCatching { json.decodeFromString<JsonObject>(valuesJson) }
                     .getOrElse { error ->
-                        return@withContext Result.error(error.message ?: "Plugin configuration values are invalid")
+                        return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
                     }
             }
             Result.success(values)
@@ -416,9 +416,9 @@ class StreamVaultPluginManager @Inject constructor(
                 timeoutMillis = 60_000L
             )
         }.getOrElse { error ->
-            return@withContext PluginActionResult(false, error.message ?: "Plugin settings could not be saved")
+            return@withContext PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_operation_failed))
         }
-        response.toPluginActionResult("Plugin settings saved")
+        response.toPluginActionResult(context.getString(R.string.plugin_success), context.getString(R.string.plugin_error_operation_failed))
     }
 
     suspend fun runPluginConfigurationAction(
@@ -436,9 +436,9 @@ class StreamVaultPluginManager @Inject constructor(
                 timeoutMillis = 120_000L
             )
         }.getOrElse { error ->
-            return@withContext PluginActionResult(false, error.message ?: "Plugin action failed")
+            return@withContext PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_operation_failed))
         }
-        response.toPluginActionResult("Plugin action completed")
+        response.toPluginActionResult(context.getString(R.string.plugin_success), context.getString(R.string.plugin_error_operation_failed))
     }
 
     suspend fun preparePlaybackUrl(url: String): Result<Unit> =
@@ -698,19 +698,19 @@ class StreamVaultPluginManager @Inject constructor(
                 timeoutMillis = 120_000L
             )
         }.getOrElse { error ->
-            return PluginActionResult(false, error.message ?: "Plugin provider URL is unavailable")
+            return PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_provider_url))
         }
         if (!providerResponse.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
             return PluginActionResult(
                 false,
                 providerResponse.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                    .ifBlank { "Plugin provider URL is unavailable" }
+                    .ifBlank { context.getString(R.string.plugin_error_provider_url) }
             )
         }
 
         val providerUrl = providerResponse.getString(StreamVaultPluginContract.KEY_URL).orEmpty()
         if (providerUrl.isBlank()) {
-            return PluginActionResult(false, "Plugin did not return a provider URL")
+            return PluginActionResult(false, context.getString(R.string.plugin_error_provider_url))
         }
         val providerName = providerResponse.getString(StreamVaultPluginContract.KEY_PROVIDER_NAME)
             ?.takeIf { it.isNotBlank() }
@@ -731,7 +731,7 @@ class StreamVaultPluginManager @Inject constructor(
             )
             when (val updateResult = providerRepository.updateProvider(updatedProvider)) {
                 is Result.Error -> return PluginActionResult(false, updateResult.message)
-                Result.Loading -> return PluginActionResult(false, "Provider update is still running")
+                Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
                 is Result.Success -> Unit
             }
             when (val refreshResult = providerRepository.refreshProviderData(
@@ -741,7 +741,7 @@ class StreamVaultPluginManager @Inject constructor(
                 onProgress = onProgress
             )) {
                 is Result.Error -> return PluginActionResult(false, refreshResult.message)
-                Result.Loading -> return PluginActionResult(false, "Provider refresh is still running")
+                Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
                 is Result.Success -> Unit
             }
             updatedProvider
@@ -758,7 +758,7 @@ class StreamVaultPluginManager @Inject constructor(
                 onProgress = onProgress
             )) {
                 is Result.Error -> return PluginActionResult(false, createResult.message)
-                Result.Loading -> return PluginActionResult(false, "Provider sync is still running")
+                Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
                 is Result.Success -> createResult.data
             }
         }
@@ -1025,7 +1025,7 @@ class StreamVaultPluginManager @Inject constructor(
     private suspend fun removeOwnedProvider(ownership: PluginProviderOwnershipEntity): PluginActionResult? {
         when (val result = providerRepository.deleteProvider(ownership.providerId)) {
             is Result.Error -> return PluginActionResult(false, result.message)
-            Result.Loading -> return PluginActionResult(false, "Provider removal is still running")
+            Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
             is Result.Success -> Unit
         }
         val activeSource = combinedM3uRepository.getActiveLiveSource().first()
@@ -1184,11 +1184,11 @@ private fun Bundle.metaCsv(key: String): List<String> =
         .map { it.trim() }
         .filter { it.isNotBlank() }
 
-private fun Bundle.toPluginActionResult(successMessage: String): PluginActionResult {
+private fun Bundle.toPluginActionResult(successMessage: String, failureMessage: String): PluginActionResult {
     val success = getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)
     return PluginActionResult(
         success = success,
         message = getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-            .ifBlank { if (success) successMessage else "Plugin operation failed" }
+            .ifBlank { if (success) successMessage else failureMessage }
     )
 }

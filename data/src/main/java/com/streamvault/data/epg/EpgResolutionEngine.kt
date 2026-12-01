@@ -18,6 +18,7 @@ import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.Program
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -62,11 +63,35 @@ class EpgResolutionEngine @Inject constructor(
         providerId: Long,
         hiddenLiveCategoryIds: Set<Long> = emptySet()
     ): EpgResolutionSummary = withContext(Dispatchers.Default) {
-        val channels = channelDao.getByProviderSync(providerId)
+        val allChannels = channelDao.getByProviderSync(providerId)
+        val channels = allChannels
             .filterNot { channel -> channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds }
         val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
-        if (channels.isEmpty()) {
+        if (allChannels.isEmpty()) {
             channelEpgMappingDao.deleteByProvider(providerId)
+            return@withContext EpgResolutionSummary()
+        }
+
+        // Preserve existing manual overrides, including those of channels that are only hidden:
+        // replaceForProvider rewrites every row, and un-hiding a category must not lose the user's pins.
+        val existingMappings = channelEpgMappingDao.getForProvider(providerId)
+        val manualOverrides = existingMappings.filter { it.isManualOverride }
+            .associateBy { it.providerChannelId }
+        val visibleChannelIds = channels.mapTo(HashSet(channels.size)) { it.id }
+        val hiddenManualOverrides = if (manualOverrides.isEmpty() || channels.size == allChannels.size) {
+            emptyList()
+        } else {
+            allChannels
+                .filter { it.id !in visibleChannelIds }
+                .mapNotNull { manualOverrides[it.id] }
+        }
+
+        if (channels.isEmpty()) {
+            if (hiddenManualOverrides.isEmpty()) {
+                channelEpgMappingDao.deleteByProvider(providerId)
+            } else {
+                channelEpgMappingDao.replaceForProvider(providerId, hiddenManualOverrides)
+            }
             return@withContext EpgResolutionSummary()
         }
 
@@ -88,18 +113,21 @@ class EpgResolutionEngine @Inject constructor(
         }
 
         // Build lookup indexes for fast matching
-        // sourceId -> set of trimmed xmltvChannelIds for existence checks
-        val exactIdIndex = mutableMapOf<Long, Set<String>>()
+        // sourceId -> exact-ID lookup (trimmed id first, then case-folded, e.g. "BBCOne.uk" vs
+        // "bbcone.uk"). It resolves to the stored id because programme queries compare it exactly.
+        val exactIdIndex = mutableMapOf<Long, ExactIdIndex>()
         // sourceId -> (normalizedName -> xmltvChannelId)
         val nameIndex = mutableMapOf<Long, Map<String, String>>()
 
         for ((sourceId, epgChannels) in epgChannelsBySource) {
-            exactIdIndex[sourceId] = epgChannels.map { it.xmltvChannelId.trim() }.toHashSet()
+            exactIdIndex[sourceId] = ExactIdIndex.build(epgChannels.map { it.xmltvChannelId })
             // For name index, first occurrence wins (avoids ambiguity)
             val nameMap = mutableMapOf<String, String>()
             for (ch in epgChannels) {
-                val normalized = ch.normalizedName
-                if (normalized.isNotEmpty() && normalized !in nameMap) {
+                // Re-normalize instead of trusting the stored key: rows imported by older
+                // versions stripped every non-Latin letter (e.g. "НТВ HD" was stored as "hd").
+                val normalized = EpgNameNormalizer.normalize(ch.displayName)
+                if (EpgNameNormalizer.isMatchableKey(normalized) && normalized !in nameMap) {
                     nameMap[normalized] = ch.xmltvChannelId
                 }
             }
@@ -122,11 +150,7 @@ class EpgResolutionEngine @Inject constructor(
             emptySet()
         }
 
-        // Preserve existing manual overrides
-        val existingMappings = channelEpgMappingDao.getForProvider(providerId)
         val existingMappingsByChannel = existingMappings.associateBy { it.providerChannelId }
-        val manualOverrides = existingMappings.filter { it.isManualOverride }
-            .associateBy { it.providerChannelId }
 
         val now = System.currentTimeMillis()
         var exactIdMatches = 0
@@ -155,14 +179,15 @@ class EpgResolutionEngine @Inject constructor(
             for (assignment in enabledAssignments) {
                 val sid = assignment.epgSourceId
                 val index = exactIdIndex[sid] ?: continue
-                if (channelEpgId != null && channelEpgId in index) {
+                val matchedXmltvId = channelEpgId?.let(index::lookup)
+                if (matchedXmltvId != null) {
                     exactIdMatches++
                     return@map ChannelEpgMappingEntity(
                         providerChannelId = channel.id,
                         providerId = providerId,
                         sourceType = EpgSourceType.EXTERNAL.name,
                         epgSourceId = sid,
-                        xmltvChannelId = channelEpgId,
+                        xmltvChannelId = matchedXmltvId,
                         matchType = EpgMatchType.EXACT_ID.name,
                         confidence = 1.0f,
                         matchedAt = now,
@@ -175,7 +200,7 @@ class EpgResolutionEngine @Inject constructor(
 
             // 3. Try external sources — normalized name match
             val channelNormalizedName = EpgNameNormalizer.normalize(channel.name)
-            if (channelNormalizedName.isNotEmpty()) {
+            if (EpgNameNormalizer.isMatchableKey(channelNormalizedName)) {
                 for (assignment in enabledAssignments) {
                     val sid = assignment.epgSourceId
                     val nIndex = nameIndex[sid] ?: continue
@@ -222,7 +247,7 @@ class EpgResolutionEngine @Inject constructor(
             Log.v(TAG, "Unresolved: channel=${channel.name} (id=${channel.id}), " +
                 "epgId=${channelEpgId ?: "null"}, " +
                 "normalizedName=$channelNormalizedName, " +
-                "idInAnySource=${enabledAssignments.any { channelEpgId != null && channelEpgId in (exactIdIndex[it.epgSourceId] ?: emptySet()) }}, " +
+                "idInAnySource=${enabledAssignments.any { channelEpgId != null && exactIdIndex[it.epgSourceId]?.lookup(channelEpgId) != null }}, " +
                 "nameInAnySource=${enabledAssignments.any { channelNormalizedName in (nameIndex[it.epgSourceId] ?: emptyMap()) }}")
             ChannelEpgMappingEntity(
                 providerChannelId = channel.id,
@@ -239,7 +264,7 @@ class EpgResolutionEngine @Inject constructor(
             )
         }
 
-        channelEpgMappingDao.replaceForProvider(providerId, mappings)
+        channelEpgMappingDao.replaceForProvider(providerId, mappings + hiddenManualOverrides)
 
         val summary = EpgResolutionSummary(
             totalChannels = channels.size,
@@ -366,6 +391,33 @@ class EpgResolutionEngine @Inject constructor(
         }
 
         result
+    }
+
+    /** Exact XMLTV id lookup: trimmed id first, then a case-folded fallback. Values are trimmed stored ids. */
+    internal class ExactIdIndex private constructor(
+        private val byTrimmedId: Map<String, String>,
+        private val byFoldedId: Map<String, String>
+    ) {
+        fun lookup(channelEpgId: String): String? {
+            val trimmed = channelEpgId.trim()
+            if (trimmed.isEmpty()) return null
+            return byTrimmedId[trimmed] ?: byFoldedId[trimmed.lowercase(Locale.ROOT)]
+        }
+
+        companion object {
+            fun build(xmltvChannelIds: Collection<String>): ExactIdIndex {
+                val byTrimmedId = HashMap<String, String>(xmltvChannelIds.size)
+                val byFoldedId = HashMap<String, String>(xmltvChannelIds.size)
+                for (id in xmltvChannelIds) {
+                    val trimmed = id.trim()
+                    if (trimmed.isEmpty()) continue
+                    byTrimmedId.putIfAbsent(trimmed, trimmed)
+                    // First occurrence wins when ids differ only by case.
+                    byFoldedId.putIfAbsent(trimmed.lowercase(Locale.ROOT), trimmed)
+                }
+                return ExactIdIndex(byTrimmedId, byFoldedId)
+            }
+        }
     }
 
     private fun allowsExternalMappings(policy: GuideSourcePolicy): Boolean =

@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">در تنظیمات Android، زنگ‌ها و یادآورها را برای StreamVault مجاز کنید و دوباره ضبط را امتحان کنید.</string>
+    <string name="player_conn_zap_title">ضبط از تنها اتصال شما استفاده می‌کند</string>
+    <string name="player_conn_zap_title_limit">ضبط از سقف اتصال شما استفاده می‌کند</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">در حال ضبط: %1$s. حساب شما %2$d اتصال را مجاز می‌داند، بنابراین تماشای %3$s ضبط را متوقف می‌کند.</item>
+        <item quantity="other">در حال ضبط: %1$s. حساب شما %2$d اتصال را مجاز می‌داند، بنابراین تماشای %3$s ضبط را متوقف می‌کند.</item>
+    </plurals>
+    <string name="player_conn_stay">ماندن روی %1$s</string>
+    <string name="player_conn_zap_switch">تغییر کانال و توقف ضبط</string>
+    <string name="player_conn_record_title">کانال دیگری از اتصال شما استفاده می‌کند</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">حساب شما %1$d اتصال را مجاز می‌داند و در حال تماشای %2$s هستید. برای ضبط %3$s، پخش‌کننده باید به آن کانال برود.</item>
+        <item quantity="other">حساب شما %1$d اتصال را مجاز می‌داند و در حال تماشای %2$s هستید. برای ضبط %3$s، پخش‌کننده باید به آن کانال برود.</item>
+    </plurals>
+    <string name="player_conn_record_switch">رفتن به %1$s و ضبط</string>
+    <string name="player_conn_cancel">لغو</string>
+    <string name="player_conn_sched_title">ضبط %1$s در حال شروع است</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">حساب شما %1$d اتصال را مجاز می‌داند و در حال تماشای %2$s هستید. برای ضبط به %3$s بروید یا تماشا را ادامه دهید و این ضبط را رد کنید.</item>
+        <item quantity="other">حساب شما %1$d اتصال را مجاز می‌داند و در حال تماشای %2$s هستید. برای ضبط به %3$s بروید یا تماشا را ادامه دهید و این ضبط را رد کنید.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">ادامهٔ تماشای %1$s</string>
+    <string name="player_conn_sched_countdown">تغییر کانال تا %1$d ث</string>
+    <string name="player_conn_other_channel">کانال دیگر</string>
 </resources>

@@ -4,6 +4,7 @@ package com.streamvault.app.tvinput
 
 import android.content.ContentUris
 import android.content.Context
+import android.media.tv.TvContentRating
 import android.media.tv.TvInputManager
 import android.media.tv.TvInputService
 import android.net.Uri
@@ -11,7 +12,6 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.Surface
-import androidx.media3.common.MediaItem
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -27,6 +27,7 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.streamvault.app.tv.TvSurfaceParentalGate
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.util.BoundedExpiringCache
@@ -43,6 +44,7 @@ import com.streamvault.player.playback.applyPlaybackTransportPolicy
 import com.streamvault.player.playback.applyPlaybackTimestampInitializationPolicy
 import com.streamvault.player.playback.applyPlaybackRenditionLoadingPolicy
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -65,6 +67,9 @@ class StreamVaultTvInputService : TvInputService() {
 
     @Inject
     lateinit var okHttpClient: OkHttpClient
+
+    @Inject
+    lateinit var parentalGate: TvSurfaceParentalGate
 
     // TV input sessions can observe many proxy/transport combinations over the service
     // lifetime. Keep only a small, expiring set of derived clients; eviction drops the cache
@@ -312,6 +317,22 @@ class StreamVaultTvInputService : TvInputService() {
                 return
             }
 
+            // TvProvider rows can outlive a lock or hide change (or have been published while a
+            // category was unlocked in the app); re-check before playing anything.
+            val allowed = try {
+                withContext(Dispatchers.IO) { parentalGate.allowsChannel(channel) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(TAG, "parental check failed; blocking tune")
+                false
+            }
+            if (generation != tuneGeneration) return
+            if (!allowed) {
+                notifyContentBlocked(TvContentRating.UNRATED)
+                return
+            }
+
             val streamInfo = channelRepository.getStreamInfo(channel).getOrNull()
             if (generation != tuneGeneration) return
             if (streamInfo == null) {
@@ -378,14 +399,20 @@ class StreamVaultTvInputService : TvInputService() {
 
         private fun buildMediaSource(streamInfo: StreamInfo): MediaSource {
             val streamType = inferStreamType(streamInfo)
-            val mediaItem = MediaItem.fromUri(streamInfo.url)
+            // Carries the DRM configuration (remote, manifest or static ClearKey license).
+            val mediaItem = tvInputMediaItem(streamInfo)
             return when (streamType) {
                 StreamType.HLS -> HlsMediaSource.Factory(buildHttpDataSource(streamInfo))
                     .applyPlaybackTimestampInitializationPolicy(streamInfo.playbackContentKind)
                     .applyPlaybackRenditionLoadingPolicy(streamInfo.playbackContentKind)
+                    .applyTvInputStaticClearKey(streamInfo)
                     .createMediaSource(mediaItem)
-                StreamType.DASH -> DashMediaSource.Factory(buildHttpDataSource(streamInfo)).createMediaSource(mediaItem)
-                StreamType.SMOOTH_STREAMING -> SsMediaSource.Factory(buildHttpDataSource(streamInfo)).createMediaSource(mediaItem)
+                StreamType.DASH -> DashMediaSource.Factory(buildHttpDataSource(streamInfo))
+                    .applyTvInputStaticClearKey(streamInfo)
+                    .createMediaSource(mediaItem)
+                StreamType.SMOOTH_STREAMING -> SsMediaSource.Factory(buildHttpDataSource(streamInfo))
+                    .applyTvInputStaticClearKey(streamInfo)
+                    .createMediaSource(mediaItem)
                 StreamType.RTSP -> RtspMediaSource.Factory().createMediaSource(mediaItem)
                 StreamType.MPEG_TS,
                 StreamType.PROGRESSIVE,
@@ -448,12 +475,7 @@ class StreamVaultTvInputService : TvInputService() {
 
     private fun OkHttpClient.forPlayback(streamInfo: StreamInfo): OkHttpClient {
         val proxy = streamInfo.httpProxy()
-        if (streamInfo.playbackTransportPolicy == null &&
-            !streamInfo.allowInvalidSsl &&
-            proxy == null
-        ) {
-            return this
-        }
+        // Every playback client, the plain one included, skips the app's HTTP disk cache.
         val key = PlaybackClientKey(
             transportPolicy = streamInfo.playbackTransportPolicy,
             allowInvalidSsl = streamInfo.allowInvalidSsl,
@@ -471,6 +493,7 @@ class StreamVaultTvInputService : TvInputService() {
                     }
                     proxy?.let { proxy(it) }
                 }
+                .cache(null)
                 .build()
         }
     }

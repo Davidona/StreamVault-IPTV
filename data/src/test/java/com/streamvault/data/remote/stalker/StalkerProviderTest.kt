@@ -723,6 +723,30 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun past_or_zero_account_expiry_does_not_force_a_new_handshake_per_call() = runTest {
+        listOf(0L, 1L).forEachIndexed { index, expiry ->
+            val api = FakeStalkerApiService(
+                profile = StalkerProviderProfile(accountName = "Room", expirationDate = expiry)
+            )
+            val provider = StalkerProvider(
+                providerId = 9_100L + index,
+                api = api,
+                portalUrl = "https://portal-expiry$index.example.com/c/",
+                macAddress = "00:1A:79:12:91:0$index",
+                deviceProfile = "MAG250",
+                timezone = "UTC",
+                locale = "en"
+            )
+
+            assertThat(provider.authenticate()).isInstanceOf(Result.Success::class.java)
+            assertThat(provider.getVodCategories()).isInstanceOf(Result.Success::class.java)
+            assertThat(provider.getVodCategories()).isInstanceOf(Result.Success::class.java)
+
+            assertThat(api.authenticateCalls).isEqualTo(1)
+        }
+    }
+
+    @Test
     fun authenticate_leaves_optional_identity_fields_empty_when_not_configured() = runTest {
         val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
         val provider = StalkerProvider(

@@ -18,7 +18,10 @@ fun canRecoverLiveMpegTsEnd(
     runCatching { URI(streamInfo.url).scheme?.lowercase() in setOf("http", "https") }.getOrDefault(false) &&
     playbackStarted && playWhenReady && !hasIndependentSourceOwner && !retryPending
 
-/** One refresh per tune; a source that repeatedly ends must not reopen forever. */
+/**
+ * One refresh per incident; a source that repeatedly ends must not reopen forever. The budget is
+ * re-armed via [rearm] only after sustained healthy playback (see [LiveRecoveryBudgetRefill]).
+ */
 class LiveMpegTsEndRecovery {
     private val drain = StartupRefreshGate()
     private var attempted = false
@@ -40,6 +43,11 @@ class LiveMpegTsEndRecovery {
         }
 
     fun pauseClock() = drain.pauseClock()
+
+    /** Gives a later, independent end its own refresh; ignored while a refresh is in flight or abandoned. */
+    fun rearm() {
+        if (!drain.isPending && !abandoned) attempted = false
+    }
 
     fun reset(preserveAttempt: Boolean = false) {
         drain.clear()

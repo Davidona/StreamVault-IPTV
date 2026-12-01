@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">無法還原部分直播電視排序設定。</string>
+    <string name="recording_failure_channel_name">錄製失敗</string>
+    <string name="recording_failure_channel_description">排程錄製失敗時發出通知</string>
+    <string name="recording_failure_title">錄製失敗：%1$s</string>
+    <string name="recording_failure_stream_ended">串流在排定的錄製結束時間之前已結束。</string>
+    <string name="recording_failure_network">與串流的連線已中斷或無法使用。</string>
+    <string name="recording_failure_storage">可用儲存空間不足，或無法寫入錄製位置。</string>
+    <string name="recording_failure_access">供應商拒絕存取該串流，或串流連結已過期。</string>
+    <string name="recording_failure_unsupported">此串流受到保護，或格式無法錄製。</string>
+    <string name="recording_failure_conflict">另一項錄製與此錄製時間重疊。</string>
+    <string name="recording_failure_provider_limit">已達到供應商的連線數上限。</string>
+    <string name="recording_failure_unknown">由於發生意外錯誤，錄製已停止。</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">進行中的錄製：%1$d</string>
+    <string name="recording_service_starting">正在啟動錄製服務</string>
+    <string name="recording_service_preparing">正在準備錄製服務</string>
+    <string name="recording_service_channel_description">使用中的錄製與排程狀態</string>
+    <string name="reminder_channel_name">節目提醒</string>
+    <string name="reminder_channel_description">排定的直播節目開始前發出通知</string>
+    <string name="reminder_notification_title">即將開始：%1$s</string>
+    <string name="reminder_notification_starting_now">%1$s 現在開始。</string>
+    <string name="reminder_notification_starts_in">%1$s 將在 %2$d 分鐘後開始。</string>
+    <string name="recording_time_limit_title">錄影提前停止：%1$s</string>
+    <string name="recording_time_limit_body_kept">已達到 Android 背景錄影每天 6 小時的上限。已保留目前錄製的部分。</string>
+    <string name="recording_time_limit_body_empty">在錄製任何內容之前，已達到 Android 背景錄影每天 6 小時的上限。</string>
 </resources>

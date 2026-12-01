@@ -199,6 +199,8 @@ fun AddonsScreen(
                     phoneAddState.kind != PhoneAddKind.STREMIO -> null
                     phoneAddState.completed -> stringResource(R.string.stremio_phone_qr_complete)
                     phoneAddState.error -> stringResource(R.string.stremio_phone_qr_error)
+                    // An expired session keeps its kind but has no url; Show QR code then issues a fresh one.
+                    phoneAddState.url == null && !phoneAddState.busy -> stringResource(R.string.stremio_phone_qr_expired)
                     else -> null
                 },
                 startLabel = stringResource(R.string.stremio_phone_qr_start),

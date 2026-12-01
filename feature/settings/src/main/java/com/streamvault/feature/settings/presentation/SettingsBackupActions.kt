@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
+import android.content.Context
+import com.streamvault.feature.settings.R
 import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupExportPlan
@@ -24,6 +26,7 @@ class SettingsBackupActions(
     private val exportBackup: ExportBackup,
     private val importBackup: ImportBackup,
     private val uiState: MutableStateFlow<SettingsUiState>,
+    private val appContext: Context,
     private val stremioAddonSectionLabel: (() -> String)? = null,
     private val loadRestoreProviders: suspend () -> List<LegacyProvider> = { uiState.value.providers }
 ) {
@@ -56,9 +59,9 @@ class SettingsBackupActions(
                     syncSectionLabel = null,
                     syncCanCancel = false,
                     userMessage = if (result is ExportBackupResult.Error) {
-                        "Export failed: ${result.message}"
+                        appContext.getString(R.string.settings_msg_export_failed, result.message)
                     } else {
-                        successMessage ?: "Configuration exported successfully"
+                        successMessage ?: appContext.getString(R.string.settings_msg_export_success)
                     }
                 )
             }
@@ -85,7 +88,7 @@ class SettingsBackupActions(
                         syncStartedAt = 0L,
                         syncSectionLabel = null,
                         syncCanCancel = false,
-                        userMessage = "Import failed: ${result.message}"
+                        userMessage = appContext.getString(R.string.settings_msg_import_failed, result.message)
                     )
                     is InspectBackupResult.Success -> state.copy(
                         isSyncing = false,
@@ -161,7 +164,7 @@ class SettingsBackupActions(
                 !plan.importPlaybackHistory && !plan.importMultiViewPresets && !plan.importRecordingSchedules &&
                 !plan.importStremioAddons
             ) {
-                return@update state.copy(userMessage = "Select at least one section to import")
+                return@update state.copy(userMessage = appContext.getString(R.string.settings_msg_import_select_section))
             }
             capturedUri = state.pendingBackupUri
             capturedPlan = plan
@@ -188,13 +191,13 @@ class SettingsBackupActions(
                     isImportingBackup = false,
                     isSyncing = false,
                     userMessage = if (result is ImportBackupResult.Error) {
-                        "Import failed: ${result.message}"
+                        appContext.getString(R.string.settings_msg_import_failed, result.message)
                     } else {
                         val success = result as ImportBackupResult.Success
                         val summary = stremioAddonSectionLabel?.let { label ->
                             success.importedSummary.replace(BACKUP_SECTION_STREMIO_ADDONS, label())
                         } ?: success.importedSummary
-                        "Configuration imported: $summary"
+                        appContext.getString(R.string.settings_msg_import_success, summary)
                     },
                     // Preserve the source and plan after partial/failed-before-commit outcomes so
                     // the user can retry the same durable checkpoint instead of starting over.

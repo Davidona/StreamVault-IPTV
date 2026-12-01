@@ -79,7 +79,8 @@ internal class SyncManagerPlanDelegate(
             request.snapshot.toLegacyProvider(),
             request.force,
             request.onProgress,
-            request.afterCatalogApply
+            request.afterCatalogApply,
+            allowCatalogShrink = request.deferProviderStateUntilCatalogCommit
         )
 
     override suspend fun syncM3uLive(request: SectionProviderSyncRequest): SyncOutcome =

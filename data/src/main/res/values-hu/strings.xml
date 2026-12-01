@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Néhány élő tévécsatorna-sorrend beállítást nem sikerült visszaállítani.</string>
+    <string name="recording_failure_channel_name">Sikertelen felvételek</string>
+    <string name="recording_failure_channel_description">Értesítések, ha egy ütemezett felvétel meghiúsul</string>
+    <string name="recording_failure_title">A felvétel sikertelen: %1$s</string>
+    <string name="recording_failure_stream_ended">Az adás a felvétel ütemezett vége előtt véget ért.</string>
+    <string name="recording_failure_network">A kapcsolat az adással megszakadt vagy nem érhető el.</string>
+    <string name="recording_failure_storage">Nem volt elég szabad tárhely, vagy nem lehetett írni a felvétel helyére.</string>
+    <string name="recording_failure_access">A szolgáltató megtagadta a hozzáférést az adáshoz, vagy az adás hivatkozása lejárt.</string>
+    <string name="recording_failure_unsupported">Ez az adás védett, vagy olyan formátumú, amely nem rögzíthető.</string>
+    <string name="recording_failure_conflict">Egy másik felvétel átfedésben van ezzel.</string>
+    <string name="recording_failure_provider_limit">Elérte a szolgáltató kapcsolatkorlátját.</string>
+    <string name="recording_failure_unknown">A felvétel váratlan hiba miatt leállt.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Folyamatban lévő felvételek: %1$d</string>
+    <string name="recording_service_starting">Felvételi szolgáltatás indítása</string>
+    <string name="recording_service_preparing">Felvételi szolgáltatás előkészítése</string>
+    <string name="recording_service_channel_description">Az aktív felvételek és az ütemezés állapota</string>
+    <string name="reminder_channel_name">Műsoremlékeztetők</string>
+    <string name="reminder_channel_description">Értesítések az ütemezett élő műsorok kezdete előtt</string>
+    <string name="reminder_notification_title">Hamarosan kezdődik: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s most kezdődik.</string>
+    <string name="reminder_notification_starts_in">%1$s %2$d perc múlva kezdődik.</string>
+    <string name="recording_time_limit_title">A felvétel idő előtt leállt: %1$s</string>
+    <string name="recording_time_limit_body_kept">Elfogyott az Android napi 6 órás háttérfelvételi korlátja. Az eddig rögzített rész megmaradt.</string>
+    <string name="recording_time_limit_body_empty">Az Android napi 6 órás háttérfelvételi korlátja még azelőtt elfogyott, hogy bármi rögzítésre került volna.</string>
 </resources>

@@ -189,6 +189,16 @@ class XtreamProviderTest {
     }
 
     @Test
+    fun `parseXtreamAddedAtMillis converts unix seconds to milliseconds`() {
+        assertThat(parseXtreamAddedAtMillis("1712345678")).isEqualTo(1712345678000L)
+        assertThat(parseXtreamAddedAtMillis(" 1712345678000 ")).isEqualTo(1712345678000L)
+        assertThat(parseXtreamAddedAtMillis("0")).isEqualTo(0L)
+        assertThat(parseXtreamAddedAtMillis("-5")).isEqualTo(0L)
+        assertThat(parseXtreamAddedAtMillis("not-a-date")).isEqualTo(0L)
+        assertThat(parseXtreamAddedAtMillis(null)).isEqualTo(0L)
+    }
+
+    @Test
     fun `authenticate normalizes allowed output formats`() = runBlocking {
         val provider = XtreamProvider(
             providerId = 42,
@@ -407,6 +417,94 @@ class XtreamProviderTest {
             "https://example.com/timeshift.php?username=user&password=pass&stream=777&start=2024-03-09%3A16-00&duration=60"
         )
         assertThat(urls.first()).isEqualTo("https://example.com/timeshift/user/pass/60/2024-03-09%3A16-00/777.m3u8")
+    }
+
+    @Test
+    fun `buildCatchUpUrls formats start in the server timezone across a DST change`() = runBlocking {
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass",
+            allowedOutputFormats = listOf("m3u8"),
+            serverTimezone = "America/New_York"
+        )
+
+        // 2024-03-09T16:00Z is 11:00 EST (UTC-5); 2024-03-11T16:00Z is 12:00 EDT (UTC-4).
+        val beforeDst = provider.buildCatchUpUrls(777, 1_710_000_000L, 1_710_003_600L)
+        val afterDst = provider.buildCatchUpUrls(777, 1_710_172_800L, 1_710_176_400L)
+
+        assertThat(beforeDst.first())
+            .isEqualTo("https://example.com/timeshift/user/pass/60/2024-03-09%3A11-00/777.m3u8")
+        assertThat(afterDst.first())
+            .isEqualTo("https://example.com/timeshift/user/pass/60/2024-03-11%3A12-00/777.m3u8")
+    }
+
+    @Test
+    fun `buildCatchUpUrls falls back to UTC when the server timezone is missing or invalid`() = runBlocking {
+        listOf(null, "", "   ", "Not/AZone").forEach { timezone ->
+            val provider = XtreamProvider(
+                providerId = 42,
+                api = FakeXtreamApiService(),
+                serverUrl = "https://example.com",
+                username = "user",
+                password = "pass",
+                allowedOutputFormats = listOf("m3u8"),
+                serverTimezone = timezone
+            )
+
+            val urls = provider.buildCatchUpUrls(777, 1_710_000_000L, 1_710_003_600L)
+
+            assertWithMessage("timezone=$timezone").that(urls.first())
+                .isEqualTo("https://example.com/timeshift/user/pass/60/2024-03-09%3A16-00/777.m3u8")
+        }
+    }
+
+    @Test
+    fun `authenticate reports a validated server timezone and uses it for catch-up`() = runBlocking {
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(
+                authResponse = XtreamAuthResponse(
+                    userInfo = XtreamUserInfo(auth = 1),
+                    serverInfo = XtreamServerInfo(timezone = " Europe/Amsterdam ")
+                )
+            ),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass",
+            allowedOutputFormats = listOf("m3u8")
+        )
+
+        val authenticated = provider.authenticate().getOrNull()
+        val urls = provider.buildCatchUpUrls(777, 1_710_000_000L, 1_710_003_600L)
+
+        assertThat(authenticated?.serverTimezone).isEqualTo("Europe/Amsterdam")
+        // 2024-03-09T16:00Z is 17:00 CET.
+        assertThat(urls.first())
+            .isEqualTo("https://example.com/timeshift/user/pass/60/2024-03-09%3A17-00/777.m3u8")
+    }
+
+    @Test
+    fun `authenticate drops an invalid server timezone`() = runBlocking {
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(
+                authResponse = XtreamAuthResponse(
+                    userInfo = XtreamUserInfo(auth = 1),
+                    serverInfo = XtreamServerInfo(timezone = "Mars/Olympus_Mons")
+                )
+            ),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass"
+        )
+
+        assertThat(provider.authenticate().getOrNull()?.serverTimezone).isNull()
+        assertThat(normalizeXtreamServerTimezone("")).isNull()
+        assertThat(normalizeXtreamServerTimezone(null)).isNull()
+        assertThat(normalizeXtreamServerTimezone("UTC")).isEqualTo("UTC")
     }
 
     @Test
@@ -1092,6 +1190,110 @@ class XtreamProviderTest {
         assertThat(series?.seasons?.first()?.name).isEqualTo("Season 1")
         assertThat(series?.seasons?.first()?.episodeCount).isEqualTo(10)
         assertThat(series?.seasons?.first()?.episodes).isEmpty()
+    }
+
+    @Test
+    fun `getSeriesInfo clamps out of range provider values instead of failing the series`() = runBlocking {
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(
+                seriesInfo = XtreamSeriesInfoResponse(
+                    info = XtreamSeriesItem(name = "Messy Series", rating = "NaN", lastModified = "-5"),
+                    episodes = mapOf(
+                        "-1" to listOf(
+                            XtreamEpisode(
+                                id = "501",
+                                episodeNum = 1,
+                                title = "Pilot",
+                                info = XtreamEpisodeInfo(rating = "85", durationSecs = -30)
+                            ),
+                            XtreamEpisode(
+                                id = "502",
+                                episodeNum = 2,
+                                title = "Second",
+                                info = XtreamEpisodeInfo(rating = "-1")
+                            )
+                        )
+                    )
+                )
+            ),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass"
+        )
+
+        val series = provider.getSeriesInfo(91).getOrNull()
+
+        assertThat(series).isNotNull()
+        assertThat(series?.rating).isEqualTo(0f)
+        assertThat(series?.lastModified).isEqualTo(0L)
+        assertThat(series?.seasons?.map { it.seasonNumber }).containsExactly(0)
+        val episodes = series?.seasons?.single()?.episodes.orEmpty()
+        assertThat(episodes.map { it.title }).containsExactly("Pilot", "Second").inOrder()
+        assertThat(episodes.map { it.rating }).containsExactly(0f, 0f)
+        assertThat(episodes.first().durationSeconds).isEqualTo(0)
+    }
+
+    @Test
+    fun `getSeriesInfo clamps negative season metadata when provider omits episode rows`() = runBlocking {
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(
+                seriesInfo = XtreamSeriesInfoResponse(
+                    info = XtreamSeriesItem(name = "Season Only Series"),
+                    seasons = listOf(XtreamSeason(seasonNumber = -2, episodeCount = -5))
+                )
+            ),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass"
+        )
+
+        val season = provider.getSeriesInfo(91).getOrNull()?.seasons?.single()
+
+        assertThat(season?.seasonNumber).isEqualTo(0)
+        assertThat(season?.episodeCount).isEqualTo(0)
+    }
+
+    @Test
+    fun `getVodInfo clamps negative duration and out of range rating`() = runBlocking {
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(
+                vodInfo = XtreamVodInfoResponse(
+                    info = XtreamVodInfo(rating = "Infinity", durationSecs = -120),
+                    movieData = XtreamVodMovieData(streamId = 77, name = "Movie")
+                )
+            ),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass"
+        )
+
+        val movie = provider.getVodInfo(77).getOrNull()
+
+        assertThat(movie).isNotNull()
+        assertThat(movie?.durationSeconds).isEqualTo(0)
+        assertThat(movie?.rating).isEqualTo(0f)
+    }
+
+    @Test
+    fun `authenticate reports rejected credentials when server_info is missing`() = runBlocking {
+        val json = Json { ignoreUnknownKeys = true; isLenient = true }
+        val response = json.decodeFromString<XtreamAuthResponse>("""{"user_info":{"auth":0}}""")
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(authResponse = response),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass"
+        )
+
+        val result = provider.authenticate()
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat((result as Result.Error).message).startsWith("Authentication failed")
+        assertThat(result.message).doesNotContain("Malformed JSON")
     }
 
     private fun vodStream(categoryId: String): XtreamStream = XtreamStream(

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ExternalSubtitleLanguage
 import com.streamvault.domain.model.Result
+import com.streamvault.feature.playback.R
 import com.streamvault.domain.settings.VodTrackPreference
 import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.settings.SubtitleLanguageOrdering
@@ -66,7 +67,7 @@ internal fun PlayerViewModel.loadExternalSubtitleLanguages() {
             externalSubtitleSearchStateFlow.update {
                 it.copy(
                     isLoadingLanguages = false,
-                    errorMessage = e.message ?: "Subtitle languages request failed.",
+                    errorMessage = appContext.getString(R.string.player_subtitle_search_languages_request_failed),
                 )
             }
         }
@@ -97,7 +98,7 @@ internal fun PlayerViewModel.searchExternalSubtitles() {
         externalSubtitleSearchStateFlow.value = externalSubtitleSearchStateFlow.value.copy(
             isSearching = false,
             subtitles = emptyList(),
-            errorMessage = "Online subtitles are available for movies and series episodes.",
+            errorMessage = appContext.getString(R.string.player_subtitle_search_movies_and_series_only),
         )
         return
     }
@@ -143,7 +144,7 @@ internal fun PlayerViewModel.searchExternalSubtitles() {
             }
             if (query.title.isBlank()) {
                 externalSubtitleSearchStateFlow.update {
-                    it.copy(isSearching = false, errorMessage = "Could not identify this title for subtitle search.")
+                    it.copy(isSearching = false, errorMessage = appContext.getString(R.string.player_subtitle_search_title_unknown))
                 }
                 return@launch
             }
@@ -168,7 +169,7 @@ internal fun PlayerViewModel.searchExternalSubtitles() {
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             externalSubtitleSearchStateFlow.update {
-                it.copy(isSearching = false, errorMessage = e.message ?: "Subtitle search failed.")
+                it.copy(isSearching = false, errorMessage = appContext.getString(R.string.player_subtitle_search_failed))
             }
         }
     }
@@ -220,7 +221,7 @@ internal fun PlayerViewModel.downloadExternalSubtitle(subtitleId: String) {
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             externalSubtitleSearchStateFlow.update {
-                it.copy(downloadingSubtitleId = null, errorMessage = e.message ?: "Subtitle download failed.")
+                it.copy(downloadingSubtitleId = null, errorMessage = appContext.getString(R.string.player_subtitle_search_download_failed))
             }
         }
     }

@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Permita alarmes e lembretes para o StreamVault nas definições do Android e tente gravar novamente.</string>
+    <string name="player_conn_zap_title">A gravação usa sua única conexão</string>
+    <string name="player_conn_zap_title_limit">A gravação usa seu limite de conexões</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Gravando: %1$s. Sua conta permite %2$d conexão, então assistir a %3$s interromperia a gravação.</item>
+        <item quantity="other">Gravando: %1$s. Sua conta permite %2$d conexões, então assistir a %3$s interromperia a gravação.</item>
+    </plurals>
+    <string name="player_conn_stay">Ficar em %1$s</string>
+    <string name="player_conn_zap_switch">Mudar e parar a gravação</string>
+    <string name="player_conn_record_title">Outro canal usa sua conexão</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Sua conta permite %1$d conexão e você está assistindo a %2$s. Para gravar %3$s, o player precisa mudar para esse canal.</item>
+        <item quantity="other">Sua conta permite %1$d conexões e você está assistindo a %2$s. Para gravar %3$s, o player precisa mudar para esse canal.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Mudar para %1$s e gravar</string>
+    <string name="player_conn_cancel">Cancelar</string>
+    <string name="player_conn_sched_title">A gravação de %1$s vai começar</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Sua conta permite %1$d conexão e você está assistindo a %2$s. Mude para %3$s para gravar, ou continue assistindo e pule esta gravação.</item>
+        <item quantity="other">Sua conta permite %1$d conexões e você está assistindo a %2$s. Mude para %3$s para gravar, ou continue assistindo e pule esta gravação.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Continuar assistindo %1$s</string>
+    <string name="player_conn_sched_countdown">Mudança em %1$d s</string>
+    <string name="player_conn_other_channel">outro canal</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.streamvault.data.parser
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -235,6 +236,78 @@ class XmltvParserTest {
     }
 
     @Test
+    fun `parse_xmltvOffsetVariants_allParsedToSameInstant`() {
+        // 2024-01-01 11:00:00 UTC expressed with every offset form XMLTV feeds use.
+        val expected = 1_704_106_800_000L
+        val variants = listOf(
+            "20240101120000 +0100",
+            "20240101120000+0100",
+            "20240101120000 +01:00",
+            "20240101120000+01:00",
+            "20240101120000 +01",
+            "202401011200 +0100",
+            "2024010112 +0100",
+            "20240101110000Z",
+            "20240101110000 Z",
+            "20240101060000 -0500"
+        )
+
+        variants.forEach { start ->
+            val xml = """
+                <?xml version="1.0"?>
+                <tv>
+                  <programme start="$start" stop="20240101130000 +0100" channel="ch1">
+                    <title>Variant</title>
+                  </programme>
+                </tv>
+            """.trimIndent()
+
+            val programs = parser.parse(xml.byteInputStream())
+
+            assertWithMessage(start).that(programs.map { it.startTime }).containsExactly(expected)
+        }
+    }
+
+    @Test
+    fun `parse_noOffsetTimestamp_utcPolicyParsesAsUtc`() {
+        val xml = """
+            <?xml version="1.0"?>
+            <tv>
+              <programme start="20240101120000" stop="202401011300" channel="ch1">
+                <title>Offset-less</title>
+              </programme>
+            </tv>
+        """.trimIndent()
+
+        val programs = parser.parse(xml.byteInputStream(), timezoneId = "UTC")
+
+        assertThat(programs.single().startTime).isEqualTo(1_704_110_400_000L)
+        assertThat(programs.single().endTime).isEqualTo(1_704_114_000_000L)
+    }
+
+    @Test
+    fun `parse_invalidCalendarFields_dropsProgramme`() {
+        val xml = """
+            <?xml version="1.0"?>
+            <tv>
+              <programme start="20241301120000 +0000" stop="20241301130000 +0000" channel="ch1">
+                <title>Month 13</title>
+              </programme>
+              <programme start="20230229120000 +0000" stop="20230229130000 +0000" channel="ch1">
+                <title>Not a leap year</title>
+              </programme>
+              <programme start="20240229120000 +0000" stop="20240229130000 +0000" channel="ch1">
+                <title>Leap day</title>
+              </programme>
+            </tv>
+        """.trimIndent()
+
+        val programs = parser.parse(xml.byteInputStream(), timezoneId = "UTC")
+
+        assertThat(programs.map { it.title }).containsExactly("Leap day")
+    }
+
+    @Test
     fun `parse_emptyStream_returnsEmpty`() {
         val xml = """<?xml version="1.0"?><tv></tv>"""
 
@@ -332,6 +405,32 @@ class XmltvParserTest {
     // ── parseStreamingWithChannels ─────────────────────────────────
 
     @Test
+    fun `parseStreamingWithChannels_trimsIdsAndKeepsChannelsWithoutDisplayName`() = runTest {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <tv>
+              <channel id=" bbc1.uk "/>
+              <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel=" bbc1.uk ">
+                <title>News</title>
+              </programme>
+            </tv>
+        """.trimIndent()
+
+        val channels = mutableListOf<XmltvChannel>()
+        val programmes = mutableListOf<XmltvProgramme>()
+
+        parser.parseStreamingWithChannels(
+            inputStream = xml.byteInputStream(),
+            onChannel = { channels.add(it) },
+            onProgramme = { programmes.add(it) }
+        )
+
+        assertThat(channels.single().id).isEqualTo("bbc1.uk")
+        assertThat(channels.single().displayName).isEqualTo("bbc1.uk")
+        assertThat(programmes.single().channelId).isEqualTo("bbc1.uk")
+    }
+
+    @Test
     fun `parseStreamingWithChannels_yieldsChannelsAndProgrammes`() = runTest {
         val xml = """
             <?xml version="1.0" encoding="UTF-8"?>
@@ -375,6 +474,68 @@ class XmltvParserTest {
         assertThat(programmes[0].title).isEqualTo("News")
         assertThat(programmes[1].channelId).isEqualTo("ch2")
         assertThat(programmes[1].title).isEqualTo("Sports")
+    }
+
+    @Test
+    fun `parseStreamingWithChannels_multiLanguageKeepsFirstWhenNoLanguageMatches_andPrefersOnscreenEpisode`() = runTest {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <tv>
+              <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel="ch1">
+                <title lang="xx">First</title>
+                <title lang="yy">Second</title>
+                <desc lang="xx">First desc</desc>
+                <desc lang="yy">Second desc</desc>
+                <episode-num system="xmltv_ns">0.4.</episode-num>
+                <episode-num system="onscreen">S01E05</episode-num>
+              </programme>
+            </tv>
+        """.trimIndent()
+
+        val programmes = mutableListOf<XmltvProgramme>()
+        parser.parseStreamingWithChannels(
+            inputStream = xml.byteInputStream(),
+            onChannel = { },
+            onProgramme = { programmes.add(it) }
+        )
+
+        assertThat(programmes).hasSize(1)
+        assertThat(programmes[0].title).isEqualTo("First")
+        assertThat(programmes[0].lang).isEqualTo("xx")
+        assertThat(programmes[0].description).isEqualTo("First desc")
+        assertThat(programmes[0].episodeInfo).isEqualTo("S01E05")
+    }
+
+    @Test
+    fun `parseStreamingWithChannels_multiLanguagePrefersDeviceLanguage`() = runTest {
+        val previous = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(java.util.Locale.FRENCH)
+        try {
+            val xml = """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <tv>
+                  <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel="ch1">
+                    <title lang="en">English</title>
+                    <title lang="fr">Francais</title>
+                    <desc lang="en">English desc</desc>
+                    <desc lang="fr-CA">Desc fr</desc>
+                  </programme>
+                </tv>
+            """.trimIndent()
+
+            val programmes = mutableListOf<XmltvProgramme>()
+            parser.parseStreamingWithChannels(
+                inputStream = xml.byteInputStream(),
+                onChannel = { },
+                onProgramme = { programmes.add(it) }
+            )
+
+            assertThat(programmes.single().title).isEqualTo("Francais")
+            assertThat(programmes.single().lang).isEqualTo("fr")
+            assertThat(programmes.single().description).isEqualTo("Desc fr")
+        } finally {
+            java.util.Locale.setDefault(previous)
+        }
     }
 
     @Test

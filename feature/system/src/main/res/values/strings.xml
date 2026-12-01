@@ -62,4 +62,21 @@
     <string name="torrent_cache_active">Stop torrent playback before clearing the cache.</string>
     <string name="torrent_cache_clear_failed">Could not clear the temporary cache.</string>
     <string name="torrent_cache_cleared">Temporary cache cleared.</string>
+    <string name="downloads_delete_failed">Could not delete the download.</string>
+    <string name="downloads_resume_failed">Could not resume the download.</string>
+    <string name="download_folder_permission_failed">Could not keep access to this folder. Choose another folder.</string>
+    <string name="plugins_install_url_dialog_subtitle">Enter the direct APK URL. StreamVault will download it and open the installer.</string>
+    <string name="plugins_apk_url_label">Plugin APK URL</string>
+    <string name="plugins_installing">Installing...</string>
+    <string name="plugins_download_and_install">Download and install</string>
+    <string name="plugins_settings_need_attention">Some plugin settings need attention before saving.</string>
+    <string name="plugins_actions_title">Actions</string>
+    <string name="plugins_enter_apk_url">Enter a plugin APK URL first</string>
+    <string name="plugins_preparing_installer">Preparing plugin installer...</string>
+    <string name="plugins_preparing_apk">Preparing selected APK...</string>
+    <string name="plugins_installer_opened">Plugin installer opened</string>
+    <string name="plugins_activating">Activating %1$s...</string>
+    <string name="plugins_deactivating">Deactivating %1$s...</string>
+    <string name="plugins_review_settings">Review the highlighted plugin settings</string>
+    <string name="plugins_operation_running">Plugin operation is still running</string>
 </resources>

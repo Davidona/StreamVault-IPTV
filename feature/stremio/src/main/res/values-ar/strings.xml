@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">تنبيه أمني: يرسل الاقتران بيانات تسجيل الدخول عبر شبكتك المحلية دون تشفير. استخدم شبكة Wi-Fi خاصة وموثوقة فقط.</string>
     <string name="stremio_phone_qr_complete">تمت الإضافة</string>
     <string name="stremio_phone_qr_error">خطأ</string>
+    <string name="stremio_phone_qr_expired">انتهت صلاحية رمز QR هذا. اعرض رمزًا جديدًا للمتابعة.</string>
     <string name="stremio_item_videos">مقاطع الفيديو</string>
     <string name="stremio_guide">دليل البرامج</string>
     <string name="stremio_today">اليوم</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">اتصل بخدمة Stremio Service قيد التشغيل لتشغيل الأرشيفات وFTP وUsenet.</string>
     <string name="stremio_service_required">اضبط Stremio Service.</string>
     <string name="stremio_service_save">حفظ</string>
+    <string name="stremio_parental_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
+    <string name="stremio_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
 </resources>

@@ -125,6 +125,9 @@ abstract class RepositoryModule {
     abstract fun bindDatabaseTransactionRunner(impl: RoomDatabaseTransactionRunner): DatabaseTransactionRunner
 
     @Binds @Singleton
+    abstract fun bindVodGroupIndex(impl: com.streamvault.data.repository.RoomVodGroupIndex): com.streamvault.data.repository.VodGroupIndex
+
+    @Binds @Singleton
     abstract fun bindBackupManager(impl: com.streamvault.data.manager.BackupManagerImpl): com.streamvault.domain.manager.BackupManager
 
     @Binds @Singleton

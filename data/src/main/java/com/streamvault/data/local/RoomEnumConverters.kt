@@ -30,6 +30,7 @@ import com.streamvault.domain.model.StalkerProtocolFamily
 import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.domain.model.StalkerTransportMode
 import com.streamvault.domain.model.XmltvTimezonePolicy
+import com.streamvault.domain.model.EpgSourceOrigin
 import java.util.logging.Logger
 
 class RoomEnumConverters {
@@ -238,6 +239,13 @@ class RoomEnumConverters {
     @TypeConverter
     fun toXmltvTimezonePolicy(value: String?): XmltvTimezonePolicy? =
         enumValueOrDefault(value, XmltvTimezonePolicy.REQUIRE_OFFSET)
+
+    @TypeConverter
+    fun fromEpgSourceOrigin(value: EpgSourceOrigin?): String? = value?.name
+
+    @TypeConverter
+    fun toEpgSourceOrigin(value: String?): EpgSourceOrigin? =
+        enumValueOrDefault(value, EpgSourceOrigin.USER)
 
     private inline fun <reified T : Enum<T>> enumValueOrDefault(
         value: String?,

@@ -111,6 +111,7 @@
     <string name="stremio_phone_qr_warning">Security: Pairing sends credentials without encryption over your local network. Use a trusted private Wi-Fi network only.</string>
     <string name="stremio_phone_qr_complete">Added</string>
     <string name="stremio_phone_qr_error">Error</string>
+    <string name="stremio_phone_qr_expired">This QR code has expired. Show a new code to continue.</string>
     <string name="stremio_item_videos">Videos</string>
     <string name="stremio_guide">Guide</string>
     <string name="stremio_today">Today</string>
@@ -156,4 +157,6 @@
     <string name="stremio_streaming_service_description">Connect a running Stremio Service to play archives, FTP and Usenet.</string>
     <string name="stremio_service_required">Configure Stremio Service.</string>
     <string name="stremio_service_save">Save</string>
+    <string name="stremio_parental_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
+    <string name="stremio_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
 </resources>

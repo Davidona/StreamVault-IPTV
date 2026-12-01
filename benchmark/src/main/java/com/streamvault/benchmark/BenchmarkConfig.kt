@@ -123,7 +123,7 @@ internal fun MacrobenchmarkScope.assertDestination(
 ) {
     val routeToken = DESTINATION_ROUTE_TOKENS[label]
         ?: error("Unknown seeded top-level destination '$label'.")
-    check(device.wait(Until.hasObject(By.desc("streamvault.destination:$routeToken")), timeoutMs)) {
+    check(device.wait(Until.hasObject(By.res("streamvault.destination:$routeToken")), timeoutMs)) {
         "Expected the app route for destination '$label'. " +
             "Install a release-like APK with a development provider before running this journey."
     }

@@ -129,15 +129,10 @@ internal fun ImmersiveGuideHero(
     val appTimeFormat = LocalLiveTimeFormat.current
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }
     val currentTime = System.currentTimeMillis()
-    val lastUpdatedLabel = remember(lastUpdatedAt, currentTime) {
-        lastUpdatedAt?.let { updatedAt ->
-            val minutes = ((currentTime - updatedAt).coerceAtLeast(0L) / 60_000L).toInt()
-            if (minutes <= 0) {
-                "Updated just now"
-            } else {
-                "$minutes min ago"
-            }
-        }
+    val updatedJustNowLabel = stringResource(R.string.epg_updated_just_now)
+    val lastUpdatedLabel = lastUpdatedAt?.let { updatedAt ->
+        val minutes = ((currentTime - updatedAt).coerceAtLeast(0L) / 60_000L).toInt()
+        if (minutes <= 0) updatedJustNowLabel else stringResource(R.string.epg_updated_minutes_ago, minutes)
     }
 
     Surface(

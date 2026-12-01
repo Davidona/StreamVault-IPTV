@@ -4,10 +4,15 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Favorite
 import com.streamvault.feature.catalog.presentation.vod.matchesVodGroupMembership
 
+/**
+ * Browse shelves keyed by [VodCategoryKey]. Two provider categories that share a name get
+ * two keys (and two shelves); [categoryLabels] carries the name each shelf displays.
+ */
 data class VodCatalogSnapshot<Item>(
-    val grouped: Map<String, List<Item>>,
-    val categoryNames: List<String>,
-    val categoryCounts: Map<String, Int>,
+    val grouped: Map<VodCategoryKey, List<Item>>,
+    val categoryKeys: List<VodCategoryKey>,
+    val categoryCounts: Map<VodCategoryKey, Int>,
+    val categoryLabels: Map<VodCategoryKey, String>,
     val libraryCount: Int
 )
 
@@ -29,8 +34,9 @@ suspend fun <Item> buildVodPreviewCatalog(
         .filter { it.groupId == null }
         .map(Favorite::contentId)
         .toSet()
-    val previewRows = linkedMapOf<String, List<Item>>()
-    val countMap = linkedMapOf<String, Int>()
+    val previewRows = linkedMapOf<VodCategoryKey, List<Item>>()
+    val countMap = linkedMapOf<VodCategoryKey, Int>()
+    val labels = linkedMapOf<VodCategoryKey, String>()
 
     val favoritesIds = allFavorites
         .asSequence()
@@ -80,28 +86,33 @@ suspend fun <Item> buildVodPreviewCatalog(
                 .filterNot { item -> itemCategoryId(item) in hiddenProviderCategoryIds }
                 .let { items -> markVodFavorites(items, globalFavoriteIds, itemIds, copyWithFavorite) }
             if (preview.isNotEmpty()) {
-                previewRows[category.name] = preview
-                countMap[category.name] = allFavorites.count { favorite -> matchesVodGroupMembership(favorite.groupId, category.id) }
+                val key = VodCategoryKey.custom(category)
+                previewRows[key] = preview
+                countMap[key] = allFavorites.count { favorite -> matchesVodGroupMembership(favorite.groupId, category.id) }
+                labels[key] = category.name
             }
         }
     }
 
     val requestedProviderCategoryIds = providerPreviews.keys.filterNotNull().toSet()
     providerCategories.forEach { category ->
-        countMap[category.name] = providerCategoryCounts[category.id] ?: providerPreviews[category.id]?.size ?: 0
+        val key = VodCategoryKey.provider(category.id)
+        countMap[key] = providerCategoryCounts[category.id] ?: providerPreviews[category.id]?.size ?: 0
+        labels[key] = category.name
     }
     providerCategories
         .filter { category -> category.id in requestedProviderCategoryIds }
         .forEach { category ->
             val preview = providerPreviews[category.id].orEmpty()
                 .let { items -> markVodFavorites(items, globalFavoriteIds, itemIds, copyWithFavorite) }
-            previewRows[category.name] = preview
+            previewRows[VodCategoryKey.provider(category.id)] = preview
         }
 
     return VodCatalogSnapshot(
         grouped = previewRows,
-        categoryNames = previewRows.keys.toList(),
+        categoryKeys = previewRows.keys.toList(),
         categoryCounts = countMap,
+        categoryLabels = labels,
         libraryCount = libraryCount
     )
 }
@@ -125,8 +136,7 @@ fun <Item> buildVodSearchCatalog(
     itemIds: (Item) -> List<Long>,
     itemCategoryId: (Item) -> Long?,
     itemCategoryName: (Item) -> String?,
-    copyWithFavorite: (Item, Boolean) -> Item,
-    uncategorizedName: String
+    copyWithFavorite: (Item, Boolean) -> Item
 ): VodCatalogSnapshot<Item> {
     val globalFavoriteIds = allFavorites
         .asSequence()
@@ -139,54 +149,70 @@ fun <Item> buildVodSearchCatalog(
         itemIds,
         copyWithFavorite
     )
-    val grouped = enrichedItems
-        .groupBy { itemCategoryName(it) ?: uncategorizedName }
-        .toMutableMap()
+    val labels = linkedMapOf<VodCategoryKey, String>()
+    providerCategories.forEach { category -> labels[VodCategoryKey.provider(category.id)] = category.name }
+    val grouped = linkedMapOf<VodCategoryKey, List<Item>>()
+    enrichedItems
+        .groupBy { item ->
+            val categoryId = itemCategoryId(item)
+            val categoryName = itemCategoryName(item)
+            when {
+                categoryId != null -> VodCategoryKey.provider(categoryId).also { key ->
+                    if (key !in labels && categoryName != null) labels[key] = categoryName
+                }
+                categoryName != null -> VodCategoryKey.unresolvedName(categoryName).also { key ->
+                    labels[key] = categoryName
+                }
+                else -> VodBrowseDefaults.UNCATEGORIZED_CATEGORY
+            }
+        }
+        .let(grouped::putAll)
 
     val favoriteMatches = enrichedItems.filter { item -> itemIds(item).any { rawItemId -> rawItemId in globalFavoriteIds } }
     if (favoriteMatches.isNotEmpty()) {
         grouped[VodBrowseDefaults.FAVORITES_CATEGORY] = favoriteMatches
     }
 
-    customCategories
+    val customKeys = customCategories
         .filter { it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID }
-        .forEach { customCategory ->
+        .map { customCategory ->
+            val key = VodCategoryKey.custom(customCategory)
             val itemIdsInGroup = allFavorites
                 .asSequence()
                 .filter { matchesVodGroupMembership(it.groupId, customCategory.id) }
                 .map(Favorite::contentId)
                 .toSet()
-            grouped[customCategory.name] = enrichedItems.filter { item ->
+            grouped[key] = enrichedItems.filter { item ->
                 itemIds(item).any { rawItemId -> rawItemId in itemIdsInGroup }
             }
+            labels[key] = customCategory.name
+            key
         }
 
-    val customNames = customCategories.map(Category::name).toSet()
-    val preferredProviderNames = providerCategories.map(Category::name)
-    val orderedNames = buildList {
+    val providerKeys = providerCategories.map { VodCategoryKey.provider(it.id) }
+    val placedKeys = buildSet {
+        add(VodBrowseDefaults.FAVORITES_CATEGORY)
+        addAll(customKeys)
+        addAll(providerKeys)
+    }
+    val titleComparator = vodTitleComparator()
+    val orderedKeys = buildList {
         if (grouped.containsKey(VodBrowseDefaults.FAVORITES_CATEGORY)) {
             add(VodBrowseDefaults.FAVORITES_CATEGORY)
         }
-        customCategories.forEach { category ->
-            if (grouped.containsKey(category.name)) {
-                add(category.name)
-            }
-        }
-        preferredProviderNames.forEach { categoryName ->
-            if (grouped.containsKey(categoryName)) {
-                add(categoryName)
-            }
-        }
+        customKeys.filter(grouped::containsKey).forEach(::add)
+        providerKeys.filter(grouped::containsKey).forEach(::add)
         grouped.keys
-            .filterNot { it == VodBrowseDefaults.FAVORITES_CATEGORY || it in customNames || it in preferredProviderNames }
-            .sortedBy { it.lowercase() }
+            .filterNot { it in placedKeys }
+            .sortedWith(compareBy(titleComparator) { key -> labels[key] ?: key.value })
             .forEach(::add)
     }
 
     return VodCatalogSnapshot(
         grouped = grouped,
-        categoryNames = orderedNames,
-        categoryCounts = orderedNames.associateWith { name -> grouped[name]?.size ?: 0 },
+        categoryKeys = orderedKeys,
+        categoryCounts = orderedKeys.associateWith { key -> grouped[key]?.size ?: 0 },
+        categoryLabels = labels,
         libraryCount = items.size
     )
 }

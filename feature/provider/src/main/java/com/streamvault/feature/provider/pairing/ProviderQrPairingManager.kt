@@ -60,6 +60,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val PAIRING_SESSION_MS = 5 * 60 * 1_000L
+private const val PAIRING_EXPIRY_POLL_MS = 1_000L
 private const val PAIRING_QR_SIZE = 384
 private const val CLIENT_READ_TIMEOUT_MS = 5_000
 private const val CLIENT_REQUEST_DEADLINE_MS = 20_000L
@@ -132,6 +133,10 @@ class ProviderQrPairingManager @Inject constructor(
                     session.acceptJob = scope.launch { acceptLoop(session) }
                     session.timeoutJob = scope.launch {
                         delay(PAIRING_SESSION_MS)
+                        // Only expire an idle session: never cancel an in-flight provider add.
+                        while (!session.lease.canExpire(System.currentTimeMillis())) {
+                            delay(PAIRING_EXPIRY_POLL_MS)
+                        }
                         stopSession(session, errorState())
                     }
                 } catch (error: CancellationException) {
@@ -543,10 +548,10 @@ class ProviderQrPairingManager @Inject constructor(
         strings: Context,
     ): String {
         val message = when (type) {
-            "m3u" -> ProviderSetupErrorMessages.m3u(result)
-            "stalker" -> ProviderSetupErrorMessages.stalker(result)
-            "jellyfin" -> ProviderSetupErrorMessages.jellyfin(result)
-            "xtream" -> ProviderSetupErrorMessages.xtream(result)
+            "m3u" -> ProviderSetupErrorMessages.m3u(strings, result)
+            "stalker" -> ProviderSetupErrorMessages.stalker(strings, result)
+            "jellyfin" -> ProviderSetupErrorMessages.jellyfin(strings, result)
+            "xtream" -> ProviderSetupErrorMessages.xtream(strings, result)
             else -> result.message
         }
         return message.ifBlank { strings.getString(R.string.setup_phone_pairing_error_help) }

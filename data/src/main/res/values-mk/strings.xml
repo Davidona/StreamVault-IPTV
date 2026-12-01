@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Некои поставки за редоследот на ТВ каналите во живо не можеа да се обноват.</string>
+    <string name="recording_failure_channel_name">Неуспешни снимања</string>
+    <string name="recording_failure_channel_description">Известувања кога закажано снимање ќе пропадне</string>
+    <string name="recording_failure_title">Снимањето не успеа: %1$s</string>
+    <string name="recording_failure_stream_ended">Стримот заврши пред закажаниот крај на снимањето.</string>
+    <string name="recording_failure_network">Врската со стримот е прекината или недостапна.</string>
+    <string name="recording_failure_storage">Немаше доволно слободен простор или не може да се запишува на локацијата за снимање.</string>
+    <string name="recording_failure_access">Давателот го одби пристапот до стримот или врската до стримот истече.</string>
+    <string name="recording_failure_unsupported">Овој стрим е заштитен или е во формат што не може да се снима.</string>
+    <string name="recording_failure_conflict">Друго снимање се преклопува со ова.</string>
+    <string name="recording_failure_provider_limit">Достигнат е лимитот на врски на давателот.</string>
+    <string name="recording_failure_unknown">Снимањето запре поради неочекувана грешка.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Снимања во тек: %1$d</string>
+    <string name="recording_service_starting">Се стартува услугата за снимање</string>
+    <string name="recording_service_preparing">Се подготвува услугата за снимање</string>
+    <string name="recording_service_channel_description">Статус на активните снимања и закажувањето</string>
+    <string name="reminder_channel_name">Потсетници за програми</string>
+    <string name="reminder_channel_description">Известувања пред да започнат закажани емисии во живо</string>
+    <string name="reminder_notification_title">Наскоро започнува: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s започнува сега.</string>
+    <string name="reminder_notification_starts_in">%1$s започнува за %2$d мин.</string>
+    <string name="recording_time_limit_title">Снимањето запре предвреме: %1$s</string>
+    <string name="recording_time_limit_body_kept">Достигнато е дневното ограничување на Android од 6 часа за снимање во заднина. Делот снимен досега е зачуван.</string>
+    <string name="recording_time_limit_body_empty">Дневното ограничување на Android од 6 часа за снимање во заднина беше достигнато пред да се сними нешто.</string>
 </resources>

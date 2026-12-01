@@ -33,4 +33,18 @@ class ProviderPairingSessionLeaseTest {
         assertThat(lease.isValid("one-time-token", nowMs = 100L)).isFalse()
         assertThat(lease.tryBeginSubmission("one-time-token", nowMs = 100L)).isFalse()
     }
+
+    @Test
+    fun `does not expire while a submission started before expiry is still running`() {
+        val lease = ProviderPairingSessionLease(token = "one-time-token", expiresAtMs = 500L)
+
+        assertThat(lease.canExpire(nowMs = 499L)).isFalse()
+        assertThat(lease.tryBeginSubmission("one-time-token", nowMs = 490L)).isTrue()
+        assertThat(lease.canExpire(nowMs = 600L)).isFalse()
+
+        lease.endSubmission()
+
+        assertThat(lease.canExpire(nowMs = 600L)).isTrue()
+        assertThat(lease.tryBeginSubmission("one-time-token", nowMs = 600L)).isFalse()
+    }
 }

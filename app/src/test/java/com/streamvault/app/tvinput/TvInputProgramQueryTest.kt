@@ -13,6 +13,12 @@ import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.ProviderRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import android.content.pm.PackageManager
+import kotlinx.coroutines.runBlocking
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.robolectric.Shadows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +33,7 @@ import org.mockito.kotlin.mock
 class TvInputProgramQueryTest {
     private lateinit var provider: SelectionRejectingTvProgramsProvider
     private lateinit var manager: TvInputChannelSyncManager
+    private lateinit var providerRepository: ProviderRepository
 
     @Before
     fun setUp() {
@@ -34,11 +41,13 @@ class TvInputProgramQueryTest {
         provider = SelectionRejectingTvProgramsProvider()
         provider.attachInfo(context, ProviderInfo().apply { authority = TvContract.AUTHORITY })
         ShadowContentResolver.registerProviderInternal(TvContract.AUTHORITY, provider)
+        providerRepository = mock<ProviderRepository>()
         manager = TvInputChannelSyncManager(
             context = context,
-            providerRepository = mock<ProviderRepository>(),
+            providerRepository = providerRepository,
             channelRepository = mock<ChannelRepository>(),
-            epgRepository = mock<EpgRepository>()
+            epgRepository = mock<EpgRepository>(),
+            parentalGate = mock<com.streamvault.app.tv.TvSurfaceParentalGate>()
         )
     }
 
@@ -81,6 +90,18 @@ class TvInputProgramQueryTest {
         assertEquals(mapOf("first" to 1L, "last" to 2L), actual)
         assertEquals(1, provider.queryCount)
         assertNull(provider.lastSelection)
+    }
+
+    @Test
+    fun backgroundRefresh_skipsCatalogLoadWhenTvInputWasNeverSetUp(): Unit = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        Shadows.shadowOf(context.packageManager)
+            .setSystemFeature(PackageManager.FEATURE_LEANBACK, true)
+
+        val result = manager.refreshTvInputCatalogResult(onlyIfSetUp = true)
+
+        assertTrue(result.isSuccess)
+        verify(providerRepository, never()).getActiveProvider()
     }
 
     private fun TvInputChannelSyncManager.loadExistingProgramsForTest(

@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Muat ulang</string>
     <string name="plugins_save_configuration">Simpan</string>
 <string name="welcome_dont_ask_again">Jangan tanya saya lagi</string>
+    <string name="downloads_delete_failed">Tidak dapat menghapus unduhan.</string>
+    <string name="downloads_resume_failed">Tidak dapat melanjutkan unduhan.</string>
+    <string name="download_folder_permission_failed">Tidak dapat mempertahankan akses ke folder ini. Pilih folder lain.</string>
+    <string name="plugins_install_url_dialog_subtitle">Masukkan URL APK langsung. StreamVault akan mengunduhnya dan membuka penginstal.</string>
+    <string name="plugins_apk_url_label">URL APK plugin</string>
+    <string name="plugins_installing">Memasang...</string>
+    <string name="plugins_download_and_install">Unduh dan pasang</string>
+    <string name="plugins_settings_need_attention">Beberapa pengaturan plugin perlu diperiksa sebelum disimpan.</string>
+    <string name="plugins_actions_title">Tindakan</string>
+    <string name="plugins_enter_apk_url">Masukkan URL APK plugin terlebih dahulu</string>
+    <string name="plugins_preparing_installer">Menyiapkan penginstal plugin...</string>
+    <string name="plugins_preparing_apk">Menyiapkan APK yang dipilih...</string>
+    <string name="plugins_installer_opened">Penginstal plugin dibuka</string>
+    <string name="plugins_activating">Mengaktifkan %1$s...</string>
+    <string name="plugins_deactivating">Menonaktifkan %1$s...</string>
+    <string name="plugins_review_settings">Tinjau pengaturan plugin yang disorot</string>
+    <string name="plugins_operation_running">Operasi plugin masih berjalan</string>
 </resources>

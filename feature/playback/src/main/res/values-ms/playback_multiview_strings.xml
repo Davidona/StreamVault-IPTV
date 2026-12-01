@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Teruk</string>
     <string name="multiview_thermal_critical">Kritikal</string>
     <string name="multiview_low_memory_warning">Tekanan memori tinggi. Slot tambahan kekal dalam mod sedia sehingga main balik stabil.</string>
+    <string name="multiview_controls_title">Kawalan Skrin Terbahagi</string>
+    <string name="multiview_standby_active">Siap sedia aktif</string>
+    <string name="multiview_presets_heading">Pratetap</string>
+    <string name="multiview_preset_label_count">Pratetap %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Pilih kategori, kemudian pilih saluran</string>
+    <string name="multiview_search_categories_hint">Cari kategori…</string>
+    <string name="multiview_search_channels_hint">Cari saluran…</string>
+    <string name="multiview_no_categories">Tiada kategori ditemui</string>
+    <string name="multiview_no_channels">Tiada saluran ditemui</string>
+    <string name="multiview_replace_back">Kembali</string>
+    <string name="multiview_held_provider_limit">Ditahan oleh had sambungan pembekal (strim maksimum: %1$d).</string>
+    <string name="multiview_held_device_policy">Ditahan oleh dasar %1$s untuk tahap peranti ini.</string>
+    <string name="multiview_throttled_thermal">Tekanan haba memaksa Skrin Terbahagi menahan slot tambahan dalam siap sedia.</string>
+    <string name="multiview_throttled_load">Beban berterusan memaksa Skrin Terbahagi mengurangkan penyahkod aktif pada peranti ini.</string>
+    <string name="multiview_reco_thermal">Peranti mengalami tekanan haba. Kekalkan Skrin Terbahagi dalam mod %1$s dan hadkan main balik aktif kepada %2$d slot.</string>
+    <string name="multiview_reco_load">Beban nyahkod berterusan tinggi. Slot siap sedia akan melindungi peranti Android TV yang lebih rendah daripada tersekat-sekat.</string>
+    <string name="multiview_reco_stabilizing">Main balik semakin stabil. Skrin Terbahagi akan memulihkan lebih banyak slot aktif apabila bingkai tercicir dan buffering reda.</string>
+    <string name="multiview_reco_healthy">Telemetri masa jalan baik. Peranti ini mampu menampung beban Skrin Terbahagi semasa.</string>
+    <string name="multiview_tier_low">Rendah</string>
+    <string name="multiview_tier_mid">Sederhana</string>
+    <string name="multiview_tier_high">Tinggi</string>
 </resources>

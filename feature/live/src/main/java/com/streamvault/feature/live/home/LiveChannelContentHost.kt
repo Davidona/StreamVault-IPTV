@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.design.BrowseColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +12,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.interaction.TvPrimaryButton
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -30,6 +31,8 @@ fun LiveChannelContentHost(
     noChannelsLabel: String,
     noChannelsSubtitle: String,
     additionalEmptyHint: String? = null,
+    retryLabel: String? = null,
+    onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     channelContent: @Composable () -> Unit
 ) {
@@ -41,22 +44,36 @@ fun LiveChannelContentHost(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    CircularProgressIndicator(color = Color.White)
+                    CircularProgressIndicator(color = BrowseColors.Brand)
                     Text(
                         text = loadingLabel,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = BrowseColors.TextSecondary,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
 
             errorMessage != null -> {
-                Text(
-                    text = errorMessage,
+                Column(
                     modifier = Modifier.align(Alignment.Center),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = OnBackground
-                )
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = errorMessage,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnBackground
+                    )
+                    if (retryLabel != null && onRetry != null) {
+                        TvPrimaryButton(onClick = onRetry) {
+                            Text(
+                                text = retryLabel,
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
             }
 
             !hasChannels -> {

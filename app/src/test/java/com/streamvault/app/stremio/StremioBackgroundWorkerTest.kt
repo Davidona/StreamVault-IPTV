@@ -24,6 +24,16 @@ import org.junit.runner.RunWith
 @RunWith(RobolectricTestRunner::class)
 @Config(application=Application::class,sdk=[33])
 class StremioBackgroundWorkerTest {
+    @Test fun defaultWorkManagerFactoryCanInstantiateWorker() {
+        // Mirrors androidx.work's default factory: reflective (Context, WorkerParameters) construction.
+        val context:Application=RuntimeEnvironment.getApplication()
+        val worker=Class.forName(StremioBackgroundWorker::class.java.name)
+            .asSubclass(androidx.work.ListenableWorker::class.java)
+            .getDeclaredConstructor(Context::class.java,WorkerParameters::class.java)
+            .newInstance(context,mock<WorkerParameters>())
+        assertTrue(worker is StremioBackgroundWorker)
+    }
+
     @Test fun deliveredEpisodesAreDeduplicatedAndUpcomingEpisodesAreNotNotified()=runBlocking {
         val context:Application=RuntimeEnvironment.getApplication()
         shadowOf(context).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)

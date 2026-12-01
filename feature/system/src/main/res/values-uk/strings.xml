@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Оновити</string>
     <string name="plugins_save_configuration">Зберегти</string>
 <string name="welcome_dont_ask_again">Не запитувати знову</string>
+    <string name="downloads_delete_failed">Не вдалося видалити завантаження.</string>
+    <string name="downloads_resume_failed">Не вдалося поновити завантаження.</string>
+    <string name="download_folder_permission_failed">Не вдалося зберегти доступ до цієї папки. Виберіть іншу папку.</string>
+    <string name="plugins_install_url_dialog_subtitle">Введіть пряму URL-адресу APK. StreamVault завантажить його та відкриє засіб встановлення.</string>
+    <string name="plugins_apk_url_label">URL-адреса APK плагіна</string>
+    <string name="plugins_installing">Встановлення...</string>
+    <string name="plugins_download_and_install">Завантажити та встановити</string>
+    <string name="plugins_settings_need_attention">Деякі налаштування плагіна потребують уваги перед збереженням.</string>
+    <string name="plugins_actions_title">Дії</string>
+    <string name="plugins_enter_apk_url">Спершу введіть URL-адресу APK плагіна</string>
+    <string name="plugins_preparing_installer">Підготовка засобу встановлення плагіна...</string>
+    <string name="plugins_preparing_apk">Підготовка вибраного APK...</string>
+    <string name="plugins_installer_opened">Засіб встановлення плагіна відкрито</string>
+    <string name="plugins_activating">Активація: %1$s...</string>
+    <string name="plugins_deactivating">Деактивація: %1$s...</string>
+    <string name="plugins_review_settings">Перевірте виділені налаштування плагіна</string>
+    <string name="plugins_operation_running">Операція з плагіном ще виконується</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.streamvault.app.tv
 
 import android.content.ContentResolver
+import android.content.ContentValues
+import android.content.Intent
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
@@ -9,6 +11,9 @@ import android.os.Build
 import android.provider.BaseColumns
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.app.R
+import com.streamvault.app.navigation.ExternalItemLinkCodec
+import com.streamvault.core.navigation.ExternalItemAction
+import com.streamvault.core.navigation.ExternalItemType
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.PlaybackHistoryRepository
@@ -17,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -83,20 +89,30 @@ class WatchNextManagerTest {
             stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
-            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess
+            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess,
+            parentalGate = allowAllGate()
         )
         val history = history(contentId = 10L, providerId = 5L, lastWatchedAt = 2_000L)
 
         manager.updateWatchNextProgress(history)
 
         val uriCaptor = argumentCaptor<Uri>()
+        val valuesCaptor = argumentCaptor<ContentValues>()
         verify(resolver).update(
             uriCaptor.capture(),
-            any(),
+            valuesCaptor.capture(),
             anyOrNull(),
             anyOrNull()
         )
         assertThat(uriCaptor.firstValue.lastPathSegment).isEqualTo("101")
+        val publishedUri = valuesCaptor.firstValue.getAsString("intent_uri")
+        val restoredIntent = Intent.parseUri(publishedUri, Intent.URI_INTENT_SCHEME)
+        val link = ExternalItemLinkCodec.decode(requireNotNull(restoredIntent.data))
+        assertThat(link?.type).isEqualTo(ExternalItemType.EPISODE)
+        assertThat(link?.id).isEqualTo(10L)
+        assertThat(link?.providerId).isEqualTo(5L)
+        assertThat(link?.action).isEqualTo(ExternalItemAction.RESUME)
+        assertThat(publishedUri).doesNotContain(history.streamUrl)
     }
 
     @Test
@@ -130,7 +146,8 @@ class WatchNextManagerTest {
             stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
             preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
-            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess
+            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess,
+            parentalGate = allowAllGate()
         )
 
         repeat(240) { index ->
@@ -146,6 +163,48 @@ class WatchNextManagerTest {
         verify(resolver, times(240)).query(any(), any(), anyOrNull(), anyOrNull(), anyOrNull())
         verify(resolver, times(240)).update(any(), any(), anyOrNull(), anyOrNull())
         verify(resolver, never()).insert(any(), any())
+    }
+
+    @Test
+    fun `progress for a protected title removes its row instead of publishing it`() = runTest {
+        val context = mock<Context>()
+        val resolver = mock<ContentResolver>()
+        val packageManager = mock<PackageManager>()
+        val cursor = mock<Cursor>()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(context.packageManager).thenReturn(packageManager)
+        whenever(context.packageName).thenReturn("com.streamvault.app")
+        whenever(packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(true)
+        whenever(resolver.query(any(), any(), anyOrNull(), anyOrNull(), anyOrNull())).thenReturn(cursor)
+        whenever(cursor.getColumnIndexOrThrow(BaseColumns._ID)).thenReturn(0)
+        whenever(cursor.getColumnIndexOrThrow("internal_provider_id")).thenReturn(1)
+        whenever(cursor.getColumnIndex("last_engagement_time_utc_millis")).thenReturn(2)
+        whenever(cursor.moveToNext()).thenReturn(true, false)
+        whenever(cursor.getString(1)).thenReturn("5:SERIES_EPISODE:10")
+        whenever(cursor.getLong(0)).thenReturn(101L)
+        whenever(cursor.getLong(2)).thenReturn(1_000L)
+        val gate = mock<TvSurfaceParentalGate> { onBlocking { allowsHistory(any()) } doReturn false }
+
+        val manager = WatchNextManager(
+            context = context,
+            playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
+            providerRepository = mock<ProviderRepository>(),
+            stremioHistory = mock { whenever(it.observeHistory()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
+            stremioAddons = mock { whenever(it.observeAddons()).thenReturn(kotlinx.coroutines.flow.flowOf(emptyList())) },
+            preferences = mock { whenever(it.hideStremioAddons).thenReturn(kotlinx.coroutines.flow.flowOf(false)) },
+            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess,
+            parentalGate = gate
+        )
+
+        manager.updateWatchNextProgress(history(contentId = 10L, providerId = 5L, lastWatchedAt = 2_000L))
+
+        verify(resolver).delete(any(), anyOrNull(), anyOrNull())
+        verify(resolver, never()).update(any(), any(), anyOrNull(), anyOrNull())
+        verify(resolver, never()).insert(any(), any())
+    }
+
+    private fun allowAllGate(): TvSurfaceParentalGate = mock {
+        onBlocking { allowsHistory(any()) } doReturn true
     }
 
     private fun history(contentId: Long, providerId: Long, lastWatchedAt: Long): PlaybackHistory = PlaybackHistory(

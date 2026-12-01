@@ -71,6 +71,37 @@ class DownloadTransferStateMachineTest {
     }
 
     @Test
+    fun `transient failure keeps resumable partial output for a range retry`() {
+        val machine = DownloadTransferStateMachine(maxRetries = 5)
+
+        val retry = machine.failure(0, DownloadFailureKind.TRANSIENT, "connection reset", outputResumable = true)
+        val exhausted = machine.failure(5, DownloadFailureKind.TRANSIENT, "connection reset", outputResumable = true)
+
+        assertThat(retry.status).isEqualTo(DownloadStatus.PAUSED)
+        assertThat(retry.resetOutput).isFalse()
+        assertThat(exhausted.status).isEqualTo(DownloadStatus.FAILED)
+        assertThat(exhausted.resetOutput).isFalse()
+    }
+
+    @Test
+    fun `transient failure resets output the server cannot resume`() {
+        val transition = DownloadTransferStateMachine()
+            .failure(0, DownloadFailureKind.TRANSIENT, "connection reset", outputResumable = false)
+
+        assertThat(transition.status).isEqualTo(DownloadStatus.PAUSED)
+        assertThat(transition.resetOutput).isTrue()
+    }
+
+    @Test
+    fun `permanent failure resets output even when resumable`() {
+        val transition = DownloadTransferStateMachine()
+            .failure(0, DownloadFailureKind.PERMANENT, "HTTP 404", outputResumable = true)
+
+        assertThat(transition.status).isEqualTo(DownloadStatus.FAILED)
+        assertThat(transition.resetOutput).isTrue()
+    }
+
+    @Test
     fun `permanent failures never consume a retry`() {
         val transition = DownloadTransferStateMachine()
             .failure(2, DownloadFailureKind.PERMANENT, "disk full")
@@ -91,7 +122,7 @@ class DownloadTransferStateMachineTest {
             .isEqualTo(
                 DownloadCancellationTransition(
                     DownloadStatus.PAUSED,
-                    true,
+                    false,
                     "Waiting for playback to stop"
                 )
             )
@@ -103,6 +134,18 @@ class DownloadTransferStateMachineTest {
                     "Download paused because Android exhausted the foreground-service time allowance."
                 )
             )
+    }
+
+    @Test
+    fun `paused retry without a live timer is requeued after process death`() {
+        val machine = DownloadTransferStateMachine(maxRetries = 5)
+
+        assertThat(machine.shouldRequeueOrphanedRetry(DownloadStatus.PAUSED, 3, hasLiveRetryTimer = false)).isTrue()
+        assertThat(machine.shouldRequeueOrphanedRetry(DownloadStatus.PAUSED, 5, hasLiveRetryTimer = false)).isTrue()
+        assertThat(machine.shouldRequeueOrphanedRetry(DownloadStatus.PAUSED, 3, hasLiveRetryTimer = true)).isFalse()
+        assertThat(machine.shouldRequeueOrphanedRetry(DownloadStatus.PAUSED, 0, hasLiveRetryTimer = false)).isFalse()
+        assertThat(machine.shouldRequeueOrphanedRetry(DownloadStatus.PAUSED, 6, hasLiveRetryTimer = false)).isFalse()
+        assertThat(machine.shouldRequeueOrphanedRetry(DownloadStatus.FAILED, 3, hasLiveRetryTimer = false)).isFalse()
     }
 
     @Test

@@ -24,6 +24,8 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,7 +45,13 @@ class RecordingForegroundService : Service() {
         fun dataSyncQuotaOwner(): DataSyncQuotaOwner
     }
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    // Backstop: an exception escaping a service coroutine must never kill the app process.
+    private val serviceExceptionHandler = CoroutineExceptionHandler { _, error ->
+        Log.e(TAG, "Unhandled recording service failure (${error.javaClass.simpleName})")
+    }
+    private val serviceScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main.immediate + serviceExceptionHandler
+    )
     private val idleGate = RecordingForegroundIdleGate()
     private var idleStopJob: Job? = null
     private var notificationJob: Job? = null
@@ -81,6 +89,10 @@ class RecordingForegroundService : Service() {
                 serviceScope.launch {
                     try {
                         manager.promoteScheduledRecording(recordingId)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Throwable) {
+                        Log.e(TAG, "Recording service start capture command failed (${error.javaClass.simpleName})")
                     } finally {
                         finishPendingCommand()
                     }
@@ -91,6 +103,10 @@ class RecordingForegroundService : Service() {
                 serviceScope.launch {
                     try {
                         manager.stopRecording(recordingId)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Throwable) {
+                        Log.e(TAG, "Recording service stop capture command failed (${error.javaClass.simpleName})")
                     } finally {
                         finishPendingCommand()
                     }
@@ -100,6 +116,10 @@ class RecordingForegroundService : Service() {
                 serviceScope.launch {
                     try {
                         manager.reconcileRecordingState()
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Throwable) {
+                        Log.e(TAG, "Recording service reconcile command failed (${error.javaClass.simpleName})")
                     } finally {
                         finishPendingCommand()
                     }
@@ -121,6 +141,10 @@ class RecordingForegroundService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         Log.e(TAG, "Foreground-service time allowance exhausted; stopping active recordings")
         idleStopJob?.cancel()
+        // Record the platform verdict before the (slower) capture shutdown so allowance warnings
+        // reflect it, and free the lease while Android's short grace period runs.
+        runCatching { (dataSyncQuotaOwner ?: entryPoint().dataSyncQuotaOwner()).onPlatformTimeout() }
+        releaseDataSyncQuotaLease("android_timeout")
         serviceScope.launch {
             try {
                 val manager = entryPoint().recordingManager()
@@ -157,15 +181,15 @@ class RecordingForegroundService : Service() {
 
     private fun buildNotification(activeCount: Int, pendingCommand: Boolean): Notification {
         val title = if (activeCount > 0) {
-            "$activeCount recording${if (activeCount == 1) "" else "s"} in progress"
+            getString(R.string.recording_service_active, activeCount)
         } else if (pendingCommand) {
-            "Starting recording service"
+            getString(R.string.recording_service_starting)
         } else {
-            "Preparing recording service"
+            getString(R.string.recording_service_preparing)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
-            .setContentTitle("StreamVault DVR")
+            .setContentTitle(getString(R.string.recording_service_name))
             .setContentText(title)
             .setOngoing(activeCount > 0 || pendingCommand)
             .setOnlyAlertOnce(true)
@@ -190,10 +214,10 @@ class RecordingForegroundService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "StreamVault DVR",
+            getString(R.string.recording_service_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Active recording and scheduling status"
+            description = getString(R.string.recording_service_channel_description)
         }
         manager.createNotificationChannel(channel)
     }

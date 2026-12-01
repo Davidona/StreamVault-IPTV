@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Ανανέωση</string>
     <string name="plugins_save_configuration">Αποθήκευση</string>
 <string name="welcome_dont_ask_again">Μη με ρωτήσεις ξανά</string>
+    <string name="downloads_delete_failed">Δεν ήταν δυνατή η διαγραφή της λήψης.</string>
+    <string name="downloads_resume_failed">Δεν ήταν δυνατή η συνέχιση της λήψης.</string>
+    <string name="download_folder_permission_failed">Δεν ήταν δυνατή η διατήρηση πρόσβασης σε αυτόν τον φάκελο. Επιλέξτε άλλο φάκελο.</string>
+    <string name="plugins_install_url_dialog_subtitle">Εισαγάγετε το άμεσο URL του APK. Το StreamVault θα το κατεβάσει και θα ανοίξει το πρόγραμμα εγκατάστασης.</string>
+    <string name="plugins_apk_url_label">URL APK του πρόσθετου</string>
+    <string name="plugins_installing">Εγκατάσταση...</string>
+    <string name="plugins_download_and_install">Λήψη και εγκατάσταση</string>
+    <string name="plugins_settings_need_attention">Ορισμένες ρυθμίσεις του πρόσθετου χρειάζονται προσοχή πριν την αποθήκευση.</string>
+    <string name="plugins_actions_title">Ενέργειες</string>
+    <string name="plugins_enter_apk_url">Εισαγάγετε πρώτα ένα URL APK πρόσθετου</string>
+    <string name="plugins_preparing_installer">Προετοιμασία προγράμματος εγκατάστασης πρόσθετου...</string>
+    <string name="plugins_preparing_apk">Προετοιμασία του επιλεγμένου APK...</string>
+    <string name="plugins_installer_opened">Το πρόγραμμα εγκατάστασης πρόσθετου άνοιξε</string>
+    <string name="plugins_activating">Ενεργοποίηση του %1$s...</string>
+    <string name="plugins_deactivating">Απενεργοποίηση του %1$s...</string>
+    <string name="plugins_review_settings">Ελέγξτε τις επισημασμένες ρυθμίσεις του πρόσθετου</string>
+    <string name="plugins_operation_running">Η λειτουργία του πρόσθετου εκτελείται ακόμη</string>
 </resources>

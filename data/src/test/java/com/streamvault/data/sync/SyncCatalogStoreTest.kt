@@ -745,6 +745,87 @@ class SyncCatalogStoreTest {
         verify(catalogSyncDao).clearSeriesStages(7L, 202L)
     }
 
+    @Test
+    fun `m3u channel listed in two groups is staged in both and true duplicates collapse`() = runTest {
+        val staged = fakeM3uChannelStage()
+        val bbc = ChannelEntity(streamId = 100, name = "BBC One", categoryId = 1, providerId = 7)
+        val store = store()
+
+        // Group A in one batch, then group B, a same-group repeat, and B again in a later batch.
+        val first = store.stageM3uChannelBatch(7, 90, listOf(bbc))
+        val second = store.stageM3uChannelBatch(
+            7,
+            90,
+            listOf(bbc.copy(categoryId = 2), bbc, bbc.copy(categoryId = 2))
+        )
+        val third = store.stageM3uChannelBatch(7, 90, listOf(bbc.copy(categoryId = 2)))
+
+        assertThat(first).isEqualTo(1)
+        assertThat(second).isEqualTo(1)
+        assertThat(third).isEqualTo(0)
+        assertThat(staged.values.map { it.categoryId }).containsExactly(1L, 2L)
+        assertThat(staged[100L]?.categoryId).isEqualTo(1L)
+        val copyId = staged.values.single { it.categoryId == 2L }.streamId
+        assertThat(copyId).isNotEqualTo(100L)
+        assertThat(copyId).isEqualTo(com.streamvault.data.parser.M3uSourceIdentity.groupCopyStreamId(7, 100, 2))
+    }
+
+    @Test
+    fun `m3u group copies keep the same ids on re-import`() = runTest {
+        val staged = fakeM3uChannelStage()
+        val bbc = ChannelEntity(streamId = 100, name = "BBC One", categoryId = 1, providerId = 7)
+        val batch = listOf(bbc, bbc.copy(categoryId = 2), bbc.copy(categoryId = 3))
+        val store = store()
+
+        store.stageM3uChannelBatch(7, 90, batch)
+        val firstIds = staged.values.associate { it.categoryId to it.streamId }
+        staged.clear()
+        store.stageM3uChannelBatch(7, 90, batch)
+        val secondIds = staged.values.associate { it.categoryId to it.streamId }
+
+        assertThat(firstIds).hasSize(3)
+        assertThat(firstIds[1L]).isEqualTo(100L)
+        assertThat(secondIds).isEqualTo(firstIds)
+    }
+
+    @Test
+    fun `m3u movie listed in two groups is staged in both`() = runTest {
+        val staged = LinkedHashMap<Long, MovieImportStageEntity>()
+        whenever(catalogSyncDao.insertM3uMovieStagesIgnoringConflicts(any())).thenAnswer { invocation ->
+            invocation.getArgument<List<MovieImportStageEntity>>(0).map { row ->
+                if (staged.putIfAbsent(row.streamId, row) == null) staged.size.toLong() else -1L
+            }
+        }
+        whenever(catalogSyncDao.getStagedMovieCategories(any(), any(), any())).thenAnswer { invocation ->
+            invocation.getArgument<List<Long>>(2).mapNotNull { id ->
+                staged[id]?.let { com.streamvault.data.local.dao.StagedStreamCategory(id, it.categoryId) }
+            }
+        }
+        val movie = MovieEntity(streamId = 200, name = "Film", categoryId = 1, providerId = 7)
+
+        store().stageM3uMovieBatch(7, 90, listOf(movie))
+        val inserted = store().stageM3uMovieBatch(7, 90, listOf(movie.copy(categoryId = 2), movie))
+
+        assertThat(inserted).isEqualTo(1)
+        assertThat(staged.values.map { it.categoryId }).containsExactly(1L, 2L)
+    }
+
+    /** Simulates the channel stage primary key with IGNORE conflict handling. */
+    private suspend fun fakeM3uChannelStage(): LinkedHashMap<Long, ChannelImportStageEntity> {
+        val staged = LinkedHashMap<Long, ChannelImportStageEntity>()
+        whenever(catalogSyncDao.insertM3uChannelStagesIgnoringConflicts(any())).thenAnswer { invocation ->
+            invocation.getArgument<List<ChannelImportStageEntity>>(0).map { row ->
+                if (staged.putIfAbsent(row.streamId, row) == null) staged.size.toLong() else -1L
+            }
+        }
+        whenever(catalogSyncDao.getStagedChannelCategories(any(), any(), any())).thenAnswer { invocation ->
+            invocation.getArgument<List<Long>>(2).mapNotNull { id ->
+                staged[id]?.let { com.streamvault.data.local.dao.StagedStreamCategory(id, it.categoryId) }
+            }
+        }
+        return staged
+    }
+
     private class TrackingTransactionRunner : DatabaseTransactionRunner {
         var calls: Int = 0
         private var depth: Int = 0

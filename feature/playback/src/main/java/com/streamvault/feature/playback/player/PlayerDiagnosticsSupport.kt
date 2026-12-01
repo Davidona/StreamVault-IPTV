@@ -1,37 +1,43 @@
 package com.streamvault.feature.playback.player
 
+import android.content.Context
 import com.streamvault.domain.playback.ArchiveReplayMechanism
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.model.Channel
+import com.streamvault.feature.playback.R
 
 internal fun updateChannelDiagnosticsState(
     currentState: PlayerDiagnosticsUiState,
-    channel: Channel
+    channel: Channel,
+    context: Context
 ): PlayerDiagnosticsUiState {
     val archiveCapability = channel.archivePlaybackCapability()
+    val windowLabel = archiveCapability.windowDays
+        ?.let { days -> context.getString(R.string.player_diag_archive_window_days, days) }
+        ?: context.getString(R.string.player_diag_archive_window_unknown)
     val archiveLabel = when {
         archiveCapability.mechanism == ArchiveReplayMechanism.XTREAM_STREAM_ID ->
-            "Xtream catch-up supported (${archiveCapability.windowDays?.let { "$it days" } ?: "window unknown"})"
+            context.getString(R.string.player_diag_archive_xtream, windowLabel)
         archiveCapability.mechanism == ArchiveReplayMechanism.STALKER_ARCHIVE_TOKEN ->
-            "Portal archive supported (${archiveCapability.windowDays?.let { "$it days" } ?: "window unknown"})"
+            context.getString(R.string.player_diag_archive_portal, windowLabel)
         archiveCapability.mechanism == ArchiveReplayMechanism.M3U_TEMPLATE ->
-            "M3U catch-up template present (best effort)"
+            context.getString(R.string.player_diag_archive_m3u)
         archiveCapability.advertisedByProvider ->
-            "Provider advertises catch-up, but replay metadata is incomplete."
-        else -> "No archive support advertised"
+            context.getString(R.string.player_diag_archive_incomplete)
+        else -> context.getString(R.string.player_diag_archive_none)
     }
     val hints = buildList {
         if (channel.errorCount > 0) {
-            add("This channel has failed ${channel.errorCount} time(s) recently.")
+            add(context.getString(R.string.player_diag_hint_errors, channel.errorCount))
         }
         if (channel.alternativeStreams.isNotEmpty()) {
-            add("${channel.alternativeStreams.size} alternate stream path(s) available.")
+            add(context.getString(R.string.player_diag_hint_alternates, channel.alternativeStreams.size))
         }
         if (archiveCapability.advertisedByProvider && !archiveCapability.canBuildReplayCandidate) {
-            add("Replay may fail because this provider did not expose enough archive metadata.")
+            add(context.getString(R.string.player_diag_hint_replay_metadata))
         }
         if (archiveCapability.canBuildReplayCandidate && !archiveCapability.hasKnownWindow) {
-            add("Replay window depth is unknown; provider-marked programs are more reliable than arbitrary history.")
+            add(context.getString(R.string.player_diag_hint_window_unknown))
         }
     }
     return currentState.copy(

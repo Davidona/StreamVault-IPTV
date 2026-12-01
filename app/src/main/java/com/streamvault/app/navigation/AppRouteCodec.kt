@@ -9,7 +9,9 @@ import com.streamvault.feature.live.navigation.LiveRoutePatterns
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
 import com.streamvault.feature.system.navigation.SystemRoutePatterns
 import com.streamvault.feature.stremio.navigation.StremioRoutePatterns
+import androidx.navigation.NavBackStackEntry
 import java.net.URLDecoder
+import java.net.URLEncoder
 
 internal object AppRoutePatterns {
     const val WELCOME = SystemRoutePatterns.WELCOME
@@ -24,7 +26,7 @@ internal object AppRoutePatterns {
     const val EPG = LiveRoutePatterns.EPG
     const val EPG_DESTINATION = LiveRoutePatterns.EPG_DESTINATION
     const val SETTINGS = "settings"
-    const val SETTINGS_DESTINATION = "settings?backupUri={backupUri}&openOpenSubtitlesSignIn={openOpenSubtitlesSignIn}"
+    const val SETTINGS_DESTINATION = "settings?backupUri={backupUri}&openOpenSubtitlesSignIn={openOpenSubtitlesSignIn}&openTrakt={openTrakt}"
     const val PLUGINS = SystemRoutePatterns.PLUGINS
     const val ADDONS = StremioRoutePatterns.ADDONS
     const val PLAYER = PlaybackRoutePatterns.PLAYER
@@ -61,6 +63,9 @@ internal object AppRouteCodec {
             }
             if (destination.openOpenSubtitlesSignIn) {
                 add("openOpenSubtitlesSignIn=true")
+            }
+            if (destination.openTrakt) {
+                add("openTrakt=true")
             }
         }.takeIf { it.isNotEmpty() }
             ?.joinToString(prefix = "${AppRoutePatterns.SETTINGS}?")
@@ -115,6 +120,7 @@ internal object AppRouteCodec {
             path == AppRoutePatterns.SETTINGS -> AppDestination.Settings(
                 backupUri = query["backupUri"]?.takeIf(String::isNotBlank),
                 openOpenSubtitlesSignIn = query["openOpenSubtitlesSignIn"]?.toBooleanStrictOrNull() ?: false,
+                openTrakt = query["openTrakt"]?.toBooleanStrictOrNull() ?: false,
             )
             path == AppRoutePatterns.PLUGINS -> AppDestination.Plugins
             path == AppRoutePatterns.ADDONS -> AppDestination.Addons
@@ -243,6 +249,43 @@ internal object Routes {
 
     fun parentalControlGroups(providerId: Long): String =
         AppRouteCodec.encode(AppDestination.ParentalControlGroups(providerId))
+}
+
+/**
+ * Rebuilds the concrete route of a back-stack entry. [androidx.navigation.NavDestination.route]
+ * is the registered pattern (for example `live_tv?categoryId={categoryId}`), so it must be filled
+ * with the entry's arguments before it can be passed to [AppRouteCodec.decode].
+ */
+internal fun NavBackStackEntry.concreteRoute(): String? {
+    val pattern = destination.route ?: return null
+    val args = arguments ?: return fillRoutePattern(pattern, emptyMap())
+    val values = args.keySet().associateWith { key ->
+        @Suppress("DEPRECATION")
+        args.get(key)
+    }
+    return fillRoutePattern(pattern, values)
+}
+
+private val ROUTE_PLACEHOLDER = Regex("""\{([^}]+)\}""")
+
+/**
+ * Substitutes `{name}` placeholders in [pattern] with [values]. Query parameters whose
+ * placeholder has no value are dropped; path placeholders without a value are left untouched.
+ */
+internal fun fillRoutePattern(pattern: String, values: Map<String, Any?>): String {
+    val path = pattern.substringBefore('?')
+    val filledPath = ROUTE_PLACEHOLDER.replace(path) { match ->
+        values[match.groupValues[1]]?.toString() ?: match.value
+    }
+    val query = pattern.substringAfter('?', missingDelimiterValue = "")
+    if (query.isBlank()) return filledPath
+    val filledQuery = query.split('&').mapNotNull { parameter ->
+        val placeholder = ROUTE_PLACEHOLDER.matchEntire(parameter.substringAfter('=', ""))
+            ?: return@mapNotNull parameter
+        val value = values[placeholder.groupValues[1]] ?: return@mapNotNull null
+        "${parameter.substringBefore('=')}=${URLEncoder.encode(value.toString(), Charsets.UTF_8.name())}"
+    }
+    return if (filledQuery.isEmpty()) filledPath else "$filledPath?${filledQuery.joinToString("&")}"
 }
 
 private fun String.queryParameters(): Map<String, String> {

@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class XtreamAuthResponse(
     @SerialName("user_info") val userInfo: XtreamUserInfo,
-    @SerialName("server_info") val serverInfo: XtreamServerInfo
+    // Panels often omit server_info when rejecting credentials ({"user_info":{"auth":0}}).
+    @SerialName("server_info") val serverInfo: XtreamServerInfo = XtreamServerInfo()
 )
 
 @Serializable

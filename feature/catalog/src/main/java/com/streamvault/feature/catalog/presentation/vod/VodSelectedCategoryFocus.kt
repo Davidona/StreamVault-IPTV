@@ -13,7 +13,7 @@ import kotlinx.coroutines.delay
 /** Restore focus once after entering a category, without interrupting later search or paging. */
 @Composable
 internal fun VodSelectedCategoryFocus(
-    category: String?,
+    category: VodCategoryKey?,
     contentReady: Boolean,
     focusRequester: FocusRequester
 ) {

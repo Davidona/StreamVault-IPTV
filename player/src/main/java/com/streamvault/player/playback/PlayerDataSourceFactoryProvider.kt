@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
+import com.streamvault.player.timeshift.TimeshiftConcatRoutingDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.okhttp.OkHttpDataSource
@@ -59,8 +60,11 @@ class PlayerDataSourceFactoryProvider(
         streamInfo: StreamInfo,
         resolvedStreamType: ResolvedStreamType,
         vodHttpProtocolMode: VodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
-        preload: Boolean = false
+        preload: Boolean = false,
+        /** Preload only: opened when this source becomes the playing item (see [PreloadHandoffGate]). */
+        handoffGate: PreloadHandoffGate? = null
     ): Pair<PlayerTimeoutProfile, DataSource.Factory> {
+        val gate = handoffGate.takeIf { preload }
         val profile = PlayerTimeoutProfile.resolve(streamInfo, resolvedStreamType, preload)
         val headers = effectivePlaybackRequestProperties(
             headers = streamInfo.headers,
@@ -91,6 +95,9 @@ class PlayerDataSourceFactoryProvider(
             }
         }
         val serviceClient=StremioServiceConnectionPolicy.apply(client,streamInfo.url,streamInfo.requestHeadersOrigin!=null)
+            .let { scoped ->
+                if (gate == null) scoped else scoped.newBuilder().addInterceptor(HandoffTimeoutInterceptor(gate)).build()
+            }
         val upstreamFactory = OkHttpDataSource.Factory(serviceClient).apply {
             if (headers.isNotEmpty() && streamInfo.requestHeadersOrigin == null) {
                 setDefaultRequestProperties(headers)
@@ -99,14 +106,28 @@ class PlayerDataSourceFactoryProvider(
         val defaultFactory = DefaultDataSource.Factory(context, upstreamFactory)
         if (!preload) {
             transferListener?.let(defaultFactory::setTransferListener)
+        } else if (gate != null) {
+            transferListener?.let { defaultFactory.setTransferListener(HandoffGatedTransferListener(gate, it)) }
         }
+        // udp:// and rtp:// go to our datagram source (RTP headers stripped, @:port binds every
+        // interface, Wi-Fi multicast lock held while a group is joined).
+        val rtpListener = when {
+            !preload -> transferListener
+            gate != null -> transferListener?.let { HandoffGatedTransferListener(gate, it) }
+            else -> null
+        }
+        val networkFactory = RtpRoutingDataSource.Factory(defaultFactory, rtpListener) {
+            acquireWifiMulticastLock(context)
+        }
+        // Live rewind MPEG-TS snapshots are concat manifests over the live chunk files (no buffer copy).
+        val localFactory = TimeshiftConcatRoutingDataSource.Factory(networkFactory)
         val factory = if (shouldWrapDataSourceReadStats(resolvedStreamType)) {
             PlayerDataSourceReadStatsFactory(
-                upstream = defaultFactory,
+                upstream = localFactory,
                 resolvedStreamType = resolvedStreamType,
                 initialTargetUrl = streamInfo.url,
                 livePlaybackByteTap = livePlaybackByteTap.takeIf {
-                    !preload && resolvedStreamType in setOf(
+                    (!preload || gate != null) && resolvedStreamType in setOf(
                         ResolvedStreamType.MPEG_TS_LIVE,
                         ResolvedStreamType.HLS
                     )
@@ -115,10 +136,11 @@ class PlayerDataSourceFactoryProvider(
                     streamInfo.playbackContentKind == PlaybackContentKind.LIVE
                 },
                 livePlaybackRequestFingerprint = livePlaybackRequestFingerprint(streamInfo.url, headers),
-                sensitiveTargetOrigin = streamInfo.requestHeadersOrigin
+                sensitiveTargetOrigin = streamInfo.requestHeadersOrigin,
+                livePlaybackByteTapEnabled = { gate?.isHandedOff ?: true }
             )
         } else {
-            defaultFactory
+            localFactory
         }
         return profile to factory
     }
@@ -151,6 +173,9 @@ class PlayerDataSourceFactoryProvider(
                 builder.addInterceptor(StalkerPlaybackRequestLoggingInterceptor)
             }
             return builder
+                // Media is never served from the app's HTTP disk cache; writing every live segment
+                // there churns the disk and evicts the responses the cache exists for.
+                .cache(null)
                 .connectTimeout(profile.connectTimeoutMs, TimeUnit.MILLISECONDS)
                 .readTimeout(profile.readTimeoutMs, TimeUnit.MILLISECONDS)
                 .writeTimeout(profile.writeTimeoutMs, TimeUnit.MILLISECONDS)

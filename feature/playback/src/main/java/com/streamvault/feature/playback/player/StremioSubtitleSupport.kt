@@ -22,7 +22,8 @@ data class StremioSubtitlePickerState(
 
 internal fun buildStremioPlayerSubtitleOptions(
     inlineSubtitles: List<StremioSubtitlePlaybackSource>,
-    addonSubtitles: List<StremioAttributedResource<StremioSubtitle>>
+    addonSubtitles: List<StremioAttributedResource<StremioSubtitle>>,
+    inlineSourceLabel: String = "Stream"
 ): List<StremioPlayerSubtitleOption> {
     val candidates = buildList {
         inlineSubtitles.forEachIndexed { index, subtitle ->
@@ -33,7 +34,7 @@ internal fun buildStremioPlayerSubtitleOptions(
                     id = subtitle.id,
                     displayLabel = subtitle.label,
                     sourceKey = "inline",
-                    sourceLabel = "Stream",
+                    sourceLabel = inlineSourceLabel,
                     index = index
                 )
             )

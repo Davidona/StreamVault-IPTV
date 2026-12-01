@@ -30,17 +30,37 @@ internal class DownloadTransferStateMachine(
         (status == DownloadStatus.PENDING || (status == DownloadStatus.PAUSED && retryCount == 0)) &&
             retryCount <= maxRetries
 
+    /**
+     * A download PAUSED for an automatic retry is only moved back to PENDING by an in-memory
+     * back-off timer. When no live timer exists for it (the process that scheduled it died), it
+     * must be queued again or it stays paused forever.
+     */
+    fun shouldRequeueOrphanedRetry(
+        status: DownloadStatus,
+        retryCount: Int,
+        hasLiveRetryTimer: Boolean
+    ): Boolean = status == DownloadStatus.PAUSED &&
+        retryCount in 1..maxRetries &&
+        !hasLiveRetryTimer
+
+    /**
+     * @param outputResumable the partial output is byte-exact and the server advertised Range
+     * support. A transient failure then keeps the bytes so the next attempt resumes with `Range`;
+     * the 200/206/Content-Range checks on that attempt discard them if the server no longer honours it.
+     */
     fun failure(
         currentRetryCount: Int,
         kind: DownloadFailureKind,
-        reason: String
+        reason: String,
+        outputResumable: Boolean = false
     ): DownloadFailureTransition {
         require(currentRetryCount >= 0) { "currentRetryCount must be non-negative" }
+        val resetOutput = kind == DownloadFailureKind.PERMANENT || !outputResumable
         if (kind == DownloadFailureKind.PERMANENT || currentRetryCount >= maxRetries) {
             return DownloadFailureTransition(
                 status = DownloadStatus.FAILED,
                 retryCount = 0,
-                resetOutput = true,
+                resetOutput = resetOutput,
                 retryAfterMillis = null,
                 reason = reason
             )
@@ -50,7 +70,7 @@ internal class DownloadTransferStateMachine(
         return DownloadFailureTransition(
             status = DownloadStatus.PAUSED,
             retryCount = nextRetryCount,
-            resetOutput = true,
+            resetOutput = resetOutput,
             retryAfterMillis = retryDelayMillis(nextRetryCount),
             reason = reason
         )
@@ -64,7 +84,8 @@ internal class DownloadTransferStateMachine(
         )
         DownloadCancellationKind.PLAYBACK_STARTED -> DownloadCancellationTransition(
             status = DownloadStatus.PAUSED,
-            resetOutput = true,
+            // A playback pause is not a failure: keep the bytes so the download resumes with Range.
+            resetOutput = false,
             reason = "Waiting for playback to stop"
         )
         DownloadCancellationKind.FOREGROUND_SERVICE_TIMEOUT -> DownloadCancellationTransition(

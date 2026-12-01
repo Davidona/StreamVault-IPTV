@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.favorites
 
+import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -48,6 +49,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,6 +102,7 @@ fun FavoritesScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val reducedMotionEnabled = rememberReducedMotionEnabled()
+    val savedItemsContext = LocalContext.current
     val homeShelfGlobalTitle = stringResource(R.string.saved_preset_home_shelf_global_title)
     val homeShelfGlobalSubtitle = stringResource(R.string.saved_preset_home_shelf_global_subtitle)
     val providerScopedSections = remember(
@@ -149,7 +152,7 @@ fun FavoritesScreen(
                     null
                 } else {
                     section.copy(
-                        subtitle = "${scopedItems.size} saved items",
+                        subtitle = savedItemsContext.getString(R.string.favorites_saved_items_format, scopedItems.size),
                         items = scopedItems,
                         reorderable = section.reorderable && scopedItems.size > 1
                     )
@@ -206,11 +209,11 @@ fun FavoritesScreen(
                         when (uiState.selectedSort) {
                             SavedLibrarySort.DEFAULT -> filteredItems
                             SavedLibrarySort.RECENT -> filteredItems.sortedByDescending { it.lastWatchedAt }
-                            SavedLibrarySort.TITLE -> filteredItems.sortedBy { it.title.lowercase() }
+                            SavedLibrarySort.TITLE -> filteredItems.sortedByVodTitle { it.title }
                         }
                     }
                     section.copy(
-                        subtitle = "${sortedItems.size} saved items",
+                        subtitle = savedItemsContext.getString(R.string.favorites_saved_items_format, sortedItems.size),
                         items = sortedItems,
                         reorderable = section.reorderable && filteredItems.size > 1
                     )
@@ -228,7 +231,7 @@ fun FavoritesScreen(
                         }
                     }.let { recentSorted ->
                         if (uiState.selectedSort == SavedLibrarySort.TITLE) {
-                            sections.sortedBy { it.title.lowercase() }
+                            sections.sortedByVodTitle { it.title }
                         } else {
                             recentSorted
                         }

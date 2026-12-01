@@ -13,7 +13,7 @@ object UrlSecurityPolicy {
     // content:// URIs are not openable by SyncManagerM3uImporter (OkHttp + java.io.File only).
     private val playlistLocalSchemes = setOf("file")
     // IPTV stream/asset URLs may legitimately use plain HTTP or RTSP
-    private val streamEntrySchemes = setOf("http", "https", "rtsp", "rtsps", "rtmp", "file", "content")
+    private val streamEntrySchemes = setOf("http", "https", "rtsp", "rtsps", "rtmp", "udp", "rtp", "file", "content")
 
     fun isSecureRemoteUrl(url: String): Boolean = !containsNewlines(url) && hasAllowedScheme(url, secureRemoteSchemes)
 

@@ -281,7 +281,7 @@ class M3uClassificationRepositoryImpl @Inject constructor(
         val liveDestination = liveDestination(providerId, override?.groupKey)
         val channel = ChannelEntity(
             streamId = episode.episodeId,
-            name = episode.title,
+            name = episode.title.ifBlank { "S${episode.seasonNumber}E${episode.episodeNumber}" },
             logoUrl = episode.coverUrl,
             groupTitle = liveDestination.name,
             categoryId = liveDestination.id,
@@ -401,6 +401,9 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             seasonNumber = seasonNumber,
             episodeNumber = episodeNumber
         )
+        // Groups are typed, so memberships cannot follow the item; fold them so the move cannot
+        // hit the (provider, content, type, group_key) unique index.
+        favoriteDao.deleteRowsCollidingOnContentMigration(channel.providerId, oldContentId, oldType.name)
         favoriteDao.migrateContent(
             providerId = channel.providerId,
             oldContentId = oldContentId,

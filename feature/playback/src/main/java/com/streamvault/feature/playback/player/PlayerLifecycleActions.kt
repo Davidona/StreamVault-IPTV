@@ -245,7 +245,9 @@ fun PlayerViewModel.onAppBackgrounded(): Job? {
     if (!isAppInForeground) return null
     reportLiveUsage(stop = true)
     isAppInForeground = false
-    shouldResumeAfterForeground = playerEngine.isPlaying.value
+    // A pending reconnect countdown is "about to play": pause defers it so it neither fires in the
+    // background nor is lost; play() on return runs the deferred retry.
+    shouldResumeAfterForeground = playerEngine.isPlaying.value || playerEngine.retryStatus.value != null
     if (shouldResumeAfterForeground) {
         playerEngine.pause()
     }

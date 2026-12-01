@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Освежи</string>
     <string name="plugins_save_configuration">Сачувај</string>
 <string name="welcome_dont_ask_again">Не питај ме поново</string>
+    <string name="downloads_delete_failed">Преузимање није могуће избрисати.</string>
+    <string name="downloads_resume_failed">Преузимање није могуће наставити.</string>
+    <string name="download_folder_permission_failed">Приступ овој фасцикли није могуће задржати. Изаберите другу фасциклу.</string>
+    <string name="plugins_install_url_dialog_subtitle">Унесите директан URL APK-а. StreamVault ће га преузети и отворити инсталер.</string>
+    <string name="plugins_apk_url_label">URL APK-а додатка</string>
+    <string name="plugins_installing">Инсталирање...</string>
+    <string name="plugins_download_and_install">Преузми и инсталирај</string>
+    <string name="plugins_settings_need_attention">Нека подешавања додатка захтевају пажњу пре чувања.</string>
+    <string name="plugins_actions_title">Радње</string>
+    <string name="plugins_enter_apk_url">Прво унесите URL APK-а додатка</string>
+    <string name="plugins_preparing_installer">Припрема инсталера додатка...</string>
+    <string name="plugins_preparing_apk">Припрема изабраног APK-а...</string>
+    <string name="plugins_installer_opened">Инсталер додатка је отворен</string>
+    <string name="plugins_activating">Активирање: %1$s...</string>
+    <string name="plugins_deactivating">Деактивирање: %1$s...</string>
+    <string name="plugins_review_settings">Прегледајте истакнута подешавања додатка</string>
+    <string name="plugins_operation_running">Операција додатка још траје</string>
 </resources>

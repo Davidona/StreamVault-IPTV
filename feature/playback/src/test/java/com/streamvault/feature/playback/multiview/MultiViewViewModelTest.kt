@@ -12,6 +12,7 @@ import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.settings.PlayerPreferences
 import com.streamvault.domain.usecase.UnlockParentalCategory
+import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,6 +26,7 @@ import org.junit.Test
 import org.junit.After
 import org.junit.Before
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyVararg
 import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -53,6 +55,9 @@ class MultiViewViewModelTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         whenever(context.getSystemService(Context.ACTIVITY_SERVICE)).thenReturn(activityManager)
+        // Resource text is looked up through the context; return a stable marker so tests can assert on the key.
+        whenever(context.getString(any<Int>())).thenAnswer { "res:${it.getArgument<Int>(0)}" }
+        whenever(context.getString(any<Int>(), anyVararg<Any>())).thenAnswer { "res:${it.getArgument<Int>(0)}" }
         whenever(activityManager.memoryClass).thenReturn(128)
         whenever(activityManager.isLowRamDevice).thenReturn(true)
         whenever(playerEngineProvider.get()).thenReturn(playerEngine)
@@ -85,7 +90,8 @@ class MultiViewViewModelTest {
         viewModel.initSlots()
 
         assertThat(viewModel.uiState.value.slots[0].performanceBlockedReason).isNull()
-        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason).contains("policy")
+        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason)
+            .isEqualTo("res:${R.string.multiview_held_device_policy}")
         assertThat(viewModel.uiState.value.slots.filter(MultiViewSlot::isEmpty).map(MultiViewSlot::index))
             .containsExactly(2, 3).inOrder()
         clear(viewModel)
@@ -107,6 +113,73 @@ class MultiViewViewModelTest {
         verify(playerEngineProvider, times(1)).get()
         assertThat(manager.slots.value).containsExactly(channel(1), null, null, null).inOrder()
         clear(viewModel)
+    }
+
+    @Test
+    fun removeFocusedSlot_restartsOnlyTheRemovedTile() {
+        whenever(preferences.multiViewPerformanceMode).thenReturn(flowOf(MultiViewPerformanceMode.MAXIMUM.name))
+        manager.setSlots(listOf(channel(1), channel(2), channel(3), null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        dispatcher.scheduler.advanceTimeBy(5_000)
+        dispatcher.scheduler.runCurrent()
+        // The low-tier test device runs two tiles; tile 3 waits in standby.
+        verify(playerEngineProvider, times(2)).get()
+
+        viewModel.setFocus(1)
+        viewModel.removeFocusedSlot()
+        dispatcher.scheduler.advanceTimeBy(5_000)
+        dispatcher.scheduler.runCurrent()
+
+        // Only tile 3 (freed from standby) starts; tile 1 keeps its engine. A full restart
+        // would have created two more engines.
+        verify(playerEngineProvider, times(3)).get()
+        assertThat(manager.slots.value).containsExactly(channel(1), null, channel(3), null).inOrder()
+        assertThat(viewModel.uiState.value.slots[1].isEmpty).isTrue()
+        assertThat(viewModel.uiState.value.slots[0].channel).isEqualTo(channel(1))
+        assertThat(viewModel.uiState.value.slots[2].channel).isEqualTo(channel(3))
+        clear(viewModel)
+    }
+
+    @Test
+    fun planMultiViewSlotAdmission_appliesEachTilesOwnProviderLimit() {
+        val tiles = listOf(
+            channel(1).copy(providerId = 7),
+            channel(2).copy(providerId = 7),
+            channel(3).copy(providerId = 9),
+            null
+        )
+
+        val plan = planMultiViewSlotAdmission(
+            channels = tiles,
+            deviceActiveSlotLimit = 4,
+            providerConnectionLimits = mapOf(7L to 1)
+        )
+
+        assertThat(plan).containsExactly(
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.HeldByProvider(1),
+            MultiViewSlotAdmission.Active,
+            null
+        ).inOrder()
+    }
+
+    @Test
+    fun planMultiViewSlotAdmission_holdsTilesPastTheDeviceLimit() {
+        val plan = planMultiViewSlotAdmission(
+            channels = listOf(channel(1), channel(2), channel(3), null),
+            deviceActiveSlotLimit = 2,
+            providerConnectionLimits = emptyMap()
+        )
+
+        assertThat(plan).containsExactly(
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.HeldByDevice,
+            null
+        ).inOrder()
     }
 
     @Test
@@ -183,6 +256,34 @@ class MultiViewViewModelTest {
         verify(history, org.mockito.kotlin.atLeastOnce()).sampleLiveUsage(stopped.capture())
         assertThat(stopped.allValues.all { it.target == null && !it.isPlaying }).isTrue()
         clear(viewModel)
+    }
+
+    @Test
+    fun loadPreset_leavesParentallyLockedChannelsOutAtLevelOne() {
+        val adultChannel = channel(2).copy(isAdult = true)
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(1))
+        whenever(preferences.getMultiViewPreset(0)).thenReturn(flowOf(listOf(1L, 2L)))
+        whenever(parentalControl.unlockedCategoriesByProvider)
+            .thenReturn(kotlinx.coroutines.flow.MutableStateFlow(emptyMap()))
+        whenever(channels.getChannelsByIds(any())).thenReturn(flowOf(listOf(channel(1), adultChannel)))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.loadPreset(0)
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(manager.slots.value).containsExactly(channel(1), null, null, null).inOrder()
+        clear(viewModel)
+    }
+
+    @Test
+    fun multiViewPinRejection_explainsMissingPinAndLockout() {
+        assertThat(multiViewPinRejection(hasPin = false, lockoutRemainingMs = 0L))
+            .isEqualTo(MultiViewPinResult.NotSet)
+        assertThat(multiViewPinRejection(hasPin = true, lockoutRemainingMs = 61_000L))
+            .isEqualTo(MultiViewPinResult.LockedOut(2))
+        assertThat(multiViewPinRejection(hasPin = true, lockoutRemainingMs = 0L))
+            .isEqualTo(MultiViewPinResult.Incorrect)
     }
 
     private fun createViewModel() = MultiViewViewModel(

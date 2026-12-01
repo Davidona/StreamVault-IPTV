@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">امنیت: اطلاعات ورود هنگام جفت‌سازی بدون رمزگذاری از شبکه محلی شما فرستاده می‌شود. فقط از شبکه خصوصی Wi-Fi مطمئن استفاده کنید.</string>
     <string name="stremio_phone_qr_complete">افزوده شد</string>
     <string name="stremio_phone_qr_error">خطا</string>
+    <string name="stremio_phone_qr_expired">این کد QR منقضی شده است. برای ادامه، یک کد جدید نمایش دهید.</string>
     <string name="stremio_item_videos">ویدیوها</string>
     <string name="stremio_guide">راهنمای برنامه‌ها</string>
     <string name="stremio_today">امروز</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">برای پخش بایگانی‌ها، FTP و Usenet به یک Stremio Service در حال اجرا متصل شوید.</string>
     <string name="stremio_service_required">Stremio Service را پیکربندی کنید.</string>
     <string name="stremio_service_save">ذخیره</string>
+    <string name="stremio_parental_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
+    <string name="stremio_parental_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
 </resources>

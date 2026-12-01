@@ -43,7 +43,7 @@ class SettingsProviderActionsTest {
 
     private val actions = SettingsProviderActions(
         appContext = mock<android.content.Context>(defaultAnswer = org.mockito.stubbing.Answer { call ->
-            if (call.method.name == "getString") "Localized" else org.mockito.Answers.RETURNS_DEFAULTS.answer(call)
+            if (call.method.name == "getString") "res:${call.arguments[0]}" else org.mockito.Answers.RETURNS_DEFAULTS.answer(call)
         }),
         providerRepository = providerRepository,
         combinedM3uRepository = combinedM3uRepository,
@@ -183,7 +183,7 @@ class SettingsProviderActionsTest {
         verify(surfaceRefreshPort).refreshWatchNext()
         verify(surfaceRefreshPort).refreshRecommendations()
         verify(surfaceRefreshPort).refreshTvInputCatalog()
-        assertThat(uiState.value.userMessage).isEqualTo("Provider deleted")
+        assertThat(uiState.value.userMessage).isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_provider_deleted}")
     }
 
     @Test
@@ -202,7 +202,7 @@ class SettingsProviderActionsTest {
         advanceUntilIdle()
 
         assertThat(uiState.value.userMessage)
-            .isEqualTo("Provider library deleted; final cleanup continues")
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_provider_library_deleted_cleanup}")
     }
 
     @Test
@@ -229,6 +229,6 @@ class SettingsProviderActionsTest {
         verify(surfaceRefreshPort).refreshTvInputCatalog()
         assertThat(onSuccessCalled).isTrue()
         assertThat(uiState.value.isDeletingProvider).isFalse()
-        assertThat(uiState.value.userMessage).isEqualTo("Provider deleted")
+        assertThat(uiState.value.userMessage).isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_provider_deleted}")
     }
 }

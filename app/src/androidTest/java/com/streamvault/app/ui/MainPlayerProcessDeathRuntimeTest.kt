@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.*
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.streamvault.app.BuildConfig
 import com.streamvault.app.benchmark.XtreamSyncBenchmarkEntryPoint
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
@@ -34,7 +35,7 @@ class MainPlayerProcessDeathRuntimeTest {
         val runs=requireNotNull(args.getString("mainPreferenceRuns")).split(',')
         require(runs.isNotEmpty() && runs.all { it.matches(Regex("[A-Za-z0-9_-]{1,40}")) })
         val app=ApplicationProvider.getApplicationContext<Application>()
-        require(app.packageName=="com.streamvault.app.debug")
+        require(BuildConfig.DEBUG && app.packageName == BuildConfig.APPLICATION_ID)
         val graph=EntryPointAccessors.fromApplication(app,XtreamSyncBenchmarkEntryPoint::class.java)
         val ids=runs.map { run ->
             val saved=JSONObject(app.filesDir.resolve("main-death-$run-owned.json").readText())
@@ -65,7 +66,7 @@ class MainPlayerProcessDeathRuntimeTest {
         val run=requireNotNull(args.getString("runId"))
         require(run.matches(Regex("[A-Za-z0-9_-]{1,40}")))
         val app=ApplicationProvider.getApplicationContext<Application>()
-        require(app.packageName=="com.streamvault.app.debug")
+        require(BuildConfig.DEBUG && app.packageName == BuildConfig.APPLICATION_ID)
         val graph=EntryPointAccessors.fromApplication(app,XtreamSyncBenchmarkEntryPoint::class.java)
         val db=graph.database()
         val prefs=graph.preferences()

@@ -168,9 +168,9 @@ class SportsGuideFixtureTest {
         assertThat(classifications.getValue("bundesliga-fixture").competitors)
             .containsExactly("Eintracht Frankfurt", "Koln")
             .inOrder()
-        assertThat(classifications.getValue("bundesliga-fixture").session).isEqualTo("Etapa 6")
+        assertThat(classifications.getValue("bundesliga-fixture").session).isEqualTo(SportsSession.Parsed(SportsSessionKind.ETAPA, 6))
         assertThat(classifications.getValue("tennis-session").sport).isEqualTo(SportType.TENNIS)
-        assertThat(classifications.getValue("tennis-session").session).isEqualTo("Quarterfinal 4")
+        assertThat(classifications.getValue("tennis-session").session).isEqualTo(SportsSession.Parsed(SportsSessionKind.QUARTERFINAL_NUMBERED, 4))
         assertThat(classifications.getValue("tennis-session").competitors).isEmpty()
     }
 

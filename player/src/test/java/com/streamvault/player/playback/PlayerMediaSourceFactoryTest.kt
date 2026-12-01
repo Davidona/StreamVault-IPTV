@@ -72,6 +72,35 @@ class PlayerMediaSourceFactoryTest {
     }
 
     @Test
+    fun `udp and rtp multicast links build a progressive transport stream source`() {
+        val dataSourceProvider = PlayerDataSourceFactoryProvider(
+            context = RuntimeEnvironment.getApplication(),
+            baseClient = OkHttpClient()
+        )
+        val mediaSourceFactory = PlayerMediaSourceFactory(dataSourceProvider)
+        listOf("udp://@239.0.0.1:1234", "rtp://@232.1.1.1:5000").forEach { url ->
+            val streamInfo = StreamInfo(url = url, streamType = StreamType.UNKNOWN)
+            val resolved = StreamTypeResolver.resolve(streamInfo)
+            assertThat(resolved).isEqualTo(ResolvedStreamType.MPEG_TS_LIVE)
+            val retryPolicy = PlayerRetryPolicy(
+                streamContext = PlaybackRetryContext(
+                    resolvedStreamType = resolved,
+                    timeoutProfile = PlayerTimeoutProfile.LIVE,
+                    playbackContentKind = PlaybackContentKind.LIVE
+                ),
+                playbackStarted = { false }
+            )
+            val (_, factory) = mediaSourceFactory.createMediaSourceFactory(
+                streamInfo = streamInfo,
+                resolvedStreamType = resolved,
+                retryPolicy = retryPolicy
+            )
+            val mediaSource = factory.createMediaSource(mediaSourceFactory.mediaItemFor(streamInfo))
+            assertThat(mediaSource).isInstanceOf(ProgressiveMediaSource::class.java)
+        }
+    }
+
+    @Test
     fun `media source factory exposes preload timeout and progressive source`() {
         val dataSourceProvider = PlayerDataSourceFactoryProvider(
             context = RuntimeEnvironment.getApplication(),

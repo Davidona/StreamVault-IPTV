@@ -1,6 +1,7 @@
 package com.streamvault.player
 
 import android.content.Context
+import androidx.annotation.StringRes
 import android.view.View
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.DecoderMode
@@ -303,75 +304,159 @@ data class PlayerStats(
     )
 }
 
-sealed class PlayerError(val message: String) {
-    class NetworkError(message: String) : PlayerError(message)
-    class SourceError(message: String) : PlayerError(message)
-    class DecoderError(message: String) : PlayerError(message) {
+/** Why the engine reported an error, so callers never need to match on (possibly localized) message text. */
+enum class PlayerErrorReason {
+    TIMEOUT,
+    SERVER_NOT_FOUND,
+    CONNECT_FAILED,
+    NETWORK,
+    ACCESS_DENIED,
+    NOT_FOUND,
+    SERVER_ERROR,
+    PROVIDER_LIMIT,
+    EMPTY_RESPONSE,
+    SSL,
+    CLEAR_TEXT_BLOCKED,
+    SOURCE_MALFORMED,
+    LIVE_WINDOW,
+    CODEC,
+    DRM,
+    VIDEO_STALL,
+    VIDEO_STALL_DEFERRED,
+    NO_AUDIO_DECODER,
+    UNKNOWN
+}
+
+/**
+ * [message] is what the user sees: localized when the engine could resolve it, English otherwise.
+ * Decide behaviour from [reason] (or the error subclass), never from message wording.
+ */
+sealed class PlayerError(val message: String, val reason: PlayerErrorReason? = null) {
+    class NetworkError(message: String, reason: PlayerErrorReason? = null) : PlayerError(message, reason)
+    class SourceError(message: String, reason: PlayerErrorReason? = null) : PlayerError(message, reason)
+    class DecoderError(message: String, reason: PlayerErrorReason? = null) : PlayerError(message, reason) {
         /** Stall signal emitted when opening another provider connection is intentionally suppressed. */
         val isDeferredLiveStall: Boolean
-            get() = message.contains(
+            get() = reason == PlayerErrorReason.VIDEO_STALL_DEFERRED || message.contains(
                 "Automatic recovery was not attempted to avoid opening another provider connection.",
                 ignoreCase = true
             )
     }
-    class DrmError(message: String, val scheme: DrmScheme? = null) : PlayerError(message)
-    class UnknownError(message: String) : PlayerError(message)
+    class DrmError(message: String, val scheme: DrmScheme? = null, reason: PlayerErrorReason? = null) :
+        PlayerError(message, reason)
+    class UnknownError(message: String, reason: PlayerErrorReason? = null) : PlayerError(message, reason)
+
+    /** A message with its English fallback and, when available, the string resource that localizes it. */
+    internal class Described(
+        val reason: PlayerErrorReason,
+        val english: String,
+        @StringRes val res: Int = 0,
+        val args: List<Any> = emptyList()
+    ) {
+        fun text(context: Context?): String =
+            if (context != null && res != 0) context.getLocalizedPlayerString(res, *args.toTypedArray()) else english
+    }
 
     companion object {
-        fun fromException(e: Throwable): PlayerError {
+        /**
+         * Pass [context] to get a user-facing [message] in the current UI language; without it the
+         * message stays English (used by tests and non-UI callers).
+         */
+        fun fromException(e: Throwable, context: Context? = null): PlayerError {
             val category = PlayerErrorClassifier.classify(e)
             val chain = generateSequence(e) { it.cause }.toList()
-            val msg = when (category) {
+            val described = when (category) {
                 PlaybackErrorCategory.DECODER,
-                PlaybackErrorCategory.FORMAT_UNSUPPORTED -> buildCodecErrorMessage(e)
-                PlaybackErrorCategory.NETWORK -> buildNetworkErrorMessage(chain)
-                PlaybackErrorCategory.HTTP_AUTH -> buildHttpErrorMessage(chain, "Access denied")
-                PlaybackErrorCategory.HTTP_NOT_FOUND -> "Stream resource not found (HTTP 404)."
-                PlaybackErrorCategory.HTTP_SERVER -> buildHttpErrorMessage(chain, "Server error")
-                PlaybackErrorCategory.PROVIDER_LIMIT ->
-                    "Provider rejected playback, likely max connections or bandwidth limit (HTTP 509)."
-                PlaybackErrorCategory.EMPTY_RESPONSE ->
-                    "Provider returned an empty stream response (HTTP 204)."
-                PlaybackErrorCategory.SSL -> "Secure connection failed (SSL/TLS error)."
-                PlaybackErrorCategory.CLEAR_TEXT_BLOCKED ->
-                    "This stream requires a secure (HTTPS) connection."
-                PlaybackErrorCategory.SOURCE_MALFORMED ->
-                    "Unable to parse this stream format."
-                PlaybackErrorCategory.LIVE_WINDOW ->
-                    "Live stream position expired."
-                PlaybackErrorCategory.DRM -> buildDrmErrorMessage(chain)
-                PlaybackErrorCategory.UNKNOWN ->
-                    chain.firstNotNullOfOrNull { it.takeIf { it !is PlaybackException }?.message }
-                        ?: "Unknown playback error"
+                PlaybackErrorCategory.FORMAT_UNSUPPORTED -> describeCodecError(e)
+                PlaybackErrorCategory.NETWORK -> describeNetworkError(chain)
+                PlaybackErrorCategory.HTTP_AUTH -> describeHttpError(
+                    chain,
+                    PlayerErrorReason.ACCESS_DENIED,
+                    "Access denied",
+                    R.string.player_error_access_denied,
+                    R.string.player_error_access_denied_http
+                )
+                PlaybackErrorCategory.HTTP_NOT_FOUND -> Described(
+                    PlayerErrorReason.NOT_FOUND, "Stream resource not found (HTTP 404).", R.string.player_error_http_404
+                )
+                PlaybackErrorCategory.HTTP_SERVER -> describeHttpError(
+                    chain,
+                    PlayerErrorReason.SERVER_ERROR,
+                    "Server error",
+                    R.string.player_error_server_error,
+                    R.string.player_error_server_error_http
+                )
+                PlaybackErrorCategory.PROVIDER_LIMIT -> Described(
+                    PlayerErrorReason.PROVIDER_LIMIT,
+                    "Provider rejected playback, likely max connections or bandwidth limit (HTTP 509).",
+                    R.string.player_error_provider_limit
+                )
+                PlaybackErrorCategory.EMPTY_RESPONSE -> Described(
+                    PlayerErrorReason.EMPTY_RESPONSE,
+                    "Provider returned an empty stream response (HTTP 204).",
+                    R.string.player_error_empty_response
+                )
+                PlaybackErrorCategory.SSL -> Described(
+                    PlayerErrorReason.SSL, "Secure connection failed (SSL/TLS error).", R.string.player_error_ssl
+                )
+                PlaybackErrorCategory.CLEAR_TEXT_BLOCKED -> Described(
+                    PlayerErrorReason.CLEAR_TEXT_BLOCKED,
+                    "This stream requires a secure (HTTPS) connection.",
+                    R.string.player_error_cleartext_blocked
+                )
+                PlaybackErrorCategory.SOURCE_MALFORMED -> Described(
+                    PlayerErrorReason.SOURCE_MALFORMED,
+                    "Unable to parse this stream format.",
+                    R.string.player_error_source_malformed
+                )
+                PlaybackErrorCategory.LIVE_WINDOW -> Described(
+                    PlayerErrorReason.LIVE_WINDOW, "Live stream position expired.", R.string.player_error_live_window
+                )
+                PlaybackErrorCategory.DRM -> describeDrmError(chain)
+                PlaybackErrorCategory.UNKNOWN -> {
+                    // Raw exception text is technical and not localizable; show it as-is when present.
+                    val raw = chain.firstNotNullOfOrNull { it.takeIf { it !is PlaybackException }?.message }
+                    if (raw != null) {
+                        Described(PlayerErrorReason.UNKNOWN, raw)
+                    } else {
+                        Described(
+                            PlayerErrorReason.UNKNOWN, "Unknown playback error", R.string.player_error_unknown_playback
+                        )
+                    }
+                }
             }
+            val msg = described.text(context)
+            val reason = described.reason
             return when (category) {
                 PlaybackErrorCategory.NETWORK,
                 PlaybackErrorCategory.HTTP_SERVER,
                 PlaybackErrorCategory.HTTP_AUTH,
                 PlaybackErrorCategory.CLEAR_TEXT_BLOCKED,
-                PlaybackErrorCategory.SSL -> NetworkError(msg)
+                PlaybackErrorCategory.SSL -> NetworkError(msg, reason)
 
                 PlaybackErrorCategory.PROVIDER_LIMIT,
                 PlaybackErrorCategory.EMPTY_RESPONSE,
                 PlaybackErrorCategory.SOURCE_MALFORMED,
                 PlaybackErrorCategory.HTTP_NOT_FOUND,
-                PlaybackErrorCategory.LIVE_WINDOW -> SourceError(msg)
+                PlaybackErrorCategory.LIVE_WINDOW -> SourceError(msg, reason)
 
                 PlaybackErrorCategory.DECODER,
-                PlaybackErrorCategory.FORMAT_UNSUPPORTED -> DecoderError(msg)
+                PlaybackErrorCategory.FORMAT_UNSUPPORTED -> DecoderError(msg, reason)
 
-                PlaybackErrorCategory.DRM -> DrmError(msg)
-                PlaybackErrorCategory.UNKNOWN -> UnknownError(msg)
+                PlaybackErrorCategory.DRM -> DrmError(msg, reason = reason)
+                PlaybackErrorCategory.UNKNOWN -> UnknownError(msg, reason)
             }
         }
 
-        private fun buildCodecErrorMessage(e: Throwable): String {
+        private fun describeCodecError(e: Throwable): Described {
             val chain = generateSequence(e) { it.cause }.toList()
             val decoderEx = chain
                 .filterIsInstance<androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.DecoderInitializationException>()
                 .firstOrNull()
             if (decoderEx != null) {
                 val mime = decoderEx.mimeType
+                // Without a mime type there is no codec to name; use the generic (localized) message
+                // rather than printing "codec null".
                 val codecLabel = when (mime) {
                     "video/hevc" -> "H.265/HEVC"
                     "video/av01" -> "AV1"
@@ -380,46 +465,96 @@ sealed class PlayerError(val message: String) {
                     "audio/ac3" -> "AC-3 (Dolby Digital)"
                     "audio/eac3" -> "E-AC-3 (Dolby Digital Plus)"
                     "audio/mp4a-latm", "audio/mp4a" -> "AAC"
-                    else -> mime
-                }
+                    else -> mime?.takeIf { it.isNotBlank() }
+                } ?: return Described(PlayerErrorReason.CODEC, "Unsupported media format.", R.string.player_error_unsupported_format)
                 val codecInfo = decoderEx.codecInfo
                 return if (codecInfo != null) {
-                    "Codec $codecLabel is not supported by decoder ${codecInfo.name} on this device."
+                    Described(
+                        PlayerErrorReason.CODEC,
+                        "Codec $codecLabel is not supported by decoder ${codecInfo.name} on this device.",
+                        R.string.player_error_codec_unsupported_by_decoder,
+                        listOf<Any>(codecLabel.orEmpty(), codecInfo.name.orEmpty())
+                    )
                 } else {
-                    "No decoder available for codec $codecLabel on this device."
+                    Described(
+                        PlayerErrorReason.CODEC,
+                        "No decoder available for codec $codecLabel on this device.",
+                        R.string.player_error_no_decoder,
+                        listOf<Any>(codecLabel.orEmpty())
+                    )
                 }
             }
-            return e.message ?: "Unsupported media format."
+            val raw = e.message
+            return if (raw != null) {
+                Described(PlayerErrorReason.CODEC, raw)
+            } else {
+                Described(PlayerErrorReason.CODEC, "Unsupported media format.", R.string.player_error_unsupported_format)
+            }
         }
 
-        private fun buildNetworkErrorMessage(chain: List<Throwable>): String = when {
-            chain.any { it is SocketTimeoutException } -> "Connection timed out."
-            chain.any { it is UnknownHostException } -> "Server not found — check your network connection."
-            chain.any { it is ConnectException } -> "Could not connect to server."
-            else -> "Network error — check your internet connection."
+        private fun describeNetworkError(chain: List<Throwable>): Described = when {
+            chain.any { it is SocketTimeoutException } -> Described(
+                PlayerErrorReason.TIMEOUT, "Connection timed out.", R.string.player_error_timeout
+            )
+            chain.any { it is UnknownHostException } -> Described(
+                PlayerErrorReason.SERVER_NOT_FOUND,
+                "Server not found \u2014 check your network connection.",
+                R.string.player_error_server_not_found
+            )
+            chain.any { it is ConnectException } -> Described(
+                PlayerErrorReason.CONNECT_FAILED, "Could not connect to server.", R.string.player_error_connect_failed
+            )
+            else -> Described(
+                PlayerErrorReason.NETWORK,
+                "Network error \u2014 check your internet connection.",
+                R.string.player_error_network_generic
+            )
         }
 
-        private fun buildHttpErrorMessage(chain: List<Throwable>, label: String): String {
+        private fun describeHttpError(
+            chain: List<Throwable>,
+            reason: PlayerErrorReason,
+            label: String,
+            @StringRes plainRes: Int,
+            @StringRes codeRes: Int
+        ): Described {
             val httpCode = chain
                 .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
                 .firstOrNull()?.responseCode
-            return if (httpCode != null) "$label (HTTP $httpCode)." else "$label."
+            return if (httpCode != null) {
+                Described(reason, "$label (HTTP $httpCode).", codeRes, listOf(httpCode))
+            } else {
+                Described(reason, "$label.", plainRes)
+            }
         }
 
-        private fun buildDrmErrorMessage(chain: List<Throwable>): String {
+        private fun describeDrmError(chain: List<Throwable>): Described {
             val playbackEx = chain.filterIsInstance<PlaybackException>().firstOrNull()
             return when (playbackEx?.errorCode) {
-                PlaybackException.ERROR_CODE_DRM_LICENSE_ACQUISITION_FAILED ->
-                    "DRM license could not be obtained."
-                PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED ->
-                    "DRM license has expired."
-                PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED ->
-                    "DRM scheme is not supported on this device."
-                PlaybackException.ERROR_CODE_DRM_DEVICE_REVOKED ->
-                    "This device has been revoked for DRM playback."
-                PlaybackException.ERROR_CODE_DRM_PROVISIONING_FAILED ->
-                    "DRM provisioning failed."
-                else -> "DRM error — this content may require a license."
+                PlaybackException.ERROR_CODE_DRM_LICENSE_ACQUISITION_FAILED -> Described(
+                    PlayerErrorReason.DRM, "DRM license could not be obtained.", R.string.player_error_drm_license_failed
+                )
+                PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED -> Described(
+                    PlayerErrorReason.DRM, "DRM license has expired.", R.string.player_error_drm_license_expired
+                )
+                PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED -> Described(
+                    PlayerErrorReason.DRM,
+                    "DRM scheme is not supported on this device.",
+                    R.string.player_error_drm_scheme_unsupported
+                )
+                PlaybackException.ERROR_CODE_DRM_DEVICE_REVOKED -> Described(
+                    PlayerErrorReason.DRM,
+                    "This device has been revoked for DRM playback.",
+                    R.string.player_error_drm_device_revoked
+                )
+                PlaybackException.ERROR_CODE_DRM_PROVISIONING_FAILED -> Described(
+                    PlayerErrorReason.DRM, "DRM provisioning failed.", R.string.player_error_drm_provisioning_failed
+                )
+                else -> Described(
+                    PlayerErrorReason.DRM,
+                    "DRM error \u2014 this content may require a license.",
+                    R.string.player_error_drm_generic
+                )
             }
         }
     }

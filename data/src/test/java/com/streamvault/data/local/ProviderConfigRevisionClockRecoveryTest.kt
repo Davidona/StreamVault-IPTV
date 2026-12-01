@@ -113,4 +113,64 @@ class ProviderConfigRevisionClockRecoveryTest {
         assertThat(revisionDao.get(11L, 1L)).isNull()
         assertThat(revisionDao.get(11L, 2L)).isNull()
     }
+
+    @Test
+    fun `rejected or exhausted edits stop blocking recovery while retryable failures stay recoverable`() = runTest {
+        val providerDao = database.providerDao()
+        val revisionDao = database.providerConfigRevisionDao()
+        listOf(21L, 22L, 23L).forEach { providerId ->
+            providerDao.insert(
+                ProviderEntity(
+                    id = providerId,
+                    name = "Provider $providerId",
+                    type = ProviderType.XTREAM_CODES,
+                    serverUrl = "https://example.com/$providerId"
+                )
+            )
+        }
+        // 21: wrong password, retired as rejected.
+        revisionDao.upsert(revision(21L, ProviderConfigRevisionState.SYNCING))
+        assertThat(revisionDao.markRejected(21L, 1L, "Invalid credentials", 5L)).isEqualTo(1)
+        // 22: transient failure, still recoverable.
+        revisionDao.upsert(revision(22L, ProviderConfigRevisionState.SYNCING))
+        assertThat(revisionDao.markFailed(22L, 1L, "offline", 5L)).isEqualTo(1)
+        // 23: failed too many times.
+        revisionDao.upsert(
+            revision(23L, ProviderConfigRevisionState.FAILED)
+                .copy(attemptCount = com.streamvault.data.local.dao.MAX_PROVIDER_EDIT_RECOVERY_ATTEMPTS)
+        )
+
+        assertThat(revisionDao.getRecoverable().map { it.providerId }).containsExactly(22L)
+        assertThat(revisionDao.getRecoveryCandidates(10_000L, 9_000L).map { it.providerId })
+            .containsExactly(22L)
+        assertThat(revisionDao.claimForSync(21L, 1L, 6L)).isEqualTo(0)
+        assertThat(revisionDao.claimForSync(23L, 1L, 6L)).isEqualTo(0)
+        val rejected = revisionDao.get(21L, 1L)
+        assertThat(rejected?.state).isEqualTo(ProviderConfigRevisionState.SUPERSEDED)
+        assertThat(rejected?.lastError).isEqualTo("Invalid credentials")
+    }
+
+    @Test
+    fun `heartbeat keeps a long foreground edit sync out of recovery candidates`() = runTest {
+        val providerDao = database.providerDao()
+        val revisionDao = database.providerConfigRevisionDao()
+        providerDao.insert(
+            ProviderEntity(id = 31L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.com")
+        )
+        revisionDao.upsert(revision(31L, ProviderConfigRevisionState.SYNCING).copy(updatedAt = 1_000L))
+
+        assertThat(revisionDao.heartbeatSyncing(31L, 1L, 9_500L)).isEqualTo(1)
+
+        assertThat(revisionDao.getRecoveryCandidates(10_000L, 9_000L)).isEmpty()
+        assertThat(revisionDao.getRecoverable().map { it.providerId }).containsExactly(31L)
+    }
+
+    private fun revision(providerId: Long, state: ProviderConfigRevisionState) = ProviderConfigRevisionEntity(
+        providerId = providerId,
+        revision = 1L,
+        configJson = "{}",
+        state = state,
+        createdAt = 1L,
+        updatedAt = 1L
+    )
 }

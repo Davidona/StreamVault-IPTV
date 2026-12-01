@@ -6,8 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.live.R
+import com.streamvault.feature.live.parentalPinRejectedMessage
+import com.streamvault.domain.usecase.UnlockParentalCategory
 import com.streamvault.feature.live.presentation.home.HomeUiState
 import com.streamvault.feature.live.home.HomeViewModel
 import com.streamvault.core.ui.components.dialogs.PinDialog
@@ -73,6 +76,7 @@ fun LiveHomeDialogsHost(
     onManageOnPhone: ((Category) -> Unit)? = null
 ) {
     val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
+    val context = LocalContext.current
     var pendingM3uSeriesChannel by remember { mutableStateOf<Channel?>(null) }
     var pendingM3uCategory by remember { mutableStateOf<Category?>(null) }
     var pendingM3uSeriesCategory by remember { mutableStateOf<Category?>(null) }
@@ -100,8 +104,14 @@ fun LiveHomeDialogsHost(
                             }
                             is Result.Error -> {
                                 onPinErrorChange(
-                                    if (unlockResult.message == "Incorrect PIN") {
-                                        incorrectPinMessage
+                                    if (unlockResult.message == UnlockParentalCategory.INCORRECT_PIN_MESSAGE ||
+                                        unlockResult.message == UnlockParentalCategory.LOCKED_OUT_MESSAGE
+                                    ) {
+                                        parentalPinRejectedMessage(
+                                            context,
+                                            viewModel.explainRejectedPin(),
+                                            incorrectPinMessage
+                                        )
                                     } else {
                                         unlockResult.message
                                     }
@@ -131,7 +141,9 @@ fun LiveHomeDialogsHost(
                         onPendingUnlockCategoryChange(null)
                         onPendingUnlockChannelChange(null)
                     } else {
-                        onPinErrorChange(incorrectPinMessage)
+                        onPinErrorChange(
+                            parentalPinRejectedMessage(context, viewModel.explainRejectedPin(), incorrectPinMessage)
+                        )
                     }
                 }
             },

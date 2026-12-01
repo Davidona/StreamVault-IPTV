@@ -12,16 +12,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -54,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Border
+import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -63,10 +60,16 @@ import coil3.compose.AsyncImage
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.browsePrimaryButtonColors
+import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.feature.playback.player.PlayerNoticeAction
 import com.streamvault.feature.playback.player.PlayerNoticeState
 import com.streamvault.feature.playback.player.PlayerAudioVideoOffsetUiState
 import com.streamvault.feature.playback.player.PlayerRecoveryType
+import com.streamvault.feature.playback.player.PlayerViewModel
 import com.streamvault.feature.playback.player.SleepTimerUiState
 import com.streamvault.core.ui.theme.AccentAmber
 import com.streamvault.core.ui.theme.ErrorColor
@@ -82,7 +85,6 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelQualityOption
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.LiveChannelVariant
-import com.streamvault.domain.model.Season
 import com.streamvault.player.PlayerError
 import com.streamvault.player.PlayerTrack
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
@@ -187,70 +189,92 @@ fun PlayerErrorOverlay(
         if (contentType == "LIVE" && hasAlternateStream) add(PlayerNoticeAction.ALTERNATE_STREAM)
         if (contentType == "LIVE" && hasLastChannel) add(PlayerNoticeAction.LAST_CHANNEL)
     }
+    val spacing = LocalAppSpacing.current
+    // The root player Box consumes D-pad keys for seeking, so the primary CTA takes focus on
+    // entry (AGENTS.md rule 17); the screen lets navigation keys through while this is shown.
+    val retryFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        retryFocusRequester.requestFocusSafely(tag = "PlayerErrorOverlay", target = "Retry")
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // Opaque themed panel limited to the content region, so text never sits on video.
+        Column(
+            modifier = Modifier
+                .widthIn(max = 760.dp)
+                .clip(BrowseShapes.Control)
+                .background(AppColors.Surface)
+                .padding(horizontal = spacing.lg, vertical = spacing.md)
+                .focusGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(
                 text = stringResource(R.string.player_error_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = ErrorColor
+                color = AppColors.TextPrimary
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(spacing.xs))
             Text(
                 text = errorMessage,
                 style = MaterialTheme.typography.bodyMedium,
-                color = OnSurface
+                color = AppColors.TextPrimary,
+                textAlign = TextAlign.Center,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(spacing.md))
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 recoveryActions.forEach { action ->
-                    TvClickableSurface(
+                    val isPrimary = action == PlayerNoticeAction.RETRY
+                    TvButton(
                         onClick = { onAction(action) },
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = if (action == PlayerNoticeAction.RETRY) Primary else Color.White.copy(alpha = 0.08f),
-                            focusedContainerColor = if (action == PlayerNoticeAction.RETRY) PrimaryLight else Color.White.copy(alpha = 0.18f)
-                        )
+                        modifier = if (isPrimary) Modifier.focusRequester(retryFocusRequester) else Modifier,
+                        shape = ButtonDefaults.shape(BrowseShapes.Control),
+                        colors = if (isPrimary) browsePrimaryButtonColors() else secondaryButtonColors(),
+                        border = focusRingButtonBorder(BrowseShapes.Control),
+                        scale = ButtonDefaults.scale(focusedScale = 1.035f)
                     ) {
                         Text(
                             text = playerNoticeActionLabel(action),
-                            color = if (action == PlayerNoticeAction.RETRY) OnBackground else Color.White,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
                 onBack?.let { back ->
-                    TvClickableSurface(
+                    TvButton(
                         onClick = back,
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = Color.White.copy(alpha = 0.08f),
-                            focusedContainerColor = Color.White.copy(alpha = 0.18f)
-                        )
+                        shape = ButtonDefaults.shape(BrowseShapes.Control),
+                        colors = secondaryButtonColors(),
+                        border = focusRingButtonBorder(BrowseShapes.Control),
+                        scale = ButtonDefaults.scale(focusedScale = 1.035f)
                     ) {
                         Text(
-                            text = "Back",
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                            text = stringResource(R.string.player_back_to_menu),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(spacing.xs))
             Text(
                 text = if (contentType == "LIVE" && hasLastChannel) {
                     stringResource(R.string.player_error_live_hint)
                 } else {
                     stringResource(R.string.player_error_back)
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppColors.TextSecondary,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -905,7 +929,7 @@ fun PlayerSpeedSelectionDialog(
     if (!visible) return
 
     val firstItemFocusRequester = remember { FocusRequester() }
-    val speedOptions = remember { listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f) }
+    val speedOptions = remember { PlayerViewModel.PLAYBACK_SPEED_OPTIONS }
 
     LaunchedEffect(visible) {
         firstItemFocusRequester.requestFocusSafely(
@@ -985,7 +1009,7 @@ fun PlayerSleepTimerDialog(
     if (!visible) return
 
     val firstItemFocusRequester = remember { FocusRequester() }
-    val options = remember { listOf(0, 15, 30, 45, 60, 90, 120) }
+    val options = remember { PlayerViewModel.PLAYBACK_TIMER_PRESETS_MINUTES.sorted() }
 
     LaunchedEffect(visible) {
         firstItemFocusRequester.requestFocusSafely(
@@ -1336,402 +1360,7 @@ fun PlayerSubtitleOffsetDialog(
     }
 }
 
-@Composable
-fun PlayerEpisodeSelectionDialog(
-    visible: Boolean,
-    seriesTitle: String,
-    seasons: List<Season>,
-    currentEpisodeId: Long,
-    currentSeasonNumber: Int?,
-    onDismiss: () -> Unit,
-    onSelectEpisode: (Episode) -> Unit
-) {
-    if (!visible) return
-
-    val availableSeasons = remember(seasons) { seasons.filter { it.episodes.isNotEmpty() } }
-    if (availableSeasons.isEmpty()) return
-
-    val totalEpisodeCount = remember(availableSeasons) { availableSeasons.sumOf { it.episodes.size } }
-
-    var selectedSeasonNumber by remember(visible, currentSeasonNumber, availableSeasons) {
-        mutableStateOf(currentSeasonNumber ?: availableSeasons.first().seasonNumber)
-    }
-    val selectedSeason = availableSeasons.firstOrNull { it.seasonNumber == selectedSeasonNumber }
-        ?: availableSeasons.first()
-    val selectedEpisode = remember(selectedSeason, currentEpisodeId) {
-        selectedSeason.episodes.firstOrNull { it.id == currentEpisodeId }
-    }
-    val selectedSeasonFocusRequester = remember(visible, selectedSeason.seasonNumber) { FocusRequester() }
-    val episodeEntryFocusRequester = remember(visible, selectedSeason.seasonNumber, currentEpisodeId) { FocusRequester() }
-
-    LaunchedEffect(availableSeasons, selectedSeasonNumber) {
-        if (availableSeasons.none { it.seasonNumber == selectedSeasonNumber }) {
-            selectedSeasonNumber = availableSeasons.first().seasonNumber
-        }
-    }
-
-    LaunchedEffect(visible, selectedSeason.seasonNumber) {
-        episodeEntryFocusRequester.requestFocusSafely(
-            tag = "PlayerEpisodeSelectionDialog",
-            target = "Selected episode option"
-        )
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.68f))
-                .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.Center
-        ) {
-            Surface(
-                modifier = Modifier
-                    .widthIn(min = 680.dp, max = 940.dp)
-                    .fillMaxWidth(0.88f)
-                    .heightIn(max = 640.dp)
-                    .onPreviewKeyEvent { event ->
-                        if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
-                        when (event.nativeKeyEvent.keyCode) {
-                            KeyEvent.KEYCODE_DPAD_UP,
-                            KeyEvent.KEYCODE_DPAD_DOWN,
-                            KeyEvent.KEYCODE_DPAD_LEFT,
-                            KeyEvent.KEYCODE_DPAD_RIGHT,
-                            KeyEvent.KEYCODE_DPAD_CENTER,
-                            KeyEvent.KEYCODE_ENTER,
-                            KeyEvent.KEYCODE_NUMPAD_ENTER,
-                            KeyEvent.KEYCODE_BACK -> false
-                            else -> true
-                        }
-                    },
-                shape = RoundedCornerShape(20.dp),
-                colors = SurfaceDefaults.colors(containerColor = AppColors.CanvasElevated.copy(alpha = 0.98f)),
-                border = Border(
-                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Outline)
-                )
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    AppColors.BrandMuted.copy(alpha = 0.10f),
-                                    AppColors.CanvasElevated,
-                                    AppColors.Canvas
-                                )
-                            )
-                        )
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = stringResource(R.string.player_episodes),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = seriesTitle,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = TextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            PlayerEpisodeStatPill(text = "${availableSeasons.size} seasons")
-                            PlayerEpisodeStatPill(text = "$totalEpisodeCount episodes")
-                            PlayerEpisodeStatPill(
-                                text = selectedEpisode?.let { "Now on S${it.seasonNumber}E${it.episodeNumber}" }
-                                    ?: selectedSeason.name,
-                                accent = true
-                            )
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .width(190.dp)
-                                .fillMaxHeight(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = SurfaceDefaults.colors(containerColor = AppColors.Surface.copy(alpha = 0.78f))
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.series_seasons),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "Choose a season, then move right for episodes.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = AppColors.TextTertiary
-                                )
-                                LazyColumn(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    items(availableSeasons, key = { it.seasonNumber }) { season ->
-                                        val isSelectedSeason = season.seasonNumber == selectedSeason.seasonNumber
-                                        TvClickableSurface(
-                                            onClick = { selectedSeasonNumber = season.seasonNumber },
-                                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
-                                            colors = ClickableSurfaceDefaults.colors(
-                                                containerColor = if (isSelectedSeason) AppColors.BrandMuted.copy(alpha = 0.72f) else AppColors.SurfaceElevated.copy(alpha = 0.62f),
-                                                focusedContainerColor = AppColors.Surface.copy(alpha = 0.76f),
-                                                contentColor = Color.White,
-                                                focusedContentColor = Color.White
-                                            ),
-                                            border = ClickableSurfaceDefaults.border(
-                                                border = Border(
-                                                    border = androidx.compose.foundation.BorderStroke(
-                                                        1.dp,
-                                                        if (isSelectedSeason) AppColors.Brand else AppColors.Outline
-                                                    )
-                                                ),
-                                                focusedBorder = Border(
-                                                    border = androidx.compose.foundation.BorderStroke(2.dp, AppColors.Focus)
-                                                )
-                                            ),
-                                            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-                                            modifier = Modifier
-                                                .then(
-                                                    if (isSelectedSeason) Modifier.focusRequester(selectedSeasonFocusRequester) else Modifier
-                                                )
-                                                .focusProperties { right = episodeEntryFocusRequester }
-                                        ) {
-                                            Column(
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                                            ) {
-                                                Text(
-                                                    text = season.name,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                Text(
-                                                    text = "${season.episodes.size} episodes",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = if (isSelectedSeason) AppColors.TextPrimary else AppColors.TextSecondary
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = SurfaceDefaults.colors(containerColor = AppColors.Surface.copy(alpha = 0.70f))
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(
-                                            text = selectedSeason.name,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            text = "${selectedSeason.episodes.size} episodes ready to play",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = TextSecondary
-                                        )
-                                    }
-                                    selectedEpisode?.let { episode ->
-                                        PlayerEpisodeStatPill(
-                                            text = buildEpisodeCodeLabel(episode),
-                                            accent = true
-                                        )
-                                    }
-                                }
-
-                                LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(max = 440.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    itemsIndexed(selectedSeason.episodes, key = { _, episode -> episode.id }) { index, episode ->
-                                        val isSelectedEpisode = episode.id == currentEpisodeId
-                                        TvClickableSurface(
-                                            onClick = { onSelectEpisode(episode) },
-                                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
-                                            colors = ClickableSurfaceDefaults.colors(
-                                                containerColor = if (isSelectedEpisode) AppColors.BrandMuted.copy(alpha = 0.62f) else AppColors.SurfaceElevated.copy(alpha = 0.44f),
-                                                focusedContainerColor = AppColors.Surface.copy(alpha = 0.74f)
-                                            ),
-                                            border = ClickableSurfaceDefaults.border(
-                                                border = Border(
-                                                    border = androidx.compose.foundation.BorderStroke(
-                                                        1.dp,
-                                                        if (isSelectedEpisode) AppColors.Brand else AppColors.Outline
-                                                    )
-                                                ),
-                                                focusedBorder = Border(
-                                                    border = androidx.compose.foundation.BorderStroke(2.dp, AppColors.Focus)
-                                                )
-                                            ),
-                                            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .then(
-                                                    if ((selectedEpisode == null && index == 0) || episode.id == selectedEpisode?.id) {
-                                                        Modifier.focusRequester(episodeEntryFocusRequester)
-                                                    } else {
-                                                        Modifier
-                                                    }
-                                                )
-                                                .focusProperties {
-                                                    if (index == 0) {
-                                                        left = selectedSeasonFocusRequester
-                                                    }
-                                                }
-                                        ) {
-                                            Column(modifier = Modifier.fillMaxWidth()) {
-                                                PlayerEpisodeListItem(
-                                                    episode = episode,
-                                                    selected = isSelectedEpisode,
-                                                    modifier = Modifier.fillMaxWidth()
-                                                )
-                                                if (isSelectedEpisode) {
-                                                    Text(
-                                                        text = stringResource(R.string.player_selected),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = AppColors.BrandStrong,
-                                                        modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PlayerEpisodeStatPill(
-    text: String,
-    accent: Boolean = false
-) {
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        colors = SurfaceDefaults.colors(
-            containerColor = if (accent) AppColors.BrandMuted.copy(alpha = 0.78f) else AppColors.SurfaceElevated.copy(alpha = 0.70f)
-        )
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (accent) AppColors.BrandStrong else AppColors.TextSecondary,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-        )
-    }
-}
-
-@Composable
-private fun PlayerEpisodeListItem(
-    episode: Episode,
-    selected: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .width(120.dp)
-                .height(68.dp)
-                .background(AppColors.SurfaceEmphasis.copy(alpha = 0.72f), RoundedCornerShape(12.dp))
-                .clip(RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            if (!episode.coverUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = episode.coverUrl,
-                    contentDescription = episode.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Text(
-                    text = buildEpisodeCodeLabel(episode),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AppColors.TextSecondary
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = episode.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = Color.White,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = buildEpisodeMetaLabel(episode),
-                style = MaterialTheme.typography.bodySmall,
-                color = AppColors.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            episode.plot?.takeIf { it.isNotBlank() }?.let { plot ->
-                Text(
-                    text = plot,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AppColors.TextTertiary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-private fun formatPlaybackSpeedLabel(speed: Float): String {
+internal fun formatPlaybackSpeedLabel(speed: Float): String {
     return if (speed % 1f == 0f) {
         "${speed.toInt()}x"
     } else {
@@ -1740,7 +1369,7 @@ private fun formatPlaybackSpeedLabel(speed: Float): String {
 }
 
 @Composable
-private fun formatTimerPresetLabel(minutes: Int): String =
+internal fun formatTimerPresetLabel(minutes: Int): String =
     if (minutes <= 0) {
         stringResource(R.string.player_timer_off)
     } else {
@@ -1830,23 +1459,6 @@ private fun TrackSelectionItem(
         }
     }
 }
-
-private fun buildEpisodeCodeLabel(episode: Episode): String = buildString {
-    append("S")
-    append(episode.seasonNumber)
-    append("E")
-    append(episode.episodeNumber)
-}
-
-private fun buildEpisodeMetaLabel(episode: Episode): String = buildString {
-    append(stringResourceFallbackEpisode(episode.episodeNumber))
-    episode.duration?.takeIf { it.isNotBlank() }?.let {
-        append(" • ")
-        append(it)
-    }
-}
-
-private fun stringResourceFallbackEpisode(episodeNumber: Int): String = "Episode $episodeNumber"
 
 @Composable
 fun PlayerResumePrompt(

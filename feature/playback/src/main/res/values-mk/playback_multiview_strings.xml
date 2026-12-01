@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Сериозно</string>
     <string name="multiview_thermal_critical">Критично</string>
     <string name="multiview_low_memory_warning">Притисокот врз меморијата е висок. Дополнителните слотови остануваат во мирување додека репродукцијата не се стабилизира.</string>
+    <string name="multiview_controls_title">Контроли за поделен екран</string>
+    <string name="multiview_standby_active">Режимот на подготвеност е активен</string>
+    <string name="multiview_presets_heading">Претходни поставки</string>
+    <string name="multiview_preset_label_count">Претходна поставка %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Изберете категорија, па канал</string>
+    <string name="multiview_search_categories_hint">Пребарај категории…</string>
+    <string name="multiview_search_channels_hint">Пребарај канали…</string>
+    <string name="multiview_no_categories">Не се пронајдени категории</string>
+    <string name="multiview_no_channels">Не се пронајдени канали</string>
+    <string name="multiview_replace_back">Назад</string>
+    <string name="multiview_held_provider_limit">Задржано поради ограничувањето на врските на операторот (макс. преноси: %1$d).</string>
+    <string name="multiview_held_device_policy">Задржано поради политиката „%1$s“ за ова ниво на уред.</string>
+    <string name="multiview_throttled_thermal">Топлинскиот притисок го принуди поделениот екран да ги чува дополнителните места во подготвеност.</string>
+    <string name="multiview_throttled_load">Постојаното оптоварување го принуди поделениот екран да ги намали активните декодери на овој уред.</string>
+    <string name="multiview_reco_thermal">Уредот е под топлинско оптоварување. Задржете го поделениот екран во режим „%1$s“ и ограничете ја активната репродукција на %2$d места.</string>
+    <string name="multiview_reco_load">Постојаното оптоварување на декодирањето е високо. Местата во подготвеност ги штитат послабите Android TV уреди од заекнување.</string>
+    <string name="multiview_reco_stabilizing">Репродукцијата се стабилизира. Поделениот екран ќе врати повеќе активни места кога ќе се смират испуштените кадри и баферирањето.</string>
+    <string name="multiview_reco_healthy">Телеметријата е во ред. Овој уред може да го поднесе тековното оптоварување на поделениот екран.</string>
+    <string name="multiview_tier_low">Ниско</string>
+    <string name="multiview_tier_mid">Средно</string>
+    <string name="multiview_tier_high">Високо</string>
 </resources>

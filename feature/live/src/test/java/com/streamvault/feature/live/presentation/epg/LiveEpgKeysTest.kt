@@ -6,23 +6,22 @@ import org.junit.Test
 
 class LiveEpgKeysTest {
     @Test
-    fun `channel key includes stable channel and guide identity`() {
-        val channel = Channel(
-            id = 42L,
-            name = "  News  ",
-            epgChannelId = "xmltv.news",
-            streamId = 7L
-        )
+    fun `channel key is stable across index shifts and guide metadata changes`() {
+        val news = Channel(id = 42L, name = "  News  ", epgChannelId = "xmltv.news", streamId = 7L, providerId = 1L)
+        val sports = Channel(id = 9L, name = "Sports", streamId = 11L, providerId = 1L)
 
-        assertThat(liveEpgChannelKey(channel, index = 3))
-            .isEqualTo("channel:42:7:7:News:3")
+        val before = liveEpgChannelKeys(listOf(news))
+        val after = liveEpgChannelKeys(listOf(sports, news.copy(epgChannelId = "override.news", name = "News HD")))
+
+        assertThat(before).containsExactly("channel:1:42")
+        assertThat(after).containsExactly("channel:1:9", "channel:1:42").inOrder()
     }
 
     @Test
-    fun `channel key falls back to stream id when guide id is absent`() {
-        val channel = Channel(id = 9L, name = "Sports", streamId = 11L)
+    fun `duplicate channels get unique keys`() {
+        val channel = Channel(id = 9L, name = "Sports", streamId = 11L, providerId = 2L)
 
-        assertThat(liveEpgChannelKey(channel, index = 0))
-            .isEqualTo("channel:9:11:11:Sports:0")
+        assertThat(liveEpgChannelKeys(listOf(channel, channel, channel)))
+            .containsExactly("channel:2:9", "channel:2:9:dup1", "channel:2:9:dup2").inOrder()
     }
 }

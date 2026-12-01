@@ -76,6 +76,7 @@ fun LiveGuideGrid(
     val initialFocusIndex = liveGuideInitialFocusIndex(channels, requestedChannelId)
     val resolvedInitialChannelId = channels.getOrNull(initialFocusIndex)?.id
     val initialFocusRequester = remember { FocusRequester() }
+    val channelKeys = remember(channels) { liveEpgChannelKeys(channels) }
 
     LaunchedEffect(channels, loadedChannelCount, hasMoreChannels, isLoadingMoreChannels, focusReady, initialFocusApplied) {
         if (initialFocusApplied || !focusReady || isLoadingMoreChannels || channels.isEmpty()) return@LaunchedEffect
@@ -124,7 +125,7 @@ fun LiveGuideGrid(
             ) {
                 itemsIndexed(
                     items = channels,
-                    key = { index, channel -> liveEpgChannelKey(channel, index) },
+                    key = { index, _ -> channelKeys[index] },
                     contentType = { _, _ -> "epg_channel" }
                 ) { index, channel ->
                     if (index >= channels.size - 15) {

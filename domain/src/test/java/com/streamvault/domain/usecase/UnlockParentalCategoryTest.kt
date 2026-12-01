@@ -48,6 +48,35 @@ class UnlockParentalCategoryTest {
     }
 
     @Test
+    fun reports_lockout_instead_of_incorrect_pin() = runTest {
+        val useCase = UnlockParentalCategory(
+            parentalPinVerifier = FakeParentalPinVerifier(valid = false, lockoutRemainingMs = 90_000L),
+            parentalControlManager = ParentalControlManager(InMemorySessionStore())
+        )
+
+        val result = useCase(
+            UnlockParentalCategoryCommand(
+                providerId = 7L,
+                categoryId = 42L,
+                pin = "1234"
+            )
+        ) as Result.Error
+
+        assertThat(result.message).isEqualTo(UnlockParentalCategory.LOCKED_OUT_MESSAGE)
+        assertThat((result.exception as ParentalPinLockedOutException).remainingMs).isEqualTo(90_000L)
+    }
+
+    @Test
+    fun classifies_pin_rejections() {
+        assertThat(parentalPinRejection(hasParentalPin = false, lockoutRemainingMs = 60_000L))
+            .isEqualTo(ParentalPinRejection.NotSet)
+        assertThat(parentalPinRejection(hasParentalPin = true, lockoutRemainingMs = 60_001L))
+            .isEqualTo(ParentalPinRejection.LockedOut(2))
+        assertThat(parentalPinRejection(hasParentalPin = true, lockoutRemainingMs = 0L))
+            .isEqualTo(ParentalPinRejection.Incorrect)
+    }
+
+    @Test
     fun rejects_missing_context() = runTest {
         val useCase = UnlockParentalCategory(
             parentalPinVerifier = FakeParentalPinVerifier(valid = true),
@@ -67,9 +96,12 @@ class UnlockParentalCategoryTest {
 }
 
 private class FakeParentalPinVerifier(
-    private val valid: Boolean
+    private val valid: Boolean,
+    private val lockoutRemainingMs: Long = 0L
 ) : ParentalPinVerifier {
     override suspend fun verifyParentalPin(pin: String): Boolean = valid
+
+    override fun parentalPinLockoutRemainingMs(): Long = lockoutRemainingMs
 }
 
 private class InMemorySessionStore : ParentalControlSessionStore {

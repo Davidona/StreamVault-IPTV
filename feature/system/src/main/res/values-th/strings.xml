@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">รีเฟรช</string>
     <string name="plugins_save_configuration">บันทึก</string>
 <string name="welcome_dont_ask_again">ไม่ต้องถามฉันอีก</string>
+    <string name="downloads_delete_failed">ไม่สามารถลบการดาวน์โหลดได้</string>
+    <string name="downloads_resume_failed">ไม่สามารถดาวน์โหลดต่อได้</string>
+    <string name="download_folder_permission_failed">ไม่สามารถคงสิทธิ์เข้าถึงโฟลเดอร์นี้ได้ โปรดเลือกโฟลเดอร์อื่น</string>
+    <string name="plugins_install_url_dialog_subtitle">ป้อน URL ของ APK โดยตรง StreamVault จะดาวน์โหลดและเปิดตัวติดตั้ง</string>
+    <string name="plugins_apk_url_label">URL ของ APK ปลั๊กอิน</string>
+    <string name="plugins_installing">กำลังติดตั้ง...</string>
+    <string name="plugins_download_and_install">ดาวน์โหลดและติดตั้ง</string>
+    <string name="plugins_settings_need_attention">การตั้งค่าปลั๊กอินบางรายการต้องตรวจสอบก่อนบันทึก</string>
+    <string name="plugins_actions_title">การดำเนินการ</string>
+    <string name="plugins_enter_apk_url">ป้อน URL ของ APK ปลั๊กอินก่อน</string>
+    <string name="plugins_preparing_installer">กำลังเตรียมตัวติดตั้งปลั๊กอิน...</string>
+    <string name="plugins_preparing_apk">กำลังเตรียม APK ที่เลือก...</string>
+    <string name="plugins_installer_opened">เปิดตัวติดตั้งปลั๊กอินแล้ว</string>
+    <string name="plugins_activating">กำลังเปิดใช้งาน %1$s...</string>
+    <string name="plugins_deactivating">กำลังปิดใช้งาน %1$s...</string>
+    <string name="plugins_review_settings">ตรวจสอบการตั้งค่าปลั๊กอินที่ไฮไลต์ไว้</string>
+    <string name="plugins_operation_running">การดำเนินการของปลั๊กอินยังคงทำงานอยู่</string>
 </resources>

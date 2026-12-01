@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Benarkan penggera dan peringatan untuk StreamVault dalam tetapan Android, kemudian cuba merakam semula.</string>
+    <string name="player_conn_zap_title">Rakaman menggunakan satu-satunya sambungan anda</string>
+    <string name="player_conn_zap_title_limit">Rakaman menggunakan had sambungan anda</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Sedang merakam: %1$s. Akaun anda membenarkan %2$d sambungan, jadi menonton %3$s akan menghentikan rakaman.</item>
+        <item quantity="other">Sedang merakam: %1$s. Akaun anda membenarkan %2$d sambungan, jadi menonton %3$s akan menghentikan rakaman.</item>
+    </plurals>
+    <string name="player_conn_stay">Kekal di %1$s</string>
+    <string name="player_conn_zap_switch">Beralih dan hentikan rakaman</string>
+    <string name="player_conn_record_title">Saluran lain menggunakan sambungan anda</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Akaun anda membenarkan %1$d sambungan dan anda sedang menonton %2$s. Untuk merakam %3$s, pemain perlu beralih ke saluran itu.</item>
+        <item quantity="other">Akaun anda membenarkan %1$d sambungan dan anda sedang menonton %2$s. Untuk merakam %3$s, pemain perlu beralih ke saluran itu.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Beralih ke %1$s dan rakam</string>
+    <string name="player_conn_cancel">Batal</string>
+    <string name="player_conn_sched_title">Rakaman %1$s akan bermula</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Akaun anda membenarkan %1$d sambungan dan anda sedang menonton %2$s. Beralih ke %3$s untuk merakamnya, atau terus menonton dan langkau rakaman ini.</item>
+        <item quantity="other">Akaun anda membenarkan %1$d sambungan dan anda sedang menonton %2$s. Beralih ke %3$s untuk merakamnya, atau terus menonton dan langkau rakaman ini.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Teruskan menonton %1$s</string>
+    <string name="player_conn_sched_countdown">Beralih dalam %1$d s</string>
+    <string name="player_conn_other_channel">saluran lain</string>
 </resources>

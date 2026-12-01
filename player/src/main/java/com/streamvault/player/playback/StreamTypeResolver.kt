@@ -39,7 +39,14 @@ object StreamTypeResolver {
     )
     private val hlsLiveAliases = setOf("sd", "hd", "fhd", "uhd", "4k", "playlist", "master", "index")
 
+    /** Raw UDP and RTP (multicast IPTV) links always carry an MPEG transport stream. */
+    private val transportStreamSchemes = setOf("udp", "rtp")
+
+    fun isMulticastTransportUrl(url: String): Boolean =
+        url.trim().substringBefore(':', "").lowercase(Locale.ROOT) in transportStreamSchemes
+
     fun resolve(streamInfo: StreamInfo, mimeType: String? = null): ResolvedStreamType {
+        if (isMulticastTransportUrl(streamInfo.url)) return ResolvedStreamType.MPEG_TS_LIVE
         return when (streamInfo.streamType) {
             StreamType.HLS -> ResolvedStreamType.HLS
             StreamType.DASH -> ResolvedStreamType.DASH
@@ -67,6 +74,7 @@ object StreamTypeResolver {
         val lastSegment = path.substringAfterLast('/').trim()
         return when {
             scheme in setOf("rtsp", "rtsps") -> ResolvedStreamType.RTSP
+            scheme in transportStreamSchemes || isMulticastTransportUrl(url) -> ResolvedStreamType.MPEG_TS_LIVE
             scheme in setOf("file", "content") && path.endsWith(".m3u8") -> ResolvedStreamType.HLS
             scheme in setOf("file", "content") -> ResolvedStreamType.PROGRESSIVE
             normalizedMimeType != null && hlsMimeHints.any(normalizedMimeType::contains) -> ResolvedStreamType.HLS

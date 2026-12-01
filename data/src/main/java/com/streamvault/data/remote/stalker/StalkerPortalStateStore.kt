@@ -213,7 +213,6 @@ class StalkerPortalStateStore @Inject constructor(
         if (profile.profileRevision != StalkerCompatibilityRegistry.REVISION) return null
         if (now - session.authenticatedAtMillis > maxAgeMillis) return null
         if (session.isExpired(now)) return null
-        if (profile.expirationDate?.let { it <= now } == true) return null
         return ResumedStalkerAuth(session, profile)
     }
 

@@ -63,7 +63,8 @@ internal fun preloadStreamIdentity(streamInfo: StreamInfo): String {
             drmHeaders,
             drmInfo.multiSession,
             drmInfo.forceDefaultLicenseUrl,
-            drmInfo.playClearContentWithoutKey
+            drmInfo.playClearContentWithoutKey,
+            drmInfo.useManifestLicenseUrl
         ).joinToString("|")
     }.orEmpty()
     return stableHash(
@@ -108,6 +109,7 @@ internal class Media3PreloadWindowManager(
         val mediaSource: MediaSource,
         val retryPolicy: PlayerRetryPolicy,
         val wasHandedToPlayback: AtomicBoolean,
+        val handoffGate: PreloadHandoffGate,
         val rankingIndex: Int,
         val streamIdentity: String
     )
@@ -300,6 +302,8 @@ internal class Media3PreloadWindowManager(
         foregroundMediaItems += mediaItem
         val mediaSource = manager.getMediaSource(mediaItem) ?: return null
         candidate.wasHandedToPlayback.set(true)
+        // From here the source is foreground: byte counting and playback timeouts apply.
+        candidate.handoffGate.markHandedOff()
         if (candidate.retryPolicy.hasPendingLoadRecovery) onForegroundRecoveryChanged()
         return ManagedMediaSource(mediaSource, candidate.retryPolicy)
     }
@@ -394,12 +398,18 @@ internal class Media3PreloadWindowManager(
             return null
         }
 
+        val handoffGate = PreloadHandoffGate(
+            foregroundTimeoutProfile = PlayerTimeoutProfile.resolve(
+                item.streamInfo, plan.resolvedStreamType, preload = false
+            )
+        )
         val mediaSource = runCatching {
             mediaSourceFactory.create(
                 streamInfo = item.streamInfo,
                 resolvedStreamType = plan.resolvedStreamType,
                 retryPolicy = plan.retryPolicy,
-                preload = true
+                preload = true,
+                handoffGate = handoffGate
             ).second
         }.getOrElse {
             logSkip(item, "source-failed")
@@ -412,6 +422,7 @@ internal class Media3PreloadWindowManager(
             mediaSource = mediaSource,
             retryPolicy = plan.retryPolicy,
             wasHandedToPlayback = wasHandedToPlayback,
+            handoffGate = handoffGate,
             rankingIndex = rankingIndex,
             streamIdentity = streamIdentity
         )

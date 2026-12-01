@@ -71,7 +71,7 @@ internal fun EpgSourceCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(source.name, style = MaterialTheme.typography.titleSmall, color = OnSurface)
+                    Text(epgSourceDisplayName(source.name, source.origin), style = MaterialTheme.typography.titleSmall, color = OnSurface)
                     Text(displayableEpgUrl(source.url), style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim, maxLines = 1)
                     Text(
                         text = when (source.timezonePolicy) {

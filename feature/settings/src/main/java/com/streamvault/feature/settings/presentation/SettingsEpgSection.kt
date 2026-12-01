@@ -93,6 +93,8 @@ fun LazyListScope.epgSourcesSection(
                 phoneState.kind != PhoneAddKind.EPG -> null
                 phoneState.completed -> stringResource(R.string.settings_epg_phone_qr_complete)
                 phoneState.error -> stringResource(R.string.settings_epg_phone_qr_error)
+                // An expired session keeps its kind but has no url; Show QR code then issues a fresh one.
+                phoneState.url == null && !phoneState.busy -> stringResource(R.string.settings_epg_phone_qr_expired)
                 else -> null
             },
             startLabel = stringResource(R.string.settings_epg_phone_qr_start),

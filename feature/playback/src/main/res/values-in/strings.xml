@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Izinkan alarm dan pengingat untuk StreamVault di pengaturan Android, lalu coba rekam lagi.</string>
+    <string name="player_conn_zap_title">Rekaman memakai satu-satunya koneksi Anda</string>
+    <string name="player_conn_zap_title_limit">Rekaman memakai batas koneksi Anda</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="other">Sedang merekam: %1$s. Akun Anda mengizinkan %2$d koneksi, sehingga menonton %3$s akan menghentikan rekaman.</item>
+    </plurals>
+    <string name="player_conn_stay">Tetap di %1$s</string>
+    <string name="player_conn_zap_switch">Beralih dan hentikan rekaman</string>
+    <string name="player_conn_record_title">Saluran lain memakai koneksi Anda</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="other">Akun Anda mengizinkan %1$d koneksi dan Anda sedang menonton %2$s. Untuk merekam %3$s, pemutar harus beralih ke saluran itu.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Beralih ke %1$s dan rekam</string>
+    <string name="player_conn_cancel">Batal</string>
+    <string name="player_conn_sched_title">Rekaman %1$s akan dimulai</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="other">Akun Anda mengizinkan %1$d koneksi dan Anda sedang menonton %2$s. Beralih ke %3$s untuk merekamnya, atau terus menonton dan lewati rekaman ini.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Terus tonton %1$s</string>
+    <string name="player_conn_sched_countdown">Beralih dalam %1$d dtk</string>
+    <string name="player_conn_other_channel">saluran lain</string>
 </resources>

@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Tillad alarmer og påmindelser for StreamVault i Android-indstillingerne, og prøv derefter at optage igen.</string>
+    <string name="player_conn_zap_title">Optagelsen bruger din eneste forbindelse</string>
+    <string name="player_conn_zap_title_limit">Optagelsen bruger din forbindelsesgrænse</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Optager nu: %1$s. Din konto tillader %2$d forbindelse, så hvis du ser %3$s, stopper optagelsen.</item>
+        <item quantity="other">Optager nu: %1$s. Din konto tillader %2$d forbindelser, så hvis du ser %3$s, stopper optagelsen.</item>
+    </plurals>
+    <string name="player_conn_stay">Bliv på %1$s</string>
+    <string name="player_conn_zap_switch">Skift og stop optagelsen</string>
+    <string name="player_conn_record_title">En anden kanal bruger din forbindelse</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Din konto tillader %1$d forbindelse, og du ser %2$s. For at optage %3$s skal afspilleren skifte til den.</item>
+        <item quantity="other">Din konto tillader %1$d forbindelser, og du ser %2$s. For at optage %3$s skal afspilleren skifte til den.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Skift til %1$s og optag</string>
+    <string name="player_conn_cancel">Annuller</string>
+    <string name="player_conn_sched_title">Optagelsen af %1$s starter</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Din konto tillader %1$d forbindelse, og du ser %2$s. Skift til %3$s for at optage den, eller bliv ved med at se og spring denne optagelse over.</item>
+        <item quantity="other">Din konto tillader %1$d forbindelser, og du ser %2$s. Skift til %3$s for at optage den, eller bliv ved med at se og spring denne optagelse over.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Fortsæt med at se %1$s</string>
+    <string name="player_conn_sched_countdown">Skifter om %1$d s</string>
+    <string name="player_conn_other_channel">en anden kanal</string>
 </resources>

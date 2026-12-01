@@ -202,6 +202,17 @@ class SettingsSyncActionsTest {
         ).inOrder()
     }
 
+    @Test
+    fun `skip guide mode keeps guide option while external sources can refresh`() {
+        val skip = provider.copy(epgSyncMode = com.streamvault.domain.model.ProviderEpgSyncMode.SKIP)
+        for (policy in listOf(com.streamvault.domain.model.GuideSourcePolicy.AUTO, com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY)) {
+            assertThat(availableSyncSelections(skip.copy(guideSourcePolicy = policy))).contains(ProviderSyncSelection.EPG)
+        }
+        for (policy in listOf(com.streamvault.domain.model.GuideSourcePolicy.PROVIDER_ONLY, com.streamvault.domain.model.GuideSourcePolicy.DISABLED)) {
+            assertThat(availableSyncSelections(skip.copy(guideSourcePolicy = policy))).doesNotContain(ProviderSyncSelection.EPG)
+        }
+    }
+
     @Test fun `queued movie refresh releases overlay even when worker never starts`() = runTest {
         whenever(operations.observeXtreamIndexJobs()).thenReturn(MutableStateFlow(listOf(
             SettingsXtreamIndexJob(7L, "MOVIE", "QUEUED", 0, null)

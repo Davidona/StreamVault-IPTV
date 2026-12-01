@@ -18,6 +18,7 @@ import com.streamvault.domain.model.TorrentCacheClearResult
 import com.streamvault.domain.model.TorrentCacheStatus
 import com.streamvault.domain.manager.TorrentCacheManager
 import com.streamvault.domain.repository.DownloadManager
+import com.streamvault.feature.system.api.SystemDownloadServiceStarter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
@@ -128,6 +130,47 @@ class DownloadsViewModelTest {
 
         assertThat(manager.resumedIds).containsExactly("download-8")
         assertThat(viewModel.uiState.value.userMessage).isEqualTo("Downloads resumed")
+        assertThat(serviceStarter.starts).isEqualTo(1)
+    }
+
+    @Test
+    fun failedResumeReportsFailureAndDoesNotStartService() = runTest {
+        val manager = RecordingDownloadManager().apply { resumeResult = Result.error("boom") }
+        val viewModel = createViewModel(manager)
+
+        viewModel.resumeDownload(downloadFixture("download-9"))
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("Could not resume")
+        assertThat(serviceStarter.starts).isEqualTo(0)
+    }
+
+    @Test
+    fun failedDeleteReportsFailure() = runTest {
+        val manager = RecordingDownloadManager().apply { deleteResult = Result.error("boom") }
+        val viewModel = createViewModel(manager)
+
+        viewModel.deleteDownload(downloadFixture("download-10"))
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("Could not delete")
+    }
+
+    @Test
+    fun folderIsNotSavedWhenPermissionCannotBePersisted() = runTest {
+        val manager = RecordingDownloadManager()
+        val application = mock<Context>()
+        val resolver = mock<android.content.ContentResolver>()
+        val treeUri = Uri.parse("content://downloads/tree/movies")
+        whenever(application.contentResolver).thenReturn(resolver)
+        doThrow(SecurityException("no grant")).whenever(resolver).takePersistableUriPermission(any(), any())
+        val viewModel = createViewModel(manager, application)
+
+        viewModel.onFolderSelected(treeUri)
+        advanceUntilIdle()
+
+        assertThat(manager.storageUpdates).isEmpty()
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("Folder access failed")
     }
 
     @Test
@@ -141,7 +184,7 @@ class DownloadsViewModelTest {
         whenever(resolver.query(any(), any(), anyOrNull(), anyOrNull(), anyOrNull()))
             .thenReturn(cursor)
         whenever(cursor.moveToFirst()).thenReturn(true)
-        whenever(cursor.getColumnIndex("DISPLAY_NAME")).thenReturn(0)
+        whenever(cursor.getColumnIndex("_display_name")).thenReturn(0)
         whenever(cursor.getString(0)).thenReturn("Movies")
         val viewModel = createViewModel(manager, application)
 
@@ -170,6 +213,9 @@ class DownloadsViewModelTest {
         whenever(application.getString(R.string.downloads_deleted)).thenReturn("Downloads deleted")
         whenever(application.getString(R.string.downloads_resumed)).thenReturn("Downloads resumed")
         whenever(application.getString(R.string.torrent_cache_cleared)).thenReturn("Temporary cache cleared.")
+        whenever(application.getString(R.string.downloads_resume_failed)).thenReturn("Could not resume")
+        whenever(application.getString(R.string.downloads_delete_failed)).thenReturn("Could not delete")
+        whenever(application.getString(R.string.download_folder_permission_failed)).thenReturn("Folder access failed")
         return DownloadsViewModel(
             downloadManager = manager,
             torrentCacheManager = object : TorrentCacheManager {
@@ -182,8 +228,19 @@ class DownloadsViewModelTest {
 
                 override suspend fun clearCache() = TorrentCacheClearResult.CLEARED
             },
-            application = application
+            application = application,
+            downloadServiceStarter = serviceStarter
         )
+    }
+
+    private val serviceStarter = RecordingServiceStarter()
+
+    private class RecordingServiceStarter : SystemDownloadServiceStarter {
+        var starts = 0
+
+        override fun startDownloadService() {
+            starts++
+        }
     }
 
     private fun downloadFixture(id: String) = DownloadItem(
@@ -203,6 +260,8 @@ class DownloadsViewModelTest {
         val events = mutableListOf<String>()
         val resumedIds = mutableListOf<String>()
         val storageUpdates = mutableListOf<Pair<String?, String?>>()
+        var resumeResult: Result<Unit> = Result.Success(Unit)
+        var deleteResult: Result<Unit> = Result.Success(Unit)
 
         override fun observeAllDownloads(): Flow<List<DownloadItem>> = downloads
 
@@ -215,7 +274,7 @@ class DownloadsViewModelTest {
 
         override suspend fun resumeDownload(id: String): Result<Unit> {
             resumedIds += id
-            return Result.Success(Unit)
+            return resumeResult
         }
 
         override suspend fun recoverInterruptedDownloads(): Result<Int> = Result.Success(0)
@@ -231,7 +290,7 @@ class DownloadsViewModelTest {
 
         override suspend fun deleteDownload(id: String): Result<Unit> {
             deletedIds += id
-            return Result.Success(Unit)
+            return deleteResult
         }
 
         override suspend fun updateStorageConfig(

@@ -1,8 +1,10 @@
 package com.streamvault.feature.provider.setup
 
+import android.content.Context
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
+import com.streamvault.feature.provider.R
 import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -13,34 +15,34 @@ import javax.net.ssl.SSLException
 import javax.net.ssl.SSLPeerUnverifiedException
 
 internal object ProviderSetupErrorMessages {
-    fun xtream(result: ValidateAndAddProviderResult.Error): String {
+    fun xtream(context: Context, result: ValidateAndAddProviderResult.Error): String {
         val failure = result.exception
         val providerFailure = failure.findProviderSetupFailure()
         return when {
             result.message.startsWith(PROVIDER_LOGIN_SYNC_FAILED_PREFIX, ignoreCase = true) ->
-                "Login succeeded, but the initial sync failed while loading the playlist"
+                context.getString(R.string.setup_error_login_sync_playlist)
 
             providerFailure?.kind == ProviderSetupFailureKind.CREDENTIALS_UNREADABLE ->
-                providerFailure.throwable.message ?: CREDENTIALS_UNREADABLE_MESSAGE
+                providerFailure.throwable.message ?: context.getString(R.string.setup_error_credentials_unreadable)
 
             failure.hasCause<SSLPeerUnverifiedException>() ||
                 failure.hasCause<CertificateException>() ||
                 failure.hasCause<SSLException>() ->
-                "Secure connection failed - the server's TLS certificate is not trusted on this device"
+                context.getString(R.string.setup_error_tls_untrusted)
 
             providerFailure?.kind == ProviderSetupFailureKind.AUTHENTICATION ->
-                "Login failed - please check your credentials and server URL"
+                context.getString(R.string.setup_error_login_failed)
 
             providerFailure?.kind == ProviderSetupFailureKind.REQUEST &&
                 providerFailure.statusCode in setOf(403, 408, 429) ->
-                "Server is temporarily busy - try syncing again in a moment"
+                context.getString(R.string.setup_error_server_busy)
 
             providerFailure?.kind == ProviderSetupFailureKind.REQUEST && providerFailure.statusCode == 401 ->
-                "Login failed - please check your credentials and server URL"
+                context.getString(R.string.setup_error_login_failed)
 
             providerFailure?.kind == ProviderSetupFailureKind.REQUEST &&
                 providerFailure.statusCode != null && providerFailure.statusCode in 500..599 ->
-                "Server is temporarily busy - try syncing again in a moment"
+                context.getString(R.string.setup_error_server_busy)
 
             failure.hasCause<SocketTimeoutException>() ||
                 failure.hasCause<InterruptedIOException>() ||
@@ -48,60 +50,60 @@ internal object ProviderSetupErrorMessages {
                 failure.hasCause<ConnectException>() ||
                 failure.hasCause<NoRouteToHostException>() ||
                 providerFailure?.kind == ProviderSetupFailureKind.NETWORK ->
-                "Cannot reach server - check your internet connection and server URL"
+                context.getString(R.string.setup_error_cannot_reach_server)
 
             providerFailure?.kind == ProviderSetupFailureKind.RESPONSE_TOO_LARGE ->
-                "Server returned an unusually large response - try again later or contact the provider"
+                context.getString(R.string.setup_error_response_too_large)
 
             providerFailure?.kind == ProviderSetupFailureKind.PARSING ->
-                "Server returned unreadable data - verify the provider details and try again"
+                context.getString(R.string.setup_error_unreadable_data)
 
             else -> result.message
         }
     }
 
-    fun m3u(result: ValidateAndAddProviderResult.Error): String =
+    fun m3u(context: Context, result: ValidateAndAddProviderResult.Error): String =
         if (result.message.startsWith(M3U_PLAYLIST_SYNC_FAILED_PREFIX, ignoreCase = true)) {
-            "Playlist saved, but the initial sync failed while loading the content"
+            context.getString(R.string.setup_error_playlist_sync_content)
         } else {
-            xtream(result)
+            xtream(context, result)
         }
 
-    fun stalker(result: ValidateAndAddProviderResult.Error): String {
+    fun stalker(context: Context, result: ValidateAndAddProviderResult.Error): String {
         if (result.message.startsWith(PROVIDER_LOGIN_SYNC_FAILED_PREFIX, ignoreCase = true)) {
-            return "Login succeeded, but the initial sync failed while loading the channel list"
+            return context.getString(R.string.setup_error_login_sync_channels)
         }
         val failure = result.exception
         val providerFailure = failure.findProviderSetupFailure()
         return when {
             result.message.contains("requires account credentials", ignoreCase = true) ->
-                "Portal requires account credentials - switch the Stalker auth mode or add the username and password"
+                context.getString(R.string.setup_error_stalker_credentials_required)
 
             result.message.contains("partially accepted MAC identity", ignoreCase = true) ->
-                "Portal accepted the MAC address, but playback entitlement is incomplete for this session"
+                context.getString(R.string.setup_error_stalker_mac_partial)
 
             result.message.contains("stricter MAG emulation", ignoreCase = true) ->
-                "Portal requires stricter MAG emulation - keep the MAC and advanced device identity fields aligned with the working device"
+                context.getString(R.string.setup_error_stalker_strict_mag)
 
             result.message.contains("legacy MAG recipe", ignoreCase = true) ->
-                "Portal matched a legacy MAG recipe and was retried automatically, but playback still failed"
+                context.getString(R.string.setup_error_stalker_legacy_retry)
 
             result.message.contains("rediscovery attempted", ignoreCase = true) ->
-                "The saved Stalker portal recipe failed, and the app already retried discovery automatically"
+                context.getString(R.string.setup_error_stalker_recipe_failed)
 
             result.message.contains("unsupported portal profile", ignoreCase = true) ->
-                "Portal authenticated, but this Stalker profile is not supported yet"
+                context.getString(R.string.setup_error_stalker_profile_unsupported)
 
             result.message.contains("no working recipe succeeded", ignoreCase = true) ->
-                "Portal family was detected, but none of the known Stalker recipes worked for this connection"
+                context.getString(R.string.setup_error_stalker_no_recipe)
 
             providerFailure?.kind == ProviderSetupFailureKind.CREDENTIALS_UNREADABLE ->
-                providerFailure.throwable.message ?: CREDENTIALS_UNREADABLE_MESSAGE
+                providerFailure.throwable.message ?: context.getString(R.string.setup_error_credentials_unreadable)
 
             failure.hasCause<SSLPeerUnverifiedException>() ||
                 failure.hasCause<CertificateException>() ||
                 failure.hasCause<SSLException>() ->
-                "Secure connection failed - the server's TLS certificate is not trusted on this device"
+                context.getString(R.string.setup_error_tls_untrusted)
 
             failure.hasCause<SocketTimeoutException>() ||
                 failure.hasCause<InterruptedIOException>() ||
@@ -109,26 +111,26 @@ internal object ProviderSetupErrorMessages {
                 failure.hasCause<ConnectException>() ||
                 failure.hasCause<NoRouteToHostException>() ||
                 providerFailure?.kind == ProviderSetupFailureKind.NETWORK ->
-                "Cannot reach portal - check your internet connection and portal URL"
+                context.getString(R.string.setup_error_cannot_reach_portal)
 
             else -> result.message
         }
     }
 
-    fun jellyfin(result: ValidateAndAddProviderResult.Error): String {
+    fun jellyfin(context: Context, result: ValidateAndAddProviderResult.Error): String {
         val failure = result.exception
         val providerFailure = failure.findProviderSetupFailure()
         return when {
             result.message.startsWith(PROVIDER_LOGIN_SYNC_FAILED_PREFIX, ignoreCase = true) ->
-                "Login succeeded, but the initial sync failed while loading the Jellyfin library"
+                context.getString(R.string.setup_error_login_sync_jellyfin)
 
             providerFailure?.kind == ProviderSetupFailureKind.CREDENTIALS_UNREADABLE ->
-                providerFailure.throwable.message ?: CREDENTIALS_UNREADABLE_MESSAGE
+                providerFailure.throwable.message ?: context.getString(R.string.setup_error_credentials_unreadable)
 
             failure.hasCause<SSLPeerUnverifiedException>() ||
                 failure.hasCause<CertificateException>() ||
                 failure.hasCause<SSLException>() ->
-                "Secure connection failed - the server's TLS certificate is not trusted on this device"
+                context.getString(R.string.setup_error_tls_untrusted)
 
             failure.hasCause<SocketTimeoutException>() ||
                 failure.hasCause<InterruptedIOException>() ||
@@ -136,7 +138,7 @@ internal object ProviderSetupErrorMessages {
                 failure.hasCause<ConnectException>() ||
                 failure.hasCause<NoRouteToHostException>() ||
                 providerFailure?.kind == ProviderSetupFailureKind.NETWORK ->
-                "Cannot reach server - check your internet connection and server URL"
+                context.getString(R.string.setup_error_cannot_reach_server)
 
             else -> result.message
         }
@@ -165,6 +167,4 @@ internal object ProviderSetupErrorMessages {
         "Provider login succeeded, but initial sync failed"
     private const val M3U_PLAYLIST_SYNC_FAILED_PREFIX =
         "Playlist saved, but initial sync failed"
-    private const val CREDENTIALS_UNREADABLE_MESSAGE =
-        "Stored credentials are no longer readable. Please re-enter your provider credentials."
 }

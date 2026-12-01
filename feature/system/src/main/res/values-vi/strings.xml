@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Làm mới</string>
     <string name="plugins_save_configuration">Lưu</string>
 <string name="welcome_dont_ask_again">Đừng hỏi tôi lại</string>
+    <string name="downloads_delete_failed">Không thể xóa bản tải xuống.</string>
+    <string name="downloads_resume_failed">Không thể tiếp tục tải xuống.</string>
+    <string name="download_folder_permission_failed">Không thể giữ quyền truy cập vào thư mục này. Hãy chọn thư mục khác.</string>
+    <string name="plugins_install_url_dialog_subtitle">Nhập URL APK trực tiếp. StreamVault sẽ tải xuống và mở trình cài đặt.</string>
+    <string name="plugins_apk_url_label">URL APK của plugin</string>
+    <string name="plugins_installing">Đang cài đặt...</string>
+    <string name="plugins_download_and_install">Tải xuống và cài đặt</string>
+    <string name="plugins_settings_need_attention">Một số cài đặt plugin cần được xem lại trước khi lưu.</string>
+    <string name="plugins_actions_title">Hành động</string>
+    <string name="plugins_enter_apk_url">Hãy nhập URL APK của plugin trước</string>
+    <string name="plugins_preparing_installer">Đang chuẩn bị trình cài đặt plugin...</string>
+    <string name="plugins_preparing_apk">Đang chuẩn bị APK đã chọn...</string>
+    <string name="plugins_installer_opened">Đã mở trình cài đặt plugin</string>
+    <string name="plugins_activating">Đang kích hoạt %1$s...</string>
+    <string name="plugins_deactivating">Đang hủy kích hoạt %1$s...</string>
+    <string name="plugins_review_settings">Hãy xem lại các cài đặt plugin được đánh dấu</string>
+    <string name="plugins_operation_running">Thao tác plugin vẫn đang chạy</string>
 </resources>

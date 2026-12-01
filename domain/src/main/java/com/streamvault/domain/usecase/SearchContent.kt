@@ -32,7 +32,8 @@ data class SearchContentResult(
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
     val isPartialResult: Boolean = false,
-    val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE
+    val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
+    val searchFailed: Boolean = false
 )
 
 class SearchContent @Inject constructor(
@@ -70,6 +71,7 @@ class SearchContent @Inject constructor(
                 channels = result.channels,
                 movies = result.movies,
                 series = result.series,
+                searchFailed = searchDegraded,
                 isPartialResult = searchDegraded || indexingActive || indexWorkActive ||
                     result.catalogCompleteness != CatalogCompleteness.COMPLETE,
                 catalogCompleteness = when {

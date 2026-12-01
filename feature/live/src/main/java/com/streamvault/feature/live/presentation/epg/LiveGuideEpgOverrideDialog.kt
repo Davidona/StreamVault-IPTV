@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.streamvault.feature.live.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,6 +64,17 @@ data class LiveGuideEpgOverrideLabels(
 
 private const val DESCRIPTOR_SEPARATOR = " • "
 
+private val PLAYLIST_EPG_NAME = Regex("""Playlist EPG (\d+)""")
+
+/**
+ * Playlist guide sources are stored as "Playlist EPG N" (the stored name is also their lookup key),
+ * so the localized "Playlist guide N" is applied only at display time. Other names are shown as is.
+ */
+internal fun liveEpgSourceDisplayName(name: String, playlistFormat: String): String {
+    val number = PLAYLIST_EPG_NAME.matchEntire(name)?.groupValues?.get(1)?.toIntOrNull() ?: return name
+    return String.format(playlistFormat, number)
+}
+
 internal fun liveGuideOverrideSummary(
     mapping: ChannelEpgMapping?,
     currentCandidate: EpgOverrideCandidate?,
@@ -69,10 +82,11 @@ internal fun liveGuideOverrideSummary(
     currentNone: String,
     currentManualFormat: String,
     currentProviderFormat: String,
-    currentExternalFormat: String
+    currentExternalFormat: String,
+    sourceName: (String) -> String = { it }
 ): String {
     val currentDescriptor = currentCandidate?.let {
-        "${it.displayName}$DESCRIPTOR_SEPARATOR${it.epgSourceName}$DESCRIPTOR_SEPARATOR${it.xmltvChannelId}"
+        "${it.displayName}$DESCRIPTOR_SEPARATOR${sourceName(it.epgSourceName)}$DESCRIPTOR_SEPARATOR${it.xmltvChannelId}"
     } ?: (mapping?.xmltvChannelId ?: unknownValue)
     return when {
         mapping == null || mapping.sourceType == EpgSourceType.NONE -> currentNone
@@ -103,6 +117,8 @@ fun LiveGuideEpgOverrideDialog(
                 it.xmltvChannelId == currentMapping.xmltvChannelId
         }
     }
+    val playlistSourceFormat = stringResource(R.string.live_epg_playlist_source_name)
+    val sourceName: (String) -> String = { name -> liveEpgSourceDisplayName(name, playlistSourceFormat) }
     val currentSummary = liveGuideOverrideSummary(
         mapping = currentMapping,
         currentCandidate = currentCandidate,
@@ -110,7 +126,8 @@ fun LiveGuideEpgOverrideDialog(
         currentNone = labels.currentNone,
         currentManualFormat = labels.currentManualFormat,
         currentProviderFormat = labels.currentProviderFormat,
-        currentExternalFormat = labels.currentExternalFormat
+        currentExternalFormat = labels.currentExternalFormat,
+        sourceName = sourceName
     )
 
     val searchFocusRequester = remember { FocusRequester() }
@@ -242,7 +259,7 @@ fun LiveGuideEpgOverrideDialog(
                                         }
                                     }
                                     Text(
-                                        text = "${candidate.epgSourceName}$DESCRIPTOR_SEPARATOR${candidate.xmltvChannelId}",
+                                        text = "${sourceName(candidate.epgSourceName)}$DESCRIPTOR_SEPARATOR${candidate.xmltvChannelId}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = OnSurfaceDim,
                                         maxLines = 2,

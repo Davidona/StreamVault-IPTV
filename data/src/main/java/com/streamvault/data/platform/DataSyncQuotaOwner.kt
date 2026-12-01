@@ -74,6 +74,28 @@ class DataSyncQuotaOwner @Inject constructor(
         ledger.snapshot(nowMs)
     }
 
+    /**
+     * Android resets the app's dataSync timer when the user brings the app to the foreground
+     * ("the timer resets and the app has 6 hours available"). Mirror that so allowance warnings
+     * and the ledger do not keep charging time the platform has already forgiven.
+     */
+    fun onAppForegrounded(nowMs: Long = System.currentTimeMillis()): DataSyncQuotaSnapshot = synchronized(lock) {
+        val ledger = loadLedger()
+        ledger.recoverAbandonedSessions(processId, nowMs)
+        ledger.resetForForeground(nowMs)
+        saveLedger(ledger)
+        ledger.snapshot(nowMs)
+    }
+
+    /** Android called Service.onTimeout: the platform allowance is used up for this window. */
+    fun onPlatformTimeout(nowMs: Long = System.currentTimeMillis()): DataSyncQuotaSnapshot = synchronized(lock) {
+        val ledger = loadLedger()
+        ledger.recoverAbandonedSessions(processId, nowMs)
+        ledger.markExhausted(nowMs)
+        saveLedger(ledger)
+        ledger.snapshot(nowMs)
+    }
+
     fun snapshot(nowMs: Long = System.currentTimeMillis()): DataSyncQuotaSnapshot = synchronized(lock) {
         val ledger = loadLedger()
         ledger.recoverAbandonedSessions(processId, nowMs)
@@ -197,23 +219,44 @@ internal class DataSyncQuotaLedger(
         )
     }
 
+    fun markExhausted(nowMs: Long) {
+        accrue(nowMs)
+        consumedMs = maxQuotaMs
+    }
+
+    /** See [DataSyncQuotaOwner.onAppForegrounded]: a fresh window that keeps running sessions. */
+    fun resetForForeground(nowMs: Long) {
+        windowStartedAtMs = nowMs
+        consumedMs = 0L
+        restartSessionsAt(nowMs)
+    }
+
+    /**
+     * Android charges wall-clock time while at least one dataSync service of the app runs (the
+     * platform counts parallel services once), so concurrent sessions are charged as a union.
+     * Every accrual moves all sessions to [nowMs], so the union since the last accrual is
+     * `nowMs - earliest session start`.
+     */
     private fun accrue(nowMs: Long) {
         if (windowStartedAtMs <= 0L || nowMs - windowStartedAtMs >= windowMs) {
+            // New 24 h window. Sessions that are still running keep being charged from now on.
             windowStartedAtMs = nowMs
             consumedMs = 0L
-            sessions.clear()
+            restartSessionsAt(nowMs)
             return
         }
 
         if (nowMs <= windowStartedAtMs) return
-        val updatedSessions = sessions.values.map { session ->
-            val elapsed = (nowMs - session.startedAtMs).coerceAtLeast(0L)
-            consumedMs += elapsed
-            session.copy(startedAtMs = nowMs)
-        }
+        val earliestStart = sessions.values.minOfOrNull { it.startedAtMs } ?: return
+        consumedMs += (nowMs - earliestStart.coerceAtLeast(windowStartedAtMs)).coerceAtLeast(0L)
+        restartSessionsAt(nowMs)
+        consumedMs = consumedMs.coerceAtMost(maxQuotaMs)
+    }
+
+    private fun restartSessionsAt(nowMs: Long) {
+        val updatedSessions = sessions.values.map { it.copy(startedAtMs = nowMs) }
         sessions.clear()
         updatedSessions.forEach { sessions[it.token] = it }
-        consumedMs = consumedMs.coerceAtMost(maxQuotaMs)
     }
 
     companion object {

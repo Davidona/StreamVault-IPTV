@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.presentation.components
 
 import com.streamvault.core.ui.design.BrowseShapes
+import androidx.compose.ui.res.stringResource
+import com.streamvault.feature.live.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -67,19 +69,19 @@ fun LiveChannelCard(
     isDragging: Boolean = false,
     isRecording: Boolean = false,
     isScheduledRecording: Boolean = false,
-    lockedLabel: String = "Locked",
-    liveLabel: String = "LIVE",
-    catchUpLabel: String = "Catch-up",
-    recordingLabel: String = "Recording",
-    scheduledLabel: String = "Scheduled"
+    lockedLabel: String = stringResource(R.string.a11y_locked),
+    liveLabel: String = stringResource(R.string.card_live_badge),
+    catchUpLabel: String = stringResource(R.string.badge_catch_up),
+    recordingLabel: String = stringResource(R.string.badge_recording),
+    scheduledLabel: String = stringResource(R.string.badge_scheduled)
 ) {
     val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val description = buildString {
         append(channel.number.takeIf { it > 0 }?.let { "$it  ${channel.name}" } ?: channel.name)
         if (!isLocked) {
             channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let { append(". $it") }
-            if (channel.isFavorite) append(". Favorite")
-            if (hasArchive) append(". Catch-up available")
+            if (channel.isFavorite) append(". ").append(stringResource(R.string.a11y_favorite))
+            if (hasArchive) append(". ").append(stringResource(R.string.a11y_catch_up_available))
         }
     }
     LiveFocusableCard(

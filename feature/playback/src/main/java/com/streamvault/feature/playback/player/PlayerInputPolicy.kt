@@ -12,6 +12,12 @@ internal sealed interface PlayerInputKey {
     data object DpadDownLeft : PlayerInputKey
     data object Back : PlayerInputKey
     data object MediaPlayPause : PlayerInputKey
+    data object MediaPlay : PlayerInputKey
+    data object MediaPause : PlayerInputKey
+    data object MediaFastForward : PlayerInputKey
+    data object MediaRewind : PlayerInputKey
+    data object MediaNext : PlayerInputKey
+    data object MediaStop : PlayerInputKey
     data class Mute(val isRepeat: Boolean) : PlayerInputKey
     data object ChannelUp : PlayerInputKey
     data object ChannelDown : PlayerInputKey
@@ -47,7 +53,12 @@ internal data class PlayerInputState(
     val showControls: Boolean = false,
     val hasPendingNumericChannelInput: Boolean = false,
     val canOpenEpisodePicker: Boolean = false,
-    val showClosePlaybackConfirmation: Boolean = false
+    val showClosePlaybackConfirmation: Boolean = false,
+    /** A provider connection-limit dialog is open; it owns the D-pad and Back. */
+    val showConnectionPrompt: Boolean = false,
+    val showResumePrompt: Boolean = false,
+    /** The playback error panel (Retry / Back) is shown and holds focus. */
+    val showErrorOverlay: Boolean = false
 )
 
 /**
@@ -83,6 +94,9 @@ internal sealed interface PlayerInputAction {
     data object SeekForward : PlayerInputAction
     data object ToggleControls : PlayerInputAction
     data object TogglePlayback : PlayerInputAction
+    data object Play : PlayerInputAction
+    data object Pause : PlayerInputAction
+    data object PlayNextEpisode : PlayerInputAction
     data object ToggleMute : PlayerInputAction
     data object ZapToLastChannel : PlayerInputAction
     data object ShowEpisodePicker : PlayerInputAction
@@ -100,7 +114,10 @@ internal fun playerPreviewInputDecision(
     state: PlayerInputState,
     key: PlayerInputKey
 ): PlayerInputDecision {
-    if (state.nextEpisodeCountdownVisible || state.contentType != "LIVE") {
+    // Catch-up replays run as LIVE content, but D-pad Up/Down must not drop the replay. Passing
+    // here lets playerInputDecision handle the key: Up/Down show the controls (as for VOD), while
+    // the dedicated CH+/CH- keys still switch channel because that is an explicit request.
+    if (state.nextEpisodeCountdownVisible || state.contentType != "LIVE" || state.isCatchUpPlayback) {
         return PlayerInputDecision(PlayerInputAction.Pass)
     }
     if (
@@ -120,6 +137,7 @@ internal fun playerPreviewInputDecision(
         state.showEpisodePicker ||
         state.showControls ||
         state.showClosePlaybackConfirmation ||
+        state.showConnectionPrompt ||
         (state.showChannelInfoOverlay && state.channelInfoSubPanelOpen)
     ) {
         return PlayerInputDecision(PlayerInputAction.Pass)
@@ -150,6 +168,8 @@ internal fun playerInputDecision(
     }
 
     when {
+        state.showConnectionPrompt ->
+            return modalInputDecision(PlayerInputAction.DelegateBack, key)
         state.showClosePlaybackConfirmation ->
             return modalInputDecision(PlayerInputAction.CancelClosePlayback, key)
         state.showAudioVideoOffsetDialog ->
@@ -162,6 +182,20 @@ internal fun playerInputDecision(
             return modalInputDecision(PlayerInputAction.CloseVariantSelection, key)
         state.showTrackSelection || state.showStopPlaybackTimerDialog || state.showIdleStandbyTimerDialog ->
             return modalInputDecision(PlayerInputAction.CloseStopIdleTimersAndTrackSelection, key)
+    }
+
+    // The error panel's buttons own D-pad navigation; seeking or toggling the controls here
+    // would swallow the keys before focus can reach Retry or Back.
+    if (
+        state.showErrorOverlay &&
+        !state.showControls &&
+        !state.showChannelListOverlay &&
+        !state.showCategoryListOverlay &&
+        !state.showEpgOverlay &&
+        !state.showChannelInfoOverlay &&
+        key.isDialogNavigationKey()
+    ) {
+        return PlayerInputDecision(PlayerInputAction.Pass)
     }
 
     return when (key) {
@@ -192,6 +226,20 @@ internal fun playerInputDecision(
         PlayerInputKey.DpadDown -> verticalInputDecision(state, isUp = false)
         PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.DelegateBack)
         PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)
+        PlayerInputKey.MediaPlay -> PlayerInputDecision(PlayerInputAction.Play)
+        PlayerInputKey.MediaPause -> PlayerInputDecision(PlayerInputAction.Pause)
+        PlayerInputKey.MediaFastForward -> PlayerInputDecision(PlayerInputAction.SeekForward)
+        PlayerInputKey.MediaRewind -> PlayerInputDecision(PlayerInputAction.SeekBackward)
+        // NEXT mirrors CH+ on live TV and skips to the next episode for VOD.
+        PlayerInputKey.MediaNext -> when {
+            state.channelInfoSubPanelOpen -> PlayerInputDecision(PlayerInputAction.Consume)
+            state.contentType == "LIVE" && !state.isCatchUpPlayback ->
+                PlayerInputDecision(PlayerInputAction.PlayNext)
+            state.contentType == "LIVE" -> PlayerInputDecision(PlayerInputAction.Pass)
+            else -> PlayerInputDecision(PlayerInputAction.PlayNextEpisode)
+        }
+        // STOP leaves playback through the same path as Back (including the close confirmation).
+        PlayerInputKey.MediaStop -> PlayerInputDecision(PlayerInputAction.DelegateBack)
         is PlayerInputKey.Mute -> PlayerInputDecision(
             if (key.isRepeat) PlayerInputAction.Consume else PlayerInputAction.ToggleMute
         )
@@ -281,7 +329,8 @@ private fun directionalInputDecision(
             state.showDiagnostics
     }
 
-    if (state.showControls) {
+    // The prompt's buttons own D-pad navigation; a seek here would move the video behind it.
+    if (state.showControls || state.showResumePrompt) {
         return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
     }
 

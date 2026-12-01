@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.Movie
+import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.VodMovieVariant
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
@@ -114,10 +115,10 @@ internal suspend fun PlayerViewModel.tryFallbackToAvcMovieVariant(
     }
     if (!isCurrent(requireOriginalUrl = false)) return false
     if (resumePositionMs > 0L) playerEngine.seekTo(resumePositionMs)
-    setLastFailureReason("HEVC playback failed. Retrying with a compatible AVC/H.264 movie variant.")
+    setLastFailureReason(appContext.getString(R.string.player_movie_fallback_hevc_failed))
     appendRecoveryAction("Switched to compatible AVC/H.264 movie variant")
     showPlayerNotice(
-        message = "Retrying with a compatible AVC/H.264 movie variant.",
+        message = appContext.getString(R.string.player_movie_fallback_retrying),
         recoveryType = PlayerRecoveryType.DECODER,
         actions = buildRecoveryActions(PlayerRecoveryType.DECODER)
     )

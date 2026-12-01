@@ -302,21 +302,27 @@ internal object PlaybackBufferPolicies {
     )
 
     fun highQualityLiveHlsReason(streamInfo: StreamInfo?): String? {
-        val searchable = listOfNotNull(
-            streamInfo?.title,
-            streamInfo?.url,
-            streamInfo?.containerExtension
-        ).joinToString(" ").lowercase(Locale.ROOT)
-        if (searchable.isBlank()) return null
+        // Whole-token match only: substrings of ids or credentials ("21604", base64 "...4k...")
+        // must not select the large live buffer. The query string and fragment (auth tokens) are ignored.
+        val urlPath = streamInfo?.url?.substringBefore('#')?.substringBefore('?')
+        val tokens = listOfNotNull(streamInfo?.title, urlPath, streamInfo?.containerExtension)
+            .joinToString(" ")
+            .lowercase(Locale.ROOT)
+            .split(NON_ALPHANUMERIC)
+            .filter { it.isNotEmpty() }
+            .toSet()
+        if (tokens.isEmpty()) return null
         return when {
-            "2160p" in searchable -> "metadata-2160p"
-            "2160" in searchable -> "metadata-2160"
-            "uhd" in searchable -> "metadata-uhd"
-            "4k" in searchable -> "metadata-4k"
-            "hdr" in searchable -> "metadata-hdr"
+            "2160p" in tokens -> "metadata-2160p"
+            "2160" in tokens -> "metadata-2160"
+            "uhd" in tokens -> "metadata-uhd"
+            "4k" in tokens -> "metadata-4k"
+            "hdr" in tokens -> "metadata-hdr"
             else -> null
         }
     }
+
+    private val NON_ALPHANUMERIC = Regex("[^a-z0-9]+")
 
     private val ResolvedStreamType.isLive: Boolean
         get() = this == ResolvedStreamType.HLS ||

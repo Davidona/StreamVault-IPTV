@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Zezwól aplikacji StreamVault na alarmy i przypomnienia w ustawieniach Androida, a następnie spróbuj nagrać ponownie.</string>
+    <string name="player_conn_zap_title">Nagrywanie zajmuje Twoje jedyne połączenie</string>
+    <string name="player_conn_zap_title_limit">Nagrywanie zajmuje Twój limit połączeń</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Trwa nagrywanie: %1$s. Twoje konto pozwala na %2$d połączenie, więc oglądanie kanału %3$s zatrzymałoby nagrywanie.</item>
+        <item quantity="few">Trwa nagrywanie: %1$s. Twoje konto pozwala na %2$d połączenia, więc oglądanie kanału %3$s zatrzymałoby nagrywanie.</item>
+        <item quantity="many">Trwa nagrywanie: %1$s. Twoje konto pozwala na %2$d połączeń, więc oglądanie kanału %3$s zatrzymałoby nagrywanie.</item>
+        <item quantity="other">Trwa nagrywanie: %1$s. Twoje konto pozwala na %2$d połączenia, więc oglądanie kanału %3$s zatrzymałoby nagrywanie.</item>
+    </plurals>
+    <string name="player_conn_stay">Zostań na %1$s</string>
+    <string name="player_conn_zap_switch">Przełącz i zatrzymaj nagrywanie</string>
+    <string name="player_conn_record_title">Inny kanał zajmuje Twoje połączenie</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Twoje konto pozwala na %1$d połączenie, a oglądasz kanał %2$s. Aby nagrać %3$s, odtwarzacz musi na niego przełączyć.</item>
+        <item quantity="few">Twoje konto pozwala na %1$d połączenia, a oglądasz kanał %2$s. Aby nagrać %3$s, odtwarzacz musi na niego przełączyć.</item>
+        <item quantity="many">Twoje konto pozwala na %1$d połączeń, a oglądasz kanał %2$s. Aby nagrać %3$s, odtwarzacz musi na niego przełączyć.</item>
+        <item quantity="other">Twoje konto pozwala na %1$d połączenia, a oglądasz kanał %2$s. Aby nagrać %3$s, odtwarzacz musi na niego przełączyć.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Przełącz na %1$s i nagrywaj</string>
+    <string name="player_conn_cancel">Anuluj</string>
+    <string name="player_conn_sched_title">Rozpoczyna się nagrywanie kanału %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Twoje konto pozwala na %1$d połączenie, a oglądasz kanał %2$s. Przełącz na %3$s, aby nagrać, lub oglądaj dalej i pomiń to nagranie.</item>
+        <item quantity="few">Twoje konto pozwala na %1$d połączenia, a oglądasz kanał %2$s. Przełącz na %3$s, aby nagrać, lub oglądaj dalej i pomiń to nagranie.</item>
+        <item quantity="many">Twoje konto pozwala na %1$d połączeń, a oglądasz kanał %2$s. Przełącz na %3$s, aby nagrać, lub oglądaj dalej i pomiń to nagranie.</item>
+        <item quantity="other">Twoje konto pozwala na %1$d połączenia, a oglądasz kanał %2$s. Przełącz na %3$s, aby nagrać, lub oglądaj dalej i pomiń to nagranie.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Oglądaj dalej %1$s</string>
+    <string name="player_conn_sched_countdown">Przełączenie za %1$d s</string>
+    <string name="player_conn_other_channel">inny kanał</string>
 </resources>

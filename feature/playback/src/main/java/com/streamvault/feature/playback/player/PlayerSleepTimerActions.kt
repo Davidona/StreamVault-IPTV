@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
+import com.streamvault.feature.playback.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -17,7 +18,7 @@ fun PlayerViewModel.setStopPlaybackTimer(minutes: Int) {
     sleepTimerExitEmitted = false
     updateSleepTimerState(stopMinutes = normalized)
     startStopPlaybackTimerJob(normalized)
-    showPlayerNotice(message = "Playback will stop in ${formatTimerMinutesNotice(normalized)}.")
+    showPlayerNotice(message = appContext.getString(R.string.player_stop_timer_notice, normalized))
 }
 
 fun PlayerViewModel.setIdleStandbyTimer(minutes: Int) {
@@ -30,7 +31,7 @@ fun PlayerViewModel.setIdleStandbyTimer(minutes: Int) {
     sleepTimerExitEmitted = false
     updateSleepTimerState(idleMinutes = normalized)
     startIdleStandbyTimerJob(normalized)
-    showPlayerNotice(message = "Idle standby will be allowed after ${formatTimerMinutesNotice(normalized)} without activity.")
+    showPlayerNotice(message = appContext.getString(R.string.player_idle_timer_notice, normalized))
 }
 
 fun PlayerViewModel.extendStopPlaybackTimer(minutes: Int = 30) {

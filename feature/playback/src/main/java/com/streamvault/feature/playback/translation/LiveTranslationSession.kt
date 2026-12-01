@@ -80,7 +80,7 @@ class LiveTranslationSession(
                     clearCues()
                     return@onFailure
                 }
-                onError("Live translation unavailable: ${it.message.orEmpty().ifBlank { "service error" }}")
+                onError(it.message.orEmpty())
                 clearCues()
             }
         }

@@ -1,4 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">اسمح بالمنبهات والتذكيرات لتطبيق StreamVault في إعدادات Android، ثم حاول التسجيل مجددًا.</string>
+    <string name="player_conn_zap_title">التسجيل يستخدم اتصالك الوحيد</string>
+    <string name="player_conn_zap_title_limit">التسجيل يستخدم الحد الأقصى لاتصالاتك</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="zero">جارٍ تسجيل: %1$s. يسمح حسابك بـ %2$d اتصال، لذا فإن مشاهدة %3$s ستوقف التسجيل.</item>
+        <item quantity="one">جارٍ تسجيل: %1$s. يسمح حسابك بـ %2$d اتصال، لذا فإن مشاهدة %3$s ستوقف التسجيل.</item>
+        <item quantity="two">جارٍ تسجيل: %1$s. يسمح حسابك بـ %2$d اتصالين، لذا فإن مشاهدة %3$s ستوقف التسجيل.</item>
+        <item quantity="few">جارٍ تسجيل: %1$s. يسمح حسابك بـ %2$d اتصالات، لذا فإن مشاهدة %3$s ستوقف التسجيل.</item>
+        <item quantity="many">جارٍ تسجيل: %1$s. يسمح حسابك بـ %2$d اتصالًا، لذا فإن مشاهدة %3$s ستوقف التسجيل.</item>
+        <item quantity="other">جارٍ تسجيل: %1$s. يسمح حسابك بـ %2$d اتصال، لذا فإن مشاهدة %3$s ستوقف التسجيل.</item>
+    </plurals>
+    <string name="player_conn_stay">ابقَ على %1$s</string>
+    <string name="player_conn_zap_switch">بدّل وأوقف التسجيل</string>
+    <string name="player_conn_record_title">قناة أخرى تستخدم اتصالك</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="zero">يسمح حسابك بـ %1$d اتصال وأنت تشاهد %2$s. لتسجيل %3$s، يجب أن ينتقل المشغّل إليها.</item>
+        <item quantity="one">يسمح حسابك بـ %1$d اتصال وأنت تشاهد %2$s. لتسجيل %3$s، يجب أن ينتقل المشغّل إليها.</item>
+        <item quantity="two">يسمح حسابك بـ %1$d اتصالين وأنت تشاهد %2$s. لتسجيل %3$s، يجب أن ينتقل المشغّل إليها.</item>
+        <item quantity="few">يسمح حسابك بـ %1$d اتصالات وأنت تشاهد %2$s. لتسجيل %3$s، يجب أن ينتقل المشغّل إليها.</item>
+        <item quantity="many">يسمح حسابك بـ %1$d اتصالًا وأنت تشاهد %2$s. لتسجيل %3$s، يجب أن ينتقل المشغّل إليها.</item>
+        <item quantity="other">يسمح حسابك بـ %1$d اتصال وأنت تشاهد %2$s. لتسجيل %3$s، يجب أن ينتقل المشغّل إليها.</item>
+    </plurals>
+    <string name="player_conn_record_switch">بدّل إلى %1$s وسجّل</string>
+    <string name="player_conn_cancel">إلغاء</string>
+    <string name="player_conn_sched_title">بدأ تسجيل %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="zero">يسمح حسابك بـ %1$d اتصال وأنت تشاهد %2$s. انتقل إلى %3$s لتسجيلها، أو تابع المشاهدة وتخطَّ هذا التسجيل.</item>
+        <item quantity="one">يسمح حسابك بـ %1$d اتصال وأنت تشاهد %2$s. انتقل إلى %3$s لتسجيلها، أو تابع المشاهدة وتخطَّ هذا التسجيل.</item>
+        <item quantity="two">يسمح حسابك بـ %1$d اتصالين وأنت تشاهد %2$s. انتقل إلى %3$s لتسجيلها، أو تابع المشاهدة وتخطَّ هذا التسجيل.</item>
+        <item quantity="few">يسمح حسابك بـ %1$d اتصالات وأنت تشاهد %2$s. انتقل إلى %3$s لتسجيلها، أو تابع المشاهدة وتخطَّ هذا التسجيل.</item>
+        <item quantity="many">يسمح حسابك بـ %1$d اتصالًا وأنت تشاهد %2$s. انتقل إلى %3$s لتسجيلها، أو تابع المشاهدة وتخطَّ هذا التسجيل.</item>
+        <item quantity="other">يسمح حسابك بـ %1$d اتصال وأنت تشاهد %2$s. انتقل إلى %3$s لتسجيلها، أو تابع المشاهدة وتخطَّ هذا التسجيل.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">تابع مشاهدة %1$s</string>
+    <string name="player_conn_sched_countdown">التبديل خلال %1$d ث</string>
+    <string name="player_conn_other_channel">قناة أخرى</string>
 </resources>

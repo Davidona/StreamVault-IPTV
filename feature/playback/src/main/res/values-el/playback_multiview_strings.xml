@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Σοβαρό</string>
     <string name="multiview_thermal_critical">Κρίσιμο</string>
     <string name="multiview_low_memory_warning">Η πίεση μνήμης είναι υψηλή. Οι επιπλέον θέσεις παραμένουν σε αναμονή μέχρι να σταθεροποιηθεί η αναπαραγωγή.</string>
+    <string name="multiview_controls_title">Χειριστήρια διαιρεμένης οθόνης</string>
+    <string name="multiview_standby_active">Η αναμονή είναι ενεργή</string>
+    <string name="multiview_presets_heading">Προεπιλογές</string>
+    <string name="multiview_preset_label_count">Προεπιλογή %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Επιλέξτε κατηγορία και μετά κανάλι</string>
+    <string name="multiview_search_categories_hint">Αναζήτηση κατηγοριών…</string>
+    <string name="multiview_search_channels_hint">Αναζήτηση καναλιών…</string>
+    <string name="multiview_no_categories">Δεν βρέθηκαν κατηγορίες</string>
+    <string name="multiview_no_channels">Δεν βρέθηκαν κανάλια</string>
+    <string name="multiview_replace_back">Πίσω</string>
+    <string name="multiview_held_provider_limit">Σε αναμονή λόγω του ορίου συνδέσεων του παρόχου (μέγ. ροές: %1$d).</string>
+    <string name="multiview_held_device_policy">Σε αναμονή λόγω της πολιτικής «%1$s» για αυτήν την κατηγορία συσκευής.</string>
+    <string name="multiview_throttled_thermal">Η θερμική πίεση ανάγκασε τη διαιρεμένη οθόνη να κρατήσει τις επιπλέον θέσεις σε αναμονή.</string>
+    <string name="multiview_throttled_load">Το συνεχές φορτίο ανάγκασε τη διαιρεμένη οθόνη να μειώσει τους ενεργούς αποκωδικοποιητές σε αυτήν τη συσκευή.</string>
+    <string name="multiview_reco_thermal">Η συσκευή βρίσκεται υπό θερμική πίεση. Κρατήστε τη διαιρεμένη οθόνη σε λειτουργία «%1$s» και περιορίστε την ενεργή αναπαραγωγή σε %2$d θέσεις.</string>
+    <string name="multiview_reco_load">Το συνεχές φορτίο αποκωδικοποίησης είναι υψηλό. Οι θέσεις σε αναμονή προστατεύουν τις πιο αδύναμες συσκευές Android TV από το κόλλημα.</string>
+    <string name="multiview_reco_stabilizing">Η αναπαραγωγή σταθεροποιείται. Η διαιρεμένη οθόνη θα επαναφέρει περισσότερες ενεργές θέσεις όταν ηρεμήσουν τα χαμένα καρέ και η προσωρινή αποθήκευση.</string>
+    <string name="multiview_reco_healthy">Η τηλεμετρία λειτουργίας είναι υγιής. Αυτή η συσκευή αντέχει το τρέχον φορτίο της διαιρεμένης οθόνης.</string>
+    <string name="multiview_tier_low">Χαμηλή</string>
+    <string name="multiview_tier_mid">Μεσαία</string>
+    <string name="multiview_tier_high">Υψηλή</string>
 </resources>

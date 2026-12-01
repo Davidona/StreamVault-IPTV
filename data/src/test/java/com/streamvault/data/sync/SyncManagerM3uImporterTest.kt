@@ -15,6 +15,9 @@ import okhttp3.Response
 import okhttp3.ResponseBody
 import okio.Buffer
 import okio.BufferedSource
+import okio.Source
+import okio.Timeout
+import okio.buffer
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
@@ -418,12 +421,170 @@ class SyncManagerM3uImporterTest {
         verify(fixture.store).discardStagedImport(PROVIDER_ID, SESSION_ID)
     }
 
+    @Test
+    fun `playlist whose every entry has an unsupported scheme commits nothing and warns`() = runTest {
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            repeat(120) { index ->
+                append(playlistRows("Ace $index", "News", "acestream://$index"))
+            }
+        }
+        val fixture = fixture(
+            body = playlist.toByteArray(),
+            limits = CatalogSizeLimits(
+                maxM3uDecompressedBytes = 64_000,
+                maxM3uLineBytes = 1_024,
+                maxM3uInvalidEntryRatioPercent = 50
+            )
+        )
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        assertThat(stats.liveCount).isEqualTo(0)
+        assertThat(stats.movieCount).isEqualTo(0)
+        assertThat(stats.warnings).contains("Ignored 120 insecure playlist stream URL(s).")
+        verify(fixture.store).finalizeStagedImport(
+            any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), any()
+        )
+    }
+
+    @Test
+    fun `urls with spaces and brackets are escaped instead of dropped`() = runTest {
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            append(playlistRows("The Matrix", "Movies", "http://host.example.com/movies/The Matrix (1999).mkv"))
+            append(playlistRows("Film", "Movies", "http://host.example.com/Film [1080p].mp4"))
+        }
+        val fixture = fixture(
+            body = playlist.toByteArray(),
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024)
+        )
+        val stagedMovies = mutableListOf<com.streamvault.data.local.entity.MovieEntity>()
+        doAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            stagedMovies += invocation.arguments[2] as List<com.streamvault.data.local.entity.MovieEntity>
+            (invocation.arguments[2] as List<*>).size
+        }.whenever(fixture.store).stageM3uMovieBatch(any(), any(), any())
+
+        val stats = fixture.importer.importPlaylist(provider(vodClassificationEnabled = true), onProgress = null)
+
+        assertThat(stats.movieCount).isEqualTo(2)
+        assertThat(stagedMovies.map { it.streamUrl }).containsExactly(
+            "http://host.example.com/movies/The%20Matrix%20(1999).mkv",
+            "http://host.example.com/Film%20%5B1080p%5D.mp4"
+        )
+    }
+
+    @Test
+    fun `out of range provider ratings are stored as zero`() = runTest {
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            appendLine("#EXTINF:-1 rating=\"-1\" group-title=\"Movies\",Negative")
+            appendLine("https://vod.example.com/negative.mp4")
+            appendLine("#EXTINF:-1 rating=\"85\" group-title=\"Movies\",Hundred scale")
+            appendLine("https://vod.example.com/hundred.mp4")
+            appendLine("#EXTINF:-1 rating=\"NaN\" group-title=\"Movies\",Not a number")
+            appendLine("https://vod.example.com/nan.mp4")
+            appendLine("#EXTINF:-1 rating=\"7.5\" group-title=\"Movies\",Valid")
+            appendLine("https://vod.example.com/valid.mp4")
+        }
+        val fixture = fixture(
+            body = playlist.toByteArray(),
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024)
+        )
+        val stagedMovies = mutableListOf<com.streamvault.data.local.entity.MovieEntity>()
+        doAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            stagedMovies += invocation.arguments[2] as List<com.streamvault.data.local.entity.MovieEntity>
+            (invocation.arguments[2] as List<*>).size
+        }.whenever(fixture.store).stageM3uMovieBatch(any(), any(), any())
+
+        fixture.importer.importPlaylist(provider(vodClassificationEnabled = true), onProgress = null)
+
+        assertThat(stagedMovies.associate { it.name to it.rating }).containsExactly(
+            "Negative", 0f,
+            "Hundred scale", 0f,
+            "Not a number", 0f,
+            "Valid", 7.5f
+        )
+    }
+
+    @Test
+    fun `drastically smaller playlist is refused until the same result repeats`() = runTest {
+        val fixture = fixture(
+            body = playlistEntry("Account expired", "https://stream.example.com/expired.ts").toByteArray(),
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024)
+        )
+
+        repeat(2) {
+            val failure = runCatching {
+                fixture.importer.importPlaylist(provider(), onProgress = null, previousLiveCount = 500)
+            }.exceptionOrNull()
+            assertThat(failure).isInstanceOf(CatalogShrinkRefused::class.java)
+            assertThat(fixture.finalized).isFalse()
+        }
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null, previousLiveCount = 500)
+
+        assertThat(stats.liveCount).isEqualTo(1)
+        assertThat(fixture.finalized).isTrue()
+    }
+
+    @Test
+    fun `deliberate shrink and small catalogs are committed immediately`() = runTest {
+        val fixture = fixture(
+            body = playlistEntry("News", "https://stream.example.com/news.ts").toByteArray(),
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024)
+        )
+
+        fixture.importer.importPlaylist(
+            provider(),
+            onProgress = null,
+            previousLiveCount = 500,
+            allowCatalogShrink = true
+        )
+        assertThat(fixture.finalized).isTrue()
+
+        fixture.finalized = false
+        // Below the minimum catalog size the guard does not apply.
+        fixture.importer.importPlaylist(provider(), onProgress = null, previousLiveCount = 49)
+        assertThat(fixture.finalized).isTrue()
+        assertThat(isSuspiciousCatalogShrink(previousCount = 100, newCount = 10)).isFalse()
+        assertThat(isSuspiciousCatalogShrink(previousCount = 100, newCount = 9)).isTrue()
+    }
+
+    @Test
+    fun `transient retry restarts counters and staging from scratch`() = runTest {
+        val rows = (1..5).map { index -> playlistRows("Channel $index", "News", "https://stream.example.com/$index.ts") }
+        val complete = ("#EXTM3U\n" + rows.joinToString("")).toByteArray()
+        val truncated = ("#EXTM3U\n" + rows.take(3).joinToString("")).toByteArray()
+        val fixture = fixture(
+            body = complete,
+            limits = CatalogSizeLimits(maxM3uEntries = 5, maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024),
+            firstAttemptBody = { FailingAfterBytesResponseBody(truncated) },
+            retryTransient = { operation ->
+                try {
+                    operation()
+                } catch (_: IOException) {
+                    operation()
+                }
+            }
+        )
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null, batchSize = 1)
+
+        assertThat(stats.liveCount).isEqualTo(5)
+        assertThat(fixture.finalized).isTrue()
+    }
+
     private suspend fun fixture(
         body: ByteArray,
         limits: CatalogSizeLimits,
         contentEncoding: String? = null,
         reportedLength: Long = -1L,
-        contentType: MediaType? = null
+        contentType: MediaType? = null,
+        firstAttemptBody: (() -> ResponseBody)? = null,
+        retryTransient: suspend (suspend () -> Unit) -> Unit = { operation -> operation() }
     ): Fixture {
         val store = mock<SyncCatalogStore>()
         whenever(store.newSessionId()).thenReturn(SESSION_ID)
@@ -451,6 +612,17 @@ class SyncManagerM3uImporterTest {
             stagedMovieIds.addAll(incomingIds)
             incomingIds.size
         }
+        // Mirror the real store: discarding or clearing staging forgets previously staged ids.
+        doAnswer {
+            stagedChannelIds.clear()
+            stagedMovieIds.clear()
+            Unit
+        }.whenever(store).discardStagedImport(any(), any())
+        doAnswer {
+            stagedChannelIds.clear()
+            stagedMovieIds.clear()
+            Unit
+        }.whenever(store).clearProviderStaging(any())
         val fixture = Fixture(store)
         doAnswer {
             fixture.finalized = true
@@ -464,8 +636,12 @@ class SyncManagerM3uImporterTest {
             any(),
             any()
         )
+        var requestCount = 0
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
+                requestCount++
+                val responseBody = firstAttemptBody?.takeIf { requestCount == 1 }?.invoke()
+                    ?: TestResponseBody(body, reportedLength, contentType)
                 Response.Builder()
                     .request(chain.request())
                     .protocol(Protocol.HTTP_1_1)
@@ -474,7 +650,7 @@ class SyncManagerM3uImporterTest {
                     .apply {
                         if (contentEncoding != null) header("Content-Encoding", contentEncoding)
                     }
-                    .body(TestResponseBody(body, reportedLength, contentType))
+                    .body(responseBody)
                     .build()
             }
             .build()
@@ -482,7 +658,7 @@ class SyncManagerM3uImporterTest {
             m3uParser = M3uParser(),
             okHttpClient = client,
             syncCatalogStore = store,
-            retryTransient = { operation -> operation() },
+            retryTransient = retryTransient,
             progress = { _, _, _ -> },
             emitProgress = { _, _ -> },
             sizeLimits = limits
@@ -527,6 +703,25 @@ class SyncManagerM3uImporterTest {
 
         override fun contentType(): MediaType? = mediaType
         override fun contentLength(): Long = reportedLength
+        override fun source(): BufferedSource = source
+    }
+
+    /** Serves [bytes], then fails the next read like a connection reset mid-body. */
+    private class FailingAfterBytesResponseBody(bytes: ByteArray) : ResponseBody() {
+        private val source = object : Source {
+            private val data = Buffer().write(bytes)
+
+            override fun read(sink: Buffer, byteCount: Long): Long {
+                if (data.exhausted()) throw IOException("connection reset")
+                return data.read(sink, byteCount)
+            }
+
+            override fun timeout(): Timeout = Timeout.NONE
+            override fun close() = Unit
+        }.buffer()
+
+        override fun contentType(): MediaType? = null
+        override fun contentLength(): Long = -1L
         override fun source(): BufferedSource = source
     }
 

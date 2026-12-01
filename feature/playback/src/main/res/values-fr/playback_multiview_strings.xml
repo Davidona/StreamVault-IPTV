@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Sévère</string>
     <string name="multiview_thermal_critical">Critique</string>
     <string name="multiview_low_memory_warning">La pression mémoire est élevée. Les emplacements supplémentaires restent en veille jusqu’à ce que la lecture se stabilise.</string>
+    <string name="multiview_controls_title">Commandes de l’écran partagé</string>
+    <string name="multiview_standby_active">Veille active</string>
+    <string name="multiview_presets_heading">Préréglages</string>
+    <string name="multiview_preset_label_count">Préréglage %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Choisissez une catégorie, puis une chaîne</string>
+    <string name="multiview_search_categories_hint">Rechercher des catégories…</string>
+    <string name="multiview_search_channels_hint">Rechercher des chaînes…</string>
+    <string name="multiview_no_categories">Aucune catégorie trouvée</string>
+    <string name="multiview_no_channels">Aucune chaîne trouvée</string>
+    <string name="multiview_replace_back">Retour</string>
+    <string name="multiview_held_provider_limit">Mis en attente par la limite de connexions du fournisseur (flux max. : %1$d).</string>
+    <string name="multiview_held_device_policy">Mis en attente par la politique « %1$s » de ce niveau d’appareil.</string>
+    <string name="multiview_throttled_thermal">La surchauffe a forcé l’écran partagé à mettre les emplacements supplémentaires en veille.</string>
+    <string name="multiview_throttled_load">La charge soutenue a forcé l’écran partagé à réduire les décodeurs actifs sur cet appareil.</string>
+    <string name="multiview_reco_thermal">L’appareil chauffe. Gardez l’écran partagé en mode « %1$s » et limitez la lecture active à %2$d emplacements.</string>
+    <string name="multiview_reco_load">La charge de décodage soutenue est élevée. Les emplacements en veille protègent les appareils Android TV d’entrée de gamme des saccades.</string>
+    <string name="multiview_reco_stabilizing">La lecture se stabilise. L’écran partagé réactivera davantage d’emplacements lorsque les images perdues et la mise en mémoire tampon se seront calmées.</string>
+    <string name="multiview_reco_healthy">La télémétrie est saine. Cet appareil supporte la charge actuelle de l’écran partagé.</string>
+    <string name="multiview_tier_low">Basse</string>
+    <string name="multiview_tier_mid">Moyenne</string>
+    <string name="multiview_tier_high">Haute</string>
 </resources>

@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.playback.R
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerError
 import kotlinx.coroutines.delay
@@ -80,44 +81,56 @@ internal suspend fun PlayerViewModel.isXtreamPlaybackSession(): Boolean {
 }
 
 internal fun PlayerViewModel.fallbackToPreviousChannel(reason: String): Boolean {
-    val fallbackIndex = previousChannelIndex
-    if (fallbackIndex in channelList.indices && fallbackIndex != currentChannelIndex) {
-        android.util.Log.w("PlayerVM", "Falling back to previous channel: $reason")
-        val savedPrevious = previousChannelIndex
-        changeChannel(fallbackIndex, isAutoFallback = true)
-        previousChannelIndex = savedPrevious
-        return true
-    }
-    return false
+    if (!hasLastChannel()) return false
+    val fallbackIndex = previousChannelIndexInList()
+    // Only revert inside the zapping list; an auto-revert never switches category on its own.
+    if (fallbackIndex == -1 || fallbackIndex == currentChannelIndex) return false
+    val fallbackChannel = channelList[fallbackIndex]
+    // Never revert onto a parentally locked channel without the PIN.
+    if (isChannelParentalLocked(fallbackChannel)) return false
+    android.util.Log.w("PlayerVM", "Falling back to previous channel: $reason")
+    val savedPrevious = previousChannel
+    changeChannel(fallbackIndex, isAutoFallback = true)
+    previousChannel = savedPrevious
+    return true
 }
+
+/**
+ * A zap target is stalled when it is stuck buffering, failed, or never got a stream: the engine
+ * was stopped for the zap (IDLE) and URL resolution or preparation did not produce a stream.
+ */
+internal fun isZapWatchdogStalled(state: PlaybackState, hasResolvedStream: Boolean): Boolean =
+    state == PlaybackState.BUFFERING ||
+        state == PlaybackState.ERROR ||
+        (state == PlaybackState.IDLE && !hasResolvedStream)
 
 internal fun PlayerViewModel.scheduleZapBufferWatchdog(targetIndex: Int) {
     if (!zapAutoRevertEnabled) return
     zapBufferWatchdogJob?.cancel()
+    // Track the channel, not its index: the playlist can re-emit in another order meanwhile.
+    val targetChannelId = channelList.getOrNull(targetIndex)?.id ?: return
     val requestVersion = prepareRequestVersion
     zapBufferWatchdogJob = playbackSessionScope(requestVersion)?.launch {
         repeat(15) {
             delay(1000)
             if (!isActivePlaybackSession(requestVersion)) return@launch
-            if (currentChannelIndex != targetIndex) return@launch
+            if (currentContentId != targetChannelId) return@launch
             val state = playerEngine.playbackState.value
             if (state == PlaybackState.READY || state == PlaybackState.ENDED) return@launch
         }
         if (!isActivePlaybackSession(requestVersion)) return@launch
-        val stillOnTarget = currentChannelIndex == targetIndex
+        val stillOnTarget = currentContentId == targetChannelId
         val state = playerEngine.playbackState.value
-        val stalled = state == PlaybackState.BUFFERING || state == PlaybackState.ERROR
+        val stalled = isZapWatchdogStalled(state, hasResolvedStream = currentResolvedPlaybackUrl.isNotBlank())
         if (stillOnTarget && stalled) {
             markStreamFailure(currentStreamUrl)
             setLastFailureReason("Channel timed out in buffering state")
             appendRecoveryAction("Buffer watchdog triggered")
             val recovered = fallbackToPreviousChannel("Channel timed out in buffering state")
             showPlayerNotice(
-                message = if (recovered) {
-                    "That channel stalled too long. Returned to the last channel."
-                } else {
-                    "That channel stalled too long. Try another source or open the guide."
-                },
+                message = appContext.getString(
+                    if (recovered) R.string.player_zap_stalled_returned else R.string.player_zap_stalled_try_other
+                ),
                 recoveryType = PlayerRecoveryType.BUFFER_TIMEOUT,
                 actions = buildRecoveryActions(PlayerRecoveryType.BUFFER_TIMEOUT)
             )

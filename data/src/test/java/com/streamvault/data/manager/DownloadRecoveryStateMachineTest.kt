@@ -42,7 +42,7 @@ class DownloadRecoveryStateMachineTest {
     }
 
     @Test
-    fun `bytes beyond last checkpoint restart instead of duplicating appended data`() {
+    fun `bytes beyond last checkpoint resume from the checkpoint after truncation`() {
         assertThat(
             planInterruptedDownload(
                 bytesWritten = 512L,
@@ -50,7 +50,44 @@ class DownloadRecoveryStateMachineTest {
                 supportsResume = true,
                 targetLength = 700L
             )
+        ).isEqualTo(InterruptedDownloadPlan.RESUME)
+        assertThat(resolveDownloadResumeOffset(512L, supportsResume = true, targetLength = 700L)).isEqualTo(512L)
+    }
+
+    @Test
+    fun `buffered output shorter than checkpoint resumes from the file length`() {
+        assertThat(
+            planInterruptedDownload(
+                bytesWritten = 512L,
+                totalBytes = 1_000L,
+                supportsResume = true,
+                targetLength = 300L
+            )
+        ).isEqualTo(InterruptedDownloadPlan.RESUME)
+        assertThat(resolveDownloadResumeOffset(512L, supportsResume = true, targetLength = 300L)).isEqualTo(300L)
+    }
+
+    @Test
+    fun `server without range support never resumes`() {
+        assertThat(
+            planInterruptedDownload(
+                bytesWritten = 512L,
+                totalBytes = 1_000L,
+                supportsResume = false,
+                targetLength = 700L
+            )
         ).isEqualTo(InterruptedDownloadPlan.RESTART)
+        assertThat(resolveDownloadResumeOffset(512L, supportsResume = false, targetLength = 700L)).isEqualTo(0L)
+    }
+
+    @Test
+    fun `file names drop control characters and edge dots and stay within the byte limit`() {
+        assertThat(sanitizeDownloadBaseName(" ..Movie:\nPart\u0007 2?.. ")).isEqualTo("Movie Part 2")
+        val sanitized = sanitizeDownloadBaseName("ф".repeat(300))
+        assertThat(sanitized.toByteArray(Charsets.UTF_8).size).isAtMost(200)
+        assertThat(sanitized).isEqualTo("ф".repeat(100))
+        assertThat(sanitizeDownloadBaseName("🎬".repeat(60), maxBytes = 10))
+            .isEqualTo("🎬".repeat(2))
     }
 
     @Test

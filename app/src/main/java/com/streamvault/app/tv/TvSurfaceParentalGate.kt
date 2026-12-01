@@ -1,0 +1,118 @@
+package com.streamvault.app.tv
+
+import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.repository.SeriesRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
+
+/**
+ * Parental filter for the system TV surfaces (Live Channels / TV input, Watch Next and the
+ * launcher Continue Watching row). It mirrors ExternalItemNavigationResolver: it reads raw
+ * catalogue protection and never inherits an in-app PIN unlock session.
+ */
+@Singleton
+open class TvSurfaceParentalGate @Inject constructor(
+    private val preferences: PreferencesRepository,
+    private val categories: CategoryRepository,
+    private val movies: MovieRepository,
+    private val series: SeriesRepository
+) {
+    /** Channels that may be published to, or tuned by, the TV input. */
+    open suspend fun filterChannels(providerId: Long, channels: List<Channel>): List<Channel> {
+        if (channels.isEmpty()) return channels
+        val rules = loadRules(providerId)
+        return channels.filter { rules.allowsChannel(it) }
+    }
+
+    open suspend fun allowsChannel(channel: Channel): Boolean =
+        loadRules(channel.providerId).allowsChannel(channel)
+
+    /**
+     * History rows that may appear on the home screen. Their links open through the external
+     * resolver, which always refuses protected items, so protection is enforced at every
+     * parental level here. Rows whose catalogue item cannot be found are dropped.
+     */
+    open suspend fun filterHistory(providerId: Long, history: List<PlaybackHistory>): List<PlaybackHistory> {
+        if (history.isEmpty()) return history
+        val rules = loadRules(providerId)
+        return history.filter { entry -> entry.providerId == providerId && rules.allowsHistory(entry) }
+    }
+
+    open suspend fun allowsHistory(history: PlaybackHistory): Boolean =
+        filterHistory(history.providerId, listOf(history)).isNotEmpty()
+
+    private suspend fun loadRules(providerId: Long): Rules = Rules(
+        providerId = providerId,
+        protectionEnabled = preferences.parentalControlLevel.first() > 0,
+        hiddenChannelIds = preferences.getHiddenChannelIds(providerId).first(),
+        hiddenCategoryIds = HIDDEN_CATEGORY_TYPES.associateWith { type ->
+            preferences.getHiddenCategoryIds(providerId, type).first()
+        },
+        categories = categories.getCategories(providerId).first()
+    )
+
+    private inner class Rules(
+        val providerId: Long,
+        val protectionEnabled: Boolean,
+        val hiddenChannelIds: Set<Long>,
+        val hiddenCategoryIds: Map<ContentType, Set<Long>>,
+        val categories: List<Category>
+    ) {
+        /** Hidden content is always excluded; locked content only while protection is on. */
+        fun allowsChannel(channel: Channel): Boolean {
+            if (channel.providerId != providerId) return false
+            if (channel.id in hiddenChannelIds) return false
+            if (channel.categoryId in hiddenCategoryIds[ContentType.LIVE].orEmpty()) return false
+            if (!protectionEnabled) return true
+            if (channel.isAdult || channel.isUserProtected) return false
+            // Channel rows carry their category's lock; a missing category row is not a lock.
+            return categoryAllows(ContentType.LIVE, channel.categoryId, allowMissing = true)
+        }
+
+        suspend fun allowsHistory(history: PlaybackHistory): Boolean = when (history.contentType) {
+            ContentType.MOVIE -> {
+                val movie = movies.getMovie(history.contentId)?.takeIf { it.providerId == providerId }
+                movie != null && !movie.isAdult && !movie.isUserProtected &&
+                    catalogueItemAllows(ContentType.MOVIE, movie.categoryId)
+            }
+            ContentType.SERIES, ContentType.SERIES_EPISODE -> {
+                val seriesId = if (history.contentType == ContentType.SERIES) {
+                    history.contentId
+                } else {
+                    history.seriesId?.takeIf { it > 0L }
+                        ?: series.getEpisodeById(history.contentId)?.takeIf { it.providerId == providerId }?.seriesId
+                }
+                val show = seriesId?.let { series.getSeriesById(it) }?.takeIf { it.providerId == providerId }
+                show != null && !show.isAdult && !show.isUserProtected &&
+                    catalogueItemAllows(ContentType.SERIES, show.categoryId)
+            }
+            ContentType.LIVE, ContentType.VOD -> false
+        }
+
+        private fun catalogueItemAllows(type: ContentType, categoryId: Long?): Boolean {
+            if (categoryId in hiddenCategoryIds[type].orEmpty()) return false
+            return categoryAllows(type, categoryId)
+        }
+
+        private fun categoryAllows(type: ContentType, categoryId: Long?, allowMissing: Boolean = false): Boolean {
+            if (categoryId == null) return true
+            val stored = categories.filter { it.id == categoryId }
+            val category = stored.firstOrNull { it.type == type }
+                ?: stored.firstOrNull { type != ContentType.LIVE && it.type == ContentType.VOD }
+                ?: return allowMissing
+            if (category.type != type && categoryId in hiddenCategoryIds[category.type].orEmpty()) return false
+            return !category.isAdult && !category.isUserProtected
+        }
+    }
+
+    private companion object {
+        val HIDDEN_CATEGORY_TYPES = listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES, ContentType.VOD)
+    }
+}

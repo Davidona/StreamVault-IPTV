@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Päivitä</string>
     <string name="plugins_save_configuration">Tallenna</string>
 <string name="welcome_dont_ask_again">Älä kysy uudelleen</string>
+    <string name="downloads_delete_failed">Latausta ei voitu poistaa.</string>
+    <string name="downloads_resume_failed">Latausta ei voitu jatkaa.</string>
+    <string name="download_folder_permission_failed">Tämän kansion käyttöoikeutta ei voitu säilyttää. Valitse toinen kansio.</string>
+    <string name="plugins_install_url_dialog_subtitle">Anna suora APK-URL. StreamVault lataa sen ja avaa asennusohjelman.</string>
+    <string name="plugins_apk_url_label">Laajennuksen APK-URL</string>
+    <string name="plugins_installing">Asennetaan...</string>
+    <string name="plugins_download_and_install">Lataa ja asenna</string>
+    <string name="plugins_settings_need_attention">Joitakin laajennuksen asetuksia on tarkistettava ennen tallennusta.</string>
+    <string name="plugins_actions_title">Toiminnot</string>
+    <string name="plugins_enter_apk_url">Anna ensin laajennuksen APK-URL</string>
+    <string name="plugins_preparing_installer">Valmistellaan laajennuksen asennusohjelmaa...</string>
+    <string name="plugins_preparing_apk">Valmistellaan valittua APK:ta...</string>
+    <string name="plugins_installer_opened">Laajennuksen asennusohjelma avattu</string>
+    <string name="plugins_activating">Otetaan käyttöön: %1$s...</string>
+    <string name="plugins_deactivating">Poistetaan käytöstä: %1$s...</string>
+    <string name="plugins_review_settings">Tarkista korostetut laajennuksen asetukset</string>
+    <string name="plugins_operation_running">Laajennuksen toiminto on vielä käynnissä</string>
 </resources>

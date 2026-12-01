@@ -203,7 +203,13 @@ internal fun PluginsContent(
                             )
                         }
                         uiState.syncProgress?.let {
-                            Text(text = it, style = MaterialTheme.typography.bodySmall, color = AppColors.Brand)
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AppColors.TextPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(400.dp),
@@ -497,9 +503,11 @@ private fun PluginConfigurationHeader(
         }
         if (configuration.validationErrors.isNotEmpty()) {
             Text(
-                text = "Some plugin settings need attention before saving.",
+                text = stringResource(R.string.plugins_settings_need_attention),
                 style = MaterialTheme.typography.bodySmall,
-                color = AppColors.Live
+                color = AppColors.Live,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -742,9 +750,11 @@ private fun PluginConfigurationActions(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            text = "Actions",
+            text = stringResource(R.string.plugins_actions_title),
             style = MaterialTheme.typography.titleSmall,
-            color = AppColors.TextPrimary
+            color = AppColors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Row(
             modifier = Modifier

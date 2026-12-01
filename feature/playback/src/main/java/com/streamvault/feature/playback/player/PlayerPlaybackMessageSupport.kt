@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.model.Channel
+import com.streamvault.feature.playback.R
 import java.util.Locale
 
 internal fun isAuthExpiryPlaybackError(message: String?): Boolean {
@@ -19,29 +20,29 @@ internal fun resolveCatchUpFailureMessage(
     channel: Channel?,
     archiveRequested: Boolean,
     programHasArchive: Boolean
-): String {
+): UiMessage {
     if (!archiveRequested || channel == null) {
-        return "Catch-up playback needs a valid live channel context."
+        return UiMessage.of(R.string.player_catchup_needs_channel)
     }
     val archiveCapability = channel.archivePlaybackCapability()
     return when {
         !archiveCapability.advertisedByProvider && !programHasArchive ->
-            "This channel does not advertise archive support on the current provider."
+            UiMessage.of(R.string.player_catchup_no_archive)
         !archiveCapability.canBuildReplayCandidate ->
-            "The provider advertises catch-up, but did not expose enough replay metadata for this channel."
+            UiMessage.of(R.string.player_catchup_missing_metadata)
         else ->
-            "Replay is unavailable for the selected program right now."
+            UiMessage.of(R.string.player_catchup_unavailable_now)
     }
 }
 
 internal fun resolvePlaybackFormatLabel(
     currentResolvedPlaybackUrl: String,
     currentStreamUrl: String
-): String {
+): String? {
     val url = currentResolvedPlaybackUrl.ifBlank { currentStreamUrl }.lowercase(Locale.ROOT)
     return when {
         url.contains("ext=m3u8") || url.endsWith(".m3u8") -> "HLS"
         url.contains("ext=ts") || url.endsWith(".ts") -> "TS"
-        else -> "stream"
+        else -> null
     }
 }

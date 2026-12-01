@@ -24,6 +24,7 @@ internal object PreferenceBackupRegistry {
         "default_live_channel_order", "hide_decorative_live_rows", "live_channel_numbering_mode", "live_channel_grouping_mode",
         "grouped_channel_label_mode", "live_variant_preference_mode", "live_variant_selections",
         "vod_view_mode", "vod_type_badge_as_icon", "vod_infinite_scroll", "vod_portal_search",
+        "movie_featured_mode", "series_featured_mode",
         "show_trakt_trending_movies", "show_trakt_popular_movies", "show_trakt_trending_series",
         "show_trakt_popular_series", "trakt_scrobbling_enabled", "trakt_history_sync_enabled",
         "vod_category_load_mode", "vod_duplicate_handling_mode",
@@ -53,10 +54,11 @@ internal object PreferenceBackupRegistry {
         "player_ethernet_max_video_bitrate_bps", "player_timeshift_enabled", "player_timeshift_depth_minutes",
         "player_timeshift_backend", "default_stop_playback_timer_minutes",
         "default_idle_standby_timer_minutes", "guide_scheduled_only", "xtream_text_classification",
-        "xtream_base64_text_compatibility", "zap_auto_revert", "prevent_standby_during_playback",
+        "xtream_base64_text_compatibility", "zap_auto_revert", "invert_live_zap_direction",
+        "prevent_standby_during_playback",
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
-        "max_concurrent_streams", "automatic_sync_defaults"
+        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback"
     )
     private val deviceBoundStorageKeys = setOf(
         "download_tree_uri",
@@ -117,6 +119,7 @@ internal object PreferenceBackupRegistry {
         "showLiveSourceSwitcher", "showFavoritesCategory", "showAllChannelsCategory", "showRecentChannelsCategory",
         "defaultLiveChannelOrder", "hideDecorativeLiveRows", "liveChannelNumberingMode", "liveChannelGroupingMode", "groupedChannelLabelMode",
         "liveVariantPreferenceMode", "vodViewMode", "vodTypeBadgeAsIcon", "vodInfiniteScroll", "vodPortalSearch",
+        "movieFeaturedMode", "seriesFeaturedMode",
         "showTraktTrendingMovies", "showTraktPopularMovies", "showTraktTrendingSeries", "showTraktPopularSeries",
         "traktScrobblingEnabled", "traktHistorySyncEnabled",
         "vodCategoryLoadMode",
@@ -137,8 +140,8 @@ internal object PreferenceBackupRegistry {
         "playerTimeshiftEnabled", "playerTimeshiftDepthMinutes", "playerTimeshiftBackend",
         "defaultStopPlaybackTimerMinutes", "defaultIdleStandbyTimerMinutes", "preventStandbyDuringPlayback",
         "playerRefreshRateMatchingEnabled",
-        "zapAutoRevert", "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
-        "recordingWifiOnly", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
+        "zapAutoRevert", "invertLiveZapDirection", "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
+        "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
         "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
         "guideScheduledOnly", "guideAnchorTime"

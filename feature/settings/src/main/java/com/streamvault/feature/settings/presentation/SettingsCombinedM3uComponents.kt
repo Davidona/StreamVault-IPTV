@@ -286,7 +286,8 @@ public fun CreateCombinedM3uDialog(
     var name by rememberSaveable { mutableStateOf("") }
     var selectedProviderIds by rememberSaveable { mutableStateOf(setOf<Long>()) }
     val m3uProviders = remember(providers) { providers.filter { it.type == ProviderType.M3U } }
-    val effectiveName = remember(name, selectedProviderIds, m3uProviders) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val effectiveName = remember(name, selectedProviderIds, m3uProviders, context) {
         val manualName = name.trim()
         if (manualName.isNotBlank()) {
             manualName
@@ -294,9 +295,15 @@ public fun CreateCombinedM3uDialog(
             val selectedProviders = m3uProviders.filter { it.id in selectedProviderIds }
             when {
                 selectedProviders.isEmpty() -> ""
-                selectedProviders.size == 1 -> "${selectedProviders.first().name} Mix"
-                selectedProviders.size == 2 -> "${selectedProviders[0].name} + ${selectedProviders[1].name}"
-                else -> "${selectedProviders.first().name} + ${selectedProviders.size - 1} More"
+                selectedProviders.size == 1 ->
+                    context.getString(R.string.settings_combined_name_mix, selectedProviders.first().name)
+                selectedProviders.size == 2 ->
+                    context.getString(R.string.settings_combined_name_pair, selectedProviders[0].name, selectedProviders[1].name)
+                else -> context.getString(
+                    R.string.settings_combined_name_more,
+                    selectedProviders.first().name,
+                    selectedProviders.size - 1
+                )
             }
         }
     }
@@ -511,7 +518,7 @@ private fun ProviderChip(
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyMedium, color = OnSurface)
             Text(
-                if (isActive) "$subtitle • Active" else subtitle,
+                if (isActive) stringResource(R.string.settings_combined_provider_active_suffix, subtitle) else subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (isActive) Primary else OnSurfaceDim
             )

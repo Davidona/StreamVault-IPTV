@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Nogle indstillinger for rækkefølgen af direkte tv kunne ikke gendannes.</string>
+    <string name="recording_failure_channel_name">Mislykkede optagelser</string>
+    <string name="recording_failure_channel_description">Underretninger, når en planlagt optagelse mislykkes</string>
+    <string name="recording_failure_title">Optagelsen mislykkedes: %1$s</string>
+    <string name="recording_failure_stream_ended">Streamen sluttede, før optagelsen skulle være færdig.</string>
+    <string name="recording_failure_network">Forbindelsen til streamen blev tabt eller er utilgængelig.</string>
+    <string name="recording_failure_storage">Der var ikke nok ledig plads, eller der kunne ikke skrives til optagelsesplaceringen.</string>
+    <string name="recording_failure_access">Udbyderen afviste adgang til streamen, eller linket til streamen er udløbet.</string>
+    <string name="recording_failure_unsupported">Denne stream er beskyttet eller har et format, der ikke kan optages.</string>
+    <string name="recording_failure_conflict">En anden optagelse overlapper med denne.</string>
+    <string name="recording_failure_provider_limit">Udbyderens forbindelsesgrænse er nået.</string>
+    <string name="recording_failure_unknown">Optagelsen stoppede på grund af en uventet fejl.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Optagelser i gang: %1$d</string>
+    <string name="recording_service_starting">Starter optagelsestjenesten</string>
+    <string name="recording_service_preparing">Forbereder optagelsestjenesten</string>
+    <string name="recording_service_channel_description">Status for aktive optagelser og planlægning</string>
+    <string name="reminder_channel_name">Programpåmindelser</string>
+    <string name="reminder_channel_description">Underretninger, før planlagte live-programmer starter</string>
+    <string name="reminder_notification_title">Starter snart: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s starter nu.</string>
+    <string name="reminder_notification_starts_in">%1$s starter om %2$d min.</string>
+    <string name="recording_time_limit_title">Optagelsen stoppede for tidligt: %1$s</string>
+    <string name="recording_time_limit_body_kept">Androids daglige grænse på 6 timer for optagelse i baggrunden blev nået. Den del, der er optaget indtil nu, er bevaret.</string>
+    <string name="recording_time_limit_body_empty">Androids daglige grænse på 6 timer for optagelse i baggrunden blev nået, før noget blev optaget.</string>
 </resources>

@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Non è stato possibile ripristinare alcune impostazioni di ordinamento dei canali TV in diretta.</string>
+    <string name="recording_failure_channel_name">Registrazioni non riuscite</string>
+    <string name="recording_failure_channel_description">Avvisi quando una registrazione programmata non riesce</string>
+    <string name="recording_failure_title">Registrazione non riuscita: %1$s</string>
+    <string name="recording_failure_stream_ended">Lo stream è terminato prima della fine prevista della registrazione.</string>
+    <string name="recording_failure_network">La connessione allo stream è stata persa o non è disponibile.</string>
+    <string name="recording_failure_storage">Spazio libero insufficiente o impossibile scrivere nella posizione di registrazione.</string>
+    <string name="recording_failure_access">Il fornitore ha negato l\'accesso allo stream oppure il link dello stream è scaduto.</string>
+    <string name="recording_failure_unsupported">Questo stream è protetto o in un formato che non può essere registrato.</string>
+    <string name="recording_failure_conflict">Un\'altra registrazione si sovrappone a questa.</string>
+    <string name="recording_failure_provider_limit">È stato raggiunto il limite di connessioni del fornitore.</string>
+    <string name="recording_failure_unknown">La registrazione si è interrotta a causa di un errore imprevisto.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Registrazioni in corso: %1$d</string>
+    <string name="recording_service_starting">Avvio del servizio di registrazione</string>
+    <string name="recording_service_preparing">Preparazione del servizio di registrazione</string>
+    <string name="recording_service_channel_description">Stato delle registrazioni attive e della programmazione</string>
+    <string name="reminder_channel_name">Promemoria programmi</string>
+    <string name="reminder_channel_description">Avvisi prima dell\'inizio dei programmi in diretta programmati</string>
+    <string name="reminder_notification_title">In arrivo: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s inizia ora.</string>
+    <string name="reminder_notification_starts_in">%1$s inizia tra %2$d min.</string>
+    <string name="recording_time_limit_title">Registrazione interrotta in anticipo: %1$s</string>
+    <string name="recording_time_limit_body_kept">È stato raggiunto il limite giornaliero di Android di 6 ore per la registrazione in background. La parte registrata finora è stata conservata.</string>
+    <string name="recording_time_limit_body_empty">Il limite giornaliero di Android di 6 ore per la registrazione in background è stato raggiunto prima che venisse registrato qualcosa.</string>
 </resources>

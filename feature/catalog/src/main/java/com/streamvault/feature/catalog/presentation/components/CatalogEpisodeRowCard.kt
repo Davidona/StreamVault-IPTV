@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.localization.episodeDisplayName
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -286,10 +287,9 @@ fun LiveChannelRowSurface(
             focusedContainerColor = AppColors.SurfaceEmphasis
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, AppColors.Outline), shape = BrowseShapes.Control),
             focusedBorder = Border(
                 border = BorderStroke(
-                    width = if (isDragging) 4.dp else FocusSpec.BorderWidth,
+                    width = if (isDragging) 4.dp else FocusSpec.SelectableRingWidth,
                     color = if (isDragging) AppColors.Warning else AppColors.Focus
                 ),
                 shape = BrowseShapes.Control
@@ -411,7 +411,7 @@ fun EpisodeRowCard(
                 if (displayUrl != null) {
                     AsyncImage(
                         model = rememberCrossfadeImageModel(displayUrl),
-                        contentDescription = episode.title,
+                        contentDescription = episodeDisplayName(episode.title, episode.episodeNumber),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
@@ -439,7 +439,7 @@ fun EpisodeRowCard(
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(
-                    text = episode.title,
+                    text = episodeDisplayName(episode.title, episode.episodeNumber),
                     style = MaterialTheme.typography.titleMedium,
                     color = AppColors.TextPrimary,
                     maxLines = 1,

@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">רענון</string>
     <string name="plugins_save_configuration">שמירה</string>
 <string name="welcome_dont_ask_again">לא לשאול אותי שוב</string>
+    <string name="downloads_delete_failed">לא ניתן למחוק את ההורדה.</string>
+    <string name="downloads_resume_failed">לא ניתן לחדש את ההורדה.</string>
+    <string name="download_folder_permission_failed">לא ניתן לשמור את הגישה לתיקייה הזו. בחרו תיקייה אחרת.</string>
+    <string name="plugins_install_url_dialog_subtitle">הזינו את כתובת ה-URL הישירה של ה-APK. StreamVault יוריד אותו ויפתח את המתקין.</string>
+    <string name="plugins_apk_url_label">כתובת APK של התוסף</string>
+    <string name="plugins_installing">מתקין...</string>
+    <string name="plugins_download_and_install">הורד והתקן</string>
+    <string name="plugins_settings_need_attention">יש לבדוק חלק מהגדרות התוסף לפני השמירה.</string>
+    <string name="plugins_actions_title">פעולות</string>
+    <string name="plugins_enter_apk_url">הזינו תחילה כתובת APK של תוסף</string>
+    <string name="plugins_preparing_installer">מכין את מתקין התוסף...</string>
+    <string name="plugins_preparing_apk">מכין את ה-APK שנבחר...</string>
+    <string name="plugins_installer_opened">מתקין התוסף נפתח</string>
+    <string name="plugins_activating">מפעיל את %1$s...</string>
+    <string name="plugins_deactivating">משבית את %1$s...</string>
+    <string name="plugins_review_settings">בדקו את הגדרות התוסף המסומנות</string>
+    <string name="plugins_operation_running">פעולת התוסף עדיין רצה</string>
 </resources>

@@ -4,19 +4,21 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
+import com.streamvault.feature.provider.R
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 @Composable
 internal fun ProviderSetupCompletionLayer(
     uiState: ProviderSetupState,
-    knownLocalM3uUrls: Set<String>,
+    knownLocalM3uUrls: Set<String>?,
     selectedM3uUrl: String,
     filesDir: java.io.File,
     onProviderAdded: () -> Unit,
@@ -34,19 +36,22 @@ internal fun ProviderSetupCompletionLayer(
             if (uiState.completionWarning != null) {
                 Toast.makeText(
                     context,
-                    "Provider saved. Sync will resume in background.",
+                    context.getString(R.string.setup_provider_saved_resume),
                     Toast.LENGTH_LONG
                 ).show()
             }
             val previousLocal = uiState.m3uUrl.takeIf { it.startsWith("file://") }
             val selectedLocal = selectedM3uUrl.takeIf { it.startsWith("file://") }
-            val protectedUris = buildSet {
-                knownLocalM3uUrls.forEach { knownUri ->
-                    if (knownUri != previousLocal || previousLocal == selectedLocal) add(knownUri)
+            // Saved providers not loaded yet (null): skip cleanup rather than delete referenced files.
+            if (knownLocalM3uUrls != null) {
+                val protectedUris = buildSet {
+                    knownLocalM3uUrls.forEach { knownUri ->
+                        if (knownUri != previousLocal || previousLocal == selectedLocal) add(knownUri)
+                    }
+                    selectedLocal?.let(::add)
                 }
-                selectedLocal?.let(::add)
+                cleanupImportedFiles(filesDir, protectedUris, 20)
             }
-            cleanupImportedFiles(filesDir, protectedUris, 20)
             lifecycle.awaitResumedForProviderSetup()
             onProviderAdded()
         }
@@ -54,19 +59,22 @@ internal fun ProviderSetupCompletionLayer(
 
     if (uiState.pendingCombinedAttachProfileId != null) {
         PremiumDialog(
-            title = "Add Playlist To Combined M3U?",
-            subtitle = "Add ${uiState.createdProviderName ?: "this playlist"} to " +
-                "${uiState.pendingCombinedAttachProfileName ?: "the active combined source"} " +
-                "and keep that combined source active for Live TV?",
+            title = stringResource(R.string.setup_combined_attach_title),
+            subtitle = stringResource(
+                R.string.setup_combined_attach_body,
+                uiState.createdProviderName ?: stringResource(R.string.setup_combined_attach_default_playlist),
+                uiState.pendingCombinedAttachProfileName
+                    ?: stringResource(R.string.setup_combined_attach_default_source)
+            ),
             onDismissRequest = onSkipCreatedProviderCombinedAttach,
             content = {},
             footer = {
                 PremiumDialogFooterButton(
-                    label = "Not Now",
+                    label = stringResource(R.string.setup_combined_attach_not_now),
                     onClick = onSkipCreatedProviderCombinedAttach
                 )
                 PremiumDialogFooterButton(
-                    label = "Add To Combined",
+                    label = stringResource(R.string.setup_combined_attach_confirm),
                     onClick = onAttachCreatedProvider,
                     emphasized = true
                 )

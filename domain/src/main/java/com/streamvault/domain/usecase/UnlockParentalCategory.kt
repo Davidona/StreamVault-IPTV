@@ -24,9 +24,21 @@ class UnlockParentalCategory @Inject constructor(
         }
         val verified = parentalPinVerifier.verifyParentalPin(command.pin)
         if (!verified) {
-            return Result.error("Incorrect PIN")
+            val lockoutRemainingMs = parentalPinVerifier.parentalPinLockoutRemainingMs()
+            if (lockoutRemainingMs > 0L) {
+                return Result.error(
+                    LOCKED_OUT_MESSAGE,
+                    ParentalPinLockedOutException(lockoutRemainingMs)
+                )
+            }
+            return Result.error(INCORRECT_PIN_MESSAGE)
         }
         parentalControlManager.unlockCategory(command.providerId, command.categoryId)
         return Result.success(Unit)
+    }
+
+    companion object {
+        const val INCORRECT_PIN_MESSAGE = "Incorrect PIN"
+        const val LOCKED_OUT_MESSAGE = "Too many incorrect PINs"
     }
 }

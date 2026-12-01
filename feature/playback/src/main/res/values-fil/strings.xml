@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Payagan ang mga alarm at paalala para sa StreamVault sa mga setting ng Android, pagkatapos ay subukang mag-record muli.</string>
+    <string name="player_conn_zap_title">Ginagamit ng recording ang nag-iisa mong koneksyon</string>
+    <string name="player_conn_zap_title_limit">Ginagamit ng recording ang limitasyon mo sa koneksyon</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Nire-record ngayon: %1$s. Pinapayagan ng account mo ang %2$d koneksyon, kaya ihihinto ng panonood ng %3$s ang recording.</item>
+        <item quantity="other">Nire-record ngayon: %1$s. Pinapayagan ng account mo ang %2$d koneksyon, kaya ihihinto ng panonood ng %3$s ang recording.</item>
+    </plurals>
+    <string name="player_conn_stay">Manatili sa %1$s</string>
+    <string name="player_conn_zap_switch">Lumipat at ihinto ang recording</string>
+    <string name="player_conn_record_title">May ibang channel na gumagamit ng koneksyon mo</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Pinapayagan ng account mo ang %1$d koneksyon at pinapanood mo ang %2$s. Para i-record ang %3$s, kailangang lumipat ng player doon.</item>
+        <item quantity="other">Pinapayagan ng account mo ang %1$d koneksyon at pinapanood mo ang %2$s. Para i-record ang %3$s, kailangang lumipat ng player doon.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Lumipat sa %1$s at mag-record</string>
+    <string name="player_conn_cancel">Kanselahin</string>
+    <string name="player_conn_sched_title">Magsisimula ang recording ng %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Pinapayagan ng account mo ang %1$d koneksyon at pinapanood mo ang %2$s. Lumipat sa %3$s para i-record ito, o ipagpatuloy ang panonood at laktawan ang recording na ito.</item>
+        <item quantity="other">Pinapayagan ng account mo ang %1$d koneksyon at pinapanood mo ang %2$s. Lumipat sa %3$s para i-record ito, o ipagpatuloy ang panonood at laktawan ang recording na ito.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Ituloy ang panonood ng %1$s</string>
+    <string name="player_conn_sched_countdown">Lilipat sa loob ng %1$d s</string>
+    <string name="player_conn_other_channel">ibang channel</string>
 </resources>

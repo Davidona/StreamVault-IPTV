@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Tietoturva: Pariliitos lähettää kirjautumistiedot salaamattomina lähiverkkosi kautta. Käytä vain luotettua yksityistä Wi-Fi-verkkoa.</string>
     <string name="stremio_phone_qr_complete">Lisätty</string>
     <string name="stremio_phone_qr_error">Virhe</string>
+    <string name="stremio_phone_qr_expired">Tämä QR-koodi on vanhentunut. Näytä uusi koodi jatkaaksesi.</string>
     <string name="stremio_item_videos">Videot</string>
     <string name="stremio_guide">Ohjelmaopas</string>
     <string name="stremio_today">Tänään</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Yhdistä käynnissä oleva Stremio Service toistaaksesi pakkausarkistoja, FTP:tä ja Usenetia.</string>
     <string name="stremio_service_required">Määritä Stremio Service.</string>
     <string name="stremio_service_save">Tallenna</string>
+    <string name="stremio_parental_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
+    <string name="stremio_parental_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
 </resources>

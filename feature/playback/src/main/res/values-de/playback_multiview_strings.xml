@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Schwerwiegend</string>
     <string name="multiview_thermal_critical">Kritisch</string>
     <string name="multiview_low_memory_warning">Der Speicherdruck ist hoch. Zusätzliche Steckplätze bleiben im Standby-Modus, bis sich die Wiedergabe stabilisiert.</string>
+    <string name="multiview_controls_title">Steuerung für geteilten Bildschirm</string>
+    <string name="multiview_standby_active">Standby aktiv</string>
+    <string name="multiview_presets_heading">Voreinstellungen</string>
+    <string name="multiview_preset_label_count">Voreinstellung %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Wähle eine Kategorie und dann einen Sender</string>
+    <string name="multiview_search_categories_hint">Kategorien durchsuchen…</string>
+    <string name="multiview_search_channels_hint">Sender durchsuchen…</string>
+    <string name="multiview_no_categories">Keine Kategorien gefunden</string>
+    <string name="multiview_no_channels">Keine Sender gefunden</string>
+    <string name="multiview_replace_back">Zurück</string>
+    <string name="multiview_held_provider_limit">Wegen des Verbindungslimits des Anbieters zurückgehalten (max. Streams: %1$d).</string>
+    <string name="multiview_held_device_policy">Durch die Richtlinie „%1$s“ für diese Geräteklasse zurückgehalten.</string>
+    <string name="multiview_throttled_thermal">Wegen thermischer Belastung hält der geteilte Bildschirm zusätzliche Plätze im Standby.</string>
+    <string name="multiview_throttled_load">Durch anhaltende Last hat der geteilte Bildschirm die aktiven Decoder auf diesem Gerät reduziert.</string>
+    <string name="multiview_reco_thermal">Das Gerät ist thermisch belastet. Lasse den geteilten Bildschirm im Modus „%1$s“ und begrenze die aktive Wiedergabe auf %2$d Plätze.</string>
+    <string name="multiview_reco_load">Die anhaltende Decodier-Last ist hoch. Standby-Plätze schützen schwächere Android-TV-Geräte vor Ruckeln.</string>
+    <string name="multiview_reco_stabilizing">Die Wiedergabe stabilisiert sich. Der geteilte Bildschirm aktiviert wieder mehr Plätze, sobald sich ausgelassene Frames und Pufferung beruhigt haben.</string>
+    <string name="multiview_reco_healthy">Die Laufzeitdaten sind unauffällig. Dieses Gerät kommt mit der aktuellen Last des geteilten Bildschirms zurecht.</string>
+    <string name="multiview_tier_low">Niedrig</string>
+    <string name="multiview_tier_mid">Mittel</string>
+    <string name="multiview_tier_high">Hoch</string>
 </resources>

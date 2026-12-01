@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Severe</string>
     <string name="multiview_thermal_critical">Critical</string>
     <string name="multiview_low_memory_warning">Memory pressure is high. Extra slots stay in standby until playback stabilizes.</string>
+    <string name="multiview_controls_title">Split Screen Controls</string>
+    <string name="multiview_standby_active">Standby active</string>
+    <string name="multiview_presets_heading">Presets</string>
+    <string name="multiview_preset_label_count">Preset %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Choose a category, then pick a channel</string>
+    <string name="multiview_search_categories_hint">Search categories…</string>
+    <string name="multiview_search_channels_hint">Search channels…</string>
+    <string name="multiview_no_categories">No categories found</string>
+    <string name="multiview_no_channels">No channels found</string>
+    <string name="multiview_replace_back">Back</string>
+    <string name="multiview_held_provider_limit">Held back by the provider connection limit (max streams: %1$d).</string>
+    <string name="multiview_held_device_policy">Held back by the %1$s policy on this device tier.</string>
+    <string name="multiview_throttled_thermal">Thermal pressure forced Split Screen to hold extra slots in standby.</string>
+    <string name="multiview_throttled_load">Sustained load forced Split Screen to reduce active decoders on this device.</string>
+    <string name="multiview_reco_thermal">Device is under thermal pressure. Keep Split Screen in %1$s mode and limit active playback to %2$d slots.</string>
+    <string name="multiview_reco_load">Sustained decode load is high. Standby slots will protect lower-end Android TV devices from stutter.</string>
+    <string name="multiview_reco_stabilizing">Playback is stabilizing. Split Screen will restore more active slots when dropped frames and buffering settle down.</string>
+    <string name="multiview_reco_healthy">Runtime telemetry is healthy. This device can keep up with the current Split Screen load.</string>
+    <string name="multiview_tier_low">Low</string>
+    <string name="multiview_tier_mid">Mid</string>
+    <string name="multiview_tier_high">High</string>
 </resources>

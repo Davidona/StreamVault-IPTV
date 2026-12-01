@@ -66,14 +66,34 @@ fun compareVersionNamesStatic(left: String, right: String): Int {
     val leftParts = left.removePrefix("v").split('.')
     val rightParts = right.removePrefix("v").split('.')
     val length = max(leftParts.size, rightParts.size)
+    // Leading digits only, so a suffix such as "7-debug" still reads as 7 (not 0, which made a
+    // 1.2.7-debug build offer 1.2.6 as an update).
+    fun part(parts: List<String>, index: Int): Int =
+        parts.getOrNull(index)?.trim()?.takeWhile(Char::isDigit)?.toIntOrNull() ?: 0
     for (index in 0 until length) {
-        val leftValue = leftParts.getOrNull(index)?.toIntOrNull() ?: 0
-        val rightValue = rightParts.getOrNull(index)?.toIntOrNull() ?: 0
+        val leftValue = part(leftParts, index)
+        val rightValue = part(rightParts, index)
         if (leftValue != rightValue) {
             return leftValue.compareTo(rightValue)
         }
     }
     return 0
+}
+
+/**
+ * A downloaded update APK is stale once the running build is at least as new: an older
+ * versionCode, or the same versionCode downloaded before the current install (it was the
+ * APK that was just installed). Unreadable APKs are left to the normal install path.
+ */
+fun isDownloadedApkStale(
+    apkVersionCode: Long?,
+    apkModifiedAtMs: Long,
+    currentVersionCode: Long,
+    currentInstalledAtMs: Long
+): Boolean {
+    if (apkVersionCode == null) return false
+    if (apkVersionCode < currentVersionCode) return true
+    return apkVersionCode == currentVersionCode && apkModifiedAtMs <= currentInstalledAtMs
 }
 
 fun isLatestAppUpdateDownloaded(
@@ -96,7 +116,8 @@ fun latestAppUpdateAction(
     }
 
     val latestDownloaded = isLatestAppUpdateDownloaded(latestVersionName, downloadState)
-    if (latestDownloaded) {
+    // A downloaded APK of the version already running must not be offered for install again.
+    if (latestDownloaded && isUpdateAvailable) {
         return if (downloadState.installPermissionRequired) {
             AppUpdateActionState.InstallPermissionRequired
         } else {

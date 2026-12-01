@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import com.streamvault.player.PlaybackState
 
@@ -44,10 +45,33 @@ internal fun PlayerLifecycleHost(
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (currentPictureInPictureMode) {
+        // Read the window state now: the Compose copy only refreshes on the next recomposition,
+        // and a stopping activity may not draw another frame (swiping PiP away left audio on).
+        val inPictureInPicture = playbackPlatformHost?.pictureInPictureMode?.value ?: currentPictureInPictureMode
+        if (inPictureInPicture) {
             viewModel.closeOverlays()
         } else {
             viewModel.onAppBackgrounded()
+        }
+    }
+
+    // Some Android versions deliver ON_STOP while the window is still in PiP and only then leave
+    // PiP (dismissed window). Pause when PiP ends while the activity is already stopped.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(playbackPlatformHost, lifecycleOwner) {
+        val pipMode = playbackPlatformHost?.pictureInPictureMode ?: return@LaunchedEffect
+        var wasInPictureInPicture = pipMode.value
+        pipMode.collect { inPictureInPicture ->
+            if (
+                shouldPauseAfterPictureInPictureExit(
+                    wasInPictureInPicture = wasInPictureInPicture,
+                    inPictureInPicture = inPictureInPicture,
+                    activityStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                )
+            ) {
+                viewModel.onAppBackgrounded()
+            }
+            wasInPictureInPicture = inPictureInPicture
         }
     }
 
@@ -73,3 +97,10 @@ internal fun PlayerLifecycleHost(
         }
     }
 }
+
+/** PiP ended (window dismissed) after the activity stopped: nothing visible is playing any more. */
+internal fun shouldPauseAfterPictureInPictureExit(
+    wasInPictureInPicture: Boolean,
+    inPictureInPicture: Boolean,
+    activityStarted: Boolean
+): Boolean = wasInPictureInPicture && !inPictureInPicture && !activityStarted

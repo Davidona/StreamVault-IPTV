@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">गंभीर</string>
     <string name="multiview_thermal_critical">अति गंभीर</string>
     <string name="multiview_low_memory_warning">मेमोरी पर दबाव अधिक है। प्लेबैक स्थिर होने तक अतिरिक्त स्लॉट स्टैंडबाय में रहेंगे।</string>
+    <string name="multiview_controls_title">स्प्लिट स्क्रीन नियंत्रण</string>
+    <string name="multiview_standby_active">स्टैंडबाय सक्रिय</string>
+    <string name="multiview_presets_heading">प्रीसेट</string>
+    <string name="multiview_preset_label_count">प्रीसेट %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">पहले श्रेणी चुनें, फिर चैनल</string>
+    <string name="multiview_search_categories_hint">श्रेणियाँ खोजें…</string>
+    <string name="multiview_search_channels_hint">चैनल खोजें…</string>
+    <string name="multiview_no_categories">कोई श्रेणी नहीं मिली</string>
+    <string name="multiview_no_channels">कोई चैनल नहीं मिला</string>
+    <string name="multiview_replace_back">वापस</string>
+    <string name="multiview_held_provider_limit">प्रदाता की कनेक्शन सीमा के कारण रोका गया (अधिकतम स्ट्रीम: %1$d)।</string>
+    <string name="multiview_held_device_policy">इस डिवाइस स्तर की “%1$s” नीति के कारण रोका गया।</string>
+    <string name="multiview_throttled_thermal">थर्मल दबाव के कारण स्प्लिट स्क्रीन को अतिरिक्त स्लॉट स्टैंडबाय में रखने पड़े।</string>
+    <string name="multiview_throttled_load">लगातार लोड के कारण स्प्लिट स्क्रीन को इस डिवाइस पर सक्रिय डिकोडर कम करने पड़े।</string>
+    <string name="multiview_reco_thermal">डिवाइस थर्मल दबाव में है। स्प्लिट स्क्रीन को “%1$s” मोड में रखें और सक्रिय प्लेबैक को %2$d स्लॉट तक सीमित करें।</string>
+    <string name="multiview_reco_load">लगातार डिकोड लोड अधिक है। स्टैंडबाय स्लॉट कम क्षमता वाले Android TV डिवाइस को अटकने से बचाएँगे।</string>
+    <string name="multiview_reco_stabilizing">प्लेबैक स्थिर हो रहा है। ड्रॉप हुए फ़्रेम और बफ़रिंग कम होने पर स्प्लिट स्क्रीन और सक्रिय स्लॉट बहाल करेगी।</string>
+    <string name="multiview_reco_healthy">रनटाइम टेलीमेट्री सामान्य है। यह डिवाइस स्प्लिट स्क्रीन का मौजूदा लोड संभाल सकता है।</string>
+    <string name="multiview_tier_low">निम्न</string>
+    <string name="multiview_tier_mid">मध्यम</string>
+    <string name="multiview_tier_high">उच्च</string>
 </resources>

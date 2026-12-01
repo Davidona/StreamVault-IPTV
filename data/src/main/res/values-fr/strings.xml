@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Certains réglages de classement des chaînes de télévision en direct sont impossibles à restaurer.</string>
+    <string name="recording_failure_channel_name">Échecs d\'enregistrement</string>
+    <string name="recording_failure_channel_description">Alertes lorsqu\'un enregistrement programmé échoue</string>
+    <string name="recording_failure_title">Échec de l\'enregistrement : %1$s</string>
+    <string name="recording_failure_stream_ended">Le flux s\'est arrêté avant la fin prévue de l\'enregistrement.</string>
+    <string name="recording_failure_network">La connexion au flux a été perdue ou est indisponible.</string>
+    <string name="recording_failure_storage">Espace de stockage libre insuffisant ou écriture impossible à l\'emplacement d\'enregistrement.</string>
+    <string name="recording_failure_access">Le fournisseur a refusé l\'accès au flux ou le lien du flux a expiré.</string>
+    <string name="recording_failure_unsupported">Ce flux est protégé ou dans un format qui ne peut pas être enregistré.</string>
+    <string name="recording_failure_conflict">Un autre enregistrement chevauche celui-ci.</string>
+    <string name="recording_failure_provider_limit">La limite de connexions du fournisseur a été atteinte.</string>
+    <string name="recording_failure_unknown">L\'enregistrement s\'est arrêté à cause d\'une erreur inattendue.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Enregistrements en cours : %1$d</string>
+    <string name="recording_service_starting">Démarrage du service d\'enregistrement</string>
+    <string name="recording_service_preparing">Préparation du service d\'enregistrement</string>
+    <string name="recording_service_channel_description">État des enregistrements actifs et de la programmation</string>
+    <string name="reminder_channel_name">Rappels de programmes</string>
+    <string name="reminder_channel_description">Alertes avant le début des programmes en direct planifiés</string>
+    <string name="reminder_notification_title">Bientôt : %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s commence maintenant.</string>
+    <string name="reminder_notification_starts_in">%1$s commence dans %2$d min.</string>
+    <string name="recording_time_limit_title">Enregistrement arrêté prématurément : %1$s</string>
+    <string name="recording_time_limit_body_kept">La limite quotidienne d\'Android de 6 heures pour l\'enregistrement en arrière-plan a été atteinte. La partie déjà enregistrée a été conservée.</string>
+    <string name="recording_time_limit_body_empty">La limite quotidienne d\'Android de 6 heures pour l\'enregistrement en arrière-plan a été atteinte avant tout enregistrement.</string>
 </resources>

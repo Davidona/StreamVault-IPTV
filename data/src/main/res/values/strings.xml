@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Some Live TV ordering settings could not be restored.</string>
+    <string name="recording_failure_channel_name">Recording failures</string>
+    <string name="recording_failure_channel_description">Alerts when a scheduled recording fails</string>
+    <string name="recording_failure_title">Recording failed: %1$s</string>
+    <string name="recording_failure_stream_ended">The stream ended before the recording was scheduled to finish.</string>
+    <string name="recording_failure_network">The connection to the stream was lost or unavailable.</string>
+    <string name="recording_failure_storage">There was not enough free storage, or the recording location could not be written to.</string>
+    <string name="recording_failure_access">The provider refused access to the stream, or the stream link expired.</string>
+    <string name="recording_failure_unsupported">This stream is protected or in a format that cannot be recorded.</string>
+    <string name="recording_failure_conflict">Another recording overlaps with this one.</string>
+    <string name="recording_failure_provider_limit">The provider\'s connection limit was reached.</string>
+    <string name="recording_failure_unknown">The recording stopped because of an unexpected error.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Recordings in progress: %1$d</string>
+    <string name="recording_service_starting">Starting recording service</string>
+    <string name="recording_service_preparing">Preparing recording service</string>
+    <string name="recording_service_channel_description">Active recording and scheduling status</string>
+    <string name="reminder_channel_name">Program reminders</string>
+    <string name="reminder_channel_description">Alerts before scheduled live programs start</string>
+    <string name="reminder_notification_title">Starting soon: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s is starting now.</string>
+    <string name="reminder_notification_starts_in">%1$s starts in %2$d min.</string>
+    <string name="recording_time_limit_title">Recording stopped early: %1$s</string>
+    <string name="recording_time_limit_body_kept">Android\'s 6-hour daily limit for background recording was reached. The part recorded so far was kept.</string>
+    <string name="recording_time_limit_body_empty">Android\'s 6-hour daily limit for background recording was reached before anything was recorded.</string>
 </resources>

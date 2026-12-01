@@ -198,7 +198,7 @@ fun MovieBrowseEntity.toDomain() = Movie(
     durationSeconds = durationSeconds,
     rating = rating,
     year = year,
-    tmdbId = null,
+    tmdbId = tmdbId,
     youtubeTrailer = null,
     providerId = providerId,
     watchProgress = watchProgress,
@@ -281,7 +281,7 @@ fun SeriesBrowseEntity.toDomain() = Series(
     rating = rating,
     tmdbId = tmdbId,
     youtubeTrailer = null,
-    episodeRunTime = null,
+    episodeRunTime = episodeRunTime,
     lastModified = lastModified,
     providerId = providerId,
     isAdult = isAdult,
@@ -469,11 +469,16 @@ fun FavoriteEntity.toDomain() = Favorite(
     providerId = providerId,
     contentId = contentId,
     contentType = contentType,
+    remoteContentId = remoteContentId,
     position = position,
     groupId = groupId,
     addedAt = addedAt
 )
 
+/**
+ * The parent key, match hints and `catalog_missing_since` are entity-only; [FavoriteDao] keeps the
+ * stored values when a domain round-trip writes them back as null.
+ */
 fun Favorite.toEntity() = FavoriteEntity(
     id = id,
     providerId = providerId,
@@ -481,7 +486,8 @@ fun Favorite.toEntity() = FavoriteEntity(
     contentType = contentType,
     position = position,
     groupId = groupId,
-    addedAt = addedAt
+    addedAt = addedAt,
+    remoteContentId = remoteContentId
 )
 
 // ── Virtual Group ──────────────────────────────────────────────────
@@ -525,7 +531,9 @@ fun PlaybackHistoryEntity.toDomain() = PlaybackHistory(
     watchedStatus = watchedStatus.toPlaybackWatchedStatus(),
     seriesId = seriesId,
     seasonNumber = seasonNumber,
-    episodeNumber = episodeNumber
+    episodeNumber = episodeNumber,
+    remoteContentId = remoteContentId,
+    remoteSeriesId = parentRemoteContentId
 )
 
 fun PlaybackHistoryLiteEntity.toDomain() = PlaybackHistory(
@@ -543,7 +551,9 @@ fun PlaybackHistoryLiteEntity.toDomain() = PlaybackHistory(
     watchedStatus = watchedStatus.toPlaybackWatchedStatus(),
     seriesId = seriesId,
     seasonNumber = seasonNumber,
-    episodeNumber = episodeNumber
+    episodeNumber = episodeNumber,
+    remoteContentId = remoteContentId,
+    remoteSeriesId = parentRemoteContentId
 )
 
 fun PlaybackHistory.toEntity() = PlaybackHistoryEntity(
@@ -561,7 +571,9 @@ fun PlaybackHistory.toEntity() = PlaybackHistoryEntity(
     watchedStatus = watchedStatus.name,
     seriesId = seriesId,
     seasonNumber = seasonNumber,
-    episodeNumber = episodeNumber
+    episodeNumber = episodeNumber,
+    remoteContentId = remoteContentId,
+    parentRemoteContentId = remoteSeriesId
 )
 
 // ── Sync Metadata ──────────────────────────────────────────────────
@@ -685,7 +697,8 @@ fun EpgSourceEntity.toDomain() = com.streamvault.domain.model.EpgSource(
     etag = etag,
     lastModifiedHeader = lastModifiedHeader,
     timezonePolicy = timezonePolicy,
-    timezoneId = timezoneId
+    timezoneId = timezoneId,
+    origin = origin
 )
 
 fun com.streamvault.domain.model.EpgSource.toEntity() = EpgSourceEntity(
@@ -702,8 +715,27 @@ fun com.streamvault.domain.model.EpgSource.toEntity() = EpgSourceEntity(
     etag = etag,
     lastModifiedHeader = lastModifiedHeader,
     timezonePolicy = timezonePolicy,
-    timezoneId = timezoneId
+    timezoneId = timezoneId,
+    origin = originOrLegacyRule()
 )
+
+/**
+ * Gson builds backup entries without running the constructor, so a backup written before the
+ * origin field existed (DB < v96) yields null here despite the non-null type. Those sources get
+ * the same rule as the v95 -> v96 migration: a name starting with "Playlist EPG " (case-sensitive)
+ * is PLAYLIST, everything else USER.
+ */
+@Suppress("SENSELESS_COMPARISON")
+internal fun com.streamvault.domain.model.EpgSource.originOrLegacyRule(): com.streamvault.domain.model.EpgSourceOrigin =
+    when {
+        origin != null -> origin
+        name != null && name.startsWith(LEGACY_PLAYLIST_EPG_NAME_PREFIX) ->
+            com.streamvault.domain.model.EpgSourceOrigin.PLAYLIST
+        else -> com.streamvault.domain.model.EpgSourceOrigin.USER
+    }
+
+/** Frozen copy of the playlist EPG source name prefix; see FeatureMigrationsV95To96. */
+private const val LEGACY_PLAYLIST_EPG_NAME_PREFIX = "Playlist EPG "
 
 // ── Provider EPG Source Assignment ─────────────────────────────────
 
@@ -715,7 +747,8 @@ fun com.streamvault.data.local.dao.ProviderEpgSourceWithDetails.toDomain() =
         priority = priority,
         enabled = enabled,
         epgSourceName = epgSourceName,
-        epgSourceUrl = epgSourceUrl
+        epgSourceUrl = epgSourceUrl,
+        epgSourceOrigin = epgSourceOrigin
     )
 
 fun com.streamvault.domain.model.ProviderEpgSourceAssignment.toEntity() = ProviderEpgSourceEntity(

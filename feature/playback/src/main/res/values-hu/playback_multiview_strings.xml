@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Súlyos</string>
     <string name="multiview_thermal_critical">Kritikus</string>
     <string name="multiview_low_memory_warning">A memóriahasználat magas. A további helyek készenlétben maradnak, amíg a lejátszás stabilizálódik.</string>
+    <string name="multiview_controls_title">Osztott képernyő vezérlői</string>
+    <string name="multiview_standby_active">Készenlét aktív</string>
+    <string name="multiview_presets_heading">Előbeállítások</string>
+    <string name="multiview_preset_label_count">%1$d. előbeállítás (%2$d)</string>
+    <string name="multiview_replace_subtitle">Válasszon kategóriát, majd csatornát</string>
+    <string name="multiview_search_categories_hint">Kategóriák keresése…</string>
+    <string name="multiview_search_channels_hint">Csatornák keresése…</string>
+    <string name="multiview_no_categories">Nem található kategória</string>
+    <string name="multiview_no_channels">Nem található csatorna</string>
+    <string name="multiview_replace_back">Vissza</string>
+    <string name="multiview_held_provider_limit">A szolgáltató kapcsolatkorlátja miatt visszatartva (legfeljebb %1$d adatfolyam).</string>
+    <string name="multiview_held_device_policy">A készülékszint „%1$s” szabálya miatt visszatartva.</string>
+    <string name="multiview_throttled_thermal">A hőterhelés miatt az osztott képernyő a további helyeket készenlétben tartja.</string>
+    <string name="multiview_throttled_load">A tartós terhelés miatt az osztott képernyő csökkentette az aktív dekódereket ezen az eszközön.</string>
+    <string name="multiview_reco_thermal">Az eszköz hőterhelés alatt áll. Tartsa az osztott képernyőt „%1$s” módban, és korlátozza az aktív lejátszást %2$d helyre.</string>
+    <string name="multiview_reco_load">A tartós dekódolási terhelés magas. A készenléti helyek megvédik a gyengébb Android TV-eszközöket az akadozástól.</string>
+    <string name="multiview_reco_stabilizing">A lejátszás stabilizálódik. Az osztott képernyő több aktív helyet állít vissza, ha a kihagyott képkockák és a pufferelés rendeződnek.</string>
+    <string name="multiview_reco_healthy">A futásidejű telemetria rendben van. Ez az eszköz bírja az osztott képernyő jelenlegi terhelését.</string>
+    <string name="multiview_tier_low">Alacsony</string>
+    <string name="multiview_tier_mid">Közepes</string>
+    <string name="multiview_tier_high">Magas</string>
 </resources>

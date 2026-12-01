@@ -8,6 +8,7 @@ import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.FavoriteEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.entity.VirtualGroupEntity
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.M3uClassificationTarget
@@ -101,6 +102,33 @@ class M3uClassificationRepositoryTest {
         assertThat(database.favoriteDao().get(PROVIDER_ID, restored.id, ContentType.LIVE.name, null)).isNotNull()
         assertThat(database.m3uClassificationDao().getByStreamId(PROVIDER_ID, 501L)?.targetType)
             .isEqualTo(M3uClassificationTarget.LIVE.name)
+    }
+
+    @Test
+    fun `moving an item that is a global favorite and a group member succeeds`() = runTest {
+        insertLiveCategory()
+        val channelId = database.channelDao().insert(channel(510L, "Grouped movie source"))
+        val groupId = database.virtualGroupDao().insert(
+            VirtualGroupEntity(providerId = PROVIDER_ID, name = "News", contentType = ContentType.LIVE)
+        )
+        database.favoriteDao().insert(
+            FavoriteEntity(providerId = PROVIDER_ID, contentId = channelId, contentType = ContentType.LIVE)
+        )
+        database.favoriteDao().insert(
+            FavoriteEntity(
+                providerId = PROVIDER_ID,
+                contentId = channelId,
+                contentType = ContentType.LIVE,
+                groupId = groupId
+            )
+        )
+
+        assertThat(repository.classifyChannel(PROVIDER_ID, channelId, M3uClassificationTarget.MOVIE).isSuccess)
+            .isTrue()
+        val movie = checkNotNull(database.movieDao().getByStreamId(PROVIDER_ID, 510L))
+        assertThat(database.favoriteDao().getPartitionSnapshot(PROVIDER_ID, ContentType.MOVIE.name, null).map { it.contentId })
+            .containsExactly(movie.id)
+        assertThat(database.favoriteDao().getPartitionSnapshot(PROVIDER_ID, ContentType.LIVE.name, groupId)).isEmpty()
     }
 
     @Test

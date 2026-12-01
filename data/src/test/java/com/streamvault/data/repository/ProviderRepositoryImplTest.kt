@@ -833,6 +833,45 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `edit rejected by the provider is retired instead of scheduled for background recovery`() = runTest {
+        val editTarget = Provider(
+            id = 5L,
+            name = "Playlist A",
+            type = ProviderType.M3U,
+            serverUrl = "https://example.com/a.m3u",
+            m3uUrl = "https://example.com/a.m3u",
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(editTarget.id)
+        whenever(providerDao.getById(editTarget.id)).thenReturn(editTarget.toEntity())
+        whenever(providerCapabilityResolver.snapshot(editTarget.id)).thenReturn(editTarget.toProviderSnapshot())
+        whenever(providerConfigRevisionDao.getState(any(), any())).thenReturn(ProviderConfigRevisionState.SYNCING)
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).thenReturn(
+            Result.error(
+                "Invalid credentials",
+                com.streamvault.data.remote.xtream.XtreamAuthenticationException(401, "Invalid credentials")
+            )
+        )
+
+        val result = repository.validateM3u(
+            url = "https://example.com/a.m3u",
+            name = "Playlist A renamed",
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+            m3uVodClassificationEnabled = false,
+            onProgress = null,
+            id = editTarget.id
+        )
+
+        assertThat(result.isError).isTrue()
+        verify(providerConfigRevisionDao).markRejected(eq(editTarget.id), eq(1L), any(), any())
+        verify(providerConfigRevisionDao, never()).markFailed(any(), any(), any(), any())
+    }
+
+    @Test
     fun `setActiveProvider uses transactional activation api`() = runTest {
         whenever(providerDao.getById(9L)).thenReturn(
             ProviderEntity(
@@ -1012,6 +1051,51 @@ class ProviderRepositoryImplTest {
             .get("preferredLiveStreamFormat")
             ?.asString
         assertThat(storedFormat).isEqualTo(LiveStreamFormatMode.MPEG_TS.name)
+    }
+
+    @Test
+    fun `setupProvider persists validated Xtream server timezone in account runtime`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+            .thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(SyncMetadata(providerId = 9L, movieCount = 3))
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(
+                userInfo = XtreamUserInfo(
+                    username = "user",
+                    password = "pass",
+                    auth = 1,
+                    status = "Active"
+                ),
+                serverInfo = XtreamServerInfo(
+                    url = "example.com",
+                    port = "80",
+                    serverProtocol = "http",
+                    timezone = "America/New_York"
+                )
+            )
+        )
+
+        val result = repository.setupProvider(
+            ProviderSetupRequest.Configured(
+                name = "Xtream",
+                configuration = XtreamConfig(
+                    serverUrl = "https://example.com",
+                    username = "user",
+                    password = "pass",
+                    fastSyncEnabled = false
+                )
+            )
+        )
+
+        assertThat(result.isSuccess).isTrue()
+        val runtime = argumentCaptor<com.streamvault.data.local.entity.ProviderAccountRuntimeEntity>()
+        verify(providerSnapshotDao).upsertRuntime(runtime.capture())
+        assertThat(runtime.firstValue.providerId).isEqualTo(9L)
+        assertThat(runtime.firstValue.serverTimezone).isEqualTo("America/New_York")
     }
 
     @Test

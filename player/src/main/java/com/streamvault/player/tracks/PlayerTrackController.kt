@@ -26,6 +26,7 @@ import com.streamvault.player.ONLINE_SUBTITLE_TRACK_ID
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.PlayerTrack
 import com.streamvault.player.R
+import com.streamvault.player.getLocalizedPlayerString
 import com.streamvault.player.SubtitleTrackSource
 import com.streamvault.player.STREMIO_SUBTITLE_TRACK_ID
 import com.streamvault.player.TrackType
@@ -476,6 +477,16 @@ class PlayerTrackController(
 
     fun selectAudioTrack(player: ExoPlayer, trackId: String) {
         val override = findOverride(player.currentTracks, C.TRACK_TYPE_AUDIO, trackId) ?: return
+        // Keep the active VOD preference in step with a manual choice; otherwise the next
+        // onTracksChanged pass re-applies the stale preferred audio track over the user's pick.
+        vodTrackPreferences?.let { currentPreferences ->
+            val selectedTrack = _availableAudioTracks.value.firstOrNull { it.id == trackId }
+            vodTrackPreferences = currentPreferences.copy(
+                audio = selectedTrack?.let { track ->
+                    VodTrackPreference(trackId = track.id, language = track.language, label = track.name)
+                } ?: VodTrackPreference(trackId = trackId)
+            )
+        }
         player.trackSelectionParameters = player.trackSelectionParameters
             .buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
@@ -624,10 +635,8 @@ class PlayerTrackController(
         return null
     }
 
-    private fun resolveQualityPolicy(
-        constrainResolutionForMultiView: Boolean,
-        compatibilityMode: Boolean
-    ): ResolvedPlaybackQualityPolicy {
+    /** The connection class the quality policy is resolved against. */
+    fun currentPlaybackConnectionType(): PlaybackConnectionType {
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val network = connectivityManager?.activeNetwork
         val capabilities = if (connectivityManager != null && network != null) {
@@ -635,12 +644,19 @@ class PlayerTrackController(
         } else {
             null
         }
-        val connection = when {
+        return when {
             capabilities == null && network == null -> PlaybackConnectionType.OFFLINE
             capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> PlaybackConnectionType.ETHERNET
             capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> PlaybackConnectionType.WIFI
             else -> PlaybackConnectionType.UNCLASSIFIED
         }
+    }
+
+    private fun resolveQualityPolicy(
+        constrainResolutionForMultiView: Boolean,
+        compatibilityMode: Boolean
+    ): ResolvedPlaybackQualityPolicy {
+        val connection = currentPlaybackConnectionType()
         val runtimeConstraints = buildList {
             if (constrainResolutionForMultiView) {
                 add(
@@ -772,7 +788,9 @@ class PlayerTrackController(
             }
 
         if (trackType == C.TRACK_TYPE_TEXT) {
-            if ((format.selectionFlags and C.SELECTION_FLAG_FORCED) != 0) parts += "Forced"
+            if ((format.selectionFlags and C.SELECTION_FLAG_FORCED) != 0) {
+                parts += context.getLocalizedPlayerString(R.string.player_track_forced)
+            }
             if ((format.roleFlags and C.ROLE_FLAG_CAPTION) != 0) parts += "CC"
             if ((format.roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND) != 0) parts += "SDH"
         }
@@ -780,14 +798,14 @@ class PlayerTrackController(
         if (parts.isNotEmpty()) return parts.joinToString(" ")
         val closedCaption = isClosedCaptionFormat(format)
         return when (trackType) {
-            C.TRACK_TYPE_AUDIO -> "Audio ${index + 1}"
+            C.TRACK_TYPE_AUDIO -> context.getLocalizedPlayerString(R.string.player_track_audio_numbered, index + 1)
             C.TRACK_TYPE_TEXT -> when {
                 closedCaption && captionNumber != null ->
-                    context.getString(R.string.player_track_closed_captions_numbered, captionNumber)
-                closedCaption -> context.getString(R.string.player_track_closed_captions)
-                else -> "Subtitle ${index + 1}"
+                    context.getLocalizedPlayerString(R.string.player_track_closed_captions_numbered, captionNumber)
+                closedCaption -> context.getLocalizedPlayerString(R.string.player_track_closed_captions)
+                else -> context.getLocalizedPlayerString(R.string.player_track_subtitle_numbered, index + 1)
             }
-            else -> "Track ${index + 1}"
+            else -> context.getLocalizedPlayerString(R.string.player_track_numbered, index + 1)
         }
     }
 
@@ -807,7 +825,7 @@ class PlayerTrackController(
         if (!resolutionLabel.isNullOrBlank() && parts.none { it.contains(resolutionLabel, true) }) parts += resolutionLabel
         if (!bitrateLabel.isNullOrBlank()) parts += bitrateLabel
         return parts.firstOrNull()?.takeIf { parts.size == 1 }
-            ?: parts.joinToString(" · ").ifBlank { "Quality ${index + 1}" }
+            ?: parts.joinToString(" · ").ifBlank { context.getLocalizedPlayerString(R.string.player_track_quality_numbered, index + 1) }
     }
 }
 

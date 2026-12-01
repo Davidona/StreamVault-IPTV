@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Salli StreamVaultin hälytykset ja muistutukset Androidin asetuksissa ja yritä tallennusta uudelleen.</string>
+    <string name="player_conn_zap_title">Tallennus käyttää ainoaa yhteyttäsi</string>
+    <string name="player_conn_zap_title_limit">Tallennus käyttää yhteysrajaasi</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Tallennus käynnissä: %1$s. Tilisi sallii %2$d yhteyden, joten kanavan %3$s katsominen lopettaisi tallennuksen.</item>
+        <item quantity="other">Tallennus käynnissä: %1$s. Tilisi sallii %2$d yhteyttä, joten kanavan %3$s katsominen lopettaisi tallennuksen.</item>
+    </plurals>
+    <string name="player_conn_stay">Pysy kanavalla %1$s</string>
+    <string name="player_conn_zap_switch">Vaihda ja lopeta tallennus</string>
+    <string name="player_conn_record_title">Toinen kanava käyttää yhteyttäsi</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Tilisi sallii %1$d yhteyden ja katsot kanavaa %2$s. Jotta kanava %3$s voidaan tallentaa, soittimen on vaihdettava siihen.</item>
+        <item quantity="other">Tilisi sallii %1$d yhteyttä ja katsot kanavaa %2$s. Jotta kanava %3$s voidaan tallentaa, soittimen on vaihdettava siihen.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Vaihda kanavaan %1$s ja tallenna</string>
+    <string name="player_conn_cancel">Peruuta</string>
+    <string name="player_conn_sched_title">Kanavan %1$s tallennus alkaa</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Tilisi sallii %1$d yhteyden ja katsot kanavaa %2$s. Vaihda kanavaan %3$s tallentaaksesi sen tai jatka katsomista ja ohita tämä tallennus.</item>
+        <item quantity="other">Tilisi sallii %1$d yhteyttä ja katsot kanavaa %2$s. Vaihda kanavaan %3$s tallentaaksesi sen tai jatka katsomista ja ohita tämä tallennus.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Jatka kanavan %1$s katsomista</string>
+    <string name="player_conn_sched_countdown">Vaihto %1$d s kuluttua</string>
+    <string name="player_conn_other_channel">toinen kanava</string>
 </resources>

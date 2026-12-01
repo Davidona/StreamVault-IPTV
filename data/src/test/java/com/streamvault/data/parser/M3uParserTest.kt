@@ -329,6 +329,59 @@ class M3uParserTest {
     }
 
     @Test
+    fun `parseStreaming_keepsEntriesWithEmptyTitleOrMissingComma`() = runBlocking {
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+        var invalidEntries = 0
+
+        parser.parseStreaming(
+            inputStream = """
+                #EXTM3U
+                #EXTINF:-1 tvg-id="bbc1" tvg-name="BBC One" group-title="UK",
+                https://stream.example.com/bbc1.m3u8
+                #EXTINF:-1 tvg-id="itv1" group-title="UK"
+                https://stream.example.com/itv1.m3u8
+                #EXTINF:-1 group-title="UK",
+                https://stream.example.com/live/Channel_Four.ts?token=abc
+                #EXTINF
+                https://stream.example.com/dropped.ts
+            """.trimIndent().byteInputStream(),
+            onEntry = entries::add,
+            onInvalidEntry = { invalidEntries++ }
+        )
+
+        assertThat(entries.map { it.name }).containsExactly("BBC One", "itv1", "Channel_Four").inOrder()
+        assertThat(entries.map { it.groupTitle }).containsExactly("UK", "UK", "UK")
+        assertThat(invalidEntries).isEqualTo(1)
+    }
+
+    @Test
+    fun `parseStreaming_reportsUnsupportedSchemeSeparatelyAndEscapesIllegalCharacters`() = runBlocking {
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+        var invalidEntries = 0
+        var unsupportedEntries = 0
+
+        parser.parseStreaming(
+            inputStream = """
+                #EXTM3U
+                #EXTINF:-1,Ace channel
+                acestream://0123456789abcdef
+                #EXTINF:-1,Spaced movie
+                http://vod.example.com/movies/My Movie [2024].mkv
+                #EXTINF:-1,Missing URL
+                not-a-stream-url
+            """.trimIndent().byteInputStream(),
+            onEntry = entries::add,
+            onInvalidEntry = { invalidEntries++ },
+            onUnsupportedUrl = { unsupportedEntries++ }
+        )
+
+        assertThat(entries.map { it.url })
+            .containsExactly("http://vod.example.com/movies/My%20Movie%20%5B2024%5D.mkv")
+        assertThat(unsupportedEntries).isEqualTo(1)
+        assertThat(invalidEntries).isEqualTo(1)
+    }
+
+    @Test
     fun `parseStreaming_reportsReplacedAndUnterminatedCandidates`() = runBlocking {
         val entries = mutableListOf<M3uParser.M3uEntry>()
         var invalidEntries = 0

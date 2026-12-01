@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Sommige instellingen voor de volgorde van live-tv konden niet worden hersteld.</string>
+    <string name="recording_failure_channel_name">Mislukte opnamen</string>
+    <string name="recording_failure_channel_description">Meldingen wanneer een geplande opname mislukt</string>
+    <string name="recording_failure_title">Opname mislukt: %1$s</string>
+    <string name="recording_failure_stream_ended">De stream eindigde voordat de opname volgens planning klaar was.</string>
+    <string name="recording_failure_network">De verbinding met de stream is verbroken of niet beschikbaar.</string>
+    <string name="recording_failure_storage">Er was onvoldoende vrije opslagruimte of er kon niet naar de opnamelocatie worden geschreven.</string>
+    <string name="recording_failure_access">De aanbieder weigerde toegang tot de stream of de streamlink is verlopen.</string>
+    <string name="recording_failure_unsupported">Deze stream is beveiligd of heeft een indeling die niet kan worden opgenomen.</string>
+    <string name="recording_failure_conflict">Een andere opname overlapt met deze.</string>
+    <string name="recording_failure_provider_limit">De verbindingslimiet van de aanbieder is bereikt.</string>
+    <string name="recording_failure_unknown">De opname is gestopt door een onverwachte fout.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Lopende opnamen: %1$d</string>
+    <string name="recording_service_starting">Opnameservice wordt gestart</string>
+    <string name="recording_service_preparing">Opnameservice wordt voorbereid</string>
+    <string name="recording_service_channel_description">Status van actieve opnamen en planning</string>
+    <string name="reminder_channel_name">Programmaherinneringen</string>
+    <string name="reminder_channel_description">Meldingen voordat geplande live-programma\'s beginnen</string>
+    <string name="reminder_notification_title">Begint zo: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s begint nu.</string>
+    <string name="reminder_notification_starts_in">%1$s begint over %2$d min.</string>
+    <string name="recording_time_limit_title">Opname vroegtijdig gestopt: %1$s</string>
+    <string name="recording_time_limit_body_kept">De dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond is bereikt. Het tot nu toe opgenomen deel is bewaard.</string>
+    <string name="recording_time_limit_body_empty">De dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond werd bereikt voordat er iets was opgenomen.</string>
 </resources>

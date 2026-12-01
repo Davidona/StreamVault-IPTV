@@ -1,7 +1,9 @@
 package com.streamvault.feature.system.presentation.plugins
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.feature.system.R
 import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
 import com.streamvault.feature.system.api.PluginConfigurationAction
 import com.streamvault.feature.system.api.PluginConfigurationField
@@ -12,6 +14,7 @@ import com.streamvault.feature.system.api.SystemPluginManagementPort
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.provider.ProviderSource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,7 +57,8 @@ data class ActivePluginConfiguration(
 
 @HiltViewModel
 class PluginsViewModel @Inject constructor(
-    private val pluginManagement: SystemPluginManagementPort
+    private val pluginManagement: SystemPluginManagementPort,
+    @param:ApplicationContext private val appContext: Context
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PluginsUiState(isLoading = true))
     val uiState: StateFlow<PluginsUiState> = _uiState.asStateFlow()
@@ -79,7 +83,11 @@ class PluginsViewModel @Inject constructor(
                             ?: configuration.plugin
                         configuration.copy(plugin = refreshedPlugin)
                     },
-                    userMessage = result.exceptionOrNull()?.message ?: sources.exceptionOrNull()?.message
+                    // Keep the message from the action that triggered this refresh; a successful
+                    // refresh must not wipe it.
+                    userMessage = result.exceptionOrNull()?.message
+                        ?: sources.exceptionOrNull()?.message
+                        ?: state.userMessage
                 )
             }
         }
@@ -90,7 +98,7 @@ class PluginsViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     activePluginOwner = plugin.owner,
-                    syncProgress = if (enabled) "Activating ${plugin.displayName}..." else "Deactivating ${plugin.displayName}...",
+                    syncProgress = if (enabled) appContext.getString(R.string.plugins_activating, plugin.displayName) else appContext.getString(R.string.plugins_deactivating, plugin.displayName),
                     userMessage = null
                 )
             }
@@ -180,7 +188,7 @@ class PluginsViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     configuration = configuration.copy(validationErrors = validationErrors),
-                    userMessage = "Review the highlighted plugin settings"
+                    userMessage = appContext.getString(R.string.plugins_review_settings)
                 )
             }
             return
@@ -263,7 +271,7 @@ class PluginsViewModel @Inject constructor(
 
     private fun Result<Unit>.messageOr(successMessage: String): String = when (this) {
         is Result.Error -> message
-        Result.Loading -> "Plugin operation is still running"
+        Result.Loading -> appContext.getString(R.string.plugins_operation_running)
         is Result.Success -> successMessage
     }
 }

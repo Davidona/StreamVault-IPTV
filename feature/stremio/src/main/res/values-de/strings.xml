@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Sicherheit: Bei der Kopplung werden Zugangsdaten unverschlüsselt über dein lokales Netzwerk gesendet. Verwende nur ein vertrauenswürdiges privates WLAN.</string>
     <string name="stremio_phone_qr_complete">Hinzugefügt</string>
     <string name="stremio_phone_qr_error">Fehler</string>
+    <string name="stremio_phone_qr_expired">Dieser QR-Code ist abgelaufen. Zeigen Sie einen neuen Code an, um fortzufahren.</string>
     <string name="stremio_item_videos">Videos</string>
     <string name="stremio_guide">Programmführer</string>
     <string name="stremio_today">Heute</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Verbinden Sie einen laufenden Stremio Service, um Archive, FTP und Usenet abzuspielen.</string>
     <string name="stremio_service_required">Stremio Service einrichten.</string>
     <string name="stremio_service_save">Speichern</string>
+    <string name="stremio_parental_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
+    <string name="stremio_parental_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
 </resources>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Menu de navegação</string>
+    <string name="season_number_label">Temporada %1$d</string>
+    <string name="episode_number_label">Episódio %1$d</string>
 </resources>

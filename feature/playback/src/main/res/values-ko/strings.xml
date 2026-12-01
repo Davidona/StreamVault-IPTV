@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Android 설정에서 StreamVault의 알람 및 미리 알림을 허용한 다음 다시 녹화하세요.</string>
+    <string name="player_conn_zap_title">녹화가 유일한 연결을 사용 중입니다</string>
+    <string name="player_conn_zap_title_limit">녹화가 연결 한도를 사용 중입니다</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="other">녹화 중: %1$s. 계정에서 최대 %2$d개의 연결을 사용할 수 있으므로 %3$s을(를) 시청하면 녹화가 중지됩니다.</item>
+    </plurals>
+    <string name="player_conn_stay">%1$s 계속 시청</string>
+    <string name="player_conn_zap_switch">전환하고 녹화 중지</string>
+    <string name="player_conn_record_title">다른 채널이 연결을 사용 중입니다</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="other">계정에서 최대 %1$d개의 연결을 사용할 수 있으며 현재 %2$s을(를) 시청 중입니다. %3$s을(를) 녹화하려면 플레이어가 해당 채널로 전환해야 합니다.</item>
+    </plurals>
+    <string name="player_conn_record_switch">%1$s(으)로 전환하고 녹화</string>
+    <string name="player_conn_cancel">취소</string>
+    <string name="player_conn_sched_title">%1$s 녹화가 시작됩니다</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="other">계정에서 최대 %1$d개의 연결을 사용할 수 있으며 현재 %2$s을(를) 시청 중입니다. 녹화하려면 %3$s(으)로 전환하거나, 계속 시청하고 이 녹화를 건너뛰세요.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">%1$s 계속 시청</string>
+    <string name="player_conn_sched_countdown">%1$d초 후 전환</string>
+    <string name="player_conn_other_channel">다른 채널</string>
 </resources>

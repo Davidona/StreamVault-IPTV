@@ -200,7 +200,7 @@ class StalkerCatalogRuntimeTest {
                     val center = tab.visibleCenter
                     device.executeShellCommand("input mouse tap ${center.x} ${center.y}")
                     check(device.wait(androidx.test.uiautomator.Until.hasObject(
-                        androidx.test.uiautomator.By.descStartsWith("streamvault.destination:$route")), 15_000))
+                        androidx.test.uiautomator.By.res(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("streamvault.destination:$route") + ".*"))), 15_000))
                     val library = requireNotNull(device.wait(androidx.test.uiautomator.Until.findObject(
                         androidx.test.uiautomator.By.text("Browse Full ${if (route == "movies") "Movie" else "Series"} Library")), 15_000))
                     val button = library.visibleCenter

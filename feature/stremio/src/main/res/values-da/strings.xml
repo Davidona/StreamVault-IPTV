@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Sikkerhed: Parring sender loginoplysninger uden kryptering via dit lokale netværk. Brug kun et privat Wi-Fi-netværk, du har tillid til.</string>
     <string name="stremio_phone_qr_complete">Tilføjet</string>
     <string name="stremio_phone_qr_error">Fejl</string>
+    <string name="stremio_phone_qr_expired">Denne QR-kode er udløbet. Vis en ny kode for at fortsætte.</string>
     <string name="stremio_item_videos">Videoer</string>
     <string name="stremio_guide">Programguide</string>
     <string name="stremio_today">I dag</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Tilslut en kørende Stremio Service for at afspille arkiver, FTP og Usenet.</string>
     <string name="stremio_service_required">Konfigurer Stremio Service.</string>
     <string name="stremio_service_save">Gem</string>
+    <string name="stremio_parental_pin_not_set">Der er ikke angivet en forældre-PIN. Opret en under Indstillinger &gt; Privatliv for at åbne beskyttet indhold.</string>
+    <string name="stremio_parental_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
 </resources>

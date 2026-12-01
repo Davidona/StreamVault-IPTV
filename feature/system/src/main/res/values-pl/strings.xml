@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Odśwież</string>
     <string name="plugins_save_configuration">Zapisz</string>
 <string name="welcome_dont_ask_again">Nie pytaj mnie ponownie</string>
+    <string name="downloads_delete_failed">Nie udało się usunąć pobierania.</string>
+    <string name="downloads_resume_failed">Nie udało się wznowić pobierania.</string>
+    <string name="download_folder_permission_failed">Nie udało się zachować dostępu do tego folderu. Wybierz inny folder.</string>
+    <string name="plugins_install_url_dialog_subtitle">Wpisz bezpośredni adres URL pliku APK. StreamVault pobierze go i otworzy instalator.</string>
+    <string name="plugins_apk_url_label">Adres URL APK wtyczki</string>
+    <string name="plugins_installing">Instalowanie...</string>
+    <string name="plugins_download_and_install">Pobierz i zainstaluj</string>
+    <string name="plugins_settings_need_attention">Niektóre ustawienia wtyczki wymagają uwagi przed zapisaniem.</string>
+    <string name="plugins_actions_title">Akcje</string>
+    <string name="plugins_enter_apk_url">Najpierw wpisz adres URL APK wtyczki</string>
+    <string name="plugins_preparing_installer">Przygotowywanie instalatora wtyczki...</string>
+    <string name="plugins_preparing_apk">Przygotowywanie wybranego pliku APK...</string>
+    <string name="plugins_installer_opened">Otwarto instalator wtyczki</string>
+    <string name="plugins_activating">Aktywowanie: %1$s...</string>
+    <string name="plugins_deactivating">Dezaktywowanie: %1$s...</string>
+    <string name="plugins_review_settings">Sprawdź wyróżnione ustawienia wtyczki</string>
+    <string name="plugins_operation_running">Operacja wtyczki jest nadal w toku</string>
 </resources>

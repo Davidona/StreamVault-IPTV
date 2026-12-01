@@ -483,10 +483,14 @@ internal object SportsChannelFallbackMatcher {
         val eventInstant = Instant.ofEpochMilli(eventStartTime)
         val eventDateTime = eventInstant.atZone(zoneId)
         val eventDate = eventDateTime.toLocalDate()
-        val expectedYear = channelDate.year ?: eventDate.year
-        val candidateDate = runCatching {
-            LocalDate.of(expectedYear, channelDate.month, channelDate.day)
-        }.getOrNull() ?: return false
+        // A title without a year may refer to the neighbouring year around New Year
+        // ("12/31" for an event at 00:30 on Jan 1), so keep the closest candidate.
+        val candidateYears = channelDate.year?.let { listOf(it) }
+            ?: listOf(eventDate.year - 1, eventDate.year, eventDate.year + 1)
+        val candidateDate = candidateYears
+            .mapNotNull { year -> runCatching { LocalDate.of(year, channelDate.month, channelDate.day) }.getOrNull() }
+            .minByOrNull { kotlin.math.abs(it.toEpochDay() - eventDate.toEpochDay()) }
+            ?: return false
         if (candidateDate == eventDate) return true
 
         val dayDifference = kotlin.math.abs(candidateDate.toEpochDay() - eventDate.toEpochDay())

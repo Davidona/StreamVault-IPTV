@@ -26,6 +26,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.app.BuildConfig
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.sync.ProviderSyncCommands
 import com.streamvault.domain.model.ContentType
@@ -319,7 +320,7 @@ class TrueLiveWindowRuntimeTest {
         assertThat(logs).doesNotContain("live-ts-fallback")
         assertThat(logs).doesNotContain("fatal-error")
         assertThat(logs).doesNotContain("Player stuck")
-        assertThat(session).contains("com.streamvault.app.debug")
+        assertThat(session).contains(BuildConfig.APPLICATION_ID)
         Log.i("V5DynamicLive", "complete behindLiveWindow=$sawBehind recoveredOffsetMs=$recoveredOffset prepares=$prepareCount " +
             "alphaRebuffers=${alphaEngine.playerStats.value.rebufferCount} betaRebuffers=${betaEngine.playerStats.value.rebufferCount}")
         // Leave the report readable through `run-as` before the connected-test

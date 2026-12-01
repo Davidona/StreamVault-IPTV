@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Beberapa setelan urutan TV Langsung tidak dapat dipulihkan.</string>
+    <string name="recording_failure_channel_name">Rekaman gagal</string>
+    <string name="recording_failure_channel_description">Pemberitahuan saat rekaman terjadwal gagal</string>
+    <string name="recording_failure_title">Rekaman gagal: %1$s</string>
+    <string name="recording_failure_stream_ended">Streaming berakhir sebelum waktu selesai rekaman yang dijadwalkan.</string>
+    <string name="recording_failure_network">Koneksi ke streaming terputus atau tidak tersedia.</string>
+    <string name="recording_failure_storage">Ruang penyimpanan kosong tidak cukup atau lokasi rekaman tidak dapat ditulisi.</string>
+    <string name="recording_failure_access">Penyedia menolak akses ke streaming atau tautan streaming telah kedaluwarsa.</string>
+    <string name="recording_failure_unsupported">Streaming ini dilindungi atau dalam format yang tidak dapat direkam.</string>
+    <string name="recording_failure_conflict">Rekaman lain tumpang tindih dengan rekaman ini.</string>
+    <string name="recording_failure_provider_limit">Batas koneksi penyedia telah tercapai.</string>
+    <string name="recording_failure_unknown">Rekaman berhenti karena terjadi kesalahan tak terduga.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Rekaman berlangsung: %1$d</string>
+    <string name="recording_service_starting">Memulai layanan rekaman</string>
+    <string name="recording_service_preparing">Menyiapkan layanan rekaman</string>
+    <string name="recording_service_channel_description">Status rekaman aktif dan penjadwalan</string>
+    <string name="reminder_channel_name">Pengingat program</string>
+    <string name="reminder_channel_description">Pemberitahuan sebelum program siaran langsung terjadwal dimulai</string>
+    <string name="reminder_notification_title">Segera dimulai: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s dimulai sekarang.</string>
+    <string name="reminder_notification_starts_in">%1$s dimulai dalam %2$d mnt.</string>
+    <string name="recording_time_limit_title">Perekaman berhenti lebih awal: %1$s</string>
+    <string name="recording_time_limit_body_kept">Batas harian Android 6 jam untuk perekaman di latar belakang telah tercapai. Bagian yang sudah direkam tetap disimpan.</string>
+    <string name="recording_time_limit_body_empty">Batas harian Android 6 jam untuk perekaman di latar belakang tercapai sebelum ada yang direkam.</string>
 </resources>

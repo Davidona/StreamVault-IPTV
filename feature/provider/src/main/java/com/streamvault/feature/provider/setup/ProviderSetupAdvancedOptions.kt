@@ -308,7 +308,7 @@ internal fun AdvancedProviderOptionsSection(
                     ProviderTextField(
                         value = httpUserAgent,
                         onValueChange = onHttpUserAgentChange,
-                        placeholder = "User-Agent override (optional)",
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_adv_user_agent_override_hint),
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.None,
                             autoCorrectEnabled = false,
@@ -323,9 +323,9 @@ internal fun AdvancedProviderOptionsSection(
                         value = httpHeaders,
                         onValueChange = onHttpHeadersChange,
                         placeholder = if (sourceType == SourceType.STALKER) {
-                            "Headers (API, optional, Header: Value | HeaderToRemove:)"
+                            androidx.compose.ui.res.stringResource(R.string.setup_adv_headers_api_hint)
                         } else {
-                            "Custom headers (optional, Header: Value | Header2: Value)"
+                            androidx.compose.ui.res.stringResource(R.string.setup_adv_headers_custom_hint)
                         },
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.None,
@@ -375,12 +375,12 @@ internal fun AdvancedProviderOptionsSection(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Guide source",
+                            text = androidx.compose.ui.res.stringResource(R.string.setup_guide_source_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = TextPrimary
                         )
                         Text(
-                            text = "Choose whether this provider uses its supplier guide, your assigned external XMLTV sources, or no guide at all.",
+                            text = androidx.compose.ui.res.stringResource(R.string.setup_guide_source_helper),
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim
                         )
@@ -402,12 +402,12 @@ internal fun AdvancedProviderOptionsSection(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Channel logos",
+                            text = androidx.compose.ui.res.stringResource(R.string.setup_channel_logos_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = TextPrimary
                         )
                         Text(
-                            text = "Pick whether channel logos come from the supplier, the matched EPG channel icon, or a strict single source.",
+                            text = androidx.compose.ui.res.stringResource(R.string.setup_channel_logos_helper),
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim
                         )
@@ -520,12 +520,12 @@ internal fun AdvancedProviderOptionsSection(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Stalker auth mode",
+                            text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mode_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = TextPrimary
                         )
                         Text(
-                            text = "Auto-detect is the default. Override it only when the portal needs credentials or a mixed MAG + account login flow.",
+                            text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mode_helper),
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim
                         )
@@ -542,9 +542,9 @@ internal fun AdvancedProviderOptionsSection(
                             value = username,
                             onValueChange = onUsernameChange,
                             placeholder = if (stalkerAuthMode == StalkerAuthMode.AUTO) {
-                                "Portal username (optional)"
+                                androidx.compose.ui.res.stringResource(R.string.setup_stalker_portal_username_optional)
                             } else {
-                                "Portal username"
+                                androidx.compose.ui.res.stringResource(R.string.setup_stalker_portal_username)
                             },
                             keyboardOptions = KeyboardOptions(
                                 capitalization = KeyboardCapitalization.None,
@@ -557,9 +557,9 @@ internal fun AdvancedProviderOptionsSection(
                             value = password,
                             onValueChange = onPasswordChange,
                             placeholder = if (stalkerAuthMode == StalkerAuthMode.AUTO) {
-                                "Portal password (optional)"
+                                androidx.compose.ui.res.stringResource(R.string.setup_stalker_portal_password_optional)
                             } else {
-                                "Portal password"
+                                androidx.compose.ui.res.stringResource(R.string.setup_stalker_portal_password)
                             },
                             isPassword = true,
                             keyboardOptions = KeyboardOptions(
@@ -573,72 +573,72 @@ internal fun AdvancedProviderOptionsSection(
                     ProviderTextField(
                         value = stalkerDeviceProfile,
                         onValueChange = onStalkerDeviceProfileChange,
-                        placeholder = "MAG Type (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_mag_type_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceTimezone,
                         onValueChange = onStalkerDeviceTimezoneChange,
-                        placeholder = "Timezone (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_timezone_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceLocale,
                         onValueChange = onStalkerDeviceLocaleChange,
-                        placeholder = "Locale (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_locale_hint)
                     )
                     ProviderTextField(
                         value = stalkerSerialNumber,
                         onValueChange = onStalkerSerialNumberChange,
-                        placeholder = "Serial number (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_serial_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceId,
                         onValueChange = onStalkerDeviceIdChange,
-                        placeholder = "Device ID (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_device_id_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceId2,
                         onValueChange = onStalkerDeviceId2Change,
-                        placeholder = "Device ID2 (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_device_id2_hint)
                     )
                     ProviderTextField(
                         value = stalkerSignature,
                         onValueChange = onStalkerSignatureChange,
-                        placeholder = "Signature (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_signature_hint)
                     )
                     HorizontalDivider(color = SurfaceHighlight.copy(alpha = 0.45f))
                     Text(
-                        text = "Stalker compatibility",
+                        text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_compat_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = TextPrimary
                     )
                     Text(
-                        text = "Portal-specific overrides for stubborn MAG/Stalker servers. Leave fields empty unless a server needs them.",
+                        text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_compat_helper),
                         style = MaterialTheme.typography.bodySmall,
                         color = OnSurfaceDim
                     )
                     ProviderTextField(
                         value = stalkerHwVersion,
                         onValueChange = onStalkerHwVersionChange,
-                        placeholder = "hw_version override (optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_hw_version_hint)
                     )
                     ProviderTextField(
                         value = stalkerApiUserAgent,
                         onValueChange = onStalkerApiUserAgentChange,
-                        placeholder = "User-Agent (API, optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_api_user_agent_hint)
                     )
                     ProviderTextField(
                         value = stalkerPlayerUserAgent,
                         onValueChange = onStalkerPlayerUserAgentChange,
-                        placeholder = "User-Agent (Player, optional)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_player_user_agent_hint)
                     )
                     ProviderTextField(
                         value = stalkerPlayerHeaders,
                         onValueChange = onStalkerPlayerHeadersChange,
-                        placeholder = "Headers (Player, optional, Header: Value | HeaderToRemove:)"
+                        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_player_headers_hint)
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "X-User-Agent Link",
+                            text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_x_user_agent_link),
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextPrimary
                         )
@@ -655,11 +655,12 @@ internal fun AdvancedProviderOptionsSection(
                             )
                         }
                     }
+                    val proxyEnableLabel = androidx.compose.ui.res.stringResource(R.string.setup_stalker_proxy_enable)
                     TvClickableSurface(
                         onClick = { onStalkerProxyEnabledChange(!stalkerProxyEnabled) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .semantics { contentDescription = "Use HTTP proxy" },
+                            .semantics { contentDescription = proxyEnableLabel },
                         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = if (stalkerProxyEnabled) Primary.copy(alpha = 0.1f) else Surface,
@@ -683,12 +684,12 @@ internal fun AdvancedProviderOptionsSection(
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    text = "Use HTTP proxy",
+                                    text = proxyEnableLabel,
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimary
                                 )
                                 Text(
-                                    text = "Applies to Stalker API and playback only.",
+                                    text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_proxy_helper),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = OnSurfaceDim
                                 )
@@ -704,12 +705,12 @@ internal fun AdvancedProviderOptionsSection(
                             ProviderTextField(
                                 value = stalkerProxyHost,
                                 onValueChange = onStalkerProxyHostChange,
-                                placeholder = "Proxy host"
+                                placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_proxy_host_hint)
                             )
                             ProviderTextField(
                                 value = stalkerProxyPort,
                                 onValueChange = onStalkerProxyPortChange,
-                                placeholder = "Proxy port",
+                                placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_proxy_port_hint),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                             )
                         }

@@ -23,10 +23,12 @@ internal fun StreamInfo.withM3uPlaybackMetadata(rawMetadata: String?): StreamInf
             headers = metadata.licenseHeaders,
             staticClearKeyLicense = metadata.staticClearKeyLicense
         )
-        metadata.drmScheme != null && !metadata.licenseUrl.isNullOrBlank() -> DrmInfo(
+        metadata.drmScheme != null &&
+            (!metadata.licenseUrl.isNullOrBlank() || metadata.licenseUrlFromManifest) -> DrmInfo(
             scheme = metadata.drmScheme,
-            licenseUrl = metadata.licenseUrl,
-            headers = metadata.licenseHeaders
+            licenseUrl = metadata.licenseUrl.orEmpty(),
+            headers = metadata.licenseHeaders,
+            useManifestLicenseUrl = metadata.licenseUrlFromManifest
         )
         else -> drmInfo
     }

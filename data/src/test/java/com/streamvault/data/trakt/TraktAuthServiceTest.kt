@@ -259,8 +259,8 @@ class TraktAuthServiceTest {
         assertNull(store.writes.first().tokens) // Durable consumption marker before refresh.
     }
 
-    @Test fun `invalid grant and ambiguous refresh failure never reuse old token`() = runBlocking {
-        for (failure in listOf(TraktApiException(400, "invalid_grant"), java.io.IOException("network"))) {
+    @Test fun `definitive refresh rejection never reuses old token`() = runBlocking {
+        for (failure in listOf(TraktApiException(400, "invalid_grant"), TraktApiException(401, "invalid_grant"))) {
             val store = Store(); val api = Api(); val service = service(store, api)
             store.session = TraktStoredSession(tokens(created = now - 604800))
             api.refreshFailure = failure
@@ -269,6 +269,32 @@ class TraktAuthServiceTest {
             assertNull(store.session.tokens)
             assertEquals(TraktMessage.RECONNECT_REQUIRED, service.state.value.message)
             assertFalse(service.state.value.connected)
+        }
+    }
+
+    @Test fun `network timeout and server errors during refresh keep the session`() = runBlocking {
+        val failures = listOf(
+            java.net.UnknownHostException("api.trakt.tv"),
+            java.net.SocketTimeoutException("timeout"),
+            java.io.IOException("network"),
+            TraktApiException(500),
+            TraktApiException(503),
+        )
+        for (failure in failures) {
+            val store = Store(); val api = Api(); val service = service(store, api)
+            store.session = TraktStoredSession(tokens(created = now - 604800))
+            api.refreshFailure = failure
+            service.refreshProfile()
+            assertEquals(failure.toString(), "refresh", store.session.tokens!!.refreshToken)
+            assertNull(store.writes.first().tokens) // Consumption is still persisted before the call.
+            assertEquals(failure.toString(), TraktMessage.NETWORK_ERROR, service.state.value.message)
+            assertTrue(failure.toString(), service.state.value.connected)
+
+            api.refreshFailure = null
+            service.refreshProfile()
+            assertEquals(2, api.refreshes)
+            assertEquals("new-refresh", store.session.tokens!!.refreshToken)
+            assertTrue(service.state.value.connected)
         }
     }
 

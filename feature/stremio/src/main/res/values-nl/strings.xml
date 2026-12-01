@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Beveiliging: Koppelen verstuurt inloggegevens onversleuteld via je lokale netwerk. Gebruik alleen een vertrouwd privé-Wi-Fi-netwerk.</string>
     <string name="stremio_phone_qr_complete">Toegevoegd</string>
     <string name="stremio_phone_qr_error">Fout</string>
+    <string name="stremio_phone_qr_expired">Deze QR-code is verlopen. Toon een nieuwe code om door te gaan.</string>
     <string name="stremio_item_videos">Video’s</string>
     <string name="stremio_guide">Programmagids</string>
     <string name="stremio_today">Vandaag</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Verbind een actieve Stremio Service om archieven, FTP en Usenet af te spelen.</string>
     <string name="stremio_service_required">Configureer Stremio Service.</string>
     <string name="stremio_service_save">Opslaan</string>
+    <string name="stremio_parental_pin_not_set">Er is geen ouderlijke pincode ingesteld. Maak er een aan via Instellingen &gt; Privacy om beschermde inhoud te openen.</string>
+    <string name="stremio_parental_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
 </resources>

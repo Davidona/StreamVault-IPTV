@@ -35,6 +35,7 @@ import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.SerializationException
 import okhttp3.Call
 import okhttp3.Callback
@@ -57,6 +58,7 @@ class OkHttpXtreamApiService(
     private companion object {
         const val TAG = "OkHttpXtreamApi"
         const val PREVIEW_INPUT_LIMIT = 512
+        private val UTF8_BOM = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
         const val PREVIEW_OUTPUT_LIMIT = 140
         const val RESPONSE_BUDGET_HEADROOM_BYTES = 1L * 1024L * 1024L
         const val MAX_FULL_LIVE_CATALOG_BYTES = 96L * 1024L * 1024L
@@ -474,7 +476,9 @@ class OkHttpXtreamApiService(
             PREVIEW_INPUT_LIMIT
         )
         input.use { stream ->
-            val previewBytes = readPreviewBytes(stream)
+            val rawPreviewBytes = readPreviewBytes(stream)
+            // Some panels prepend a UTF-8 BOM; neither JSON decoder accepts it, so drop it here.
+            val previewBytes = stripUtf8Bom(rawPreviewBytes)
             if (previewBytes.isEmpty()) {
                 throw XtreamParsingException("Empty response body from ${descriptor.hint}")
             }
@@ -487,7 +491,12 @@ class OkHttpXtreamApiService(
             stream.unread(previewBytes)
             while (true) {
                 return try {
-                    json.decodeFromStream<T>(stream)
+                    if (charset == Charsets.UTF_8) {
+                        json.decodeFromStream<T>(stream)
+                    } else {
+                        // decodeFromStream is UTF-8 only; honour the declared charset (e.g. Latin-1 panels).
+                        json.decodeFromString<T>(InputStreamReader(stream, charset).readText())
+                    }
                 } catch (e: SerializationException) {
                     throw XtreamParsingException(
                         "Malformed JSON from ${descriptor.hint}${sanitizedPreview(preview)?.let { " (preview=$it)" } ?: ""}",
@@ -527,7 +536,9 @@ class OkHttpXtreamApiService(
             PREVIEW_INPUT_LIMIT
         )
         input.use { stream ->
-            val previewBytes = readPreviewBytes(stream)
+            val rawPreviewBytes = readPreviewBytes(stream)
+            // Some panels prepend a UTF-8 BOM; neither JSON decoder accepts it, so drop it here.
+            val previewBytes = stripUtf8Bom(rawPreviewBytes)
             if (previewBytes.isEmpty()) {
                 throw XtreamParsingException("Empty response body from ${descriptor.hint}")
             }
@@ -589,6 +600,13 @@ class OkHttpXtreamApiService(
         }
     }
 
+    private fun stripUtf8Bom(bytes: ByteArray): ByteArray =
+        if (bytes.size >= UTF8_BOM.size && UTF8_BOM.indices.all { bytes[it] == UTF8_BOM[it] }) {
+            bytes.copyOfRange(UTF8_BOM.size, bytes.size)
+        } else {
+            bytes
+        }
+
     private fun readPreviewBytes(input: InputStream): ByteArray {
         val buffer = ByteArray(PREVIEW_INPUT_LIMIT)
         var totalRead = 0
@@ -645,13 +663,15 @@ class OkHttpXtreamApiService(
         contentType: String?,
         descriptor: EndpointDescriptor
     ): XtreamParsingException? {
-        val trimmed = body.trimStart()
+        val trimmed = body.removePrefix("\uFEFF").trimStart()
         val normalizedContentType = contentType?.lowercase().orEmpty()
         val preview = sanitizedPreview(body)
         val previewSuffix = if (preview != null) " (preview=$preview)" else ""
         return when {
             trimmed.isBlank() ->
                 XtreamParsingException("Blank response body from ${descriptor.hint}")
+            // Sniff the body first: many panels send valid JSON labelled text/html.
+            trimmed.startsWith("{") || trimmed.startsWith("[") -> null
             normalizedContentType.contains("html") ||
                 trimmed.startsWith("<!doctype html", ignoreCase = true) ||
                 trimmed.startsWith("<html", ignoreCase = true) ||
@@ -660,9 +680,8 @@ class OkHttpXtreamApiService(
                 XtreamParsingException("HTML error page returned from ${descriptor.hint}$previewSuffix")
             trimmed.startsWith("<") ->
                 XtreamParsingException("Markup/non-JSON response returned from ${descriptor.hint}$previewSuffix")
-            !trimmed.startsWith("{") && !trimmed.startsWith("[") ->
+            else ->
                 XtreamParsingException("Non-JSON text response returned from ${descriptor.hint}$previewSuffix")
-            else -> null
         }
     }
 

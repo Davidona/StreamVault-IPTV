@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Svår</string>
     <string name="multiview_thermal_critical">Kritisk</string>
     <string name="multiview_low_memory_warning">Minnesbelastningen är hög. Extra rutor förblir i standby tills uppspelningen stabiliseras.</string>
+    <string name="multiview_controls_title">Kontroller för delad skärm</string>
+    <string name="multiview_standby_active">Viloläge aktivt</string>
+    <string name="multiview_presets_heading">Förinställningar</string>
+    <string name="multiview_preset_label_count">Förinställning %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Välj en kategori och sedan en kanal</string>
+    <string name="multiview_search_categories_hint">Sök kategorier…</string>
+    <string name="multiview_search_channels_hint">Sök kanaler…</string>
+    <string name="multiview_no_categories">Inga kategorier hittades</string>
+    <string name="multiview_no_channels">Inga kanaler hittades</string>
+    <string name="multiview_replace_back">Tillbaka</string>
+    <string name="multiview_held_provider_limit">Hålls tillbaka av leverantörens anslutningsgräns (max antal strömmar: %1$d).</string>
+    <string name="multiview_held_device_policy">Hålls tillbaka av principen ”%1$s” för den här enhetsnivån.</string>
+    <string name="multiview_throttled_thermal">Värmebelastning tvingade delad skärm att hålla extra platser i viloläge.</string>
+    <string name="multiview_throttled_load">Ihållande belastning tvingade delad skärm att minska antalet aktiva avkodare på den här enheten.</string>
+    <string name="multiview_reco_thermal">Enheten är värmebelastad. Behåll delad skärm i läget ”%1$s” och begränsa aktiv uppspelning till %2$d platser.</string>
+    <string name="multiview_reco_load">Den ihållande avkodningsbelastningen är hög. Platser i viloläge skyddar svagare Android TV-enheter från hackighet.</string>
+    <string name="multiview_reco_stabilizing">Uppspelningen stabiliseras. Delad skärm återställer fler aktiva platser när tappade bildrutor och buffring lugnat sig.</string>
+    <string name="multiview_reco_healthy">Körningsdata ser bra ut. Den här enheten klarar den nuvarande belastningen från delad skärm.</string>
+    <string name="multiview_tier_low">Låg</string>
+    <string name="multiview_tier_mid">Mellan</string>
+    <string name="multiview_tier_high">Hög</string>
 </resources>

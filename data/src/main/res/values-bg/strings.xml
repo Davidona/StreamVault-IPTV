@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Някои настройки за подреждане на телевизионните канали не можаха да бъдат възстановени.</string>
+    <string name="recording_failure_channel_name">Неуспешни записи</string>
+    <string name="recording_failure_channel_description">Известия, когато планиран запис е неуспешен</string>
+    <string name="recording_failure_title">Записът е неуспешен: %1$s</string>
+    <string name="recording_failure_stream_ended">Потокът приключи, преди записът да завърши по график.</string>
+    <string name="recording_failure_network">Връзката с потока е прекъсната или недостъпна.</string>
+    <string name="recording_failure_storage">Няма достатъчно свободно място или не може да се записва в избраното място.</string>
+    <string name="recording_failure_access">Доставчикът отказа достъп до потока или връзката към него е изтекла.</string>
+    <string name="recording_failure_unsupported">Този поток е защитен или във формат, който не може да се записва.</string>
+    <string name="recording_failure_conflict">Друг запис се припокрива с този.</string>
+    <string name="recording_failure_provider_limit">Достигнат е лимитът на връзките на доставчика.</string>
+    <string name="recording_failure_unknown">Записът спря поради неочаквана грешка.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Текущи записи: %1$d</string>
+    <string name="recording_service_starting">Стартиране на услугата за записване</string>
+    <string name="recording_service_preparing">Подготовка на услугата за записване</string>
+    <string name="recording_service_channel_description">Състояние на активните записи и планирането</string>
+    <string name="reminder_channel_name">Напомняния за програми</string>
+    <string name="reminder_channel_description">Известия преди началото на планирани предавания на живо</string>
+    <string name="reminder_notification_title">Скоро започва: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s започва сега.</string>
+    <string name="reminder_notification_starts_in">%1$s започва след %2$d мин.</string>
+    <string name="recording_time_limit_title">Записът спря преждевременно: %1$s</string>
+    <string name="recording_time_limit_body_kept">Достигнат е дневният лимит на Android от 6 часа за запис във фонов режим. Записаната досега част е запазена.</string>
+    <string name="recording_time_limit_body_empty">Дневният лимит на Android от 6 часа за запис във фонов режим беше достигнат, преди да се запише нещо.</string>
 </resources>

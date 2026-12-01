@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">بازیابی برخی از تنظیمات ترتیب تلویزیون زنده ممکن نشد.</string>
+    <string name="recording_failure_channel_name">ضبط‌های ناموفق</string>
+    <string name="recording_failure_channel_description">هشدار هنگام ناموفق بودن ضبط زمان‌بندی‌شده</string>
+    <string name="recording_failure_title">ضبط ناموفق بود: %1$s</string>
+    <string name="recording_failure_stream_ended">پخش پیش از پایان زمان‌بندی‌شده ضبط به پایان رسید.</string>
+    <string name="recording_failure_network">اتصال به پخش قطع شد یا در دسترس نیست.</string>
+    <string name="recording_failure_storage">فضای ذخیره‌سازی کافی نبود یا نوشتن در محل ضبط ممکن نشد.</string>
+    <string name="recording_failure_access">ارائه‌دهنده دسترسی به پخش را رد کرد یا پیوند پخش منقضی شد.</string>
+    <string name="recording_failure_unsupported">این پخش محافظت‌شده است یا قالبی دارد که قابل ضبط نیست.</string>
+    <string name="recording_failure_conflict">ضبط دیگری با این ضبط همپوشانی دارد.</string>
+    <string name="recording_failure_provider_limit">به سقف اتصال ارائه‌دهنده رسیدید.</string>
+    <string name="recording_failure_unknown">ضبط به دلیل خطایی غیرمنتظره متوقف شد.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">ضبط‌های در حال انجام: %1$d</string>
+    <string name="recording_service_starting">در حال شروع سرویس ضبط</string>
+    <string name="recording_service_preparing">در حال آماده‌سازی سرویس ضبط</string>
+    <string name="recording_service_channel_description">وضعیت ضبط‌های فعال و زمان‌بندی</string>
+    <string name="reminder_channel_name">یادآورهای برنامه</string>
+    <string name="reminder_channel_description">هشدار پیش از شروع برنامه‌های زنده زمان‌بندی‌شده</string>
+    <string name="reminder_notification_title">به‌زودی شروع می‌شود: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s همین حالا شروع می‌شود.</string>
+    <string name="reminder_notification_starts_in">%1$s تا %2$d دقیقه دیگر شروع می‌شود.</string>
+    <string name="recording_time_limit_title">ضبط زودتر متوقف شد: %1$s</string>
+    <string name="recording_time_limit_body_kept">محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه به پایان رسید. بخشی که تاکنون ضبط شده بود حفظ شد.</string>
+    <string name="recording_time_limit_body_empty">محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه پیش از ضبط هر چیزی به پایان رسید.</string>
 </resources>

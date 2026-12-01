@@ -5,17 +5,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.common.truth.Truth.assertThat
 import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.player.PlayerChapter
 import org.junit.Rule
@@ -30,7 +24,6 @@ class VodPlayerControlsOverlayGoldenTest {
 
     @Test
     fun chapterAwareOverlay_exposesVideoFirstActions() {
-        var backButtonClicks = 0
         composeRule.setContent {
             StreamVaultTheme {
                 val focusRequester = remember { FocusRequester() }
@@ -52,19 +45,19 @@ class VodPlayerControlsOverlayGoldenTest {
                         showExternalPlayerAction = false,
                         isCastConnected = false
                     ),
+                    episodeHeader = null,
+                    badges = emptyList(),
                     isPlaying = true,
                     currentPositionMs = 72_000L,
                     durationMs = 150_000L,
+                    playbackSpeed = 1f,
                     seekPreview = SeekPreviewState(),
                     playButtonFocusRequester = focusRequester,
-                    showBackButton = true,
-                    onBackToMenu = { backButtonClicks++ },
-                    onClose = {},
                     onTogglePlayPause = {},
                     onSeekBackward = {},
                     onSeekForward = {},
-                    onSeekPreviousChapter = {},
-                    onSeekNextChapter = {},
+                    onPreviousChapter = {},
+                    onNextChapter = {},
                     onOpenChapters = {},
                     onOpenEpisodes = {},
                     onOpenSubtitleTracks = {},
@@ -79,20 +72,14 @@ class VodPlayerControlsOverlayGoldenTest {
         }
 
         composeRule.onNodeWithContentDescription("VOD playback controls").assertExists()
-        composeRule.onNodeWithContentDescription("Back to menu").assertIsDisplayed()
-        composeRule.onNodeWithTag("player_back_button")
-            .assertIsDisplayed()
-            .assertHasClickAction()
-            .assertWidthIsEqualTo(44.dp)
-            .assertHeightIsEqualTo(44.dp)
-            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithContentDescription("Back to menu").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Chapters").assertExists()
+        composeRule.onNodeWithContentDescription("Previous chapter").assertExists()
         composeRule.onNodeWithContentDescription("Next chapter").assertExists()
-        assertThat(backButtonClicks).isEqualTo(1)
     }
 
     @Test
-    fun narrowOverlay_keepsSettingsAndCloseVisible_withoutChapters() {
+    fun narrowOverlay_canScrollToSettingsWithAllActionsPresent() {
         composeRule.setContent {
             StreamVaultTheme {
                 val focusRequester = remember { FocusRequester() }
@@ -101,28 +88,35 @@ class VodPlayerControlsOverlayGoldenTest {
                     modifier = Modifier.width(360.dp),
                     title = "A movie",
                     overlayState = buildVodOverlayState(
-                        contentType = "MOVIE",
+                        contentType = "SERIES_EPISODE",
                         isCatchUpPlayback = false,
-                        chapters = emptyList(),
+                        chapters = listOf(
+                            PlayerChapter(1, "Opening", 0L, 60_000L),
+                            PlayerChapter(2, "Finale", 60_000L, null)
+                        ),
                         currentPositionMs = 0L,
-                        showEpisodesAction = false,
+                        showEpisodesAction = true,
+                        hasPreviousEpisode = true,
+                        hasNextEpisode = true,
                         subtitleTrackCount = 1,
                         audioTrackCount = 1,
                         videoQualityCount = 0,
                         showExternalPlayerAction = false,
                         isCastConnected = false
                     ),
+                    episodeHeader = null,
+                    badges = emptyList(),
                     isPlaying = false,
                     currentPositionMs = 0L,
                     durationMs = 150_000L,
+                    playbackSpeed = 1f,
                     seekPreview = SeekPreviewState(),
                     playButtonFocusRequester = focusRequester,
-                    onClose = {},
                     onTogglePlayPause = {},
                     onSeekBackward = {},
                     onSeekForward = {},
-                    onSeekPreviousChapter = {},
-                    onSeekNextChapter = {},
+                    onPreviousChapter = {},
+                    onNextChapter = {},
                     onOpenChapters = {},
                     onOpenEpisodes = {},
                     onOpenSubtitleTracks = {},
@@ -137,8 +131,7 @@ class VodPlayerControlsOverlayGoldenTest {
         }
 
         composeRule.onNodeWithContentDescription("VOD playback controls").assertExists()
-        composeRule.onNodeWithContentDescription("Chapters").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Playback settings").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Close controls").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Playback settings").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Close controls").assertDoesNotExist()
     }
 }

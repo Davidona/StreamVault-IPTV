@@ -563,6 +563,106 @@ class EpgResolutionEngineTest {
         assertThat(captor.allValues.flatten().distinct().size).isEqualTo(600)
     }
 
+    @Test
+    fun `resolveForProvider_nonLatinNames_matchTheirOwnXmltvChannel`() = runTest {
+        val ntv = makeChannel(id = 1, name = "НТВ HD")
+        val tnt = makeChannel(id = 2, name = "ТНТ HD")
+        val genericOnly = makeChannel(id = 3, name = "HD")
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(ntv, tnt, genericOnly))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        // Stored keys come from an older normalizer that erased Cyrillic ("hd" for both).
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(listOf(
+            EpgChannelEntity(id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "stc.ru", displayName = "СТС HD", normalizedName = "hd"),
+            EpgChannelEntity(id = 2, epgSourceId = SOURCE_1, xmltvChannelId = "ntv.ru", displayName = "НТВ HD", normalizedName = "hd"),
+            EpgChannelEntity(id = 3, epgSourceId = SOURCE_1, xmltvChannelId = "tnt.ru", displayName = "ТНТ HD", normalizedName = "hd")
+        ))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+
+        val summary = engine.resolveForProvider(PROVIDER_ID)
+
+        assertThat(summary.normalizedNameMatches).isEqualTo(2)
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        val byChannel = captor.firstValue.associateBy { it.providerChannelId }
+        assertThat(byChannel.getValue(1L).xmltvChannelId).isEqualTo("ntv.ru")
+        assertThat(byChannel.getValue(2L).xmltvChannelId).isEqualTo("tnt.ru")
+        assertThat(byChannel.getValue(3L).sourceType).isEqualTo(EpgSourceType.NONE.name)
+    }
+
+    @Test
+    fun `resolveForProvider_hiddenCategoryKeepsManualOverride`() = runTest {
+        val visible = makeChannel(id = 1, name = "News", epgChannelId = "news")
+        val hidden = makeChannel(id = 2, name = "Sky Sports 1", epgChannelId = "sky1").copy(categoryId = 50L)
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(visible, hidden))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        val manual = ChannelEpgMappingEntity(
+            id = 7, providerChannelId = 2, providerId = PROVIDER_ID,
+            sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+            xmltvChannelId = "sky.sports.1", matchType = EpgMatchType.MANUAL.name,
+            confidence = 1.0f, isManualOverride = true, updatedAt = 1000L
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(manual))
+
+        val summary = engine.resolveForProvider(PROVIDER_ID, hiddenLiveCategoryIds = setOf(50L))
+
+        assertThat(summary.totalChannels).isEqualTo(1)
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        val byChannel = captor.firstValue.associateBy { it.providerChannelId }
+        assertThat(byChannel.keys).containsExactly(1L, 2L)
+        assertThat(byChannel.getValue(2L)).isEqualTo(manual)
+    }
+
+    @Test
+    fun `resolveForProvider_allChannelsHiddenKeepsManualOverride`() = runTest {
+        val hidden = makeChannel(id = 2, name = "Sky Sports 1", epgChannelId = "sky1").copy(categoryId = 50L)
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(hidden))
+        val manual = ChannelEpgMappingEntity(
+            id = 7, providerChannelId = 2, providerId = PROVIDER_ID,
+            sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+            xmltvChannelId = "sky.sports.1", matchType = EpgMatchType.MANUAL.name,
+            confidence = 1.0f, isManualOverride = true, updatedAt = 1000L
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(manual))
+
+        engine.resolveForProvider(PROVIDER_ID, hiddenLiveCategoryIds = setOf(50L))
+
+        verify(channelEpgMappingDao).replaceForProvider(PROVIDER_ID, listOf(manual))
+    }
+
+    @Test
+    fun `resolveForProvider_exactIdMatchIgnoresCaseAndKeepsStoredId`() = runTest {
+        val channel = makeChannel(id = 1, name = "Totally Different", epgChannelId = " BBCOne.uk ")
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(
+            listOf(EpgChannelEntity(id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "bbcone.uk", displayName = "BBC One"))
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+
+        val summary = engine.resolveForProvider(PROVIDER_ID)
+
+        assertThat(summary.exactIdMatches).isEqualTo(1)
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        assertThat(captor.firstValue.single().xmltvChannelId).isEqualTo("bbcone.uk")
+        assertThat(captor.firstValue.single().matchType).isEqualTo(EpgMatchType.EXACT_ID.name)
+    }
+
+    @Test
+    fun `exactIdIndex_prefersExactCaseOverFoldedMatch`() {
+        val index = EpgResolutionEngine.ExactIdIndex.build(listOf("abc.tv", "ABC.tv"))
+
+        assertThat(index.lookup("ABC.tv")).isEqualTo("ABC.tv")
+        assertThat(index.lookup("abc.tv")).isEqualTo("abc.tv")
+        assertThat(index.lookup("Abc.TV")).isEqualTo("abc.tv")
+        assertThat(index.lookup("  ")).isNull()
+    }
+
     // ── Helpers ────────────────────────────────────────────────────
 
     private fun makeChannel(

@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">嚴重</string>
     <string name="multiview_thermal_critical">危急</string>
     <string name="multiview_low_memory_warning">記憶體壓力過高。額外插槽會保持待機，直到播放穩定為止。</string>
+    <string name="multiview_controls_title">分割畫面控制</string>
+    <string name="multiview_standby_active">待命已啟用</string>
+    <string name="multiview_presets_heading">預設</string>
+    <string name="multiview_preset_label_count">預設 %1$d（%2$d）</string>
+    <string name="multiview_replace_subtitle">請先選擇分類，再選擇頻道</string>
+    <string name="multiview_search_categories_hint">搜尋分類…</string>
+    <string name="multiview_search_channels_hint">搜尋頻道…</string>
+    <string name="multiview_no_categories">找不到分類</string>
+    <string name="multiview_no_channels">找不到頻道</string>
+    <string name="multiview_replace_back">返回</string>
+    <string name="multiview_held_provider_limit">因供應商連線數限制而暫緩（最多 %1$d 路串流）。</string>
+    <string name="multiview_held_device_policy">因此裝置等級的「%1$s」原則而暫緩。</string>
+    <string name="multiview_throttled_thermal">受溫度壓力影響，分割畫面將多餘的位置置於待命狀態。</string>
+    <string name="multiview_throttled_load">持續高負載迫使分割畫面減少此裝置上的作用中解碼器。</string>
+    <string name="multiview_reco_thermal">裝置溫度過高。請將分割畫面維持在「%1$s」模式，並將作用中播放限制在 %2$d 個位置。</string>
+    <string name="multiview_reco_load">持續解碼負載偏高。待命位置可避免低階 Android TV 裝置發生卡頓。</string>
+    <string name="multiview_reco_stabilizing">播放正逐漸穩定。待掉格與緩衝減少後，分割畫面將恢復更多作用中位置。</string>
+    <string name="multiview_reco_healthy">執行狀態良好。此裝置可應付目前的分割畫面負載。</string>
+    <string name="multiview_tier_low">低階</string>
+    <string name="multiview_tier_mid">中階</string>
+    <string name="multiview_tier_high">高階</string>
 </resources>

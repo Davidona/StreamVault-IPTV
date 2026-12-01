@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Не вдалося відновити деякі налаштування порядку телеканалів.</string>
+    <string name="recording_failure_channel_name">Збої запису</string>
+    <string name="recording_failure_channel_description">Сповіщення про збій запланованого запису</string>
+    <string name="recording_failure_title">Не вдалося записати: %1$s</string>
+    <string name="recording_failure_stream_ended">Трансляція завершилася раніше запланованого завершення запису.</string>
+    <string name="recording_failure_network">З’єднання з трансляцією втрачено або недоступне.</string>
+    <string name="recording_failure_storage">Недостатньо вільного місця або неможливо записати в обране місце.</string>
+    <string name="recording_failure_access">Постачальник відхилив доступ до трансляції, або термін дії посилання минув.</string>
+    <string name="recording_failure_unsupported">Ця трансляція захищена або має формат, який неможливо записати.</string>
+    <string name="recording_failure_conflict">Інший запис перетинається з цим.</string>
+    <string name="recording_failure_provider_limit">Досягнуто ліміту підключень постачальника.</string>
+    <string name="recording_failure_unknown">Запис зупинено через непередбачену помилку.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Триває записів: %1$d</string>
+    <string name="recording_service_starting">Запуск служби запису</string>
+    <string name="recording_service_preparing">Підготовка служби запису</string>
+    <string name="recording_service_channel_description">Стан активних записів і розкладу</string>
+    <string name="reminder_channel_name">Нагадування про передачі</string>
+    <string name="reminder_channel_description">Сповіщення перед початком запланованих прямих ефірів</string>
+    <string name="reminder_notification_title">Скоро почнеться: %1$s</string>
+    <string name="reminder_notification_starting_now">«%1$s» починається зараз.</string>
+    <string name="reminder_notification_starts_in">«%1$s» почнеться через %2$d хв.</string>
+    <string name="recording_time_limit_title">Запис зупинено достроково: %1$s</string>
+    <string name="recording_time_limit_body_kept">Досягнуто добового ліміту Android у 6 годин на запис у фоновому режимі. Уже записану частину збережено.</string>
+    <string name="recording_time_limit_body_empty">Добового ліміту Android у 6 годин на запис у фоновому режимі було досягнуто ще до того, як щось записалося.</string>
 </resources>

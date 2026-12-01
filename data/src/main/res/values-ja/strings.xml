@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">ライブTVの並び順設定の一部を復元できませんでした。</string>
+    <string name="recording_failure_channel_name">録画の失敗</string>
+    <string name="recording_failure_channel_description">予約録画が失敗したときの通知</string>
+    <string name="recording_failure_title">録画に失敗しました: %1$s</string>
+    <string name="recording_failure_stream_ended">予定された録画終了時刻より前にストリームが終了しました。</string>
+    <string name="recording_failure_network">ストリームへの接続が切断されたか、利用できません。</string>
+    <string name="recording_failure_storage">空き容量が不足しているか、録画先に書き込めませんでした。</string>
+    <string name="recording_failure_access">プロバイダーがストリームへのアクセスを拒否したか、ストリームのリンクが期限切れです。</string>
+    <string name="recording_failure_unsupported">このストリームは保護されているか、録画できない形式です。</string>
+    <string name="recording_failure_conflict">別の録画とこの録画が重複しています。</string>
+    <string name="recording_failure_provider_limit">プロバイダーの接続数の上限に達しました。</string>
+    <string name="recording_failure_unknown">予期しないエラーのため録画が停止しました。</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">録画中: %1$d 件</string>
+    <string name="recording_service_starting">録画サービスを開始しています</string>
+    <string name="recording_service_preparing">録画サービスを準備しています</string>
+    <string name="recording_service_channel_description">アクティブな録画とスケジュールの状況</string>
+    <string name="reminder_channel_name">番組リマインダー</string>
+    <string name="reminder_channel_description">予定されたライブ番組の開始前の通知</string>
+    <string name="reminder_notification_title">まもなく開始: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s がまもなく始まります。</string>
+    <string name="reminder_notification_starts_in">%1$s は %2$d 分後に始まります。</string>
+    <string name="recording_time_limit_title">録画が途中で停止しました: %1$s</string>
+    <string name="recording_time_limit_body_kept">バックグラウンド録画に対する Android の 1 日 6 時間の上限に達しました。ここまでに録画された部分は保存されています。</string>
+    <string name="recording_time_limit_body_empty">何も録画される前に、バックグラウンド録画に対する Android の 1 日 6 時間の上限に達しました。</string>
 </resources>

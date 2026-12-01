@@ -99,7 +99,8 @@ class RoomProviderSnapshotRepository internal constructor(
                     allowedOutputFormats = gson.fromJson(it.allowedOutputFormatsJson, stringListType),
                     catalogLayout = it.catalogLayout,
                     catalogLayoutDetectionVersion = it.catalogLayoutDetectionVersion,
-                    observedAt = it.observedAt
+                    observedAt = it.observedAt,
+                    serverTimezone = it.serverTimezone
                 )
             } ?: ProviderAccountRuntime(),
             stalkerLearning = learning
@@ -121,6 +122,10 @@ class RoomProviderSnapshotRepository internal constructor(
                 validatedAt = maxOf(existing?.validatedAt ?: 0L, observedAt)
             )
         )
+    }
+
+    override suspend fun updateServerTimezone(providerId: Long, serverTimezone: String) {
+        snapshotDao.updateServerTimezone(providerId, serverTimezone)
     }
 
     override suspend fun updateCatalogLayout(providerId: Long, layout: CatalogLayout, detectionVersion: Int) {

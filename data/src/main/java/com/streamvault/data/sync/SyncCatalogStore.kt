@@ -8,6 +8,7 @@ import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.M3uChannelStageCursor
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
+import com.streamvault.data.local.dao.StagedStreamCategory
 import com.streamvault.data.local.dao.TmdbIdentityDao
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.CategoryImportStageEntity
@@ -19,6 +20,7 @@ import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.SeriesImportStageEntity
 import com.streamvault.data.local.entity.TmdbIdentityEntity
 import com.streamvault.data.parser.M3uPlaybackMetadataCodec
+import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.remote.xtream.XtreamStreamKind
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.domain.model.ContentType
@@ -38,12 +40,18 @@ internal class SyncCatalogStore(
     private val tmdbIdentityDao: TmdbIdentityDao,
     private val transactionRunner: DatabaseTransactionRunner,
     private val workflowCommitFence: ProviderWorkflowCommitFence = ProviderWorkflowCommitFence(),
-    private val sizeLimits: CatalogSizeLimits = CatalogSizeLimits()
+    private val sizeLimits: CatalogSizeLimits = CatalogSizeLimits(),
+    /**
+     * Runs after every catalog insert/update/delete below, inside the same provider transaction.
+     * The catalog DAOs inherit the binder statements, so any of them can serve.
+     */
+    private val userContentBinder: UserContentBinder = UserContentBinder(movieDao)
 ) {
     companion object {
         private const val TAG = "SyncCatalogStore"
         private const val STAGE_BATCH_SIZE = 500
         private const val CATEGORY_SCOPE_QUERY_CHUNK_SIZE = 400
+        private const val STAGED_CATEGORY_QUERY_CHUNK_SIZE = 900
         private val TEXT_WHITESPACE = Regex("\\s+")
         private const val HEX_DIGITS = "0123456789abcdef"
     }
@@ -190,6 +198,7 @@ internal class SyncCatalogStore(
                 categories?.let {
                     applyCategories(providerId, sessionId, ContentType.LIVE.name, pruneStale = pruneCategories)
                 }
+                val bindingFloor = userContentBinder.captureLiveFloor(providerId)
                 catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
                 catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
                 completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
@@ -197,6 +206,7 @@ internal class SyncCatalogStore(
                         catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
                     }
                 }
+                userContentBinder.bindLive(providerId, bindingFloor)
                 afterCatalogApply()
             }
         } finally {
@@ -408,12 +418,17 @@ internal class SyncCatalogStore(
     /** M3U-only staging uses the stage-table key for bounded-memory duplicate detection. */
     suspend fun stageM3uChannelBatch(providerId: Long, sessionId: Long, channels: List<ChannelEntity>): Int =
         timed(providerId, "m3u-channel-staging-batch(${channels.size})") {
-            val stages = buildChannelStages(providerId, sessionId, channels)
             providerTransaction(providerId) {
                 val currentCount = catalogSyncDao.countChannelStages(providerId, sessionId)
-                val insertedCount = insertStageRowsIgnoringConflicts(
-                    stages,
-                    catalogSyncDao::insertM3uChannelStagesIgnoringConflicts
+                val insertedCount = stageM3uRowsKeepingGroupCopies(
+                    providerId = providerId,
+                    rows = channels,
+                    streamIdOf = { it.streamId },
+                    categoryIdOf = { it.categoryId },
+                    withStreamId = { channel, id -> channel.copy(streamId = id) },
+                    toStages = { rows -> buildChannelStages(providerId, sessionId, rows) },
+                    insert = catalogSyncDao::insertM3uChannelStagesIgnoringConflicts,
+                    stagedCategories = { ids -> catalogSyncDao.getStagedChannelCategories(providerId, sessionId, ids) }
                 )
                 requireStageCapacity(
                     currentCount = currentCount,
@@ -428,12 +443,17 @@ internal class SyncCatalogStore(
     /** M3U-only staging counterpart for VOD rows. Other providers retain replace semantics. */
     suspend fun stageM3uMovieBatch(providerId: Long, sessionId: Long, movies: List<MovieEntity>): Int =
         timed(providerId, "m3u-movie-staging-batch(${movies.size})") {
-            val stages = buildMovieStages(providerId, sessionId, movies)
             providerTransaction(providerId) {
                 val currentCount = catalogSyncDao.countMovieStages(providerId, sessionId)
-                val insertedCount = insertStageRowsIgnoringConflicts(
-                    stages,
-                    catalogSyncDao::insertM3uMovieStagesIgnoringConflicts
+                val insertedCount = stageM3uRowsKeepingGroupCopies(
+                    providerId = providerId,
+                    rows = movies,
+                    streamIdOf = { it.streamId },
+                    categoryIdOf = { it.categoryId },
+                    withStreamId = { movie, id -> movie.copy(streamId = id) },
+                    toStages = { rows -> buildMovieStages(providerId, sessionId, rows) },
+                    insert = catalogSyncDao::insertM3uMovieStagesIgnoringConflicts,
+                    stagedCategories = { ids -> catalogSyncDao.getStagedMovieCategories(providerId, sessionId, ids) }
                 )
                 requireStageCapacity(
                     currentCount = currentCount,
@@ -740,9 +760,11 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyChannels(providerId: Long, sessionId: Long) {
+        val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
         catalogSyncDao.deleteStaleChannelsForStage(providerId, sessionId)
+        userContentBinder.bindLive(providerId, bindingFloor)
     }
 
     /**
@@ -751,17 +773,21 @@ internal class SyncCatalogStore(
      * to treat absent staged rows as deletions.
      */
     private suspend fun upsertChannels(providerId: Long, sessionId: Long) {
+        val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
         // Intentionally no stale deletion — partial or overflow commits must not remove
         // channels that were not part of the successfully fetched subset.
+        userContentBinder.bindLive(providerId, bindingFloor)
     }
 
     private suspend fun applyMovies(providerId: Long, sessionId: Long) {
+        val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
         catalogSyncDao.deleteStaleMoviesForStage(providerId, sessionId)
         refreshMovieTmdbIdentities(providerId)
+        userContentBinder.bindMovies(providerId, bindingFloor)
     }
 
     /**
@@ -769,17 +795,21 @@ internal class SyncCatalogStore(
      * existing rows. Used for partial category/page results and size-limit overflow.
      */
     private suspend fun upsertMovies(providerId: Long, sessionId: Long) {
+        val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
         // Intentionally no stale deletion.
         refreshMovieTmdbIdentities(providerId)
+        userContentBinder.bindMovies(providerId, bindingFloor)
     }
 
     private suspend fun applySeries(providerId: Long, sessionId: Long) {
+        val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
         catalogSyncDao.deleteStaleSeriesForStage(providerId, sessionId)
         refreshSeriesTmdbIdentities(providerId)
+        userContentBinder.bindSeries(providerId, bindingFloor)
     }
 
     /**
@@ -787,10 +817,12 @@ internal class SyncCatalogStore(
      * existing rows. Used for partial category/page results and size-limit overflow.
      */
     private suspend fun upsertSeries(providerId: Long, sessionId: Long) {
+        val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
         // Intentionally no stale deletion.
         refreshSeriesTmdbIdentities(providerId)
+        userContentBinder.bindSeries(providerId, bindingFloor)
     }
 
     private suspend fun refreshMovieTmdbIdentities(providerId: Long) {
@@ -1058,6 +1090,55 @@ internal class SyncCatalogStore(
                 insertedCount += insert(chunk).count { rowId -> rowId != -1L }
             }
         }
+        return insertedCount
+    }
+
+    /**
+     * Stages M3U rows, dropping true duplicates (same stream id and category) while keeping a
+     * stream that the playlist lists again in another category. The first occurrence keeps its
+     * id; each later category gets [M3uSourceIdentity.groupCopyStreamId], which is stable
+     * across syncs of the same playlist.
+     */
+    private suspend fun <E, S> stageM3uRowsKeepingGroupCopies(
+        providerId: Long,
+        rows: List<E>,
+        streamIdOf: (E) -> Long,
+        categoryIdOf: (E) -> Long?,
+        withStreamId: (E, Long) -> E,
+        toStages: (List<E>) -> List<S>,
+        insert: suspend (List<S>) -> List<Long>,
+        stagedCategories: suspend (List<Long>) -> List<StagedStreamCategory>
+    ): Int {
+        val uniqueRows = rows.distinctBy { streamIdOf(it) to categoryIdOf(it) }
+        val seenStreamIds = HashSet<Long>()
+        val (firstRows, repeatedRows) = uniqueRows.partition { seenStreamIds.add(streamIdOf(it)) }
+        var insertedCount = 0
+        val conflictingRows = ArrayList<E>(repeatedRows)
+        firstRows.chunked(STAGE_BATCH_SIZE).forEach { chunk ->
+            // Stream ids are unique within the chunk, so result ids align with its rows.
+            val rowIds = insert(toStages(chunk))
+            insertedCount += rowIds.count { rowId -> rowId != -1L }
+            chunk.forEachIndexed { index, row ->
+                if (rowIds.getOrNull(index) == -1L) conflictingRows += row
+            }
+        }
+        if (conflictingRows.isEmpty()) return insertedCount
+
+        val stagedCategoryByStreamId = HashMap<Long, Long?>()
+        conflictingRows.map(streamIdOf).distinct().chunked(STAGED_CATEGORY_QUERY_CHUNK_SIZE).forEach { ids ->
+            stagedCategories(ids).forEach { staged -> stagedCategoryByStreamId[staged.streamId] = staged.categoryId }
+        }
+        val groupCopies = conflictingRows
+            .filter { row ->
+                val streamId = streamIdOf(row)
+                !stagedCategoryByStreamId.containsKey(streamId) ||
+                    stagedCategoryByStreamId[streamId] != categoryIdOf(row)
+            }
+            .map { row ->
+                withStreamId(row, M3uSourceIdentity.groupCopyStreamId(providerId, streamIdOf(row), categoryIdOf(row)))
+            }
+        // A conflict here means this stream was already staged in the same category.
+        insertedCount += insertStageRowsIgnoringConflicts(toStages(groupCopies), insert)
         return insertedCount
     }
 

@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">ความปลอดภัย: การจับคู่จะส่งข้อมูลเข้าสู่ระบบผ่านเครือข่ายท้องถิ่นโดยไม่มีการเข้ารหัส ใช้เฉพาะเครือข่าย Wi-Fi ส่วนตัวที่เชื่อถือได้เท่านั้น</string>
     <string name="stremio_phone_qr_complete">เพิ่มแล้ว</string>
     <string name="stremio_phone_qr_error">ข้อผิดพลาด</string>
+    <string name="stremio_phone_qr_expired">คิวอาร์โค้ดนี้หมดอายุแล้ว โปรดแสดงโค้ดใหม่เพื่อดำเนินการต่อ</string>
     <string name="stremio_item_videos">วิดีโอ</string>
     <string name="stremio_guide">ผังรายการ</string>
     <string name="stremio_today">วันนี้</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">เชื่อมต่อ Stremio Service ที่กำลังทำงานเพื่อเล่นไฟล์เก็บถาวร FTP และ Usenet</string>
     <string name="stremio_service_required">กำหนดค่า Stremio Service</string>
     <string name="stremio_service_save">บันทึก</string>
+    <string name="stremio_parental_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
+    <string name="stremio_parental_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
 </resources>

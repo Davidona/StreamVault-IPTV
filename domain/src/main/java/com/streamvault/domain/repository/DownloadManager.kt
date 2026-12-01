@@ -49,12 +49,13 @@ interface DownloadManager {
     suspend fun cancelDownload(id: String): Result<Unit>
 
     /**
-     * Notify downloads that playback now consumes one provider stream slot.
+     * Notify downloads that the in-app player is playing. When "Pause downloads while playing" is
+     * on, running downloads pause (and keep their partial file) until [onPlaybackStopped].
      */
     fun onPlaybackStarted()
 
     /**
-     * Notify downloads that playback released its provider stream slot.
+     * Notify downloads that the in-app player stopped or closed; held downloads resume.
      */
     fun onPlaybackStopped()
 

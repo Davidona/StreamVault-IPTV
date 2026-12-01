@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">V nastaveniach Androidu povoľte aplikácii StreamVault budíky a pripomienky a potom skúste nahrávanie znova.</string>
+    <string name="player_conn_zap_title">Nahrávanie využíva vaše jediné pripojenie</string>
+    <string name="player_conn_zap_title_limit">Nahrávanie využíva váš limit pripojení</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Práve sa nahráva: %1$s. Váš účet umožňuje %2$d pripojenie, takže sledovanie kanála %3$s by nahrávanie zastavilo.</item>
+        <item quantity="few">Práve sa nahráva: %1$s. Váš účet umožňuje %2$d pripojenia, takže sledovanie kanála %3$s by nahrávanie zastavilo.</item>
+        <item quantity="many">Práve sa nahráva: %1$s. Váš účet umožňuje %2$d pripojenia, takže sledovanie kanála %3$s by nahrávanie zastavilo.</item>
+        <item quantity="other">Práve sa nahráva: %1$s. Váš účet umožňuje %2$d pripojení, takže sledovanie kanála %3$s by nahrávanie zastavilo.</item>
+    </plurals>
+    <string name="player_conn_stay">Zostať na %1$s</string>
+    <string name="player_conn_zap_switch">Prepnúť a zastaviť nahrávanie</string>
+    <string name="player_conn_record_title">Iný kanál využíva vaše pripojenie</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Váš účet umožňuje %1$d pripojenie a sledujete %2$s. Aby sa nahral kanál %3$s, prehrávač musí prepnúť naň.</item>
+        <item quantity="few">Váš účet umožňuje %1$d pripojenia a sledujete %2$s. Aby sa nahral kanál %3$s, prehrávač musí prepnúť naň.</item>
+        <item quantity="many">Váš účet umožňuje %1$d pripojenia a sledujete %2$s. Aby sa nahral kanál %3$s, prehrávač musí prepnúť naň.</item>
+        <item quantity="other">Váš účet umožňuje %1$d pripojení a sledujete %2$s. Aby sa nahral kanál %3$s, prehrávač musí prepnúť naň.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Prepnúť na %1$s a nahrávať</string>
+    <string name="player_conn_cancel">Zrušiť</string>
+    <string name="player_conn_sched_title">Začína nahrávanie kanála %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Váš účet umožňuje %1$d pripojenie a sledujete %2$s. Prepnite na %3$s, aby sa nahral, alebo pokračujte v sledovaní a toto nahrávanie preskočte.</item>
+        <item quantity="few">Váš účet umožňuje %1$d pripojenia a sledujete %2$s. Prepnite na %3$s, aby sa nahral, alebo pokračujte v sledovaní a toto nahrávanie preskočte.</item>
+        <item quantity="many">Váš účet umožňuje %1$d pripojenia a sledujete %2$s. Prepnite na %3$s, aby sa nahral, alebo pokračujte v sledovaní a toto nahrávanie preskočte.</item>
+        <item quantity="other">Váš účet umožňuje %1$d pripojení a sledujete %2$s. Prepnite na %3$s, aby sa nahral, alebo pokračujte v sledovaní a toto nahrávanie preskočte.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Pokračovať v sledovaní %1$s</string>
+    <string name="player_conn_sched_countdown">Prepnutie o %1$d s</string>
+    <string name="player_conn_other_channel">iný kanál</string>
 </resources>

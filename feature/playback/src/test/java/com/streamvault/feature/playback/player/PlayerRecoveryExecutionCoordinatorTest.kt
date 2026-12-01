@@ -7,6 +7,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
+import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlayerError
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -18,6 +19,14 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 
 class PlayerRecoveryExecutionCoordinatorTest {
+    @Test
+    fun `a final movie source failure ends the optional tracking session`() = runTest {
+        val port = RecordingRecoveryPort()
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(
+            request = request(PlayerError.SourceError("source failed")), sessionScope = this, port = port)
+        advanceUntilIdle()
+        assertThat(port.exhaustedCalls).isEqualTo(1)
+    }
 
     @Test
     fun `stale playback errors are ignored`() = runTest {
@@ -48,7 +57,7 @@ class PlayerRecoveryExecutionCoordinatorTest {
 
         assertThat(port.recoveryState.retriedWithSoftwareDecoder).isTrue()
         assertThat(port.notices.single().recoveryType).isEqualTo(PlayerRecoveryType.DECODER)
-        assertThat(port.notices.single().message).contains("software")
+        assertThat(port.notices.single().message).isEqualTo("res:${R.string.player_recovery_software_decoding}")
         verify(port.playerEngine).setDecoderModes(DecoderMode.SOFTWARE, DecoderMode.SOFTWARE)
         verify(port.playerEngine).play()
     }
@@ -274,6 +283,8 @@ class PlayerRecoveryExecutionCoordinatorTest {
         override val playerEngine: PlayerEngine = mock()
         override val recoveryState = PlayerRecoveryCoordinator()
         var active = true
+        var exhaustedCalls = 0
+        override fun onRecoveryExhausted() { exhaustedCalls++ }
         var alternateStreamResult = false
         var alternateStreamCalls = 0
         var avcFallbackResult = false
@@ -322,6 +333,8 @@ class PlayerRecoveryExecutionCoordinatorTest {
         override fun setLastFailureReason(message: String?) = Unit
 
         override fun appendRecoveryAction(action: String) = Unit
+
+        override fun localize(message: UiMessage): String = message.raw ?: "res:${message.res}"
 
         override fun buildRecoveryActions(recoveryType: PlayerRecoveryType): List<PlayerNoticeAction> = emptyList()
 

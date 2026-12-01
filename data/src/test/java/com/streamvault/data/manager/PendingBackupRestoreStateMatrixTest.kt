@@ -97,7 +97,7 @@ class PendingBackupRestoreStateMatrixTest(private val section: String, private v
         whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(item))
         whenever(channels.getByProviderSync(77)).thenReturn(emptyList())
         whenever(movies.getByProviderSync(77)).thenReturn(emptyList())
-        whenever(groups.getByType(77, "LIVE")).thenReturn(flowOf(emptyList()))
+        whenever(groups.getByTypeSync(77, "LIVE")).thenReturn(emptyList())
         whenever(groups.insert(any())).thenReturn(500)
         whenever(recordings.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(recordings.scheduleRecording(any())).thenReturn(Result.Success(mock<com.streamvault.domain.model.RecordingItem>()))

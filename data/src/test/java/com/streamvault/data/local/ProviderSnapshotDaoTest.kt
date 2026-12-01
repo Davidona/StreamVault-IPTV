@@ -2,6 +2,7 @@ package com.streamvault.data.local
 
 import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.entity.ProviderAccountRuntimeEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.StalkerPortalStateEntity
@@ -142,6 +143,20 @@ class ProviderSnapshotDaoTest {
             .isFalse()
         assertThat(dao.getConfig(8)?.identityKey).isEqualTo("second")
         assertThat(dao.getConfig(8)?.configurationGeneration).isEqualTo(1)
+    }
+
+    @Test
+    fun `server timezone update touches only that column of the runtime row`() = runTest {
+        insertProvider(7, "Xtream")
+        val dao = database.providerSnapshotDao()
+        dao.upsertRuntime(ProviderAccountRuntimeEntity(providerId = 7, maxConnections = 3, apiVersion = "2"))
+
+        dao.updateServerTimezone(7, "Europe/Amsterdam")
+
+        val runtime = dao.getRuntime(7)!!
+        assertThat(runtime.serverTimezone).isEqualTo("Europe/Amsterdam")
+        assertThat(runtime.maxConnections).isEqualTo(3)
+        assertThat(runtime.apiVersion).isEqualTo("2")
     }
 
     private suspend fun insertProvider(id: Long, name: String) {

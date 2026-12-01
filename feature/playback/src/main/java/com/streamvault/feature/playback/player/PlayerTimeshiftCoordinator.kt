@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.player.PlayerEngine
 import com.streamvault.player.timeshift.TimeshiftConfig
 import javax.inject.Inject
 
@@ -23,6 +24,14 @@ class PlayerTimeshiftCoordinator @Inject constructor(
         val channelKey: String?
     )
 
+    /**
+     * Rewind is being switched off for the channel that is still on screen. Stopping rewind never
+     * re-prepares live by itself, so a player watching behind live would otherwise be left stopped.
+     */
+    private fun returnToLiveIfBehind(engine: PlayerEngine) {
+        if (engine.timeshiftState.value.canSeekToLive) engine.seekToLiveEdge()
+    }
+
     internal fun startOrStop(
         request: Request,
         onUnavailable: () -> Unit,
@@ -30,10 +39,12 @@ class PlayerTimeshiftCoordinator @Inject constructor(
     ) {
         val engine = playerEngineCoordinator.currentEngine
         if (request.contentType != ContentType.LIVE || !request.enabled) {
+            if (request.contentType == ContentType.LIVE) returnToLiveIfBehind(engine)
             engine.stopLiveTimeshift()
             return
         }
         if (!shouldStartLiveTimeshiftForStreamClass(request.streamClassLabel)) {
+            returnToLiveIfBehind(engine)
             engine.stopLiveTimeshift()
             return
         }

@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Yenile</string>
     <string name="plugins_save_configuration">Kaydet</string>
 <string name="welcome_dont_ask_again">Bana bir daha sorma</string>
+    <string name="downloads_delete_failed">İndirme silinemedi.</string>
+    <string name="downloads_resume_failed">İndirme devam ettirilemedi.</string>
+    <string name="download_folder_permission_failed">Bu klasöre erişim korunamadı. Başka bir klasör seçin.</string>
+    <string name="plugins_install_url_dialog_subtitle">Doğrudan APK URL\'sini girin. StreamVault dosyayı indirip yükleyiciyi açacak.</string>
+    <string name="plugins_apk_url_label">Eklenti APK URL\'si</string>
+    <string name="plugins_installing">Yükleniyor...</string>
+    <string name="plugins_download_and_install">İndir ve yükle</string>
+    <string name="plugins_settings_need_attention">Bazı eklenti ayarları kaydetmeden önce dikkat gerektiriyor.</string>
+    <string name="plugins_actions_title">Eylemler</string>
+    <string name="plugins_enter_apk_url">Önce bir eklenti APK URL\'si girin</string>
+    <string name="plugins_preparing_installer">Eklenti yükleyicisi hazırlanıyor...</string>
+    <string name="plugins_preparing_apk">Seçilen APK hazırlanıyor...</string>
+    <string name="plugins_installer_opened">Eklenti yükleyicisi açıldı</string>
+    <string name="plugins_activating">%1$s etkinleştiriliyor...</string>
+    <string name="plugins_deactivating">%1$s devre dışı bırakılıyor...</string>
+    <string name="plugins_review_settings">Vurgulanan eklenti ayarlarını gözden geçirin</string>
+    <string name="plugins_operation_running">Eklenti işlemi hâlâ çalışıyor</string>
 </resources>

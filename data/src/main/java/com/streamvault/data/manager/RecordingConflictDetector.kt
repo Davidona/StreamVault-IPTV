@@ -32,6 +32,33 @@ internal fun Iterable<RecordingRunEntity>.findRecordingRunConflict(
     }
 }
 
+/**
+ * Applies the same capacity policy as scheduling: a candidate conflicts only when the overlapping
+ * active runs already use every simultaneous-recording slot, or every connection of its provider.
+ * Returns one of the runs that fills the exhausted capacity, or null when the candidate fits.
+ */
+internal fun Iterable<RecordingRunEntity>.findRecordingRunCapacityConflict(
+    candidateStartMs: Long,
+    candidateEndMs: Long,
+    candidateProviderId: Long,
+    maxSimultaneousRecordings: Int,
+    providerMaxConnections: Int,
+    statuses: Set<RecordingStatus>,
+    ignoredRunId: String? = null
+): RecordingRunEntity? {
+    val overlapping = filter { item ->
+        item.id != ignoredRunId &&
+            item.scheduleEnabled &&
+            item.status in statuses &&
+            item.scheduledStartMs < candidateEndMs &&
+            item.scheduledEndMs > candidateStartMs
+    }
+    if (overlapping.size >= maxSimultaneousRecordings) return overlapping.firstOrNull()
+    val sameProvider = overlapping.filter { it.providerId == candidateProviderId }
+    if (sameProvider.size >= providerMaxConnections) return sameProvider.firstOrNull()
+    return null
+}
+
 internal fun RecordingRunEntity.toConflictFailure(
     conflictStartMs: Long,
     conflictEndMs: Long,

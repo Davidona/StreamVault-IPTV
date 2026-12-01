@@ -45,6 +45,20 @@ class ChapterMetadataMapperTest {
     }
 
     @Test
+    fun `untitled chapters use the supplied localized fallback title`() {
+        val metadata = Metadata(chapter(startMs = 0L, endMs = 10_000L, title = null))
+
+        val chapters = mapChapterMetadata(
+            metadata,
+            windowOffsetMs = 0L,
+            durationMs = 10_000L,
+            fallbackTitle = { number -> "Kapitel $number" }
+        )
+
+        assertThat(chapters.single().title).isEqualTo("Kapitel 1")
+    }
+
+    @Test
     fun `ignores invalid entries and deduplicates repeated metadata`() {
         val repeated = chapter(startMs = 5_000L, endMs = 9_000L, title = "Same")
         val metadata = Metadata(

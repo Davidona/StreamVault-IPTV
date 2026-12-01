@@ -182,8 +182,10 @@ internal fun AutomaticSyncSettingsCard(
                         metadata,
                         effectivePolicy,
                         System.currentTimeMillis(),
-                        epgAvailable = provider.epgSyncMode !=
-                            com.streamvault.domain.model.ProviderEpgSyncMode.SKIP,
+                        epgAvailable = ProviderRefreshPlanner.guideWorkAvailable(
+                            provider.epgSyncMode,
+                            provider.guideSourcePolicy,
+                        ),
                         unifiedVod = provider.catalogLayout ==
                             com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD,
                     ).nextDueAt

@@ -181,7 +181,8 @@ class JellyfinProviderTest {
                               "Id": "movie-1",
                               "Name": "Movie 1",
                               "ImageTags": { "Primary": "poster-tag" },
-                              "BackdropImageTags": ["backdrop-tag"]
+                              "BackdropImageTags": ["backdrop-tag"],
+                              "MediaSources": [{ "Id": "a1b2c3", "Container": "mkv" }]
                             }
                           ]
                         }
@@ -222,6 +223,8 @@ class JellyfinProviderTest {
         assertThat(movie.backdropUrl).isEqualTo("https://demo.example/Items/movie-1/Images/Backdrop/0?tag=backdrop-tag&streamvault_provider_id=0")
         assertThat(movie.posterUrl).doesNotContain("api_key")
         assertThat(movie.backdropUrl).doesNotContain("api_key")
+        assertThat(movie.streamUrl)
+            .isEqualTo("https://demo.example/Videos/movie-1/stream?static=true&MediaSourceId=a1b2c3")
     }
 
     private fun account() = Provider(

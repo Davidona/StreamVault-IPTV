@@ -23,6 +23,12 @@ data class M3uChannelStageCursor(
     @ColumnInfo(name = "category_id") val categoryId: Long?
 )
 
+/** Category already staged for an M3U stream id; used to keep group copies of one stream. */
+data class StagedStreamCategory(
+    @ColumnInfo(name = "stream_id") val streamId: Long,
+    @ColumnInfo(name = "category_id") val categoryId: Long?
+)
+
 @Dao
 interface CatalogSyncDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -127,6 +133,12 @@ interface CatalogSyncDao {
 
     @Query("SELECT COUNT(*) FROM movie_import_stage WHERE provider_id = :providerId AND session_id = :sessionId")
     suspend fun countMovieStages(providerId: Long, sessionId: Long): Int
+
+    @Query("SELECT stream_id, category_id FROM channel_import_stage WHERE provider_id = :providerId AND session_id = :sessionId AND stream_id IN (:streamIds)")
+    suspend fun getStagedChannelCategories(providerId: Long, sessionId: Long, streamIds: List<Long>): List<StagedStreamCategory>
+
+    @Query("SELECT stream_id, category_id FROM movie_import_stage WHERE provider_id = :providerId AND session_id = :sessionId AND stream_id IN (:streamIds)")
+    suspend fun getStagedMovieCategories(providerId: Long, sessionId: Long, streamIds: List<Long>): List<StagedStreamCategory>
 
     @Query("SELECT COUNT(*) FROM series_import_stage WHERE provider_id = :providerId AND session_id = :sessionId")
     suspend fun countSeriesStages(providerId: Long, sessionId: Long): Int

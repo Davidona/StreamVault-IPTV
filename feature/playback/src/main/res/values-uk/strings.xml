@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Дозвольте будильники й нагадування для StreamVault у налаштуваннях Android, а потім спробуйте записати знову.</string>
+    <string name="player_conn_zap_title">Запис використовує ваше єдине підключення</string>
+    <string name="player_conn_zap_title_limit">Запис використовує ваш ліміт підключень</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Триває запис: %1$s. Ваш обліковий запис дозволяє %2$d підключення, тому перегляд каналу %3$s зупинить запис.</item>
+        <item quantity="few">Триває запис: %1$s. Ваш обліковий запис дозволяє %2$d підключення, тому перегляд каналу %3$s зупинить запис.</item>
+        <item quantity="many">Триває запис: %1$s. Ваш обліковий запис дозволяє %2$d підключень, тому перегляд каналу %3$s зупинить запис.</item>
+        <item quantity="other">Триває запис: %1$s. Ваш обліковий запис дозволяє %2$d підключення, тому перегляд каналу %3$s зупинить запис.</item>
+    </plurals>
+    <string name="player_conn_stay">Залишитися на %1$s</string>
+    <string name="player_conn_zap_switch">Перемкнути й зупинити запис</string>
+    <string name="player_conn_record_title">Інший канал використовує ваше підключення</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Ваш обліковий запис дозволяє %1$d підключення, а ви дивитеся %2$s. Щоб записати %3$s, програвач має перемкнутися на нього.</item>
+        <item quantity="few">Ваш обліковий запис дозволяє %1$d підключення, а ви дивитеся %2$s. Щоб записати %3$s, програвач має перемкнутися на нього.</item>
+        <item quantity="many">Ваш обліковий запис дозволяє %1$d підключень, а ви дивитеся %2$s. Щоб записати %3$s, програвач має перемкнутися на нього.</item>
+        <item quantity="other">Ваш обліковий запис дозволяє %1$d підключення, а ви дивитеся %2$s. Щоб записати %3$s, програвач має перемкнутися на нього.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Перемкнутися на %1$s і записати</string>
+    <string name="player_conn_cancel">Скасувати</string>
+    <string name="player_conn_sched_title">Починається запис %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Ваш обліковий запис дозволяє %1$d підключення, а ви дивитеся %2$s. Перемкніться на %3$s, щоб записати його, або продовжуйте дивитися й пропустіть цей запис.</item>
+        <item quantity="few">Ваш обліковий запис дозволяє %1$d підключення, а ви дивитеся %2$s. Перемкніться на %3$s, щоб записати його, або продовжуйте дивитися й пропустіть цей запис.</item>
+        <item quantity="many">Ваш обліковий запис дозволяє %1$d підключень, а ви дивитеся %2$s. Перемкніться на %3$s, щоб записати його, або продовжуйте дивитися й пропустіть цей запис.</item>
+        <item quantity="other">Ваш обліковий запис дозволяє %1$d підключення, а ви дивитеся %2$s. Перемкніться на %3$s, щоб записати його, або продовжуйте дивитися й пропустіть цей запис.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Продовжити дивитися %1$s</string>
+    <string name="player_conn_sched_countdown">Перемикання через %1$d с</string>
+    <string name="player_conn_other_channel">інший канал</string>
 </resources>

@@ -25,6 +25,14 @@ internal class ProviderPairingSessionLease(
         submissionInProgress = false
     }
 
+    /**
+     * True once the lease has expired and no submission is running. An add that started before
+     * expiry (it may already have saved the provider and be syncing) must be allowed to finish.
+     */
+    fun canExpire(nowMs: Long): Boolean = synchronized(lock) {
+        nowMs >= expiresAtMs && !submissionInProgress
+    }
+
     fun invalidate() = synchronized(lock) {
         active = false
     }

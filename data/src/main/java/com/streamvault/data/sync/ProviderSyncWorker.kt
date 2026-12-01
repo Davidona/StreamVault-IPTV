@@ -52,7 +52,12 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import com.streamvault.domain.provider.ProviderSetupFailure
+import com.streamvault.domain.provider.ProviderSetupFailureKind
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 internal suspend fun reconcileTargetedProviderStatus(
     providerDao: ProviderDao,
@@ -143,6 +148,79 @@ internal fun isObsoleteProviderConfigRevision(
     !providerExists ||
     revision.state == ProviderConfigRevisionState.COMMITTED ||
     revision.state == ProviderConfigRevisionState.SUPERSEDED
+
+/**
+ * A provider edit sync heartbeats its revision at this interval, and background recovery treats a
+ * SYNCING revision as abandoned only after [PROVIDER_EDIT_STALE_SYNC_MILLIS] without a heartbeat.
+ * The stale window is generous because a large catalog swap holds the SQLite writer and can delay
+ * heartbeat writes.
+ */
+internal const val PROVIDER_EDIT_HEARTBEAT_MILLIS = 30_000L
+internal const val PROVIDER_EDIT_STALE_SYNC_MILLIS = 5 * 60 * 1000L
+
+/** True while another sync (foreground edit or another worker) is still heartbeating [revision]. */
+internal fun isProviderConfigRevisionSyncInProgress(
+    revision: ProviderConfigRevisionEntity?,
+    now: Long
+): Boolean = revision != null &&
+    revision.state == ProviderConfigRevisionState.SYNCING &&
+    revision.updatedAt in 1L..now &&
+    revision.updatedAt > now - PROVIDER_EDIT_STALE_SYNC_MILLIS
+
+/** Runs [block] while periodically refreshing the SYNCING revision's `updated_at`. */
+internal suspend fun <T> withProviderConfigRevisionHeartbeat(
+    revisionDao: ProviderConfigRevisionDao,
+    providerId: Long,
+    revision: Long,
+    block: suspend () -> T
+): T = coroutineScope {
+    val heartbeat = launch {
+        while (true) {
+            delay(PROVIDER_EDIT_HEARTBEAT_MILLIS)
+            try {
+                revisionDao.heartbeatSyncing(providerId, revision, System.currentTimeMillis())
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Best effort: a missed heartbeat only shortens the time until recovery may take over.
+            }
+        }
+    }
+    try {
+        block()
+    } finally {
+        heartbeat.cancel()
+    }
+}
+
+/**
+ * Failures that retrying the same staged provider edit cannot fix: rejected credentials, a
+ * client-side request error, unreadable stored credentials, or a malformed configuration.
+ */
+internal object ProviderEditFailureClassifier {
+    fun isDefinitive(error: Throwable?): Boolean {
+        var current = error
+        var depth = 0
+        while (current != null && depth < 16) {
+            if (current is ProviderSetupFailure) {
+                when (current.kind) {
+                    ProviderSetupFailureKind.AUTHENTICATION,
+                    ProviderSetupFailureKind.CREDENTIALS_UNREADABLE -> return true
+                    ProviderSetupFailureKind.REQUEST -> {
+                        val status = current.statusCode
+                        if (status != null && status in 400..499 && status != 408 && status != 429) return true
+                    }
+                    else -> Unit
+                }
+            }
+            if (current is IllegalArgumentException) return true
+            if (current.cause === current) break
+            current = current.cause
+            depth++
+        }
+        return false
+    }
+}
 
 class ProviderSyncWorker(
     appContext: Context,
@@ -343,6 +421,11 @@ class ProviderSyncWorker(
         if (isObsoleteProviderConfigRevision(revision, entryPoint.providerDao().getById(providerId) != null)) {
             return ProviderWorkflowDisposition.SUCCEEDED
         }
+        // A foreground edit (or another worker) is still syncing this revision. Taking it over
+        // would start a duplicate forced sync and fail the generation CAS afterwards.
+        if (isProviderConfigRevisionSyncInProgress(revision, System.currentTimeMillis())) {
+            return ProviderWorkflowDisposition.BUSY
+        }
         return entryPoint.providerWorkflowRunner().execute(
             providerId = providerId,
             phase = ProviderWorkflowPhase.PREPARE,
@@ -425,12 +508,12 @@ class ProviderSyncWorker(
                 entryPoint.credentialCrypto()
             ).decode(revision.configJson)
         } catch (error: Exception) {
-            revisionDao.markFailed(providerId, revisionNumber, "Saved provider edit is invalid.", now)
+            revisionDao.markRejected(providerId, revisionNumber, "Saved provider edit is invalid.", now)
             return RevisionRecoveryOutcome.FAILURE
         }
         val secureCandidate = decodedRevision.secureEntity
         if (secureCandidate.id != providerId) {
-            revisionDao.markFailed(providerId, revisionNumber, "Saved provider edit did not match its provider.", now)
+            revisionDao.markRejected(providerId, revisionNumber, "Saved provider edit did not match its provider.", now)
             return RevisionRecoveryOutcome.FAILURE
         }
 
@@ -443,7 +526,8 @@ class ProviderSyncWorker(
             decodedRevision.configurationGeneration
         }
 
-        val result = entryPoint.syncCommands().syncWithProviderOverride(
+        val result = withProviderConfigRevisionHeartbeat(revisionDao, providerId, revisionNumber) {
+            entryPoint.syncCommands().syncWithProviderOverride(
             providerId = providerId,
             // Recovery must revalidate the staged configuration instead of accepting a fresh
             // cache belonging to the previously committed configuration.
@@ -475,7 +559,8 @@ class ProviderSyncWorker(
                         allowedOutputFormatsJson = entryPoint.gson().toJson(runtime.allowedOutputFormats),
                         catalogLayout = runtime.catalogLayout,
                         catalogLayoutDetectionVersion = runtime.catalogLayoutDetectionVersion,
-                        observedAt = runtime.observedAt
+                        observedAt = runtime.observedAt,
+                        serverTimezone = runtime.serverTimezone
                     )
                 )
                 check(revisionDao.markCommitted(providerId, revisionNumber, committedAt) == 1) {
@@ -490,6 +575,7 @@ class ProviderSyncWorker(
                 )
             }
         )
+        }
         val finalState = revisionDao.getState(providerId, revisionNumber)
         return when (result) {
             is com.streamvault.domain.model.Result.Success -> {
@@ -518,6 +604,16 @@ class ProviderSyncWorker(
                             )
                         }
                     }
+                } else if (ProviderEditFailureClassifier.isDefinitive(result.exception)) {
+                    // Re-running a rejected edit every hour would repeat failed logins and keep
+                    // the committed configuration from refreshing. Retire it instead.
+                    revisionDao.markRejected(
+                        providerId,
+                        revisionNumber,
+                        result.message,
+                        System.currentTimeMillis()
+                    )
+                    return RevisionRecoveryOutcome.FAILURE
                 } else {
                     revisionDao.markFailed(
                         providerId,
@@ -558,7 +654,7 @@ class ProviderSyncWorker(
         private const val KEY_STALKER_BOOTSTRAP_RESUME = "stalker_bootstrap_resume"
         private const val INVALID_PROVIDER_ID = -1L
         private const val INVALID_REVISION = -1L
-        private const val STALE_CONFIG_SYNC_MILLIS = 60_000L
+        private const val STALE_CONFIG_SYNC_MILLIS = PROVIDER_EDIT_STALE_SYNC_MILLIS
         private const val CONFIG_REVISION_RECOVERY_GRACE_MILLIS = 5 * 60 * 1000L
         private const val CONFIG_CHANGE_PRIORITY = 100
 

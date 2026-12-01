@@ -1,6 +1,7 @@
 package com.streamvault.feature.live.epg
 
-import com.streamvault.feature.live.presentation.epg.programReminderDeliveryIssueMessage
+import com.streamvault.feature.live.presentation.epg.ProgramReminderDeliveryIssue
+import com.streamvault.feature.live.presentation.epg.programReminderDeliveryIssue
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.ProgramReminder
@@ -23,11 +24,31 @@ class ProgramReminderIssueMessageTest {
             deliveryFailureReason = "Program reminders channel is disabled"
         )
 
-        assertThat(programReminderDeliveryIssueMessage(listOf(reminder)))
+        assertThat(programReminderDeliveryIssue(listOf(reminder)))
             .isEqualTo(
-                "Reminder for World News was not delivered: " +
-                    "Program reminders channel is disabled"
+                ProgramReminderDeliveryIssue(
+                    programTitle = "World News",
+                    reason = "Program reminders channel is disabled"
+                )
             )
+    }
+
+    @Test
+    fun `failed reminder without a reason leaves the reason null for the UI to localize`() {
+        val reminder = ProgramReminder(
+            id = 43L,
+            providerId = 7L,
+            channelId = "bbc1",
+            channelName = "BBC One",
+            programTitle = "World News",
+            programStartTime = 10_000L,
+            remindAt = 5_000L,
+            deliveryState = ProgramReminderDeliveryState.FAILED,
+            deliveryFailureReason = "  "
+        )
+
+        assertThat(programReminderDeliveryIssue(listOf(reminder)))
+            .isEqualTo(ProgramReminderDeliveryIssue(programTitle = "World News", reason = null))
     }
 
     @Test
@@ -44,6 +65,6 @@ class ProgramReminderIssueMessageTest {
             notifiedAt = 5_000L
         )
 
-        assertThat(programReminderDeliveryIssueMessage(listOf(reminder))).isNull()
+        assertThat(programReminderDeliveryIssue(listOf(reminder))).isNull()
     }
 }

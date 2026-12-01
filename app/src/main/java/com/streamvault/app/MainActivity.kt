@@ -17,6 +17,7 @@ import com.streamvault.core.ui.localization.resolveAppLocale
 import com.streamvault.app.navigation.AppNavigation
 import com.streamvault.app.navigation.AppNavigationCoordinator
 import com.streamvault.app.navigation.ExternalNavigationRequestParser
+import com.streamvault.app.navigation.shouldHandleLaunchIntent
 import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.core.navigation.ExternalNavigationRequest
 import com.streamvault.core.navigation.AppDestination
@@ -46,14 +47,23 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.tv.material3.Button
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.LayoutDirection
 import android.content.res.Configuration
@@ -62,7 +72,6 @@ import android.view.View
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import java.util.Locale
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.AssetManager
@@ -71,6 +80,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.backup.BackupFileBridge
@@ -113,6 +124,9 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     @Inject
     lateinit var databaseStartupCoordinator: DatabaseStartupCoordinator
+
+    @Inject
+    lateinit var appVisibleBackgroundWork: com.streamvault.app.service.AppVisibleBackgroundWork
 
     private val _pictureInPictureModeFlow = MutableStateFlow(false)
     val pictureInPictureModeFlow: StateFlow<Boolean> = _pictureInPictureModeFlow.asStateFlow()
@@ -186,7 +200,9 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         applyImmersiveSystemUi()
         _pictureInPictureModeFlow.value = isInPictureInPictureMode
-        handleExternalIntent(intent)
+        if (shouldHandleLaunchIntent(savedInstanceState != null, intent?.flags ?: 0)) {
+            handleExternalIntent(intent)
+        }
         if (isTelevisionDevice()) {
             // Lock TVs to landscape — the manifest uses "unspecified" so phones/tablets
             // can freely rotate, but TV UI is designed for landscape only.
@@ -217,7 +233,6 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                 )
                 val conf = Configuration(deviceConfiguration)
                 conf.fontScale = appTextSize.resolvedScale(systemDensity.fontScale)
-                Locale.setDefault(locale)
                 conf.setLocale(locale)
                 conf.setLayoutDirection(locale)
                 conf
@@ -248,6 +263,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalDensity provides textDensity,
                 LocalContext provides localizedContext,
+                LocalResources provides localizedContext.resources,
                 LocalConfiguration provides configuration,
                 LocalLayoutDirection provides layoutDirection,
                 LocalAppTimeFormat provides appTimeFormat,
@@ -291,6 +307,13 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         super.onResume()
         applyImmersiveSystemUi()
         appStartupCoordinator.onAppForegrounded()
+        lifecycleScope.launch { appVisibleBackgroundWork.resetDataSyncAllowance() }
+        lifecycleScope.launch {
+            databaseStartupCoordinator.state.first { it == DatabaseStartupState.Ready }
+            appVisibleBackgroundWork.hostPendingDownloads {
+                lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+            }
+        }
     }
 
     private fun closeApp() {
@@ -451,11 +474,19 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     }
 
     private fun handleExternalIntent(intent: Intent?) {
-        intent?.let(externalNavigationRequestParser::parse)?.let {
-            pendingExternalNavigationRequests += it
+        intent ?: return
+        // Parsing can copy an imported backup file (up to 16 MiB), so it runs off the main thread.
+        // Each parse waits for the previous one so requests are still submitted in arrival order.
+        val previous = externalIntentParseJob
+        externalIntentParseJob = lifecycleScope.launch {
+            previous?.join()
+            val request = externalNavigationRequestParser.parseOffMainThread(intent) ?: return@launch
+            pendingExternalNavigationRequests += request
             dispatchPendingExternalNavigationRequests()
         }
     }
+
+    private var externalIntentParseJob: Job? = null
 
     private fun dispatchPendingExternalNavigationRequests() {
         if (databaseStartupCoordinator.state.value != DatabaseStartupState.Ready) return
@@ -482,9 +513,17 @@ private fun DatabaseStartupScreen(
     onRetry: () -> Unit = {},
     onShareReport: () -> Unit = {}
 ) {
+    val spacing = LocalAppSpacing.current
+    val retryFocusRequester = remember { FocusRequester() }
+    val isFailed = state is DatabaseStartupState.Failed
+    LaunchedEffect(isFailed) {
+        // Rule 17: initial focus goes to the primary CTA via an explicit requester.
+        if (isFailed) retryFocusRequester.requestFocus()
+    }
+    BrowseVisualStyle {
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(48.dp),
+            modifier = Modifier.fillMaxSize().padding(spacing.xxl),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -492,32 +531,61 @@ private fun DatabaseStartupScreen(
                 DatabaseStartupState.Opening -> {
                     CircularProgressIndicator()
                     Text(
-                        text = "Preparing your library…",
-                        modifier = Modifier.padding(top = 24.dp),
-                        style = MaterialTheme.typography.titleLarge
+                        text = stringResource(R.string.db_startup_preparing),
+                        modifier = Modifier.padding(top = spacing.lg),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = AppColors.TextPrimary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 is DatabaseStartupState.Failed -> {
                     Text(
-                        text = "StreamVault couldn't open your library",
+                        text = stringResource(R.string.db_startup_failed_title),
                         style = MaterialTheme.typography.headlineSmall,
-                        textAlign = TextAlign.Center
+                        color = AppColors.TextPrimary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${state.userMessage}\nError: ${state.errorType}",
-                        modifier = Modifier.padding(top = 16.dp),
-                        textAlign = TextAlign.Center
+                        text = stringResource(R.string.db_startup_failed_message),
+                        modifier = Modifier.padding(top = spacing.md),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = AppColors.TextSecondary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 5,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Row(
-                        modifier = Modifier.padding(top = 28.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        modifier = Modifier.padding(top = spacing.xl),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md)
                     ) {
-                        Button(onClick = onRetry) { Text("Retry") }
-                        Button(onClick = onShareReport) { Text("Share report") }
+                        TvPrimaryButton(
+                            onClick = onRetry,
+                            modifier = Modifier.focusRequester(retryFocusRequester)
+                        ) {
+                            androidx.tv.material3.Text(
+                                text = stringResource(R.string.db_startup_retry),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        TvSecondaryButton(onClick = onShareReport) {
+                            androidx.tv.material3.Text(
+                                text = stringResource(R.string.db_startup_share_report),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
                 DatabaseStartupState.Ready -> Unit
             }
         }
+    }
     }
 }

@@ -166,7 +166,7 @@ internal object SportsEventParser {
 
     fun hasCompetitionTerm(title: String): Boolean = competitionPattern.containsMatchIn(normalizeText(title))
 
-    fun extractSession(title: String, sport: SportType): String? {
+    fun extractSession(title: String, sport: SportType): SportsSession? {
         val normalized = normalizeText(title)
         return when (sport) {
             SportType.MOTORSPORT -> motorsportSession(normalized)
@@ -196,7 +196,7 @@ internal object SportsEventParser {
         val typeIdentity = classification.eventType.identityFamily
         val sessionIdentity = if (hasCompetitorIdentity) "" else {
             classification.session
-                ?.let(::normalizeText)
+                ?.identityCode
                 ?.takeIf(String::isNotBlank)
                 .orEmpty()
         }
@@ -210,55 +210,62 @@ internal object SportsEventParser {
 
     fun canonicalCompetitor(value: String): String = normalizeTeamName(value)
 
-    private fun motorsportSession(normalized: String): String? = when {
-        sprintQualifyingPattern.containsMatchIn(normalized) -> "Sprint Qualifying"
+    private fun motorsportSession(normalized: String): SportsSession? = when {
+        sprintQualifyingPattern.containsMatchIn(normalized) -> session(SportsSessionKind.SPRINT_QUALIFYING)
         practiceNumberPattern.find(normalized) != null ->
-            "Practice ${practiceNumberPattern.find(normalized)!!.groupValues[1]}"
-        containsWord(normalized, "sprint") -> "Sprint"
-        containsWord(normalized, "qualifying") -> "Qualifying"
-        containsWord(normalized, "race") -> "Race"
-        containsWord(normalized, "practice") -> "Practice"
+            numbered(SportsSessionKind.PRACTICE, practiceNumberPattern, normalized)
+        containsWord(normalized, "sprint") -> session(SportsSessionKind.SPRINT)
+        containsWord(normalized, "qualifying") -> session(SportsSessionKind.QUALIFYING)
+        containsWord(normalized, "race") -> session(SportsSessionKind.RACE)
+        containsWord(normalized, "practice") -> session(SportsSessionKind.PRACTICE)
         else -> genericSession(normalized)
     }
 
-    private fun golfSession(normalized: String): String? = when {
-        containsPhrase(normalized, "final round") -> "Final Round"
-        golfRoundPattern.find(normalized) != null -> "Round ${golfRoundPattern.find(normalized)!!.groupValues[1]}"
-        golfDayPattern.find(normalized) != null -> "Day ${golfDayPattern.find(normalized)!!.groupValues[1]}"
-        containsPhrase(normalized, "final day") -> "Final Day"
+    private fun golfSession(normalized: String): SportsSession? = when {
+        containsPhrase(normalized, "final round") -> session(SportsSessionKind.FINAL_ROUND)
+        golfRoundPattern.find(normalized) != null -> numbered(SportsSessionKind.ROUND, golfRoundPattern, normalized)
+        golfDayPattern.find(normalized) != null -> numbered(SportsSessionKind.DAY, golfDayPattern, normalized)
+        containsPhrase(normalized, "final day") -> session(SportsSessionKind.FINAL_DAY)
         else -> genericSession(normalized)
     }
 
-    private fun tennisSession(normalized: String): String? = when {
-        tennisRoundOfPattern.find(normalized) != null -> "Round of ${tennisRoundOfPattern.find(normalized)!!.groupValues[1]}"
+    private fun tennisSession(normalized: String): SportsSession? = when {
+        tennisRoundOfPattern.find(normalized) != null ->
+            numbered(SportsSessionKind.ROUND_OF, tennisRoundOfPattern, normalized)
         tennisQuarterfinalRoundPattern.find(normalized) != null ->
-            "Quarterfinal ${tennisQuarterfinalRoundPattern.find(normalized)!!.groupValues[1]}"
-        tennisQuarterfinalPattern.containsMatchIn(normalized) -> "Quarterfinals"
-        tennisSemifinalPattern.containsMatchIn(normalized) -> "Semifinals"
-        containsWord(normalized, "final") || containsWord(normalized, "finals") -> "Final"
-        numberedRoundPattern.find(normalized) != null -> "Round ${numberedRoundPattern.find(normalized)!!.groupValues[1]}"
+            numbered(SportsSessionKind.QUARTERFINAL_NUMBERED, tennisQuarterfinalRoundPattern, normalized)
+        tennisQuarterfinalPattern.containsMatchIn(normalized) -> session(SportsSessionKind.QUARTERFINALS)
+        tennisSemifinalPattern.containsMatchIn(normalized) -> session(SportsSessionKind.SEMIFINALS)
+        containsWord(normalized, "final") || containsWord(normalized, "finals") -> session(SportsSessionKind.FINAL)
+        numberedRoundPattern.find(normalized) != null -> numbered(SportsSessionKind.ROUND, numberedRoundPattern, normalized)
         else -> genericSession(normalized)
     }
 
-    private fun combatSession(normalized: String): String? = when {
-        containsPhrase(normalized, "early prelims") -> "Early Prelims"
-        containsPhrase(normalized, "main card") -> "Main Card"
-        containsPhrase(normalized, "preliminary card") || containsWord(normalized, "prelims") -> "Prelims"
+    private fun combatSession(normalized: String): SportsSession? = when {
+        containsPhrase(normalized, "early prelims") -> session(SportsSessionKind.EARLY_PRELIMS)
+        containsPhrase(normalized, "main card") -> session(SportsSessionKind.MAIN_CARD)
+        containsPhrase(normalized, "preliminary card") || containsWord(normalized, "prelims") ->
+            session(SportsSessionKind.PRELIMS)
         else -> genericSession(normalized)
     }
 
-    private fun genericSession(normalized: String): String? = when {
-        etapaSessionPattern.find(normalized) != null ->
-            "Etapa ${etapaSessionPattern.find(normalized)!!.groupValues[1]}"
-        numberedStagePattern.find(normalized) != null -> "Stage ${numberedStagePattern.find(normalized)!!.groupValues[1]}"
-        numberedRoundPattern.find(normalized) != null -> "Round ${numberedRoundPattern.find(normalized)!!.groupValues[1]}"
-        numberedDayPattern.find(normalized) != null -> "Day ${numberedDayPattern.find(normalized)!!.groupValues[1]}"
-        containsPhrase(normalized, "group stage") -> "Group Stage"
-        containsWord(normalized, "race") -> "Race"
-        containsWord(normalized, "qualifying") -> "Qualifying"
-        containsPhrase(normalized, "main card") -> "Main Card"
+    private fun genericSession(normalized: String): SportsSession? = when {
+        etapaSessionPattern.find(normalized) != null -> numbered(SportsSessionKind.ETAPA, etapaSessionPattern, normalized)
+        numberedStagePattern.find(normalized) != null -> numbered(SportsSessionKind.STAGE, numberedStagePattern, normalized)
+        numberedRoundPattern.find(normalized) != null -> numbered(SportsSessionKind.ROUND, numberedRoundPattern, normalized)
+        numberedDayPattern.find(normalized) != null -> numbered(SportsSessionKind.DAY, numberedDayPattern, normalized)
+        containsPhrase(normalized, "group stage") -> session(SportsSessionKind.GROUP_STAGE)
+        containsWord(normalized, "race") -> session(SportsSessionKind.RACE)
+        containsWord(normalized, "qualifying") -> session(SportsSessionKind.QUALIFYING)
+        containsPhrase(normalized, "main card") -> session(SportsSessionKind.MAIN_CARD)
         else -> null
     }
+
+    private fun session(kind: SportsSessionKind): SportsSession = SportsSession.Parsed(kind)
+
+    /** A number too long for an Int is not a real session number; treat the title as having none. */
+    private fun numbered(kind: SportsSessionKind, pattern: Regex, normalized: String): SportsSession? =
+        pattern.find(normalized)?.groupValues?.get(1)?.toIntOrNull()?.let { SportsSession.Parsed(kind, it) }
 
     private fun containsWord(value: String, word: String): Boolean = " $value ".contains(" $word ")
 

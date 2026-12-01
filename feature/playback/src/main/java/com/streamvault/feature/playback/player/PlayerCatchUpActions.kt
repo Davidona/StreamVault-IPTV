@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.domain.model.ContentType
+import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Result
@@ -33,11 +34,22 @@ internal suspend fun PlayerViewModel.startCatchUpPlayback(
         .toList()
     if (candidates.isEmpty()) return
 
+    clearPlaybackResolutionFailure()
     currentTitle = title
+    playbackTitleFlow.value = title
     pendingCatchUpUrls = candidates
     playerRecoveryCoordinator.clearStreamAttempts()
     updateStreamClass("Catch-up")
     appendRecoveryAction(recoveryAction)
+    // The new session cancelled the guide refresh; keep Now/Next (and Restart) current.
+    currentChannelFlow.value?.let { channel ->
+        requestEpg(
+            providerId = currentProviderId,
+            epgChannelId = channel.epgChannelId,
+            streamId = channel.streamId,
+            internalChannelId = channel.id
+        )
+    }
 
     var attemptedPreparation = false
     var showedPreparationFailure = false
@@ -91,7 +103,7 @@ internal suspend fun PlayerViewModel.startCatchUpPlayback(
     }
 
     if (isActivePlaybackSession(requestVersion) && !showedPreparationFailure) {
-        val fallbackReason = "Replay is unavailable for the selected program right now."
+        val fallbackReason = UiMessage.of(R.string.player_catchup_unavailable_now).resolve(appContext)
         val reason = if (attemptedPreparation) {
             playerDiagnostics.value.lastFailureReason ?: fallbackReason
         } else {
@@ -119,9 +131,10 @@ fun PlayerViewModel.playCatchUp(program: Program) {
         val providerId = currentProviderId
 
         if (providerId == -1L || streamId == 0L) {
-            setLastFailureReason("Catch-up playback needs a valid live channel context.")
+            val needsChannelMessage = UiMessage.of(R.string.player_catchup_needs_channel).resolve(appContext)
+            setLastFailureReason(needsChannelMessage)
             showPlayerNotice(
-                message = "Catch-up playback needs a valid live channel context.",
+                message = needsChannelMessage,
                 recoveryType = PlayerRecoveryType.CATCH_UP,
                 actions = buildRecoveryActions(PlayerRecoveryType.CATCH_UP)
             )
@@ -155,7 +168,7 @@ fun PlayerViewModel.playCatchUp(program: Program) {
                 channel,
                 archiveRequested = true,
                 programHasArchive = program.hasArchive
-            )
+            ).resolve(appContext)
             setLastFailureReason(reason)
             showPlayerNotice(
                 message = reason,

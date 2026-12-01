@@ -154,6 +154,55 @@ class AutomaticSyncRunnerTest {
         } finally { AutomaticSyncActivity.stopped(player) }
     }
 
+    @Test fun `skipped provider guide still schedules the external guide pass when due`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password", epgSyncMode = ProviderEpgSyncMode.SKIP))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
+        runner.check(7L)
+        // The guide pass gates the provider XMLTV on SKIP; it still refreshes external sources.
+        verify(commands).refreshScheduledSection(7L, SyncRepairSection.EPG)
+    }
+
+    @Test fun `skipped provider guide with provider-only policy plans no guide pass`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password",
+            epgSyncMode = ProviderEpgSyncMode.SKIP, guideSourcePolicy = GuideSourcePolicy.PROVIDER_ONLY))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
+        runner.check(7L)
+        verify(commands, never()).refreshScheduledSection(any(), any())
+    }
+
+    @Test fun `skipped provider guide re-maps channels after a live catalog change`() = runTest {
+        snapshot(M3uConfig("https://example.test/list", epgSyncMode = ProviderEpgSyncMode.SKIP))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastLiveSuccess = 0, lastMovieSuccess = 0))
+        runner.check(7L)
+        verify(commands).refreshScheduledPlaylist(7L, true, true)
+        // The background guide pass skips the provider guide but refreshes external sources and re-resolves.
+        verify(commands).scheduleBackgroundEpgSync(7L)
+    }
+
+    @Test fun `skipped provider guide does not queue a second pass when the guide pass already ran`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password", epgSyncMode = ProviderEpgSyncMode.SKIP))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastLiveSuccess = 0, lastEpgSuccess = 0))
+        runner.check(7L)
+        verify(commands).refreshScheduledSection(7L, SyncRepairSection.LIVE)
+        verify(commands).refreshScheduledSection(7L, SyncRepairSection.EPG)
+        verify(commands, never()).scheduleBackgroundEpgSync(any())
+    }
+
+    @Test fun `background guide mode does not add a separate re-mapping pass`() = runTest {
+        snapshot(M3uConfig("https://example.test/list"))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastLiveSuccess = 0, lastMovieSuccess = 0))
+        runner.check(7L)
+        verify(commands, never()).scheduleBackgroundEpgSync(any())
+        verify(commands, never()).refreshScheduledSection(any(), any())
+    }
+
+    @Test fun `background guide mode schedules the guide pass when due`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password"))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
+        runner.check(7L)
+        verify(commands).refreshScheduledSection(7L, SyncRepairSection.EPG)
+    }
+
     @Test fun `permanent Stalker failure is not reset by automatic checks`() = runTest {
         snapshot(StalkerConfig(portalUrl = "https://example.test", device = StalkerDeviceIdentity(macAddress = "00:11:22:33:44:55"), catalogMode = StalkerCatalogMode.BACKGROUND_INDEX))
         whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastMovieSuccess = 0))

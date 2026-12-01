@@ -31,6 +31,13 @@ enum class RecordingFailureCategory {
 /** Stable persisted code for a localized recording failure detail. */
 object RecordingFailureReasonCodes {
     const val LIVE_CAPTURE_OUTPUT_TOO_SLOW = "streamvault:live_capture_output_too_slow"
+
+    /**
+     * English diagnostic persisted when Android's dataSync time allowance (6 h per 24 h on
+     * Android 15+) stopped a recording. The run keeps its recorded part; UIs localize this value.
+     */
+    const val FOREGROUND_SERVICE_TIME_LIMIT =
+        "Recording stopped because Android exhausted the foreground-service time allowance."
 }
 
 enum class RecordingRecurrence {

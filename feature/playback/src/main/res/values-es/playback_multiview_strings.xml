@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">severo</string>
     <string name="multiview_thermal_critical">Crítico</string>
     <string name="multiview_low_memory_warning">La memoria está muy cargada. Las ranuras extra permanecen en espera hasta que la reproducción se estabilice.</string>
+    <string name="multiview_controls_title">Controles de pantalla dividida</string>
+    <string name="multiview_standby_active">Modo en espera activo</string>
+    <string name="multiview_presets_heading">Preajustes</string>
+    <string name="multiview_preset_label_count">Preajuste %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Elige una categoría y luego un canal</string>
+    <string name="multiview_search_categories_hint">Buscar categorías…</string>
+    <string name="multiview_search_channels_hint">Buscar canales…</string>
+    <string name="multiview_no_categories">No se encontraron categorías</string>
+    <string name="multiview_no_channels">No se encontraron canales</string>
+    <string name="multiview_replace_back">Atrás</string>
+    <string name="multiview_held_provider_limit">En espera por el límite de conexiones del proveedor (máx. de transmisiones: %1$d).</string>
+    <string name="multiview_held_device_policy">En espera por la política «%1$s» de este nivel de dispositivo.</string>
+    <string name="multiview_throttled_thermal">La carga térmica obligó a la pantalla dividida a dejar los espacios adicionales en espera.</string>
+    <string name="multiview_throttled_load">La carga sostenida obligó a la pantalla dividida a reducir los decodificadores activos en este dispositivo.</string>
+    <string name="multiview_reco_thermal">El dispositivo sufre carga térmica. Mantén la pantalla dividida en modo «%1$s» y limita la reproducción activa a %2$d espacios.</string>
+    <string name="multiview_reco_load">La carga de decodificación sostenida es alta. Los espacios en espera protegen de los tirones a los dispositivos Android TV más modestos.</string>
+    <string name="multiview_reco_stabilizing">La reproducción se está estabilizando. La pantalla dividida recuperará más espacios activos cuando se calmen los fotogramas perdidos y el búfer.</string>
+    <string name="multiview_reco_healthy">La telemetría en tiempo de ejecución es correcta. Este dispositivo soporta la carga actual de la pantalla dividida.</string>
+    <string name="multiview_tier_low">Baja</string>
+    <string name="multiview_tier_mid">Media</string>
+    <string name="multiview_tier_high">Alta</string>
 </resources>

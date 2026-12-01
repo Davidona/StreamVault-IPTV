@@ -1,12 +1,16 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerError
+import com.streamvault.player.PlayerErrorReason
 
 internal fun classifyPlaybackError(error: PlayerError): PlayerRecoveryType = when (error) {
     is PlayerError.NetworkError -> {
-        if (error.message.contains("timeout", ignoreCase = true)) {
+        if (error.reason == PlayerErrorReason.TIMEOUT || error.message.contains("timeout", ignoreCase = true)) {
             PlayerRecoveryType.BUFFER_TIMEOUT
         } else if (
+            error.reason == PlayerErrorReason.ACCESS_DENIED ||
+            error.reason == PlayerErrorReason.PROVIDER_LIMIT ||
             error.message.contains("HTTP 456", ignoreCase = true) ||
             error.message.contains("HTTP 509", ignoreCase = true) ||
             error.message.contains("access denied", ignoreCase = true) ||
@@ -31,31 +35,33 @@ internal fun classifyPlaybackError(error: PlayerError): PlayerRecoveryType = whe
     }
 }
 
-internal fun resolvePlaybackErrorMessage(error: PlayerError): String = when (classifyPlaybackError(error)) {
-    PlayerRecoveryType.NETWORK -> "This stream is not responding right now. You can retry or try another source."
+internal fun resolvePlaybackErrorMessage(error: PlayerError): UiMessage = when (classifyPlaybackError(error)) {
+    PlayerRecoveryType.NETWORK -> UiMessage.of(R.string.player_recovery_network)
     PlayerRecoveryType.SOURCE -> when {
-        error.message.contains("HTTP 404", ignoreCase = true) ->
-            "This stream resource was not found (HTTP 404). The provider may have removed it."
+        error.reason == PlayerErrorReason.NOT_FOUND || error.message.contains("HTTP 404", ignoreCase = true) ->
+            UiMessage.of(R.string.player_recovery_http_404)
 
-        error.message.contains("HTTP 456", ignoreCase = true) ||
+        error.reason == PlayerErrorReason.ACCESS_DENIED ||
+            error.message.contains("HTTP 456", ignoreCase = true) ||
             error.message.contains("access denied", ignoreCase = true) ->
-            "This provider rejected playback for this channel. The MAC or subscription may not have access to this stream."
+            UiMessage.of(R.string.player_recovery_provider_rejected)
 
-        error.message.contains("HTTP 509", ignoreCase = true) ->
-            "Provider rejected playback, likely max connections or bandwidth limit."
+        error.reason == PlayerErrorReason.PROVIDER_LIMIT || error.message.contains("HTTP 509", ignoreCase = true) ->
+            UiMessage.of(R.string.player_recovery_http_509)
 
         error.message.contains("temporary link", ignoreCase = true) ->
-            "This portal issued an empty or invalid temporary link for playback."
+            UiMessage.of(R.string.player_recovery_temporary_link)
 
         error.message.contains("playback path", ignoreCase = true) ->
-            "This portal requires a different playback path than the default stream command."
+            UiMessage.of(R.string.player_recovery_playback_path)
 
-        else -> "We couldn't start this stream on the available paths."
+        else -> UiMessage.of(R.string.player_recovery_source_generic)
     }
 
-    PlayerRecoveryType.DECODER -> "This stream could not play in the current decoder mode."
-    PlayerRecoveryType.DRM -> "Playback requires valid DRM credentials or a supported device security level."
-    PlayerRecoveryType.BUFFER_TIMEOUT -> "Playback stayed stuck buffering for too long on this stream."
-    PlayerRecoveryType.CATCH_UP -> "Replay is unavailable for the selected program."
-    PlayerRecoveryType.UNKNOWN -> error.message.ifBlank { "Playback failed for an unknown reason." }
+    PlayerRecoveryType.DECODER -> UiMessage.of(R.string.player_recovery_decoder)
+    PlayerRecoveryType.DRM -> UiMessage.of(R.string.player_recovery_drm)
+    PlayerRecoveryType.BUFFER_TIMEOUT -> UiMessage.of(R.string.player_recovery_buffer_timeout)
+    PlayerRecoveryType.CATCH_UP -> UiMessage.of(R.string.player_catchup_unavailable_now)
+    PlayerRecoveryType.UNKNOWN ->
+        if (error.message.isBlank()) UiMessage.of(R.string.player_error_unknown) else UiMessage.raw(error.message)
 }

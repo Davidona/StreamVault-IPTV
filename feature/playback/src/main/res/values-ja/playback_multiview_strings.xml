@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">深刻</string>
     <string name="multiview_thermal_critical">危険</string>
     <string name="multiview_low_memory_warning">メモリ使用量が高くなっています。再生が安定するまで、追加スロットは待機します。</string>
+    <string name="multiview_controls_title">分割画面のコントロール</string>
+    <string name="multiview_standby_active">スタンバイ中</string>
+    <string name="multiview_presets_heading">プリセット</string>
+    <string name="multiview_preset_label_count">プリセット %1$d（%2$d）</string>
+    <string name="multiview_replace_subtitle">カテゴリを選び、続けてチャンネルを選択してください</string>
+    <string name="multiview_search_categories_hint">カテゴリを検索…</string>
+    <string name="multiview_search_channels_hint">チャンネルを検索…</string>
+    <string name="multiview_no_categories">カテゴリが見つかりません</string>
+    <string name="multiview_no_channels">チャンネルが見つかりません</string>
+    <string name="multiview_replace_back">戻る</string>
+    <string name="multiview_held_provider_limit">プロバイダーの接続数上限により保留されています（最大ストリーム数: %1$d）。</string>
+    <string name="multiview_held_device_policy">このデバイス階層の「%1$s」ポリシーにより保留されています。</string>
+    <string name="multiview_throttled_thermal">温度上昇のため、分割画面は追加のスロットをスタンバイにしました。</string>
+    <string name="multiview_throttled_load">高負荷が続いたため、分割画面はこのデバイスのアクティブなデコーダーを減らしました。</string>
+    <string name="multiview_reco_thermal">デバイスが高温になっています。分割画面を「%1$s」モードのままにし、アクティブな再生を %2$d スロットに制限してください。</string>
+    <string name="multiview_reco_load">デコード負荷の高い状態が続いています。スタンバイスロットにより、性能の低い Android TV デバイスでのカクつきを防ぎます。</string>
+    <string name="multiview_reco_stabilizing">再生が安定してきています。フレーム落ちとバッファリングが落ち着くと、分割画面はアクティブなスロットを増やします。</string>
+    <string name="multiview_reco_healthy">ランタイムの状態は良好です。このデバイスは現在の分割画面の負荷に対応できます。</string>
+    <string name="multiview_tier_low">低</string>
+    <string name="multiview_tier_mid">中</string>
+    <string name="multiview_tier_high">高</string>
 </resources>

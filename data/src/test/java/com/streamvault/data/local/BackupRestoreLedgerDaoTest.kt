@@ -106,6 +106,27 @@ class BackupRestoreLedgerDaoTest {
     }
 
     @Test
+    fun newAttemptRequeuesAppliedAndDismissedItemsOfOnlyThatJob(): Unit = runBlocking {
+        val dao = database.backupRestoreLedgerDao()
+        dao.insertLedger(job(), listOf(item(1), item(2)))
+        dao.insertLedger(job("other-job"), listOf(item(3, job = "other-job")))
+        dao.updateItemStatus(1, "APPLIED", 88, 1, null, 10)
+        dao.dismissJob("job", 20)
+        assertThat(dao.getJob("job")?.status).isEqualTo("COMPLETE")
+
+        dao.resetJobForNewAttempt("job", 30)
+        dao.insertLedger(job(), listOf(item(10).copy(stableReferenceKey = "LIVE:1"), item(11).copy(stableReferenceKey = "LIVE:2")))
+
+        val items = dao.getItems("job")
+        assertThat(items.map { it.status }).containsExactly("PENDING", "PENDING")
+        assertThat(items.map { it.attemptCount }).containsExactly(0, 0)
+        assertThat(dao.getJob("job")?.status).isEqualTo("WAITING_FOR_SYNC")
+        assertThat(dao.getJob("job")?.pendingCount).isEqualTo(2)
+        assertThat(dao.getItem(3)?.status).isEqualTo("PENDING")
+        assertThat(dao.getRetryableItems("provider").map { it.id }).containsAtLeast(10L, 11L)
+    }
+
+    @Test
     fun retryHistoryAndProviderRebindingSurviveDatabaseReopen() = runBlocking {
         val context: android.content.Context = RuntimeEnvironment.getApplication()
         val name = "backup-restore-restart-test.db"
@@ -158,6 +179,22 @@ class BackupRestoreLedgerDaoTest {
             .containsExactly(1, 1, 1, 1).inOrder()
         assertThat(provider.localProviderId).isEqualTo(77)
         assertThat(providers.single { it.providerIdentityKey == "other" }.localProviderId).isEqualTo(88)
+    }
+
+    @Test
+    fun pruneDropsOnlyItemsOfOldFinishedJobsAndKeepsTheJobRow(): Unit = runBlocking {
+        val dao = database.backupRestoreLedgerDao()
+        dao.insertLedger(job("old-complete"), listOf(item(1, "APPLIED", job = "old-complete")))
+        dao.insertLedger(job("old-waiting"), listOf(item(2, "UNRESOLVED", job = "old-waiting")))
+        dao.insertLedger(job("new-complete").copy(updatedAt = 1_000), listOf(item(3, "APPLIED", job = "new-complete")))
+        dao.refreshJobCounts("new-complete", 1_000)
+
+        dao.pruneFinishedJobItems(cutoff = 500)
+
+        assertThat(dao.getItems("old-complete")).isEmpty()
+        assertThat(dao.getJob("old-complete")?.status).isEqualTo("COMPLETE")
+        assertThat(dao.getItems("old-waiting").map { it.id }).containsExactly(2L)
+        assertThat(dao.getItems("new-complete").map { it.id }).containsExactly(3L)
     }
 
     @Test

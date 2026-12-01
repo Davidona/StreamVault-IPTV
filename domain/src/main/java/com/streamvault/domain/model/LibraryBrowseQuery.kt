@@ -6,6 +6,12 @@ enum class LibrarySortBy {
     RELEASE,
     UPDATED,
     RATING,
+
+    /**
+     * "Recent Activity": most recently watched first (last-watched time, newest first),
+     * never-watched items last, then name and id. The name is kept for persisted
+     * preferences and backups; it no longer means watch count.
+     */
     WATCH_COUNT
 }
 

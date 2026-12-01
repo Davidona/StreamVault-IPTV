@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Permite alarmele și mementourile pentru StreamVault în setările Android, apoi încearcă să înregistrezi din nou.</string>
+    <string name="player_conn_zap_title">Înregistrarea folosește singura ta conexiune</string>
+    <string name="player_conn_zap_title_limit">Înregistrarea folosește limita ta de conexiuni</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Se înregistrează: %1$s. Contul tău permite %2$d conexiune, deci vizionarea canalului %3$s ar opri înregistrarea.</item>
+        <item quantity="few">Se înregistrează: %1$s. Contul tău permite %2$d conexiuni, deci vizionarea canalului %3$s ar opri înregistrarea.</item>
+        <item quantity="other">Se înregistrează: %1$s. Contul tău permite %2$d de conexiuni, deci vizionarea canalului %3$s ar opri înregistrarea.</item>
+    </plurals>
+    <string name="player_conn_stay">Rămâi pe %1$s</string>
+    <string name="player_conn_zap_switch">Comută și oprește înregistrarea</string>
+    <string name="player_conn_record_title">Alt canal folosește conexiunea ta</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Contul tău permite %1$d conexiune și te uiți la %2$s. Pentru a înregistra %3$s, playerul trebuie să treacă la el.</item>
+        <item quantity="few">Contul tău permite %1$d conexiuni și te uiți la %2$s. Pentru a înregistra %3$s, playerul trebuie să treacă la el.</item>
+        <item quantity="other">Contul tău permite %1$d de conexiuni și te uiți la %2$s. Pentru a înregistra %3$s, playerul trebuie să treacă la el.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Treci la %1$s și înregistrează</string>
+    <string name="player_conn_cancel">Anulează</string>
+    <string name="player_conn_sched_title">Începe înregistrarea canalului %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Contul tău permite %1$d conexiune și te uiți la %2$s. Treci la %3$s pentru a-l înregistra sau continuă să te uiți și sari peste această înregistrare.</item>
+        <item quantity="few">Contul tău permite %1$d conexiuni și te uiți la %2$s. Treci la %3$s pentru a-l înregistra sau continuă să te uiți și sari peste această înregistrare.</item>
+        <item quantity="other">Contul tău permite %1$d de conexiuni și te uiți la %2$s. Treci la %3$s pentru a-l înregistra sau continuă să te uiți și sari peste această înregistrare.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Continuă să te uiți la %1$s</string>
+    <string name="player_conn_sched_countdown">Comutare în %1$d s</string>
+    <string name="player_conn_other_channel">alt canal</string>
 </resources>

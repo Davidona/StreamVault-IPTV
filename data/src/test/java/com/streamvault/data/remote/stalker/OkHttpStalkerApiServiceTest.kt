@@ -1857,7 +1857,7 @@ class OkHttpStalkerApiServiceTest {
     }
 
     @Test
-    fun getVodStreams_reports_huge_catalogs_as_truncated_instead_of_returning_partial_success() = runTest {
+    fun getVodStreams_keeps_first_200_pages_of_huge_catalogs_and_reports_truncation() = runTest {
         var requestCount = 0
         val service = OkHttpStalkerApiService(
             okHttpClient = OkHttpClient.Builder()
@@ -1878,17 +1878,89 @@ class OkHttpStalkerApiServiceTest {
             json = Json { ignoreUnknownKeys = true }
         )
 
-        val result = service.getVodStreams(stalkerSession(), stalkerProfile(), categoryId = "42")
+        val sink = StalkerCatalogTruncationSink()
+        val result = kotlinx.coroutines.withContext(sink) {
+            service.getVodStreams(stalkerSession(), stalkerProfile(), categoryId = "42")
+        }
 
-        // Bulk APIs cannot carry a resume cursor, so a partial aggregate must be
-        // reported explicitly. The paged API is responsible for resumable loads.
-        assertThat(result).isInstanceOf(Result.Error::class.java)
-        val error = result as Result.Error
-        assertThat(error.exception).isInstanceOf(StalkerApiError.CatalogTruncated::class.java)
-        val truncation = error.exception as StalkerApiError.CatalogTruncated
+        // A capped aggregate keeps the validated pages instead of failing the category, and
+        // reports the cut so the sync can warn the user.
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val items = (result as Result.Success).data
+        assertThat(items).hasSize(200)
+        assertThat(items.first().id).isEqualTo("1")
+        assertThat(items.last().id).isEqualTo("200")
+        assertThat(requestCount).isEqualTo(200)
+        val truncation = requireNotNull(sink.truncation)
+        assertThat(truncation.loadedPages).isEqualTo(200)
+        assertThat(truncation.loadedItems).isEqualTo(200)
         assertThat(truncation.advertisedTotalPages).isEqualTo(201)
         assertThat(truncation.pageLimit).isEqualTo(200)
+    }
+
+    @Test
+    fun streamLiveStreamsByCategory_emits_first_200_pages_of_huge_category_and_reports_truncation() = runTest {
+        var requestCount = 0
+        val service = OkHttpStalkerApiService(
+            okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    requestCount++
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(
+                            """{"js":{"total_items":300,"max_page_items":1,"data":[{"id":"$requestCount","name":"Channel $requestCount","tv_genre_id":"7","cmd":"ffmpeg http://example.com/$requestCount.ts"}]}}"""
+                                .toResponseBody("application/json".toMediaType())
+                        )
+                        .build()
+                }
+                .build(),
+            json = Json { ignoreUnknownKeys = true }
+        )
+        val emitted = mutableListOf<StalkerItemRecord>()
+        val sink = StalkerCatalogTruncationSink()
+
+        val result = kotlinx.coroutines.withContext(sink) {
+            service.streamLiveStreamsByCategory(stalkerSession(), stalkerProfile(), categoryId = "7") { emitted += it }
+        }
+
+        assertThat(result).isEqualTo(Result.success(200))
+        assertThat(emitted.map { it.id }).isEqualTo((1..200).map(Int::toString))
         assertThat(requestCount).isEqualTo(200)
+        assertThat(sink.truncation).isEqualTo(
+            StalkerCatalogTruncation(loadedPages = 200, loadedItems = 200, advertisedTotalPages = 300, pageLimit = 200)
+        )
+    }
+
+    @Test
+    fun streamLiveStreamsByCategory_does_not_report_truncation_for_complete_category() = runTest {
+        val service = OkHttpStalkerApiService(
+            okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(
+                            """{"js":{"total_items":1,"max_page_items":14,"data":[{"id":"1","name":"Channel 1","tv_genre_id":"7","cmd":"ffmpeg http://example.com/1.ts"}]}}"""
+                                .toResponseBody("application/json".toMediaType())
+                        )
+                        .build()
+                }
+                .build(),
+            json = Json { ignoreUnknownKeys = true }
+        )
+        val sink = StalkerCatalogTruncationSink()
+
+        val result = kotlinx.coroutines.withContext(sink) {
+            service.streamLiveStreamsByCategory(stalkerSession(), stalkerProfile(), categoryId = "7") { }
+        }
+
+        assertThat(result).isEqualTo(Result.success(1))
+        assertThat(sink.truncation).isNull()
     }
 
     @Test
@@ -2177,6 +2249,38 @@ class OkHttpStalkerApiServiceTest {
 
         assertThat(result).isInstanceOf(Result.Error::class.java)
         assertThat((result as Result.Error).exception).isInstanceOf(StalkerApiError.Malformed::class.java)
+    }
+
+    @Test
+    fun getVodStreams_pins_page_size_when_portal_omits_max_page_items() = runTest {
+        val service = OkHttpStalkerApiService(
+            okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    val page = chain.request().url.queryParameter("p")?.toIntOrNull() ?: 1
+                    val data = when (page) {
+                        1 -> """[{"id":"1","name":"Movie 1","category_id":"42","cmd":"ffmpeg http://example.com/1.mp4"},{"id":"2","name":"Movie 2","category_id":"42","cmd":"ffmpeg http://example.com/2.mp4"}]"""
+                        2 -> """[{"id":"3","name":"Movie 3","category_id":"42","cmd":"ffmpeg http://example.com/3.mp4"}]"""
+                        else -> "[]"
+                    }
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(
+                            """{"js":{"total_items":3,"data":$data}}"""
+                                .toResponseBody("application/json".toMediaType())
+                        )
+                        .build()
+                }
+                .build(),
+            json = Json { ignoreUnknownKeys = true }
+        )
+
+        val result = service.getVodStreams(stalkerSession(), stalkerProfile(), categoryId = "42")
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.map { it.id }).containsExactly("1", "2", "3").inOrder()
     }
 
     @Test
@@ -2738,6 +2842,8 @@ class OkHttpStalkerApiServiceTest {
         assertThat(season.seasonNumber).isEqualTo(1)
         assertThat(season.episodes.map { it.episodeNumber }).containsExactly(1, 2, 3, 4).inOrder()
         assertThat(season.episodes.first().cmd).isEqualTo("eyJzZXJpZXNfaWQiOjU1MDAwLCJzZWFzb25fbnVtIjoxLCJ0eXBlIjoic2VyaWVzIn0=")
+        // Shell placeholders carry no title: the UI localizes "Episode N" instead of English text from here.
+        assertThat(season.episodes.map { it.title }).containsExactly(null, null, null, null)
     }
 
     @Test

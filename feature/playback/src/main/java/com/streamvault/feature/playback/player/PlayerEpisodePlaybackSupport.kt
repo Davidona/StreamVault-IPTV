@@ -62,4 +62,5 @@ internal fun Episode.matchesPlaybackEpisode(
 }
 
 internal fun buildEpisodePlaybackTitle(episode: Episode): String =
-    "${episode.title} - S${episode.seasonNumber}E${episode.episodeNumber}"
+    episode.title.takeIf { it.isNotBlank() }?.let { "$it - S${episode.seasonNumber}E${episode.episodeNumber}" }
+        ?: "S${episode.seasonNumber}E${episode.episodeNumber}"

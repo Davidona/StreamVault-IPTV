@@ -8,11 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.browse.AccentAmber
 import com.streamvault.core.ui.design.browse.OnBackground
+import com.streamvault.feature.provider.R
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
 import com.streamvault.domain.model.StalkerProfileVerification
@@ -28,11 +30,13 @@ internal fun StalkerCompatibilitySelector(
     var showProtocols by rememberSaveable { mutableStateOf(false) }
     var showProfiles by rememberSaveable { mutableStateOf(false) }
     val selectedProfile = StalkerCompatibilityRegistry.find(profileId)
+    val automaticLabel = stringResource(R.string.setup_stalker_profile_automatic)
+    val customLabel = stringResource(R.string.setup_stalker_profile_custom)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Compatibility", style = MaterialTheme.typography.titleSmall, color = OnBackground)
+        Text(stringResource(R.string.setup_stalker_selector_title), style = MaterialTheme.typography.titleSmall, color = OnBackground)
         SmallActionButton(
-            text = "Protocol: ${protocol.name.replace('_', ' ')}",
+            text = stringResource(R.string.setup_stalker_protocol_label, protocol.name.replace('_', ' ')),
             onClick = { showProtocols = !showProtocols }
         )
         AnimatedVisibility(showProtocols) {
@@ -52,13 +56,13 @@ internal fun StalkerCompatibilitySelector(
             }
         }
         SmallActionButton(
-            text = "Model: ${selectedProfile?.displayName ?: "Automatic"}",
+            text = stringResource(R.string.setup_stalker_model_label, selectedProfile?.displayName ?: automaticLabel),
             onClick = { showProfiles = !showProfiles }
         )
         AnimatedVisibility(showProfiles) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SmallActionButton(
-                    text = if (profileId == StalkerCompatibilityProfileIds.AUTO) "✓ Automatic" else "Automatic",
+                    text = if (profileId == StalkerCompatibilityProfileIds.AUTO) "✓ $automaticLabel" else automaticLabel,
                     onClick = {
                         onProfileSelected(StalkerCompatibilityProfileIds.AUTO)
                         showProfiles = false
@@ -76,12 +80,13 @@ internal fun StalkerCompatibilitySelector(
                         Text(generation, style = MaterialTheme.typography.labelMedium, color = OnBackground.copy(alpha = 0.72f))
                         profiles.forEach { option ->
                             val experimental = option.verification == StalkerProfileVerification.EXPERIMENTAL
+                            val optionLabel = if (experimental) {
+                                stringResource(R.string.setup_stalker_profile_experimental_suffix, option.displayName)
+                            } else {
+                                option.displayName
+                            }
                             SmallActionButton(
-                                text = buildString {
-                                    if (option.id == profileId) append("✓ ")
-                                    append(option.displayName)
-                                    if (experimental) append(" — EXPERIMENTAL")
-                                },
+                                text = if (option.id == profileId) "✓ $optionLabel" else optionLabel,
                                 onClick = {
                                     onProfileSelected(option.id)
                                     showProfiles = false
@@ -91,12 +96,12 @@ internal fun StalkerCompatibilitySelector(
                     }
                 if (family == com.streamvault.domain.model.StalkerProtocolFamily.CLASSIC_MAG) {
                     Text(
-                        "Experimental profiles require captured/manual identity fields and are excluded from automatic discovery.",
+                        stringResource(R.string.setup_stalker_experimental_helper),
                         style = MaterialTheme.typography.bodySmall,
                         color = AccentAmber
                     )
                     SmallActionButton(
-                        text = if (profileId == StalkerCompatibilityProfileIds.CUSTOM) "✓ Custom profile" else "Custom profile",
+                        text = if (profileId == StalkerCompatibilityProfileIds.CUSTOM) "✓ $customLabel" else customLabel,
                         onClick = {
                             onProfileSelected(StalkerCompatibilityProfileIds.CUSTOM)
                             showProfiles = false

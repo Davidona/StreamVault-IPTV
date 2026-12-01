@@ -30,12 +30,26 @@ import java.time.ZoneId
 
 const val LIVE_GUIDE_MARKER_STEP_MS = 30 * 60 * 1000L
 
+/**
+ * First marker at or before [windowStart], aligned to the step in local time (not UTC), so
+ * zones with a :15/:45 offset (for example Asia/Kathmandu) still get markers on local :00/:30.
+ */
+fun liveGuideFirstMarker(
+    windowStart: Long,
+    markerStepMs: Long = LIVE_GUIDE_MARKER_STEP_MS,
+    zoneId: ZoneId = ZoneId.systemDefault()
+): Long {
+    val offsetMs = zoneId.rules.getOffset(Instant.ofEpochMilli(windowStart)).totalSeconds * 1000L
+    return windowStart - Math.floorMod(windowStart + offsetMs, markerStepMs)
+}
+
 fun liveGuideTimelineMarkers(
     windowStart: Long,
     windowEnd: Long,
-    markerStepMs: Long = LIVE_GUIDE_MARKER_STEP_MS
+    markerStepMs: Long = LIVE_GUIDE_MARKER_STEP_MS,
+    zoneId: ZoneId = ZoneId.systemDefault()
 ): List<Long> {
-    val firstMarker = windowStart - (windowStart % markerStepMs)
+    val firstMarker = liveGuideFirstMarker(windowStart, markerStepMs, zoneId)
     return buildList {
         var marker = firstMarker
         while (marker <= windowEnd) {

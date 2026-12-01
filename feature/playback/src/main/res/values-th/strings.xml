@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">อนุญาตการปลุกและการช่วยเตือนสำหรับ StreamVault ในการตั้งค่า Android แล้วลองบันทึกอีกครั้ง</string>
+    <string name="player_conn_zap_title">การบันทึกใช้การเชื่อมต่อเดียวของคุณ</string>
+    <string name="player_conn_zap_title_limit">การบันทึกใช้ขีดจำกัดการเชื่อมต่อของคุณ</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="other">กำลังบันทึก: %1$s บัญชีของคุณอนุญาต %2$d การเชื่อมต่อ ดังนั้นการดู %3$s จะหยุดการบันทึก</item>
+    </plurals>
+    <string name="player_conn_stay">อยู่ที่ %1$s</string>
+    <string name="player_conn_zap_switch">สลับและหยุดการบันทึก</string>
+    <string name="player_conn_record_title">ช่องอื่นกำลังใช้การเชื่อมต่อของคุณ</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="other">บัญชีของคุณอนุญาต %1$d การเชื่อมต่อ และคุณกำลังดู %2$s หากต้องการบันทึก %3$s เครื่องเล่นต้องสลับไปที่ช่องนั้น</item>
+    </plurals>
+    <string name="player_conn_record_switch">สลับไปที่ %1$s และบันทึก</string>
+    <string name="player_conn_cancel">ยกเลิก</string>
+    <string name="player_conn_sched_title">การบันทึก %1$s กำลังจะเริ่ม</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="other">บัญชีของคุณอนุญาต %1$d การเชื่อมต่อ และคุณกำลังดู %2$s สลับไปที่ %3$s เพื่อบันทึก หรือดูต่อและข้ามการบันทึกนี้</item>
+    </plurals>
+    <string name="player_conn_sched_keep">ดู %1$s ต่อ</string>
+    <string name="player_conn_sched_countdown">สลับใน %1$d วินาที</string>
+    <string name="player_conn_other_channel">ช่องอื่น</string>
 </resources>

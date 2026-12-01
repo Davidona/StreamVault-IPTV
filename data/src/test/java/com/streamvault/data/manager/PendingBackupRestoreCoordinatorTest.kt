@@ -2,6 +2,7 @@ package com.streamvault.data.manager
 
 import com.google.common.truth.Truth.assertThat
 import com.google.gson.Gson
+import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.BackupRestoreLedgerDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.CategoryDao
@@ -23,7 +24,11 @@ import com.streamvault.data.local.entity.EpisodeEntity
 import com.streamvault.data.local.entity.FavoriteEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.SeriesEntity
+import com.streamvault.data.local.entity.VirtualGroupEntity
 import com.streamvault.data.provider.toProviderSnapshot
+import com.streamvault.domain.manager.ScheduledRecordingBackup
+import com.streamvault.domain.model.RecordingItem
+import com.streamvault.domain.model.Result
 import com.streamvault.domain.manager.BackupProviderReference
 import com.streamvault.domain.manager.PortableContentReference
 import com.streamvault.domain.manager.PortableCategoryReference
@@ -41,6 +46,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -422,6 +428,62 @@ class PendingBackupRestoreCoordinatorTest {
     }
 
     @Test
+    fun `favorite resolves by URL key when only the stream token changed`() = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providerDao: ProviderDao = mock()
+        val channelDao: ChannelDao = mock()
+        val favoriteDao: FavoriteDao = mock()
+        val gson = Gson()
+        val reference = PortableContentReference(
+            provider = BackupProviderReference(
+                serverUrl = "https://example.com/",
+                username = "user",
+                providerType = ProviderType.XTREAM_CODES
+            ),
+            contentType = ContentType.LIVE,
+            remoteContentId = "4242",
+            name = "News",
+            urlFallback = "HTTP://CDN.Example.com:80/live/news.m3u8?b=2&token=old-token&a=1"
+        )
+        val item = BackupRestoreItemEntity(
+            id = 8,
+            jobId = "job",
+            providerIdentityKey = "https://example.com|user|XTREAM_CODES|",
+            section = "FAVORITES",
+            contentType = "LIVE",
+            stableReferenceKey = "provider|LIVE:4242",
+            referenceJson = gson.toJson(reference),
+            payloadJson = gson.toJson(PortableFavoriteBackup(reference, position = 1, addedAt = 1)),
+            createdAt = 1,
+            updatedAt = 1
+        )
+        whenever(providerDao.getById(77)).thenReturn(ProviderEntity(id = 77, name = "Provider", type = ProviderType.XTREAM_CODES))
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(item))
+        whenever(ledger.getRetryableItems("__GLOBAL__")).thenReturn(emptyList())
+        whenever(channelDao.getByStreamId(77, 4242)).thenReturn(null)
+        // Two channels share the title, so only the URL key can decide.
+        whenever(channelDao.getByProviderSync(77)).thenReturn(
+            listOf(
+                ChannelEntity(
+                    id = 901, streamId = 9001, name = "News", providerId = 77,
+                    streamUrl = "http://cdn.example.com/live/news.m3u8?a=1&token=new-token&b=2"
+                ),
+                ChannelEntity(
+                    id = 902, streamId = 9002, name = "News", providerId = 77,
+                    streamUrl = "http://cdn.example.com/live/other.m3u8?token=new-token"
+                )
+            )
+        )
+        whenever(favoriteDao.get(77, 901, "LIVE", null)).thenReturn(null)
+
+        val result = coordinator(ledger, providerDao, favoriteDao, channelDao, gson).applyForProvider(77)
+
+        assertThat(result.appliedCount).isEqualTo(1)
+        verify(favoriteDao).insert(argThat<FavoriteEntity> { contentId == 901L && contentType == ContentType.LIVE })
+        Unit
+    }
+
+    @Test
     fun `episode favorite resolves within its parent series when episode ids collide`() = runBlocking {
         val fixture = EpisodeFavoriteFixture()
         whenever(fixture.seriesDao.getBySeriesId(77, 3002)).thenReturn(
@@ -673,6 +735,169 @@ class PendingBackupRestoreCoordinatorTest {
         assertThat(subject.applyGlobal()).isEqualTo(RestoreResolutionSummary(appliedCount = 1))
         verify(preferences).setMultiViewPreset(1, listOf(901L, 900L))
         verify(ledger).updateItemStatus(eq(1), eq(BackupRestoreItemEntity.STATUS_APPLIED), isNull(), eq(1), isNull(), any())
+    }
+
+    private val liveReference = PortableContentReference(
+        BackupProviderReference("https://example.com", "user", providerType = ProviderType.XTREAM_CODES),
+        ContentType.LIVE,
+        "42"
+    )
+
+    private fun scopeMarker(targetSection: String) = BackupRestoreItemEntity(
+        id = 1, jobId = "job", providerIdentityKey = "provider", localProviderId = 77,
+        section = "REPLACE_SCOPE", contentType = "LIVE", stableReferenceKey = "scope:$targetSection",
+        referenceJson = "{}",
+        payloadJson = """{"targetSection":"$targetSection","contentType":"LIVE"}""",
+        createdAt = 1, updatedAt = 1
+    )
+
+    private class RecordingTransactionRunner : DatabaseTransactionRunner {
+        var depth = 0
+        var transactions = 0
+        override suspend fun <T> inTransaction(block: suspend () -> T): T {
+            transactions += 1
+            depth += 1
+            try { return block() } finally { depth -= 1 }
+        }
+    }
+
+    @Test
+    fun `replace scope clears and applies database scopes inside one transaction`() = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providers: ProviderDao = mock()
+        val favorites: FavoriteDao = mock()
+        val channels: ChannelDao = mock()
+        val gson = Gson()
+        val runner = RecordingTransactionRunner()
+        val marker = scopeMarker("FAVORITES")
+        val target = marker.copy(id = 2, section = "FAVORITES", stableReferenceKey = "LIVE:42",
+            payloadJson = gson.toJson(PortableFavoriteBackup(liveReference)))
+        whenever(providers.getById(77)).thenReturn(ProviderEntity(id = 77, name = "Provider", type = ProviderType.XTREAM_CODES))
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(marker, target))
+        whenever(ledger.getItems("job")).thenReturn(listOf(marker, target))
+        whenever(channels.getByStreamId(77, 42)).thenReturn(ChannelEntity(id = 900, streamId = 42, name = "News", providerId = 77))
+        var clearedInTransaction = false
+        whenever(favorites.deleteGlobalByProviderAndType(77, "LIVE")).thenAnswer {
+            clearedInTransaction = runner.depth > 0
+            Unit
+        }
+        // The destination write fails after the clear: the transaction must carry the failure.
+        whenever(favorites.insert(any())).thenThrow(IllegalStateException("disk full"))
+
+        val result = PendingBackupRestoreCoordinator(
+            ledger, providers, favorites, mock(), mock(), channels, mock(), mock(), mock(),
+            mock(), mock(), mock(), mock(), mock(), mock(), mock(), gson, null, runner
+        ).applyForProvider(77)
+
+        assertThat(clearedInTransaction).isTrue()
+        assertThat(runner.transactions).isEqualTo(1)
+        // The marker fails, and its target (retried on its own in the same pass) fails too.
+        assertThat(result.failedCount).isEqualTo(2)
+        verify(ledger).updateItemStatus(eq(1), eq(BackupRestoreItemEntity.STATUS_FAILED_RETRYABLE), eq(77), eq(1), any(), any())
+        verify(ledger, never()).updateItemStatus(eq(2), eq(BackupRestoreItemEntity.STATUS_APPLIED), any(), any(), anyOrNull(), any())
+    }
+
+    @Test
+    fun `replace of custom groups removes former members before deleting the groups`() = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providers: ProviderDao = mock()
+        val favorites: FavoriteDao = mock()
+        val groups: VirtualGroupDao = mock()
+        val channels: ChannelDao = mock()
+        val gson = Gson()
+        val marker = scopeMarker("CUSTOM_GROUPS")
+        val group = PortableCustomGroupBackup(liveReference.provider, ContentType.LIVE, "News",
+            members = listOf(PortableFavoriteBackup(liveReference)), identityKey = "group-a")
+        val target = marker.copy(id = 2, section = "CUSTOM_GROUPS", stableReferenceKey = "group",
+            payloadJson = gson.toJson(group))
+        whenever(providers.getById(77)).thenReturn(ProviderEntity(id = 77, name = "Provider", type = ProviderType.XTREAM_CODES))
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(marker, target))
+        whenever(ledger.getItems("job")).thenReturn(listOf(marker, target))
+        whenever(channels.getByStreamId(77, 42)).thenReturn(ChannelEntity(id = 900, streamId = 42, name = "News", providerId = 77))
+        whenever(groups.getByTypeSync(77, "LIVE")).thenReturn(emptyList())
+        whenever(groups.insert(any())).thenReturn(500)
+
+        val result = PendingBackupRestoreCoordinator(
+            ledger, providers, favorites, groups, mock(), channels, mock(), mock(), mock(),
+            mock(), mock(), mock(), mock(), mock(), mock(), mock(), gson
+        ).applyForProvider(77)
+
+        assertThat(result.appliedCount).isEqualTo(1)
+        inOrder(favorites, groups) {
+            verify(favorites).deleteGroupedByProviderAndType(77, "LIVE")
+            verify(groups).deleteByProviderAndType(77, "LIVE")
+            verify(favorites).insert(argThat { groupId == 500L && contentId == 900L })
+        }
+    }
+
+    @Test
+    fun `same-named groups with different identities restore as separate groups`() = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providers: ProviderDao = mock()
+        val favorites: FavoriteDao = mock()
+        val groups: VirtualGroupDao = mock()
+        val channels: ChannelDao = mock()
+        val gson = Gson()
+        fun groupItem(id: Long, name: String, identity: String) = BackupRestoreItemEntity(
+            id = id, jobId = "job", providerIdentityKey = "provider", localProviderId = 77,
+            section = "CUSTOM_GROUPS", contentType = "LIVE", stableReferenceKey = "group:$identity",
+            referenceJson = "{}",
+            payloadJson = gson.toJson(PortableCustomGroupBackup(liveReference.provider, ContentType.LIVE, name,
+                members = listOf(PortableFavoriteBackup(liveReference)), identityKey = identity)),
+            createdAt = id, updatedAt = id
+        )
+        val first = groupItem(1, "Kids", "group-a")
+        val second = groupItem(2, "kids", "group-b")
+        whenever(providers.getById(77)).thenReturn(ProviderEntity(id = 77, name = "Provider", type = ProviderType.XTREAM_CODES))
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(first, second))
+        whenever(ledger.getItems("job")).thenReturn(listOf(first, second))
+        whenever(channels.getByStreamId(77, 42)).thenReturn(ChannelEntity(id = 900, streamId = 42, name = "News", providerId = 77))
+        whenever(groups.getByTypeSync(77, "LIVE")).thenReturn(emptyList()).thenReturn(listOf(
+            VirtualGroupEntity(id = 500, providerId = 77, name = "Kids", contentType = ContentType.LIVE, identityKey = "group-a")
+        ))
+        whenever(groups.insert(any())).thenReturn(500).thenReturn(501)
+
+        val result = PendingBackupRestoreCoordinator(
+            ledger, providers, favorites, groups, mock(), channels, mock(), mock(), mock(),
+            mock(), mock(), mock(), mock(), mock(), mock(), mock(), gson
+        ).applyForProvider(77)
+
+        assertThat(result.appliedCount).isEqualTo(2)
+        verify(groups).insert(argThat { identityKey == "group-a" })
+        verify(groups).insert(argThat { identityKey == "group-b" && name == "kids" })
+        verify(groups, never()).updateIdentityKey(any(), any())
+        verify(favorites).insert(argThat { groupId == 501L })
+    }
+
+    @Test
+    fun `replace of recordings keeps existing schedules when a new one cannot be armed`(): Unit = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providers: ProviderDao = mock()
+        val channels: ChannelDao = mock()
+        val recordings: RecordingManager = mock()
+        val gson = Gson()
+        val end = System.currentTimeMillis() + 3_600_000
+        val marker = scopeMarker("RECORDING_SCHEDULES")
+        val target = marker.copy(id = 2, section = "RECORDING_SCHEDULES", stableReferenceKey = "recording",
+            payloadJson = gson.toJson(ScheduledRecordingBackup("https://example.com", "user",
+                channelId = 1, channelName = "News", streamUrl = "https://example.com/live",
+                scheduledStartMs = end - 60_000, scheduledEndMs = end, channel = liveReference)))
+        val existing = RecordingItem(id = "old", providerId = 77, channelId = 900, channelName = "News",
+            streamUrl = "https://example.com/live", scheduledStartMs = end + 1_000, scheduledEndMs = end + 2_000)
+        whenever(providers.getById(77)).thenReturn(ProviderEntity(id = 77, name = "Provider", type = ProviderType.XTREAM_CODES))
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(marker, target))
+        whenever(ledger.getItems("job")).thenReturn(listOf(marker, target))
+        whenever(channels.getByStreamId(77, 42)).thenReturn(ChannelEntity(id = 900, streamId = 42, name = "News", providerId = 77))
+        whenever(recordings.observeRecordingItems()).thenReturn(flowOf(listOf(existing)))
+        whenever(recordings.scheduleRecording(any())).thenReturn(Result.error("storage not configured"))
+
+        val result = PendingBackupRestoreCoordinator(
+            ledger, providers, mock(), mock(), mock(), channels, mock(), mock(), mock(),
+            mock(), mock(), mock(), mock(), mock(), mock(), recordings, gson
+        ).applyForProvider(77)
+
+        assertThat(result.failedCount).isEqualTo(1)
+        verify(recordings, never()).cancelRecording(any())
     }
 
     private fun coordinator(

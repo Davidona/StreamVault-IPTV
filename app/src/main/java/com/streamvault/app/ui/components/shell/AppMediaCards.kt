@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import com.streamvault.core.ui.localization.episodeDisplayName
 import com.streamvault.domain.util.isPlaybackComplete
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -410,7 +411,7 @@ fun EpisodeRowCard(
                     if (displayUrl != null) {
                         AsyncImage(
                             model = displayUrl,
-                            contentDescription = episode.title,
+                            contentDescription = episodeDisplayName(episode.title, episode.episodeNumber),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
@@ -418,7 +419,7 @@ fun EpisodeRowCard(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = episode.title,
+                        text = episodeDisplayName(episode.title, episode.episodeNumber),
                         style = MaterialTheme.typography.titleMedium,
                         color = AppColors.TextPrimary,
                         maxLines = 1,

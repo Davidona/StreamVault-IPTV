@@ -70,4 +70,19 @@ class TvInputChannelSyncManagerTest {
 
         assertThat(shouldReplaceTvPrograms(channel, emptyList())).isTrue()
     }
+
+    @Test
+    fun tvProgramChannelKey_recoversTheChannelKeyFromAProgramFingerprint() {
+        val provider = LegacyProvider(
+            id = 1,
+            name = "Provider",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass"
+        )
+        val channelKey = stableTvChannelKey(provider, Channel(id = 5, streamId = 42, name = "News", providerId = 1))
+
+        assertThat(tvProgramChannelKey("$channelKey:1000:2000:abcdef")).isEqualTo(channelKey)
+    }
 }

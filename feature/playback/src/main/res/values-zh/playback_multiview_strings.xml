@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">严重</string>
     <string name="multiview_thermal_critical">危急</string>
     <string name="multiview_low_memory_warning">内存压力很高。额外槽位将保持待机，直到播放稳定。</string>
+    <string name="multiview_controls_title">分屏控制</string>
+    <string name="multiview_standby_active">待机已启用</string>
+    <string name="multiview_presets_heading">预设</string>
+    <string name="multiview_preset_label_count">预设 %1$d（%2$d）</string>
+    <string name="multiview_replace_subtitle">先选择分类，再选择频道</string>
+    <string name="multiview_search_categories_hint">搜索分类…</string>
+    <string name="multiview_search_channels_hint">搜索频道…</string>
+    <string name="multiview_no_categories">未找到分类</string>
+    <string name="multiview_no_channels">未找到频道</string>
+    <string name="multiview_replace_back">返回</string>
+    <string name="multiview_held_provider_limit">因提供商连接数限制而暂缓（最多 %1$d 路流）。</string>
+    <string name="multiview_held_device_policy">因该设备等级的“%1$s”策略而暂缓。</string>
+    <string name="multiview_throttled_thermal">受温度压力影响，分屏将多余的分屏位置置于待机状态。</string>
+    <string name="multiview_throttled_load">持续高负载迫使分屏减少此设备上的活动解码器。</string>
+    <string name="multiview_reco_thermal">设备温度过高。请将分屏保持在“%1$s”模式，并将活动播放限制在 %2$d 个位置。</string>
+    <string name="multiview_reco_load">持续解码负载较高。待机位置可避免低端 Android TV 设备出现卡顿。</string>
+    <string name="multiview_reco_stabilizing">播放正在趋于稳定。待丢帧和缓冲减少后，分屏将恢复更多活动位置。</string>
+    <string name="multiview_reco_healthy">运行状态良好。此设备可以应对当前的分屏负载。</string>
+    <string name="multiview_tier_low">低端</string>
+    <string name="multiview_tier_mid">中端</string>
+    <string name="multiview_tier_high">高端</string>
 </resources>

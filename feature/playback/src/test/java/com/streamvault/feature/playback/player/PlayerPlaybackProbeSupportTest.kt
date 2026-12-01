@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.playback.R
 import org.junit.Test
 
 class PlayerPlaybackProbeSupportTest {
@@ -12,7 +13,7 @@ class PlayerPlaybackProbeSupportTest {
 
         assertThat(failure).isNotNull()
         assertThat(failure?.recoveryType).isEqualTo(PlayerRecoveryType.SOURCE)
-        assertThat(failure?.message).contains("empty temporary link")
+        assertThat(failure?.message).isEqualTo(UiMessage.of(R.string.player_probe_empty_link))
     }
 
     @Test

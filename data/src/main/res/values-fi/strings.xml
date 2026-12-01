@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Joidenkin suoran TV:n järjestysasetusten palauttaminen epäonnistui.</string>
+    <string name="recording_failure_channel_name">Epäonnistuneet tallennukset</string>
+    <string name="recording_failure_channel_description">Ilmoitukset, kun ajastettu tallennus epäonnistuu</string>
+    <string name="recording_failure_title">Tallennus epäonnistui: %1$s</string>
+    <string name="recording_failure_stream_ended">Lähetys päättyi ennen tallennuksen ajastettua päättymistä.</string>
+    <string name="recording_failure_network">Yhteys lähetykseen katkesi tai ei ole saatavilla.</string>
+    <string name="recording_failure_storage">Vapaata tilaa ei ollut riittävästi tai tallennuspaikkaan ei voitu kirjoittaa.</string>
+    <string name="recording_failure_access">Palveluntarjoaja esti pääsyn lähetykseen tai lähetyksen linkki vanheni.</string>
+    <string name="recording_failure_unsupported">Tämä lähetys on suojattu tai sen muotoa ei voi tallentaa.</string>
+    <string name="recording_failure_conflict">Toinen tallennus menee päällekkäin tämän kanssa.</string>
+    <string name="recording_failure_provider_limit">Palveluntarjoajan yhteysraja saavutettiin.</string>
+    <string name="recording_failure_unknown">Tallennus pysähtyi odottamattoman virheen vuoksi.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Käynnissä olevat tallennukset: %1$d</string>
+    <string name="recording_service_starting">Käynnistetään tallennuspalvelua</string>
+    <string name="recording_service_preparing">Valmistellaan tallennuspalvelua</string>
+    <string name="recording_service_channel_description">Aktiivisten tallennusten ja ajastuksen tila</string>
+    <string name="reminder_channel_name">Ohjelmamuistutukset</string>
+    <string name="reminder_channel_description">Ilmoitukset ennen ajastettujen suorien ohjelmien alkua</string>
+    <string name="reminder_notification_title">Alkaa pian: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s alkaa nyt.</string>
+    <string name="reminder_notification_starts_in">%1$s alkaa %2$d min kuluttua.</string>
+    <string name="recording_time_limit_title">Tallennus päättyi ennenaikaisesti: %1$s</string>
+    <string name="recording_time_limit_body_kept">Androidin päivittäinen 6 tunnin raja taustatallennukselle saavutettiin. Tähän mennessä tallennettu osa säilytettiin.</string>
+    <string name="recording_time_limit_body_empty">Androidin päivittäinen 6 tunnin raja taustatallennukselle saavutettiin ennen kuin mitään tallennettiin.</string>
 </resources>

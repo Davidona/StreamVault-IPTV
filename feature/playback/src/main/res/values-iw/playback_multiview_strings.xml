@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">חמור</string>
     <string name="multiview_thermal_critical">קריטי</string>
     <string name="multiview_low_memory_warning">לחץ הזיכרון גבוה. חריצים נוספים נשארים במצב המתנה עד שההשמעה מתייצבת.</string>
+    <string name="multiview_controls_title">פקדי מסך מפוצל</string>
+    <string name="multiview_standby_active">מצב המתנה פעיל</string>
+    <string name="multiview_presets_heading">הגדרות קבועות מראש</string>
+    <string name="multiview_preset_label_count">הגדרה קבועה %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">בחרו קטגוריה ואז ערוץ</string>
+    <string name="multiview_search_categories_hint">חיפוש קטגוריות…</string>
+    <string name="multiview_search_channels_hint">חיפוש ערוצים…</string>
+    <string name="multiview_no_categories">לא נמצאו קטגוריות</string>
+    <string name="multiview_no_channels">לא נמצאו ערוצים</string>
+    <string name="multiview_replace_back">חזרה</string>
+    <string name="multiview_held_provider_limit">הוחזק בגלל מגבלת החיבורים של הספק (מקסימום שידורים: %1$d).</string>
+    <string name="multiview_held_device_policy">הוחזק בגלל מדיניות „%1$s” עבור רמת המכשיר הזו.</string>
+    <string name="multiview_throttled_thermal">עומס תרמי אילץ את המסך המפוצל להשאיר משבצות נוספות במצב המתנה.</string>
+    <string name="multiview_throttled_load">עומס מתמשך אילץ את המסך המפוצל להפחית מפענחים פעילים במכשיר זה.</string>
+    <string name="multiview_reco_thermal">המכשיר נמצא בעומס תרמי. השאירו את המסך המפוצל במצב „%1$s” והגבילו את הניגון הפעיל ל-%2$d משבצות.</string>
+    <string name="multiview_reco_load">עומס הפענוח המתמשך גבוה. משבצות במצב המתנה יגנו על מכשירי Android TV חלשים יותר מגמגום.</string>
+    <string name="multiview_reco_stabilizing">הניגון מתייצב. המסך המפוצל ישחזר עוד משבצות פעילות כשהפריימים שנפלו והטעינה יירגעו.</string>
+    <string name="multiview_reco_healthy">נתוני זמן הריצה תקינים. המכשיר מצליח להתמודד עם העומס הנוכחי של המסך המפוצל.</string>
+    <string name="multiview_tier_low">נמוכה</string>
+    <string name="multiview_tier_mid">בינונית</string>
+    <string name="multiview_tier_high">גבוהה</string>
 </resources>

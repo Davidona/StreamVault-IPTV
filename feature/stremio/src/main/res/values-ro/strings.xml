@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Securitate: Asocierea trimite datele de conectare necriptate prin rețeaua locală. Folosiți numai o rețea Wi-Fi privată și de încredere.</string>
     <string name="stremio_phone_qr_complete">Adăugat</string>
     <string name="stremio_phone_qr_error">Eroare</string>
+    <string name="stremio_phone_qr_expired">Acest cod QR a expirat. Afișați un cod nou pentru a continua.</string>
     <string name="stremio_item_videos">Videoclipuri</string>
     <string name="stremio_guide">Ghid de programe</string>
     <string name="stremio_today">Astăzi</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Conectați un Stremio Service pornit pentru a reda arhive, FTP și Usenet.</string>
     <string name="stremio_service_required">Configurați Stremio Service.</string>
     <string name="stremio_service_save">Salvează</string>
+    <string name="stremio_parental_pin_not_set">Nu este setat niciun PIN parental. Creează unul în Setări &gt; Confidențialitate pentru a deschide conținutul protejat.</string>
+    <string name="stremio_parental_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
 </resources>

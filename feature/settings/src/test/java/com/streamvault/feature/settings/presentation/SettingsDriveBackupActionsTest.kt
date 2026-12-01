@@ -13,6 +13,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.ImportBackup
 import com.streamvault.domain.usecase.InspectBackupResult
+import com.streamvault.feature.settings.R
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -37,7 +38,7 @@ class SettingsDriveBackupActionsTest {
         val ui = MutableStateFlow(SettingsUiState(driveAuthState = DriveAuthState.SignedIn(DriveAccount("id", "user@example.com"))))
         whenever(driveManager.pushBackup(any(), any())).thenReturn(Result.Success(com.streamvault.domain.manager.DriveSyncStatus()))
         SettingsDriveBackupActions(driveManager = driveManager, providerRepository = providerRepository,
-            importBackup = importBackup, uiState = ui).pushBackup(this, plan)
+            importBackup = importBackup, uiState = ui, appContext = fakeSettingsContext()).pushBackup(this, plan)
         advanceUntilIdle()
         verify(providerRepository, never()).getAllProviderCredentials()
         verify(driveManager).pushBackup(eq(emptyList()), eq(plan))
@@ -67,6 +68,7 @@ class SettingsDriveBackupActionsTest {
                 importBackup = importBackup,
                 providerRepository = providerRepository,
                 uiState = uiState,
+                appContext = fakeSettingsContext(),
             )
 
             actions.pushBackup(this)
@@ -74,7 +76,7 @@ class SettingsDriveBackupActionsTest {
 
             verify(driveManager).pushBackup(eq(credentials), any())
             verify(driveManager, never()).pushCredentials(any())
-            assertThat(uiState.value.userMessage).isEqualTo("Backup uploaded to Google Drive")
+            assertThat(uiState.value.userMessage).isEqualTo(fakeSettingsString(R.string.settings_drive_msg_push_done))
             assertThat(uiState.value.driveIsBusy).isFalse()
         }
 
@@ -110,6 +112,7 @@ class SettingsDriveBackupActionsTest {
                 importBackup = importBackup,
                 providerRepository = providerRepository,
                 uiState = uiState,
+                appContext = fakeSettingsContext(),
             )
 
             actions.pullBackup(this)
@@ -135,6 +138,7 @@ class SettingsDriveBackupActionsTest {
             importBackup = importBackup,
             providerRepository = providerRepository,
             uiState = uiState,
+            appContext = fakeSettingsContext(),
         )
 
         actions.pushBackup(this)
@@ -163,6 +167,7 @@ class SettingsDriveBackupActionsTest {
                 importBackup = importBackup,
                 providerRepository = providerRepository,
                 uiState = uiState,
+                appContext = fakeSettingsContext(),
             )
 
             actions.pullBackup(this)
@@ -190,6 +195,7 @@ class SettingsDriveBackupActionsTest {
                 importBackup = importBackup,
                 providerRepository = providerRepository,
                 uiState = uiState,
+                appContext = fakeSettingsContext(),
             )
 
             actions.manageBackups(this)
@@ -201,7 +207,7 @@ class SettingsDriveBackupActionsTest {
 
             verify(driveManager).deleteBackup(eq(snapshot.id))
             assertThat(uiState.value.driveBackupManagementOptions).isEmpty()
-            assertThat(uiState.value.userMessage).isEqualTo("Drive backup deleted")
+            assertThat(uiState.value.userMessage).isEqualTo(fakeSettingsString(R.string.settings_drive_msg_deleted))
         }
 
     private fun emptyPreview() = BackupPreview(

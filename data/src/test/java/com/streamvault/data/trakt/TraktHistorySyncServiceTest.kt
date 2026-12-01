@@ -53,12 +53,41 @@ class TraktHistorySyncServiceTest {
         verifyNoInteractions(movies, series, episodes)
     }
 
-    @Test fun `page limit never applies a partial snapshot`() = runBlocking {
+    @Test fun `sync imports all 100000 plays and accepts an empty final page`() = runBlocking {
         whenever(source.history(any())).thenAnswer {
-            page(it.getArgument(0), true)
+            val number = it.getArgument<Int>(0)
+            val entries = if (number <= 400) {
+                List(250) { offset ->
+                    val id = (number - 1) * 250L + offset + 1
+                    TraktHistoryEntry(id, identity, id * 60_000L)
+                }
+            } else emptyList()
+            TraktHistoryResult.Success(TraktHistoryPage(entries, number, hasMore = entries.isNotEmpty()))
         }
+        whenever(movies.getByTmdbIdsSync(listOf(603))).thenReturn(
+            listOf(Movie(id = 10, providerId = 5, name = "Movie", tmdbId = 603).toEntity()),
+        )
+        whenever(history.importTraktHistory(any(), eq(identity), any())).thenReturn(Result.success(true))
+
+        assertEquals(TraktHistorySyncResult.Success(1, 0, 0, 0), service().sync())
+        val order = inOrder(source, history)
+        order.verify(source).history(401)
+        order.verify(history).importTraktHistory(
+            any(), eq(identity), eq(TraktHistoryMatch(identity, 6_000_000_000L, 100_000)),
+        )
+        verify(source, times(401)).history(any())
+        Unit
+    }
+
+    @Test fun `read limit includes skipped rows and never applies a partial snapshot`() = runBlocking {
+        whenever(source.history(any())).thenAnswer {
+            val number = it.getArgument<Int>(0)
+            val entries = listOf(TraktHistoryEntry(number.toLong(), identity, 2000))
+            TraktHistoryResult.Success(TraktHistoryPage(entries, number, hasMore = number < 401, skippedEntries = 249))
+        }
+
         assertEquals(TraktHistorySyncResult.Failure(TraktSyncFailure.READ_LIMIT), service().sync())
-        verify(source, times(50)).history(any())
+        verify(source, times(401)).history(any())
         verify(history).isIncognitoModeEnabled()
         verify(history, never()).importTraktHistory(any(), any(), any())
         verify(source, never()).upload(any(), any())

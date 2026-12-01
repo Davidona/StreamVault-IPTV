@@ -2,6 +2,12 @@
 
 package com.streamvault.feature.catalog.presentation.search
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
+import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.secondaryButtonColors
+import com.streamvault.core.ui.design.secondarySurfaceColors
+import com.streamvault.feature.catalog.presentation.components.DetailCloseButton
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import androidx.compose.foundation.layout.FlowRow
@@ -10,10 +16,11 @@ import com.streamvault.core.ui.layout.isPortraitLayout
 
 import android.widget.Toast
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.design.selectableSurfaceColors
 import androidx.annotation.StringRes
 import com.streamvault.core.ui.interaction.TvClickableSurface
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -53,6 +60,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Star
 import androidx.tv.material3.*
 import com.streamvault.feature.catalog.R
+import com.streamvault.feature.catalog.parentalPinRejectedMessage
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
@@ -139,6 +147,22 @@ class SearchViewModel @Inject constructor(
             provider?.let { parentalControlManager.unlockedCategoriesForProvider(it.id) } ?: flowOf(emptySet())
         }
 
+    private val searchProviderWithHiddenCategoryIds = providerRepository.getActiveProvider()
+        .flatMapLatest { provider ->
+            if (provider == null) {
+                flowOf(SearchProviderVisibility())
+            } else {
+                combine(
+                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
+                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES),
+                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE),
+                    preferencesRepository.getHiddenChannelIds(provider.id)
+                ) { movieIds, seriesIds, liveIds, channelIds ->
+                    SearchProviderVisibility(provider, movieIds, seriesIds, liveIds, channelIds)
+                }
+            }
+        }
+
     init {
         viewModelScope.launch {
             preferencesRepository.parentalControlLevel.collect { level ->
@@ -171,15 +195,28 @@ class SearchViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     @OptIn(FlowPreview::class)
-    val uiState: StateFlow<SearchUiState> = combine(
-        providerRepository.getActiveProvider(),
+    private val searchFilterParams = combine(
+        searchProviderWithHiddenCategoryIds,
         _query.debounce(300),
         _selectedTab,
         _parentalControlLevel,
         unlockedCategoryIds
-    ) { provider, query, tab, level, unlockedIds ->
-        SearchFilterParams(provider, query, tab, level, unlockedIds)
-    }.distinctUntilChanged().flatMapLatest { params ->
+    ) { providerVisibility, query, tab, level, unlockedIds ->
+        SearchFilterParams(
+            provider = providerVisibility.provider,
+            query = query,
+            tab = tab,
+            level = level,
+            unlockedCategoryIds = unlockedIds,
+            hiddenMovieCategoryIds = providerVisibility.hiddenMovieCategoryIds,
+            hiddenSeriesCategoryIds = providerVisibility.hiddenSeriesCategoryIds,
+            hiddenLiveCategoryIds = providerVisibility.hiddenLiveCategoryIds,
+            hiddenChannelIds = providerVisibility.hiddenChannelIds
+        )
+    }
+
+    val uiState: StateFlow<SearchUiState> = searchFilterParams
+        .distinctUntilChanged().flatMapLatest { params ->
         val provider = params.provider
         val query = params.query
         val tab = params.tab
@@ -205,19 +242,24 @@ class SearchViewModel @Inject constructor(
             ).map { results ->
                 val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(level)
                 SearchUiState(
-                    channels = if (filterAdult)
-                        results.channels.filterNot { it.isAdult || it.isUserProtected }
-                    else results.channels,
-                    movies = if (filterAdult)
-                        results.movies.filterNot { it.isAdult || it.isUserProtected }
-                    else results.movies,
-                    series = if (filterAdult)
-                        results.series.filterNot { it.isAdult || it.isUserProtected }
-                    else results.series,
+                    // Hidden channels and channels in hidden live categories stay hidden in search,
+                    // as they are in Live TV browse.
+                    channels = results.channels.filter { channel ->
+                        channel.id !in params.hiddenChannelIds &&
+                            channel.categoryId?.let(params.hiddenLiveCategoryIds::contains) != true &&
+                            (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
+                    },
+                    movies = results.movies.filter { movie ->
+                        movie.categoryId?.let(params.hiddenMovieCategoryIds::contains) != true &&
+                            (!filterAdult || (!movie.isAdult && !movie.isUserProtected))
+                    },
+                    series = results.series.filter { series ->
+                        series.categoryId?.let(params.hiddenSeriesCategoryIds::contains) != true &&
+                            (!filterAdult || (!series.isAdult && !series.isUserProtected))
+                    },
                     isLoading = false,
                     hasSearched = true,
-                    hasSearchError = results.isPartialResult &&
-                        results.catalogCompleteness == CatalogCompleteness.COMPLETE,
+                    hasSearchError = results.searchFailed,
                     catalogCompleteness = results.catalogCompleteness,
                     parentalControlLevel = level,
                     hasActiveProvider = true,
@@ -294,6 +336,13 @@ class SearchViewModel @Inject constructor(
         return preferencesRepository.verifyParentalPin(pin)
     }
 
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        com.streamvault.domain.usecase.parentalPinRejection(
+            hasParentalPin = preferencesRepository.hasParentalPin.first(),
+            lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+        )
+
     fun unlockCategory(categoryId: Long?) {
         val providerId = _activeProviderId.value ?: return
         val resolvedCategoryId = categoryId ?: return
@@ -367,7 +416,19 @@ private data class SearchFilterParams(
     val query: String,
     val tab: SearchTab,
     val level: Int,
-    val unlockedCategoryIds: Set<Long>
+    val unlockedCategoryIds: Set<Long>,
+    val hiddenMovieCategoryIds: Set<Long> = emptySet(),
+    val hiddenSeriesCategoryIds: Set<Long> = emptySet(),
+    val hiddenLiveCategoryIds: Set<Long> = emptySet(),
+    val hiddenChannelIds: Set<Long> = emptySet()
+)
+
+private data class SearchProviderVisibility(
+    val provider: com.streamvault.domain.model.LegacyProvider? = null,
+    val hiddenMovieCategoryIds: Set<Long> = emptySet(),
+    val hiddenSeriesCategoryIds: Set<Long> = emptySet(),
+    val hiddenLiveCategoryIds: Set<Long> = emptySet(),
+    val hiddenChannelIds: Set<Long> = emptySet()
 )
 
 enum class SearchTab(@get:StringRes val titleRes: Int) {
@@ -549,7 +610,11 @@ fun SearchScreen(
                             pendingSeries = null
                         }
                     } else {
-                        pinError = incorrectPinMessage
+                        pinError = parentalPinRejectedMessage(
+                            context,
+                            viewModel.explainRejectedPin(),
+                            incorrectPinMessage
+                        )
                     }
                 }
             },
@@ -996,7 +1061,8 @@ private fun SearchHeroPanel(
                             val recentQueryDescription = stringResource(R.string.a11y_recent_search, recentQuery)
                             SearchPill(
                                 text = recentQuery,
-                                selected = recentQuery.equals(query, ignoreCase = true),
+                                selected = false,
+                                secondary = true,
                                 onClick = { onRecentQuerySelected(recentQuery) },
                                 modifier = Modifier.semantics {
                                     contentDescription = recentQueryDescription
@@ -1027,32 +1093,17 @@ private fun SearchPill(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
+    // Recent queries are actions, not a selection, so they get a filled secondary container instead of the tonal selected one.
+    secondary: Boolean = false
 ) {
     TvClickableSurface(
         modifier = modifier,
         onClick = onClick,
         shape = ClickableSurfaceDefaults.shape(CircleShape),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.22f) else Surface.copy(alpha = 0.72f),
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.30f) else SurfaceHighlight,
-            contentColor = if (selected) TextPrimary else TextSecondary,
-            focusedContentColor = TextPrimary
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.65f) else FocusBorder.copy(alpha = 0.28f)
-                ),
-                shape = CircleShape
-            ),
-            focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusBorder),
-                shape = CircleShape
-            )
-        )
+        colors = if (secondary) secondarySurfaceColors() else selectableSurfaceColors(selected),
+        border = selectableFocusBorder(CircleShape)
     ) {
         Text(
             text = text,
@@ -1292,6 +1343,7 @@ private fun SearchItemActionsDialog(
     }
 
     val safeDismiss = { if (canInteract) onDismiss() }
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
 
     Dialog(
         onDismissRequest = safeDismiss,
@@ -1303,6 +1355,7 @@ private fun SearchItemActionsDialog(
             modifier = Modifier
                 .width(360.dp)
                 .padding(16.dp)
+                .onPreviewKeyEvent(blockOpenGesture)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 // Header
@@ -1321,12 +1374,11 @@ private fun SearchItemActionsDialog(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(
+                    DetailCloseButton(
+                        contentDescription = stringResource(R.string.search_actions_dismiss),
                         onClick = safeDismiss,
                         modifier = Modifier.mouseClickable(onClick = safeDismiss)
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.search_actions_dismiss))
-                    }
+                    )
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1335,7 +1387,6 @@ private fun SearchItemActionsDialog(
                         icon = Icons.Default.Star,
                         label = if (isFavorite) stringResource(R.string.search_actions_remove_favorite)
                                 else stringResource(R.string.search_actions_add_favorite),
-                        isActive = isFavorite,
                         focusRequester = firstFocusRequester,
                         onClick = { if (canInteract) onToggleFavorite() }
                     )
@@ -1345,14 +1396,12 @@ private fun SearchItemActionsDialog(
                         SearchActionButton(
                             icon = Icons.Default.Close,
                             label = stringResource(R.string.search_actions_hide_category),
-                            isActive = false,
                             onClick = { if (canInteract) onHide() }
                         )
                     } else {
                         SearchActionButton(
                             icon = Icons.Default.Close,
                             label = stringResource(R.string.search_actions_hide_no_category),
-                            isActive = false,
                             enabled = false,
                             onClick = {}
                         )
@@ -1364,14 +1413,12 @@ private fun SearchItemActionsDialog(
                             icon = Icons.Default.Lock,
                             label = if (isProtected) stringResource(R.string.search_actions_unlock)
                                     else stringResource(R.string.search_actions_lock),
-                            isActive = isProtected,
                             onClick = { if (canInteract) onToggleLock() }
                         )
                     } else {
                         SearchActionButton(
                             icon = Icons.Default.Lock,
                             label = stringResource(R.string.search_actions_lock_no_category),
-                            isActive = false,
                             enabled = false,
                             onClick = {}
                         )
@@ -1387,7 +1434,6 @@ private fun SearchItemActionsDialog(
 private fun SearchActionButton(
     icon: ImageVector,
     label: String,
-    isActive: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
@@ -1400,26 +1446,13 @@ private fun SearchActionButton(
         )
         .mouseClickable(onClick = onClick)
 
-    val actionColor = if (isActive) AppColors.Warning.copy(alpha = 0.18f)
-        else AppColors.SurfaceAccent
-
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = baseModifier,
-        colors = ButtonDefaults.colors(
-            containerColor = actionColor,
-            focusedContainerColor = actionColor,
-            contentColor = AppColors.TextPrimary,
-            focusedContentColor = AppColors.TextPrimary,
-            disabledContainerColor = AppColors.Surface.copy(alpha = 0.3f),
-            disabledContentColor = AppColors.TextSecondary
-        ),
+        colors = secondaryButtonColors(),
         shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
-        border = ButtonDefaults.border(
-            border = Border(BorderStroke(1.dp, AppColors.Outline)),
-            focusedBorder = Border(BorderStroke(2.dp, AppColors.Focus))
-        ),
+        border = focusRingButtonBorder(BrowseShapes.Control),
         scale = ButtonDefaults.scale(focusedScale = 1f)
     ) {
         Icon(

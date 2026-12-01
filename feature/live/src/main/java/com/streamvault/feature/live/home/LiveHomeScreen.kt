@@ -139,7 +139,6 @@ fun LiveHomeScreen(
         channelMode = uiState.liveTvChannelMode
     )
     val sidebarWidth = layoutMetrics.sidebarWidth
-    val channelSearchWidth = layoutMetrics.channelSearchWidth
     val channelRowHeight = layoutMetrics.channelRowHeight
     val channelListSpacing = layoutMetrics.channelListSpacing
     val snackbarHostState = remember { SnackbarHostState() }
@@ -795,7 +794,13 @@ fun LiveHomeScreen(
                                 .focusGroup()
                         ) {
                         if (portrait) {
-                            androidx.compose.material3.TextButton(onClick = { isCategorySidebarHidden = true }) {
+                            com.streamvault.core.ui.interaction.TvButton(
+                                onClick = { isCategorySidebarHidden = true },
+                                modifier = Modifier.sizeIn(
+                                    minWidth = com.streamvault.core.ui.design.LocalAppSpacing.current.channelListMinTouchTarget,
+                                    minHeight = com.streamvault.core.ui.design.LocalAppSpacing.current.channelListMinTouchTarget
+                                )
+                            ) {
                                 Text(stringResource(R.string.settings_cancel))
                             }
                         }
@@ -936,11 +941,11 @@ fun LiveHomeScreen(
                                 stringResource(R.string.home_all_channels)
                             },
                             resultCountLabel = stringResource(
-                                R.string.live_channel_results,
-                                uiState.filteredChannels.size
+                                R.string.live_channel_count,
+                                uiState.channelResultCount
                             ),
                             metadataValues = buildList {
-                                add(stringResource(R.string.live_channel_results, uiState.filteredChannels.size))
+                                add(stringResource(R.string.live_channel_count, uiState.channelResultCount))
                                 uiState.lastVisitedCategory?.name?.let {
                                     add(
                                         stringResource(
@@ -960,18 +965,21 @@ fun LiveHomeScreen(
                             onChannelSearchQueryChanged = viewModel::updateChannelSearchQuery,
                             searchPlaceholder = stringResource(R.string.home_search_channels),
                             channelSearchFocusRequester = channelSearchFocusRequester,
-                            channelSearchWidth = if (portrait) LocalConfiguration.current.screenWidthDp.dp else channelSearchWidth,
                             isReorderMode = isReorderMode,
                             showCategoriesButton = isCategorySidebarHidden,
                             onShowCategories = ::revealCategorySidebar,
                             showCategoriesContentDescription = stringResource(R.string.home_show_categories)
                         )
 
+                        // Key the transition on the category id only: Category is a data class that
+                        // includes `count`, so keying on the instance re-created the list (scroll and
+                        // focus lost) whenever the selected category's count changed.
                         Crossfade(
-                            targetState = uiState.selectedCategory,
+                            targetState = uiState.selectedCategory?.id,
                             animationSpec = tween(durationMillis = 200),
                             label = "category_content_transition"
-                        ) { selectedCategory ->
+                        ) { _ ->
+                        val selectedCategory = uiState.selectedCategory
                         var ignoreNextClick by remember { mutableStateOf(false) }
                         var draggingChannel by remember { mutableStateOf<Channel?>(null) }
 
@@ -1003,7 +1011,9 @@ fun LiveHomeScreen(
                                 selectedCategory?.isVirtual == true && selectedCategory.id == VirtualCategoryIds.RECENT ->
                                     stringResource(R.string.home_recent_channels_hint)
                                 else -> null
-                            }
+                            },
+                            retryLabel = stringResource(R.string.epg_retry),
+                            onRetry = viewModel::retryChannels
                         ) {
                             LiveChannelListHost(
                                 channels = uiState.filteredChannels,

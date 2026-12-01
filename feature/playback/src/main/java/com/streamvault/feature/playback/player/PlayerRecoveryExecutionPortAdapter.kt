@@ -32,7 +32,10 @@ internal class PlayerRecoveryExecutionPortAdapter(
     private val hasLastChannel: () -> Boolean,
     private val tryFallbackToAvcEpisodeVariant: suspend (Long, String) -> EpisodeFallbackResult = { _, _ -> EpisodeFallbackResult.NotEligible },
     private val handleEpisodeReplacementError: (PlayerError) -> Boolean = { false },
+    private val onRecoveryExhausted: () -> Unit = {},
+    private val localizeMessage: (UiMessage) -> String = { it.raw.orEmpty() },
 ) : PlayerRecoveryExecutionPort {
+    override fun onRecoveryExhausted() = onRecoveryExhausted.invoke()
     override val playerEngine: PlayerEngine
         get() = engineCoordinator.currentEngine
 
@@ -76,6 +79,8 @@ internal class PlayerRecoveryExecutionPortAdapter(
     override fun appendRecoveryAction(action: String) {
         appendRecoveryAction.invoke(action)
     }
+
+    override fun localize(message: UiMessage): String = localizeMessage.invoke(message)
 
     override fun buildRecoveryActions(recoveryType: PlayerRecoveryType): List<PlayerNoticeAction> =
         buildRecoveryActions.invoke(recoveryType)

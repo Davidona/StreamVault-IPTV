@@ -122,6 +122,12 @@ internal fun registerRecordingObservers(
     }
 
     scope.launch {
+        preferencesRepository.pauseDownloadsDuringPlayback.collect { enabled ->
+            uiState.update { it.copy(pauseDownloadsDuringPlayback = enabled) }
+        }
+    }
+
+    scope.launch {
         preferencesRepository.recordingPaddingBeforeMinutes.collect { minutes ->
             uiState.update { it.copy(recordingPaddingBeforeMinutes = minutes) }
         }
@@ -207,7 +213,8 @@ internal fun registerDerivedStateObservers(
             combinedM3uRepository = combinedM3uRepository,
             channelRepository = channelRepository,
             preferencesRepository = preferencesRepository,
-            getCustomCategories = getCustomCategories
+            getCustomCategories = getCustomCategories,
+            appContext = application
         ).collect { categories ->
             uiState.update { it.copy(guideDefaultCategoryOptions = categories) }
         }

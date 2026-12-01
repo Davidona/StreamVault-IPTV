@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">Rifresko</string>
     <string name="plugins_save_configuration">Ruaj</string>
 <string name="welcome_dont_ask_again">Mos më pyet përsëri</string>
+    <string name="downloads_delete_failed">Shkarkimi nuk mund të fshihej.</string>
+    <string name="downloads_resume_failed">Shkarkimi nuk mund të vazhdonte.</string>
+    <string name="download_folder_permission_failed">Qasja në këtë dosje nuk mund të ruhej. Zgjidh një dosje tjetër.</string>
+    <string name="plugins_install_url_dialog_subtitle">Futni URL-në e drejtpërdrejtë të APK-së. StreamVault do ta shkarkojë dhe do të hapë instaluesin.</string>
+    <string name="plugins_apk_url_label">URL e APK-së së shtesës</string>
+    <string name="plugins_installing">Po instalohet...</string>
+    <string name="plugins_download_and_install">Shkarko dhe instalo</string>
+    <string name="plugins_settings_need_attention">Disa cilësime të shtesës kërkojnë vëmendje përpara ruajtjes.</string>
+    <string name="plugins_actions_title">Veprimet</string>
+    <string name="plugins_enter_apk_url">Së pari futni një URL APK të shtesës</string>
+    <string name="plugins_preparing_installer">Po përgatitet instaluesi i shtesës...</string>
+    <string name="plugins_preparing_apk">Po përgatitet APK-ja e zgjedhur...</string>
+    <string name="plugins_installer_opened">Instaluesi i shtesës u hap</string>
+    <string name="plugins_activating">Po aktivizohet %1$s...</string>
+    <string name="plugins_deactivating">Po çaktivizohet %1$s...</string>
+    <string name="plugins_review_settings">Rishikoni cilësimet e theksuara të shtesës</string>
+    <string name="plugins_operation_running">Veprimi i shtesës është ende në vazhdim</string>
 </resources>

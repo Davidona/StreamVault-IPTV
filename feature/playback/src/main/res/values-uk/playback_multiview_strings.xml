@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Сильний</string>
     <string name="multiview_thermal_critical">Критичний</string>
     <string name="multiview_low_memory_warning">Нестача пам’яті висока. Додаткові слоти залишаються в очікуванні, доки відтворення не стабілізується.</string>
+    <string name="multiview_controls_title">Керування розділеним екраном</string>
+    <string name="multiview_standby_active">Режим очікування активний</string>
+    <string name="multiview_presets_heading">Пресети</string>
+    <string name="multiview_preset_label_count">Пресет %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Виберіть категорію, а потім канал</string>
+    <string name="multiview_search_categories_hint">Пошук категорій…</string>
+    <string name="multiview_search_channels_hint">Пошук каналів…</string>
+    <string name="multiview_no_categories">Категорій не знайдено</string>
+    <string name="multiview_no_channels">Каналів не знайдено</string>
+    <string name="multiview_replace_back">Назад</string>
+    <string name="multiview_held_provider_limit">Призупинено через обмеження підключень постачальника (макс. потоків: %1$d).</string>
+    <string name="multiview_held_device_policy">Призупинено політикою «%1$s» для цього рівня пристрою.</string>
+    <string name="multiview_throttled_thermal">Перегрів змусив розділений екран тримати додаткові слоти в режимі очікування.</string>
+    <string name="multiview_throttled_load">Тривале навантаження змусило розділений екран зменшити кількість активних декодерів на цьому пристрої.</string>
+    <string name="multiview_reco_thermal">Пристрій перегрівається. Залиште розділений екран у режимі «%1$s» і обмежте активне відтворення %2$d слотами.</string>
+    <string name="multiview_reco_load">Навантаження на декодування тривалий час високе. Слоти в режимі очікування захищають слабші пристрої Android TV від підвисань.</string>
+    <string name="multiview_reco_stabilizing">Відтворення стабілізується. Розділений екран поверне більше активних слотів, коли пропуски кадрів і буферизація вщухнуть.</string>
+    <string name="multiview_reco_healthy">Телеметрія в нормі. Цей пристрій упорається з поточним навантаженням розділеного екрана.</string>
+    <string name="multiview_tier_low">Низький</string>
+    <string name="multiview_tier_mid">Середній</string>
+    <string name="multiview_tier_high">Високий</string>
 </resources>

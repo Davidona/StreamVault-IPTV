@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">无法恢复部分直播电视排序设置。</string>
+    <string name="recording_failure_channel_name">录制失败</string>
+    <string name="recording_failure_channel_description">计划录制失败时发出提醒</string>
+    <string name="recording_failure_title">录制失败：%1$s</string>
+    <string name="recording_failure_stream_ended">直播流在计划的录制结束时间之前已结束。</string>
+    <string name="recording_failure_network">与直播流的连接已断开或不可用。</string>
+    <string name="recording_failure_storage">可用存储空间不足，或无法写入录制位置。</string>
+    <string name="recording_failure_access">提供商拒绝访问该直播流，或直播流链接已过期。</string>
+    <string name="recording_failure_unsupported">此直播流受保护或格式无法录制。</string>
+    <string name="recording_failure_conflict">另一项录制与此录制时间重叠。</string>
+    <string name="recording_failure_provider_limit">已达到提供商的连接数上限。</string>
+    <string name="recording_failure_unknown">由于意外错误，录制已停止。</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">正在进行的录制：%1$d</string>
+    <string name="recording_service_starting">正在启动录制服务</string>
+    <string name="recording_service_preparing">正在准备录制服务</string>
+    <string name="recording_service_channel_description">活动录制和计划状态</string>
+    <string name="reminder_channel_name">节目提醒</string>
+    <string name="reminder_channel_description">计划的直播节目开始前发出提醒</string>
+    <string name="reminder_notification_title">即将开始：%1$s</string>
+    <string name="reminder_notification_starting_now">%1$s 现在开始。</string>
+    <string name="reminder_notification_starts_in">%1$s 将在 %2$d 分钟后开始。</string>
+    <string name="recording_time_limit_title">录制提前停止：%1$s</string>
+    <string name="recording_time_limit_body_kept">已达到 Android 后台录制每天 6 小时的上限。已保留目前录制的部分。</string>
+    <string name="recording_time_limit_body_empty">在录制任何内容之前，已达到 Android 后台录制每天 6 小时的上限。</string>
 </resources>

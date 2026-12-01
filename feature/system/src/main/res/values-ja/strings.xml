@@ -62,4 +62,21 @@
     <string name="plugins_refresh_configuration">更新</string>
     <string name="plugins_save_configuration">保存</string>
 <string name="welcome_dont_ask_again">今後確認しない</string>
+    <string name="downloads_delete_failed">ダウンロードを削除できませんでした。</string>
+    <string name="downloads_resume_failed">ダウンロードを再開できませんでした。</string>
+    <string name="download_folder_permission_failed">このフォルダへのアクセス権を保持できませんでした。別のフォルダを選択してください。</string>
+    <string name="plugins_install_url_dialog_subtitle">APKの直接URLを入力してください。StreamVaultがダウンロードしてインストーラーを開きます。</string>
+    <string name="plugins_apk_url_label">プラグインAPKのURL</string>
+    <string name="plugins_installing">インストール中...</string>
+    <string name="plugins_download_and_install">ダウンロードしてインストール</string>
+    <string name="plugins_settings_need_attention">保存する前に確認が必要なプラグイン設定があります。</string>
+    <string name="plugins_actions_title">アクション</string>
+    <string name="plugins_enter_apk_url">先にプラグインAPKのURLを入力してください</string>
+    <string name="plugins_preparing_installer">プラグインのインストーラーを準備しています...</string>
+    <string name="plugins_preparing_apk">選択したAPKを準備しています...</string>
+    <string name="plugins_installer_opened">プラグインのインストーラーを開きました</string>
+    <string name="plugins_activating">%1$sを有効にしています...</string>
+    <string name="plugins_deactivating">%1$sを無効にしています...</string>
+    <string name="plugins_review_settings">強調表示されたプラグイン設定を確認してください</string>
+    <string name="plugins_operation_running">プラグインの操作はまだ実行中です</string>
 </resources>

@@ -26,6 +26,3 @@ internal fun computeSleepTimerUiState(
 
 internal fun sanitizePlaybackTimerMinutes(minutes: Int, allowedPresets: Set<Int>): Int =
     minutes.takeIf { it in allowedPresets } ?: 0
-
-internal fun formatTimerMinutesNotice(minutes: Int): String =
-    if (minutes == 1) "1 minute" else "$minutes minutes"

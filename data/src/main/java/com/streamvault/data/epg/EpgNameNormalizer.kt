@@ -13,21 +13,65 @@ import java.util.Locale
  */
 object EpgNameNormalizer {
 
-    private val nonAlphanumericRegex = Regex("[^a-z0-9]")
+    /** Quality/codec tags that say nothing about which channel a name refers to. */
+    private val genericTokenRegex = Regex("fhd|uhd|hd|sd|hq|4k|8k|hevc")
+
+    // One letter keeps short real names such as "M6" or "W9" matchable.
+    private const val MIN_DISTINCTIVE_LETTERS = 1
 
     /**
      * Produces a normalized key from a channel display name.
-     * - lowercase
-     * - strip accents
-     * - remove all non-alphanumeric characters
+     * - lowercase (locale-independent)
+     * - strip accents from Latin letters only (other scripts keep their marks,
+     *   e.g. Cyrillic "й" stays distinct from "и")
+     * - keep Unicode letters and digits of every script, drop everything else
      *
-     * Example: "BBC One HD" → "bbconehd"
+     * Example: "BBC One HD" → "bbconehd", "НТВ HD" → "нтвhd"
      */
     fun normalize(name: String): String {
         if (name.isBlank()) return ""
-        val lower = name.lowercase(Locale.ROOT)
-        val stripped = Normalizer.normalize(lower, Normalizer.Form.NFD)
-            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
-        return stripped.replace(nonAlphanumericRegex, "")
+        val decomposed = Normalizer.normalize(name.lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        val builder = StringBuilder(decomposed.length)
+        var previousBaseIsLatin = false
+        var index = 0
+        while (index < decomposed.length) {
+            val codePoint = decomposed.codePointAt(index)
+            index += Character.charCount(codePoint)
+            if (isCombiningMark(codePoint)) {
+                // Latin diacritics are dropped ("é" → "e"); marks on other scripts are kept
+                // so the key still distinguishes, e.g., Devanagari vowel signs.
+                if (!previousBaseIsLatin && builder.isNotEmpty()) builder.appendCodePoint(codePoint)
+                continue
+            }
+            previousBaseIsLatin = Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.LATIN
+            if (Character.isLetterOrDigit(codePoint)) builder.appendCodePoint(codePoint)
+        }
+        return Normalizer.normalize(builder, Normalizer.Form.NFC)
+    }
+
+    /**
+     * Whether a normalized key is distinctive enough for a fuzzy name match. Empty keys and
+     * keys that are only digits and quality tags ("hd", "4k", "1", "hd1") would match
+     * unrelated channels, so they need at least one letter outside those tags.
+     */
+    fun isMatchableKey(normalizedKey: String): Boolean {
+        if (normalizedKey.isEmpty()) return false
+        val residue = normalizedKey.replace(genericTokenRegex, "")
+        var letters = 0
+        var index = 0
+        while (index < residue.length) {
+            val codePoint = residue.codePointAt(index)
+            index += Character.charCount(codePoint)
+            if (Character.isLetter(codePoint)) letters++
+            if (letters >= MIN_DISTINCTIVE_LETTERS) return true
+        }
+        return false
+    }
+
+    private fun isCombiningMark(codePoint: Int): Boolean = when (Character.getType(codePoint)) {
+        Character.NON_SPACING_MARK.toInt(),
+        Character.COMBINING_SPACING_MARK.toInt(),
+        Character.ENCLOSING_MARK.toInt() -> true
+        else -> false
     }
 }

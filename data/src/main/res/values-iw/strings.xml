@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">לא ניתן היה לשחזר חלק מהגדרות הסידור של הטלוויזיה בשידור חי.</string>
+    <string name="recording_failure_channel_name">הקלטות שנכשלו</string>
+    <string name="recording_failure_channel_description">התראות כשהקלטה מתוזמנת נכשלת</string>
+    <string name="recording_failure_title">ההקלטה נכשלה: %1$s</string>
+    <string name="recording_failure_stream_ended">השידור הסתיים לפני המועד המתוזמן לסיום ההקלטה.</string>
+    <string name="recording_failure_network">החיבור לשידור אבד או שאינו זמין.</string>
+    <string name="recording_failure_storage">אין מספיק שטח אחסון פנוי או שאי אפשר לכתוב למיקום ההקלטה.</string>
+    <string name="recording_failure_access">הספק דחה את הגישה לשידור או שתוקף הקישור לשידור פג.</string>
+    <string name="recording_failure_unsupported">השידור הזה מוגן או בפורמט שאי אפשר להקליט.</string>
+    <string name="recording_failure_conflict">הקלטה אחרת חופפת להקלטה הזו.</string>
+    <string name="recording_failure_provider_limit">הגעת למגבלת החיבורים של הספק.</string>
+    <string name="recording_failure_unknown">ההקלטה נעצרה עקב שגיאה בלתי צפויה.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">הקלטות בתהליך: %1$d</string>
+    <string name="recording_service_starting">שירות ההקלטה מופעל</string>
+    <string name="recording_service_preparing">שירות ההקלטה בהכנה</string>
+    <string name="recording_service_channel_description">מצב ההקלטות הפעילות והתזמון</string>
+    <string name="reminder_channel_name">תזכורות לתוכניות</string>
+    <string name="reminder_channel_description">התראות לפני תחילת תוכניות שידור חי מתוזמנות</string>
+    <string name="reminder_notification_title">מתחיל בקרוב: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s מתחיל עכשיו.</string>
+    <string name="reminder_notification_starts_in">%1$s מתחיל בעוד %2$d דק׳.</string>
+    <string name="recording_time_limit_title">ההקלטה נעצרה מוקדם: %1$s</string>
+    <string name="recording_time_limit_body_kept">הושגה המגבלה היומית של Android של 6 שעות להקלטה ברקע. החלק שהוקלט עד כה נשמר.</string>
+    <string name="recording_time_limit_body_empty">המגבלה היומית של Android של 6 שעות להקלטה ברקע הושגה לפני שהוקלט משהו.</string>
 </resources>

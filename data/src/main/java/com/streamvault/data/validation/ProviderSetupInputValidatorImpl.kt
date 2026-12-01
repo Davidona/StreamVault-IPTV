@@ -28,9 +28,12 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         httpUserAgent: String,
         httpHeaders: String
     ): Result<ValidatedXtreamProviderInput> {
-        val normalizedServerUrl = ProviderInputSanitizer.normalizeUrl(serverUrl)
-        val normalizedUsername = ProviderInputSanitizer.normalizeUsername(username)
-        val normalizedPassword = ProviderInputSanitizer.normalizePassword(password)
+        // Accept scheme-less hosts and pasted get.php playlist links, like the M3U tab and phone pairing do.
+        val xtreamInput = splitXtreamPlaylistLink(ProviderInputSanitizer.normalizeUrl(serverUrl))
+        val normalizedServerUrl = xtreamInput.serverUrl
+        val normalizedUsername = ProviderInputSanitizer.normalizeUsername(xtreamInput.username ?: username)
+        val normalizedPassword = ProviderInputSanitizer.normalizePassword(xtreamInput.password ?: password)
+        val passwordForValidation = xtreamInput.password ?: password
         val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
         val normalizedHttpUserAgent = ProviderInputSanitizer.normalizeHttpUserAgent(httpUserAgent)
         val normalizedHttpHeaders = ProviderInputSanitizer.normalizeHttpHeaders(httpHeaders)
@@ -47,7 +50,7 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         if (normalizedUsername.isBlank()) {
             return Result.error("Please enter username")
         }
-        ProviderInputSanitizer.validatePassword(password, allowBlankPassword)?.let { message ->
+        ProviderInputSanitizer.validatePassword(passwordForValidation, allowBlankPassword)?.let { message ->
             return Result.error(message)
         }
         validateHttpOverrides(normalizedHttpUserAgent, normalizedHttpHeaders)?.let { message ->
@@ -297,7 +300,45 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         return Result.success(ValidatedJellyfinQuickConnectProviderInput(serverUrl = url, name = trimmedName))
     }
 
+    private data class XtreamServerInput(
+        val serverUrl: String,
+        val username: String? = null,
+        val password: String? = null
+    )
+
+    /**
+     * Adds `http://` when the scheme is missing and splits a pasted
+     * `.../get.php?username=u&password=p` link into server URL, username and password.
+     */
+    private fun splitXtreamPlaylistLink(normalizedUrl: String): XtreamServerInput {
+        if (normalizedUrl.isBlank()) return XtreamServerInput(normalizedUrl)
+        val withScheme = if (SCHEME_PREFIX_REGEX.containsMatchIn(normalizedUrl)) {
+            normalizedUrl
+        } else {
+            "http://$normalizedUrl"
+        }
+        val uri = runCatching { java.net.URI(withScheme) }.getOrNull() ?: return XtreamServerInput(withScheme)
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "http" && scheme != "https") return XtreamServerInput(withScheme)
+        if (!uri.path.orEmpty().lowercase().endsWith("/get.php")) return XtreamServerInput(withScheme)
+        val query = uri.rawQuery.orEmpty().split('&').mapNotNull { part ->
+            val key = part.substringBefore('=', "").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            decodeQueryValue(key) to decodeQueryValue(part.substringAfter('=', ""))
+        }.toMap()
+        val linkUser = query["username"]?.takeIf { it.isNotBlank() }
+        val linkPassword = query["password"]?.takeIf { it.isNotBlank() }
+        if (linkUser == null || linkPassword == null || !uri.userInfo.isNullOrBlank()) {
+            return XtreamServerInput(withScheme)
+        }
+        val authority = uri.rawAuthority?.takeIf { it.isNotBlank() } ?: return XtreamServerInput(withScheme)
+        return XtreamServerInput("$scheme://$authority", linkUser, linkPassword)
+    }
+
+    private fun decodeQueryValue(value: String): String =
+        runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
+
     private companion object {
+        private val SCHEME_PREFIX_REGEX = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
         private val HEADER_SEPARATOR_REGEX = Regex("\\s*\\|\\s*|[\\r\\n]+")
         private val DISALLOWED_GENERIC_HEADER_NAMES = setOf(
             "authorization",

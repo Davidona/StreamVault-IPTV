@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Ασφάλεια: Η σύζευξη στέλνει στοιχεία σύνδεσης χωρίς κρυπτογράφηση μέσω του τοπικού δικτύου σας. Χρησιμοποιήστε μόνο ιδιωτικό δίκτυο Wi-Fi που εμπιστεύεστε.</string>
     <string name="stremio_phone_qr_complete">Προστέθηκε</string>
     <string name="stremio_phone_qr_error">Σφάλμα</string>
+    <string name="stremio_phone_qr_expired">Αυτός ο κωδικός QR έχει λήξει. Εμφανίστε νέο κωδικό για να συνεχίσετε.</string>
     <string name="stremio_item_videos">Βίντεο</string>
     <string name="stremio_guide">Οδηγός προγράμματος</string>
     <string name="stremio_today">Σήμερα</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Συνδέστε μια ενεργή υπηρεσία Stremio Service για αναπαραγωγή αρχείων συμπίεσης, FTP και Usenet.</string>
     <string name="stremio_service_required">Ρυθμίστε το Stremio Service.</string>
     <string name="stremio_service_save">Αποθήκευση</string>
+    <string name="stremio_parental_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
+    <string name="stremio_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
 </resources>

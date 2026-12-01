@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Sigurnost: Uparivanje šalje podatke za prijavu nešifrirane putem vaše lokalne mreže. Koristite samo pouzdanu privatnu Wi-Fi mrežu.</string>
     <string name="stremio_phone_qr_complete">Dodano</string>
     <string name="stremio_phone_qr_error">Pogreška</string>
+    <string name="stremio_phone_qr_expired">Ovaj QR kod je istekao. Prikažite novi kod za nastavak.</string>
     <string name="stremio_item_videos">Videozapisi</string>
     <string name="stremio_guide">Programski vodič</string>
     <string name="stremio_today">Danas</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Povežite pokrenuti Stremio Service za reprodukciju arhiva, FTP-a i Useneta.</string>
     <string name="stremio_service_required">Postavite Stremio Service.</string>
     <string name="stremio_service_save">Spremi</string>
+    <string name="stremio_parental_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
+    <string name="stremio_parental_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
 </resources>

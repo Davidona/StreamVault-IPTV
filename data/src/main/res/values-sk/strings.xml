@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Niektoré nastavenia poradia živého vysielania sa nepodarilo obnoviť.</string>
+    <string name="recording_failure_channel_name">Zlyhania nahrávania</string>
+    <string name="recording_failure_channel_description">Upozornenia, keď plánované nahrávanie zlyhá</string>
+    <string name="recording_failure_title">Nahrávanie zlyhalo: %1$s</string>
+    <string name="recording_failure_stream_ended">Stream skončil skôr, než malo nahrávanie podľa plánu skončiť.</string>
+    <string name="recording_failure_network">Pripojenie k streamu bolo stratené alebo je nedostupné.</string>
+    <string name="recording_failure_storage">Nie je dostatok voľného miesta alebo sa nedá zapisovať do umiestnenia nahrávky.</string>
+    <string name="recording_failure_access">Poskytovateľ odmietol prístup k streamu alebo platnosť odkazu vypršala.</string>
+    <string name="recording_failure_unsupported">Tento stream je chránený alebo má formát, ktorý sa nedá nahrávať.</string>
+    <string name="recording_failure_conflict">Iné nahrávanie sa prekrýva s týmto.</string>
+    <string name="recording_failure_provider_limit">Bol dosiahnutý limit pripojení poskytovateľa.</string>
+    <string name="recording_failure_unknown">Nahrávanie sa zastavilo kvôli neočakávanej chybe.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Prebiehajúce nahrávania: %1$d</string>
+    <string name="recording_service_starting">Spúšťa sa služba nahrávania</string>
+    <string name="recording_service_preparing">Pripravuje sa služba nahrávania</string>
+    <string name="recording_service_channel_description">Stav aktívneho nahrávania a plánovania</string>
+    <string name="reminder_channel_name">Pripomienky relácií</string>
+    <string name="reminder_channel_description">Upozornenia pred začiatkom plánovaných živých relácií</string>
+    <string name="reminder_notification_title">Čoskoro začína: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s práve začína.</string>
+    <string name="reminder_notification_starts_in">%1$s začína o %2$d min.</string>
+    <string name="recording_time_limit_title">Nahrávanie sa zastavilo predčasne: %1$s</string>
+    <string name="recording_time_limit_body_kept">Dosiahol sa denný limit Androidu 6 hodín na nahrávanie na pozadí. Doteraz nahratá časť sa zachovala.</string>
+    <string name="recording_time_limit_body_empty">Denný limit Androidu 6 hodín na nahrávanie na pozadí sa dosiahol skôr, ako sa čokoľvek nahralo.</string>
 </resources>

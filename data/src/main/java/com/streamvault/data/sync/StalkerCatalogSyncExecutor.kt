@@ -29,7 +29,6 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
-import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerRequestPriority
@@ -344,16 +343,14 @@ internal class StalkerCatalogSyncExecutor(
                 operation = SyncContinuationOperation.STALKER_BOOTSTRAP_RESUME,
                 reason = "full live catalog and VOD category shells are committed; fetch every VOD category head"
             )
-        } else when (provider.epgSyncMode) {
-            ProviderEpgSyncMode.UPFRONT,
-            ProviderEpgSyncMode.BACKGROUND -> {
-                continuationWork += SyncContinuation(
-                    operation = SyncContinuationOperation.REFRESH_GUIDE,
-                    reason = "guide refresh was handed off to background work",
-                    force = force
-                )
-            }
-            ProviderEpgSyncMode.SKIP -> Unit
+        } else {
+            // SKIP only stops the provider's own guide; the background pass still refreshes
+            // assigned external sources and re-resolves mappings for the updated channel list.
+            continuationWork += SyncContinuation(
+                operation = SyncContinuationOperation.REFRESH_GUIDE,
+                reason = "guide refresh was handed off to background work",
+                force = force
+            )
         }
         readinessTracker.ready(provider.id, warnings.size)
         return SyncOutcome(
@@ -536,6 +533,7 @@ internal class StalkerCatalogSyncExecutor(
 
         suspend fun finalizeStagedImport(
             completeCategoryIds: Set<Long>? = null,
+            truncatedCategoryIds: Set<Long> = emptySet(),
             pruneCategories: Boolean = true,
             coverageComplete: Boolean = false,
             failedCategoryScopes: List<StalkerLiveCategoryFailure> = emptyList(),
@@ -591,8 +589,11 @@ internal class StalkerCatalogSyncExecutor(
                     liveCategoryRetryDao.deleteForProvider(provider.id)
                 } else {
                     recordFailures()
-                    if (completeCategoryIds.isNotEmpty()) {
-                        deleteRetryCategoryIds(completeCategoryIds)
+                    // A truncated category was read successfully, so it leaves the retry queue
+                    // like a complete one; it is refreshed again by the next normal live sync.
+                    val resolvedCategoryIds = completeCategoryIds + truncatedCategoryIds
+                    if (resolvedCategoryIds.isNotEmpty()) {
+                        deleteRetryCategoryIds(resolvedCategoryIds)
                     }
                 }
             }
@@ -687,6 +688,7 @@ internal class StalkerCatalogSyncExecutor(
                         }
                         return@coroutineScope finalizeStagedImport(
                             completeCategoryIds = retryResult.completeCategoryIds,
+                            truncatedCategoryIds = retryResult.truncatedCategoryIds,
                             pruneCategories = false,
                             coverageComplete = retryResult.coverageComplete,
                             failedCategoryScopes = retryResult.failedCategoryScopes,
@@ -835,6 +837,7 @@ internal class StalkerCatalogSyncExecutor(
             }
             return@coroutineScope finalizeStagedImport(
                 completeCategoryIds = fallbackResult.completeCategoryIds,
+                truncatedCategoryIds = fallbackResult.truncatedCategoryIds,
                 pruneCategories = categoriesErrorMessage == null,
                 coverageComplete = fallbackResult.coverageComplete,
                 failedCategoryScopes = fallbackResult.failedCategoryScopes
@@ -880,12 +883,16 @@ internal class StalkerCatalogSyncExecutor(
             val bootstrapCandidateIds: MutableSet<Long> = HashSet(),
             var fallbackCategories: FallbackCategoryCollector,
             var stagedRows: Boolean = false,
-            var capReached: Boolean = false
+            var capReached: Boolean = false,
+            var truncated: Boolean = false
         )
 
         val activeSessions = ConcurrentHashMap.newKeySet<Long>()
         val completedStages = ConcurrentHashMap<String, CategoryAttemptStage>()
         val capReachedCategoryIds = ConcurrentHashMap.newKeySet<String>()
+        // Categories cut at the transport page limit: their first pages are kept and promoted,
+        // but they are not "complete", so stale rows are never pruned from them (no shrink).
+        val truncatedCategoryCounts = ConcurrentHashMap<String, Int>()
         val bootstrapSeenIds = HashSet<Long>()
         var stagedSessionId: Long? = null
         var stagedAcceptedCount = 0
@@ -931,7 +938,8 @@ internal class StalkerCatalogSyncExecutor(
                         onAttemptStart = {
                             discardStage(attempt)
                             attempt = newStage()
-                        }
+                        },
+                        onTruncated = { attempt.truncated = true }
                     ) { rows ->
                         val visibleRows = rows.filterNot { channel ->
                             channel.categoryId != null &&
@@ -999,6 +1007,7 @@ internal class StalkerCatalogSyncExecutor(
         suspend fun mergeCategoryStage(category: XtreamCategory): Boolean {
             val attempt = completedStages.remove(category.categoryId) ?: return false
             if (attempt.capReached) capReachedCategoryIds += category.categoryId
+            if (attempt.truncated) truncatedCategoryCounts[category.categoryId] = attempt.seenStreamIds.size
             if (attempt.stagedRows) {
                 val target = stagedSessionId ?: syncCatalogStore.newSessionId().also { stagedSessionId = it }
                 val moved = syncCatalogStore.mergeCompletedLiveCategory(provider.id, attempt.sessionId, target)
@@ -1095,6 +1104,16 @@ internal class StalkerCatalogSyncExecutor(
             val finalCategoryOutcomes = finalOutcomes.map { it.outcome }
             val outcomeWarnings = finalCategoryOutcomes.filterIsInstance<CategoryFetchOutcome.Failure>()
                 .map { categoryFailureWarning("Live TV", it.categoryName, it.error) }
+            val truncationWarnings = finalOutcomes.mapNotNull { timedOutcome ->
+                if (timedOutcome.outcome is CategoryFetchOutcome.Failure) return@mapNotNull null
+                val shown = truncatedCategoryCounts[timedOutcome.category.categoryId] ?: return@mapNotNull null
+                truncatedCategoryWarning("Live TV", timedOutcome.category.categoryName, shown)
+            }
+            val truncatedCategoryIds = finalOutcomes.asSequence()
+                .filter { it.outcome !is CategoryFetchOutcome.Failure }
+                .filter { truncatedCategoryCounts.containsKey(it.category.categoryId) }
+                .mapNotNull { it.category.categoryId.toLongOrNull() }
+                .toSet()
             val failedCategoryScopes = finalOutcomes.mapNotNull { timedOutcome ->
                 val failure = timedOutcome.outcome as? CategoryFetchOutcome.Failure ?: return@mapNotNull null
                 val categoryId = timedOutcome.category.categoryId.toLongOrNull() ?: return@mapNotNull null
@@ -1108,6 +1127,7 @@ internal class StalkerCatalogSyncExecutor(
             val completeCategoryIds = finalOutcomes.asSequence()
                 .filter { it.outcome !is CategoryFetchOutcome.Failure }
                 .filterNot { it.category.categoryId in capReachedCategoryIds }
+                .filterNot { truncatedCategoryCounts.containsKey(it.category.categoryId) }
                 .mapNotNull { it.category.categoryId.toLongOrNull() }
                 .toSet()
             keepTargetStage = true
@@ -1116,11 +1136,12 @@ internal class StalkerCatalogSyncExecutor(
                 acceptedCount = stagedAcceptedCount,
                 fallbackCategories = fallbackCategories.entities(),
                 completeCategoryIds = completeCategoryIds,
+                truncatedCategoryIds = truncatedCategoryIds,
                 failedCategoryScopes = failedCategoryScopes,
                 coverageComplete = maxChannels == null &&
                     finalOutcomes.size == categories.size &&
                     finalOutcomes.all { it.outcome !is CategoryFetchOutcome.Failure },
-                warnings = (outcomeWarnings + warnings).distinct()
+                warnings = (outcomeWarnings + truncationWarnings + warnings).distinct()
             )
         } finally {
             withContext(NonCancellable) {
@@ -1181,6 +1202,10 @@ internal class StalkerCatalogSyncExecutor(
         else -> false
     }
 
+    // English data-layer text, like the other sync warnings surfaced through SyncState.Partial.
+    private fun truncatedCategoryWarning(sectionLabel: String, categoryName: String, shownCount: Int): String =
+        "$sectionLabel category \"$categoryName\" has more items than can be loaded; showing the first $shownCount."
+
     private fun isPortalWideStalkerCategoryFailure(error: Throwable): Boolean =
         generateSequence(error) { it.cause }.any { cause ->
             cause is StalkerApiError.Authorization ||
@@ -1228,6 +1253,8 @@ internal class StalkerCatalogSyncExecutor(
         val acceptedCount: Int = 0,
         val fallbackCategories: List<CategoryEntity> = emptyList(),
         val completeCategoryIds: Set<Long> = emptySet(),
+        /** Categories kept partially because they hit the page limit; not pruned, not retried. */
+        val truncatedCategoryIds: Set<Long> = emptySet(),
         val failedCategoryScopes: List<StalkerLiveCategoryFailure> = emptyList(),
         val coverageComplete: Boolean = false,
         val warnings: List<String> = emptyList()

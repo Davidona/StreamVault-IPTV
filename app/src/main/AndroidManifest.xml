@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- API 34+: downloads run as user-initiated data transfer jobs (no dataSync 6 h/24 h cap). -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
@@ -21,6 +23,11 @@
 
     <uses-feature
         android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <!-- ACCESS_WIFI_STATE implies a required Wi-Fi radio; Ethernet-only TV boxes must stay eligible. -->
+    <uses-feature
+        android:name="android.hardware.wifi"
         android:required="false" />
 
     <queries>
@@ -68,10 +75,23 @@
             <meta-data
                 android:name="com.streamvault.app.EXTERNAL_ROUTES"
                 android:value="home,plugins,downloads" />
+            <meta-data
+                android:name="com.streamvault.app.ITEM_LINK_VERSION"
+                android:value="1" />
 
             <intent-filter>
                 <action android:name="android.intent.action.SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="streamvault" android:host="movie" />
+                <data android:scheme="streamvault" android:host="series" />
+                <data android:scheme="streamvault" android:host="episode" />
+                <data android:scheme="streamvault" android:host="live" />
             </intent-filter>
 
             <intent-filter>
@@ -88,10 +108,10 @@
                 <data android:mimeType="application/x-mpegurl" />
                 <data android:mimeType="application/vnd.apple.mpegurl" />
                 <data android:mimeType="application/mpegurl" />
-                <data android:scheme="content" android:pathPattern=".*\\.m3u" />
-                <data android:scheme="content" android:pathPattern=".*\\.m3u8" />
-                <data android:scheme="file" android:pathPattern=".*\\.m3u" />
-                <data android:scheme="file" android:pathPattern=".*\\.m3u8" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:pathPattern=".*\\.m3u" />
+                <data android:pathPattern=".*\\.m3u8" />
             </intent-filter>
 
             <intent-filter>
@@ -104,8 +124,9 @@
                 <!-- TV file managers often label a JSON file generically. -->
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="text/plain" />
-                <data android:scheme="content" android:pathPattern=".*\\.json" />
-                <data android:scheme="file" android:pathPattern=".*\\.json" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:pathPattern=".*\\.json" />
             </intent-filter>
 
             <intent-filter>
@@ -165,7 +186,7 @@
         <service
             android:name=".tvinput.StreamVaultTvInputService"
             android:exported="true"
-            android:label="StreamVault Live Channels"
+            android:label="@string/tv_input_service_label"
             android:permission="android.permission.BIND_TV_INPUT">
 
             <intent-filter>
@@ -181,6 +202,24 @@
             android:name=".service.DownloadForegroundService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- DownloadHostLauncher schedules this service only on API 34 and later. -->
+        <service
+            android:name=".service.DownloadTransferJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            tools:targetApi="34" />
+
+        <!-- Boot / app update: re-host downloads that were queued or running (DownloadRecoveryWorker). -->
+        <receiver
+            android:name=".service.DownloadRecoveryReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name="com.streamvault.torrent.TorrentPlaybackService"

@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Grave</string>
     <string name="multiview_thermal_critical">Crítico</string>
     <string name="multiview_low_memory_warning">A pressão de memória está alta. Os slots extras ficam em espera até a reprodução estabilizar.</string>
+    <string name="multiview_controls_title">Controlos de ecrã dividido</string>
+    <string name="multiview_standby_active">Modo de espera ativo</string>
+    <string name="multiview_presets_heading">Predefinições</string>
+    <string name="multiview_preset_label_count">Predefinição %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Escolha uma categoria e, depois, um canal</string>
+    <string name="multiview_search_categories_hint">Pesquisar categorias…</string>
+    <string name="multiview_search_channels_hint">Pesquisar canais…</string>
+    <string name="multiview_no_categories">Nenhuma categoria encontrada</string>
+    <string name="multiview_no_channels">Nenhum canal encontrado</string>
+    <string name="multiview_replace_back">Voltar</string>
+    <string name="multiview_held_provider_limit">Retido pelo limite de ligações do fornecedor (máx. de transmissões: %1$d).</string>
+    <string name="multiview_held_device_policy">Retido pela política «%1$s» deste nível de dispositivo.</string>
+    <string name="multiview_throttled_thermal">A carga térmica obrigou o ecrã dividido a manter os espaços adicionais em espera.</string>
+    <string name="multiview_throttled_load">A carga contínua obrigou o ecrã dividido a reduzir os descodificadores ativos neste dispositivo.</string>
+    <string name="multiview_reco_thermal">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaços.</string>
+    <string name="multiview_reco_load">A carga de descodificação contínua é elevada. Os espaços em espera protegem os dispositivos Android TV mais modestos de engasgos.</string>
+    <string name="multiview_reco_stabilizing">A reprodução está a estabilizar. O ecrã dividido restaurará mais espaços ativos quando as imagens perdidas e o carregamento acalmarem.</string>
+    <string name="multiview_reco_healthy">A telemetria está saudável. Este dispositivo acompanha a carga atual do ecrã dividido.</string>
+    <string name="multiview_tier_low">Baixa</string>
+    <string name="multiview_tier_mid">Média</string>
+    <string name="multiview_tier_high">Alta</string>
 </resources>

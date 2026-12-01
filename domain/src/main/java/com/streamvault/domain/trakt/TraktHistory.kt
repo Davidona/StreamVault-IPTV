@@ -43,17 +43,60 @@ data class TraktHistoryMatch(val media: TraktMediaIdentity, val watchedAtMs: Lon
 
 /** Duplicate pages do not add plays. Conflicting identities for one history ID are discarded. */
 class TraktHistoryIndex(entries: List<TraktHistoryEntry>) {
-    private val matches = entries.groupBy { it.historyId }.values
-        .filter { copies -> copies.map { it.media }.distinct().size == 1 }
-        .map { copies -> copies.maxBy { it.watchedAtMs } }
-        .groupBy { it.media }
-        .mapValues { (media, plays) -> TraktHistoryMatch(media, plays.maxOf { it.watchedAtMs }, plays.size) }
+    private val matches = buildMatches(entries)
+
+    private fun buildMatches(entries: List<TraktHistoryEntry>): Map<TraktMediaIdentity, TraktHistoryMatch> {
+        // Keep one entry per history ID. A null value marks an ID rejected for conflicting identities.
+        val byHistoryId = HashMap<Long, TraktHistoryEntry?>()
+        for (entry in entries) {
+            val previous = byHistoryId[entry.historyId]
+            if (previous == null) {
+                if (!byHistoryId.containsKey(entry.historyId)) byHistoryId[entry.historyId] = entry
+            } else if (previous.media != entry.media) {
+                byHistoryId[entry.historyId] = null
+            } else if (entry.watchedAtMs > previous.watchedAtMs) {
+                byHistoryId[entry.historyId] = entry
+            }
+        }
+
+        val byMedia = HashMap<TraktMediaIdentity, TraktHistoryMatch>()
+        for (entry in byHistoryId.values) {
+            if (entry == null) continue
+            val previous = byMedia[entry.media]
+            byMedia[entry.media] = TraktHistoryMatch(
+                entry.media,
+                maxOf(entry.watchedAtMs, previous?.watchedAtMs ?: 0L),
+                (previous?.playCount ?: 0) + 1,
+            )
+        }
+        return byMedia
+    }
 
     fun find(media: TraktMediaIdentity): TraktHistoryMatch? = matches[media]
 
-    /** Trakt now normalizes watched_at to minute precision, so compare at that precision. */
-    fun contains(media: TraktMediaIdentity, watchedAtMs: Long): Boolean =
-        matches[media]?.watchedAtMs?.let { it >= watchedAtMs / 60_000 * 60_000 } == true
+    /**
+     * Trakt now normalizes watched_at to minute precision, so compare at that precision.
+     * [toleranceMs] lets a Trakt play recorded up to that long before the local completion
+     * (for example a scrobble STOP sent before the credits ended) cover it.
+     */
+    fun contains(media: TraktMediaIdentity, watchedAtMs: Long, toleranceMs: Long = 0L): Boolean =
+        matches[media]?.watchedAtMs?.let {
+            it >= watchedAtMs / 60_000 * 60_000 - toleranceMs.coerceAtLeast(0L)
+        } == true
+
+    companion object {
+        /** Extra slack on top of the media duration, for pauses and time spent after the credits. */
+        const val SCROBBLE_COVERAGE_SLACK_MS: Long = 30L * 60_000L
+        private const val MAX_COVERED_DURATION_MS: Long = 6L * 60L * 60_000L
+
+        /**
+         * How long before a local completion a Trakt play may be and still be that completion.
+         * The scrobbler sends STOP at 80 % or more, while the local row keeps updating
+         * lastWatchedAt until the player is left, so the Trakt play is usually earlier.
+         */
+        fun scrobbleCoverageToleranceMs(totalDurationMs: Long): Long =
+            totalDurationMs.coerceIn(0L, MAX_COVERED_DURATION_MS) + SCROBBLE_COVERAGE_SLACK_MS
+    }
 }
 
 /** Produces an import candidate only; callers must explicitly choose to apply it. */

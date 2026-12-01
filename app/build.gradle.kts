@@ -77,12 +77,19 @@ android {
     namespace = "com.streamvault.app"
     compileSdk = 36
 
+    bundle {
+        language {
+            // The in-app language picker needs every translation available offline.
+            enableSplit = false
+        }
+    }
+
     defaultConfig {
         applicationId = "com.streamvaultiptv.app"
         minSdk = 25
         targetSdk = 36
-        versionCode = 27
-        versionName = "1.2.5"
+        versionCode = 29
+        versionName = "1.2.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TRAKT_CLIENT_ID", buildStringLiteral(traktClientId))
         buildConfigField("String", "TRAKT_REDIRECT_URI", buildStringLiteral(traktRedirectUri))

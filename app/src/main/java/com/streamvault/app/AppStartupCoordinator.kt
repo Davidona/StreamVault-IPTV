@@ -75,6 +75,8 @@ internal class AppStartupCoordinator internal constructor(
             },
             providerTask("interrupted-download-recovery", downloadManager) {
                 it.recoverInterruptedDownloads()
+                // Give the queue a host without waiting for the app to come to the foreground.
+                com.streamvault.app.service.DownloadRecoveryWorker.enqueueIfDownloadsPending(context, it)
             },
             providerTask("plugin-provider-reconciliation", streamVaultPluginManager) {
                 it.reconcilePluginProviders()

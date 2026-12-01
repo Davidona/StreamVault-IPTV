@@ -98,7 +98,9 @@ data class ProviderAccountRuntime(
     val allowedOutputFormats: List<String> = emptyList(),
     val catalogLayout: CatalogLayout = CatalogLayout.SPLIT,
     val catalogLayoutDetectionVersion: Int = 0,
-    val observedAt: Long = 0L
+    val observedAt: Long = 0L,
+    /** Validated IANA zone id reported by an Xtream panel's `server_info.timezone`. */
+    val serverTimezone: String? = null
 ) {
     init { require(maxConnections > 0) { "maxConnections must be positive" } }
 }

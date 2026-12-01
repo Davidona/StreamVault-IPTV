@@ -56,13 +56,13 @@ internal class SettingsProviderActions(
             // Validate the provider exists before writing any preferences.
             val provider = providerRepository.getProvider(providerId)
             if (provider == null) {
-                uiState.update { it.copy(userMessage = "Could not activate provider: provider not found") }
+                uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_activate_provider_not_found)) }
                 return@launch
             }
             // Write to the repository first; only persist UI-layer preferences on success.
             when (val result = providerRepository.setActiveProvider(providerId)) {
                 is Result.Error -> {
-                    uiState.update { it.copy(userMessage = "Could not activate provider: ${result.message}") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_activate_provider_failed, result.message)) }
                     return@launch
                 }
                 else -> Unit
@@ -74,7 +74,7 @@ internal class SettingsProviderActions(
             surfaceRefreshPort.refreshRecommendations()
             surfaceRefreshPort.refreshTvInputCatalog()
             settingsOperations.requestAutomaticSyncCheck()
-            uiState.update { it.copy(userMessage = "Connected to ${provider.name}") }
+            uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_connected_to, provider.name)) }
         }
     }
 
@@ -84,17 +84,17 @@ internal class SettingsProviderActions(
             val profile = combinedM3uRepository.getProfile(profileId)
             when {
                 profile == null ->
-                    uiState.update { it.copy(userMessage = "Could not activate combined source: profile not found") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_profile_not_found)) }
                 profile.members.isEmpty() ->
-                    uiState.update { it.copy(userMessage = "Add at least one playlist to this combined source before activating it") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_add_playlist_first)) }
                 profile.members.none { it.enabled } ->
-                    uiState.update { it.copy(userMessage = "Enable at least one playlist in this combined source before activating it") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_enable_playlist_first)) }
                 else -> when (combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.CombinedM3uSource(profileId))) {
                     is Result.Success -> {
                         surfaceRefreshPort.refreshRecommendations()
-                        uiState.update { it.copy(userMessage = "Combined M3U source activated") }
+                        uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_activated)) }
                     }
-                    is Result.Error -> uiState.update { it.copy(userMessage = "Could not activate combined source") }
+                    is Result.Error -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_activate_failed)) }
                     Result.Loading -> Unit
                 }
             }
@@ -106,7 +106,7 @@ internal class SettingsProviderActions(
             when (val result = combinedM3uRepository.createProfile(name, providerIds)) {
                 is Result.Success -> {
                     combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.CombinedM3uSource(result.data.id))
-                    uiState.update { it.copy(userMessage = "Combined M3U source created") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_created)) }
                     onSuccess()
                 }
                 is Result.Error -> {
@@ -121,7 +121,7 @@ internal class SettingsProviderActions(
     fun deleteCombinedProfile(scope: CoroutineScope, profileId: Long) {
         scope.launch {
             when (val result = combinedM3uRepository.deleteProfile(profileId)) {
-                is Result.Success -> uiState.update { it.copy(userMessage = "Combined M3U source deleted") }
+                is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_deleted)) }
                 is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
                 Result.Loading -> Unit
             }
@@ -132,7 +132,7 @@ internal class SettingsProviderActions(
         scope.launch {
             when (val result = combinedM3uRepository.addProvider(profileId, providerId)) {
                 is Result.Success -> {
-                    uiState.update { it.copy(userMessage = "Playlist added to combined source") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_playlist_added)) }
                     onSuccess()
                 }
                 is Result.Error -> {
@@ -148,7 +148,7 @@ internal class SettingsProviderActions(
         scope.launch {
             when (val result = combinedM3uRepository.updateProfileName(profileId, name)) {
                 is Result.Success -> {
-                    uiState.update { it.copy(userMessage = "Combined M3U source renamed") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_renamed)) }
                     onSuccess()
                 }
                 is Result.Error -> {
@@ -169,12 +169,12 @@ internal class SettingsProviderActions(
                 val removingEnabledMember = memberToRemove?.enabled == true
                 val remainingEnabled = profile.members.count { it.providerId != providerId && it.enabled }
                 if (removingEnabledMember && remainingEnabled == 0) {
-                    uiState.update { it.copy(userMessage = "Cannot remove the last active playlist from the current live source") }
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_cannot_remove_last)) }
                     return@launch
                 }
             }
             when (val result = combinedM3uRepository.removeProvider(profileId, providerId)) {
-                is Result.Success -> uiState.update { it.copy(userMessage = "Playlist removed from combined source") }
+                is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_playlist_removed)) }
                 is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
                 Result.Loading -> Unit
             }
@@ -191,7 +191,7 @@ internal class SettingsProviderActions(
             if (targetIndex !in orderedProviderIds.indices) return@launch
             java.util.Collections.swap(orderedProviderIds, currentIndex, targetIndex)
             when (val result = combinedM3uRepository.reorderMembers(profileId, orderedProviderIds)) {
-                is Result.Success -> uiState.update { it.copy(userMessage = "Combined playlist order updated") }
+                is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_order_updated)) }
                 is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
                 Result.Loading -> Unit
             }
@@ -209,14 +209,14 @@ internal class SettingsProviderActions(
                 ) {
                     val remainingEnabled = profile.members.count { it.providerId != providerId && it.enabled }
                     if (remainingEnabled == 0) {
-                        uiState.update { it.copy(userMessage = "Cannot disable the last active playlist in the current live source") }
+                        uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_cannot_disable_last)) }
                         return@launch
                     }
                 }
             }
             when (val result = combinedM3uRepository.setMemberEnabled(profileId, providerId, enabled)) {
                 is Result.Success -> uiState.update {
-                    it.copy(userMessage = if (enabled) "Playlist enabled in combined source" else "Playlist disabled in combined source")
+                    it.copy(userMessage = if (enabled) appContext.getString(R.string.settings_msg_combined_playlist_enabled) else appContext.getString(R.string.settings_msg_combined_playlist_disabled))
                 }
                 is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
                 Result.Loading -> Unit
@@ -229,13 +229,13 @@ internal class SettingsProviderActions(
             val provider = providerRepository.getProvider(providerId) ?: return@launch
             if (provider.type != ProviderType.M3U) return@launch
             when (val result = providerRepository.updateProvider(provider.copy(m3uVodClassificationEnabled = enabled))) {
-                is Result.Error -> uiState.update { it.copy(userMessage = "Could not save provider setting: ${result.message}") }
+                is Result.Error -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_provider_setting_save_failed, result.message)) }
                 else -> uiState.update {
                     it.copy(
                         userMessage = if (enabled) {
-                            "M3U VOD classification enabled. Refresh the playlist to reclassify content."
+                            appContext.getString(R.string.settings_msg_m3u_vod_enabled)
                         } else {
-                            "M3U VOD classification disabled. Refresh the playlist to reclassify content."
+                            appContext.getString(R.string.settings_msg_m3u_vod_disabled)
                         }
                     )
                 }
@@ -247,8 +247,8 @@ internal class SettingsProviderActions(
         scope.launch {
             val provider = providerRepository.getProvider(providerId) ?: return@launch
             when (val result = providerRepository.updateProvider(provider.copy(guideSourcePolicy = policy))) {
-                is Result.Error -> uiState.update { it.copy(userMessage = "Could not save guide source: ${result.message}") }
-                else -> uiState.update { it.copy(userMessage = "Guide source updated for ${provider.name}") }
+                is Result.Error -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_guide_source_save_failed, result.message)) }
+                else -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_guide_source_updated, provider.name)) }
             }
         }
     }
@@ -257,8 +257,8 @@ internal class SettingsProviderActions(
         scope.launch {
             val provider = providerRepository.getProvider(providerId) ?: return@launch
             when (val result = providerRepository.updateProvider(provider.copy(channelLogoSourcePolicy = policy))) {
-                is Result.Error -> uiState.update { it.copy(userMessage = "Could not save logo source: ${result.message}") }
-                else -> uiState.update { it.copy(userMessage = "Channel logo source updated for ${provider.name}") }
+                is Result.Error -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_logo_source_save_failed, result.message)) }
+                else -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_logo_source_updated, provider.name)) }
             }
         }
     }
@@ -404,7 +404,7 @@ internal class SettingsProviderActions(
             uiState.update {
                 it.copy(
                     isDeletingProvider = true,
-                    deleteProviderProgressMessage = "Preparing provider deletion...",
+                    deleteProviderProgressMessage = appContext.getString(R.string.settings_msg_delete_preparing),
                     deleteProviderProgressFraction = 0f
                 )
             }
@@ -424,9 +424,9 @@ internal class SettingsProviderActions(
                             deleteProviderProgressMessage = null,
                             deleteProviderProgressFraction = null,
                             userMessage = if (outcome.cleanupPending) {
-                                "Provider library deleted; final cleanup continues"
+                                appContext.getString(R.string.settings_msg_provider_library_deleted_cleanup)
                             } else {
-                                "Provider deleted"
+                                appContext.getString(R.string.settings_msg_provider_deleted)
                             }
                         )
                     }
@@ -440,7 +440,7 @@ internal class SettingsProviderActions(
                         isDeletingProvider = false,
                         deleteProviderProgressMessage = null,
                         deleteProviderProgressFraction = null,
-                        userMessage = "Could not delete provider: ${result.message}"
+                        userMessage = appContext.getString(R.string.settings_msg_provider_delete_failed, result.message)
                     )
                 }
                 Result.Loading -> Unit

@@ -63,4 +63,21 @@
     <string name="plugins_refresh_configuration">Muat semula</string>
     <string name="plugins_save_configuration">Simpan</string>
 <string name="welcome_dont_ask_again">Jangan tanya saya lagi</string>
+    <string name="downloads_delete_failed">Tidak dapat memadam muat turun.</string>
+    <string name="downloads_resume_failed">Tidak dapat menyambung muat turun.</string>
+    <string name="download_folder_permission_failed">Tidak dapat mengekalkan akses ke folder ini. Pilih folder lain.</string>
+    <string name="plugins_install_url_dialog_subtitle">Masukkan URL APK terus. StreamVault akan memuat turunnya dan membuka pemasang.</string>
+    <string name="plugins_apk_url_label">URL APK pemalam</string>
+    <string name="plugins_installing">Memasang...</string>
+    <string name="plugins_download_and_install">Muat turun dan pasang</string>
+    <string name="plugins_settings_need_attention">Sesetengah tetapan pemalam perlu diberi perhatian sebelum disimpan.</string>
+    <string name="plugins_actions_title">Tindakan</string>
+    <string name="plugins_enter_apk_url">Masukkan URL APK pemalam dahulu</string>
+    <string name="plugins_preparing_installer">Menyediakan pemasang pemalam...</string>
+    <string name="plugins_preparing_apk">Menyediakan APK yang dipilih...</string>
+    <string name="plugins_installer_opened">Pemasang pemalam dibuka</string>
+    <string name="plugins_activating">Mengaktifkan %1$s...</string>
+    <string name="plugins_deactivating">Menyahaktifkan %1$s...</string>
+    <string name="plugins_review_settings">Semak tetapan pemalam yang diserlahkan</string>
+    <string name="plugins_operation_running">Operasi pemalam masih berjalan</string>
 </resources>

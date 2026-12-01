@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Parah</string>
     <string name="multiview_thermal_critical">Kritis</string>
     <string name="multiview_low_memory_warning">Tekanan memori tinggi. Slot ekstra tetap dalam keadaan siaga hingga pemutaran stabil.</string>
+    <string name="multiview_controls_title">Kontrol Layar Terpisah</string>
+    <string name="multiview_standby_active">Siaga aktif</string>
+    <string name="multiview_presets_heading">Preset</string>
+    <string name="multiview_preset_label_count">Preset %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Pilih kategori, lalu pilih saluran</string>
+    <string name="multiview_search_categories_hint">Cari kategori…</string>
+    <string name="multiview_search_channels_hint">Cari saluran…</string>
+    <string name="multiview_no_categories">Kategori tidak ditemukan</string>
+    <string name="multiview_no_channels">Saluran tidak ditemukan</string>
+    <string name="multiview_replace_back">Kembali</string>
+    <string name="multiview_held_provider_limit">Ditahan karena batas koneksi penyedia (maks. siaran: %1$d).</string>
+    <string name="multiview_held_device_policy">Ditahan oleh kebijakan %1$s untuk tingkat perangkat ini.</string>
+    <string name="multiview_throttled_thermal">Tekanan panas membuat Layar Terpisah menahan slot tambahan dalam mode siaga.</string>
+    <string name="multiview_throttled_load">Beban berkelanjutan membuat Layar Terpisah mengurangi dekoder aktif di perangkat ini.</string>
+    <string name="multiview_reco_thermal">Perangkat mengalami tekanan panas. Biarkan Layar Terpisah dalam mode %1$s dan batasi pemutaran aktif hingga %2$d slot.</string>
+    <string name="multiview_reco_load">Beban dekode berkelanjutan tinggi. Slot siaga akan melindungi perangkat Android TV kelas bawah dari tersendat.</string>
+    <string name="multiview_reco_stabilizing">Pemutaran mulai stabil. Layar Terpisah akan memulihkan lebih banyak slot aktif setelah frame yang terlewat dan buffering mereda.</string>
+    <string name="multiview_reco_healthy">Telemetri runtime sehat. Perangkat ini mampu menangani beban Layar Terpisah saat ini.</string>
+    <string name="multiview_tier_low">Rendah</string>
+    <string name="multiview_tier_mid">Menengah</string>
+    <string name="multiview_tier_high">Tinggi</string>
 </resources>

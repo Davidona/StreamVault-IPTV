@@ -2,7 +2,9 @@ package com.streamvault.data.manager
 
 import com.streamvault.data.local.dao.ProgramReminderDao
 import com.streamvault.data.local.entity.ProgramReminderEntity
+import com.streamvault.data.manager.reminder.EpgProgramReminderGuideLookup
 import com.streamvault.data.manager.reminder.ProgramReminderAlarmScheduler
+import com.streamvault.data.manager.reminder.ProgramReminderGuideLookup
 import com.streamvault.data.manager.reminder.ProgramReminderNotifier
 import com.streamvault.data.manager.reminder.ReminderNotificationResult
 import com.streamvault.domain.manager.ProgramReminderManager
@@ -11,6 +13,7 @@ import com.streamvault.domain.model.ProgramReminder
 import com.streamvault.domain.model.ProgramReminderDeliveryState
 import com.streamvault.domain.model.Result
 import java.util.UUID
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -31,7 +34,8 @@ class ProgramReminderManagerImpl private constructor(
     private val alarmScheduler: ProgramReminderAlarmScheduler,
     private val notifier: ProgramReminderNotifier,
     private val nowProvider: () -> Long,
-    private val upcomingTimeFlow: Flow<Long>
+    private val upcomingTimeFlow: Flow<Long>,
+    private val guideLookup: ProgramReminderGuideLookup?
 ) : ProgramReminderManager {
     private val mutationMutex = Mutex()
 
@@ -39,32 +43,39 @@ class ProgramReminderManagerImpl private constructor(
     constructor(
         programReminderDao: ProgramReminderDao,
         alarmScheduler: ProgramReminderAlarmScheduler,
-        notifier: ProgramReminderNotifier
+        notifier: ProgramReminderNotifier,
+        guideLookup: EpgProgramReminderGuideLookup? = null
     ) : this(
         programReminderDao = programReminderDao,
         alarmScheduler = alarmScheduler,
         notifier = notifier,
         nowProvider = System::currentTimeMillis,
-        upcomingTimeFlow = upcomingReminderTimeFlow()
+        upcomingTimeFlow = upcomingReminderTimeFlow(),
+        guideLookup = guideLookup
     )
 
     internal companion object {
         const val REMINDER_STALE_GRACE_MS = 2 * 60_000L
         const val STALE_REMINDER_REASON =
             "The program started before its reminder could be delivered."
+        const val GUIDE_REMOVED_REMINDER_REASON =
+            "The program is no longer in the guide at this time."
+        const val RECONCILE_MATCH_WINDOW_MS = 2 * 60 * 60_000L
 
         fun forTesting(
             programReminderDao: ProgramReminderDao,
             alarmScheduler: ProgramReminderAlarmScheduler,
             notifier: ProgramReminderNotifier,
             nowProvider: () -> Long,
-            upcomingTimeFlow: Flow<Long>
+            upcomingTimeFlow: Flow<Long>,
+            guideLookup: ProgramReminderGuideLookup? = null
         ): ProgramReminderManagerImpl = ProgramReminderManagerImpl(
             programReminderDao = programReminderDao,
             alarmScheduler = alarmScheduler,
             notifier = notifier,
             nowProvider = nowProvider,
-            upcomingTimeFlow = upcomingTimeFlow
+            upcomingTimeFlow = upcomingTimeFlow,
+            guideLookup = guideLookup
         )
     }
 
@@ -266,6 +277,128 @@ class ProgramReminderManagerImpl private constructor(
                     Result.Loading -> setExactAlarmArmedBestEffort(reminder.id, false)
                 }
             }
+        }
+    }
+
+    override suspend fun reconcile(providerId: Long) {
+        val lookup = guideLookup ?: return
+        if (providerId <= 0L) return
+        mutationMutex.withLock {
+            val now = nowProvider()
+            val reminders = programReminderDao.getPendingActive(now).filter { reminder ->
+                reminder.providerId == providerId &&
+                    reminder.deliveryState == ProgramReminderDeliveryState.PENDING &&
+                    reminder.programStartTime > now
+            }
+            if (reminders.isEmpty()) return@withLock
+            val windowStart = reminders.minOf { it.programStartTime } - RECONCILE_MATCH_WINDOW_MS
+            val windowEnd = reminders.maxOf { it.programStartTime } + RECONCILE_MATCH_WINDOW_MS
+            val programmesByChannel = lookup.programmesByChannel(
+                providerId = providerId,
+                channelIds = reminders.mapTo(LinkedHashSet()) { it.channelId },
+                startTime = windowStart,
+                endTime = windowEnd
+            )
+            reminders.forEach { reminder ->
+                val programmes = programmesByChannel[reminder.channelId].orEmpty()
+                // No guide data for the channel is not evidence of a change; leave it alone.
+                if (programmes.isEmpty()) return@forEach
+                try {
+                    reconcileReminderLocked(reminder, programmes, now)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    android.util.Log.w(
+                        "ProgramReminderManager",
+                        "Unable to reconcile reminder ${reminder.id}: ${error.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun reconcileReminderLocked(
+        reminder: ProgramReminderEntity,
+        programmes: List<Program>,
+        now: Long
+    ) {
+        val unchanged = programmes.any {
+            it.title == reminder.programTitle && it.startTime == reminder.programStartTime
+        }
+        if (unchanged) return
+
+        val moved = programmes
+            .asSequence()
+            .filter { it.title == reminder.programTitle && it.startTime > now }
+            .filter { abs(it.startTime - reminder.programStartTime) <= RECONCILE_MATCH_WINDOW_MS }
+            .minWithOrNull(
+                compareBy<Program> { abs(it.startTime - reminder.programStartTime) }
+                    .thenBy { it.startTime }
+            )
+        if (moved != null) {
+            val collision = programReminderDao.getByProgram(
+                reminder.providerId,
+                reminder.channelId,
+                reminder.programTitle,
+                moved.startTime
+            )
+            if (collision != null && collision.id != reminder.id) {
+                // The new slot already has its own reminder; this one is now a duplicate.
+                dismissForGuideChangeLocked(reminder)
+            } else {
+                moveReminderLocked(reminder, moved.startTime, now)
+            }
+            return
+        }
+
+        // Only dismiss on positive evidence: a different programme now occupies the old slot.
+        val occupant = programmes.firstOrNull {
+            it.startTime <= reminder.programStartTime && it.endTime > reminder.programStartTime
+        }
+        if (occupant != null && occupant.title != reminder.programTitle) {
+            dismissForGuideChangeLocked(reminder)
+        }
+    }
+
+    private suspend fun moveReminderLocked(reminder: ProgramReminderEntity, newStartTime: Long, now: Long) {
+        val remindAt = (newStartTime - reminder.leadTimeMinutes * 60_000L).coerceAtLeast(now + 1_000L)
+        programReminderDao.update(
+            reminder.copy(
+                programStartTime = newStartTime,
+                remindAt = remindAt,
+                exactAlarmArmed = false
+            )
+        )
+        val armed = alarmScheduler.canScheduleExactAlarms() &&
+            alarmScheduler.schedule(reminder.id, remindAt) is Result.Success
+        if (armed) {
+            setExactAlarmArmedBestEffort(reminder.id, true)
+        } else {
+            // Never let the old alarm fire at the stale time; startup restore re-arms the row.
+            cancelAlarmBestEffort(reminder.id)
+        }
+    }
+
+    private suspend fun dismissForGuideChangeLocked(reminder: ProgramReminderEntity) {
+        programReminderDao.update(
+            reminder.copy(
+                isDismissed = true,
+                exactAlarmArmed = false,
+                deliveryState = ProgramReminderDeliveryState.DISMISSED,
+                deliveryAttemptToken = null,
+                deliveryFailureReason = GUIDE_REMOVED_REMINDER_REASON
+            )
+        )
+        // Delivery skips dismissed rows, so a failed cancel cannot surface a stale reminder.
+        cancelAlarmBestEffort(reminder.id)
+    }
+
+    private fun cancelAlarmBestEffort(id: Long) {
+        try {
+            alarmScheduler.cancel(id)
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            // Delivery re-reads the row and the next restore reconciles the alarm.
         }
     }
 

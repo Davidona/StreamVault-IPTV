@@ -1,8 +1,10 @@
 package com.streamvault.feature.catalog.presentation.movies
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
 import com.streamvault.feature.catalog.api.CatalogCastRequest
@@ -163,7 +165,7 @@ class MovieDetailViewModel @Inject constructor(
                 val effectiveProviderId = movieRow?.providerId?.takeIf { it > 0L }
                     ?: providerRepository.getActiveProvider().first()?.id
                     ?: run {
-                        _uiState.update { it.copy(isLoading = false, error = "No active provider") }
+                        _uiState.update { it.copy(isLoading = false, errorResId = R.string.detail_error_no_provider) }
                         return@launch
                     }
 
@@ -182,7 +184,11 @@ class MovieDetailViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isLoading = false, error = e.message ?: "Failed to load movie details")
+                    it.copy(
+                        isLoading = false,
+                        error = e.message,
+                        errorResId = if (e.message == null) R.string.movie_detail_load_failed else null
+                    )
                 }
             }
         }
@@ -449,6 +455,7 @@ data class MovieDetailUiState(
     val isLoading: Boolean = false,
     val movie: Movie? = null,
     val error: String? = null,
+    @StringRes val errorResId: Int? = null,
     val hasResume: Boolean = false,
     val resumePositionMs: Long = 0L,
     val isCasting: Boolean = false,

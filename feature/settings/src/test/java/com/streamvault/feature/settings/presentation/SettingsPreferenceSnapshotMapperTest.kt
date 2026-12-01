@@ -43,6 +43,7 @@ class SettingsPreferenceSnapshotMapperTest {
 
         assertThat(mappedState.appUpdate.isUpdateAvailable).isTrue()
         assertThat(mappedState.liveTvAutoHideCategories).isFalse()
+        assertThat(mappedState.invertLiveZapDirection).isTrue()
         assertThat(mappedState.appTheme).isEqualTo(AppTheme.M3_PURPLE)
         assertThat(mappedState.vodTypeBadgeAsIcon).isTrue()
         assertThat(mappedState.playerBackButtonVisibility)
@@ -126,6 +127,7 @@ class SettingsPreferenceSnapshotMapperTest {
         guideDefaultCategoryOptions = emptyList(),
         preventStandbyDuringPlayback = true,
         zapAutoRevert = true,
+        invertLiveZapDirection = true,
         autoPlayNextEpisode = true,
         autoCheckAppUpdates = true,
         autoDownloadAppUpdates = false,

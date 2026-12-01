@@ -24,7 +24,7 @@ class SettingsDerivedStateObserversTest {
     private val movieRepository: MovieRepository = mock()
     private val seriesRepository: SeriesRepository = mock()
     private val settingsOperations: SettingsOperations = mock()
-    private val application: Context = mock()
+    private val application: Context = fakeSettingsContext()
 
     @Test
     fun `observeProviderDiagnostics uses live movie and series library counts over metadata counts`() = runTest {
@@ -48,8 +48,6 @@ class SettingsDerivedStateObserversTest {
         whenever(movieRepository.getLibraryCount(7L)).thenReturn(flowOf(140_484))
         whenever(seriesRepository.getLibraryCount(7L)).thenReturn(flowOf(32_037))
         whenever(settingsOperations.observeProgramCount(7L)).thenReturn(flowOf(18_422))
-        whenever(application.getString(R.string.settings_capability_xtream_without_epg))
-            .thenReturn("Xtream without EPG")
 
         val diagnostics = observeProviderDiagnostics(
             providerRepository = providerRepository,
@@ -63,5 +61,7 @@ class SettingsDerivedStateObserversTest {
         assertThat(diagnostics.getValue(7L).movieCount).isEqualTo(140_484)
         assertThat(diagnostics.getValue(7L).seriesCount).isEqualTo(32_037)
         assertThat(diagnostics.getValue(7L).movieCatalogStale).isTrue()
+        assertThat(diagnostics.getValue(7L).sourceLabel)
+            .isEqualTo(fakeSettingsString(R.string.settings_provider_source_xtream))
     }
 }

@@ -21,7 +21,12 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -49,6 +54,8 @@ class Media3FrameThumbnailExtractor @Inject constructor(
         private const val FRAME_BUCKET_MS = 10_000L
         private const val MAX_PREVIEW_WIDTH = 480
         private const val EXTRACTION_TIMEOUT_MS = 8_000L
+        /** Scrubbing reuses one session (one provider connection); it is closed once scrubbing pauses. */
+        private const val SESSION_IDLE_CLOSE_MS = 3_000L
     }
 
     private val dataSourceFactoryProvider = PlayerDataSourceFactoryProvider(
@@ -64,6 +71,11 @@ class Media3FrameThumbnailExtractor @Inject constructor(
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount / 1024
     }
     private var sessionFactory: FrameThumbnailSessionFactory = FrameThumbnailSessionFactory(::createSession)
+    private val sessionScope = CoroutineScope(SupervisorJob() + extractionDispatcher)
+    // Only touched on extractionDispatcher, which runs one task at a time.
+    private var activeSession: FrameThumbnailSession? = null
+    private var activeSessionKey: String? = null
+    private var idleCloseJob: Job? = null
 
     internal constructor(
         context: Context,
@@ -98,16 +110,25 @@ class Media3FrameThumbnailExtractor @Inject constructor(
             }
 
             val startedAt = System.nanoTime()
-            val session = try {
-                sessionFactory.create(request)
+            idleCloseJob?.cancel()
+            idleCloseJob = null
+            val sessionKey = playerMediaSourceFactory.mediaIdFor(request.streamInfo)
+            val session = activeSession?.takeIf { activeSessionKey == sessionKey } ?: try {
+                closeActiveSession()
+                sessionFactory.create(request).also {
+                    activeSession = it
+                    activeSessionKey = sessionKey
+                }
             } catch (error: Exception) {
                 logFailure(request, bucketPositionMs, startedAt, error)
                 return@withContext null
             }
 
+            var keepSession = false
             try {
                 withTimeoutOrNull(EXTRACTION_TIMEOUT_MS) {
                     val rawBitmap = session.frameAt(bucketPositionMs) ?: return@withTimeoutOrNull null
+                    keepSession = true
                     val scaledBitmap = rawBitmap.scaleDown(MAX_PREVIEW_WIDTH)
                     synchronized(bitmapCache) {
                         bitmapCache.put(cacheKey, scaledBitmap)
@@ -134,12 +155,22 @@ class Media3FrameThumbnailExtractor @Inject constructor(
                     "frame-thumbnail backend=media3 result=cancelled " +
                         "streamType=${StreamTypeResolver.resolve(request.streamInfo)} positionMs=$bucketPositionMs"
                 )
+                // A cancelled request (the user scrubbed on) leaves the session usable.
+                keepSession = true
                 throw error
             } catch (error: Exception) {
                 logFailure(request, bucketPositionMs, startedAt, error)
                 null
             } finally {
-                runCatching { session.close() }
+                if (keepSession) {
+                    idleCloseJob = sessionScope.launch {
+                        delay(SESSION_IDLE_CLOSE_MS)
+                        closeActiveSession()
+                    }
+                } else {
+                    // A failed or timed-out session may be stuck; do not reuse it.
+                    closeActiveSession()
+                }
             }
         }
     }
@@ -148,6 +179,21 @@ class Media3FrameThumbnailExtractor @Inject constructor(
         synchronized(bitmapCache) {
             bitmapCache.evictAll()
         }
+        sessionScope.launch { closeIdleSession() }
+    }
+
+    /** Closes the reused session; runs after scrubbing pauses, on media change and on [clearCache]. */
+    internal suspend fun closeIdleSession() = withContext(extractionDispatcher) {
+        idleCloseJob?.cancel()
+        idleCloseJob = null
+        closeActiveSession()
+    }
+
+    private fun closeActiveSession() {
+        val session = activeSession ?: return
+        activeSession = null
+        activeSessionKey = null
+        runCatching { session.close() }
     }
 
     private fun createSession(request: FrameThumbnailRequest): FrameThumbnailSession {

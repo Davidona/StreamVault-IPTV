@@ -34,8 +34,11 @@ class LiveVideoStallRecoveryTest {
     fun `reset gives a new playback session its own single recovery attempt`() {
         val fake = Playback()
         val recovery = LiveVideoStallRecovery()
+        assertThat(recovery.hasAttempted).isFalse()
         recovery.recover(fake.player, true, false)
+        assertThat(recovery.hasAttempted).isTrue()
         recovery.reset()
+        assertThat(recovery.hasAttempted).isFalse()
         assertThat(recovery.recover(fake.player, true, false)).isEqualTo(LiveVideoStallRecovery.Result.SEEKED)
         assertThat(fake.seeks).isEqualTo(2)
     }

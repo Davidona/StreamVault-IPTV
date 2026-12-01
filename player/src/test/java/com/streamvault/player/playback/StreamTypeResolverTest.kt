@@ -76,4 +76,19 @@ class StreamTypeResolverTest {
         assertThat(StreamTypeResolver.resolve("http://example.com/stream"))
             .isEqualTo(ResolvedStreamType.UNKNOWN)
     }
+
+    @Test
+    fun `udp and rtp multicast links resolve to MPEG TS live`() {
+        listOf("udp://@239.0.0.1:1234", "UDP://239.0.0.1:1234", "rtp://@232.1.1.1:5000").forEach { url ->
+            assertThat(StreamTypeResolver.resolve(url)).isEqualTo(ResolvedStreamType.MPEG_TS_LIVE)
+            assertThat(
+                StreamTypeResolver.resolve(
+                    com.streamvault.domain.model.StreamInfo(
+                        url = url,
+                        streamType = com.streamvault.domain.model.StreamType.PROGRESSIVE
+                    )
+                )
+            ).isEqualTo(ResolvedStreamType.MPEG_TS_LIVE)
+        }
+    }
 }

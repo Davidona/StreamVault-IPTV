@@ -72,6 +72,18 @@ class SportsChannelFallbackMatcherTest {
     }
 
     @Test
+    fun yearlessDateMatchesAcrossNewYearNearMidnight() {
+        val event = teamEvent(start = LocalDateTime.of(2027, 1, 1, 0, 30))
+        val newYearsEve = channel(1, "EPL | 31 Dec | Man Utd vs Barcelona")
+        val index = SportsChannelIndex.build(listOf(entry(newYearsEve)))
+
+        val matches = SportsChannelFallbackMatcher.findMatches(event, index, zoneId = utc)
+
+        assertEquals(listOf(newYearsEve.channel.id), matches.map { it.entry.channel.id })
+        assertTrue(SportsChannelMatchReason.MATCHING_DATE in matches.single().reasons)
+    }
+
+    @Test
     fun ambiguousNumericDateIsIgnoredRatherThanAssumed() {
         val event = teamEvent(start = LocalDateTime.of(2026, 10, 18, 20, 0))
         val ambiguous = channel(1, "EPL | 09/10 | Man Utd vs Barcelona")

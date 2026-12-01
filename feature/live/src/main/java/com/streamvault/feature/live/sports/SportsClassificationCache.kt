@@ -44,7 +44,7 @@ internal class SportsClassificationCache(
         val characters = program.title.length.toLong() + program.description.length +
             (program.genre?.length ?: 0) + (program.category?.length ?: 0) +
             (context.channel.groupTitle?.length ?: 0) + classification.displayTitle.length +
-            classification.competitors.sumOf { it.length } + (classification.session?.length ?: 0) +
+            classification.competitors.sumOf { it.length } + (classification.session?.identityCode?.length ?: 0) +
             (classification.categoryLabel?.length ?: 0)
         val weight = 768L + characters * 2L
         // One unusually large description must not evict an otherwise useful working set.

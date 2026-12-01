@@ -9,6 +9,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.work.WorkManager
 import androidx.work.WorkInfo
+import com.streamvault.app.BuildConfig
 import com.streamvault.app.benchmark.XtreamSyncBenchmarkEntryPoint
 import com.streamvault.app.tvinput.TvInputCatalogRefreshWorker
 import com.streamvault.core.navigation.PlayerNavigationRequest
@@ -138,7 +139,7 @@ internal class PlaybackOverlayDataProbe private constructor(
     companion object {
         suspend fun start(app: Application, args: Bundle, run: String, emit: (JSONObject) -> Unit): PlaybackOverlayDataProbe? {
             if (args.getString("overlayMode") == null) return null
-            check(app.packageName == "com.streamvault.app.debug")
+            check(BuildConfig.DEBUG && app.packageName == BuildConfig.APPLICATION_ID)
             val urls = requireNotNull(args.getString("fixtureUrls")).split(','); check(urls.size == 1)
             require(Uri.parse(urls.single()).host in setOf("127.0.0.1", "localhost"))
             val surfaceMode = args.getString("fixtureSurfaceMode")?.let(PlayerSurfaceMode::valueOf)

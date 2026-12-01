@@ -384,16 +384,10 @@ private class JellyfinCapabilityAdapter(
     )
     override suspend fun getVodStreams(categoryId: Long?): Result<List<Movie>> =
         collectPages { context.client.fetchMoviesPage(context.provider, it) }.map { rows -> rows.map { it.toDomain() } }
+    // Jellyfin items are addressed by opaque remote IDs (see hydrateVod); a numeric id never
+    // matches, and searching meant downloading the whole movie catalog first.
     override suspend fun getVodInfo(vodId: Long): Result<Movie> =
-        getVodStreams().map { movies -> movies.firstOrNull { it.id == vodId } }
-            .let { result ->
-                when (result) {
-                    is Result.Success -> result.data?.let(Result.Companion::success)
-                        ?: Result.error("Jellyfin movie not found")
-                    is Result.Error -> result
-                    is Result.Loading -> Result.Loading
-                }
-            }
+        Result.error("Jellyfin movie requires its opaque remote ID")
     override suspend fun hydrateVod(reference: ProviderContentReference, current: Movie): Result<Movie> = Result.success(current)
 
     override suspend fun getSeriesCategories(): Result<List<Category>> = Result.success(

@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Nie udało się przywrócić niektórych ustawień kolejności kanałów na żywo.</string>
+    <string name="recording_failure_channel_name">Nieudane nagrania</string>
+    <string name="recording_failure_channel_description">Powiadomienia o niepowodzeniu zaplanowanego nagrania</string>
+    <string name="recording_failure_title">Nagranie nie powiodło się: %1$s</string>
+    <string name="recording_failure_stream_ended">Strumień zakończył się przed planowanym końcem nagrania.</string>
+    <string name="recording_failure_network">Połączenie ze strumieniem zostało utracone lub jest niedostępne.</string>
+    <string name="recording_failure_storage">Brak wystarczającej ilości wolnego miejsca lub nie można zapisać w lokalizacji nagrania.</string>
+    <string name="recording_failure_access">Dostawca odmówił dostępu do strumienia lub link do strumienia wygasł.</string>
+    <string name="recording_failure_unsupported">Ten strumień jest chroniony lub ma format, którego nie można nagrać.</string>
+    <string name="recording_failure_conflict">Inne nagranie nakłada się na to.</string>
+    <string name="recording_failure_provider_limit">Osiągnięto limit połączeń dostawcy.</string>
+    <string name="recording_failure_unknown">Nagrywanie zatrzymało się z powodu nieoczekiwanego błędu.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Trwające nagrania: %1$d</string>
+    <string name="recording_service_starting">Uruchamianie usługi nagrywania</string>
+    <string name="recording_service_preparing">Przygotowywanie usługi nagrywania</string>
+    <string name="recording_service_channel_description">Stan aktywnych nagrań i harmonogramu</string>
+    <string name="reminder_channel_name">Przypomnienia o programach</string>
+    <string name="reminder_channel_description">Powiadomienia przed rozpoczęciem zaplanowanych programów na żywo</string>
+    <string name="reminder_notification_title">Wkrótce start: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s zaczyna się teraz.</string>
+    <string name="reminder_notification_starts_in">%1$s zaczyna się za %2$d min.</string>
+    <string name="recording_time_limit_title">Nagrywanie zatrzymane przedwcześnie: %1$s</string>
+    <string name="recording_time_limit_body_kept">Osiągnięto dzienny limit Androida wynoszący 6 godzin nagrywania w tle. Nagrana dotąd część została zachowana.</string>
+    <string name="recording_time_limit_body_empty">Dzienny limit Androida wynoszący 6 godzin nagrywania w tle został osiągnięty, zanim cokolwiek nagrano.</string>
 </resources>

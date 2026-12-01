@@ -81,6 +81,33 @@ class LiveMpegTsEndRecoveryTest {
         assertThat(recovery.onEnded(300_000, eligible = true)).isFalse()
     }
 
+    @Test fun `rearm after healthy playback gives a later independent end its own refresh`() {
+        val recovery = LiveMpegTsEndRecovery()
+        assertThat(recovery.onEnded(0, eligible = true)).isTrue()
+        assertThat(recovery.evaluate(2_000, true, false)).isEqualTo(StartupRefreshGate.Action.WAIT)
+        assertThat(recovery.evaluate(2_500, true, false)).isEqualTo(StartupRefreshGate.Action.READY)
+        recovery.reset(preserveAttempt = true)
+        assertThat(recovery.onEnded(10_000, eligible = true)).isFalse()
+        recovery.rearm()
+        assertThat(recovery.hasAttempted).isFalse()
+        assertThat(recovery.onEnded(7_200_000, eligible = true)).isTrue()
+    }
+
+    @Test fun `rearm is ignored while a refresh is pending or abandoned`() {
+        val pending = LiveMpegTsEndRecovery()
+        pending.onEnded(0, eligible = true)
+        pending.rearm()
+        assertThat(pending.hasAttempted).isTrue()
+        assertThat(pending.isPending).isTrue()
+
+        val abandoned = LiveMpegTsEndRecovery()
+        abandoned.onEnded(0, eligible = true)
+        assertThat(abandoned.evaluate(25_000, true, true)).isEqualTo(StartupRefreshGate.Action.GIVE_UP)
+        abandoned.rearm()
+        assertThat(abandoned.hasAttempted).isTrue()
+        assertThat(abandoned.onEnded(30_000, eligible = true)).isFalse()
+    }
+
     @Test fun `ineligible end does not consume a future eligible attempt`() {
         val recovery = LiveMpegTsEndRecovery()
         assertThat(recovery.onEnded(0, eligible = false)).isFalse()

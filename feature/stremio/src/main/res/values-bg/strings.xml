@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Сигурност: При сдвояването данните за вход се изпращат през локалната ви мрежа без криптиране. Използвайте само доверена частна Wi-Fi мрежа.</string>
     <string name="stremio_phone_qr_complete">Добавен</string>
     <string name="stremio_phone_qr_error">Грешка</string>
+    <string name="stremio_phone_qr_expired">Този QR код е изтекъл. Покажете нов код, за да продължите.</string>
     <string name="stremio_item_videos">Видеоклипове</string>
     <string name="stremio_guide">Програма</string>
     <string name="stremio_today">Днес</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Свържете работещ Stremio Service за възпроизвеждане на архиви, FTP и Usenet.</string>
     <string name="stremio_service_required">Настройте Stremio Service.</string>
     <string name="stremio_service_save">Запази</string>
+    <string name="stremio_parental_pin_not_set">Няма зададен родителски ПИН. Създайте го в Настройки &gt; Поверителност, за да отворите защитеното съдържание.</string>
+    <string name="stremio_parental_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
 </resources>

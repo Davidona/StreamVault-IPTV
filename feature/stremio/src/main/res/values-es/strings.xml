@@ -112,6 +112,7 @@
     <string name="stremio_phone_qr_warning">Seguridad: El emparejamiento envía las credenciales sin cifrar por tu red local. Usa solo una red Wi-Fi privada y de confianza.</string>
     <string name="stremio_phone_qr_complete">Añadido</string>
     <string name="stremio_phone_qr_error">Error</string>
+    <string name="stremio_phone_qr_expired">Este código QR ha caducado. Muestra uno nuevo para continuar.</string>
     <string name="stremio_item_videos">Vídeos</string>
     <string name="stremio_guide">Guía</string>
     <string name="stremio_today">Hoy</string>
@@ -157,4 +158,6 @@
     <string name="stremio_streaming_service_description">Conecta un Stremio Service en ejecución para reproducir archivos comprimidos, FTP y Usenet.</string>
     <string name="stremio_service_required">Configura Stremio Service.</string>
     <string name="stremio_service_save">Guardar</string>
+    <string name="stremio_parental_pin_not_set">No hay un PIN parental configurado. Crea uno en Ajustes &gt; Privacidad para abrir el contenido protegido.</string>
+    <string name="stremio_parental_pin_locked_out">Demasiados PIN incorrectos. Inténtalo de nuevo en %1$d min.</string>
 </resources>

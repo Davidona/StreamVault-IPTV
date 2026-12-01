@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Erlaube StreamVault in den Android-Einstellungen Alarme und Erinnerungen und versuche die Aufnahme erneut.</string>
+    <string name="player_conn_zap_title">Aufnahme belegt Ihre einzige Verbindung</string>
+    <string name="player_conn_zap_title_limit">Aufnahme belegt Ihr Verbindungslimit</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Aufnahme läuft: %1$s. Ihr Konto erlaubt %2$d Verbindung, daher würde das Ansehen von %3$s die Aufnahme beenden.</item>
+        <item quantity="other">Aufnahme läuft: %1$s. Ihr Konto erlaubt %2$d Verbindungen, daher würde das Ansehen von %3$s die Aufnahme beenden.</item>
+    </plurals>
+    <string name="player_conn_stay">Bei %1$s bleiben</string>
+    <string name="player_conn_zap_switch">Wechseln und Aufnahme beenden</string>
+    <string name="player_conn_record_title">Ein anderer Sender belegt Ihre Verbindung</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Ihr Konto erlaubt %1$d Verbindung und Sie sehen gerade %2$s. Um %3$s aufzunehmen, muss der Player zu diesem Sender wechseln.</item>
+        <item quantity="other">Ihr Konto erlaubt %1$d Verbindungen und Sie sehen gerade %2$s. Um %3$s aufzunehmen, muss der Player zu diesem Sender wechseln.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Zu %1$s wechseln und aufnehmen</string>
+    <string name="player_conn_cancel">Abbrechen</string>
+    <string name="player_conn_sched_title">Aufnahme von %1$s beginnt</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Ihr Konto erlaubt %1$d Verbindung und Sie sehen gerade %2$s. Wechseln Sie zu %3$s, um aufzunehmen, oder schauen Sie weiter und überspringen Sie diese Aufnahme.</item>
+        <item quantity="other">Ihr Konto erlaubt %1$d Verbindungen und Sie sehen gerade %2$s. Wechseln Sie zu %3$s, um aufzunehmen, oder schauen Sie weiter und überspringen Sie diese Aufnahme.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Weiter %1$s ansehen</string>
+    <string name="player_conn_sched_countdown">Wechsel in %1$d s</string>
+    <string name="player_conn_other_channel">ein anderer Sender</string>
 </resources>

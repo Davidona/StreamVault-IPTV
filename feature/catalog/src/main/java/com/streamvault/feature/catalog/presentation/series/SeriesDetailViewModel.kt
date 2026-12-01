@@ -1,8 +1,10 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
 import com.streamvault.feature.catalog.api.CatalogCastRequest
@@ -17,6 +19,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DownloadContentType
 import com.streamvault.domain.model.DownloadRequest
 import com.streamvault.domain.model.Episode
+import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.ExternalRatingsLookup
 import com.streamvault.domain.model.Result
@@ -47,7 +50,10 @@ import com.streamvault.domain.trakt.TraktRatingIdentity
 import com.streamvault.domain.trakt.TraktRatingType
 import com.streamvault.domain.util.isPlaybackComplete
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,6 +64,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @HiltViewModel
@@ -97,6 +106,8 @@ class SeriesDetailViewModel @Inject constructor(
     private var providerDetailJob: Job? = null
     private var unwatchedCountJob: Job? = null
     private var activeProviderId: Long? = null
+    private var groupedEpisodesJob: Job? = null
+    private val detailsByVersion = mutableMapOf<Long, Series>()
 
     init {
         observeCastPlaybackEvents()
@@ -105,9 +116,13 @@ class SeriesDetailViewModel @Inject constructor(
         viewModelScope.launch {
             providerRepository.getActiveProvider().collect { provider ->
                 providerDetailJob?.cancel()
+                groupedEpisodesJob?.cancel()
+                unwatchedCountJob?.cancel()
+                detailsByVersion.clear()
+                activeProviderId = null
                 _uiState.value = SeriesDetailUiState(isLoading = true)
                 if (provider == null) {
-                    _uiState.update { it.copy(isLoading = false, error = "No active provider") }
+                    _uiState.update { it.copy(isLoading = false, errorResId = R.string.detail_error_no_provider) }
                     return@collect
                 }
                 providerDetailJob = launch {
@@ -188,7 +203,8 @@ class SeriesDetailViewModel @Inject constructor(
         providerId: Long,
         requestedSeriesId: Long
     ): Result<Series> {
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        groupedEpisodesJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, error = null, episodeVersions = emptyMap()) }
         return try {
             when (val result = seriesRepository.getSeriesDetails(providerId, requestedSeriesId, knownPresentationHint)) {
                 is Result.Success -> {
@@ -198,20 +214,21 @@ class SeriesDetailViewModel @Inject constructor(
                     loadExternalRatings(result.data)
                     startUnwatchedCountCollection(providerId, result.data.id)
                     val selectedSeasonNumber = _uiState.value.selectedSeason?.seasonNumber
+                    val series = result.data.copy(seasons = dedupeSeasons(result.data.seasons))
+                    val resumeEpisode = findResumeEpisode(series)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            series = result.data.copy(isFavorite = isFavoriteDeferred.await()),
-                            selectedSeason = result.data.seasons.firstOrNull { season ->
-                                season.seasonNumber == selectedSeasonNumber
-                            } ?: result.data.seasons.firstOrNull(),
-                            resumeEpisode = findResumeEpisode(result.data),
+                            series = series.copy(isFavorite = isFavoriteDeferred.await()),
+                            selectedSeason = defaultSeason(series.seasons, selectedSeasonNumber, resumeEpisode),
+                            resumeEpisode = resumeEpisode,
                             error = null,
                             detailsUnavailable = false
                         )
                     }
                     refreshTraktWatchlist()
                     refreshTraktRatings()
+                    loadGroupedEpisodes(result.data)
                     result
                 }
                 is Result.Error -> {
@@ -229,11 +246,14 @@ class SeriesDetailViewModel @Inject constructor(
                     result
                 }
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             _uiState.update {
                 it.copy(
                     isLoading = false,
-                    error = e.message ?: "Failed to load series details",
+                    error = e.message,
+                    errorResId = if (e.message == null) R.string.series_detail_load_failed else null,
                     detailsUnavailable = true
                 )
             }
@@ -241,10 +261,94 @@ class SeriesDetailViewModel @Inject constructor(
         }
     }
 
+    private fun loadGroupedEpisodes(selected: Series) {
+        val ids = selected.variants.map { it.rawSeriesId }.distinct().filter { it > 0 && it != selected.id }
+        if (ids.isEmpty()) return
+        detailsByVersion[selected.id] = selected
+        groupedEpisodesJob = viewModelScope.launch {
+            val hiddenCategories = preferencesRepository.getHiddenCategoryIds(selected.providerId, ContentType.SERIES).first()
+            val hideProtected = preferencesRepository.parentalControlLevel.first() >= 3
+            fun visible(series: Series): Boolean =
+                series.providerId == selected.providerId &&
+                    series.categoryId !in hiddenCategories &&
+                    (!hideProtected || !series.isAdult && !series.isUserProtected)
+
+            val requests = Semaphore(2)
+            val alternates = coroutineScope {
+                ids.map { id ->
+                    val cached = detailsByVersion[id]?.takeIf(::visible)
+                    async {
+                        cached ?: requests.withPermit {
+                            withTimeoutOrNull(8_000L) {
+                                try {
+                                    val raw = seriesRepository.getSeriesById(id)?.takeIf(::visible)
+                                        ?: return@withTimeoutOrNull null
+                                    val detail = seriesRepository.getSeriesDetails(raw.providerId, raw.id)
+                                    (detail as? Result.Success)?.data?.takeIf { it.id == raw.id && visible(it) }
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            }
+                        }
+                    }
+                }.awaitAll().filterNotNull()
+            }
+            val current = _uiState.value
+            val currentSeries = current.series?.takeIf {
+                it.id == selected.id && it.providerId == selected.providerId && !current.isLoading
+            } ?: return@launch
+            if (alternates.isEmpty()) return@launch
+            alternates.forEach { detailsByVersion[it.id] = it }
+            val combined = groupSeriesEpisodes(currentSeries, alternates)
+            val seasons = combined.series.seasons
+            unwatchedCountJob?.cancel()
+            _uiState.update {
+                it.copy(
+                    series = combined.series,
+                    selectedSeason = seasons.firstOrNull { season -> season.seasonNumber == it.selectedSeason?.seasonNumber }
+                        ?: seasons.firstOrNull(),
+                    resumeEpisode = findResumeEpisode(combined.series),
+                    episodeVersions = combined.versions,
+                    unwatchedEpisodeCount = countUnwatched(combined.series)
+                )
+            }
+        }
+    }
+
+    fun selectEpisodeVersion(episode: Episode) {
+        val slot = episode.slot() ?: return
+        _uiState.update { state ->
+            val series = state.series ?: return@update state
+            if (state.episodeVersions[slot]?.none { it.id == episode.id } != false) return@update state
+            val seasons = series.seasons.map { season ->
+                if (season.seasonNumber != slot.seasonNumber) season else {
+                    season.copy(episodes = season.episodes.map { if (it.slot() == slot) episode else it })
+                }
+            }
+            val updated = series.copy(seasons = seasons)
+            state.copy(
+                series = updated,
+                selectedSeason = seasons.firstOrNull { it.seasonNumber == state.selectedSeason?.seasonNumber },
+                resumeEpisode = findResumeEpisode(updated),
+                unwatchedEpisodeCount = countUnwatched(updated)
+            )
+        }
+    }
+
+    private fun countUnwatched(series: Series): Int = series.seasons.sumOf { season ->
+        season.episodes.count { !isPlaybackComplete(it.watchProgress, it.durationSeconds * 1_000L) }
+    }
+
     private suspend fun loadAvailableVariants(requestedSeriesId: Long) {
-        val variants = runCatching { seriesRepository.getSeriesVariants(requestedSeriesId) }
-            .getOrDefault(emptyList())
-            .filter { variant -> variant.rawSeriesId > 0L }
+        val variants = try {
+            seriesRepository.getSeriesVariants(requestedSeriesId).filter { it.rawSeriesId > 0L }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyList()
+        }
         if (variants.isEmpty()) return
         _uiState.update { it.copy(availableVariants = variants) }
     }
@@ -384,13 +488,13 @@ class SeriesDetailViewModel @Inject constructor(
                         providerId = episode.providerId,
                         contentType = DownloadContentType.SERIES_EPISODE,
                         contentId = episode.id,
-                        contentName = episode.title,
+                        contentName = episode.titleOrCode(),
                         streamUrl = resolvedUrl.data,
                         sourceStreamUrl = episode.streamUrl,
                         sourceStreamId = episode.episodeId.takeIf { it > 0L } ?: episode.id,
                         containerExtension = episode.containerExtension,
                         posterUrl = episode.coverUrl,
-                        seriesId = series.id,
+                        seriesId = episode.seriesId.takeIf { it > 0 } ?: series.id,
                         seasonNumber = episode.seasonNumber,
                         episodeNumber = episode.episodeNumber
                     )
@@ -438,7 +542,7 @@ class SeriesDetailViewModel @Inject constructor(
                 val request = CatalogCastRequest(
                     streamInfo = streamInfo,
                     title = "${series.name} - S${episode.seasonNumber}E${episode.episodeNumber}",
-                    subtitle = episode.title,
+                    subtitle = episode.title.takeIf { it.isNotBlank() },
                     artworkUrl = episode.coverUrl ?: series.posterUrl ?: series.backdropUrl,
                     startPositionMs = episode.watchProgress
                 )
@@ -498,8 +602,10 @@ class SeriesDetailViewModel @Inject constructor(
     }
 
     private fun findResumeEpisode(series: Series): Episode? {
+        // Regular seasons come before Season 0 (Specials) so an unwatched series
+        // suggests S1E1 rather than a special.
         val ordered = series.seasons
-            .sortedBy { it.seasonNumber }
+            .sortedWith(regularSeasonsFirst)
             .flatMap { season -> season.episodes.sortedBy { it.episodeNumber } }
         // Prefer the most-recently-watched in-progress episode
         val inProgress = ordered
@@ -514,6 +620,34 @@ class SeriesDetailViewModel @Inject constructor(
     }
 }
 
+private val regularSeasonsFirst: Comparator<Season> =
+    compareBy<Season>({ it.seasonNumber <= 0 }, { it.seasonNumber })
+
+/**
+ * Season shown when the details open: the season already selected, else the Specials season
+ * when resume points into it, else the first regular season, else the first season.
+ */
+internal fun defaultSeason(seasons: List<Season>, selectedSeasonNumber: Int?, resumeEpisode: Episode?): Season? {
+    seasons.firstOrNull { it.seasonNumber == selectedSeasonNumber }?.let { return it }
+    resumeEpisode?.takeIf { it.seasonNumber <= 0 }?.let { resume ->
+        seasons.firstOrNull { it.seasonNumber == resume.seasonNumber }?.let { return it }
+    }
+    return seasons.firstOrNull { it.seasonNumber > 0 } ?: seasons.firstOrNull()
+}
+
+/** Merges seasons that share a season number (some panels send duplicates) into one entry. */
+internal fun dedupeSeasons(seasons: List<Season>): List<Season> {
+    if (seasons.distinctBy { it.seasonNumber }.size == seasons.size) return seasons
+    return seasons.groupBy { it.seasonNumber }.map { (_, group) ->
+        val primary = group.firstOrNull { it.episodes.isNotEmpty() } ?: group.first()
+        val episodes = group.flatMap { it.episodes }.distinctBy { it.id }
+        primary.copy(
+            episodes = episodes,
+            episodeCount = maxOf(group.maxOf { it.episodeCount }, episodes.size)
+        )
+    }
+}
+
 data class SeriesDetailUiState(
     val isLoading: Boolean = false,
     val series: Series? = null,
@@ -521,8 +655,10 @@ data class SeriesDetailUiState(
     val resumeEpisode: Episode? = null,
     val unwatchedEpisodeCount: Int = 0,
     val error: String? = null,
+    @StringRes val errorResId: Int? = null,
     val detailsUnavailable: Boolean = false,
     val availableVariants: List<VodSeriesVariant> = emptyList(),
+    internal val episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     val isCasting: Boolean = false,
     val isLoadingExternalRatings: Boolean = false,
     val externalRatings: ExternalRatings = ExternalRatings.unavailable(),

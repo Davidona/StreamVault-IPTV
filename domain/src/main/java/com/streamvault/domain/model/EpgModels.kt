@@ -14,6 +14,15 @@ enum class XmltvTimezonePolicy {
     EXPLICIT_ZONE
 }
 
+/** Who created an [EpgSource]. Stored by name; never localized or shown as text. */
+enum class EpgSourceOrigin {
+    /** Added by the user in settings, or restored from a backup that had no origin. */
+    USER,
+
+    /** Added automatically from a playlist header (`url-tvg` / `x-tvg-url`). */
+    PLAYLIST
+}
+
 data class EpgSource(
     val id: Long = 0,
     val name: String,
@@ -28,7 +37,8 @@ data class EpgSource(
     val etag: String? = null,
     val lastModifiedHeader: String? = null,
     val timezonePolicy: XmltvTimezonePolicy = XmltvTimezonePolicy.REQUIRE_OFFSET,
-    val timezoneId: String? = null
+    val timezoneId: String? = null,
+    val origin: EpgSourceOrigin = EpgSourceOrigin.USER
 )
 
 /**
@@ -42,7 +52,8 @@ data class ProviderEpgSourceAssignment(
     val priority: Int = 0,
     val enabled: Boolean = true,
     val epgSourceName: String = "",
-    val epgSourceUrl: String = ""
+    val epgSourceUrl: String = "",
+    val epgSourceOrigin: EpgSourceOrigin = EpgSourceOrigin.USER
 )
 
 /**

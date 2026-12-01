@@ -75,4 +75,33 @@ class AppRouteCodecTest {
         ).isEqualTo(AppDestination.SeriesDetail(42L, AppDestination.Home))
         assertThat(AppRouteCodec.decodeLegacyExternalRoute("settings")).isNull()
     }
+
+    @Test
+    fun registeredRoutePatternsDecodeOnceFilledWithEntryArguments() {
+        // NavDestination.route is the pattern; decoding it directly yields null (finding 09#3).
+        assertThat(AppRouteCodec.decode(AppRoutePatterns.LIVE_TV_DESTINATION)).isNull()
+
+        assertThat(
+            AppRouteCodec.decode(
+                fillRoutePattern(AppRoutePatterns.LIVE_TV_DESTINATION, mapOf("categoryId" to -1L))
+            )
+        ).isEqualTo(AppDestination.LiveTv())
+        assertThat(
+            AppRouteCodec.decode(
+                fillRoutePattern(AppRoutePatterns.LIVE_TV_DESTINATION, mapOf("categoryId" to 42L))
+            )
+        ).isEqualTo(AppDestination.LiveTv(42L))
+        assertThat(
+            AppRouteCodec.decode(
+                fillRoutePattern(
+                    AppRoutePatterns.EPG_DESTINATION,
+                    mapOf("categoryId" to 3L, "anchorTime" to -1L, "favoritesOnly" to true)
+                )
+            )
+        ).isEqualTo(AppDestination.Guide(3L, null, true))
+        assertThat(fillRoutePattern(AppRoutePatterns.SEARCH_DESTINATION, emptyMap()))
+            .isEqualTo(AppRoutePatterns.SEARCH)
+        assertThat(fillRoutePattern("search?query={query}", mapOf("query" to "a&b c")))
+            .isEqualTo("search?query=a%26b+c")
+    }
 }

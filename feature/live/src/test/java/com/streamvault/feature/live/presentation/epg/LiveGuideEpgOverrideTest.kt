@@ -54,3 +54,12 @@ class LiveGuideEpgOverrideTest {
         ).isEqualTo("Manual: News • External • news.xml")
     }
 }
+
+class LiveEpgSourceDisplayNameTest {
+    @Test
+    fun `playlist guide names are localized and others are left alone`() {
+        assertThat(liveEpgSourceDisplayName("Playlist EPG 2", "Guía de lista %1\$d")).isEqualTo("Guía de lista 2")
+        assertThat(liveEpgSourceDisplayName("My XMLTV", "Guía de lista %1\$d")).isEqualTo("My XMLTV")
+        assertThat(liveEpgSourceDisplayName("Playlist EPG x", "Guía de lista %1\$d")).isEqualTo("Playlist EPG x")
+    }
+}

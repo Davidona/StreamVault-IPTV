@@ -111,7 +111,8 @@ fun latestSettingsUpdateAction(
 
     val latestDownloaded = downloadState.status == SettingsUpdateDownloadStatus.DOWNLOADED &&
         downloadState.versionName == latestVersionName
-    if (latestDownloaded) {
+    // A downloaded APK of the version already running must not be offered for install again.
+    if (latestDownloaded && isUpdateAvailable) {
         return if (downloadState.installPermissionRequired) {
             SettingsUpdateActionState.INSTALL_PERMISSION_REQUIRED
         } else {

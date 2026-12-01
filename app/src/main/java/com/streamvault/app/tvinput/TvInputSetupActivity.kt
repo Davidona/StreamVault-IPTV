@@ -4,10 +4,24 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.media.tv.TvInputInfo
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.viewModels
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.tv.material3.Icon
+import com.streamvault.core.ui.design.LocalAppSpacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +32,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,9 +39,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextOverflow
+import com.streamvault.app.AppLanguage
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,12 +61,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.app.R
 import com.streamvault.app.MainActivity
 import com.streamvault.core.navigation.AppDestination
-import com.streamvault.core.ui.theme.ErrorColor
-import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
-import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.StreamVaultTheme
-import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.repository.ProviderRepository
@@ -66,6 +83,11 @@ class TvInputSetupActivity : ComponentActivity() {
 
     private val viewModel: TvInputSetupViewModel by viewModels()
 
+    override fun attachBaseContext(newBase: Context) {
+        // Follow the in-app language chosen in Settings, not only the system language.
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val inputId = intent.getStringExtra(TvInputInfo.EXTRA_INPUT_ID)
@@ -86,6 +108,9 @@ class TvInputSetupActivity : ComponentActivity() {
                         )
                     },
                     onRetry = { viewModel.retry() },
+                    onOpenSourcePicker = { viewModel.openSourcePicker() },
+                    onDismissSourcePicker = { viewModel.dismissSourcePicker() },
+                    onSelectSource = { viewModel.selectSource(it) },
                     onFinishSuccess = { resolvedInputId ->
                         setResult(
                             Activity.RESULT_OK,
@@ -112,15 +137,19 @@ class TvInputSetupActivity : ComponentActivity() {
 private fun TvInputSetupRoute(
     onOpenProviderSetup: () -> Unit,
     onRetry: () -> Unit,
+    onOpenSourcePicker: () -> Unit,
+    onDismissSourcePicker: () -> Unit,
+    onSelectSource: (Long) -> Unit,
     onFinishSuccess: (String) -> Unit,
     onFinishCanceled: () -> Unit,
     viewModel: TvInputSetupViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(uiState.status, uiState.inputId) {
+    LaunchedEffect(uiState.status, uiState.inputId, uiState.canChangeSource) {
         val resolvedInputId = uiState.inputId
-        if (uiState.status == TvInputSetupStatus.SUCCESS && resolvedInputId != null) {
+        // With several providers the screen stays open so the user can change the source.
+        if (uiState.status == TvInputSetupStatus.SUCCESS && resolvedInputId != null && !uiState.canChangeSource) {
             delay(350)
             onFinishSuccess(resolvedInputId)
         }
@@ -130,6 +159,10 @@ private fun TvInputSetupRoute(
         uiState = uiState,
         onOpenProviderSetup = onOpenProviderSetup,
         onRetry = onRetry,
+        onOpenSourcePicker = onOpenSourcePicker,
+        onDismissSourcePicker = onDismissSourcePicker,
+        onSelectSource = onSelectSource,
+        onDone = { uiState.inputId?.let(onFinishSuccess) },
         onCancel = onFinishCanceled
     )
 }
@@ -139,21 +172,48 @@ private fun TvInputSetupScreen(
     uiState: TvInputSetupUiState,
     onOpenProviderSetup: () -> Unit,
     onRetry: () -> Unit,
+    onOpenSourcePicker: () -> Unit,
+    onDismissSourcePicker: () -> Unit,
+    onSelectSource: (Long) -> Unit,
+    onDone: () -> Unit,
     onCancel: () -> Unit
 ) {
+    val primaryFocusRequester = remember { FocusRequester() }
+    val showPicker = uiState.pickerOpen && uiState.canChangeSource
+    BackHandler(enabled = showPicker, onBack = onDismissSourcePicker)
+    LaunchedEffect(uiState.status, uiState.canChangeSource, showPicker) {
+        // Initial focus goes to the primary CTA of the state that has one (and returns to it
+        // when the source list closes).
+        val hasPrimary = uiState.status == TvInputSetupStatus.NO_PROVIDER ||
+            uiState.status == TvInputSetupStatus.ERROR ||
+            (uiState.status == TvInputSetupStatus.SUCCESS && uiState.canChangeSource)
+        if (hasPrimary && !showPicker) {
+            runCatching { primaryFocusRequester.requestFocus() }
+        }
+    }
+    BrowseVisualStyle {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(AppColors.Canvas),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             shape = RoundedCornerShape(18.dp),
-            color = SurfaceElevated,
+            color = AppColors.Surface,
             modifier = Modifier
                 .fillMaxWidth(0.62f)
                 .padding(24.dp)
         ) {
+            if (showPicker) {
+                SourcePicker(
+                    providers = uiState.providers,
+                    selectedProviderId = uiState.selectedProviderId,
+                    onSelect = onSelectSource,
+                    onCancel = onDismissSourcePicker
+                )
+                return@Surface
+            }
             Column(
                 modifier = Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -168,7 +228,7 @@ private fun TvInputSetupScreen(
                         TvInputSetupStatus.IDLE -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_idle_title)
                     },
                     style = MaterialTheme.typography.headlineSmall,
-                    color = OnBackground,
+                    color = AppColors.TextPrimary,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
@@ -176,18 +236,20 @@ private fun TvInputSetupScreen(
                 Text(
                     text = when (uiState.status) {
                         TvInputSetupStatus.SCANNING -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_scanning_body)
-                        TvInputSetupStatus.SUCCESS -> uiState.message ?: androidx.compose.ui.res.stringResource(R.string.tv_input_setup_success_body)
+                        TvInputSetupStatus.SUCCESS -> uiState.providerName
+                        ?.let { androidx.compose.ui.res.stringResource(R.string.tv_input_setup_synced_format, it) }
+                        ?: androidx.compose.ui.res.stringResource(R.string.tv_input_setup_success_body)
                         TvInputSetupStatus.NO_PROVIDER -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_no_provider_body)
-                        TvInputSetupStatus.ERROR -> uiState.message ?: androidx.compose.ui.res.stringResource(R.string.tv_input_setup_error_body)
+                        TvInputSetupStatus.ERROR -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_error_body)
                         TvInputSetupStatus.IDLE -> androidx.compose.ui.res.stringResource(R.string.tv_input_setup_idle_body)
                     },
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = AppColors.TextSecondary,
                     textAlign = TextAlign.Center
                 )
 
                 if (uiState.status == TvInputSetupStatus.SCANNING) {
-                    CircularProgressIndicator(color = Primary)
+                    CircularProgressIndicator(color = AppColors.Brand)
                 }
 
                 if (uiState.providerName != null && uiState.status != TvInputSetupStatus.NO_PROVIDER) {
@@ -197,7 +259,7 @@ private fun TvInputSetupScreen(
                             uiState.providerName
                         ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Primary
+                        color = AppColors.Brand
                     )
                 }
 
@@ -205,43 +267,146 @@ private fun TvInputSetupScreen(
 
                 when (uiState.status) {
                     TvInputSetupStatus.NO_PROVIDER -> {
-                        Button(onClick = onOpenProviderSetup) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_open_setup))
+                        TvPrimaryButton(
+                            onClick = onOpenProviderSetup,
+                            modifier = Modifier.focusRequester(primaryFocusRequester)
+                        ) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_open_setup))
                         }
-                        Button(onClick = onRetry) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_try_scan_again))
+                        TvSecondaryButton(onClick = onRetry) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_try_scan_again))
                         }
-                        Button(onClick = onCancel) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
+                        TvTertiaryButton(onClick = onCancel) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
                         }
                     }
                     TvInputSetupStatus.ERROR -> {
-                        Text(
-                            text = uiState.message.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ErrorColor,
-                            textAlign = TextAlign.Center
-                        )
-                        Button(onClick = onRetry) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_retry_scan))
+                        TvPrimaryButton(
+                            onClick = onRetry,
+                            modifier = Modifier.focusRequester(primaryFocusRequester)
+                        ) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_retry_scan))
                         }
-                        Button(onClick = onCancel) {
-                            Text(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
+                        if (uiState.canChangeSource) {
+                            TvSecondaryButton(onClick = onOpenSourcePicker) {
+                                SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_change_source))
+                            }
+                        }
+                        TvTertiaryButton(onClick = onCancel) {
+                            SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.settings_cancel))
                         }
                     }
                     TvInputSetupStatus.SUCCESS -> {
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.tv_input_setup_success_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppColors.TextSecondary,
                             textAlign = TextAlign.Center
                         )
+                        if (uiState.canChangeSource) {
+                            TvPrimaryButton(
+                                onClick = onDone,
+                                modifier = Modifier.focusRequester(primaryFocusRequester)
+                            ) {
+                                SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_done))
+                            }
+                            TvSecondaryButton(onClick = onOpenSourcePicker) {
+                                SetupButtonLabel(androidx.compose.ui.res.stringResource(R.string.tv_input_setup_change_source))
+                            }
+                        }
                     }
                     else -> Unit
                 }
             }
         }
     }
+    }
+}
+
+@Composable
+private fun SourcePicker(
+    providers: List<TvInputSourceOption>,
+    selectedProviderId: Long?,
+    onSelect: (Long) -> Unit,
+    onCancel: () -> Unit
+) {
+    val spacing = LocalAppSpacing.current
+    val currentIndex = providers.indexOfFirst { it.id == selectedProviderId }.coerceAtLeast(0)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentIndex)
+    val currentRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        // The list's initial focus is the current provider, not the first row.
+        runCatching { currentRequester.requestFocus() }
+    }
+    val maxListHeight = Dp(LocalConfiguration.current.screenHeightDp * 0.45f)
+    Column(
+        modifier = Modifier.padding(spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(R.string.tv_input_setup_choose_source_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = AppColors.TextPrimary,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = maxListHeight),
+            verticalArrangement = Arrangement.spacedBy(spacing.xs)
+        ) {
+            itemsIndexed(providers, key = { _, option -> option.id }) { index, option ->
+                val isCurrent = option.id == selectedProviderId
+                TvSecondaryButton(
+                    onClick = { onSelect(option.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (index == currentIndex) Modifier.focusRequester(currentRequester) else Modifier)
+                ) {
+                    // The current source is marked by a check icon and a label, not by color.
+                    if (isCurrent) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null
+                        )
+                        Spacer(modifier = Modifier.width(spacing.xs))
+                    }
+                    androidx.tv.material3.Text(
+                        text = option.name,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (isCurrent) {
+                        Spacer(modifier = Modifier.width(spacing.xs))
+                        androidx.tv.material3.Text(
+                            text = stringResource(R.string.tv_input_setup_source_current),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+        TvTertiaryButton(onClick = onCancel) {
+            SetupButtonLabel(stringResource(R.string.settings_cancel))
+        }
+    }
+}
+
+@Composable
+private fun SetupButtonLabel(text: String) {
+    androidx.tv.material3.Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 @HiltViewModel
@@ -269,6 +434,29 @@ class TvInputSetupViewModel @Inject constructor(
         }
     }
 
+    fun openSourcePicker() {
+        val state = _uiState.value
+        val settled = state.status == TvInputSetupStatus.SUCCESS || state.status == TvInputSetupStatus.ERROR
+        if (settled && state.canChangeSource) _uiState.value = state.copy(pickerOpen = true)
+    }
+
+    fun dismissSourcePicker() {
+        _uiState.value = _uiState.value.copy(pickerOpen = false)
+    }
+
+    /** Stores the pick as the TV input's own provider (the active provider is untouched) and rescans. */
+    fun selectSource(providerId: Long) {
+        val state = _uiState.value
+        val inputId = state.inputId
+        if (inputId == null || state.providers.none { it.id == providerId }) return
+        if (providerId == state.selectedProviderId && state.status == TvInputSetupStatus.SUCCESS) {
+            dismissSourcePicker()
+            return
+        }
+        tvInputChannelSyncManager.setTvInputProvider(providerId)
+        scan(inputId)
+    }
+
     private fun scan(inputId: String) {
         viewModelScope.launch {
             _uiState.value = TvInputSetupUiState(
@@ -285,39 +473,51 @@ class TvInputSetupViewModel @Inject constructor(
                 return@launch
             }
 
-            var activeProvider = providerRepository.getActiveProvider().first()
-            if (activeProvider == null) {
-                val fallbackProvider = providers.first()
-                providerRepository.setActiveProvider(fallbackProvider.id)
-                activeProvider = fallbackProvider
-            }
+            // The active provider is the default; an explicit pick for the TV input overrides it.
+            // Nothing here switches the app's active provider.
+            val tvInputProvider = selectTvInputProvider(
+                activeProvider = providerRepository.getActiveProvider().first(),
+                pickedProviderId = tvInputChannelSyncManager.tvInputProviderId(),
+                providers = providers
+            ) ?: return@launch
+            val options = providers.map { TvInputSourceOption(it.id, it.name) }
 
             val syncResult = tvInputChannelSyncManager.refreshTvInputCatalogResult()
             syncResult.onSuccess {
                 _uiState.value = TvInputSetupUiState(
                     inputId = inputId,
                     status = TvInputSetupStatus.SUCCESS,
-                    providerName = activeProvider?.name,
-                    message = "Synced ${providers.size} configured provider(s). Android TV Live TV will use ${activeProvider?.name ?: "your active source"}."
+                    providerName = tvInputProvider.name,
+                    providers = options,
+                    selectedProviderId = tvInputProvider.id
                 )
-            }.onFailure { throwable ->
+            }.onFailure {
+                // The UI shows a localized generic message; raw exception text is not user-facing.
                 _uiState.value = TvInputSetupUiState(
                     inputId = inputId,
                     status = TvInputSetupStatus.ERROR,
-                    providerName = activeProvider?.name,
-                    message = throwable.message ?: "Unknown TV input sync error"
+                    providerName = tvInputProvider.name,
+                    providers = options,
+                    selectedProviderId = tvInputProvider.id
                 )
             }
         }
     }
 }
 
+data class TvInputSourceOption(val id: Long, val name: String)
+
 data class TvInputSetupUiState(
     val inputId: String? = null,
     val status: TvInputSetupStatus = TvInputSetupStatus.IDLE,
     val providerName: String? = null,
-    val message: String? = null
-)
+    val providers: List<TvInputSourceOption> = emptyList(),
+    val selectedProviderId: Long? = null,
+    val pickerOpen: Boolean = false
+) {
+    /** The source can only be changed when there is more than one provider to choose from. */
+    val canChangeSource: Boolean get() = providers.size >= 2
+}
 
 enum class TvInputSetupStatus {
     IDLE,

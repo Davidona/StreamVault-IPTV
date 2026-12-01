@@ -10,4 +10,27 @@
     <string name="player_trakt_failed">Trakt takibi başarısız oldu</string>
     <string name="player_trakt_sent">Trakt hizmetine gönderildi</string>
     <string name="player_recording_exact_alarm_required">Android ayarlarında StreamVault için alarmlara ve hatırlatıcılara izin verin, ardından kaydı tekrar deneyin.</string>
+    <string name="player_conn_zap_title">Kayıt tek bağlantınızı kullanıyor</string>
+    <string name="player_conn_zap_title_limit">Kayıt bağlantı sınırınızı kullanıyor</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Kaydediliyor: %1$s. Hesabınız %2$d bağlantıya izin veriyor, bu yüzden %3$s kanalını izlemek kaydı durdurur.</item>
+        <item quantity="other">Kaydediliyor: %1$s. Hesabınız %2$d bağlantıya izin veriyor, bu yüzden %3$s kanalını izlemek kaydı durdurur.</item>
+    </plurals>
+    <string name="player_conn_stay">%1$s kanalında kal</string>
+    <string name="player_conn_zap_switch">Geç ve kaydı durdur</string>
+    <string name="player_conn_record_title">Başka bir kanal bağlantınızı kullanıyor</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Hesabınız %1$d bağlantıya izin veriyor ve %2$s kanalını izliyorsunuz. %3$s kanalını kaydetmek için oynatıcının ona geçmesi gerekir.</item>
+        <item quantity="other">Hesabınız %1$d bağlantıya izin veriyor ve %2$s kanalını izliyorsunuz. %3$s kanalını kaydetmek için oynatıcının ona geçmesi gerekir.</item>
+    </plurals>
+    <string name="player_conn_record_switch">%1$s kanalına geç ve kaydet</string>
+    <string name="player_conn_cancel">İptal</string>
+    <string name="player_conn_sched_title">%1$s kaydı başlıyor</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Hesabınız %1$d bağlantıya izin veriyor ve %2$s kanalını izliyorsunuz. Kaydetmek için %3$s kanalına geçin veya izlemeye devam edip bu kaydı atlayın.</item>
+        <item quantity="other">Hesabınız %1$d bağlantıya izin veriyor ve %2$s kanalını izliyorsunuz. Kaydetmek için %3$s kanalına geçin veya izlemeye devam edip bu kaydı atlayın.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">%1$s izlemeye devam et</string>
+    <string name="player_conn_sched_countdown">%1$d sn sonra geçilecek</string>
+    <string name="player_conn_other_channel">başka bir kanal</string>
 </resources>

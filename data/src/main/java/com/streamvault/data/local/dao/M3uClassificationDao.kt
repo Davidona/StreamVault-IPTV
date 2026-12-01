@@ -8,7 +8,7 @@ import com.streamvault.data.local.entity.M3uCategoryClassificationRuleEntity
 import com.streamvault.data.local.entity.M3uClassificationOverrideEntity
 
 @Dao
-interface M3uClassificationDao {
+interface M3uClassificationDao : M3uIdentityRekeyQueries {
     @Query("SELECT * FROM m3u_classification_overrides WHERE provider_id = :providerId")
     suspend fun getOverrides(providerId: Long): List<M3uClassificationOverrideEntity>
 

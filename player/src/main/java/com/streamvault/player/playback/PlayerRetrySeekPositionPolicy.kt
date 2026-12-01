@@ -1,6 +1,7 @@
 package com.streamvault.player.playback
 
 import androidx.media3.common.C
+import com.streamvault.domain.model.PlaybackContentKind
 
 internal fun resolveRetrySeekPositionMs(
     category: PlaybackErrorCategory,
@@ -8,11 +9,13 @@ internal fun resolveRetrySeekPositionMs(
     currentPositionMs: Long?,
     durationMs: Long?,
     isCurrentMediaItemLive: Boolean,
-    playbackStarted: Boolean
+    playbackStarted: Boolean,
+    playbackContentKind: PlaybackContentKind = PlaybackContentKind.UNKNOWN
 ): Long? {
     val positionMs = currentPositionMs?.takeIf { it > 0L } ?: return null
     if (category == PlaybackErrorCategory.LIVE_WINDOW) return null
     if (isCurrentMediaItemLive) return null
+    if (isOnDemandMpegTs(resolvedStreamType, playbackContentKind)) return positionMs.takeIf { playbackStarted }
 
     return when (resolvedStreamType) {
         ResolvedStreamType.PROGRESSIVE -> positionMs.takeIf { playbackStarted }
@@ -24,6 +27,22 @@ internal fun resolveRetrySeekPositionMs(
         ResolvedStreamType.RTSP -> null
     }
 }
+
+/**
+ * True when a re-prepare of the current source should restore the playback position. A movie or episode served
+ * as a `.ts` file resolves to [ResolvedStreamType.MPEG_TS_LIVE] but is a finite, seekable file.
+ */
+internal fun preservesPositionOnReprepare(
+    resolvedStreamType: ResolvedStreamType,
+    playbackContentKind: PlaybackContentKind
+): Boolean = resolvedStreamType == ResolvedStreamType.PROGRESSIVE ||
+    isOnDemandMpegTs(resolvedStreamType, playbackContentKind)
+
+private fun isOnDemandMpegTs(
+    resolvedStreamType: ResolvedStreamType,
+    playbackContentKind: PlaybackContentKind
+): Boolean = resolvedStreamType == ResolvedStreamType.MPEG_TS_LIVE &&
+    playbackContentKind == PlaybackContentKind.ON_DEMAND
 
 internal fun resolveRetryAttemptAfterReady(
     currentAttempt: Int,

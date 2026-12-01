@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Engedélyezd az ébresztéseket és emlékeztetőket a StreamVault számára az Android beállításaiban, majd próbáld újra a felvételt.</string>
+    <string name="player_conn_zap_title">A felvétel az egyetlen kapcsolatodat használja</string>
+    <string name="player_conn_zap_title_limit">A felvétel a kapcsolatkorlátodat használja</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Felvétel folyamatban: %1$s. A fiókod %2$d kapcsolatot engedélyez, ezért a(z) %3$s nézése leállítaná a felvételt.</item>
+        <item quantity="other">Felvétel folyamatban: %1$s. A fiókod %2$d kapcsolatot engedélyez, ezért a(z) %3$s nézése leállítaná a felvételt.</item>
+    </plurals>
+    <string name="player_conn_stay">Maradás: %1$s</string>
+    <string name="player_conn_zap_switch">Váltás és felvétel leállítása</string>
+    <string name="player_conn_record_title">Egy másik csatorna használja a kapcsolatodat</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">A fiókod %1$d kapcsolatot engedélyez, és most a(z) %2$s csatornát nézed. A(z) %3$s felvételéhez a lejátszónak át kell váltania rá.</item>
+        <item quantity="other">A fiókod %1$d kapcsolatot engedélyez, és most a(z) %2$s csatornát nézed. A(z) %3$s felvételéhez a lejátszónak át kell váltania rá.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Váltás: %1$s, és felvétel</string>
+    <string name="player_conn_cancel">Mégse</string>
+    <string name="player_conn_sched_title">Elindul a(z) %1$s felvétele</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">A fiókod %1$d kapcsolatot engedélyez, és most a(z) %2$s csatornát nézed. Válts a(z) %3$s csatornára a felvételhez, vagy nézd tovább, és hagyd ki ezt a felvételt.</item>
+        <item quantity="other">A fiókod %1$d kapcsolatot engedélyez, és most a(z) %2$s csatornát nézed. Válts a(z) %3$s csatornára a felvételhez, vagy nézd tovább, és hagyd ki ezt a felvételt.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Tovább nézem: %1$s</string>
+    <string name="player_conn_sched_countdown">Váltás %1$d mp múlva</string>
+    <string name="player_conn_other_channel">másik csatorna</string>
 </resources>

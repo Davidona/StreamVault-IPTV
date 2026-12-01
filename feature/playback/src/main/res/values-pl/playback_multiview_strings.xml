@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Poważna</string>
     <string name="multiview_thermal_critical">Krytyczny</string>
     <string name="multiview_low_memory_warning">Ciśnienie pamięci jest wysokie. Dodatkowe gniazda pozostają w trybie gotowości do czasu ustabilizowania się odtwarzania.</string>
+    <string name="multiview_controls_title">Sterowanie podzielonym ekranem</string>
+    <string name="multiview_standby_active">Tryb gotowości aktywny</string>
+    <string name="multiview_presets_heading">Ustawienia wstępne</string>
+    <string name="multiview_preset_label_count">Ustawienie %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Wybierz kategorię, a następnie kanał</string>
+    <string name="multiview_search_categories_hint">Szukaj kategorii…</string>
+    <string name="multiview_search_channels_hint">Szukaj kanałów…</string>
+    <string name="multiview_no_categories">Nie znaleziono kategorii</string>
+    <string name="multiview_no_channels">Nie znaleziono kanałów</string>
+    <string name="multiview_replace_back">Wstecz</string>
+    <string name="multiview_held_provider_limit">Wstrzymano z powodu limitu połączeń dostawcy (maks. strumieni: %1$d).</string>
+    <string name="multiview_held_device_policy">Wstrzymano przez zasadę „%1$s” dla tej klasy urządzenia.</string>
+    <string name="multiview_throttled_thermal">Z powodu przegrzania podzielony ekran zostawił dodatkowe miejsca w trybie gotowości.</string>
+    <string name="multiview_throttled_load">Długotrwałe obciążenie zmusiło podzielony ekran do ograniczenia aktywnych dekoderów na tym urządzeniu.</string>
+    <string name="multiview_reco_thermal">Urządzenie jest przegrzane. Pozostaw podzielony ekran w trybie „%1$s” i ogranicz aktywne odtwarzanie do %2$d miejsc.</string>
+    <string name="multiview_reco_load">Obciążenie dekodowaniem jest stale wysokie. Miejsca w trybie gotowości chronią słabsze urządzenia Android TV przed przycinaniem.</string>
+    <string name="multiview_reco_stabilizing">Odtwarzanie się stabilizuje. Podzielony ekran przywróci więcej aktywnych miejsc, gdy ustaną pominięte klatki i buforowanie.</string>
+    <string name="multiview_reco_healthy">Telemetria jest w porządku. To urządzenie radzi sobie z bieżącym obciążeniem podzielonego ekranu.</string>
+    <string name="multiview_tier_low">Niska</string>
+    <string name="multiview_tier_mid">Średnia</string>
+    <string name="multiview_tier_high">Wysoka</string>
 </resources>

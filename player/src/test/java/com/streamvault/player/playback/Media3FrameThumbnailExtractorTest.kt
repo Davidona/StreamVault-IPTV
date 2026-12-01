@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment
 class Media3FrameThumbnailExtractorTest {
 
     @Test
-    fun `loads one bucket once and closes the extraction session`() = runTest {
+    fun `loads one bucket once and closes the extraction session when idle`() = runTest {
         val expectedBitmap = Bitmap.createBitmap(800, 400, Bitmap.Config.ARGB_8888)
         val sessionFactory = RecordingFrameThumbnailSessionFactory(expectedBitmap)
         val extractor = Media3FrameThumbnailExtractor(
@@ -40,7 +40,36 @@ class Media3FrameThumbnailExtractorTest {
         assertThat(first.height).isEqualTo(240)
         assertThat(sessionFactory.createCount).isEqualTo(1)
         assertThat(sessionFactory.sessions.single().positions).containsExactly(10_000L)
+        assertThat(sessionFactory.sessions.single().closeCount).isEqualTo(0)
+
+        extractor.closeIdleSession()
+
         assertThat(sessionFactory.sessions.single().closeCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `scrubbing across buckets reuses one extraction session`() = runTest {
+        val sessionFactory = RecordingFrameThumbnailSessionFactory(Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888))
+        val extractor = Media3FrameThumbnailExtractor(
+            context = RuntimeEnvironment.getApplication(),
+            okHttpClient = OkHttpClient(),
+            sessionFactory = sessionFactory
+        )
+        val request = FrameThumbnailRequest(
+            streamInfo = StreamInfo(
+                url = "https://example.test/episode.mkv",
+                streamType = StreamType.PROGRESSIVE
+            ),
+            isLive = false
+        )
+
+        extractor.loadFrame(request, positionMs = 10_000L)
+        extractor.loadFrame(request, positionMs = 20_000L)
+        extractor.loadFrame(request, positionMs = 35_000L)
+
+        assertThat(sessionFactory.createCount).isEqualTo(1)
+        assertThat(sessionFactory.sessions.single().positions).containsExactly(10_000L, 20_000L, 30_000L).inOrder()
+        assertThat(sessionFactory.sessions.single().closeCount).isEqualTo(0)
     }
 
     @Test

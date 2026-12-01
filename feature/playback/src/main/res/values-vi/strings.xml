@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Cho phép báo thức và lời nhắc cho StreamVault trong phần cài đặt Android, rồi thử ghi lại.</string>
+    <string name="player_conn_zap_title">Bản ghi đang dùng kết nối duy nhất của bạn</string>
+    <string name="player_conn_zap_title_limit">Bản ghi đang dùng giới hạn kết nối của bạn</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="other">Đang ghi: %1$s. Tài khoản của bạn cho phép %2$d kết nối, nên xem %3$s sẽ dừng bản ghi.</item>
+    </plurals>
+    <string name="player_conn_stay">Ở lại %1$s</string>
+    <string name="player_conn_zap_switch">Chuyển và dừng ghi</string>
+    <string name="player_conn_record_title">Kênh khác đang dùng kết nối của bạn</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="other">Tài khoản của bạn cho phép %1$d kết nối và bạn đang xem %2$s. Để ghi %3$s, trình phát phải chuyển sang kênh đó.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Chuyển sang %1$s và ghi</string>
+    <string name="player_conn_cancel">Hủy</string>
+    <string name="player_conn_sched_title">Sắp bắt đầu ghi %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="other">Tài khoản của bạn cho phép %1$d kết nối và bạn đang xem %2$s. Hãy chuyển sang %3$s để ghi, hoặc tiếp tục xem và bỏ qua bản ghi này.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Tiếp tục xem %1$s</string>
+    <string name="player_conn_sched_countdown">Chuyển sau %1$d giây</string>
+    <string name="player_conn_other_channel">kênh khác</string>
 </resources>

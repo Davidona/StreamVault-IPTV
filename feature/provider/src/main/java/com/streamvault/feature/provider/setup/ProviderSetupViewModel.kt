@@ -1,5 +1,6 @@
 package com.streamvault.feature.provider.setup
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.provider.pairing.ProviderQrPairingManager
@@ -40,7 +41,9 @@ import com.streamvault.domain.usecase.StalkerProviderSetupCommand
 import com.streamvault.domain.usecase.ValidateAndAddProvider
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
 import com.streamvault.domain.usecase.XtreamProviderSetupCommand
+import com.streamvault.feature.provider.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +54,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ProviderSetupViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context,
     private val providerRepository: ProviderRepository,
     private val combinedM3uRepository: CombinedM3uRepository,
     private val validateAndAddProvider: ValidateAndAddProvider,
@@ -74,11 +78,15 @@ class ProviderSetupViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ProviderSetupState())
     val uiState: StateFlow<ProviderSetupState> = _uiState.asStateFlow()
-    private val _knownLocalM3uUrls = MutableStateFlow<Set<String>>(emptySet())
-    val knownLocalM3uUrls: StateFlow<Set<String>> = _knownLocalM3uUrls.asStateFlow()
+    // null until the saved providers have loaded: cleanup must never run without an
+    // authoritative set of files that saved providers still reference.
+    private val _knownLocalM3uUrls = MutableStateFlow<Set<String>?>(null)
+    val knownLocalM3uUrls: StateFlow<Set<String>?> = _knownLocalM3uUrls.asStateFlow()
     val pairingState: StateFlow<ProviderQrPairingState> = providerQrPairingManager.state
     private var jellyfinQuickConnectJob: kotlinx.coroutines.Job? = null
     private var stalkerSetupJob: kotlinx.coroutines.Job? = null
+    // Xtream, M3U and Jellyfin (password) connect/sync job, so the user can cancel it.
+    private var providerSetupJob: kotlinx.coroutines.Job? = null
     private var pendingStalkerCommand: StalkerProviderSetupCommand? = null
 
     init {
@@ -116,7 +124,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is DomainResult.Error -> {
                     _uiState.update {
-                        it.copy(error = "Drive sign-in unavailable: ${request.message}")
+                        it.copy(error = appContext.getString(R.string.setup_drive_signin_unavailable, request.message))
                     }
                 }
                 is DomainResult.Loading -> Unit
@@ -210,7 +218,7 @@ class ProviderSetupViewModel @Inject constructor(
                 is DomainResult.Success -> Unit
                 is DomainResult.Error -> {
                     _uiState.update {
-                        it.copy(error = "Drive sign-in failed: ${signIn.message}")
+                        it.copy(error = appContext.getString(R.string.setup_drive_signin_failed, signIn.message))
                     }
                 }
                 is DomainResult.Loading -> Unit
@@ -224,7 +232,7 @@ class ProviderSetupViewModel @Inject constructor(
                 it.copy(
                     isImportingBackup = true,
                     driveBackupOptions = emptyList(),
-                    syncProgress = "Downloading from Drive...",
+                    syncProgress = appContext.getString(R.string.setup_drive_downloading),
                     validationError = null,
                     error = null,
                     pendingDriveCredentials = null
@@ -238,7 +246,7 @@ class ProviderSetupViewModel @Inject constructor(
                                 isImportingBackup = false,
                                 syncProgress = null,
                                 pendingDriveCredentials = null,
-                                error = "Drive pull failed: no backups found",
+                                error = appContext.getString(R.string.setup_drive_pull_no_backups),
                             )
                         }
                     } else if (listResult.data.size > 1) {
@@ -260,7 +268,7 @@ class ProviderSetupViewModel @Inject constructor(
                             syncProgress = null,
                             driveBackupOptions = emptyList(),
                             pendingDriveCredentials = null,
-                            error = "Drive pull failed: ${listResult.message}"
+                            error = appContext.getString(R.string.setup_drive_pull_failed, listResult.message)
                         )
                     }
                 }
@@ -275,7 +283,7 @@ class ProviderSetupViewModel @Inject constructor(
                 it.copy(
                     isImportingBackup = true,
                     driveBackupOptions = emptyList(),
-                    syncProgress = "Downloading from Drive...",
+                    syncProgress = appContext.getString(R.string.setup_drive_downloading),
                     validationError = null,
                     error = null,
                     pendingDriveCredentials = null,
@@ -313,7 +321,7 @@ class ProviderSetupViewModel @Inject constructor(
                             syncProgress = null,
                             driveBackupOptions = emptyList(),
                             pendingDriveCredentials = null,
-                            error = "Drive pull failed: ${pullResult.message}"
+                            error = appContext.getString(R.string.setup_drive_pull_failed, pullResult.message)
                         )
                     }
                 }
@@ -499,7 +507,7 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     stalkerTransportChallenge = null,
-                    error = "The provider certificate could not be read safely. Check the address and try again."
+                    error = appContext.getString(R.string.setup_error_certificate_unreadable)
                 )
             }
             pendingStalkerCommand = null
@@ -571,7 +579,7 @@ class ProviderSetupViewModel @Inject constructor(
         stalkerSetupJob?.cancel()
         stalkerSetupJob = viewModelScope.launch {
             _uiState.update {
-                it.copy(isLoading = true, validationError = null, syncProgress = "Connecting...")
+                it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting))
             }
             when (val result = validateAndAddProvider.loginStalker(
                 command,
@@ -641,7 +649,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = ProviderSetupErrorMessages.stalker(result),
+                            error = ProviderSetupErrorMessages.stalker(appContext, result),
                             validationError = null,
                             syncProgress = null
                         )
@@ -669,8 +677,9 @@ class ProviderSetupViewModel @Inject constructor(
             )
         }
 
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = "Connecting...") }
+        providerSetupJob?.cancel()
+        providerSetupJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
             when (val result = validateAndAddProvider.loginXtream(
@@ -727,7 +736,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = "A transport warning was returned for a non-Stalker provider.",
+                            error = appContext.getString(R.string.setup_error_transport_warning_non_stalker),
                             validationError = null,
                             syncProgress = null
                         )
@@ -737,7 +746,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = ProviderSetupErrorMessages.xtream(result),
+                            error = ProviderSetupErrorMessages.xtream(appContext, result),
                             validationError = null,
                             syncProgress = null
                         )
@@ -760,13 +769,14 @@ class ProviderSetupViewModel @Inject constructor(
 
         if (url.isBlank()) {
             _uiState.update {
-                it.copy(validationError = if (_uiState.value.m3uTab == 0) "Please enter M3U URL" else "Please select a file")
+                it.copy(validationError = if (_uiState.value.m3uTab == 0) appContext.getString(R.string.setup_error_enter_m3u_url) else appContext.getString(R.string.setup_error_select_file))
             }
             return
         }
 
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = "Validating...") }
+        providerSetupJob?.cancel()
+        providerSetupJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_validating)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
             when (val result = validateAndAddProvider.addM3u(
@@ -848,7 +858,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = "A transport warning was returned for a non-Stalker provider.",
+                            error = appContext.getString(R.string.setup_error_transport_warning_non_stalker),
                             validationError = null,
                             syncProgress = null
                         )
@@ -858,7 +868,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = ProviderSetupErrorMessages.m3u(result),
+                            error = ProviderSetupErrorMessages.m3u(appContext, result),
                             validationError = null,
                             syncProgress = null
                         )
@@ -884,8 +894,9 @@ class ProviderSetupViewModel @Inject constructor(
             )
         }
 
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = "Connecting...") }
+        providerSetupJob?.cancel()
+        providerSetupJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
             when (val result = validateAndAddProvider.loginJellyfin(
@@ -935,7 +946,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = "A transport warning was returned for a non-Stalker provider.",
+                            error = appContext.getString(R.string.setup_error_transport_warning_non_stalker),
                             validationError = null,
                             syncProgress = null
                         )
@@ -945,7 +956,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = ProviderSetupErrorMessages.jellyfin(result),
+                            error = ProviderSetupErrorMessages.jellyfin(appContext, result),
                             validationError = null,
                             syncProgress = null
                         )
@@ -971,7 +982,7 @@ class ProviderSetupViewModel @Inject constructor(
 
         jellyfinQuickConnectJob?.cancel()
         jellyfinQuickConnectJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = "Connecting...") }
+            _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
             when (val result = validateAndAddProvider.loginJellyfinQuickConnect(
@@ -982,7 +993,7 @@ class ProviderSetupViewModel @Inject constructor(
                 ),
                 onCode = { code ->
                     _uiState.update {
-                        it.copy(jellyfinQuickConnectCode = code, syncProgress = "Waiting for approval on your Jellyfin server...", isLoading = false)
+                        it.copy(jellyfinQuickConnectCode = code, syncProgress = appContext.getString(R.string.setup_jellyfin_waiting_approval), isLoading = false)
                     }
                 },
                 onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
@@ -1024,7 +1035,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = "A transport warning was returned for a non-Stalker provider.",
+                            error = appContext.getString(R.string.setup_error_transport_warning_non_stalker),
                             validationError = null,
                             syncProgress = null
                         )
@@ -1034,7 +1045,7 @@ class ProviderSetupViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = ProviderSetupErrorMessages.jellyfin(result),
+                            error = ProviderSetupErrorMessages.jellyfin(appContext, result),
                             validationError = null,
                             syncProgress = null
                         )
@@ -1042,6 +1053,19 @@ class ProviderSetupViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Cancels whichever connect/sync job is running for the current setup (Xtream, M3U,
+     * Jellyfin password, Jellyfin Quick Connect or Stalker) and closes the progress dialog.
+     */
+    fun cancelProviderSetup() {
+        providerSetupJob?.cancel()
+        providerSetupJob = null
+        if (jellyfinQuickConnectJob != null || _uiState.value.jellyfinQuickConnectCode.isNotBlank()) {
+            cancelJellyfinQuickConnect()
+        }
+        cancelStalkerSetup()
     }
 
     fun cancelJellyfinQuickConnect() {
@@ -1062,7 +1086,7 @@ class ProviderSetupViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    syncProgress = "Reading backup...",
+                    syncProgress = appContext.getString(R.string.setup_reading_backup),
                     validationError = null,
                     error = null,
                     pendingDriveCredentials = if (preserveDriveCredentials) {
@@ -1078,7 +1102,7 @@ class ProviderSetupViewModel @Inject constructor(
                     is InspectBackupResult.Error -> state.copy(
                         syncProgress = null,
                         pendingDriveCredentials = null,
-                        error = "Import failed: ${result.message}"
+                        error = appContext.getString(R.string.setup_import_failed, result.message)
                     )
 
                     is InspectBackupResult.Success -> state.copy(
@@ -1145,7 +1169,7 @@ class ProviderSetupViewModel @Inject constructor(
                 !plan.importPlaybackHistory && !plan.importMultiViewPresets && !plan.importRecordingSchedules &&
                 !plan.importStremioAddons
             ) {
-                return@update state.copy(error = "Select at least one section to import")
+                return@update state.copy(error = appContext.getString(R.string.setup_import_select_section))
             }
             capturedUri = state.pendingBackupUri
             capturedPlan = plan
@@ -1160,13 +1184,15 @@ class ProviderSetupViewModel @Inject constructor(
         val plan = capturedPlan ?: return
         viewModelScope.launch {
             val result = importBackup.confirm(ImportBackupCommand(uriString, plan))
-            val completed = (result as? ImportBackupResult.Success)
-                ?.result
-                ?.outcome == BackupRestoreOutcome.COMPLETE
+            val outcome = (result as? ImportBackupResult.Success)?.result?.outcome
+            // Same predicate as the Settings restore path: WAITING_FOR_SYNC is a committed restore
+            // whose references resolve after the provider syncs, so Drive passwords must be applied.
+            val completed = outcome == BackupRestoreOutcome.COMPLETE ||
+                outcome == BackupRestoreOutcome.WAITING_FOR_SYNC
             if (completed) {
                 applyPendingDriveCredentials()
             }
-            val hasProviders = if (result is ImportBackupResult.Success) {
+            val hasProviders = if (completed) {
                 providerRepository.getProviders().first().isNotEmpty()
             } else {
                 false
@@ -1180,9 +1206,13 @@ class ProviderSetupViewModel @Inject constructor(
                     backupImportPlan = if (completed) BackupImportPlan() else state.backupImportPlan,
                     backupImportSuccess = hasProviders,
                     error = if (result is ImportBackupResult.Error) {
-                        "Import failed: ${result.message}"
+                        appContext.getString(R.string.setup_import_failed, result.message)
+                    } else if (!completed) {
+                        // PARTIAL / FAILED_BEFORE_COMMIT: stay on this screen with the preview and
+                        // pending Drive credentials kept so the user can retry the restore.
+                        (result as ImportBackupResult.Success).importedSummary
                     } else if (!hasProviders) {
-                        "Backup imported, but it did not add any providers."
+                        appContext.getString(R.string.setup_import_no_providers)
                     } else {
                         null
                     }

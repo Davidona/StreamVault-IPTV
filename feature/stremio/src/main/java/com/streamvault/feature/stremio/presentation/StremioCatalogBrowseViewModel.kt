@@ -313,6 +313,9 @@ class StremioCatalogBrowseViewModel @Inject constructor(
 
     suspend fun verifyParentalPin(pin: String): Boolean = parentalAccess.verifyPin(pin)
 
+    suspend fun explainRejectedParentalPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        parentalAccess.explainRejectedPin()
+
     fun unlockCatalog(key: StremioCatalogRowKey) {
         val row = _state.value.rows.firstOrNull { it.key == key } ?: return
         if (!row.isLocked) {

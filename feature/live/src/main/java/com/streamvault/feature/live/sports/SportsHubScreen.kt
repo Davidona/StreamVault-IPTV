@@ -650,9 +650,9 @@ private fun SportsFixture(event: SportsEvent, featured: Boolean, modifier: Modif
             Text(event.title, fontSize = if (featured) 20.sp else 15.sp,
                 fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
-            event.session?.let {
-                Text(it, fontSize = 11.sp, color = BrowseColors.TextSecondary, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
+            event.session?.let { session ->
+                Text(session.localizedLabel(), style = MaterialTheme.typography.bodyMedium,
+                    color = BrowseColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

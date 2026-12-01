@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Severă</string>
     <string name="multiview_thermal_critical">Critic</string>
     <string name="multiview_low_memory_warning">Presiunea memoriei este mare. Sloturile suplimentare rămân în standby până când redarea se stabilizează.</string>
+    <string name="multiview_controls_title">Comenzi pentru ecran divizat</string>
+    <string name="multiview_standby_active">Standby activ</string>
+    <string name="multiview_presets_heading">Presetări</string>
+    <string name="multiview_preset_label_count">Presetarea %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Alegeți o categorie, apoi un canal</string>
+    <string name="multiview_search_categories_hint">Căutați categorii…</string>
+    <string name="multiview_search_channels_hint">Căutați canale…</string>
+    <string name="multiview_no_categories">Nu s-a găsit nicio categorie</string>
+    <string name="multiview_no_channels">Nu s-a găsit niciun canal</string>
+    <string name="multiview_replace_back">Înapoi</string>
+    <string name="multiview_held_provider_limit">Reținut din cauza limitei de conexiuni a furnizorului (fluxuri max.: %1$d).</string>
+    <string name="multiview_held_device_policy">Reținut de politica „%1$s” pentru acest nivel de dispozitiv.</string>
+    <string name="multiview_throttled_thermal">Încălzirea excesivă a forțat ecranul divizat să țină sloturile suplimentare în standby.</string>
+    <string name="multiview_throttled_load">Încărcarea susținută a forțat ecranul divizat să reducă decodoarele active de pe acest dispozitiv.</string>
+    <string name="multiview_reco_thermal">Dispozitivul este supraîncălzit. Păstrați ecranul divizat în modul „%1$s” și limitați redarea activă la %2$d sloturi.</string>
+    <string name="multiview_reco_load">Încărcarea susținută de decodare este mare. Sloturile în standby protejează dispozitivele Android TV mai slabe de sacadări.</string>
+    <string name="multiview_reco_stabilizing">Redarea se stabilizează. Ecranul divizat va restabili mai multe sloturi active când cadrele pierdute și încărcarea în memoria tampon se vor calma.</string>
+    <string name="multiview_reco_healthy">Telemetria este în regulă. Acest dispozitiv poate face față încărcării actuale a ecranului divizat.</string>
+    <string name="multiview_tier_low">Scăzut</string>
+    <string name="multiview_tier_mid">Mediu</string>
+    <string name="multiview_tier_high">Ridicat</string>
 </resources>

@@ -14,6 +14,8 @@ class SettingsDesignTokensTest {
             val pairs = listOf(
                 "textPrimary/surface" to settingsContrastRatio(palette.textPrimary, palette.surface),
                 "textPrimary/surfaceElevated" to settingsContrastRatio(palette.textPrimary, palette.surfaceElevated),
+                "textSecondary/surfaceElevated" to settingsContrastRatio(palette.textSecondary, palette.surfaceElevated),
+                "textSecondary/canvas" to settingsContrastRatio(palette.textSecondary, palette.canvas),
                 "textPrimary/surfaceEmphasis" to settingsContrastRatio(palette.textPrimary, palette.surfaceEmphasis),
                 "textSecondary/surface" to settingsContrastRatio(palette.textSecondary, palette.surface),
                 "textPrimary/surfaceAccent" to settingsContrastRatio(palette.textPrimary, palette.surfaceAccent),
@@ -26,6 +28,25 @@ class SettingsDesignTokensTest {
             pairs.forEach { (name, ratio) ->
                 println("$theme $name $ratio")
                 assertWithMessage("$theme $name").that(ratio).isAtLeast(if (name.startsWith("focus")) 3.0 else 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun `switch states retain contrast on settings rows across palettes`() {
+        val themes = listOf("classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
+        themes.forEach { theme ->
+            val palette = AppPalette.forTheme(theme)
+            val pairs = listOf(
+                "brandStrong/surfaceElevated" to settingsContrastRatio(palette.brandStrong, palette.surfaceElevated),
+                "brandStrong/surfaceAccent" to settingsContrastRatio(palette.brandStrong, palette.surfaceAccent),
+                "textSecondary/surfaceElevated" to settingsContrastRatio(palette.textSecondary, palette.surfaceElevated),
+                "textSecondary/surfaceAccent" to settingsContrastRatio(palette.textSecondary, palette.surfaceAccent),
+                "canvas/brandStrong" to settingsContrastRatio(palette.canvas, palette.brandStrong),
+                "canvas/textSecondary" to settingsContrastRatio(palette.canvas, palette.textSecondary),
+            )
+            pairs.forEach { (name, ratio) ->
+                assertWithMessage("$theme $name").that(ratio).isAtLeast(3.0)
             }
         }
     }

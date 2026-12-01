@@ -97,8 +97,8 @@ internal object SportsProviderEventMatcher {
         val providerSession = providerEvent.session?.let(SportsTextNormalizer::normalize)
             ?.takeIf(String::isNotBlank)
             ?: providerEvent.title?.let { SportsEventParser.extractSession(it, providerSport) }
-                ?.let(SportsTextNormalizer::normalize)?.takeIf(String::isNotBlank)
-        val localSession = localEvent.session?.let(SportsTextNormalizer::normalize)?.takeIf(String::isNotBlank)
+                ?.identityCode?.takeIf(String::isNotBlank)
+        val localSession = localEvent.session?.identityCode?.takeIf(String::isNotBlank)
         if (providerSession != null && localSession != null && providerSession != localSession) return null
 
         val timeSignal = providerEvent.eventStart?.let { kickoffAgreement(it, localEvent) }

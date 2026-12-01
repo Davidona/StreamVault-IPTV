@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Vážny</string>
     <string name="multiview_thermal_critical">Kritický</string>
     <string name="multiview_low_memory_warning">Pamäť je silne zaťažená. Ďalšie pozície zostanú v pohotovosti, kým sa prehrávanie nestabilizuje.</string>
+    <string name="multiview_controls_title">Ovládanie rozdelenej obrazovky</string>
+    <string name="multiview_standby_active">Pohotovostný režim je aktívny</string>
+    <string name="multiview_presets_heading">Predvoľby</string>
+    <string name="multiview_preset_label_count">Predvoľba %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Vyberte kategóriu a potom kanál</string>
+    <string name="multiview_search_categories_hint">Hľadať kategórie…</string>
+    <string name="multiview_search_channels_hint">Hľadať kanály…</string>
+    <string name="multiview_no_categories">Nenašli sa žiadne kategórie</string>
+    <string name="multiview_no_channels">Nenašli sa žiadne kanály</string>
+    <string name="multiview_replace_back">Späť</string>
+    <string name="multiview_held_provider_limit">Pozastavené kvôli limitu pripojení poskytovateľa (max. streamov: %1$d).</string>
+    <string name="multiview_held_device_policy">Pozastavené zásadou „%1$s“ pre túto triedu zariadenia.</string>
+    <string name="multiview_throttled_thermal">Kvôli prehriatiu rozdelená obrazovka ponechala ďalšie miesta v pohotovostnom režime.</string>
+    <string name="multiview_throttled_load">Trvalé zaťaženie prinútilo rozdelenú obrazovku znížiť počet aktívnych dekodérov v tomto zariadení.</string>
+    <string name="multiview_reco_thermal">Zariadenie je tepelne zaťažené. Ponechajte rozdelenú obrazovku v režime „%1$s“ a obmedzte aktívne prehrávanie na %2$d miest.</string>
+    <string name="multiview_reco_load">Trvalé zaťaženie dekódovania je vysoké. Miesta v pohotovosti ochránia slabšie zariadenia Android TV pred sekaním.</string>
+    <string name="multiview_reco_stabilizing">Prehrávanie sa stabilizuje. Rozdelená obrazovka obnoví viac aktívnych miest, keď sa upokoja vynechané snímky a ukladanie do vyrovnávacej pamäte.</string>
+    <string name="multiview_reco_healthy">Telemetria je v poriadku. Toto zariadenie zvláda aktuálnu záťaž rozdelenej obrazovky.</string>
+    <string name="multiview_tier_low">Nízka</string>
+    <string name="multiview_tier_mid">Stredná</string>
+    <string name="multiview_tier_high">Vysoká</string>
 </resources>

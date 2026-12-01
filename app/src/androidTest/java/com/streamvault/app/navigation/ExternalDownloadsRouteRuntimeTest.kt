@@ -48,6 +48,6 @@ class ExternalDownloadsRouteRuntimeTest {
         .putExtra(MainActivity.EXTRA_EXTERNAL_ROUTE, "downloads")
 
     private companion object {
-        val downloadsDestination = By.descStartsWith("streamvault.destination:downloads")
+        val downloadsDestination = By.res(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("streamvault.destination:downloads") + ".*"))
     }
 }

@@ -43,7 +43,7 @@ class PluginsViewModelTest {
         wheneverBlocking { port.discoverPlugins() }.thenReturn(listOf(plugin))
         wheneverBlocking { port.providerSources() }.thenReturn(emptyList())
 
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.isLoading).isFalse()
@@ -63,7 +63,7 @@ class PluginsViewModelTest {
                 invocation.getArgument<(String) -> Unit>(2)("Syncing plugin provider...")
                 com.streamvault.feature.system.api.PluginActionResult(true, "Plugin enabled")
             }
-        val viewModel = PluginsViewModel(port)
+        val viewModel = PluginsViewModel(port, fakeSystemContext())
         advanceUntilIdle()
 
         viewModel.setPluginEnabled(plugin, true)

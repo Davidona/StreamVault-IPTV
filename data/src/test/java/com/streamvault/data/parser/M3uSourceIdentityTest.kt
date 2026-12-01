@@ -70,6 +70,129 @@ class M3uSourceIdentityTest {
             .isNotEqualTo(M3uSourceIdentity.stableLongId(7L, second))
     }
 
+    @Test
+    fun `group copy ids are stable per category and differ from the entry id`() {
+        val item = entry(tvgId = "bbc-one", name = "BBC One", url = "https://cdn.example.com/bbc1")
+        val baseId = M3uSourceIdentity.stableLongId(7L, item)
+
+        val copyInSports = M3uSourceIdentity.groupCopyStreamId(7L, baseId, 2L)
+
+        assertThat(copyInSports).isEqualTo(M3uSourceIdentity.groupCopyStreamId(7L, baseId, 2L))
+        assertThat(copyInSports).isGreaterThan(0L)
+        assertThat(copyInSports).isNotEqualTo(baseId)
+        assertThat(copyInSports).isNotEqualTo(M3uSourceIdentity.groupCopyStreamId(7L, baseId, 3L))
+        assertThat(copyInSports).isNotEqualTo(M3uSourceIdentity.groupCopyStreamId(8L, baseId, 2L))
+    }
+
+    @Test
+    fun `url key ignores case of scheme and host, default port, query order and volatile tokens`() {
+        val key = M3uSourceIdentity.urlKey("HTTP://CDN.Example.com:80/Live/a.m3u8?b=2&Token=x&a=1&password=p#frag")
+        assertThat(key).isEqualTo("http://cdn.example.com/Live/a.m3u8?a=1&b=2")
+        assertThat(M3uSourceIdentity.urlKey("http://cdn.example.com/Live/a.m3u8?a=1&b=2&token=y")).isEqualTo(key)
+        assertThat(M3uSourceIdentity.urlKey("http://cdn.example.com:8080/Live/a.m3u8?a=1&b=2")).isNotEqualTo(key)
+        assertThat(M3uSourceIdentity.urlKey("https://cdn.example.com:443/x")).isEqualTo("https://cdn.example.com/x")
+        assertThat(M3uSourceIdentity.urlKey("  ")).isNull()
+    }
+
+    @Test
+    fun `url key strips every volatile parameter name case-insensitively`() {
+        val names = listOf(
+            "token", "auth", "password", "username", "user", "pass", "expires", "exp", "e", "st",
+            "hash", "sig", "signature", "signed", "key", "ts", "wmsAuthSign", "hdnts", "policy",
+            "Key-Pair-Id", "X-Amz-Signature", "x-amz-credential", "TOKEN", "WMSAUTHSIGN"
+        )
+        names.forEach { name ->
+            assertThat(M3uSourceIdentity.urlKey("https://cdn.example.com/live/a.m3u8?id=7&$name=v"))
+                .isEqualTo("https://cdn.example.com/live/a.m3u8?id=7")
+        }
+    }
+
+    @Test
+    fun `url key strips epoch and token shaped values and keeps ordinary ones`() {
+        val base = "https://cdn.example.com/live/a.m3u8"
+        listOf(
+            "1767225600",
+            "1767225600123",
+            "0123456789abcdef0123456789abcdef",
+            "Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZg==",
+            "a1b2c3d4e5f6g7h8i9j0k1l2m3%2Bn4%2F%3D"
+        ).forEach { value ->
+            assertThat(M3uSourceIdentity.urlKey("$base?id=7&v=$value")).isEqualTo("$base?id=7")
+        }
+        listOf("12345", "0123456789", "worldnewsinternationalhd", "hd").forEach { value ->
+            assertThat(M3uSourceIdentity.urlKey("$base?v=$value")).isEqualTo("$base?v=$value")
+        }
+    }
+
+    @Test
+    fun `query order does not change the url key or the identity`() {
+        assertThat(M3uSourceIdentity.urlKey("http://h.example.com/p?b=2&a=1&c=3"))
+            .isEqualTo(M3uSourceIdentity.urlKey("http://h.example.com/p?c=3&a=1&b=2"))
+        assertThat(M3uSourceIdentity.stableLongId(7L, entry(null, "A", "http://h.example.com/p?b=2&a=1")))
+            .isEqualTo(M3uSourceIdentity.stableLongId(7L, entry(null, "A", "http://h.example.com/p?a=1&b=2")))
+    }
+
+    @Test
+    fun `entries without tvg id keep their id across a rename and rotating tokens`() {
+        val first = entry(null, "CNN", "http://cdn.example.com/live/cnn.ts?token=aaa&expires=1767225600")
+        val renamed = entry(null, "CNN HD", "http://CDN.example.com:80/live/cnn.ts?expires=1767229200&token=bbb")
+
+        assertThat(M3uSourceIdentity.fromEntry(7L, first)).isEqualTo(M3uSourceIdentity.fromEntry(7L, renamed))
+        assertThat(M3uSourceIdentity.stableLongId(7L, first)).isEqualTo(M3uSourceIdentity.stableLongId(7L, renamed))
+        // v1 included the title and the raw query.
+        assertThat(M3uSourceIdentity.legacyStableLongId(7L, null, first.url, first.name))
+            .isNotEqualTo(M3uSourceIdentity.legacyStableLongId(7L, null, renamed.url, renamed.name))
+    }
+
+    @Test
+    fun `different paths keep different ids`() {
+        assertThat(M3uSourceIdentity.stableLongId(7L, entry(null, "A", "http://h.example.com/live/1.ts")))
+            .isNotEqualTo(M3uSourceIdentity.stableLongId(7L, entry(null, "A", "http://h.example.com/live/2.ts")))
+        assertThat(M3uSourceIdentity.urlKey("http://h.example.com/Live/1.ts"))
+            .isNotEqualTo(M3uSourceIdentity.urlKey("http://h.example.com/live/1.ts"))
+    }
+
+    @Test
+    fun `acestream url keys keep the content hash`() {
+        assertThat(M3uSourceIdentity.urlKey("acestream://1234567890ABCDEF1234567890abcdef12345678"))
+            .isEqualTo("acestream://1234567890abcdef1234567890abcdef12345678")
+        val first = entry(null, "Ace", "acestream://1234567890abcdef1234567890abcdef12345678")
+        val second = entry(null, "Ace", "acestream://2234567890abcdef1234567890abcdef12345678")
+        assertThat(M3uSourceIdentity.stableLongId(7L, first)).isNotEqualTo(M3uSourceIdentity.stableLongId(7L, second))
+    }
+
+    @Test
+    fun `tvg id entries without volatile parameters keep their v1 id`() {
+        listOf(
+            "https://cdn.example.com/live/bbc.m3u8",
+            "https://cdn.example.com/live/bbc.m3u8?quality=hd",
+            "https://cdn.example.com:8443/live/bbc.m3u8?a=1&b=2&token=t",
+            "acestream://1234567890abcdef1234567890abcdef12345678"
+        ).forEach { url ->
+            val item = entry("bbc.uk", "BBC One", url)
+            assertThat(M3uSourceIdentity.stableLongId(7L, item))
+                .isEqualTo(M3uSourceIdentity.legacyStableLongId(7L, "bbc.uk", url, "BBC One"))
+            assertThat(M3uSourceIdentity.fromEntry(7L, item))
+                .isEqualTo(M3uSourceIdentity.legacySourceKey(7L, "bbc.uk", url, "BBC One"))
+        }
+    }
+
+    @Test
+    fun `movie identity is url only so the importer and fromMovie agree`() {
+        val item = entry("film-42", "Film 42", "http://cdn.example.com/vod/42.mp4?token=x")
+        val movie = com.streamvault.data.local.entity.MovieEntity(
+            streamId = M3uSourceIdentity.movieStableLongId(7L, item),
+            name = "Film 42 (2024)",
+            streamUrl = "http://cdn.example.com/vod/42.mp4?token=y",
+            providerId = 7L
+        )
+
+        assertThat(M3uSourceIdentity.fromMovie(movie)).isEqualTo(M3uSourceIdentity.movieSourceKey(7L, item))
+        assertThat(M3uSourceIdentity.stableLongIdOf(7L, null, movie.streamUrl)).isEqualTo(movie.streamId)
+        assertThat(M3uSourceIdentity.movieStableLongId(7L, item))
+            .isEqualTo(M3uSourceIdentity.stableLongId(7L, entry(null, "Other", item.url)))
+    }
+
     private fun entry(tvgId: String?, name: String, url: String) = M3uParser.M3uEntry(
         name = name,
         groupTitle = "General",

@@ -14,4 +14,7 @@ interface ProviderSnapshotRepository {
     ): Boolean
 
     suspend fun updateCatalogLayout(providerId: Long, layout: CatalogLayout, detectionVersion: Int)
+
+    /** Records the validated IANA zone an Xtream panel reported, without rewriting the rest of the runtime row. */
+    suspend fun updateServerTimezone(providerId: Long, serverTimezone: String) {}
 }

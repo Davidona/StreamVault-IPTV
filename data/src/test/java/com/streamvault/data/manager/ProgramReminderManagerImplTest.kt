@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.dao.ProgramReminderDao
 import com.streamvault.data.local.entity.ProgramReminderEntity
 import com.streamvault.data.manager.reminder.ProgramReminderAlarmScheduler
+import com.streamvault.data.manager.reminder.ProgramReminderGuideLookup
 import com.streamvault.data.manager.reminder.ProgramReminderNotifier
 import com.streamvault.data.manager.reminder.ReminderNotificationResult
 import com.streamvault.domain.model.Program
@@ -755,6 +756,119 @@ class ProgramReminderManagerImplTest {
         val expired = timedManager.observeUpcomingReminders().first()
         assertThat(expired).isEmpty()
     }
+
+    @Test
+    fun `reconcile reschedules a reminder whose programme moved`() = runTest {
+        val now = 1_000_000_000L
+        val oldStart = now + 60 * 60_000L
+        val newStart = oldStart + 30 * 60_000L
+        val reminder = reconcileReminder(now, oldStart)
+        whenever(dao.getPendingActive(now)).thenReturn(listOf(reminder))
+        whenever(dao.getByProgram(7L, "bbc1", "World News", newStart)).thenReturn(null)
+        val manager = reconcileManager(now) {
+            listOf(
+                guideProgram("Weather", oldStart - 30 * 60_000L, newStart),
+                guideProgram("World News", newStart, newStart + 30 * 60_000L)
+            )
+        }
+
+        manager.reconcile(7L)
+
+        val updated = argumentCaptor<ProgramReminderEntity>()
+        verify(dao).update(updated.capture())
+        assertThat(updated.firstValue.programStartTime).isEqualTo(newStart)
+        assertThat(updated.firstValue.remindAt).isEqualTo(newStart - 5 * 60_000L)
+        assertThat(updated.firstValue.isDismissed).isFalse()
+        verify(alarmScheduler).schedule(42L, newStart - 5 * 60_000L)
+        verify(dao).setExactAlarmArmed(42L, true)
+    }
+
+    @Test
+    fun `reconcile dismisses a reminder whose programme was replaced`() = runTest {
+        val now = 1_000_000_000L
+        val oldStart = now + 60 * 60_000L
+        val reminder = reconcileReminder(now, oldStart)
+        whenever(dao.getPendingActive(now)).thenReturn(listOf(reminder))
+        val manager = reconcileManager(now) {
+            listOf(guideProgram("Film Night", oldStart - 10 * 60_000L, oldStart + 90 * 60_000L))
+        }
+
+        manager.reconcile(7L)
+
+        val updated = argumentCaptor<ProgramReminderEntity>()
+        verify(dao).update(updated.capture())
+        assertThat(updated.firstValue.isDismissed).isTrue()
+        assertThat(updated.firstValue.deliveryState).isEqualTo(ProgramReminderDeliveryState.DISMISSED)
+        verify(alarmScheduler).cancel(42L)
+        verify(alarmScheduler, never()).schedule(org.mockito.kotlin.any(), org.mockito.kotlin.any())
+    }
+
+    @Test
+    fun `reconcile leaves an unchanged reminder untouched`() = runTest {
+        val now = 1_000_000_000L
+        val oldStart = now + 60 * 60_000L
+        val reminder = reconcileReminder(now, oldStart)
+        whenever(dao.getPendingActive(now)).thenReturn(listOf(reminder))
+        val manager = reconcileManager(now) {
+            listOf(guideProgram("World News", oldStart, oldStart + 30 * 60_000L))
+        }
+
+        manager.reconcile(7L)
+
+        verify(dao, never()).update(org.mockito.kotlin.any())
+        verify(alarmScheduler, never()).schedule(org.mockito.kotlin.any(), org.mockito.kotlin.any())
+        verify(alarmScheduler, never()).cancel(org.mockito.kotlin.any())
+    }
+
+    @Test
+    fun `reconcile leaves reminders alone when the guide has no data for the channel`() = runTest {
+        val now = 1_000_000_000L
+        val reminder = reconcileReminder(now, now + 60 * 60_000L)
+        whenever(dao.getPendingActive(now)).thenReturn(listOf(reminder))
+        val manager = reconcileManager(now) { emptyList() }
+
+        manager.reconcile(7L)
+
+        verify(dao, never()).update(org.mockito.kotlin.any())
+        verify(alarmScheduler, never()).cancel(org.mockito.kotlin.any())
+    }
+
+    private fun reconcileManager(now: Long, programmes: () -> List<com.streamvault.domain.model.Program>) =
+        ProgramReminderManagerImpl.forTesting(
+            programReminderDao = dao,
+            alarmScheduler = alarmScheduler,
+            notifier = notifier,
+            nowProvider = { now },
+            upcomingTimeFlow = MutableStateFlow(now),
+            guideLookup = object : ProgramReminderGuideLookup {
+                override suspend fun programmesByChannel(
+                    providerId: Long,
+                    channelIds: Set<String>,
+                    startTime: Long,
+                    endTime: Long
+                ): Map<String, List<Program>> = channelIds.associateWith { programmes() }
+            }
+        )
+
+    private fun reconcileReminder(now: Long, start: Long) = ProgramReminderEntity(
+        id = 42L,
+        providerId = 7L,
+        channelId = "bbc1",
+        channelName = "BBC One",
+        programTitle = "World News",
+        programStartTime = start,
+        remindAt = start - 5 * 60_000L,
+        leadTimeMinutes = 5,
+        createdAt = now
+    )
+
+    private fun guideProgram(title: String, start: Long, end: Long) = Program(
+        channelId = "bbc1",
+        title = title,
+        startTime = start,
+        endTime = end,
+        providerId = 7L
+    )
 
     private fun deliveryReminder() = ProgramReminderEntity(
         id = 42L,

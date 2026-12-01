@@ -3,6 +3,7 @@ package com.streamvault.core.ui.components.shell
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
@@ -50,7 +51,7 @@ class CoreAppScreenScaffoldTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("streamvault.destination:home").assertExists()
+        composeRule.onNodeWithTag("streamvault.destination:home").assertExists()
         composeRule
             .onNode(hasText("Settings") and hasClickAction())
             .performSemanticsAction(SemanticsActions.OnClick)
@@ -96,7 +97,7 @@ class CoreAppScreenScaffoldTest {
             }
         }
         composeRule.onNodeWithContentDescription("Navigation menu").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("streamvault.destination:tab9").assertExists()
+        composeRule.onNodeWithTag("streamvault.destination:tab9").assertExists()
         composeRule.onNodeWithText("Destination 9").assertExists()
     }
 }

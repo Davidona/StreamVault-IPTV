@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Não foi possível restaurar algumas configurações de ordenação da TV ao vivo.</string>
+    <string name="recording_failure_channel_name">Falhas de gravação</string>
+    <string name="recording_failure_channel_description">Alertas quando uma gravação agendada falha</string>
+    <string name="recording_failure_title">Falha na gravação: %1$s</string>
+    <string name="recording_failure_stream_ended">A transmissão terminou antes do fim agendado da gravação.</string>
+    <string name="recording_failure_network">A ligação à transmissão foi perdida ou não está disponível.</string>
+    <string name="recording_failure_storage">Não havia espaço livre suficiente ou não foi possível escrever na localização da gravação.</string>
+    <string name="recording_failure_access">O fornecedor recusou o acesso à transmissão ou a ligação da transmissão expirou.</string>
+    <string name="recording_failure_unsupported">Esta transmissão está protegida ou num formato que não pode ser gravado.</string>
+    <string name="recording_failure_conflict">Outra gravação sobrepõe-se a esta.</string>
+    <string name="recording_failure_provider_limit">Foi atingido o limite de ligações do fornecedor.</string>
+    <string name="recording_failure_unknown">A gravação parou devido a um erro inesperado.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Gravações em curso: %1$d</string>
+    <string name="recording_service_starting">A iniciar o serviço de gravação</string>
+    <string name="recording_service_preparing">A preparar o serviço de gravação</string>
+    <string name="recording_service_channel_description">Estado das gravações ativas e do agendamento</string>
+    <string name="reminder_channel_name">Lembretes de programas</string>
+    <string name="reminder_channel_description">Alertas antes do início de programas em direto agendados</string>
+    <string name="reminder_notification_title">Começa em breve: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s começa agora.</string>
+    <string name="reminder_notification_starts_in">%1$s começa dentro de %2$d min.</string>
+    <string name="recording_time_limit_title">A gravação parou antes do previsto: %1$s</string>
+    <string name="recording_time_limit_body_kept">Foi atingido o limite diário do Android de 6 horas para gravação em segundo plano. A parte gravada até agora foi mantida.</string>
+    <string name="recording_time_limit_body_empty">O limite diário do Android de 6 horas para gravação em segundo plano foi atingido antes de qualquer gravação.</string>
 </resources>

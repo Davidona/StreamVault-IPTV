@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Không thể khôi phục một số cài đặt thứ tự truyền hình trực tiếp.</string>
+    <string name="recording_failure_channel_name">Bản ghi thất bại</string>
+    <string name="recording_failure_channel_description">Cảnh báo khi bản ghi đã lên lịch thất bại</string>
+    <string name="recording_failure_title">Ghi thất bại: %1$s</string>
+    <string name="recording_failure_stream_ended">Luồng đã kết thúc trước thời điểm kết thúc đã lên lịch của bản ghi.</string>
+    <string name="recording_failure_network">Kết nối tới luồng bị mất hoặc không khả dụng.</string>
+    <string name="recording_failure_storage">Không đủ dung lượng trống hoặc không thể ghi vào vị trí lưu bản ghi.</string>
+    <string name="recording_failure_access">Nhà cung cấp từ chối truy cập luồng hoặc liên kết luồng đã hết hạn.</string>
+    <string name="recording_failure_unsupported">Luồng này được bảo vệ hoặc có định dạng không thể ghi.</string>
+    <string name="recording_failure_conflict">Một bản ghi khác trùng thời gian với bản ghi này.</string>
+    <string name="recording_failure_provider_limit">Đã đạt giới hạn kết nối của nhà cung cấp.</string>
+    <string name="recording_failure_unknown">Bản ghi đã dừng do lỗi không mong muốn.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Bản ghi đang chạy: %1$d</string>
+    <string name="recording_service_starting">Đang khởi động dịch vụ ghi</string>
+    <string name="recording_service_preparing">Đang chuẩn bị dịch vụ ghi</string>
+    <string name="recording_service_channel_description">Trạng thái bản ghi đang hoạt động và lịch ghi</string>
+    <string name="reminder_channel_name">Nhắc nhở chương trình</string>
+    <string name="reminder_channel_description">Cảnh báo trước khi các chương trình trực tiếp đã lên lịch bắt đầu</string>
+    <string name="reminder_notification_title">Sắp bắt đầu: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s đang bắt đầu.</string>
+    <string name="reminder_notification_starts_in">%1$s bắt đầu sau %2$d phút.</string>
+    <string name="recording_time_limit_title">Bản ghi đã dừng sớm: %1$s</string>
+    <string name="recording_time_limit_body_kept">Đã đạt giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền. Phần đã ghi đến nay vẫn được giữ lại.</string>
+    <string name="recording_time_limit_body_empty">Đã đạt giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền trước khi ghi được bất cứ thứ gì.</string>
 </resources>

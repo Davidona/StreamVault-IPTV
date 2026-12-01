@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Мени за навигација</string>
+    <string name="season_number_label">Сезона %1$d</string>
+    <string name="episode_number_label">Епизода %1$d</string>
 </resources>

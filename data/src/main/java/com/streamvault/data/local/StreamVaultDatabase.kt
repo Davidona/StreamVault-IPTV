@@ -12,7 +12,7 @@ import org.json.JSONObject
 import java.net.URI
 import java.security.MessageDigest
 
-internal const val STREAM_VAULT_DATABASE_VERSION = 93
+internal const val STREAM_VAULT_DATABASE_VERSION = 97
 
 @Database(
     entities = [
@@ -76,7 +76,9 @@ internal const val STREAM_VAULT_DATABASE_VERSION = 93
         M3uClassificationOverrideEntity::class,
         M3uCategoryClassificationRuleEntity::class,
         StremioAddonEntity::class,
-        StremioPlaybackHistoryEntity::class
+        StremioPlaybackHistoryEntity::class,
+        VodGroupMemberEntity::class,
+        VodGroupIndexStateEntity::class
     ],
     version = STREAM_VAULT_DATABASE_VERSION,
     exportSchema = true   // ← was false; schema JSON now tracked in version control
@@ -95,6 +97,7 @@ abstract class StreamVaultDatabase : RoomDatabase() {
     abstract fun catalogSyncDao(): CatalogSyncDao
     abstract fun programDao(): ProgramDao
     abstract fun favoriteDao(): FavoriteDao
+    abstract fun userContentBindingDao(): UserContentBindingDao
     abstract fun virtualGroupDao(): VirtualGroupDao
     abstract fun playbackHistoryDao(): PlaybackHistoryDao
     abstract fun tmdbIdentityDao(): TmdbIdentityDao
@@ -135,6 +138,7 @@ abstract class StreamVaultDatabase : RoomDatabase() {
     abstract fun m3uClassificationDao(): M3uClassificationDao
     abstract fun stremioAddonDao(): StremioAddonDao
     abstract fun stremioPlaybackHistoryDao(): StremioPlaybackHistoryDao
+    abstract fun vodGroupIndexDao(): VodGroupIndexDao
 
     companion object {
         val MIGRATION_1_2 = LegacyMigrationsV1To24.MIGRATION_1_2
@@ -228,5 +232,8 @@ abstract class StreamVaultDatabase : RoomDatabase() {
         val MIGRATION_90_91 = FeatureMigrationsV90To91.MIGRATION_90_91
         val MIGRATION_91_92 = FeatureMigrationsV91To92.MIGRATION_91_92
         val MIGRATION_89_90 = FeatureMigrationsV89To90.MIGRATION_89_90
+        val MIGRATION_92_93 = FeatureMigrationsV92To93.MIGRATION_92_93
+        val MIGRATION_93_94 = FeatureMigrationsV93To94.MIGRATION_93_94
+        val MIGRATION_94_95 = FeatureMigrationsV94To95.MIGRATION_94_95
     }
 }

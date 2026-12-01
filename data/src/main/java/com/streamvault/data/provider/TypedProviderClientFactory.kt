@@ -69,7 +69,8 @@ class TypedProviderClientFactory @Inject constructor(
                     ownerTag = "provider:${snapshot.provider.id}/xtream",
                     httpUserAgent = config.httpUserAgent,
                     httpHeaders = config.httpHeaders
-                )
+                ),
+                serverTimezone = snapshot.accountRuntime.serverTimezone
             )
         )
     }

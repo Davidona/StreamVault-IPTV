@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">Teško</string>
     <string name="multiview_thermal_critical">Kritično</string>
     <string name="multiview_low_memory_warning">Pritisak na memoriju je visok. Dodatni utori ostaju u pripravnosti dok se reprodukcija ne stabilizira.</string>
+    <string name="multiview_controls_title">Kontrole podijeljenog zaslona</string>
+    <string name="multiview_standby_active">Stanje mirovanja je aktivno</string>
+    <string name="multiview_presets_heading">Unaprijed postavljeno</string>
+    <string name="multiview_preset_label_count">Postavka %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">Odaberite kategoriju, a zatim kanal</string>
+    <string name="multiview_search_categories_hint">Pretraži kategorije…</string>
+    <string name="multiview_search_channels_hint">Pretraži kanale…</string>
+    <string name="multiview_no_categories">Nema pronađenih kategorija</string>
+    <string name="multiview_no_channels">Nema pronađenih kanala</string>
+    <string name="multiview_replace_back">Natrag</string>
+    <string name="multiview_held_provider_limit">Zadržano zbog ograničenja veza pružatelja (maks. prijenosa: %1$d).</string>
+    <string name="multiview_held_device_policy">Zadržano zbog pravila „%1$s” za ovu razinu uređaja.</string>
+    <string name="multiview_throttled_thermal">Zbog toplinskog opterećenja podijeljeni zaslon dodatna mjesta drži u mirovanju.</string>
+    <string name="multiview_throttled_load">Zbog trajnog opterećenja podijeljeni zaslon smanjuje aktivne dekodere na ovom uređaju.</string>
+    <string name="multiview_reco_thermal">Uređaj je pod toplinskim opterećenjem. Zadržite podijeljeni zaslon u načinu „%1$s” i ograničite aktivnu reprodukciju na %2$d mjesta.</string>
+    <string name="multiview_reco_load">Trajno opterećenje dekodiranja je visoko. Mjesta u mirovanju štite slabije Android TV uređaje od zapinjanja.</string>
+    <string name="multiview_reco_stabilizing">Reprodukcija se stabilizira. Podijeljeni zaslon vratit će više aktivnih mjesta kad se utišaju ispušteni okviri i međuspremnik.</string>
+    <string name="multiview_reco_healthy">Telemetrija je u redu. Ovaj uređaj može pratiti trenutačno opterećenje podijeljenog zaslona.</string>
+    <string name="multiview_tier_low">Niska</string>
+    <string name="multiview_tier_mid">Srednja</string>
+    <string name="multiview_tier_high">Visoka</string>
 </resources>

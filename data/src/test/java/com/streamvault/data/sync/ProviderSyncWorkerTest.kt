@@ -87,6 +87,57 @@ class ProviderSyncWorkerTest {
     }
 
     @Test
+    fun `definitive provider edit failures are classified as terminal`() {
+        val auth = com.streamvault.data.remote.xtream.XtreamAuthenticationException(401, "Invalid credentials")
+        assertThat(ProviderEditFailureClassifier.isDefinitive(auth)).isTrue()
+        assertThat(ProviderEditFailureClassifier.isDefinitive(IllegalStateException("wrapped", auth))).isTrue()
+        assertThat(ProviderEditFailureClassifier.isDefinitive(IllegalArgumentException("bad url"))).isTrue()
+        assertThat(
+            ProviderEditFailureClassifier.isDefinitive(
+                com.streamvault.data.remote.xtream.XtreamRequestException(404, "Not found")
+            )
+        ).isTrue()
+        assertThat(
+            ProviderEditFailureClassifier.isDefinitive(
+                com.streamvault.data.remote.xtream.XtreamRequestException(429, "Too many requests")
+            )
+        ).isFalse()
+        assertThat(
+            ProviderEditFailureClassifier.isDefinitive(
+                com.streamvault.data.remote.xtream.XtreamNetworkException("timeout")
+            )
+        ).isFalse()
+        assertThat(ProviderEditFailureClassifier.isDefinitive(java.io.IOException("offline"))).isFalse()
+        assertThat(ProviderEditFailureClassifier.isDefinitive(null)).isFalse()
+    }
+
+    @Test
+    fun `heartbeated syncing revision is in progress until the stale window passes`() {
+        val now = 10_000_000L
+        val syncing = ProviderConfigRevisionEntity(
+            providerId = 7L,
+            revision = 1L,
+            configJson = "{}",
+            state = ProviderConfigRevisionState.SYNCING,
+            createdAt = 1L,
+            updatedAt = now - PROVIDER_EDIT_HEARTBEAT_MILLIS
+        )
+
+        assertThat(isProviderConfigRevisionSyncInProgress(syncing, now)).isTrue()
+        assertThat(
+            isProviderConfigRevisionSyncInProgress(
+                syncing.copy(updatedAt = now - PROVIDER_EDIT_STALE_SYNC_MILLIS),
+                now
+            )
+        ).isFalse()
+        assertThat(isProviderConfigRevisionSyncInProgress(syncing.copy(updatedAt = now + 1L), now)).isFalse()
+        assertThat(
+            isProviderConfigRevisionSyncInProgress(syncing.copy(state = ProviderConfigRevisionState.FAILED), now)
+        ).isFalse()
+        assertThat(PROVIDER_EDIT_STALE_SYNC_MILLIS).isGreaterThan(PROVIDER_EDIT_HEARTBEAT_MILLIS * 4)
+    }
+
+    @Test
     fun `future running index job timestamp is not fresh`() {
         assertThat(
             isFreshRunningIndexJob(

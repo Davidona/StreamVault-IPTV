@@ -116,7 +116,7 @@ class SportsEventAssemblerTest {
         val events = SportsEventAssembler.assemble(listOf(qualifying, race, replay))
 
         assertThat(events).hasSize(3)
-        assertThat(events.map(SportsEvent::session)).containsExactly("Qualifying", "Qualifying", "Race")
+        assertThat(events.map(SportsEvent::session)).containsExactly(SportsSession.Parsed(SportsSessionKind.QUALIFYING), SportsSession.Parsed(SportsSessionKind.QUALIFYING), SportsSession.Parsed(SportsSessionKind.RACE))
         assertThat(events.map(SportsEvent::eventType))
             .containsExactly(
                 SportsEventType.SCHEDULED_EVENT,
@@ -150,7 +150,7 @@ class SportsEventAssemblerTest {
 
         assertThat(events).hasSize(3)
         assertThat(events.map { it.broadcasts.size }).containsExactly(2, 1, 1)
-        assertThat(events.first().session).isEqualTo("Day 2")
+        assertThat(events.first().session).isEqualTo(SportsSession.Parsed(SportsSessionKind.DAY, 2))
     }
 
     @Test
@@ -162,7 +162,7 @@ class SportsEventAssemblerTest {
         val events = SportsEventAssembler.assemble(listOf(shanghai, evian))
 
         assertThat(events).hasSize(2)
-        assertThat(events.map(SportsEvent::session)).containsExactly("Day 2", "Day 2")
+        assertThat(events.map(SportsEvent::session)).containsExactly(SportsSession.Parsed(SportsSessionKind.DAY, 2), SportsSession.Parsed(SportsSessionKind.DAY, 2))
         assertThat(events.map(SportsEvent::id).distinct()).hasSize(2)
     }
 

@@ -50,6 +50,13 @@
 -keep class com.streamvault.data.trakt.TraktPendingDevice { *; }
 -keep class com.streamvault.data.trakt.TraktStoredSession { *; }
 
+# Encrypted webhook configuration/outbox uses Gson. Preserve its persisted field
+# and enum names across minified updates, plus the worker restored by WorkManager.
+-keep class com.streamvault.domain.playback.events.** { *; }
+-keep class com.streamvault.data.webhook.StoredWebhooks { *; }
+-keep class com.streamvault.data.webhook.PendingWebhook { *; }
+-keep class com.streamvault.data.webhook.PlaybackWebhookRecoveryWorker { *; }
+
 # ── Room ────────────────────────────────────────────────────
 -keep class * extends androidx.room.RoomDatabase
 -keep @androidx.room.Entity class *
@@ -75,6 +82,23 @@
 -keep class com.streamvault.domain.manager.ProviderCredentials { *; }
 -keep class com.streamvault.domain.settings.VodTrackPreference { *; }
 -keep class com.streamvault.domain.settings.VodTrackPreferences { *; }
+# Gson stores these in DataStore, backups and the restore ledger. Obfuscated field or enum
+# constant names would change with the R8 mapping and silently reset or swap values.
+-keep class com.streamvault.domain.sync.AutomaticSyncSettings { *; }
+-keep class com.streamvault.domain.sync.AutomaticSyncStatus { *; }
+-keep class com.streamvault.domain.sync.AutomaticSyncConfiguration { *; }
+-keep enum com.streamvault.domain.sync.AutomaticSyncOutcome { *; }
+-keep enum com.streamvault.domain.sync.RefreshSection { *; }
+-keep class com.streamvault.domain.settings.PlaybackQualityPreferences { *; }
+-keep class com.streamvault.domain.settings.PlaybackQualityLimit { *; }
+-keep enum com.streamvault.domain.settings.PlaybackQualityProfile { *; }
+-keep class com.streamvault.data.manager.BackupManagerImpl$ReplaceScopePayload { *; }
+-keep class com.streamvault.data.manager.PendingBackupRestoreCoordinator$ReplaceScopePayload { *; }
+# The restore job id is hashed from gson.toJson(plan), and pending provider edits are persisted
+# as a Gson envelope. Obfuscated names would change the hash / break decoding between releases.
+-keep class com.streamvault.domain.manager.BackupImportPlan { *; }
+-keep enum com.streamvault.domain.manager.BackupConflictStrategy { *; }
+-keep class com.streamvault.data.provider.ProviderConfigRevisionEnvelope { *; }
 -keep class com.streamvault.data.local.entity.** { *; }
 -keep class com.streamvault.data.remote.xtream.model.** { *; }
 
@@ -124,6 +148,12 @@
 -keepnames class org.bouncycastle.jcajce.provider.digest.MD4
 -keep class org.bouncycastle.jcajce.provider.digest.MD4$Mappings { *; }
 -keep class org.bouncycastle.jcajce.provider.digest.MD4$Digest { *; }
+
+# SMB3 signing also resolves AES-CMAC through Bouncy Castle's reflective registry.
+# Keeping MD4 alone lets NTLM complete but fails later with "Session setup failed".
+-keepnames class org.bouncycastle.jcajce.provider.symmetric.AES
+-keep class org.bouncycastle.jcajce.provider.symmetric.AES$Mappings { *; }
+-keep class org.bouncycastle.jcajce.provider.symmetric.AES$AESCMAC { *; }
 
 # SLF4J's binding is optional; jcifs-ng uses the API without bundling a backend.
 -dontwarn org.slf4j.impl.StaticLoggerBinder

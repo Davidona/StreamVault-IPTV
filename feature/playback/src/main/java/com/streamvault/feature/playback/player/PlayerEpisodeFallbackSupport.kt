@@ -1,6 +1,8 @@
 package com.streamvault.feature.playback.player
 
+import androidx.annotation.StringRes
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.Result
@@ -27,7 +29,7 @@ internal fun PlayerViewModel.retryPhysicalEpisode() {
             val info = resolved.streamInfo
             if (info == null) {
                 episodeSourceState.markFailed(token)
-                val message = resolved.failureMessage ?: "Could not resolve the compatible episode."
+                val message = resolved.failureMessage ?: appContext.getString(R.string.player_episode_fallback_resolve_failed)
                 setLastFailureReason(message)
                 showPlayerNotice(message, PlayerRecoveryType.SOURCE, buildRecoveryActions(PlayerRecoveryType.SOURCE))
                 return@launch
@@ -45,7 +47,7 @@ internal fun PlayerViewModel.retryPhysicalEpisode() {
         } catch (_: Exception) {
             if (current()) {
                 episodeSourceState.markFailed(token)
-                val message = "Could not prepare the compatible episode."
+                val message = appContext.getString(R.string.player_episode_fallback_prepare_failed)
                 setLastFailureReason(message)
                 showPlayerNotice(message, PlayerRecoveryType.SOURCE, buildRecoveryActions(PlayerRecoveryType.SOURCE))
             }
@@ -63,6 +65,8 @@ internal interface EpisodeFallbackPort {
     fun seekAndPlay(positionMs: Long)
     fun failure(message: String)
     fun recovered()
+    /** Resolves a string resource in the current UI language. */
+    fun string(@StringRes id: Int): String
 }
 
 internal suspend fun runEpisodeFallback(resolver: PlayerContentResolver, port: EpisodeFallbackPort): EpisodeFallbackResult {
@@ -70,6 +74,7 @@ internal suspend fun runEpisodeFallback(resolver: PlayerContentResolver, port: E
     if (port.state.attempted || port.manualVideo || !port.isCurrent(initial)) return EpisodeFallbackResult.NotEligible
     var reserved: EpisodeSourceToken? = null
     fun current(token: EpisodeSourceToken) = port.isCurrent(token) && !port.state.failed && !port.manualVideo
+    fun text(@StringRes id: Int): String = port.string(id)
     fun fail(message: String): EpisodeFallbackResult {
         reserved?.takeIf(port::isCurrent)?.let { port.state.markFailed(it); port.failure(message) }
         return EpisodeFallbackResult.HandledFailure
@@ -96,33 +101,33 @@ internal suspend fun runEpisodeFallback(resolver: PlayerContentResolver, port: E
         val token = port.state.reserveFallback(initial, source.positionMs, source.durationMs) ?: return EpisodeFallbackResult.NotEligible
         reserved = token
         port.stopFailedSource()
-        if (!current(token)) return fail("Automatic episode recovery was canceled.")
+        if (!current(token)) return fail(text(R.string.player_episode_fallback_canceled))
         val detailsResult = resolver.getSeriesDetails(selected.providerId, selected.id)
-        if (!current(token)) return fail("Automatic episode recovery was canceled.")
+        if (!current(token)) return fail(text(R.string.player_episode_fallback_canceled))
         val details = detailsResult.getOrNull()
-            ?: return fail((detailsResult as? Result.Error)?.message ?: "Could not load the compatible episode.")
-        if (details.id != selected.id || details.providerId != selected.providerId) return fail("Could not verify the compatible episode.")
-        val episode = verifyEpisodeFallback(source, details) ?: return fail("Could not verify the compatible episode.")
-        if (resolver.hasExplicitSeriesVariantSelection(rawOriginal.id) || !current(token)) return fail("Automatic episode recovery was canceled.")
+            ?: return fail((detailsResult as? Result.Error)?.message ?: text(R.string.player_episode_fallback_load_failed))
+        if (details.id != selected.id || details.providerId != selected.providerId) return fail(text(R.string.player_episode_fallback_verify_failed))
+        val episode = verifyEpisodeFallback(source, details) ?: return fail(text(R.string.player_episode_fallback_verify_failed))
+        if (resolver.hasExplicitSeriesVariantSelection(rawOriginal.id) || !current(token)) return fail(text(R.string.player_episode_fallback_canceled))
         val streamResult = resolver.getEpisodeStreamInfo(episode)
-        if (!current(token)) return fail("Automatic episode recovery was canceled.")
+        if (!current(token)) return fail(text(R.string.player_episode_fallback_canceled))
         val stream = streamResult.getOrNull()
-            ?: return fail((streamResult as? Result.Error)?.message ?: "Could not resolve the compatible episode.")
+            ?: return fail((streamResult as? Result.Error)?.message ?: text(R.string.player_episode_fallback_resolve_failed))
         val resolved = stream.copy(title = source.streamInfo.title, playbackContentKind = PlaybackContentKind.ON_DEMAND)
-        if (StreamTypeResolver.resolve(resolved) != ResolvedStreamType.PROGRESSIVE) return fail("The compatible episode is not a progressive source.")
+        if (StreamTypeResolver.resolve(resolved) != ResolvedStreamType.PROGRESSIVE) return fail(text(R.string.player_episode_fallback_not_progressive))
         if (!port.state.stage(token, details, episode)) return EpisodeFallbackResult.HandledFailure
         if (!port.prepare(resolved, token)) {
             if (port.isCurrent(token)) port.state.markFailed(token)
             return EpisodeFallbackResult.HandledFailure // Preparation owns its specific failure notice.
         }
-        if (!current(token)) return fail("Automatic episode recovery was canceled.")
+        if (!current(token)) return fail(text(R.string.player_episode_fallback_canceled))
         port.seekAndPlay(source.positionMs)
         port.recovered()
         return EpisodeFallbackResult.Recovered
     } catch (error: CancellationException) {
         throw error
     } catch (_: Exception) {
-        return if (reserved != null) fail("Could not prepare the compatible episode.") else EpisodeFallbackResult.NotEligible
+        return if (reserved != null) fail(text(R.string.player_episode_fallback_prepare_failed)) else EpisodeFallbackResult.NotEligible
     }
 }
 
@@ -155,9 +160,10 @@ internal suspend fun PlayerViewModel.tryFallbackToAvcEpisodeVariant(
             setLastFailureReason(message)
             showPlayerNotice(message, PlayerRecoveryType.SOURCE, buildRecoveryActions(PlayerRecoveryType.SOURCE))
         }
+        override fun string(@StringRes id: Int): String = appContext.getString(id)
         override fun recovered() {
             appendRecoveryAction("Switched to compatible AVC/H.264 episode variant")
-            showPlayerNotice("Retrying with a compatible AVC/H.264 episode variant.", PlayerRecoveryType.DECODER,
+            showPlayerNotice(appContext.getString(R.string.player_episode_fallback_retrying), PlayerRecoveryType.DECODER,
                 buildRecoveryActions(PlayerRecoveryType.DECODER))
         }
     })

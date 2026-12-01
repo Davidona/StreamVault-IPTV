@@ -43,4 +43,25 @@
     <string name="multiview_thermal_severe">شدید</string>
     <string name="multiview_thermal_critical">بحرانی</string>
     <string name="multiview_low_memory_warning">فشار حافظه بالاست. جایگاه‌های اضافی تا پایدار شدن پخش در حالت آماده‌به‌کار می‌مانند.</string>
+    <string name="multiview_controls_title">کنترل‌های صفحه تقسیم‌شده</string>
+    <string name="multiview_standby_active">حالت آماده‌باش فعال است</string>
+    <string name="multiview_presets_heading">پیش‌تنظیم‌ها</string>
+    <string name="multiview_preset_label_count">پیش‌تنظیم %1$d (%2$d)</string>
+    <string name="multiview_replace_subtitle">یک دسته انتخاب کنید و سپس کانال را برگزینید</string>
+    <string name="multiview_search_categories_hint">جستجوی دسته‌ها…</string>
+    <string name="multiview_search_channels_hint">جستجوی کانال‌ها…</string>
+    <string name="multiview_no_categories">دسته‌ای پیدا نشد</string>
+    <string name="multiview_no_channels">کانالی پیدا نشد</string>
+    <string name="multiview_replace_back">بازگشت</string>
+    <string name="multiview_held_provider_limit">به دلیل محدودیت اتصال ارائه‌دهنده نگه داشته شد (حداکثر جریان: %1$d).</string>
+    <string name="multiview_held_device_policy">به دلیل سیاست «%1$s» برای این رده دستگاه نگه داشته شد.</string>
+    <string name="multiview_throttled_thermal">فشار گرمایی باعث شد صفحه تقسیم‌شده جایگاه‌های اضافی را در حالت آماده‌باش نگه دارد.</string>
+    <string name="multiview_throttled_load">بار مداوم باعث شد صفحه تقسیم‌شده تعداد رمزگشاهای فعال را در این دستگاه کاهش دهد.</string>
+    <string name="multiview_reco_thermal">دستگاه تحت فشار گرمایی است. صفحه تقسیم‌شده را در حالت «%1$s» نگه دارید و پخش فعال را به %2$d جایگاه محدود کنید.</string>
+    <string name="multiview_reco_load">بار مداوم رمزگشایی بالاست. جایگاه‌های آماده‌باش از دستگاه‌های Android TV ضعیف‌تر در برابر لکنت محافظت می‌کنند.</string>
+    <string name="multiview_reco_stabilizing">پخش در حال پایدار شدن است. وقتی افت فریم و بافر آرام شود، صفحه تقسیم‌شده جایگاه‌های فعال بیشتری را بازیابی می‌کند.</string>
+    <string name="multiview_reco_healthy">داده‌های زمان اجرا سالم است. این دستگاه می‌تواند بار فعلی صفحه تقسیم‌شده را تحمل کند.</string>
+    <string name="multiview_tier_low">پایین</string>
+    <string name="multiview_tier_mid">متوسط</string>
+    <string name="multiview_tier_high">بالا</string>
 </resources>

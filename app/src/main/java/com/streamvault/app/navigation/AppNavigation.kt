@@ -119,8 +119,11 @@ internal fun NavigationCommandEffect(
         val command = pending ?: return@LaunchedEffect
         val entry = currentBackStackEntry ?: return@LaunchedEffect
         if (executingCommandId == command.id) return@LaunchedEffect
-        executingCommandId = command.id
+        // Mark the command as executing only once the entry is RESUMED. If the back-stack entry
+        // changes while we wait, this effect is cancelled and the restarted effect must still be
+        // able to run the command; otherwise the queue head never gets acknowledged.
         entry.lifecycle.awaitResumed()
+        executingCommandId = command.id
         if (navigator.execute(command.command)) {
             acknowledge(command.id)
         } else {
@@ -137,7 +140,9 @@ internal fun DestinationResumedEffect(
     LaunchedEffect(currentBackStackEntry) {
         val entry = currentBackStackEntry ?: return@LaunchedEffect
         entry.lifecycle.awaitResumed()
-        entry.destination.route
+        // destination.route is the registered pattern (e.g. live_tv?categoryId={categoryId}),
+        // which does not decode; rebuild the concrete route from the entry's arguments.
+        entry.concreteRoute()
             ?.let(AppRouteCodec::decode)
             ?.let(onDestinationResumed)
     }

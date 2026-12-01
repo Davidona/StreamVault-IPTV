@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.*
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.streamvault.app.BuildConfig
 import com.streamvault.app.benchmark.XtreamSyncBenchmarkEntryPoint
 import com.streamvault.app.ui.PlaybackInflightEpgProbe
 import com.streamvault.data.local.entity.ChannelEntity
@@ -35,7 +36,7 @@ class TvInputProcessDeathFixtureTest {
         val args = InstrumentationRegistry.getArguments()
         assumeTrue(args.getString("tvInputDeathFixture") == "true")
         val app = ApplicationProvider.getApplicationContext<Application>()
-        require(app.packageName == "com.streamvault.app.debug")
+        require(BuildConfig.DEBUG && app.packageName == BuildConfig.APPLICATION_ID)
         val run = requireNotNull(args.getString("runId"))
         require(run.matches(Regex("[A-Za-z0-9_-]{1,40}")))
         val file = app.filesDir.resolve("tif-death-$run-owned.json")

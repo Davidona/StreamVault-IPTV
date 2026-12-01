@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Einige Einstellungen zur Reihenfolge des Live-TVs konnten nicht wiederhergestellt werden.</string>
+    <string name="recording_failure_channel_name">Fehlgeschlagene Aufnahmen</string>
+    <string name="recording_failure_channel_description">Hinweise, wenn eine geplante Aufnahme fehlschlägt</string>
+    <string name="recording_failure_title">Aufnahme fehlgeschlagen: %1$s</string>
+    <string name="recording_failure_stream_ended">Der Stream endete, bevor die Aufnahme planmäßig beendet war.</string>
+    <string name="recording_failure_network">Die Verbindung zum Stream wurde unterbrochen oder ist nicht verfügbar.</string>
+    <string name="recording_failure_storage">Nicht genügend freier Speicherplatz oder der Aufnahmeort ist nicht beschreibbar.</string>
+    <string name="recording_failure_access">Der Anbieter hat den Zugriff auf den Stream verweigert oder der Stream-Link ist abgelaufen.</string>
+    <string name="recording_failure_unsupported">Dieser Stream ist geschützt oder hat ein Format, das nicht aufgenommen werden kann.</string>
+    <string name="recording_failure_conflict">Eine andere Aufnahme überschneidet sich mit dieser.</string>
+    <string name="recording_failure_provider_limit">Das Verbindungslimit des Anbieters wurde erreicht.</string>
+    <string name="recording_failure_unknown">Die Aufnahme wurde wegen eines unerwarteten Fehlers beendet.</string>
+    <string name="recording_service_name">StreamVault DVR</string>
+    <string name="recording_service_active">Laufende Aufnahmen: %1$d</string>
+    <string name="recording_service_starting">Aufnahmedienst wird gestartet</string>
+    <string name="recording_service_preparing">Aufnahmedienst wird vorbereitet</string>
+    <string name="recording_service_channel_description">Status der aktiven Aufnahmen und Planung</string>
+    <string name="reminder_channel_name">Sendungserinnerungen</string>
+    <string name="reminder_channel_description">Hinweise vor dem Start geplanter Live-Sendungen</string>
+    <string name="reminder_notification_title">Beginnt gleich: %1$s</string>
+    <string name="reminder_notification_starting_now">%1$s beginnt jetzt.</string>
+    <string name="reminder_notification_starts_in">%1$s beginnt in %2$d Min.</string>
+    <string name="recording_time_limit_title">Aufnahme vorzeitig beendet: %1$s</string>
+    <string name="recording_time_limit_body_kept">Das tägliche Android-Limit von 6 Stunden für Aufnahmen im Hintergrund wurde erreicht. Der bisher aufgenommene Teil wurde behalten.</string>
+    <string name="recording_time_limit_body_empty">Das tägliche Android-Limit von 6 Stunden für Aufnahmen im Hintergrund wurde erreicht, bevor etwas aufgenommen wurde.</string>
 </resources>

@@ -140,6 +140,7 @@ class SearchContentTest {
 
         assertThat(result.movies).isEmpty()
         assertThat(result.isPartialResult).isTrue()
+        assertThat(result.searchFailed).isTrue()
     }
 }
 

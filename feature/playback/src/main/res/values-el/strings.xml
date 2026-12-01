@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_recording_exact_alarm_required">Επιτρέψτε τις αφυπνίσεις και τις υπενθυμίσεις για το StreamVault στις ρυθμίσεις Android και δοκιμάστε ξανά την εγγραφή.</string>
+    <string name="player_conn_zap_title">Η εγγραφή χρησιμοποιεί τη μοναδική σας σύνδεση</string>
+    <string name="player_conn_zap_title_limit">Η εγγραφή χρησιμοποιεί το όριο συνδέσεών σας</string>
+    <plurals name="player_conn_zap_body">
+        <item quantity="one">Γίνεται εγγραφή: %1$s. Ο λογαριασμός σας επιτρέπει %2$d σύνδεση, οπότε η παρακολούθηση του %3$s θα σταματήσει την εγγραφή.</item>
+        <item quantity="other">Γίνεται εγγραφή: %1$s. Ο λογαριασμός σας επιτρέπει %2$d συνδέσεις, οπότε η παρακολούθηση του %3$s θα σταματήσει την εγγραφή.</item>
+    </plurals>
+    <string name="player_conn_stay">Παραμονή στο %1$s</string>
+    <string name="player_conn_zap_switch">Αλλαγή και διακοπή εγγραφής</string>
+    <string name="player_conn_record_title">Άλλο κανάλι χρησιμοποιεί τη σύνδεσή σας</string>
+    <plurals name="player_conn_record_body">
+        <item quantity="one">Ο λογαριασμός σας επιτρέπει %1$d σύνδεση και παρακολουθείτε το %2$s. Για να εγγραφεί το %3$s, το πρόγραμμα αναπαραγωγής πρέπει να μεταβεί σε αυτό.</item>
+        <item quantity="other">Ο λογαριασμός σας επιτρέπει %1$d συνδέσεις και παρακολουθείτε το %2$s. Για να εγγραφεί το %3$s, το πρόγραμμα αναπαραγωγής πρέπει να μεταβεί σε αυτό.</item>
+    </plurals>
+    <string name="player_conn_record_switch">Μετάβαση στο %1$s και εγγραφή</string>
+    <string name="player_conn_cancel">Ακύρωση</string>
+    <string name="player_conn_sched_title">Ξεκινά η εγγραφή του %1$s</string>
+    <plurals name="player_conn_sched_body">
+        <item quantity="one">Ο λογαριασμός σας επιτρέπει %1$d σύνδεση και παρακολουθείτε το %2$s. Μεταβείτε στο %3$s για να εγγραφεί ή συνεχίστε να παρακολουθείτε και παραλείψτε αυτή την εγγραφή.</item>
+        <item quantity="other">Ο λογαριασμός σας επιτρέπει %1$d συνδέσεις και παρακολουθείτε το %2$s. Μεταβείτε στο %3$s για να εγγραφεί ή συνεχίστε να παρακολουθείτε και παραλείψτε αυτή την εγγραφή.</item>
+    </plurals>
+    <string name="player_conn_sched_keep">Συνέχεια παρακολούθησης του %1$s</string>
+    <string name="player_conn_sched_countdown">Μετάβαση σε %1$d δ</string>
+    <string name="player_conn_other_channel">άλλο κανάλι</string>
 </resources>
