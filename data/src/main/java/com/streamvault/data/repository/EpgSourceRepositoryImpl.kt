@@ -93,7 +93,7 @@ internal fun openLimitedXmltvInput(
     limits: XmltvIngestionLimits = XmltvIngestionLimits()
 ): InputStream {
     val rawLimited = limitEpgInput(rawInput, limits.maxRawBytes, XmltvLimitKind.RAW_BYTES)
-    val decompressed = xmltvParser.maybeDecompressGzip(url, rawLimited)
+    val decompressed = xmltvParser.maybeDecompressXmltv(url, rawLimited)
     return limitEpgInput(
         decompressed,
         limits.maxDecompressedBytes,
@@ -140,7 +140,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
     private val sourceRefreshMutexes = KeyedMutexRegistry<Long>()
 
     // Dedicated client for EPG downloads: longer read timeout for large/slow feeds,
-    // and no automatic Accept-Encoding: gzip (we handle gzip manually via maybeDecompressGzip).
+    // and no automatic Accept-Encoding: gzip (we inspect XMLTV compression magic manually).
     private val epgHttpClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
             .readTimeout(NetworkTimeoutConfig.EPG_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)

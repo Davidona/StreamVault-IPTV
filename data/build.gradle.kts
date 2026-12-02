@@ -106,6 +106,7 @@ dependencies {
     implementation(libs.documentfile)
     implementation(libs.tracing)
     implementation(libs.jcifs.ng)
+    implementation(libs.xz)
 
     // Unit tests
     testImplementation(libs.junit)
