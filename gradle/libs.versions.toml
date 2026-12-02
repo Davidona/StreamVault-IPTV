@@ -50,6 +50,7 @@ espresso = "3.6.1"
 androidx-test-runner = "1.6.2"
 jcifs-ng = "2.1.10"
 libtorrent = "2.1.0-38"
+xz = "1.12"
 
 [libraries]
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
@@ -155,6 +156,7 @@ androidx-test-runner = { group = "androidx.test", name = "runner", version.ref =
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 jcifs-ng = { group = "eu.agno3.jcifs", name = "jcifs-ng", version.ref = "jcifs-ng" }
+xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
 libtorrent-core = { group = "org.libtorrent4j", name = "libtorrent4j", version.ref = "libtorrent" }
 libtorrent-android-arm = { group = "org.libtorrent4j", name = "libtorrent4j-android-arm", version.ref = "libtorrent" }
 libtorrent-android-arm64 = { group = "org.libtorrent4j", name = "libtorrent4j-android-arm64", version.ref = "libtorrent" }

@@ -312,7 +312,7 @@ class EpgSourceRepositoryImplTest {
 
         whenever(epgSourceDao.getById(10L)).thenReturn(source)
         whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream(byteArrayOf(1, 2, 3)))
-        whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenReturn(decompressedStream)
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenReturn(decompressedStream)
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
         stubParserEmitsOneProgramme()
 
@@ -327,7 +327,7 @@ class EpgSourceRepositoryImplTest {
         val source = EpgSourceEntity(id = 10L, name = "Primary", url = "content://epg/source.xml")
         whenever(epgSourceDao.getById(10L)).thenReturn(source)
         whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream(byteArrayOf(1)))
-        whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
         stubParserEmitsOneProgramme()
 
@@ -397,7 +397,7 @@ class EpgSourceRepositoryImplTest {
 
         whenever(epgSourceDao.getById(10L)).thenReturn(source)
         whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream("<tv/>".toByteArray()))
-        whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
         doAnswer { throw XmltvLimitExceeded(XmltvLimitKind.PROGRAMMES, 1_000_000) }
             .whenever(xmltvParser)
@@ -523,7 +523,7 @@ class EpgSourceRepositoryImplTest {
         whenever(okHttpClient.newCall(requestCaptor.capture())).thenReturn(call)
         enqueueResponse(call, response)
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
-        whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
         stubParserEmitsOneProgramme()
 
         val result = repository.refreshSource(10L)
@@ -586,7 +586,7 @@ class EpgSourceRepositoryImplTest {
         whenever(epgSourceDao.getById(10L)).thenReturn(source)
         whenever(okHttpClient.newCall(any())).thenReturn(call)
         enqueueResponse(call, response)
-        whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L, 8L))
         stubParserEmitsOneProgramme()
 
@@ -616,7 +616,7 @@ class EpgSourceRepositoryImplTest {
         whenever(epgSourceDao.getById(10L)).thenReturn(source)
         whenever(okHttpClient.newCall(any())).thenReturn(call)
         enqueueResponse(call, response)
-        whenever(xmltvParser.maybeDecompressGzip(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L, 8L))
         stubParserEmitsOneProgramme()
 

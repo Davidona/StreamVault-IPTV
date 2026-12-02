@@ -18,6 +18,7 @@ import java.util.Locale
 import java.util.logging.Level
 import java.util.logging.Logger
 import java.util.zip.GZIPInputStream
+import org.tukaani.xz.XZInputStream
 
 /**
  * Channel metadata parsed from an XMLTV `<channel>` element.
@@ -61,6 +62,10 @@ class XmltvParser {
         const val COMPACT_MISSING_OFFSET = Long.MIN_VALUE + 1
         const val COMPACT_INVALID = Long.MIN_VALUE + 2
         const val MAX_LOGGED_DATE_CHARS = 64
+        private const val XZ_MEMORY_LIMIT_KIB = 128 * 1024
+        private val XZ_MAGIC = byteArrayOf(
+            0xFD.toByte(), 0x37, 0x7A, 0x58, 0x5A, 0x00
+        )
     }
 
     private val logger = Logger.getLogger(XmltvParser::class.java.name)
@@ -634,37 +639,44 @@ class XmltvParser {
     }
 
     /**
-     * Wraps the input stream with [GZIPInputStream] when gzip content is detected.
+     * Wraps gzip or XZ-compressed XMLTV input with its streaming decompressor.
      *
      * Detection order:
-     * 1. Peek the first two bytes for the gzip magic number `0x1F 0x8B` — this catches
-     *    correctly compressed streams served from URLs without a `.gz` suffix (e.g.
+     * 1. Inspect the stream header for gzip or XZ magic bytes — this catches correctly
+     *    compressed streams served from URLs without a compression suffix (e.g.
      *    `/xmltv.php`, `/epg`), which is common with misconfigured IPTV panels.
-     * 2. Fall back to a URL suffix hint (`.gz` / `.gzip`) only when magic-byte inspection
-     *    is inconclusive (fewer than 2 bytes available).
      *
-     * A [PushbackInputStream] with a 2-byte buffer is used so that the peeked bytes are
+     * A [PushbackInputStream] with a small buffer is used so the peeked bytes are
      * transparently restored to the stream before being passed to the parser.
      *
-     * @param url Retained for API compatibility and potential future use (e.g. logging,
-     *            content-type cross-checks).  Content detection is based on magic bytes
-     *            and does not rely on the URL suffix.
+     * XZ decoding has a bounded 128 MiB dictionary memory limit. The caller also applies
+     * the XMLTV raw-download and decompressed-size limits to this stream.
+     *
+     * @param url Retained for API compatibility. Content detection uses magic bytes and
+     *            does not rely on the URL suffix.
      */
     @Suppress("UNUSED_PARAMETER")
-    fun maybeDecompressGzip(url: String, inputStream: InputStream): InputStream {
-        val pushback = PushbackInputStream(inputStream, 2)
-        val magic = ByteArray(2)
-        val bytesRead = pushback.read(magic)
+    fun maybeDecompressXmltv(url: String, inputStream: InputStream): InputStream {
+        val pushback = PushbackInputStream(inputStream, XZ_MAGIC.size)
+        val magic = ByteArray(XZ_MAGIC.size)
+        var bytesRead = 0
+        while (bytesRead < magic.size) {
+            val next = pushback.read()
+            if (next < 0) break
+            magic[bytesRead++] = next.toByte()
+        }
+
         return when {
-            bytesRead == 2 && magic[0] == 0x1F.toByte() && magic[1] == 0x8B.toByte() -> {
-                // Gzip magic bytes detected — decompress regardless of URL suffix.
-                pushback.unread(magic)
+            bytesRead >= 2 && magic[0] == 0x1F.toByte() && magic[1] == 0x8B.toByte() -> {
+                pushback.unread(magic, 0, bytesRead)
                 GZIPInputStream(pushback)
             }
+            bytesRead == XZ_MAGIC.size && magic.contentEquals(XZ_MAGIC) -> {
+                pushback.unread(magic)
+                XZInputStream(pushback, XZ_MEMORY_LIMIT_KIB)
+            }
             else -> {
-                // No magic bytes (or stream too short). Push back whatever was read and
-                // return the stream as-is; the URL-suffix hint is no longer needed because
-                // a valid gzip stream always starts with the magic bytes.
+                // Plain XML or a short stream: restore the bytes for the XML parser.
                 if (bytesRead > 0) pushback.unread(magic, 0, bytesRead)
                 pushback
             }

@@ -2,6 +2,14 @@
 
 All notable product changes are recorded in this document.
 
+## [1.2.8] Quick-fix
+
+### Added
+- Added support for XZ-compressed XMLTV/EPG feeds.
+
+### Fixed
+- Fixed crashes when opening Home, Movies, Series or Search on older Android devices by using an Android-compatible regex for grouping titles with and without Latin accents.
+
 ## [1.2.7]
 
 ### Added

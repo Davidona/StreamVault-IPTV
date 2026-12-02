@@ -59,7 +59,7 @@ class EpgRepositoryEdgeCasesTest {
             whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
             whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
         }
-        whenever(xmltvParser.maybeDecompressGzip(any(), any())).thenAnswer { it.getArgument(1) }
+        whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { it.getArgument(1) }
         runBlocking {
             whenever(providerDao.getById(any())).thenReturn(null)
             whenever(preferencesRepository.getEpgTimeShiftMinutes(any())).thenReturn(0)

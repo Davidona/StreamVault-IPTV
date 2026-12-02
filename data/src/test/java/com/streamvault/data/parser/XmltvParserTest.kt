@@ -9,6 +9,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import org.tukaani.xz.LZMA2Options
+import org.tukaani.xz.XZOutputStream
 import java.io.ByteArrayOutputStream
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -751,14 +753,14 @@ class XmltvParserTest {
     }
 
     @Test
-    fun `maybeDecompressGzip_nonGzUrl_returnsReadableStream`() {
+    fun `maybeDecompressXmltv_plainUrl_returnsReadableStream`() {
         val original = "hello".byteInputStream()
-        val result = parser.maybeDecompressGzip("http://example.com/epg.xml", original)
+        val result = parser.maybeDecompressXmltv("http://example.com/epg.xml", original)
       assertThat(String(result.readBytes(), Charsets.UTF_8)).isEqualTo("hello")
     }
 
     @Test
-    fun `maybeDecompressGzip_detectsGzipByMagicBytesWithoutGzSuffix`() {
+    fun `maybeDecompressXmltv_detectsGzipByMagicBytesWithoutSuffix`() {
       val xml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <tv>
@@ -768,7 +770,7 @@ class XmltvParserTest {
         </tv>
       """.trimIndent()
 
-      val result = parser.maybeDecompressGzip(
+      val result = parser.maybeDecompressXmltv(
         "https://myepg.example/download?order=private&key=redacted",
         gzip(xml.toByteArray(Charsets.UTF_8)).inputStream()
       )
@@ -776,9 +778,27 @@ class XmltvParserTest {
       assertThat(String(result.readBytes(), Charsets.UTF_8)).isEqualTo(xml)
     }
 
+    @Test
+    fun `maybeDecompressXmltv_detectsXzByMagicBytesWithoutSuffix`() {
+        val xml = "<tv><channel id=\"example\"/></tv>"
+
+        val result = parser.maybeDecompressXmltv(
+            "https://example.com/epg",
+            xz(xml.toByteArray(Charsets.UTF_8)).inputStream()
+        )
+
+        assertThat(String(result.readBytes(), Charsets.UTF_8)).isEqualTo(xml)
+    }
+
     private fun gzip(bytes: ByteArray): ByteArray {
       val output = ByteArrayOutputStream()
       GZIPOutputStream(output).use { it.write(bytes) }
       return output.toByteArray()
+    }
+
+    private fun xz(bytes: ByteArray): ByteArray {
+        val output = ByteArrayOutputStream()
+        XZOutputStream(output, LZMA2Options()).use { it.write(bytes) }
+        return output.toByteArray()
     }
 }

@@ -78,7 +78,7 @@ class EpgRepositoryImplTest {
             whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
             whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
         }
-        whenever(xmltvParser.maybeDecompressGzip(any(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { invocation ->
             invocation.getArgument(1)
         }
         runBlocking {
@@ -549,7 +549,7 @@ class EpgRepositoryImplTest {
 
     @Test
     fun `refreshEpg returns typed error when parser hits oversized chunked response`() = runTest {
-        whenever(xmltvParser.maybeDecompressGzip(any(), any())).thenReturn(
+        whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenReturn(
             object : java.io.InputStream() {
                 override fun read(): Int = throw XmltvLimitExceeded(XmltvLimitKind.DECOMPRESSED_BYTES, 4_096L * 1_048_576)
             }
