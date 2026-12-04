@@ -2354,18 +2354,25 @@ class ProviderRepositoryImpl @Inject constructor(
     }
 
     private suspend fun cacheProgramsForChannel(providerId: Long, programs: List<Program>) {
-        val channelId = programs.firstOrNull()?.channelId ?: return
-        transactionRunner.inTransaction {
-            programDao.deleteForChannel(providerId, channelId)
-            programDao.insertAll(programs.map { it.toEntity().copy(providerId = providerId) })
-        }
+        cacheProgramsForChannels(providerId, programs)
     }
 
+    /**
+     * Saves on-demand rows only for channels that still have no current guide. A full guide import
+     * can land while an on-demand request is in flight; its rows cover days, while on-demand rows
+     * cover a few hours, so they must not replace it. The check and write share one transaction.
+     */
     private suspend fun cacheProgramsForChannels(providerId: Long, programs: List<Program>) {
         if (programs.isEmpty()) return
         val programsByChannel = programs.groupBy { it.channelId }
         transactionRunner.inTransaction {
+            val covered = programDao.getChannelIdsWithProgramsEndingAfter(
+                providerId,
+                programsByChannel.keys.toList(),
+                System.currentTimeMillis()
+            ).toHashSet()
             programsByChannel.forEach { (channelId, channelPrograms) ->
+                if (channelId in covered) return@forEach
                 programDao.deleteForChannel(providerId, channelId)
                 programDao.insertAll(channelPrograms.map { it.toEntity().copy(providerId = providerId) })
             }

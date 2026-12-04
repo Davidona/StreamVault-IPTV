@@ -3530,6 +3530,13 @@ interface ProgramDao {
         )
         suspend fun getChannelIdsWithPrograms(providerId: Long, channelIds: List<String>): List<String>
 
+    /** Channels of [channelIds] that still have a programme ending after [now]. */
+    @Query(
+        "SELECT DISTINCT channel_id FROM programs WHERE provider_id = :providerId " +
+            "AND channel_id IN (:channelIds) AND end_time > :now"
+    )
+    suspend fun getChannelIdsWithProgramsEndingAfter(providerId: Long, channelIds: List<String>, now: Long): List<String>
+
     @Query("SELECT COUNT(*) FROM programs WHERE provider_id = :providerId")
     suspend fun countByProvider(providerId: Long): Int
 

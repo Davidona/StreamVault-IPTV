@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 ### Fixed
 - Fixed the full TV guide never downloading after you browsed the guide or watched channels on Xtream and Stalker providers. Programmes fetched on demand for the channels on screen marked the guide as freshly synced, so only a few hundred programmes showed up instead of the provider's full guide.
 - Fixed guide downloads that failed with a provider server error (HTTP 5xx) or a dropped connection not being retried during the sync.
+- Fixed a channel occasionally losing most of its guide right after a full guide download. If you opened the channel just as the download finished, the few programmes fetched for it on demand could replace its full guide until the next sync.
 
 ## [1.2.8] Quick-fix
 

@@ -1156,6 +1156,48 @@ class ProviderRepositoryImplTest {
 
     @Test
     fun `on-demand guide rows do not mark the provider guide as freshly synced`() = runTest {
+        stubOnDemandGuide()
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(7L), any(), any())).thenReturn(emptyList())
+
+        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
+        repository.getProgramsForLiveStreams(
+            7L,
+            listOf(com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")),
+            limit = 6
+        )
+
+        assertThat(single).isInstanceOf(Result.Success::class.java)
+        verify(programDao, org.mockito.kotlin.atLeastOnce()).insertAll(any())
+        // Stopgap rows must leave lastEpgSuccess alone, or the full XMLTV import is skipped as fresh.
+        verify(syncMetadataRepository, never()).updateMetadata(any())
+    }
+
+    @Test
+    fun `on-demand guide rows never replace a guide that landed while they were in flight`() = runTest {
+        stubOnDemandGuide()
+        // The full import already wrote news.test while the on-demand request was running.
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(7L), any(), any())).thenAnswer { invocation ->
+            invocation.getArgument<List<String>>(1).filter { it == "news.test" }
+        }
+
+        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
+        repository.getProgramsForLiveStreams(
+            7L,
+            listOf(
+                com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 42L, epgChannelId = "news.test"),
+                com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")
+            ),
+            limit = 6
+        )
+
+        // The caller still gets the on-demand result; only the stored full guide is protected.
+        assertThat(single).isInstanceOf(Result.Success::class.java)
+        verify(programDao, never()).deleteForChannel(7L, "news.test")
+        verify(programDao).deleteForChannel(7L, "sport.test")
+        verify(programDao).insertAll(argThat { all { it.channelId == "sport.test" } })
+    }
+
+    private suspend fun stubOnDemandGuide() {
         val provider = Provider(
             id = 7L,
             name = "Xtream",
@@ -1187,17 +1229,5 @@ class ProviderRepositoryImplTest {
         val capabilities = mock<ProviderCapabilitySet>()
         whenever(capabilities.guide()).thenReturn(CapabilityResolution.Available(guide))
         whenever(providerCapabilityResolver.resolve(7L)).thenReturn(CapabilityResolution.Available(capabilities))
-
-        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
-        repository.getProgramsForLiveStreams(
-            7L,
-            listOf(com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")),
-            limit = 6
-        )
-
-        assertThat(single).isInstanceOf(Result.Success::class.java)
-        verify(programDao, org.mockito.kotlin.atLeastOnce()).insertAll(any())
-        // Stopgap rows must leave lastEpgSuccess alone, or the full XMLTV import is skipped as fresh.
-        verify(syncMetadataRepository, never()).updateMetadata(any())
     }
 }
