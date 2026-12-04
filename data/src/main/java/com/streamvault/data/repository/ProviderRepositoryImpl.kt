@@ -1948,8 +1948,9 @@ class ProviderRepositoryImpl @Inject constructor(
             shortEpgOnly = providerEntity.type == ProviderType.STALKER_PORTAL
         )
         if (result is Result.Success && result.data.isNotEmpty()) {
+            // A few on-demand rows are a stopgap, not a guide import: leave the EPG sync
+            // timestamps alone so the scheduled full guide download is not skipped as fresh.
             cacheProgramsForChannel(providerId, result.data)
-            refreshCachedEpgMetadata(providerId)
         }
         return result
     }
@@ -2013,8 +2014,8 @@ class ProviderRepositoryImpl @Inject constructor(
                         .mapNotNull { (_, result) -> (result as? Result.Success)?.data }
                         .flatten()
                     if (cachedPrograms.isNotEmpty()) {
+                        // Stopgap rows only; see getProgramsForLiveStream.
                         cacheProgramsForChannels(providerId, cachedPrograms)
-                        refreshCachedEpgMetadata(providerId)
                     }
                 }
                 .toMap()
@@ -2369,16 +2370,6 @@ class ProviderRepositoryImpl @Inject constructor(
                 programDao.insertAll(channelPrograms.map { it.toEntity().copy(providerId = providerId) })
             }
         }
-    }
-
-    private suspend fun refreshCachedEpgMetadata(providerId: Long) {
-        val now = System.currentTimeMillis()
-        val metadata = (syncMetadataRepository.getMetadata(providerId) ?: SyncMetadata(providerId)).copy(
-            lastEpgSync = now,
-            lastEpgSuccess = now,
-            epgCount = programDao.countByProvider(providerId)
-        )
-        syncMetadataRepository.updateMetadata(metadata)
     }
 
     private fun allowsOnDemandGuide(provider: Provider): Boolean = when (provider.guideSourcePolicy) {

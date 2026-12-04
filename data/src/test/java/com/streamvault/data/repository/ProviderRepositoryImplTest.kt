@@ -1153,4 +1153,51 @@ class ProviderRepositoryImplTest {
         verify(providerDao).setActive(9L)
         verify(syncManager, never()).scheduleProviderSyncResume(9L)
     }
+
+    @Test
+    fun `on-demand guide rows do not mark the provider guide as freshly synced`() = runTest {
+        val provider = Provider(
+            id = 7L,
+            name = "Xtream",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://xtream.test",
+            username = "user",
+            password = "pass"
+        )
+        whenever(providerCapabilityResolver.snapshot(7L)).thenReturn(provider.toProviderSnapshot())
+        val guide = object : com.streamvault.domain.provider.GuideSource {
+            override suspend fun getEpg(channelId: String): Result<List<com.streamvault.domain.model.Program>> =
+                Result.success(emptyList())
+
+            override suspend fun getShortEpg(
+                channelId: String,
+                limit: Int
+            ): Result<List<com.streamvault.domain.model.Program>> = Result.success(
+                listOf(
+                    com.streamvault.domain.model.Program(
+                        channelId = channelId,
+                        title = "News",
+                        startTime = 1_000L,
+                        endTime = 2_000L,
+                        providerId = 7L
+                    )
+                )
+            )
+        }
+        val capabilities = mock<ProviderCapabilitySet>()
+        whenever(capabilities.guide()).thenReturn(CapabilityResolution.Available(guide))
+        whenever(providerCapabilityResolver.resolve(7L)).thenReturn(CapabilityResolution.Available(capabilities))
+
+        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
+        repository.getProgramsForLiveStreams(
+            7L,
+            listOf(com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")),
+            limit = 6
+        )
+
+        assertThat(single).isInstanceOf(Result.Success::class.java)
+        verify(programDao, org.mockito.kotlin.atLeastOnce()).insertAll(any())
+        // Stopgap rows must leave lastEpgSuccess alone, or the full XMLTV import is skipped as fresh.
+        verify(syncMetadataRepository, never()).updateMetadata(any())
+    }
 }

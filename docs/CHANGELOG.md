@@ -2,6 +2,17 @@
 
 All notable product changes are recorded in this document.
 
+## [1.2.9]
+
+### Changed
+- Large movie and series libraries (up to 256 MB, such as providers with 200,000+ movies) now download in one request instead of falling back to loading every category one by one, so syncing large providers finishes much sooner.
+- The provider TV guide now downloads as soon as live channels are saved, instead of waiting for movies and series to finish loading.
+- "Check connection" no longer reports a provider as Unavailable just because it answered slowly while a sync was running. During a sync it waits longer and shows Unknown if the provider still doesn't answer.
+
+### Fixed
+- Fixed the full TV guide never downloading after you browsed the guide or watched channels on Xtream and Stalker providers. Programmes fetched on demand for the channels on screen marked the guide as freshly synced, so only a few hundred programmes showed up instead of the provider's full guide.
+- Fixed guide downloads that failed with a provider server error (HTTP 5xx) or a dropped connection not being retried during the sync.
+
 ## [1.2.8] Quick-fix
 
 ### Added

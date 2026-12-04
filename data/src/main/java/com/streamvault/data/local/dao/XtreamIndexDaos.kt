@@ -305,12 +305,14 @@ interface XtreamIndexJobDao {
         SELECT EXISTS(
             SELECT 1 FROM xtream_index_jobs
             WHERE provider_id = :providerId
-              AND section IN ('LIVE', 'MOVIE', 'SERIES')
+              AND section = 'LIVE'
               AND state IN ('QUEUED', 'RUNNING')
         )
         """
     )
-    suspend fun hasPendingCatalogWork(providerId: Long): Boolean
+    // The guide only needs live channels. Movie and series indexing can take hours on large
+    // panels, so it must not hold the guide back.
+    suspend fun hasPendingLiveCatalogWork(providerId: Long): Boolean
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: XtreamIndexJobEntity)

@@ -76,9 +76,9 @@ class BackgroundEpgSyncWorker(
                 return Result.retry()
             }
             if (!force && provider?.type == ProviderType.XTREAM_CODES &&
-                entryPoint.xtreamIndexJobDao().hasPendingCatalogWork(providerId)
+                entryPoint.xtreamIndexJobDao().hasPendingLiveCatalogWork(providerId)
             ) {
-                Log.i(TAG, "Deferring guide work for provider $providerId until queued catalog indexing completes")
+                Log.i(TAG, "Deferring guide work for provider $providerId until queued live indexing completes")
                 return Result.retry()
             }
             when (

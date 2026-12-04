@@ -2,7 +2,10 @@ package com.streamvault.data.sync
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.remote.dto.XtreamCategory
+import com.streamvault.data.parser.XmltvLimitExceeded
+import com.streamvault.data.parser.XmltvLimitKind
 import com.streamvault.data.remote.xtream.XtreamAuthenticationException
+import com.streamvault.data.remote.xtream.XtreamNetworkException
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
 import java.io.IOException
@@ -134,5 +137,32 @@ class SyncManagerXtreamSupportTest {
         assertThat(result[1].outcome).isInstanceOf(CategoryFetchOutcome.Success::class.java)
         assertThat((result[2].outcome as CategoryFetchOutcome.Failure).error).isSameInstanceAs(authentication)
         assertThat(result[3]).isSameInstanceAs(original[3])
+    }
+
+    @Test
+    fun `transient retry looks through guide result wrappers to the transport failure`() {
+        val wrapped503 = IllegalStateException(
+            "Failed to download EPG: HTTP 503",
+            XtreamNetworkException("Failed to download EPG: HTTP 503", statusCode = 503)
+        )
+        val wrappedReset = IllegalStateException("Failed to refresh EPG", IOException("unexpected end of stream"))
+
+        assertThat(support.isTransientRetryable(wrapped503)).isTrue()
+        assertThat(support.isTransientRetryable(wrappedReset)).isTrue()
+    }
+
+    @Test
+    fun `transient retry leaves permanent and server-paced guide failures to the worker`() {
+        val limit = IllegalStateException("EPG programmes exceeded safety limit",
+            XmltvLimitExceeded(XmltvLimitKind.PROGRAMMES, 10))
+        val auth = IllegalStateException("Failed", XtreamAuthenticationException(401, "HTTP 401"))
+        val paced = IllegalStateException("Failed to download EPG: HTTP 429",
+            XtreamNetworkException("HTTP 429", statusCode = 429, retryAfterMs = 600_000L))
+        val emptyGuide = IllegalStateException("EPG contained no programmes; kept the existing guide")
+
+        assertThat(support.isTransientRetryable(limit)).isFalse()
+        assertThat(support.isTransientRetryable(auth)).isFalse()
+        assertThat(support.isTransientRetryable(paced)).isFalse()
+        assertThat(support.isTransientRetryable(emptyGuide)).isFalse()
     }
 }

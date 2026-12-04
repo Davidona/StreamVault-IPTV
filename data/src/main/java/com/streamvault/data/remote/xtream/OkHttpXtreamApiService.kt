@@ -63,6 +63,10 @@ class OkHttpXtreamApiService(
         const val RESPONSE_BUDGET_HEADROOM_BYTES = 1L * 1024L * 1024L
         const val MAX_FULL_LIVE_CATALOG_BYTES = 96L * 1024L * 1024L
         const val MAX_FULL_VOD_CATALOG_BYTES = 80L * 1024L * 1024L
+        // Streamed rows are handed off in batches, so the body size does not bound memory. Large
+        // panels (200k+ movies) exceed 80 MB; failing there forces hundreds of category requests.
+        const val MAX_STREAMED_FULL_VOD_CATALOG_BYTES = 256L * 1024L * 1024L
+        const val MAX_STREAMED_FULL_SERIES_CATALOG_BYTES = 256L * 1024L * 1024L
         const val MAX_FULL_SERIES_CATALOG_BYTES = 100L * 1024L * 1024L
         const val MAX_PARTIAL_CATALOG_BYTES = 40L * 1024L * 1024L
         const val MAX_EPG_BYTES = 12L * 1024L * 1024L
@@ -322,6 +326,16 @@ class OkHttpXtreamApiService(
         }
     }
 
+    /** Budget for [streamArray]: rows are not retained, so full VOD/series streams may be larger. */
+    private fun streamedResponseBudgetFor(descriptor: EndpointDescriptor): Long? {
+        if (isSegmentedCatalogRequest(descriptor)) return responseBudgetFor(descriptor)
+        return when (descriptor.action?.lowercase().orEmpty()) {
+            "get_vod_streams" -> MAX_STREAMED_FULL_VOD_CATALOG_BYTES
+            "get_series" -> MAX_STREAMED_FULL_SERIES_CATALOG_BYTES
+            else -> responseBudgetFor(descriptor)
+        }
+    }
+
     private fun isSegmentedCatalogRequest(descriptor: EndpointDescriptor): Boolean {
         val queryKeys = descriptor.queryKeys
         return queryKeys.any { key ->
@@ -377,7 +391,7 @@ class OkHttpXtreamApiService(
                     body = body,
                     descriptor = descriptor,
                     contentType = response.header("Content-Type"),
-                    maxBytes = responseBudgetFor(descriptor),
+                    maxBytes = streamedResponseBudgetFor(descriptor),
                     deserializer = deserializer,
                     readItem = readItem,
                     onItem = if (timingEnabled) { item ->

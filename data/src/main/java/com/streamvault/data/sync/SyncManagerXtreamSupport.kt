@@ -1,6 +1,7 @@
 package com.streamvault.data.sync
 
 import android.util.Log
+import com.streamvault.data.parser.XmltvLimitExceeded
 import com.streamvault.data.remote.dto.XtreamCategory
 import com.streamvault.data.remote.xtream.XtreamAuthenticationException
 import com.streamvault.data.remote.xtream.XtreamNetworkException
@@ -22,6 +23,7 @@ import java.io.IOException
 import kotlin.random.Random
 
 private const val XTREAM_SUPPORT_TAG = "SyncManager"
+private const val MAX_CAUSE_DEPTH = 8
 
 internal class SyncManagerXtreamSupport(
     private val adaptiveSyncPolicy: XtreamAdaptiveSyncPolicy,
@@ -218,7 +220,7 @@ internal class SyncManagerXtreamSupport(
             } catch (t: Exception) {
                 lastError = t
                 attempt++
-                if (attempt >= maxAttempts || !isRetryable(t)) {
+                if (attempt >= maxAttempts || !isTransientRetryable(t)) {
                     throw t
                 }
                 delay(delayMs)
@@ -404,6 +406,25 @@ internal class SyncManagerXtreamSupport(
             message.contains("connect") ||
             message.contains("network")
     }
+
+    /**
+     * Guide refreshes reach [retryTransient] wrapped (Result.error -> IllegalStateException), so
+     * the real transport failure is in the cause chain. Permanent causes anywhere in the chain win.
+     */
+    internal fun isTransientRetryable(error: Throwable): Boolean {
+        val chain = generateSequence(error) { it.cause }.take(MAX_CAUSE_DEPTH).toList()
+        if (chain.any { it.isPermanentFailure() }) return false
+        return chain.any(::isRetryable)
+    }
+
+    private fun Throwable.isPermanentFailure(): Boolean =
+        this is XtreamAuthenticationException ||
+            this is XtreamParsingException ||
+            this is XtreamRequestException ||
+            this is XtreamResponseTooLargeException ||
+            this is XmltvLimitExceeded ||
+            // A server-requested wait belongs to the worker's backoff, not a sub-second retry.
+            (this is XtreamNetworkException && (retryAfterMs ?: 0L) > 0L)
 
     private fun isXtreamCatalogRetryable(error: Throwable, attempt: Int): Boolean {
         return when (error) {
