@@ -599,6 +599,7 @@
     <string name="settings_provider_diagnostics_title">การวินิจฉัยผู้ให้บริการ</string>
     <string name="settings_provider_diagnostics_show">แสดงการวินิจฉัย</string>
     <string name="settings_provider_diagnostics_hide">ซ่อนการวินิจฉัย</string>
+    <string name="settings_provider_guide_last_error">ข้อผิดพลาดล่าสุดของคู่มือรายการ: %1$s</string>
     <string name="settings_diagnostic_live">สด</string>
     <string name="settings_diagnostic_movies">ภาพยนตร์</string>
     <string name="settings_diagnostic_series">ซีรีส์</string>

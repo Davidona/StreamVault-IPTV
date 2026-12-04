@@ -600,6 +600,7 @@
     <string name="settings_provider_diagnostics_title">Диагностика на доставчика</string>
     <string name="settings_provider_diagnostics_show">Покажи диагностиката</string>
     <string name="settings_provider_diagnostics_hide">Скрий диагностиката</string>
+    <string name="settings_provider_guide_last_error">Последна грешка в справочника: %1$s</string>
     <string name="settings_diagnostic_live">На живо</string>
     <string name="settings_diagnostic_movies">Филми</string>
     <string name="settings_diagnostic_series">Сериали</string>

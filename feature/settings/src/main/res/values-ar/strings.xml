@@ -804,6 +804,7 @@
     <string name="settings_provider_in_use">قيد الاستخدام</string>
     <string name="settings_provider_diagnostics_show">إظهار التشخيصات</string>
     <string name="settings_provider_diagnostics_hide">إخفاء التشخيصات</string>
+    <string name="settings_provider_guide_last_error">آخر خطأ في الدليل: %1$s</string>
     <string name="settings_update_install_permission_action">اسمح بالتثبيتات، ثم أعد المحاولة</string>
     <string name="settings_update_status_permission_required">يلزم إذن التثبيت</string>
     <string name="settings_vod_complete_on_open">تحميل فئة VOD بالكامل عند الفتح</string>

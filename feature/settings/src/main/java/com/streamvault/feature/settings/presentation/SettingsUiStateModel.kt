@@ -83,6 +83,8 @@ data class SettingsUiState(
     val xtreamLiveOnboardingPhaseByProvider: Map<Long, String> = emptyMap(),
     val xtreamLiveOnboardingByProvider: Map<Long, XtreamLiveOnboardingUiModel> = emptyMap(),
     val xtreamIndexSectionStatusByProvider: Map<Long, Map<String, ProviderCatalogCountStatus>> = emptyMap(),
+    /** Technical reason of the provider's last failed or partial guide sync. */
+    val guideLastErrorByProvider: Map<Long, String> = emptyMap(),
     val diagnosticsByProvider: Map<Long, ProviderDiagnosticsUiModel> = emptyMap(),
     val databaseMaintenance: DatabaseMaintenanceUiModel? = null,
     val parentalControlLevel: Int = 0,

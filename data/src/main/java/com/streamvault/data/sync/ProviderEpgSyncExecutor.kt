@@ -80,7 +80,8 @@ internal class ProviderEpgSyncExecutor(
             } catch (e: Exception) {
                 Log.e(TAG, "EPG sync failed (non-fatal): ${sanitizeThrowableMessage(e)}")
                 retryable = isRetryableEpgException(e)
-                warnings += "EPG XMLTV sync failed."
+                // The reason reaches the guide job's lastError, which Settings shows.
+                warnings += "EPG XMLTV sync failed: ${describeGuideFailure(e)}"
             }
         }
         retryable
@@ -186,7 +187,9 @@ internal class ProviderEpgSyncExecutor(
                     throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Portal XMLTV sync failed for provider ${provider.id}: ${sanitizeThrowableMessage(e)}")
-                    warnings.add("Portal XMLTV sync failed; using the Stalker portal guide instead.")
+                    warnings.add(
+                        "Portal XMLTV sync failed (${describeGuideFailure(e)}); using the Stalker portal guide instead."
+                    )
                     shouldUseNativeGuide = true
                 }
             }
@@ -648,6 +651,15 @@ internal class ProviderEpgSyncExecutor(
         generateSequence(this as Throwable?) { it.cause }
             .any { it is StalkerApiError.RateLimited }
 
+    /** Sanitized message plus the root cause type, e.g. "Failed to refresh EPG: timeout (SocketTimeoutException)". */
+    private fun describeGuideFailure(error: Throwable): String {
+        val message = sanitizeThrowableMessage(error)
+        val root = generateSequence(error) { it.cause }.take(MAX_CAUSE_DEPTH).last()
+        val rootType = root.javaClass.simpleName.takeIf { it.isNotBlank() && root !== error }
+        val described = if (rootType != null && !message.contains(rootType)) "$message ($rootType)" else message
+        return described.take(MAX_GUIDE_FAILURE_CHARS)
+    }
+
     private fun isRetryableEpgException(e: Exception): Boolean =
         e is java.io.IOException ||
             e is java.net.SocketTimeoutException ||
@@ -675,6 +687,8 @@ internal class ProviderEpgSyncExecutor(
         const val STALKER_MIN_HEALTHY_EPG_PROGRAMS = 3
         const val STALKER_PER_CHANNEL_RECORD_SANITY_CAP = 5_000
         const val STALKER_PER_CHANNEL_EPG_REQUESTS_PER_RUN = 48
+        const val MAX_CAUSE_DEPTH = 8
+        const val MAX_GUIDE_FAILURE_CHARS = 300
     }
 }
 

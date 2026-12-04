@@ -758,6 +758,7 @@
     <string name="settings_pinned_subtitle_languages_not_pinned">Inte fäst</string>
     <string name="settings_provider_diagnostics_show">Visa diagnostik</string>
     <string name="settings_provider_diagnostics_hide">Dölj diagnostik</string>
+    <string name="settings_provider_guide_last_error">Senaste fel i programguiden: %1$s</string>
     <string name="settings_provider_inventory_title">Dina leverantörer</string>
     <string name="settings_provider_in_use">Används</string>
     <string name="settings_recording_use_smb_storage">Använd SMB-delning</string>

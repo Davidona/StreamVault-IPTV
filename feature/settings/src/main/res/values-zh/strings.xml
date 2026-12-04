@@ -586,6 +586,7 @@
     <string name="settings_provider_diagnostics_title">提供商诊断</string>
     <string name="settings_provider_diagnostics_show">显示诊断</string>
     <string name="settings_provider_diagnostics_hide">隐藏诊断</string>
+    <string name="settings_provider_guide_last_error">上次节目指南错误：%1$s</string>
     <string name="settings_diagnostic_live">直播</string>
     <string name="settings_diagnostic_movies">电影</string>
     <string name="settings_diagnostic_series">剧集</string>

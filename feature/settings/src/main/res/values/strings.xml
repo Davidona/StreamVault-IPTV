@@ -633,6 +633,7 @@
     <string name="settings_provider_diagnostics_title">Provider diagnostics</string>
     <string name="settings_provider_diagnostics_show">Show diagnostics</string>
     <string name="settings_provider_diagnostics_hide">Hide diagnostics</string>
+    <string name="settings_provider_guide_last_error">Last guide error: %1$s</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Movies</string>
     <string name="settings_diagnostic_series">Series</string>

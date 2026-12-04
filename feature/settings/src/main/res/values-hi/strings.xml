@@ -600,6 +600,7 @@
     <string name="settings_provider_diagnostics_title">प्रोवाइडर डायग्नोस्टिक्स</string>
     <string name="settings_provider_diagnostics_show">डायग्नोस्टिक्स दिखाएँ</string>
     <string name="settings_provider_diagnostics_hide">डायग्नोस्टिक्स छिपाएँ</string>
+    <string name="settings_provider_guide_last_error">गाइड की पिछली त्रुटि: %1$s</string>
     <string name="settings_diagnostic_live">लाइव</string>
     <string name="settings_diagnostic_movies">फ़िल्में</string>
     <string name="settings_diagnostic_series">सीरीज़</string>

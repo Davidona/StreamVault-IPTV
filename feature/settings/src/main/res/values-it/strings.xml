@@ -758,6 +758,7 @@
     <string name="settings_pinned_subtitle_languages_not_pinned">Non fissata</string>
     <string name="settings_provider_diagnostics_show">Mostra diagnostica</string>
     <string name="settings_provider_diagnostics_hide">Nascondi diagnostica</string>
+    <string name="settings_provider_guide_last_error">Ultimo errore della guida: %1$s</string>
     <string name="settings_provider_inventory_title">I tuoi provider</string>
     <string name="settings_provider_in_use">In uso</string>
     <string name="settings_recording_use_smb_storage">Usa condivisione SMB</string>

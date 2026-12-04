@@ -154,6 +154,7 @@ public fun LazyListScope.providerSection(
                 diagnostics = uiState.diagnosticsByProvider[selectedProvider.id],
                 databaseMaintenance = uiState.databaseMaintenance,
                 syncWarnings = uiState.syncWarningsByProvider[selectedProvider.id].orEmpty(),
+                guideLastError = uiState.guideLastErrorByProvider[selectedProvider.id],
                 onRetryWarningAction = { action -> viewModel.retryWarningAction(selectedProvider.id, action) },
                 onConnect = { viewModel.setActiveProvider(selectedProvider.id) },
                 onCheckAvailability = { viewModel.checkProviderAvailability(selectedProvider.id) },

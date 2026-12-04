@@ -844,6 +844,7 @@
     <string name="settings_provider_in_use">Используется</string>
     <string name="settings_provider_diagnostics_show">Показать диагностику</string>
     <string name="settings_provider_diagnostics_hide">Скрыть диагностику</string>
+    <string name="settings_provider_guide_last_error">Последняя ошибка телегида: %1$s</string>
     <string name="settings_sync_no_result">Результат синхронизации не получен.</string>
     <string name="settings_sync_provider_missing">Провайдер больше недоступен.</string>
     <string name="settings_sync_incomplete">Обновление неполное; кэшированный контент сохранён.</string>

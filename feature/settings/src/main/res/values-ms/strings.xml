@@ -599,6 +599,7 @@
     <string name="settings_provider_diagnostics_title">Diagnostik pembekal</string>
     <string name="settings_provider_diagnostics_show">Tunjuk diagnostik</string>
     <string name="settings_provider_diagnostics_hide">Sembunyi diagnostik</string>
+    <string name="settings_provider_guide_last_error">Ralat panduan terakhir: %1$s</string>
     <string name="settings_diagnostic_live">Langsung</string>
     <string name="settings_diagnostic_movies">Filem</string>
     <string name="settings_diagnostic_series">Siri</string>

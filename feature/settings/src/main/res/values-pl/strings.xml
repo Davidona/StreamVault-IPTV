@@ -837,6 +837,7 @@
     <string name="settings_sync_background_note">Zatrzymanie tego odświeżania pozostawi uruchomione już zakolejkowane zadania biblioteki i przewodnika.</string>
     <string name="settings_provider_diagnostics_show">Pokaż diagnostykę</string>
     <string name="settings_provider_diagnostics_hide">Ukryj diagnostykę</string>
+    <string name="settings_provider_guide_last_error">Ostatni błąd przewodnika: %1$s</string>
     <string name="settings_vod_portal_search">Wyszukiwanie VOD przez portal</string>
     <string name="settings_vod_portal_search_off">Użyj lokalnie zindeksowanego katalogu VOD do wyszukiwania.</string>
     <string name="settings_vod_portal_search_on">Poproś portale Stalker o przeszukanie VOD przed zindeksowaniem pełnego katalogu.</string>

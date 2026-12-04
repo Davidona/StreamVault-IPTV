@@ -1210,7 +1210,8 @@ class SyncManager @Inject constructor(
         lastSuccessAt: Long? = null,
         lastError: String? = null
     ) {
-        if (provider.type != ProviderType.XTREAM_CODES) return
+        // Stalker guides are tracked too, so Settings can show their last guide failure.
+        if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) return
         // SKIP still runs a guide pass (external sources + mapping), so its job state is tracked too.
         upsertXtreamIndexJob(
             providerId = provider.id,

@@ -841,6 +841,7 @@
     <string name="settings_provider_in_use">Používá se</string>
     <string name="settings_provider_diagnostics_show">Zobrazit diagnostiku</string>
     <string name="settings_provider_diagnostics_hide">Skrýt diagnostiku</string>
+    <string name="settings_provider_guide_last_error">Poslední chyba průvodce: %1$s</string>
     <string name="settings_recording_smb_title">Složka nahrávek SMB</string>
     <string name="settings_recording_smb_subtitle">Zadejte zapisovatelnou složku SMB2 nebo SMB3. Uložení otestuje přístup pro zápis. Přihlašovací údaje jsou v tomto zařízení uloženy zašifrované.</string>
     <string name="settings_recording_smb_url_label">URL složky SMB</string>

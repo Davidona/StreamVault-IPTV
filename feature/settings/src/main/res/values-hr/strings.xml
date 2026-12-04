@@ -601,6 +601,7 @@
     <string name="settings_provider_diagnostics_title">Dijagnostika pružatelja</string>
     <string name="settings_provider_diagnostics_show">Prikaži dijagnostiku</string>
     <string name="settings_provider_diagnostics_hide">Sakrij dijagnostiku</string>
+    <string name="settings_provider_guide_last_error">Posljednja pogreška vodiča: %1$s</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Filmovi</string>
     <string name="settings_diagnostic_series">Serije</string>

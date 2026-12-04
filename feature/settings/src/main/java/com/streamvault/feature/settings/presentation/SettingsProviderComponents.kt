@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
@@ -33,6 +34,7 @@ public fun ProviderSettingsCard(
     diagnostics: ProviderDiagnosticsUiModel?,
     databaseMaintenance: DatabaseMaintenanceUiModel?,
     syncWarnings: List<String>,
+    guideLastError: String? = null,
     onRetryWarningAction: (ProviderWarningAction) -> Unit,
     onConnect: () -> Unit,
     onCheckAvailability: () -> Unit,
@@ -217,6 +219,16 @@ public fun ProviderSettingsCard(
                     value = model.epgCatalogCount(xtreamIndexSectionStatuses["EPG"]),
                     syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
                     modifier = Modifier.weight(1f)
+                )
+            }
+            guideLastError?.let { reason ->
+                // Technical reason from the last failed guide sync, so a failure is diagnosable without logcat.
+                Text(
+                    text = stringResource(R.string.settings_provider_guide_last_error, reason),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OnSurfaceDim,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 

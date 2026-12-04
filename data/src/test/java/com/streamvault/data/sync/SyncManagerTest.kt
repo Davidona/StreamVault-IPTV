@@ -1354,7 +1354,9 @@ class SyncManagerTest {
             .thenReturn(Result.error("XMLTV rejected", IllegalStateException("Rejected")))
         val receipt = manager.syncSection(1L, SyncRepairSection.EPG).getOrNull()
         assertThat(receipt?.partial).isTrue()
-        assertThat(receipt?.warnings).contains("EPG XMLTV sync failed.")
+        // The real reason is kept (sanitized) so Settings can show why the guide failed.
+        val xmltvWarning = receipt?.warnings.orEmpty().single { it.startsWith("EPG XMLTV sync failed: ") }
+        assertThat(xmltvWarning).contains("XMLTV rejected")
         verify(epgSourceRepo).refreshAllForProvider(1L)
     }
 

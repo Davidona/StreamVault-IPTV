@@ -758,6 +758,7 @@
     <string name="settings_pinned_subtitle_languages_not_pinned">Não fixado</string>
     <string name="settings_provider_diagnostics_show">Mostrar diagnóstico</string>
     <string name="settings_provider_diagnostics_hide">Ocultar diagnóstico</string>
+    <string name="settings_provider_guide_last_error">Último erro do guia: %1$s</string>
     <string name="settings_provider_inventory_title">Seus provedores</string>
     <string name="settings_provider_in_use">Em uso</string>
     <string name="settings_recording_use_smb_storage">Usar compartilhamento SMB</string>

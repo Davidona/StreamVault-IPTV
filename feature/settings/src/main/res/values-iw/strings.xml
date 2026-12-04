@@ -845,6 +845,7 @@
     <string name="settings_live_clock">הצג שעון Live TV</string>
     <string name="settings_sync_stopped_queued">הרענון נעצר. עבודות ספרייה ומדריך שכבר בתור ימשיכו.</string>
     <string name="settings_provider_diagnostics_hide">הסתר אבחון</string>
+    <string name="settings_provider_guide_last_error">שגיאת המדריך האחרונה: %1$s</string>
     <string name="settings_auto_sync_summary">קטלוג %1$dh — מדריך %2$dh</string>
     <string name="settings_auto_sync_never">עדיין אין רענון מוצלח</string>
     <string name="settings_live_clock_size_small">קטן</string>

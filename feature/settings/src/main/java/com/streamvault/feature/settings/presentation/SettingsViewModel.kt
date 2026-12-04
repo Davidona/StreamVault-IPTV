@@ -411,7 +411,8 @@ class SettingsViewModel @Inject constructor(
                                 job.providerId to (section to job.state.toCatalogCountStatus())
                             }
                             .groupBy({ it.first }, { it.second })
-                            .mapValues { (_, pairs) -> pairs.toMap() }
+                            .mapValues { (_, pairs) -> pairs.toMap() },
+                        guideLastErrorByProvider = guideLastErrorsByProvider(jobs, providerIds)
                     )
                 }
             }

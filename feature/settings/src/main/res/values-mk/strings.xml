@@ -600,6 +600,7 @@
     <string name="settings_provider_diagnostics_title">Дијагностика на провајдерот</string>
     <string name="settings_provider_diagnostics_show">Прикажи дијагностика</string>
     <string name="settings_provider_diagnostics_hide">Скриј дијагностика</string>
+    <string name="settings_provider_guide_last_error">Последна грешка во водичот: %1$s</string>
     <string name="settings_diagnostic_live">Во живо</string>
     <string name="settings_diagnostic_movies">Филмови</string>
     <string name="settings_diagnostic_series">Серии</string>

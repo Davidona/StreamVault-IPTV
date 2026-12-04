@@ -772,6 +772,7 @@
     <string name="settings_provider_in_use">사용 중</string>
     <string name="settings_provider_diagnostics_show">진단 표시</string>
     <string name="settings_provider_diagnostics_hide">진단 숨기기</string>
+    <string name="settings_provider_guide_last_error">마지막 편성표 오류: %1$s</string>
     <string name="settings_sync_stopped_queued">새로고침이 중지되었습니다. 이미 대기 중인 라이브러리와 가이드 작업은 계속됩니다.</string>
     <string name="settings_sync_section_queued">%1$s 새로고침 대기 중</string>
     <string name="settings_sync_no_result">동기화 결과를 받지 못했습니다.</string>

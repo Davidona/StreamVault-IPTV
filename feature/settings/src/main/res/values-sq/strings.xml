@@ -600,6 +600,7 @@
     <string name="settings_provider_diagnostics_title">Diagnostifikimi i ofruesit</string>
     <string name="settings_provider_diagnostics_show">Shfaq diagnostifikimin</string>
     <string name="settings_provider_diagnostics_hide">Fshih diagnostifikimin</string>
+    <string name="settings_provider_guide_last_error">Gabimi i fundit i udhëzuesit: %1$s</string>
     <string name="settings_diagnostic_live">Drejtpërdrejt</string>
     <string name="settings_diagnostic_movies">Filmat</string>
     <string name="settings_diagnostic_series">Serialet</string>

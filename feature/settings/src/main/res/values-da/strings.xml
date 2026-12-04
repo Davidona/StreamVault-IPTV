@@ -843,6 +843,7 @@
     <string name="settings_live_clock">Vis Live TV-ur</string>
     <string name="settings_sync_stopped_queued">Opdatering stoppet. Allerede igangsat biblioteks- og guidearbejde fortsætter.</string>
     <string name="settings_provider_diagnostics_hide">Skjul diagnostik</string>
+    <string name="settings_provider_guide_last_error">Seneste fejl i programguiden: %1$s</string>
     <string name="settings_auto_sync_summary">Katalog %1$dh · guide %2$dh</string>
     <string name="settings_auto_sync_never">Ingen vellykket opdatering endnu</string>
     <string name="settings_live_clock_size_small">Lille</string>
