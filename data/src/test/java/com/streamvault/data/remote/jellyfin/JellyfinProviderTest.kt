@@ -37,7 +37,7 @@ class JellyfinProviderTest {
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .body(body.toResponseBody("application/json".toMediaType())).build()
         }.build()
-        val provider = JellyfinProvider(client, Gson())
+        val provider = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" })
         val account = Provider(name = "Jellyfin", type = ProviderType.JELLYFIN, serverUrl = "https://demo.example", username = "alice", password = "token")
 
         val first = provider.fetchMoviesPage(account, 0) as Result.Success
@@ -54,7 +54,7 @@ class JellyfinProviderTest {
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .body("{\"TotalRecordCount\":101,\"Items\":[$items]}".toResponseBody("application/json".toMediaType())).build()
         }.build()
-        val provider = JellyfinProvider(client, Gson())
+        val provider = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" })
         val result = provider.fetchMoviesPage(Provider(name = "Jellyfin", type = ProviderType.JELLYFIN, serverUrl = "https://demo.example", username = "alice", password = "token"), 0)
         assertThat(result).isInstanceOf(Result.Error::class.java)
         assertThat((result as Result.Error).exception).isInstanceOf(JellyfinPaginationException::class.java)
@@ -72,7 +72,7 @@ class JellyfinProviderTest {
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .body(bodies.removeFirst().toResponseBody("application/json".toMediaType())).build()
         }.build()
-        val provider = JellyfinProvider(client, Gson())
+        val provider = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" })
         val account = account()
 
         val mismatchedStart = provider.fetchMoviesPage(account, 0)
@@ -89,7 +89,7 @@ class JellyfinProviderTest {
                 .body(ReportedLengthBody(4L * 1024L * 1024L + 1L, "{}".toByteArray()))
                 .build()
         }.build()
-        val result = JellyfinProvider(client, Gson()).fetchMoviesPage(account(), 0)
+        val result = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" }).fetchMoviesPage(account(), 0)
 
         assertThat((result as Result.Error).exception).isInstanceOf(JellyfinResponseTooLargeException::class.java)
     }
@@ -104,7 +104,7 @@ class JellyfinProviderTest {
                         .toResponseBody("application/json".toMediaType())
                 ).build()
         }.build()
-        val result = JellyfinProvider(client, Gson()).fetchMoviesPage(account(), 0)
+        val result = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" }).fetchMoviesPage(account(), 0)
 
         assertThat((result as Result.Error).exception).isInstanceOf(JellyfinItemLimitException::class.java)
     }
@@ -117,7 +117,7 @@ class JellyfinProviderTest {
             while (!chain.call().isCanceled()) Thread.sleep(2)
             throw IOException("cancelled")
         }.build()
-        val provider = JellyfinProvider(client, Gson())
+        val provider = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" })
 
         val request = async(Dispatchers.IO) { provider.fetchMoviesPage(account(), 0) }
         entered.await()
@@ -139,7 +139,7 @@ class JellyfinProviderTest {
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                     .body(responses.removeFirst().toResponseBody("application/json".toMediaType())).build()
             }.build()
-            return JellyfinProvider(client, Gson()).fetchEpisodes(account(), "series-1", 99L)
+            return JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" }).fetchEpisodes(account(), "series-1", 99L)
         }
 
         val repeated = runCase(secondTotal = 2, secondId = "ep-1")
@@ -159,7 +159,7 @@ class JellyfinProviderTest {
                 ).build()
         }.build()
 
-        val result = JellyfinProvider(client, Gson()).fetchEpisodes(account(), "series-1", 99L)
+        val result = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" }).fetchEpisodes(account(), "series-1", 99L)
 
         assertThat((result as Result.Error).exception).isInstanceOf(JellyfinCatalogLimitException::class.java)
     }
@@ -203,7 +203,8 @@ class JellyfinProviderTest {
 
         val provider = JellyfinProvider(
             okHttpClient = client,
-            gson = Gson()
+            gson = Gson(),
+            installIds = JellyfinInstallIdProvider { "test-install" }
         )
 
         val result = provider.fetchMoviesPage(

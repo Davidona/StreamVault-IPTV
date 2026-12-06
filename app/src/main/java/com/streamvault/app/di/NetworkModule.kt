@@ -137,7 +137,8 @@ object NetworkModule {
         xtreamJson: Json,
         requestCoordinator: StalkerRequestCoordinator
     ): StalkerApiService =
-        OkHttpStalkerApiService(okHttpClient, xtreamJson, requestCoordinator = requestCoordinator)
+        // Portal catalog pages can be many MB: keep them out of the shared HTTP disk cache (NET-07).
+        OkHttpStalkerApiService(okHttpClient.newBuilder().cache(null).build(), xtreamJson, requestCoordinator = requestCoordinator)
 
     @Provides
     @Singleton

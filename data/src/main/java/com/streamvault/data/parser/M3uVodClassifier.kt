@@ -102,14 +102,25 @@ internal class M3uVodClassifier(
 
     private fun normalize(value: String): String = value
         .lowercase(Locale.ROOT)
-        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .replace(NON_WORD_REGEX, " ")
         .trim()
+
+    private val normalizedVodKeywords: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        rules.vodKeywords.map(::normalize)
+    }
+    private val normalizedLiveKeywords: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        rules.liveKeywords.map(::normalize)
+    }
 
     private fun matchesAny(value: String, keywords: Set<String>): Boolean {
         if (value.isEmpty()) return false
         val paddedValue = " $value "
-        return keywords.any { keyword ->
-            val normalizedKeyword = normalize(keyword)
+        val normalizedKeywords = when {
+            keywords === rules.vodKeywords -> normalizedVodKeywords
+            keywords === rules.liveKeywords -> normalizedLiveKeywords
+            else -> keywords.map(::normalize)
+        }
+        return normalizedKeywords.any { normalizedKeyword ->
             normalizedKeyword.isNotEmpty() && (
                 paddedValue.contains(" $normalizedKeyword ") ||
                     (normalizedKeyword.none(Char::isWhitespace) &&
@@ -117,5 +128,9 @@ internal class M3uVodClassifier(
                         value.contains(normalizedKeyword))
                 )
         }
+    }
+
+    private companion object {
+        val NON_WORD_REGEX = Regex("[^\\p{L}\\p{N}]+")
     }
 }

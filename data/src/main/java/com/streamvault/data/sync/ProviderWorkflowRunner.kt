@@ -1,6 +1,7 @@
 package com.streamvault.data.sync
 
 import android.database.sqlite.SQLiteException
+import android.util.Log
 import com.streamvault.data.local.dao.ProviderWorkflowDao
 import com.streamvault.data.local.dao.ProviderWorkflowLease
 import com.streamvault.data.local.entity.ProviderWorkflowPhase
@@ -127,17 +128,7 @@ class ProviderWorkflowRunner @Inject constructor(
         val heartbeat = launch {
             while (true) {
                 delay(HEARTBEAT_INTERVAL_MILLIS)
-                val now = System.currentTimeMillis()
-                if (
-                    workflowDao.renewLease(
-                        providerId = lease.providerId,
-                        generation = lease.generation,
-                        phase = lease.phase,
-                        token = lease.token,
-                        now = now,
-                        expiresAt = now + LEASE_DURATION_MILLIS
-                    ) != 1
-                ) {
+                if (!renewLeaseTolerantOfBusyWriter(lease)) {
                     throw ProviderWorkflowLeaseLostException()
                 }
             }
@@ -146,6 +137,31 @@ class ProviderWorkflowRunner @Inject constructor(
             block()
         } finally {
             heartbeat.cancelAndJoin()
+        }
+    }
+
+    /**
+     * Returns false only when the lease row is definitely gone (renew affected 0 rows). A renewal
+     * that throws, for example `database is locked` behind our own long catalog transaction
+     * (SYNC-10), is retried on the next tick: the lease is long enough ([LEASE_DURATION_MILLIS])
+     * to outlive the longest writer hold, so one failed or queued renewal must not kill the sync.
+     */
+    private suspend fun renewLeaseTolerantOfBusyWriter(lease: ProviderWorkflowLease): Boolean {
+        val now = System.currentTimeMillis()
+        return try {
+            workflowDao.renewLease(
+                providerId = lease.providerId,
+                generation = lease.generation,
+                phase = lease.phase,
+                token = lease.token,
+                now = now,
+                expiresAt = now + LEASE_DURATION_MILLIS
+            ) == 1
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w(TAG, "Workflow lease renewal failed; retrying next heartbeat", error)
+            true
         }
     }
 
@@ -194,9 +210,14 @@ class ProviderWorkflowRunner @Inject constructor(
         "Provider workflow lease was superseded or reclaimed."
     )
 
-    private companion object {
+    internal companion object {
+        private const val TAG = "ProviderWorkflowRunner"
         const val HEARTBEAT_INTERVAL_MILLIS = 30_000L
-        const val LEASE_DURATION_MILLIS = 2 * 60_000L
-        const val STALE_HEARTBEAT_MILLIS = 2 * 60_000L
+
+        // Must outlive the longest writer hold by our own work (finalizeStagedImport, the M3U
+        // re-key pass): a heartbeat queued behind that transaction cannot land, so another
+        // worker would otherwise see a stale lease and start a second sync (SYNC-10).
+        const val LEASE_DURATION_MILLIS = 10 * 60_000L
+        const val STALE_HEARTBEAT_MILLIS = 10 * 60_000L
     }
 }

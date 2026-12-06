@@ -8,6 +8,8 @@ import com.streamvault.app.BuildConfig
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.StreamVaultDatabaseMigrationRegistry
 import com.streamvault.data.local.dao.*
+import com.streamvault.data.remote.jellyfin.FileJellyfinInstallIdProvider
+import com.streamvault.data.remote.jellyfin.JellyfinInstallIdProvider
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
 import com.google.gson.Gson
 import okhttp3.OkHttpClient
@@ -48,7 +50,15 @@ object DatabaseModule {
             .build()
 
     @Provides @Singleton
-    fun provideJellyfinProvider(okHttpClient: OkHttpClient, gson: Gson): JellyfinProvider = JellyfinProvider(okHttpClient, gson)
+    fun provideJellyfinInstallIdProvider(@ApplicationContext context: Context): JellyfinInstallIdProvider =
+        FileJellyfinInstallIdProvider(context)
+
+    @Provides @Singleton
+    fun provideJellyfinProvider(
+        okHttpClient: OkHttpClient,
+        gson: Gson,
+        installIds: JellyfinInstallIdProvider
+    ): JellyfinProvider = JellyfinProvider(okHttpClient, gson, installIds)
 
     @Provides fun provideProviderDao(db: StreamVaultDatabase): ProviderDao = db.providerDao()
     @Provides fun provideProviderSnapshotDao(db: StreamVaultDatabase): ProviderSnapshotDao = db.providerSnapshotDao()

@@ -166,6 +166,7 @@ class EpgSourceRepositoryImplTest {
         whenever(preferencesRepository.getHiddenCategoryIds(any(), eq(ContentType.LIVE))).thenReturn(flowOf(emptySet()))
         whenever(okHttpClient.newBuilder()).thenReturn(epgHttpClientBuilder)
         whenever(epgHttpClientBuilder.readTimeout(any<Long>(), any())).thenReturn(epgHttpClientBuilder)
+        whenever(epgHttpClientBuilder.cache(anyOrNull())).thenReturn(epgHttpClientBuilder)
         whenever(epgHttpClientBuilder.build()).thenReturn(okHttpClient)
         runBlocking {
         }
@@ -375,7 +376,7 @@ class EpgSourceRepositoryImplTest {
                 onProgramme(XmltvProgramme(channelId = "c0", title = "News", startTime = 1L, endTime = 2L))
             }
             Unit
-        }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any())
+        }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any(), anyOrNull())
         val trackedRepository = EpgSourceRepositoryImpl(
             context = context,
             epgSourceDao = epgSourceDao,
@@ -444,6 +445,45 @@ class EpgSourceRepositoryImplTest {
     }
 
     @Test
+    fun `refreshSource keeps staged programmes and is not failed when programme limit is hit`() = runTest {
+        val source = EpgSourceEntity(
+            id = 10L,
+            name = "Primary",
+            url = "content://epg/source.xml"
+        )
+
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream("<tv/>".toByteArray()))
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
+        doAnswer { invocation ->
+            val onProgramme = invocation.getArgument<suspend (com.streamvault.data.parser.XmltvProgramme) -> Unit>(3)
+            runBlocking {
+                repeat(3) { index ->
+                    onProgramme(
+                        com.streamvault.data.parser.XmltvProgramme(
+                            channelId = "ch1",
+                            title = "P$index",
+                            startTime = 1_000L * (index + 1),
+                            endTime = 1_000L * (index + 2)
+                        )
+                    )
+                }
+            }
+            throw XmltvLimitExceeded(XmltvLimitKind.PROGRAMMES, 3)
+        }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any(), anyOrNull())
+
+        val result = repository.refreshSource(10L)
+
+        assertThat(result is Result.Success).isTrue()
+        verify(epgProgrammeDao).insertAll(argThat { size == 3 })
+        verify(epgProgrammeDao).moveToSource(-10L, 10L)
+        verify(epgChannelDao).moveToSource(-10L, 10L)
+        verify(epgSourceDao).updateRefreshSuccess(eq(10L), any())
+        verify(epgSourceDao).updateRefreshError(eq(10L), eq("EPG programmes exceeded safety limit"), any())
+    }
+
+    @Test
     fun `refreshSource returns typed error cleans staging and preserves active rows on overflow`() = runTest {
         val source = EpgSourceEntity(
             id = 10L,
@@ -457,7 +497,7 @@ class EpgSourceRepositoryImplTest {
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
         doAnswer { throw XmltvLimitExceeded(XmltvLimitKind.PROGRAMMES, 1_000_000) }
             .whenever(xmltvParser)
-            .parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any())
+            .parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any(), anyOrNull())
 
         val result = repository.refreshSource(10L)
 
@@ -649,7 +689,7 @@ class EpgSourceRepositoryImplTest {
         val result = repository.refreshSource(10L)
 
         assertThat(result is Result.Success).isTrue()
-        verify(xmltvParser).parseStreamingWithChannels(any(), eq("America/New_York"), any(), any(), any())
+        verify(xmltvParser).parseStreamingWithChannels(any(), eq("America/New_York"), any(), any(), any(), anyOrNull())
     }
 
     @Test
@@ -679,7 +719,7 @@ class EpgSourceRepositoryImplTest {
         val result = repository.refreshSource(10L)
 
         assertThat(result is Result.Success).isTrue()
-        verify(xmltvParser).parseStreamingWithChannels(any(), isNull(), any(), any(), any())
+        verify(xmltvParser).parseStreamingWithChannels(any(), isNull(), any(), any(), any(), anyOrNull())
     }
 
     @Test
@@ -768,7 +808,7 @@ class EpgSourceRepositoryImplTest {
                 )
             }
             Unit
-        }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any())
+        }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any(), anyOrNull())
     }
 
     private class CloseTrackingInputStream : ByteArrayInputStream(byteArrayOf()) {

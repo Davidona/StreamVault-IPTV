@@ -32,7 +32,8 @@ import java.net.URLEncoder
 @Singleton
 class JellyfinProvider @Inject constructor(
     private val okHttpClient: OkHttpClient,
-    private val gson: Gson
+    private val gson: Gson,
+    private val installIds: JellyfinInstallIdProvider
 ) {
     private companion object {
         private const val MOVIE_CATEGORY_ID = 1L
@@ -71,7 +72,7 @@ class JellyfinProvider @Inject constructor(
     ): ProviderAvailabilityStatus = try {
         val request = Request.Builder()
             .url(buildUrl(serverUrl, "/Users/Me", emptyMap()))
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, username, accessToken))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, username, accessToken))
             .header("Accept", "application/json")
             .get()
             .build()
@@ -204,7 +205,7 @@ class JellyfinProvider @Inject constructor(
             .url(url)
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, username))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, username))
             .post(payload.toRequestBody("application/json".toMediaType()))
             .build()
         val body = executeRequest(request, "Jellyfin login failed")
@@ -221,7 +222,7 @@ class JellyfinProvider @Inject constructor(
         val url = buildUrl(serverUrl, "/QuickConnect/Initiate", emptyMap())
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, "StreamVault"))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, "StreamVault"))
             .header("Accept", "application/json")
             .post("{}".toRequestBody("application/json".toMediaType()))
             .build()
@@ -232,7 +233,7 @@ class JellyfinProvider @Inject constructor(
         val url = buildUrl(serverUrl, "/QuickConnect/Connect", mapOf("Secret" to secret))
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, "StreamVault"))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, "StreamVault"))
             .header("Accept", "application/json")
             .get()
             .build()
@@ -244,7 +245,7 @@ class JellyfinProvider @Inject constructor(
             val url = buildUrl(serverUrl, "/Users/AuthenticateWithQuickConnect", emptyMap())
             val request = Request.Builder()
                 .url(url)
-                .header("Authorization", buildJellyfinAuthorizationHeader(serverUrl, "StreamVault"))
+                .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), serverUrl, "StreamVault"))
                 .header("Accept", "application/json")
                 .header("Content-Type", "application/json")
                 .post(gson.toJson(JellyfinQuickConnectAuthenticateRequestDto(secret)).toRequestBody("application/json".toMediaType()))
@@ -267,7 +268,7 @@ class JellyfinProvider @Inject constructor(
         val url = buildUrl(provider.serverUrl, path, query + mapOf("StartIndex" to startIndex.toString(), "Limit" to PAGE_SIZE.toString()))
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", buildJellyfinAuthorizationHeader(provider.serverUrl, provider.username, provider.password))
+            .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), provider.serverUrl, provider.username, provider.password))
             .header("Accept", "application/json")
             .get()
             .build()
@@ -285,7 +286,7 @@ class JellyfinProvider @Inject constructor(
             ))
             val request = Request.Builder()
                 .url(url)
-                .header("Authorization", buildJellyfinAuthorizationHeader(provider.serverUrl, provider.username, provider.password))
+                .header("Authorization", buildJellyfinAuthorizationHeader(installIds.installId(), provider.serverUrl, provider.username, provider.password))
                 .header("Accept", "application/json")
                 .get()
                 .build()

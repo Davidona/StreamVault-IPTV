@@ -15,6 +15,7 @@ import com.streamvault.data.parser.XmltvIngestionLimits
 import com.streamvault.data.parser.XmltvLimitExceeded
 import com.streamvault.data.parser.XmltvLimitKind
 import com.streamvault.data.parser.XmltvParser
+import com.streamvault.data.parser.lookupXmltvZone
 import com.streamvault.data.remote.http.HttpRequestProfile
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.data.remote.http.safeRequestIdentitySummary
@@ -90,6 +91,8 @@ class EpgRepositoryImpl @Inject constructor(
 
     private val epgHttpClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
+            // Guide files can be hundreds of MB: keep them out of the shared HTTP disk cache (NET-07).
+            .cache(null)
             .readTimeout(NetworkTimeoutConfig.EPG_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
     }
@@ -320,6 +323,12 @@ class EpgRepositoryImpl @Inject constructor(
                     ?.timezone
                     ?.trim()
                     ?.takeIf(String::isNotEmpty)
+                    ?.takeIf { zone ->
+                        // An unknown portal timezone must not fail the refresh; use the UTC default.
+                        (lookupXmltvZone(zone) != null).also { usable ->
+                            if (!usable) Log.w("EpgRepository", "Ignoring unknown Stalker timezone for provider $providerId")
+                        }
+                    }
                     ?: PROVIDER_XMLTV_DEFAULT_TIMEZONE
                 // OkHttp may already have removed transport gzip, so the outer bound uses the
                 // decompressed ceiling; the inner bound still caps gzip payloads we inflate ourselves.

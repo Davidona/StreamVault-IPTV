@@ -86,8 +86,14 @@ class OkHttpXtreamApiService(
         val queryKeys: Set<String>
     )
 
+    // Catalog bodies can reach hundreds of MB and URLs carry credentials; keep them out of the
+    // shared HTTP disk cache. Built once so the connection pool and dispatcher stay shared.
+    private val uncachedClient: OkHttpClient by lazy {
+        client.newBuilder().cache(null).build()
+    }
+
     private val heavyCatalogClient: OkHttpClient by lazy {
-        client.newBuilder()
+        uncachedClient.newBuilder()
             .readTimeout(NetworkTimeoutConfig.XTREAM_HEAVY_READ_TIMEOUT_SECONDS, SECONDS)
             .writeTimeout(NetworkTimeoutConfig.XTREAM_HEAVY_WRITE_TIMEOUT_SECONDS, SECONDS)
             .callTimeout(NetworkTimeoutConfig.XTREAM_HEAVY_CALL_TIMEOUT_SECONDS, SECONDS)
@@ -95,7 +101,7 @@ class OkHttpXtreamApiService(
     }
 
     private val segmentedCatalogClient: OkHttpClient by lazy {
-        client.newBuilder()
+        uncachedClient.newBuilder()
             .readTimeout(NetworkTimeoutConfig.XTREAM_SEGMENTED_READ_TIMEOUT_SECONDS, SECONDS)
             .writeTimeout(NetworkTimeoutConfig.XTREAM_SEGMENTED_WRITE_TIMEOUT_SECONDS, SECONDS)
             .callTimeout(NetworkTimeoutConfig.XTREAM_SEGMENTED_CALL_TIMEOUT_SECONDS, SECONDS)
@@ -267,7 +273,7 @@ class OkHttpXtreamApiService(
     }
 
     private fun clientFor(profile: RequestProfile): OkHttpClient = when (profile) {
-        RequestProfile.STANDARD -> client
+        RequestProfile.STANDARD -> uncachedClient
         RequestProfile.SEGMENTED_CATALOG -> segmentedCatalogClient
         RequestProfile.HEAVY_CATALOG -> heavyCatalogClient
     }

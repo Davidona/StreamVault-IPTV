@@ -66,6 +66,15 @@ class ProviderWorkflowRunnerTest {
     }
 
     @Test
+    fun `lease outlives a long writer hold so a queued heartbeat cannot expose it as stale`() {
+        val longTransactionMillis = 5 * 60_000L
+        assertThat(ProviderWorkflowRunner.STALE_HEARTBEAT_MILLIS)
+            .isAtLeast(longTransactionMillis + ProviderWorkflowRunner.HEARTBEAT_INTERVAL_MILLIS)
+        assertThat(ProviderWorkflowRunner.LEASE_DURATION_MILLIS)
+            .isAtLeast(ProviderWorkflowRunner.STALE_HEARTBEAT_MILLIS)
+    }
+
+    @Test
     fun `successful execution publishes the terminal phase and workflow`() = runTest {
         insertProvider()
 

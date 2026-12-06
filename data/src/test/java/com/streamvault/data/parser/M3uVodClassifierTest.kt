@@ -122,6 +122,28 @@ class M3uVodClassifierTest {
         assertThat(first).isEqualTo(second)
     }
 
+    @Test
+    fun `cached normalized keywords keep matching semantics for default and custom rules`() {
+        val punctuated = M3uVodClassifier(
+            M3uVodRules(vodKeywords = setOf("Pay-Per_View!", "  "), liveKeywords = setOf("24/7"))
+        )
+        val vod = punctuated.classify(entry(url = "https://h.example/x/1", group = "PAY per view"))
+        assertThat(vod.evidence).isEqualTo(M3uVodEvidence.GROUP_KEYWORD)
+        val live = punctuated.classify(entry(url = "https://h.example/x/1", name = "News 24 7"))
+        assertThat(live.evidence).isEqualTo(M3uVodEvidence.LIVE_TEXT_HINT)
+        assertThat(punctuated.classify(entry(url = "https://h.example/x/1", group = "pay")).evidence)
+            .isEqualTo(M3uVodEvidence.DEFAULT_LIVE)
+
+        listOf("Live TV" to M3uVodEvidence.LIVE_TEXT_HINT, "电影频道" to M3uVodEvidence.GROUP_KEYWORD,
+            "Películas HD" to M3uVodEvidence.GROUP_KEYWORD, "Sports" to M3uVodEvidence.DEFAULT_LIVE
+        ).forEach { (group, evidence) ->
+            repeat(2) {
+                assertThat(classifier.classify(entry(url = "https://h.example/x/1", group = group)).evidence)
+                    .isEqualTo(evidence)
+            }
+        }
+    }
+
     private fun entry(
         url: String,
         group: String = "General",

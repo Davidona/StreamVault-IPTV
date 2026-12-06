@@ -150,6 +150,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
     // and no automatic Accept-Encoding: gzip (we inspect XMLTV compression magic manually).
     private val epgHttpClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
+            // Guide files can be hundreds of MB: keep them out of the shared HTTP disk cache (NET-07).
+            .cache(null)
             .readTimeout(NetworkTimeoutConfig.EPG_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
     }
@@ -436,8 +438,10 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 val sourceTimezoneId = source.parserTimezoneId()
                 prepareStagingSource(source, stagingId)
 
+                var programmeLimitHit: XmltvLimitExceeded? = null
                 rawInputStream.use { raw ->
                     openLimitedXmltvInput(raw, source.url, xmltvParser).use { decompressed ->
+                      try {
                         xmltvParser.parseStreamingWithChannels(
                             inputStream = decompressed,
                             timezoneId = sourceTimezoneId,
@@ -490,6 +494,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                 }
                             }
                         )
+                      } catch (e: XmltvLimitExceeded) {
+                        // Too many programmes: keep what is already staged instead of discarding the
+                        // whole guide. Other limits (bytes, channels, fields) still fail the refresh.
+                        if (e.kind != XmltvLimitKind.PROGRAMMES || programmeCount == 0) throw e
+                        Log.w(TAG, "Source $sourceId hit the programme limit after $programmeCount programmes; keeping the partial guide")
+                        programmeLimitHit = e
+                      }
                     }
                 }
 
@@ -543,6 +554,11 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 }
 
                 epgSourceDao.updateRefreshSuccess(sourceId, System.currentTimeMillis())
+                programmeLimitHit?.let { limit ->
+                    // Partial success: the swap and last-success bookkeeping above stand; surface the
+                    // truncation through the same status field used for refresh errors.
+                    epgSourceDao.updateRefreshError(sourceId, xmltvLimitMessage(limit))
+                }
                 epgSourceDao.updateConditionalHeaders(sourceId, responseEtag, responseLastModified)
                 if (resolveAffectedProviders) {
                     resolveAffectedProviders(providerEpgSourceDao.getProviderIdsForSourceSync(sourceId))

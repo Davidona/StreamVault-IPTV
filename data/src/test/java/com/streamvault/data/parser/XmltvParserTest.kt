@@ -220,21 +220,130 @@ class XmltvParserTest {
     }
 
     @Test
-    fun `parse_noOffsetTimestamp_rejectsInvalidTimezoneConfiguration`() {
+    fun `parse_invalidTimezone_doesNotAbortAndKeepsExplicitOffsetProgrammes`() = runTest {
         val xml = """
             <?xml version="1.0"?>
             <tv>
               <programme start="20250101120000" stop="20250101130000" channel="ch1">
-                <title>Timezone Test</title>
+                <title>No Offset</title>
+              </programme>
+              <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel="ch1">
+                <title>Explicit Offset</title>
               </programme>
             </tv>
         """.trimIndent()
 
-        val failure = runCatching {
-            parser.parse(xml.byteInputStream(), timezoneId = "Mars/Olympus")
-        }.exceptionOrNull()
+        val streamed = mutableListOf<com.streamvault.domain.model.Program>()
+        parser.parseStreaming(xml.byteInputStream(), timezoneId = "Mars/Olympus") { streamed += it }
 
-        assertThat(failure).isInstanceOf(IllegalArgumentException::class.java)
+        assertThat(streamed.map { it.title }).containsExactly("Explicit Offset")
+        assertThat(lookupXmltvZone("Mars/Olympus")).isNull()
+        assertThat(lookupXmltvZone("Europe/Kyiv")).isNotNull()
+    }
+
+    @Test
+    fun `parseStreaming_programmeWithoutStop_endsAtNextProgrammeStartOnSameChannel`() = runTest {
+        val xml = """
+            <tv>
+              <programme start="20250101120000 +0000" channel="a"><title>A1</title></programme>
+              <programme start="20250101121500 +0000" channel="b"><title>B1</title></programme>
+              <programme start="20250101130000 +0000" channel="a"><title>A2</title></programme>
+              <programme start="20250101140000 +0000" stop="20250101150000 +0000" channel="a"><title>A3</title></programme>
+            </tv>
+        """.trimIndent()
+
+        val result = mutableListOf<com.streamvault.domain.model.Program>()
+        parser.parseStreaming(xml.byteInputStream()) { result += it }
+
+        val a1 = result.single { it.title == "A1" }
+        val a2 = result.single { it.title == "A2" }
+        val start = { s: String -> java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli() }
+        assertThat(a1.endTime).isEqualTo(start("2025-01-01T13:00:00Z"))
+        assertThat(a2.endTime).isEqualTo(start("2025-01-01T14:00:00Z"))
+        assertThat(result.single { it.title == "A3" }.endTime).isEqualTo(start("2025-01-01T15:00:00Z"))
+        // The last stop-less programme of a channel gets the capped default duration.
+        assertThat(result.single { it.title == "B1" }.endTime)
+            .isEqualTo(start("2025-01-01T12:15:00Z") + 60L * 60L * 1000L)
+    }
+
+    @Test
+    fun `parseStreamingWithChannels_programmeWithoutStop_infersEndAndCapsLast`() = runTest {
+        val xml = """
+            <tv>
+              <programme start="20250101120000 +0000" channel="a"><title>One</title></programme>
+              <programme start="20250101130000 +0000" channel="a"><title>Two</title></programme>
+            </tv>
+        """.trimIndent()
+
+        val result = mutableListOf<XmltvProgramme>()
+        parser.parseStreamingWithChannels(
+            inputStream = xml.byteInputStream(),
+            onChannel = {},
+            onProgramme = { result += it }
+        )
+
+        assertThat(result.map { it.title }).containsExactly("One", "Two").inOrder()
+        assertThat(result[0].endTime).isEqualTo(result[1].startTime)
+        assertThat(result[1].endTime).isEqualTo(result[1].startTime + 60L * 60L * 1000L)
+    }
+
+    @Test
+    fun `parseStreamingWithChannels_unparseableStop_stillDropsProgramme`() = runTest {
+        val xml = """
+            <tv>
+              <programme start="20250101120000 +0000" stop="garbage" channel="a"><title>Bad</title></programme>
+            </tv>
+        """.trimIndent()
+
+        val result = mutableListOf<XmltvProgramme>()
+        parser.parseStreamingWithChannels(xml.byteInputStream(), onChannel = {}, onProgramme = { result += it })
+
+        assertThat(result).isEmpty()
+    }
+
+    @Test
+    fun `parseStreamingWithChannels_maxProgrammesCountsOnlyKeptProgrammes`() = runTest {
+        val xml = """
+            <tv>
+              <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel="skip"><title>S1</title></programme>
+              <programme start="20250101130000 +0000" stop="20250101140000 +0000" channel="skip"><title>S2</title></programme>
+              <programme start="20250101140000 +0000" stop="20250101150000 +0000" channel="skip"><title>S3</title></programme>
+              <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel="keep"><title>K1</title></programme>
+              <programme start="20250101130000 +0000" stop="20250101140000 +0000" channel="keep"><title>K2</title></programme>
+            </tv>
+        """.trimIndent()
+
+        val kept = mutableListOf<XmltvProgramme>()
+        parser.parseStreamingWithChannels(
+            inputStream = xml.byteInputStream(),
+            onChannel = {},
+            onProgramme = { kept += it },
+            limits = XmltvIngestionLimits(maxProgrammes = 2),
+            keepProgramme = { it == "keep" }
+        )
+        assertThat(kept.map { it.title }).containsExactly("K1", "K2")
+
+        val failure = runCatching {
+            parser.parseStreamingWithChannels(
+                inputStream = xml.byteInputStream(),
+                onChannel = {},
+                onProgramme = {},
+                limits = XmltvIngestionLimits(maxProgrammes = 1),
+                keepProgramme = { it == "keep" }
+            )
+        }.exceptionOrNull()
+        assertThat((failure as XmltvLimitExceeded).kind).isEqualTo(XmltvLimitKind.PROGRAMMES)
+
+        val rawFailure = runCatching {
+            parser.parseStreamingWithChannels(
+                inputStream = xml.byteInputStream(),
+                onChannel = {},
+                onProgramme = {},
+                limits = XmltvIngestionLimits(maxProgrammes = 10, maxRawProgrammes = 4),
+                keepProgramme = { it == "keep" }
+            )
+        }.exceptionOrNull()
+        assertThat(rawFailure).isInstanceOf(XmltvLimitExceeded::class.java)
     }
 
     @Test
@@ -689,8 +798,8 @@ class XmltvParserTest {
             onProgramme = { programmes.add(it) }
         )
 
-        assertThat(programmes).hasSize(1)
-        assertThat(programmes.single().title).isEqualTo("Valid News")
+        // A missing stop is valid XMLTV (inferred); the invalid start and zero-length ones are dropped.
+        assertThat(programmes.map { it.title }).containsExactly("Valid News", "Missing Stop")
     }
 
     @Test

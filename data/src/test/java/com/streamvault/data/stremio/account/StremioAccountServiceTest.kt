@@ -7,8 +7,12 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.stremio.*
 import com.streamvault.domain.repository.*
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.*
 import org.junit.*
@@ -273,5 +277,20 @@ class StremioAccountServiceTest {
         assertEquals(0,store.value.getAsJsonArray("addonCloud").size())
         assertFalse(service.sync())
         verify(addons,times(2)).installAddon(other)
+    }
+    @Test fun disconnectDuringSyncKeepsTheAutoSyncObserverRunningForTheNextAccount()=runBlocking<Unit> {
+        session();collection.add(cloudAddon(other))
+        val entered=CompletableDeferred<Unit>()
+        whenever(addons.installAddon(any())).doSuspendableAnswer { entered.complete(Unit);awaitCancellation() }
+        service.start()
+        withTimeout(10_000) { entered.await() }
+        service.disconnect()
+        assertFalse(service.state.value.connected)
+        collection=JsonArray()
+        accountId="account-two";service.beginLink();service.pollLink()
+        assertTrue(service.state.value.connected);assertTrue(uploaded.isEmpty())
+        history.value=listOf(movie()) // local change after the new baseline: only the observer can upload it
+        withTimeout(20_000) { while(uploaded.isEmpty()) delay(100) }
+        assertEquals("tt123",uploaded.single().text("_id"))
     }
 }

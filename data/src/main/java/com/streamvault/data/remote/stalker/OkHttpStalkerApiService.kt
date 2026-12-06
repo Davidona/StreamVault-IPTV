@@ -2257,12 +2257,14 @@ class OkHttpStalkerApiService @Inject constructor(
             ?: findString("xmltv_id")
             ?: findString("epg_id")
             ?: return null
-        val startMillis = findString("start_timestamp")?.toLongOrNull()?.times(1000L)
-            ?: findString("time")?.let { parseDateTime(it, zoneId) }
-            ?: return null
-        val endMillis = findString("stop_timestamp")?.toLongOrNull()?.times(1000L)
-            ?: findString("time_to")?.let { parseDateTime(it, zoneId) }
-            ?: (startMillis + (findString("duration")?.toLongOrNull()?.times(60_000L) ?: DEFAULT_PROGRAM_DURATION_MILLIS))
+        val (startMillis, endMillis) = resolveStalkerProgramTimes(
+            startTimestamp = findString("start_timestamp"),
+            time = findString("time"),
+            stopTimestamp = findString("stop_timestamp"),
+            timeTo = findString("time_to"),
+            duration = findString("duration"),
+            zoneId = zoneId
+        ) ?: return null
         val title = findString("name") ?: findString("title") ?: return null
         return StalkerProgramRecord(
             id = findString("id") ?: "$resolvedChannelId:$startMillis",
@@ -3823,12 +3825,14 @@ class OkHttpStalkerApiService @Inject constructor(
         val zoneId = timezone.toPortalZoneId()
         return extractListElements().mapNotNull { entry ->
             val resolvedChannelId = channelId ?: entry.findProgramChannelId() ?: return@mapNotNull null
-            val startMillis = entry.findString("start_timestamp")?.toLongOrNull()?.times(1000L)
-                ?: entry.findString("time")?.let { parseDateTime(it, zoneId) }
-                ?: return@mapNotNull null
-            val endMillis = entry.findString("stop_timestamp")?.toLongOrNull()?.times(1000L)
-                ?: entry.findString("time_to")?.let { parseDateTime(it, zoneId) }
-                ?: startMillis + (entry.findString("duration")?.toLongOrNull()?.times(60_000L) ?: DEFAULT_PROGRAM_DURATION_MILLIS)
+            val (startMillis, endMillis) = resolveStalkerProgramTimes(
+                startTimestamp = entry.findString("start_timestamp"),
+                time = entry.findString("time"),
+                stopTimestamp = entry.findString("stop_timestamp"),
+                timeTo = entry.findString("time_to"),
+                duration = entry.findString("duration"),
+                zoneId = zoneId
+            ) ?: return@mapNotNull null
             StalkerProgramRecord(
                 id = entry.findString("id") ?: "$resolvedChannelId:$startMillis",
                 channelId = resolvedChannelId,
@@ -4393,15 +4397,8 @@ class OkHttpStalkerApiService @Inject constructor(
         }
     }
 
-    private fun extractContainerExtension(cmd: String?, fallback: String?): String? {
-        fallback?.trim()?.removePrefix(".")?.takeIf { it.isNotBlank() }?.let { return it.lowercase(Locale.ROOT) }
-        val path = runCatching { URI(cmd).path }.getOrNull() ?: cmd
-        val extension = path?.substringAfterLast('.', "")
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
-            ?: return null
-        return extension.lowercase(Locale.ROOT)
-    }
+    private fun extractContainerExtension(cmd: String?, fallback: String?): String? =
+        extractStalkerContainerExtension(cmd, fallback)
 
     private fun encode(value: String): String =
         URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
@@ -4418,7 +4415,6 @@ class OkHttpStalkerApiService @Inject constructor(
         private const val CREATE_LINK_SNIFF_BYTES = 512L
         private const val PORTAL_BASE_HINT_TIMEOUT_MILLIS = 8_000L
         private const val SESSION_SCOPE_IDLE_MILLIS = 30 * 60_000L
-        private const val DEFAULT_PROGRAM_DURATION_MILLIS = 30 * 60_000L
         /** Hard ceiling for the streamed `get_epg_info` body; anything larger is treated as a portal fault. */
         private const val MAX_EPG_BYTES = 64L * 1024L * 1024L
         /** Records retained by the legacy buffered [getBulkEpg]/[getEpg] APIs to keep callers heap-safe. */
@@ -4858,4 +4854,42 @@ internal class InMemoryStalkerCookieJar : CookieJar {
     fun clear() {
         store.clear()
     }
+}
+
+private const val STALKER_DEFAULT_PROGRAM_DURATION_MILLIS = 30 * 60_000L
+private val STALKER_EXTENSION_REGEX = Regex("[a-z0-9]{1,8}")
+private val STALKER_IGNORED_EXTENSIONS = setOf("php", "html", "htm", "cgi", "asp", "aspx", "jsp")
+
+internal fun extractStalkerContainerExtension(cmd: String?, fallback: String?): String? {
+    fallback?.trim()?.removePrefix(".")?.lowercase(Locale.ROOT)
+        ?.takeIf { STALKER_EXTENSION_REGEX.matches(it) }
+        ?.let { return it }
+    val raw = cmd?.trim()?.takeIf { it.isNotBlank() } ?: return null
+    // Portal commands look like "ffmpeg http://host/path" or "auto http://host/path".
+    val url = if (raw.contains(' ')) raw.substringAfter(' ').trim() else raw
+    val path = runCatching { URI(url.substringBefore('#').substringBefore('?')).path }.getOrNull()
+        ?: url.substringBefore('#').substringBefore('?').substringAfter("://", "").substringAfter('/', "")
+    val lastSegment = path.substringAfterLast('/')
+    if (!lastSegment.contains('.')) return null
+    val extension = lastSegment.substringAfterLast('.').trim().lowercase(Locale.ROOT)
+    return extension.takeIf { STALKER_EXTENSION_REGEX.matches(it) && it !in STALKER_IGNORED_EXTENSIONS }
+}
+
+/** Returns (startMillis, endMillis) or null when the row has no plausible start or end <= start. */
+internal fun resolveStalkerProgramTimes(
+    startTimestamp: String?,
+    time: String?,
+    stopTimestamp: String?,
+    timeTo: String?,
+    duration: String?,
+    zoneId: ZoneId
+): Pair<Long, Long>? {
+    val startMillis = startTimestamp?.toLongOrNull()?.takeIf { it > 0L }?.times(1000L)
+        ?: time?.let { parseDateTime(it, zoneId) }?.takeIf { it > 0L }
+        ?: return null
+    val explicitEnd = stopTimestamp?.toLongOrNull()?.takeIf { it > 0L }?.times(1000L)
+        ?: timeTo?.let { parseDateTime(it, zoneId) }?.takeIf { it > 0L }
+    val endMillis = explicitEnd
+        ?: (startMillis + (duration?.toLongOrNull()?.takeIf { it > 0L }?.times(1000L) ?: STALKER_DEFAULT_PROGRAM_DURATION_MILLIS))
+    return if (endMillis > startMillis) startMillis to endMillis else null
 }

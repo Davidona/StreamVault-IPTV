@@ -111,7 +111,7 @@ class StremioAccountService(
     }
 
     override suspend fun disconnect() = withContext(Dispatchers.IO) {
-        syncJob?.takeIf { it!=currentCoroutineContext()[Job] }?.cancelAndJoin()
+        syncJob?.cancelAndJoin()
         mutex.withLock {
             // Local downloads/history remain available; no old baseline is reused by a new account.
             val token=session.text("authKey")
@@ -126,16 +126,25 @@ class StremioAccountService(
             if (!loaded) return@withLock false
             val token=session.text("authKey") ?: return@withLock true
             if (!allowed()) { publish(StremioAccountError.INCOGNITO); return@withLock true }
-            syncJob=currentCoroutineContext()[Job]
             mutableState.update { it.copy(busy=true,error=null) }
             try {
-                withTimeoutOrNull(4*60_000L) { synchronize(token); true } ?: throw StremioSyncTimeoutException()
+                // Run in a dedicated child job so disconnect() cancels only this attempt, never the
+                // caller (for example the long-lived auto-sync observer started by start()).
+                supervisorScope {
+                    val work=async { withTimeoutOrNull(4*60_000L) { synchronize(token); true } }
+                    syncJob=work
+                    work.await() ?: throw StremioSyncTimeoutException()
+                }
                 publish(); true
             } catch (timeout: StremioSyncTimeoutException) {
                 logger.warning("Stremio sync timed out")
                 mutableState.update { it.copy(busy=false,error=StremioAccountError.SYNC) }
                 false
-            } catch (cancel: CancellationException) { mutableState.update { it.copy(busy=false) }; throw cancel
+            } catch (cancel: CancellationException) {
+                mutableState.update { it.copy(busy=false) }
+                // Only this attempt was cancelled (disconnect); the caller stays alive and keeps observing.
+                if (!currentCoroutineContext().isActive) throw cancel
+                false
             } catch (error: Exception) {
                 logger.warning("Stremio sync failed: ${error.javaClass.simpleName}")
                 val invalid=(error as? StremioAccountApiException)?.authentication==true

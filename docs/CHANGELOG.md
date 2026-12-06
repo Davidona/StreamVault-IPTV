@@ -117,6 +117,18 @@ All notable product changes are recorded in this document.
 - Fixed two backup restores running at the same time, or a backup that lists the same provider twice, creating duplicate providers.
 - Fixed Stremio account sync reinstalling add-ons you removed, and losing your add-on order. Only add-ons newly added to your Stremio account are installed.
 - Fixed guide programme search finding nothing for programmes from an external TV guide, including the guide link in an M3U playlist. Only channel names matched before.
+- Fixed guide programmes with no end time being dropped. They now end when the next programme on that channel starts.
+- Fixed a guide with an unknown time zone failing to import. The guide now imports using its own time offsets.
+- Very large external guides no longer fail to import when they reach the programme limit. The programmes read so far are kept, and the source shows a warning.
+- Fixed Stalker guides showing programmes from other channels, programmes dated 1970, and wrong programme lengths.
+- Fixed Stalker movies and episodes sometimes getting a wrong file type, such as "php", which could stop them from playing.
+- Fixed a long sync of a large provider sometimes starting a second sync of the same provider halfway through.
+- M3U playlists with movie classification turned on sync faster.
+- Fixed a Jellyfin library that came back empty while the server was rescanning wiping your Jellyfin movies and series. Retrying a single Jellyfin section after a failed sync also works again.
+- Fixed two TVs signed in to the same Jellyfin account signing each other out.
+- Fixed disconnecting a Stremio account stopping Stremio sync for good until the app was restarted.
+- Large playlist, catalog and guide downloads are no longer copied into the app's cache, which saves storage on TV boxes.
+- Opening Xtream movie and series details is faster, because the categories are no longer downloaded again each time.
 
 ## [1.2.8] Quick-fix
 

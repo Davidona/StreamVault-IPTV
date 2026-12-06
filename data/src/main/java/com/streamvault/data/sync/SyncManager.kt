@@ -477,7 +477,8 @@ class SyncManager @Inject constructor(
     }
     private val m3uImporter = SyncManagerM3uImporter(
         m3uParser = m3uParser,
-        okHttpClient = okHttpClient,
+        // Playlists can be tens of MB: download them without the shared HTTP disk cache (NET-07).
+        okHttpClient = okHttpClient.newBuilder().cache(null).build(),
         syncCatalogStore = syncCatalogStore,
         retryTransient = { block -> retryTransient(block = block) },
         progress = ::progress,

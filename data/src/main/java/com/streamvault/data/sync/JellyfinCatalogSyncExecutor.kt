@@ -101,6 +101,21 @@ internal class JellyfinCatalogSyncExecutor(
                 saveCheckpoint(provider.id, checkpoint)
             }
 
+            // An empty snapshot (library mid-rescan, permission revoked) must not replace a real catalog.
+            val stagedMovies = catalogSyncDao.countMovieStages(provider.id, checkpoint.movieSessionId)
+            val stagedSeries = catalogSyncDao.countSeriesStages(provider.id, checkpoint.seriesSessionId)
+            if (stagedMovies + stagedSeries == 0 &&
+                movieDao.getCount(provider.id).first() + seriesDao.getCount(provider.id).first() > 0
+            ) {
+                withContext(NonCancellable) {
+                    syncCatalogStore.discardStagedImport(provider.id, checkpoint.movieSessionId)
+                    if (checkpoint.seriesSessionId != checkpoint.movieSessionId) {
+                        syncCatalogStore.discardStagedImport(provider.id, checkpoint.seriesSessionId)
+                    }
+                    saveCheckpoint(provider.id, null)
+                }
+                return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+            }
             progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_IMPORTING))
             syncCatalogStore.applyStagedJellyfinCatalog(
                 providerId = provider.id,
@@ -151,12 +166,13 @@ internal class JellyfinCatalogSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
         progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_RETRY_MOVIES))
+        val decryptedProvider = provider.copy(password = credentialCrypto.decryptIfNeeded(provider.password))
         val sessionId = syncCatalogStore.newSessionId()
         var startIndex = 0
         var expectedTotal: Int? = null
         try {
             do {
-                when (val result = jellyfinProvider.fetchMoviesPage(provider, startIndex)) {
+                when (val result = jellyfinProvider.fetchMoviesPage(decryptedProvider, startIndex)) {
                     is Result.Success -> {
                         val page = result.data
                         expectedTotal = expectedTotal ?: page.totalRecordCount
@@ -170,6 +186,11 @@ internal class JellyfinCatalogSyncExecutor(
                     is Result.Loading -> throw JellyfinPaginationException("Jellyfin movie retry did not complete")
                 }
             } while (startIndex < (expectedTotal ?: 0))
+            if (catalogSyncDao.countMovieStages(provider.id, sessionId) == 0 && movieDao.getCount(provider.id).first() > 0) {
+                // An empty response must not wipe a previously synced section.
+                withContext(NonCancellable) { syncCatalogStore.discardStagedImport(provider.id, sessionId) }
+                return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+            }
             syncCatalogStore.applyStagedMovieCatalog(
                 providerId = provider.id,
                 sessionId = sessionId,
@@ -211,12 +232,13 @@ internal class JellyfinCatalogSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
         progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_RETRY_SERIES))
+        val decryptedProvider = provider.copy(password = credentialCrypto.decryptIfNeeded(provider.password))
         val sessionId = syncCatalogStore.newSessionId()
         var startIndex = 0
         var expectedTotal: Int? = null
         try {
             do {
-                when (val result = jellyfinProvider.fetchSeriesPage(provider, startIndex)) {
+                when (val result = jellyfinProvider.fetchSeriesPage(decryptedProvider, startIndex)) {
                     is Result.Success -> {
                         val page = result.data
                         expectedTotal = expectedTotal ?: page.totalRecordCount
@@ -230,6 +252,11 @@ internal class JellyfinCatalogSyncExecutor(
                     is Result.Loading -> throw JellyfinPaginationException("Jellyfin series retry did not complete")
                 }
             } while (startIndex < (expectedTotal ?: 0))
+            if (catalogSyncDao.countSeriesStages(provider.id, sessionId) == 0 && seriesDao.getCount(provider.id).first() > 0) {
+                // An empty response must not wipe a previously synced section.
+                withContext(NonCancellable) { syncCatalogStore.discardStagedImport(provider.id, sessionId) }
+                return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+            }
             syncCatalogStore.applyStagedSeriesCatalog(
                 providerId = provider.id,
                 sessionId = sessionId,

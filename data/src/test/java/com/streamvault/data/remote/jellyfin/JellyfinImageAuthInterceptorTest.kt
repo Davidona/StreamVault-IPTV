@@ -33,7 +33,8 @@ class JellyfinImageAuthInterceptorTest {
     private val interceptor = JellyfinImageAuthInterceptor(
         providerDao,
         providerSnapshotDao,
-        configurationCodec
+        configurationCodec,
+        JellyfinInstallIdProvider { "test-install" }
     )
 
     @Test
@@ -52,11 +53,11 @@ class JellyfinImageAuthInterceptorTest {
         }
 
         assertThat(captured.getValue(1L).header("Authorization")).isEqualTo(
-            buildJellyfinAuthorizationHeader("https://media.example/jellyfin", "account-a", "token-a")
+            buildJellyfinAuthorizationHeader("test-install", "https://media.example/jellyfin", "account-a", "token-a")
         )
         assertThat(captured.getValue(1L).header("Authorization")).doesNotContain("token-b")
         assertThat(captured.getValue(2L).header("Authorization")).isEqualTo(
-            buildJellyfinAuthorizationHeader("https://media.example/jellyfin", "account-b", "token-b")
+            buildJellyfinAuthorizationHeader("test-install", "https://media.example/jellyfin", "account-b", "token-b")
         )
         assertThat(captured.getValue(2L).header("Authorization")).doesNotContain("token-a")
         captured.values.forEach { request ->

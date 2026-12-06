@@ -15,7 +15,8 @@ import okhttp3.Interceptor
 class JellyfinImageAuthInterceptor @Inject constructor(
     private val providerDao: ProviderDao,
     private val providerSnapshotDao: ProviderSnapshotDao,
-    private val providerConfigurationCodec: ProviderConfigurationCodec
+    private val providerConfigurationCodec: ProviderConfigurationCodec,
+    private val installIds: JellyfinInstallIdProvider
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
         val request = chain.request()
@@ -51,7 +52,7 @@ class JellyfinImageAuthInterceptor @Inject constructor(
             sanitizedRequest.newBuilder()
                 .header(
                     "Authorization",
-                    buildJellyfinAuthorizationHeader(provider.serverUrl, provider.username, accessToken)
+                    buildJellyfinAuthorizationHeader(installIds.installId(), provider.serverUrl, provider.username, accessToken)
                 )
             .build()
         )

@@ -320,6 +320,8 @@ internal class ProviderEpgSyncExecutor(
             runSuspendCatching {
                 var perChannelRecordCount = 0
                 val foreignChannelIds = HashSet<String>()
+                // Buffered locally so a broken (bulk-shaped) response is never committed under this channel.
+                val channelRows = ArrayList<com.streamvault.data.local.entity.ProgramEntity>()
                 val streamResult = stalkerRequestCoordinator.execute(
                     providerId = provider.id,
                     priority = StalkerRequestPriority.EPG,
@@ -332,7 +334,7 @@ internal class ProviderEpgSyncExecutor(
                     api.streamEpg(request.channelKey) { program ->
                         if (program.endTime <= program.startTime) return@streamEpg
                         if (program.channelId != request.channelKey) foreignChannelIds += program.channelId
-                        insertBuffer += program.copy(
+                        channelRows += program.copy(
                             providerId = provider.id,
                             channelId = request.channelKey
                         ).toEntity()
@@ -340,12 +342,13 @@ internal class ProviderEpgSyncExecutor(
                         if (perChannelRecordCount >= STALKER_PER_CHANNEL_RECORD_SANITY_CAP || foreignChannelIds.size > 1) {
                             throw StalkerBrokenPerChannelEpgException(request.channelName)
                         }
-                        if (insertBuffer.size >= STALKER_GUIDE_PROGRAM_BATCH_SIZE) flushPrograms()
                     }
                 }
                 if (streamResult is Result.Error) {
                     throw streamResult.exception ?: IllegalStateException(streamResult.message)
                 }
+                insertBuffer += channelRows
+                if (insertBuffer.size >= STALKER_GUIDE_PROGRAM_BATCH_SIZE) flushPrograms()
                 if (bulkEpgReturnedEmpty && perChannelRecordCount == 0) {
                     ignorePerChannelGuide = true
                     Log.w(
@@ -364,6 +367,7 @@ internal class ProviderEpgSyncExecutor(
                     )
                 } else if (error is StalkerBrokenPerChannelEpgException) {
                     ignorePerChannelGuide = true
+                    failedChannels += request.channelName
                     Log.w(
                         TAG,
                         "Stalker portal returned bulk-shaped payload for per-channel EPG request " +

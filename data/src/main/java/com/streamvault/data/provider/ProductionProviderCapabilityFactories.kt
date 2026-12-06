@@ -198,7 +198,7 @@ private class XtreamCapabilityAdapter(
 ) : ProviderAuthenticator, LiveCatalogSource, VodCatalogSource, SeriesCatalogSource, GuideSource,
     PlaybackResolver, CatchUpSource {
     private suspend fun <T> execute(block: suspend (com.streamvault.data.remote.xtream.XtreamProvider) -> Result<T>): Result<T> =
-        when (val resolved = clients.xtream(snapshot)) {
+        when (val resolved = clients.xtreamShared(snapshot)) {
             is CapabilityResolution.Available -> block(resolved.capability)
             is CapabilityResolution.ConfigurationError -> Result.error(resolved.reason)
             is CapabilityResolution.Restricted -> Result.error(resolved.reason)
