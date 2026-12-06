@@ -54,7 +54,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.layout.heightIn
+import com.streamvault.core.ui.design.BrowseFocusSpec
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
@@ -168,6 +175,8 @@ fun SeriesDetailScreen(
         traktWatchlistBusy = uiState.traktWatchlistBusy,
         traktUserRating = uiState.traktUserRating,
         traktRatingBusy = uiState.traktRatingBusy,
+        traktTmdbId = uiState.traktResolvedTmdbId?.takeIf { uiState.traktResolvedSeriesId == series.id },
+        traktLookupPending = uiState.traktLookupPending,
         // Not connected: the watchlist button reads "Connect Trakt in Settings" and opens Settings.
         onToggleTraktWatchlist = if (uiState.traktWatchlistConnected) viewModel::toggleTraktWatchlist else onOpenSettings,
         onRateOnTrakt = { ratingDialogOpen = true },
@@ -247,6 +256,8 @@ private fun SeriesDetailContent(
     traktWatchlistBusy: Boolean,
     traktUserRating: Int?,
     traktRatingBusy: Boolean,
+    traktTmdbId: Long?,
+    traktLookupPending: Boolean,
     onToggleTraktWatchlist: () -> Unit,
     onRateOnTrakt: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -275,6 +286,13 @@ private fun SeriesDetailContent(
         enabled = resumeEpisode != null,
         tag = "SeriesDetailScreen",
         target = "Play button"
+    )
+    // Without a playable episode there is no primary CTA, so initial focus goes to the first action.
+    val fallbackFocusModifier = rememberInitialFocusModifier(
+        key = series.id,
+        enabled = resumeEpisode == null,
+        tag = "SeriesDetailScreen",
+        target = "Favorite button"
     )
     BoxWithConstraints(
         modifier = Modifier
@@ -420,7 +438,11 @@ private fun SeriesDetailContent(
                                      )
                                 }
                                 if (resumeEpisode == null) {
-                                    SeriesDetailFavoriteAction(series = series, onToggleFavorite = onToggleFavorite)
+                                    SeriesDetailFavoriteAction(
+                                        series = series,
+                                        onToggleFavorite = onToggleFavorite,
+                                        modifier = fallbackFocusModifier
+                                    )
                                 }
                             }
                         }
@@ -510,17 +532,25 @@ private fun SeriesDetailContent(
                                      )
                                 }
                                 if (resumeEpisode == null) {
-                                    SeriesDetailFavoriteAction(series = series, onToggleFavorite = onToggleFavorite)
+                                    SeriesDetailFavoriteAction(
+                                        series = series,
+                                        onToggleFavorite = onToggleFavorite,
+                                        modifier = fallbackFocusModifier
+                                    )
                                 }
                             }
                         }
                     }
                 }
 
-                if (series.tmdbId?.let { it > 0L } == true) {
+                val traktSeries = series.takeIf { it.tmdbId?.let { id -> id > 0L } == true }
+                    ?: traktTmdbId?.let { series.copy(tmdbId = it) }
+                // Disconnected users still get the "Connect Trakt" entry point; a connected user whose
+                // show could not be matched sees the actions disabled, with the reason below them.
+                if (traktSeries != null || !traktWatchlistConnected) {
                     item {
                         LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.chipGap),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             item {
@@ -544,10 +574,60 @@ private fun SeriesDetailContent(
                             }
                             item {
                                 TraktCustomListActionButton(
-                                    item = series.traktShowListItem(),
-                                    additionalItems = series.traktNestedListItems(),
+                                    item = (traktSeries ?: series).traktShowListItem(),
+                                    additionalItems = (traktSeries ?: series).traktNestedListItems(),
                                 )
                             }
+                        }
+                    }
+                }
+                else {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.chipGap),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                item {
+                                    DetailActionButton(
+                                        label = stringResource(R.string.trakt_watchlist_add),
+                                        onClick = {},
+                                        enabled = false,
+                                        compact = true,
+                                        icon = Icons.Outlined.BookmarkBorder,
+                                    )
+                                }
+                                item {
+                                    DetailActionButton(
+                                        label = stringResource(R.string.trakt_rating_action),
+                                        onClick = {},
+                                        enabled = false,
+                                        compact = true,
+                                        icon = Icons.Filled.Star,
+                                    )
+                                }
+                                item {
+                                    DetailActionButton(
+                                        label = stringResource(R.string.trakt_custom_lists_action),
+                                        onClick = {},
+                                        enabled = false,
+                                        compact = true,
+                                    )
+                                }
+                            }
+                            // Opaque SurfaceElevated plate: the reason never sits on artwork, so TextSecondary
+                            // is measured against a known surface (see SeriesDetailContrastTest).
+                            Text(
+                                text = stringResource(
+                                    if (traktLookupPending) R.string.trakt_show_matching else R.string.trakt_show_not_found
+                                ),
+                                modifier = Modifier
+                                    .clip(BrowseShapes.Control)
+                                    .background(AppColors.SurfaceElevated)
+                                    .padding(horizontal = LocalAppSpacing.current.sm, vertical = LocalAppSpacing.current.xs),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = AppColors.TextSecondary,
+                            )
                         }
                     }
                 }
@@ -588,10 +668,8 @@ private fun SeriesDetailContent(
                             )
                         }
                         val fallbackCover = series.posterUrl ?: series.backdropUrl
-                        items(visibleEpisodes, key = {
-                            it.slot()?.let { slot -> "episode/" + slot.seasonNumber + "/" + slot.episodeNumber }
-                                ?: "row/" + it.id
-                        }) { episode ->
+                        val rowKeys = episodeRowKeys(visibleEpisodes)
+                        itemsIndexed(visibleEpisodes, key = { index, _ -> rowKeys[index] }) { _, episode ->
                             Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
                                 EpisodeItem(
                                     episode = episode,
@@ -614,20 +692,17 @@ private fun SeriesDetailContent(
                         }
                         if (visibleEpisodes.size < season.episodes.size) {
                             item {
-                                TvButton(
+                                DetailActionButton(
+                                    label = stringResource(
+                                        R.string.library_load_more,
+                                        visibleEpisodes.size,
+                                        season.episodes.size
+                                    ),
                                     onClick = {
                                         visibleEpisodeLimit = (visibleEpisodeLimit + EPISODE_DETAIL_PAGE_SIZE)
                                             .coerceAtMost(season.episodes.size)
                                     }
-                                ) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.library_load_more,
-                                            visibleEpisodes.size,
-                                            season.episodes.size
-                                        )
-                                    )
-                                }
+                                )
                             }
                         }
                     }
@@ -719,13 +794,13 @@ private fun SeriesVersionSelector(
 ) {
     if (variants.size <= 1) return
     val labels = vodVersionLabels(variants, VodSeriesVariant::label, VodSeriesVariant::metadata)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
         Text(
             text = stringResource(R.string.series_detail_versions),
             style = MaterialTheme.typography.titleMedium,
             color = AppColors.TextPrimary
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
             itemsIndexed(variants, key = { _, variant -> variant.rawSeriesId }) { index, variant ->
                 val selected = variant.rawSeriesId == selectedVariantId
                 DetailVariantButton(
@@ -750,7 +825,7 @@ private fun SeriesDetailActions(
     onToggleFavorite: () -> Unit,
     playButtonModifier: Modifier
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.chipGap), verticalAlignment = Alignment.CenterVertically) {
         item { DetailActionButton(
             label = if (hasProgress) {
                 stringResource(
@@ -782,9 +857,10 @@ private fun SeriesDetailActions(
 @Composable
 private fun SeriesDetailFavoriteAction(
     series: Series,
-    onToggleFavorite: () -> Unit
+    onToggleFavorite: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    DetailFavoriteButton(isFavorite = series.isFavorite, onToggle = onToggleFavorite)
+    DetailFavoriteButton(isFavorite = series.isFavorite, onToggle = onToggleFavorite, modifier = modifier)
 }
 
 @Composable
@@ -805,14 +881,27 @@ fun SeasonChip(
             focusedContentColor = if (isSelected) AppColors.OnSelectedContainer else AppColors.TextPrimary
         ),
         border = selectableFocusBorder(BrowseShapes.Control),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+        // A selected chip keeps its fill when focused, so the scale (plus the ring) marks focus.
+        scale = ClickableSurfaceDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale)
     ) {
-        Text(
-            text = seasonDisplayName(season.name, season.seasonNumber),
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-        )
+        val spacing = LocalAppSpacing.current
+        Row(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .padding(horizontal = spacing.md, vertical = spacing.xs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Selection is also shown by a check mark and weight, never by the container colour alone.
+            if (isSelected) {
+                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(spacing.md))
+                Spacer(Modifier.width(spacing.xs))
+            }
+            Text(
+                text = seasonDisplayName(season.name, season.seasonNumber),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+            )
+        }
     }
 }
 
@@ -873,3 +962,23 @@ private fun copyStreamUrlToClipboard(context: android.content.Context, url: Stri
     Toast.makeText(context, context.getString(R.string.stream_url_copied), Toast.LENGTH_SHORT).show()
 }
 
+
+/**
+ * Stable, unique LazyColumn keys for episode rows. The slot key (season/episode number) is kept for the
+ * first row of each slot so focus/scroll state survives version switches; repeats of the same slot (two
+ * languages, parts, re-uploads) or of the same id get a disambiguating suffix instead of crashing with
+ * "Key was already used".
+ */
+internal fun episodeRowKeys(episodes: List<Episode>): List<String> {
+    val used = HashSet<String>()
+    return episodes.map { episode ->
+        val base = episode.slot()?.let { "episode/${it.seasonNumber}/${it.episodeNumber}" } ?: "row/${episode.id}"
+        var key = base
+        if (!used.add(key)) {
+            key = "$base/row/${episode.id}"
+            var n = 1
+            while (!used.add(key)) key = "$base/row/${episode.id}/${n++}"
+        }
+        key
+    }
+}

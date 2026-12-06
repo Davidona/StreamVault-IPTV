@@ -98,12 +98,64 @@ class SyncManagerM3uImporterTest {
         assertThat(fixture.finalized).isFalse()
     }
 
+    private suspend fun captureChannels(fixture: Fixture): () -> List<com.streamvault.data.local.entity.ChannelEntity> {
+        val staged = mutableListOf<com.streamvault.data.local.entity.ChannelEntity>()
+        doAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            staged += (invocation.arguments[2] as List<com.streamvault.data.local.entity.ChannelEntity>)
+            (invocation.arguments[2] as List<*>).size
+        }.whenever(fixture.store).stageM3uChannelBatch(any(), any(), any())
+        return { staged.toList() }
+    }
+
     @Test
-    fun `overlong raw line is rejected before parser allocation grows further`() = runTest {
-        val playlist = playlistEntry("N".repeat(65), "https://stream.example.com/news.ts").toByteArray()
+    fun `overlong line is skipped and counted invalid instead of aborting the import`() = runTest {
+        val playlist = (
+            "#EXTM3U\n" +
+                "#EXTINF:-1,${"N".repeat(200)}\nhttps://stream.example.com/long.ts\n" +
+                "#EXTINF:-1,Good\nhttps://stream.example.com/good.ts\n"
+            ).toByteArray()
         val fixture = fixture(
             body = playlist,
-            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 32)
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 64)
+        )
+        val channels = captureChannels(fixture)
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        assertThat(stats.liveCount).isEqualTo(1)
+        assertThat(channels().single().name).isEqualTo("Good")
+        assertThat(fixture.finalized).isTrue()
+    }
+
+    @Test
+    fun `overlong url line drops only that entry`() = runTest {
+        val playlist = (
+            "#EXTM3U\n" +
+                "#EXTINF:-1,Long url\nhttps://stream.example.com/${"p".repeat(200)}.ts\n" +
+                "#EXTINF:-1,Good\nhttps://stream.example.com/good.ts\n"
+            ).toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 64)
+        )
+        val channels = captureChannels(fixture)
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        assertThat(stats.liveCount).isEqualTo(1)
+        assertThat(channels().single().name).isEqualTo("Good")
+    }
+
+    @Test
+    fun `overlong lines still count toward the invalid ratio and the byte cap stays fatal`() = runTest {
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            repeat(101) { appendLine("#EXTINF:-1,${"N".repeat(200)}"); appendLine("https://stream.example.com/$it.ts") }
+        }.toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 64_000, maxM3uLineBytes = 64)
         )
 
         val failure = runCatching {
@@ -111,17 +163,17 @@ class SyncManagerM3uImporterTest {
         }.exceptionOrNull()
 
         assertThat(failure).isInstanceOf(CatalogAdmissionExceeded::class.java)
-        assertThat(failure).hasMessageThat().contains("line length limit")
-        assertThat(fixture.finalized).isFalse()
+        assertThat(failure).hasMessageThat().contains("invalid-entry ratio")
     }
 
     @Test
-    fun `persisted metadata fields are subject to the field limit`() = runTest {
-        val overlongTvgId = "t".repeat(65)
+    fun `overlong tvg-id makes the entry invalid but not fatal`() = runTest {
         val playlist = """
             #EXTM3U
-            #EXTINF:-1 tvg-id="$overlongTvgId" group-title="News",News
-            https://stream.example.com/news.ts
+            #EXTINF:-1 tvg-id="${"t".repeat(65)}" group-title="News",Bad
+            https://stream.example.com/bad.ts
+            #EXTINF:-1 tvg-id="ok" group-title="News",Good
+            https://stream.example.com/good.ts
         """.trimIndent().toByteArray()
         val fixture = fixture(
             body = playlist,
@@ -131,14 +183,113 @@ class SyncManagerM3uImporterTest {
                 maxM3uFieldLength = 64
             )
         )
+        val channels = captureChannels(fixture)
 
-        val failure = runCatching {
-            fixture.importer.importPlaylist(provider(), onProgress = null)
-        }.exceptionOrNull()
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null)
 
-        assertThat(failure).isInstanceOf(CatalogAdmissionExceeded::class.java)
-        assertThat(failure).hasMessageThat().contains("field length limit")
-        assertThat(fixture.finalized).isFalse()
+        assertThat(stats.liveCount).isEqualTo(1)
+        assertThat(channels().single().name).isEqualTo("Good")
+    }
+
+    @Test
+    fun `overlong logo and catch-up source are dropped but the channel is kept`() = runTest {
+        val playlist = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="ch1" tvg-logo="data:image/png;base64,${"A".repeat(100)}" catchup="default" catchup-source="https://c.example.com/${"s".repeat(100)}" group-title="News",Channel
+            https://stream.example.com/ch1.ts
+        """.trimIndent().toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(
+                maxM3uDecompressedBytes = 8_192,
+                maxM3uLineBytes = 2_048,
+                maxM3uFieldLength = 64
+            )
+        )
+        val channels = captureChannels(fixture)
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        assertThat(stats.liveCount).isEqualTo(1)
+        val channel = channels().single()
+        assertThat(channel.name).isEqualTo("Channel")
+        assertThat(channel.logoUrl).isNull()
+        assertThat(channel.catchUpSource).isNull()
+        assertThat(channel.epgChannelId).isEqualTo("ch1")
+    }
+
+    @Test
+    fun `overlong header epg url is ignored instead of aborting the import`() = runTest {
+        val playlist = (
+            "#EXTM3U x-tvg-url=\"https://epg.example.com/${"e".repeat(100)}.xml\"\n" +
+                "#EXTINF:-1,Good\nhttps://stream.example.com/good.ts\n"
+            ).toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(
+                maxM3uDecompressedBytes = 8_192,
+                maxM3uLineBytes = 2_048,
+                maxM3uFieldLength = 64
+            )
+        )
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        assertThat(stats.liveCount).isEqualTo(1)
+        assertThat(stats.header.tvgUrls).isEmpty()
+    }
+
+    @Test
+    fun `relative stream urls are resolved against the playlist url`() = runTest {
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            repeat(120) { appendLine("#EXTINF:-1,Movie $it"); appendLine("movies/m$it.mkv") }
+            appendLine("#EXTINF:-1,Abs"); appendLine("/live/abs.ts")
+        }.toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 64_000, maxM3uLineBytes = 1_024)
+        )
+        val channels = captureChannels(fixture)
+
+        val stats = fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        assertThat(stats.liveCount).isEqualTo(121)
+        assertThat(channels().first().streamUrl).isEqualTo("https://playlist.example.com/movies/m0.mkv")
+        assertThat(channels().last().streamUrl).isEqualTo("https://playlist.example.com/live/abs.ts")
+    }
+
+    @Test
+    fun `playlist above the previous 100 MB cap is no longer rejected by the default limit`() {
+        assertThat(CatalogSizeLimits().maxM3uDecompressedBytes).isAtLeast(400L * 1024L * 1024L)
+    }
+
+    @Test
+    fun `blank tvg-id keeps its url-only identity while epg falls back to tvg-name`() = runTest {
+        val playlist = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="" tvg-name="BBC One" group-title="News",BBC One
+            https://stream.example.com/bbc1.ts
+        """.trimIndent().toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024)
+        )
+        val channels = captureChannels(fixture)
+
+        fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        val channel = channels().single()
+        assertThat(channel.epgChannelId).isEqualTo("BBC One")
+        // Same stream id the importer produced before blank tvg-id was normalized (URL-only v2 form).
+        val legacyEntry = com.streamvault.data.parser.M3uParser.M3uEntry(
+            name = "BBC One", groupTitle = "News", tvgId = "", tvgName = "BBC One", tvgLogo = null,
+            tvgChno = null, tvgLanguage = null, tvgCountry = null, catchUp = null, catchUpDays = null,
+            catchUpSource = null, timeshift = null, url = "https://stream.example.com/bbc1.ts"
+        )
+        assertThat(channel.streamId).isEqualTo(
+            com.streamvault.data.parser.M3uSourceIdentity.stableLongId(PROVIDER_ID, legacyEntry)
+        )
     }
 
     @Test
@@ -281,7 +432,7 @@ class SyncManagerM3uImporterTest {
             appendLine("#EXTM3U")
             repeat(51) { index ->
                 appendLine("#EXTINF:-1,Invalid $index")
-                appendLine("not-a-stream-url")
+                appendLine("http://[bad-host/x.ts")
             }
             repeat(49) { index ->
                 appendLine("#EXTINF:-1,Valid $index")
@@ -442,7 +593,8 @@ class SyncManagerM3uImporterTest {
 
         assertThat(stats.liveCount).isEqualTo(0)
         assertThat(stats.movieCount).isEqualTo(0)
-        assertThat(stats.warnings).contains("Ignored 120 insecure playlist stream URL(s).")
+        assertThat(stats.warnings.map(com.streamvault.domain.sync.SyncMessages::english))
+            .contains("Ignored 120 insecure playlist stream URL(s).")
         verify(fixture.store).finalizeStagedImport(
             any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), any()
         )

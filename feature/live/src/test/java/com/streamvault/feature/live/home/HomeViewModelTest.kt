@@ -179,6 +179,26 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `live source options survive emitting before providers are loaded`() = runTest {
+        val options = listOf(
+            com.streamvault.domain.model.ActiveLiveSourceOption(
+                source = ActiveLiveSource.ProviderSource(5L),
+                title = "M3U"
+            ),
+            com.streamvault.domain.model.ActiveLiveSourceOption(
+                source = ActiveLiveSource.CombinedM3uSource(9L),
+                title = "Combined"
+            )
+        )
+        // Options emit while providers never load (empty list): they must not be dropped.
+        whenever(combinedM3uRepository.getActiveLiveSourceOptions()).thenReturn(flowOf(options))
+        viewModel = createViewModel()
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.liveSourceOptions).isEqualTo(options)
+    }
+
+    @Test
     fun `when switchProvider is called, it delegates to repository`() = runTest {
         viewModel.switchProvider(1L)
         runCurrent()

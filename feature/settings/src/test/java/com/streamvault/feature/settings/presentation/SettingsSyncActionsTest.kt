@@ -33,6 +33,11 @@ import org.mockito.stubbing.Answer
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsSyncActionsTest {
+    private companion object {
+        val MOVIES_WARNING = SettingsSyncWarning(SettingsSyncSection.MOVIES, SettingsSyncWarningKind.INCOMPLETE)
+        val TV_WARNING = SettingsSyncWarning(SettingsSyncSection.LIVE, SettingsSyncWarningKind.FAILED)
+    }
+
     private val context = mock<Context>(defaultAnswer = Answer { invocation ->
         if (invocation.method.name == "getString") {
             val format = when (invocation.arguments[0] as Int) {
@@ -103,28 +108,29 @@ class SettingsSyncActionsTest {
         advanceUntilIdle()
 
         assertThat(state.value.userMessage).contains("Incomplete")
-        assertThat(state.value.syncWarningsByProvider[7L].orEmpty().single()).contains("Refresh is incomplete")
+        assertThat(state.value.syncWarningsByProvider[7L].orEmpty())
+            .containsExactly(SettingsSyncWarning(SettingsSyncSection.LIVE, SettingsSyncWarningKind.INCOMPLETE))
         assertThat(state.value.userMessage).doesNotContain("Sports unavailable")
         verify(surfaces).enqueueTvInputCatalogRefresh()
     }
 
     @Test
     fun `warning retry that only queues an index does not clear existing warnings`() = runTest {
-        state.value = state.value.copy(syncWarningsByProvider = mapOf(7L to listOf("Movies: Missing rows")))
+        state.value = state.value.copy(syncWarningsByProvider = mapOf(7L to listOf(MOVIES_WARNING)))
         whenever(operations.syncProviderSection(eq(7L), eq(SettingsSyncSection.MOVIES), any())).thenReturn(
             Result.success(ProviderSectionSyncResult(queued = true))
         )
         actions.retryWarningAction(this, 7L, ProviderWarningAction.MOVIES)
         advanceUntilIdle()
 
-        assertThat(state.value.syncWarningsByProvider[7L]).containsExactly("Movies: Missing rows")
+        assertThat(state.value.syncWarningsByProvider[7L]).containsExactly(MOVIES_WARNING)
         assertThat(state.value.userMessage).contains("Movies")
         assertThat(state.value.userMessage).contains("Movies refresh queued")
     }
 
     @Test
     fun `explicit EPG refresh reports warnings and clears only its own warnings after success`() = runTest {
-        state.value = state.value.copy(syncWarningsByProvider = mapOf(7L to listOf("TV: Missing rows")))
+        state.value = state.value.copy(syncWarningsByProvider = mapOf(7L to listOf(TV_WARNING)))
         whenever(operations.syncProviderSection(eq(7L), eq(SettingsSyncSection.EPG), any())).thenReturn(
             Result.success(ProviderSectionSyncResult(partial = true, warnings = listOf("XMLTV unavailable")))
         )
@@ -138,7 +144,7 @@ class SettingsSyncActionsTest {
         )
         actions.retryWarningAction(this, 7L, ProviderWarningAction.EPG)
         advanceUntilIdle()
-        assertThat(state.value.syncWarningsByProvider[7L]).containsExactly("TV: Missing rows")
+        assertThat(state.value.syncWarningsByProvider[7L]).containsExactly(TV_WARNING)
         verify(operations, never()).scheduleBackgroundEpgSync(any())
     }
 

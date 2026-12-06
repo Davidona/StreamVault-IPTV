@@ -34,7 +34,7 @@ class ProviderSetupErrorMessagesTest {
     }
 
     @Test
-    fun `credential failures preserve their actionable message`() {
+    fun `credential failures map to the localized re-enter message`() {
         val result = ValidateAndAddProviderResult.Error(
             message = "provider setup failed",
             exception = TestProviderSetupFailure(
@@ -44,7 +44,7 @@ class ProviderSetupErrorMessagesTest {
         )
 
         assertThat(ProviderSetupErrorMessages.jellyfin(fakeStringContext(), result))
-            .isEqualTo("Re-enter these credentials.")
+            .isEqualTo(fakeString(R.string.setup_error_credentials_unreadable))
     }
 
     private class TestProviderSetupFailure(

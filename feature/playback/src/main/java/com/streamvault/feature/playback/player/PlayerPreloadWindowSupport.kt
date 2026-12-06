@@ -15,12 +15,7 @@ internal fun buildEpisodePreloadNeighbors(
     currentEpisode: Episode
 ): List<Episode>? {
     val orderedEpisodes = orderedEpisodesForPlayer(series)
-    val currentIndex = orderedEpisodes.indexOfFirst {
-        it.id == currentEpisode.id ||
-            it.playbackEpisodeIdentity() == currentEpisode.playbackEpisodeIdentity() ||
-            (it.seasonNumber == currentEpisode.seasonNumber &&
-                it.episodeNumber == currentEpisode.episodeNumber)
-    }
+    val currentIndex = indexOfPlaybackEpisode(orderedEpisodes, currentEpisode)
     if (currentIndex < 0) return null
 
     return buildList {

@@ -616,6 +616,9 @@ class PreferencesRepository @Inject constructor(
         const val UNLOCK_TIMEOUT_MS = "unlock_timeout_ms"
         const val PIN_FAILED_ATTEMPTS = "pin_failed_attempts"
         const val PIN_LOCKOUT_UNTIL_MS = "pin_lockout_until_ms"
+        const val PIN_LOCKOUT_START_WALL_MS = "pin_lockout_start_wall_ms"
+        const val PIN_LOCKOUT_START_ELAPSED_MS = "pin_lockout_start_elapsed_ms"
+        const val PIN_LOCKOUT_BOOT_COUNT = "pin_lockout_boot_count"
     }
 
     private val parentalSessionPreferences: SharedPreferences by lazy {
@@ -2026,6 +2029,9 @@ class PreferencesRepository @Inject constructor(
         return valid
     }
 
+    /** True when any PIN (hashed or legacy) is stored right now. */
+    suspend fun hasParentalPinNow(): Boolean? = hasStoredParentalPin(context.dataStore.data.first())
+
     suspend fun exportParentalPinBackup(): ParentalPinBackupData? {
         val preferences = context.dataStore.data.first()
         val hash = preferences[PreferencesKeys.PARENTAL_PIN_HASH]
@@ -3409,33 +3415,73 @@ class PreferencesRepository @Inject constructor(
         "category_sort_${providerId}_${type.name}"
 
     override fun parentalPinLockoutRemainingMs(): Long {
-        val nowMs = System.currentTimeMillis()
-        if (!isPinLockedOut(nowMs)) return 0L
-        val lockoutUntilMs = parentalSessionPreferences.getLong(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS, 0L)
-        return (lockoutUntilMs - nowMs).coerceAtLeast(0L)
+        if (!isPinLockedOut()) return 0L
+        return readPinLockoutRecord()?.let(::pinLockoutRemaining) ?: 0L
     }
 
-    private fun isPinLockedOut(nowMs: Long = System.currentTimeMillis()): Boolean {
-        val lockoutUntilMs = parentalSessionPreferences.getLong(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS, 0L)
-        if (lockoutUntilMs <= nowMs) {
-            // Only an expired lockout resets state; clearing the failed-attempt counter here on
-            // every check meant the lockout could never be reached.
-            if (lockoutUntilMs != 0L) {
-                parentalSessionPreferences.edit()
-                    .remove(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS)
-                    .remove(ParentalSessionKeys.PIN_FAILED_ATTEMPTS)
-                    .apply()
-            }
-            return false
+    private fun currentBootCount(): Int = runCatching {
+        android.provider.Settings.Global.getInt(
+            context.contentResolver,
+            "boot_count",
+            PinLockoutRecord.UNKNOWN_BOOT_COUNT
+        )
+    }.getOrDefault(PinLockoutRecord.UNKNOWN_BOOT_COUNT)
+
+    private fun readPinLockoutRecord(): PinLockoutRecord? {
+        val startElapsed = parentalSessionPreferences.getLong(ParentalSessionKeys.PIN_LOCKOUT_START_ELAPSED_MS, -1L)
+        val startWall = parentalSessionPreferences.getLong(ParentalSessionKeys.PIN_LOCKOUT_START_WALL_MS, 0L)
+        if (startElapsed >= 0L && startWall > 0L) {
+            return PinLockoutRecord(
+                startWallMs = startWall,
+                startElapsedMs = startElapsed,
+                bootCount = parentalSessionPreferences.getInt(
+                    ParentalSessionKeys.PIN_LOCKOUT_BOOT_COUNT,
+                    PinLockoutRecord.UNKNOWN_BOOT_COUNT
+                ),
+                durationMs = PIN_LOCKOUT_DURATION_MS
+            )
         }
-        return true
+        // Lockout written by an older version: wall-clock end time only. Treat as another boot.
+        val legacyUntil = parentalSessionPreferences.getLong(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS, 0L)
+        if (legacyUntil <= 0L) return null
+        return PinLockoutRecord(
+            startWallMs = legacyUntil - PIN_LOCKOUT_DURATION_MS,
+            startElapsedMs = Long.MAX_VALUE,
+            bootCount = PinLockoutRecord.UNKNOWN_BOOT_COUNT,
+            durationMs = PIN_LOCKOUT_DURATION_MS
+        )
     }
 
-    private fun updatePinAttemptState(valid: Boolean, nowMs: Long = System.currentTimeMillis()) {
+    private fun pinLockoutRemaining(record: PinLockoutRecord): Long = PinLockoutPolicy.remainingMs(
+        record = record,
+        nowWallMs = System.currentTimeMillis(),
+        nowElapsedMs = android.os.SystemClock.elapsedRealtime(),
+        currentBootCount = currentBootCount()
+    )
+
+    private fun clearPinLockout(editor: SharedPreferences.Editor) {
+        editor.remove(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS)
+            .remove(ParentalSessionKeys.PIN_LOCKOUT_START_WALL_MS)
+            .remove(ParentalSessionKeys.PIN_LOCKOUT_START_ELAPSED_MS)
+            .remove(ParentalSessionKeys.PIN_LOCKOUT_BOOT_COUNT)
+    }
+
+    private fun isPinLockedOut(): Boolean {
+        val record = readPinLockoutRecord() ?: return false
+        if (pinLockoutRemaining(record) > 0L) return true
+        // Only an expired lockout resets state; clearing the failed-attempt counter here on
+        // every check meant the lockout could never be reached.
+        val editor = parentalSessionPreferences.edit().remove(ParentalSessionKeys.PIN_FAILED_ATTEMPTS)
+        clearPinLockout(editor)
+        editor.apply()
+        return false
+    }
+
+    private fun updatePinAttemptState(valid: Boolean) {
         val editor = parentalSessionPreferences.edit()
         if (valid) {
             editor.remove(ParentalSessionKeys.PIN_FAILED_ATTEMPTS)
-            editor.remove(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS)
+            clearPinLockout(editor)
             editor.apply()
             return
         }
@@ -3443,7 +3489,10 @@ class PreferencesRepository @Inject constructor(
         val failedAttempts = parentalSessionPreferences.getInt(ParentalSessionKeys.PIN_FAILED_ATTEMPTS, 0) + 1
         if (failedAttempts >= PIN_MAX_ATTEMPTS) {
             editor.remove(ParentalSessionKeys.PIN_FAILED_ATTEMPTS)
-            editor.putLong(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS, nowMs + PIN_LOCKOUT_DURATION_MS)
+            editor.remove(ParentalSessionKeys.PIN_LOCKOUT_UNTIL_MS)
+            editor.putLong(ParentalSessionKeys.PIN_LOCKOUT_START_WALL_MS, System.currentTimeMillis())
+            editor.putLong(ParentalSessionKeys.PIN_LOCKOUT_START_ELAPSED_MS, android.os.SystemClock.elapsedRealtime())
+            editor.putInt(ParentalSessionKeys.PIN_LOCKOUT_BOOT_COUNT, currentBootCount())
         } else {
             editor.putInt(ParentalSessionKeys.PIN_FAILED_ATTEMPTS, failedAttempts)
         }

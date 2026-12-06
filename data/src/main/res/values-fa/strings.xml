@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">ضبط زودتر متوقف شد: %1$s</string>
     <string name="recording_time_limit_body_kept">محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه به پایان رسید. بخشی که تاکنون ضبط شده بود حفظ شد.</string>
     <string name="recording_time_limit_body_empty">محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه پیش از ضبط هر چیزی به پایان رسید.</string>
+    <string name="sync_notification_channel_name">همگام‌سازی در پس‌زمینه</string>
+    <string name="sync_notification_catalog_title">در حال به‌روزرسانی کانال‌ها و فهرست‌های پخش</string>
+    <string name="sync_notification_guide_title">در حال به‌روزرسانی راهنمای تلویزیون</string>
 </resources>

@@ -64,7 +64,9 @@ class StremioAddonClient @Inject constructor(
             dto.toDomain().let { page ->
                 page.copy(
                     metas = page.metas.map { if (it.type == StremioMediaType.UNKNOWN) it.copy(type = type) else it },
-                    detailedMetas = page.detailedMetas.map { if (it.type == StremioMediaType.UNKNOWN) it.copy(type = type) else it }
+                    detailedMetas = page.detailedMetas.map {
+                        if (it.type == StremioMediaType.UNKNOWN) it.copy(type = type, isLive = it.isLive || type == StremioMediaType.TV) else it
+                    }
                 )
             }
         }

@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Alege o sursă</string>
     <string name="tv_input_setup_source_current">Curentă</string>
     <string name="tv_input_setup_done">Gata</string>
+    <string name="external_link_other_provider_named">Acest element este de la %1$s. Treceți la acel furnizor pentru a continua.</string>
+    <string name="external_link_other_provider">Acest element aparține altui furnizor. Treceți la acel furnizor pentru a continua.</string>
 </resources>

@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM-etableringen misslyckades.</string>
     <string name="player_error_drm_generic">DRM-fel. Det här innehållet kan kräva en licens.</string>
     <string name="player_error_no_audio_decoder">Ingen kompatibel ljudavkodare för den här strömmen (%1$s). Ljudkodeken stöds inte på den här enheten.</string>
+    <string name="player_error_drm_keys_missing">DRM-nycklar saknas. Den här strömmen är krypterad och kan inte dekrypteras på den här enheten.</string>
+    <string name="player_error_no_video_decoder">Ingen kompatibel videoavkodare för den här strömmen (%1$s). Videokodeken stöds inte på den här enheten.</string>
     <string name="player_error_video_stalled">Videouppspelningen hängde sig. Prova en annan ström.</string>
     <string name="player_error_video_stalled_deferred">Videouppspelningen hängde sig. Automatisk återställning försöktes inte för att undvika en ny anslutning till leverantören.</string>
     <string name="player_error_video_stalled_device">Videouppspelningen hängde sig på den här enheten. Prova en annan ström eller öppna diagnostik.</string>

@@ -344,4 +344,6 @@
     <string name="tv_input_setup_choose_source_title">ソースを選択</string>
     <string name="tv_input_setup_source_current">現在</string>
     <string name="tv_input_setup_done">完了</string>
+    <string name="external_link_other_provider_named">この項目は %1$s のものです。続行するにはそのプロバイダーに切り替えてください。</string>
+    <string name="external_link_other_provider">この項目は別のプロバイダーのものです。続行するにはそのプロバイダーに切り替えてください。</string>
 </resources>

@@ -17,7 +17,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.Lazy
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -49,6 +51,9 @@ class AppNavigationCoordinator @Inject constructor(
     private val commandQueue = ArrayDeque<PendingNavigationCommand>()
     private val _pendingCommand = MutableStateFlow<PendingNavigationCommand?>(null)
     val pendingCommand: StateFlow<PendingNavigationCommand?> = _pendingCommand.asStateFlow()
+    private val foreignProviderNoticeChannel = Channel<ForeignProviderNotice>(Channel.BUFFERED)
+    /** One-off notices for external links that target a provider other than the active one (delivered once, even on cold start). */
+    val foreignProviderNotices: Flow<ForeignProviderNotice> = foreignProviderNoticeChannel.receiveAsFlow()
     private val _state = MutableStateFlow(AppNavigationState())
     val state: StateFlow<AppNavigationState> = _state.asStateFlow()
 
@@ -70,7 +75,17 @@ class AppNavigationCoordinator @Inject constructor(
             for (request in externalRequests) {
                 val command = try {
                     if (request is ExternalNavigationRequest.Item) withTimeout(15_000) {
-                        externalItemResolver.get().resolve(request.link)
+                        val resolver = externalItemResolver.get()
+                        val resolved = resolver.resolve(request.link)
+                        // Never let the notice lookup turn a resolved command into a Home fallback.
+                        try {
+                            resolver.foreignProviderNotice(request.link)
+                                ?.let { foreignProviderNoticeChannel.trySend(it) }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                        }
+                        resolved
                     }
                     else requireNotNull(request.toNavigationCommand())
                 } catch (_: TimeoutCancellationException) {

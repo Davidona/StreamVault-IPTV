@@ -4,8 +4,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.util.Log
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -24,13 +22,14 @@ import com.streamvault.domain.usecase.ValidateAndAddProvider
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
 import com.streamvault.domain.usecase.XtreamProviderSetupCommand
 import com.streamvault.feature.provider.R
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.feature.provider.setup.ProviderInputMessages
 import com.streamvault.feature.provider.setup.ProviderSetupErrorMessages
+import com.streamvault.feature.provider.setup.ProviderSetupProgressMessages
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.OutputStream
-import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
@@ -87,6 +86,12 @@ class ProviderQrPairingManager @Inject constructor(
         var unclaimedSocket: ServerSocket? = null
         try {
             lifecycleMutex.withLock {
+                // A phone submission that outlived the previous screen is still running: attach
+                // to it instead of cancelling it, so its result reaches the new screen.
+                val reattached = synchronized(stateLock) {
+                    activeSession?.lease?.reattachIfSubmitting() == true
+                }
+                if (reattached) return@withLock
                 val previousSession = synchronized(stateLock) {
                     activeSession.also {
                         activeSession = null
@@ -160,9 +165,16 @@ class ProviderQrPairingManager @Inject constructor(
     private suspend fun stopPairingSession() {
         val oldSession = lifecycleMutex.withLock {
             synchronized(stateLock) {
-                activeSession.also {
-                    activeSession = null
-                    _state.value = ProviderQrPairingState()
+                val current = activeSession
+                if (current != null && !current.lease.requestStop()) {
+                    // A provider add from the phone is in flight. Leave it running (it lives in
+                    // this manager's scope, not the screen's); its result stays in `state`.
+                    null
+                } else {
+                    current.also {
+                        activeSession = null
+                        _state.value = ProviderQrPairingState()
+                    }
                 }
             }
         }
@@ -311,9 +323,7 @@ class ProviderQrPairingManager @Inject constructor(
                                 providerErrorMessage(
                                     errorFormatterType(type, form["serverUrl"].orEmpty()),
                                     ValidateAndAddProviderResult.Error(
-                                        message = error.message ?: phoneContext.getString(
-                                            R.string.setup_phone_pairing_error_help,
-                                        ),
+                                        message = phoneContext.getString(R.string.setup_phone_pairing_error_help),
                                         exception = error,
                                     ),
                                     phoneContext,
@@ -323,7 +333,14 @@ class ProviderQrPairingManager @Inject constructor(
 
                         when (result) {
                             is ProviderPairingSubmitResult.Added -> {
-                                writeHtml(client.getOutputStream(), 200, successPage(phoneContext, result.warning))
+                                writeHtml(
+                                    client.getOutputStream(),
+                                    200,
+                                    successPage(
+                                        phoneContext,
+                                        result.warning?.let { phoneContext.getString(R.string.setup_provider_saved_resume) },
+                                    ),
+                                )
                                 stopSession(
                                     session,
                                     ProviderQrPairingState(
@@ -358,12 +375,26 @@ class ProviderQrPairingManager @Inject constructor(
                             }
 
                             is ProviderPairingSubmitResult.Failed -> {
-                                updateSessionState(
-                                    session,
-                                    ProviderQrPairingStatus.READY,
-                                    context.getString(R.string.setup_phone_pairing_error_help),
-                                )
                                 writeHtml(client.getOutputStream(), 400, errorPage(phoneContext, result.message))
+                                if (session.lease.isDetached()) {
+                                    // The screen left while this was running; nobody is waiting
+                                    // for a retry. Close the session and keep the error visible.
+                                    stopSession(
+                                        session,
+                                        ProviderQrPairingState(
+                                            status = ProviderQrPairingStatus.ERROR,
+                                            message = result.message.ifBlank {
+                                                context.getString(R.string.setup_phone_pairing_error_help)
+                                            },
+                                        ),
+                                    )
+                                } else {
+                                    updateSessionState(
+                                        session,
+                                        ProviderQrPairingStatus.READY,
+                                        context.getString(R.string.setup_phone_pairing_error_help),
+                                    )
+                                }
                             }
                         }
                     } finally {
@@ -403,11 +434,12 @@ class ProviderQrPairingManager @Inject constructor(
         } else {
             null
         }
-        val onProgress: (String) -> Unit = { progress ->
+        val onProgress: (ProviderSetupProgress) -> Unit = { progress ->
             updateSessionState(
                 session,
                 ProviderQrPairingStatus.RECEIVING,
-                progress.ifBlank { context.getString(R.string.setup_phone_pairing_receiving) },
+                ProviderSetupProgressMessages.format(context, progress)
+                    .ifBlank { context.getString(R.string.setup_phone_pairing_receiving) },
             )
         }
 
@@ -487,7 +519,7 @@ class ProviderQrPairingManager @Inject constructor(
             )
 
             is ValidateAndAddProviderResult.ValidationError ->
-                ProviderPairingSubmitResult.Failed(result.message)
+                ProviderPairingSubmitResult.Failed(ProviderInputMessages.format(phoneContext, result))
 
             is ValidateAndAddProviderResult.TransportConsentRequired -> {
                 val command = stalkerCommand ?: return ProviderPairingSubmitResult.Failed(
@@ -552,7 +584,7 @@ class ProviderQrPairingManager @Inject constructor(
             "stalker" -> ProviderSetupErrorMessages.stalker(strings, result)
             "jellyfin" -> ProviderSetupErrorMessages.jellyfin(strings, result)
             "xtream" -> ProviderSetupErrorMessages.xtream(strings, result)
-            else -> result.message
+            else -> strings.getString(R.string.setup_error_generic)
         }
         return message.ifBlank { strings.getString(R.string.setup_phone_pairing_error_help) }
     }
@@ -681,54 +713,7 @@ class ProviderQrPairingManager @Inject constructor(
         }
     }
 
-    private fun resolveLanIpv4Address(): String? {
-        val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val activeNetwork = connectivity?.activeNetwork
-        val capabilities = activeNetwork?.let(connectivity::getNetworkCapabilities)
-        val isLanTransport = capabilities?.let {
-            it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-                it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
-        } == true
-        if (isLanTransport) {
-            val activeAddress = connectivity?.getLinkProperties(activeNetwork)
-                ?.linkAddresses
-                ?.asSequence()
-                ?.mapNotNull { it.address as? Inet4Address }
-                ?.firstOrNull(::isUsableLanAddress)
-                ?.hostAddress
-            if (!activeAddress.isNullOrBlank()) return activeAddress
-        }
-        return NetworkInterface.getNetworkInterfaces()
-            ?.toList()
-            .orEmpty()
-            .asSequence()
-            .filter { networkInterface ->
-                networkInterface.name.startsWith("wlan", ignoreCase = true) ||
-                    networkInterface.name.startsWith("eth", ignoreCase = true) ||
-                    networkInterface.name.startsWith("en", ignoreCase = true) ||
-                    networkInterface.name.startsWith("p2p", ignoreCase = true)
-            }
-            .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
-            .flatMap { networkInterface ->
-                val priority = when {
-                    networkInterface.name.startsWith("wlan", ignoreCase = true) -> 0
-                    networkInterface.name.startsWith("eth", ignoreCase = true) -> 1
-                    networkInterface.name.startsWith("en", ignoreCase = true) -> 2
-                    else -> 3
-                }
-                networkInterface.inetAddresses.toList().asSequence()
-                    .filterIsInstance<Inet4Address>()
-                    .filter(::isUsableLanAddress)
-                    .map { priority to it }
-            }
-            .sortedBy { it.first }
-            .firstOrNull()
-            ?.second
-            ?.hostAddress
-    }
-
-    private fun isUsableLanAddress(address: Inet4Address): Boolean =
-        !address.isLoopbackAddress && !address.isLinkLocalAddress && !address.isAnyLocalAddress
+    private fun resolveLanIpv4Address(): String? = LanAddressResolver.resolve(context)
 
     private fun queryParams(pathAndQuery: String): Map<String, String>? =
         pathAndQuery.substringAfter('?', "").let(::parseForm)

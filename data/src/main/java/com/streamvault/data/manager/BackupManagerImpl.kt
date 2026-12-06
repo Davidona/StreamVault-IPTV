@@ -75,7 +75,12 @@ import com.streamvault.domain.manager.ActiveLiveSourceBackup
 import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupExportPlan
+import com.streamvault.domain.manager.BackupFailureReason
+import com.streamvault.domain.manager.BackupImportException
+import com.streamvault.domain.manager.BackupImportIssue
 import com.streamvault.domain.manager.BackupImportResult
+import com.streamvault.domain.manager.BackupSection
+import com.streamvault.domain.manager.BackupSections
 import com.streamvault.domain.manager.BackupRestoreOutcome
 import com.streamvault.domain.manager.BackupManager
 import com.streamvault.domain.manager.BackupPreview
@@ -186,6 +191,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
 import java.io.ByteArrayInputStream
@@ -410,7 +417,14 @@ class BackupManagerImpl @Inject constructor(
 
     suspend fun exportConfig(uriString: String): Result<Unit> = exportConfig(uriString, BackupExportPlan())
 
-    override suspend fun exportConfig(uriString: String, plan: BackupExportPlan): Result<Unit> = withContext(Dispatchers.IO) {
+    // Serializes export and restore across every caller (Settings, Drive restore, provider setup).
+    // kotlinx Mutex is not reentrant: only the public entry points below may take it.
+    private val backupOperationMutex = Mutex()
+
+    override suspend fun exportConfig(uriString: String, plan: BackupExportPlan): Result<Unit> =
+        backupOperationMutex.withLock { exportConfigLocked(uriString, plan) }
+
+    private suspend fun exportConfigLocked(uriString: String, plan: BackupExportPlan): Result<Unit> = withContext(Dispatchers.IO) {
         require(plan.hasSections)
         try {
             legacyCombinedIdentityMigrator?.migrate()
@@ -1003,16 +1017,16 @@ class BackupManagerImpl @Inject constructor(
     override suspend fun inspectBackup(uriString: String): Result<BackupPreview> = withContext(Dispatchers.IO) {
         try {
             val parsedBackup = readBackupData(uriString)
-                ?: return@withContext Result.error("Failed to open input stream")
+                ?: return@withContext Result.error(BackupImportIssue.CANNOT_OPEN.englishMessage, BackupImportException(BackupImportIssue.CANNOT_OPEN))
             val rawBackupData = parsedBackup.data
             if (rawBackupData.version > CURRENT_BACKUP_VERSION) {
-                return@withContext Result.error("Unsupported backup version")
+                return@withContext Result.error(BackupImportIssue.UNSUPPORTED_VERSION.englishMessage, BackupImportException(BackupImportIssue.UNSUPPORTED_VERSION))
             }
             if (rawBackupData.isStructurallyEmpty()) {
-                return@withContext Result.error("Backup file does not contain any importable data")
+                return@withContext Result.error(BackupImportIssue.NO_IMPORTABLE_DATA.englishMessage, BackupImportException(BackupImportIssue.NO_IMPORTABLE_DATA))
             }
             if (!verifyChecksum(parsedBackup)) {
-                return@withContext Result.error("Backup file is corrupted (checksum mismatch)")
+                return@withContext Result.error(BackupImportIssue.CHECKSUM_MISMATCH.englishMessage, BackupImportException(BackupImportIssue.CHECKSUM_MISMATCH))
             }
             val backupData = rawBackupData.withLegacyProviderProjection()
 
@@ -1239,21 +1253,27 @@ class BackupManagerImpl @Inject constructor(
     override suspend fun importConfig(
         uriString: String,
         plan: BackupImportPlan
+    ): com.streamvault.domain.model.Result<BackupImportResult> =
+        backupOperationMutex.withLock { importConfigLocked(uriString, plan) }
+
+    private suspend fun importConfigLocked(
+        uriString: String,
+        plan: BackupImportPlan
     ): com.streamvault.domain.model.Result<BackupImportResult> = withContext(Dispatchers.IO) {
         try {
             legacyCombinedIdentityMigrator?.migrate()
             val parsedBackup = readBackupData(uriString)
-                ?: return@withContext com.streamvault.domain.model.Result.error("Failed to open input stream")
+                ?: return@withContext com.streamvault.domain.model.Result.error(BackupImportIssue.CANNOT_OPEN.englishMessage, BackupImportException(BackupImportIssue.CANNOT_OPEN))
             val rawBackupData = parsedBackup.data
 
             if (rawBackupData.version > CURRENT_BACKUP_VERSION) {
-                return@withContext com.streamvault.domain.model.Result.error("Unsupported backup version")
+                return@withContext com.streamvault.domain.model.Result.error(BackupImportIssue.UNSUPPORTED_VERSION.englishMessage, BackupImportException(BackupImportIssue.UNSUPPORTED_VERSION))
             }
             if (rawBackupData.isStructurallyEmpty()) {
-                return@withContext com.streamvault.domain.model.Result.error("Backup file does not contain any importable data")
+                return@withContext com.streamvault.domain.model.Result.error(BackupImportIssue.NO_IMPORTABLE_DATA.englishMessage, BackupImportException(BackupImportIssue.NO_IMPORTABLE_DATA))
             }
             if (!verifyChecksum(parsedBackup)) {
-                return@withContext com.streamvault.domain.model.Result.error("Backup file is corrupted (checksum mismatch)")
+                return@withContext com.streamvault.domain.model.Result.error(BackupImportIssue.CHECKSUM_MISMATCH.englishMessage, BackupImportException(BackupImportIssue.CHECKSUM_MISMATCH))
             }
             val backupData = rawBackupData.withLegacyProviderProjection()
 
@@ -1306,7 +1326,7 @@ class BackupManagerImpl @Inject constructor(
                     return@withContext com.streamvault.domain.model.Result.success(
                         BackupImportResult(
                             outcome = BackupRestoreOutcome.FAILED_BEFORE_COMMIT,
-                            failedSections = listOf("Room: ${error.message ?: "restore failed"}")
+                            failedSections = listOf(BackupSections.failure(BackupSection.DATABASE, BackupFailureReason.RESTORE_FAILED, error.message))
                         )
                     )
                 }
@@ -1315,7 +1335,7 @@ class BackupManagerImpl @Inject constructor(
                 skippedSections += roomRestoreResult.skippedSections
                 unresolvedReferences += roomRestoreResult.unresolvedReferences
                 if (roomRestoreResult.unresolvedReferences.isNotEmpty()) {
-                    failedSections += "Saved library/history: ${roomRestoreResult.unresolvedReferences.size} unresolved"
+                    failedSections += BackupSections.failure(BackupSection.SAVED_LIBRARY_HISTORY, BackupFailureReason.UNRESOLVED, roomRestoreResult.unresolvedReferences.size)
                 }
                 checkpoint = roomCheckpoint.copy(
                     roomComplete = roomRestoreResult.unresolvedReferences.isEmpty(),
@@ -1334,15 +1354,15 @@ class BackupManagerImpl @Inject constructor(
                             credentials = backupData.sportsProviderCredentials.orEmpty(),
                             conflictStrategy = plan.conflictStrategy
                         )
-                        importedSections += "Providers"
-                        skippedSections.remove("Providers")
+                        importedSections += BackupSection.PROVIDERS.english
+                        skippedSections.remove(BackupSection.PROVIDERS.english)
                     } catch (_: Exception) {
                         restoreSportsSourceReferences = false
-                        failedSections += "Providers"
+                        failedSections += BackupSection.PROVIDERS.english
                     }
                 } else {
                     restoreSportsSourceReferences = false
-                    skippedSections += "Providers"
+                    skippedSections += BackupSection.PROVIDERS.english
                 }
             }
 
@@ -1350,8 +1370,8 @@ class BackupManagerImpl @Inject constructor(
                 val preferences = backupData.preferences
                 val portablePreferences = backupData.portableProviderPreferences
                 when {
-                    preferences == null && portablePreferences == null -> skippedSections += "Preferences"
-                    checkpoint.preferencesComplete -> importedSections += "Preferences"
+                    preferences == null && portablePreferences == null -> skippedSections += BackupSection.PREFERENCES.english
+                    checkpoint.preferencesComplete -> importedSections += BackupSection.PREFERENCES.english
                     else -> try {
                         checkpoint = checkpoint.ensurePreferenceSnapshot()
                         checkpoint.preferenceSnapshotJson?.let { snapshotJson ->
@@ -1364,7 +1384,8 @@ class BackupManagerImpl @Inject constructor(
                             restorePreferences(
                                 it,
                                 skipProviderScopedReferences = portablePreferences != null,
-                                skipSportsProviderReferences = !restoreSportsSourceReferences
+                                skipSportsProviderReferences = !restoreSportsSourceReferences,
+                                parentalVerified = plan.parentalVerified
                             )
                         }
                         val preferenceUnresolved = portablePreferences?.let { portable ->
@@ -1392,7 +1413,7 @@ class BackupManagerImpl @Inject constructor(
                         unresolvedReferences += preferenceUnresolved
                         val portableComplete = preferenceUnresolved.isEmpty()
                         if (!portableComplete) {
-                            failedSections += "Provider-scoped preferences: ${preferenceUnresolved.size} unresolved"
+                            failedSections += BackupSections.failure(BackupSection.PROVIDER_SCOPED_PREFERENCES, BackupFailureReason.UNRESOLVED, preferenceUnresolved.size)
                         }
                         checkpoint = checkpoint.copy(
                             preferencesComplete = portableComplete,
@@ -1406,7 +1427,7 @@ class BackupManagerImpl @Inject constructor(
                             plan.importMultiViewPresets &&
                                 (backupData.multiViewPresets != null || backupData.portableMultiViewPresets != null)
                         ))
-                        importedSections += "Preferences"
+                        importedSections += BackupSection.PREFERENCES.english
                     } catch (error: Exception) {
                         val suffix = if (checkpoint.preferenceSnapshotJson == null) {
                             "; no rollback snapshot was available"
@@ -1415,17 +1436,17 @@ class BackupManagerImpl @Inject constructor(
                                 ?.let { "; previous settings could not be restored: ${it.message}" }
                                 ?: "; previous settings restored"
                         }
-                        failedSections += "Preferences: ${error.message ?: "restore failed"}$suffix"
+                        failedSections += BackupSections.failure(BackupSection.PREFERENCES, BackupFailureReason.RESTORE_FAILED, "${error.message ?: "restore failed"}$suffix")
                     }
                 }
-            } else skippedSections += "Preferences"
+            } else skippedSections += BackupSection.PREFERENCES.english
 
             if (plan.importMultiViewPresets) {
                 val presets = backupData.multiViewPresets
                 val portablePresets = backupData.portableMultiViewPresets
                 when {
-                    presets == null && portablePresets == null -> skippedSections += "Split Screen Presets"
-                    checkpoint.presetsComplete -> importedSections += "Split Screen Presets"
+                    presets == null && portablePresets == null -> skippedSections += BackupSection.SPLIT_SCREEN_PRESETS.english
+                    checkpoint.presetsComplete -> importedSections += BackupSection.SPLIT_SCREEN_PRESETS.english
                     else -> try {
                         checkpoint = checkpoint.ensurePreferenceSnapshot()
                         val portableUnresolved = portablePresets?.let {
@@ -1449,9 +1470,9 @@ class BackupManagerImpl @Inject constructor(
                             updatedAt = System.currentTimeMillis()
                         ).persist(clearPreferenceSnapshot = portableUnresolved.isEmpty())
                         if (portableUnresolved.isNotEmpty()) {
-                            failedSections += "Split Screen Presets: ${portableUnresolved.size} unresolved"
+                            failedSections += BackupSections.failure(BackupSection.SPLIT_SCREEN_PRESETS, BackupFailureReason.UNRESOLVED, portableUnresolved.size)
                         }
-                        importedSections += "Split Screen Presets"
+                        importedSections += BackupSection.SPLIT_SCREEN_PRESETS.english
                     } catch (error: Exception) {
                         val suffix = if (checkpoint.preferenceSnapshotJson == null) {
                             "; no rollback snapshot was available"
@@ -1460,10 +1481,10 @@ class BackupManagerImpl @Inject constructor(
                                 ?.let { "; previous presets could not be restored: ${it.message}" }
                                 ?: "; previous presets restored"
                         }
-                        failedSections += "Split Screen Presets: ${error.message ?: "restore failed"}$suffix"
+                        failedSections += BackupSections.failure(BackupSection.SPLIT_SCREEN_PRESETS, BackupFailureReason.RESTORE_FAILED, "${error.message ?: "restore failed"}$suffix")
                     }
                 }
-            } else skippedSections += "Split Screen Presets"
+            } else skippedSections += BackupSection.SPLIT_SCREEN_PRESETS.english
 
             val recordingScheduleImport = if (
                 plan.importRecordingSchedules &&
@@ -1482,7 +1503,7 @@ class BackupManagerImpl @Inject constructor(
                             recordingManager = recordingManager
                         )
                     } catch (error: Exception) {
-                        failedSections += "Recording Schedules: ${error.message ?: "restore failed"}"
+                        failedSections += BackupSections.failure(BackupSection.RECORDING_SCHEDULES, BackupFailureReason.RESTORE_FAILED, error.message)
                         null
                     }
                 }
@@ -1490,20 +1511,20 @@ class BackupManagerImpl @Inject constructor(
 
             if (plan.importRecordingSchedules) {
                 when {
-                    backupData.scheduledRecordings == null -> skippedSections += "Recording Schedules"
-                    checkpoint.schedulesComplete -> importedSections += "Recording Schedules"
+                    backupData.scheduledRecordings == null -> skippedSections += BackupSection.RECORDING_SCHEDULES.english
+                    checkpoint.schedulesComplete -> importedSections += BackupSection.RECORDING_SCHEDULES.english
                     recordingScheduleImport == null -> Unit
-                    recordingScheduleImport.failedCount > 0 -> failedSections += "Recording Schedules: ${recordingScheduleImport.failedCount} failed"
+                    recordingScheduleImport.failedCount > 0 -> failedSections += BackupSections.failure(BackupSection.RECORDING_SCHEDULES, BackupFailureReason.FAILED_COUNT, recordingScheduleImport.failedCount)
                     else -> {
                         checkpoint = checkpoint.copy(
                             schedulesComplete = true,
                             updatedAt = System.currentTimeMillis()
                         ).persist()
-                        if (recordingScheduleImport.importedCount > 0) importedSections += "Recording Schedules"
-                        else skippedSections += "Recording Schedules"
+                        if (recordingScheduleImport.importedCount > 0) importedSections += BackupSection.RECORDING_SCHEDULES.english
+                        else skippedSections += BackupSection.RECORDING_SCHEDULES.english
                     }
                 }
-            } else skippedSections += "Recording Schedules"
+            } else skippedSections += BackupSection.RECORDING_SCHEDULES.english
 
             backupData.recordingStorage?.takeIf { plan.importRecordingSchedules }?.let { storage ->
                 try {
@@ -1520,14 +1541,14 @@ class BackupManagerImpl @Inject constructor(
                             maxSimultaneousRecordings = storage.maxSimultaneousRecordings
                         )
                     )) {
-                        is Result.Success -> importedSections.add("Recording Storage Settings")
-                        is Result.Error -> failedSections.add("Recording Storage Settings: ${result.message}")
-                        Result.Loading -> failedSections.add("Recording Storage Settings: update did not complete")
+                        is Result.Success -> importedSections.add(BackupSection.RECORDING_STORAGE_SETTINGS.english)
+                        is Result.Error -> failedSections.add(BackupSections.failure(BackupSection.RECORDING_STORAGE_SETTINGS, BackupFailureReason.RESTORE_FAILED, result.message))
+                        Result.Loading -> failedSections.add(BackupSections.failure(BackupSection.RECORDING_STORAGE_SETTINGS, BackupFailureReason.NOT_COMPLETED))
                     }
                 } catch (error: Exception) {
-                    failedSections.add("Recording Storage Settings: ${error.message ?: "restore failed"}")
+                    failedSections.add(BackupSections.failure(BackupSection.RECORDING_STORAGE_SETTINGS, BackupFailureReason.RESTORE_FAILED, error.message))
                 }
-            } ?: skippedSections.add("Recording Storage Settings")
+            } ?: skippedSections.add(BackupSection.RECORDING_STORAGE_SETTINGS.english)
 
             var queuedRestore = queuePortableRestoreItems(
                 backupData = backupData,
@@ -1561,7 +1582,7 @@ class BackupManagerImpl @Inject constructor(
                     BackupRestoreOutcome.WAITING_FOR_SYNC -> RESTORE_STATE_WAITING_FOR_SYNC
                     else -> RESTORE_STATE_PARTIAL
                 },
-                lastError = failedSections.joinToString().takeIf { it.isNotBlank() },
+                lastError = failedSections.joinToString { BackupSections.english(it) }.takeIf { it.isNotBlank() },
                 updatedAt = System.currentTimeMillis()
             ).persist()
             com.streamvault.domain.model.Result.success(
@@ -1689,20 +1710,20 @@ class BackupManagerImpl @Inject constructor(
     }
 
     private fun importedRoomSections(backupData: BackupData, plan: BackupImportPlan): List<String> = buildList {
-        if (plan.importProviders && (backupData.providers != null || backupData.sportsProviders != null)) add("Providers")
-        if (plan.importProviders && backupData.combinedM3uProfiles != null) add("Combined M3U Profiles")
-        if (plan.importProviders && backupData.epgSources != null && epgSourceDao != null) add("EPG Sources")
-        if (plan.importSavedLibrary) add("Saved Library")
-        if (plan.importPlaybackHistory && hasPlaybackHistoryPayload(backupData)) add("Playback History")
+        if (plan.importProviders && (backupData.providers != null || backupData.sportsProviders != null)) add(BackupSection.PROVIDERS.english)
+        if (plan.importProviders && backupData.combinedM3uProfiles != null) add(BackupSection.COMBINED_M3U_PROFILES.english)
+        if (plan.importProviders && backupData.epgSources != null && epgSourceDao != null) add(BackupSection.EPG_SOURCES.english)
+        if (plan.importSavedLibrary) add(BackupSection.SAVED_LIBRARY.english)
+        if (plan.importPlaybackHistory && hasPlaybackHistoryPayload(backupData)) add(BackupSection.PLAYBACK_HISTORY.english)
         if (plan.importStremioAddons && backupData.stremioAddons != null) add(BACKUP_SECTION_STREMIO_ADDONS)
     }
 
     private fun skippedRoomSections(backupData: BackupData, plan: BackupImportPlan): List<String> = buildList {
-        if (!plan.importProviders || (backupData.providers == null && backupData.sportsProviders == null)) add("Providers")
-        if (!plan.importProviders || backupData.combinedM3uProfiles == null) add("Combined M3U Profiles")
-        if (!plan.importProviders || backupData.epgSources == null || epgSourceDao == null) add("EPG Sources")
-        if (!plan.importSavedLibrary) add("Saved Library")
-        if (!plan.importPlaybackHistory || !hasPlaybackHistoryPayload(backupData)) add("Playback History")
+        if (!plan.importProviders || (backupData.providers == null && backupData.sportsProviders == null)) add(BackupSection.PROVIDERS.english)
+        if (!plan.importProviders || backupData.combinedM3uProfiles == null) add(BackupSection.COMBINED_M3U_PROFILES.english)
+        if (!plan.importProviders || backupData.epgSources == null || epgSourceDao == null) add(BackupSection.EPG_SOURCES.english)
+        if (!plan.importSavedLibrary) add(BackupSection.SAVED_LIBRARY.english)
+        if (!plan.importPlaybackHistory || !hasPlaybackHistoryPayload(backupData)) add(BackupSection.PLAYBACK_HISTORY.english)
         if (!plan.importStremioAddons || backupData.stremioAddons == null) add(BACKUP_SECTION_STREMIO_ADDONS)
     }
 
@@ -3486,13 +3507,18 @@ class BackupManagerImpl @Inject constructor(
                             add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_PROTECTED_CONTENT, type))
                         }
                         add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_HIDDEN_CONTENT, ContentType.LIVE))
-                        ContentType.entries.forEach { type ->
-                            add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_HIDDEN_CATEGORIES, type))
-                        }
                         add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_MANUAL_EPG, ContentType.LIVE))
                     }
                     if (plan.importPlaybackHistory) persistedContentTypes.forEach { type ->
                         add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_PLAYBACK_HISTORY, type))
+                    }
+                    // Hidden-category targets are only queued under importPreferences, and only when the
+                    // backup carries a provider-preferences section; a marker without targets would
+                    // resolve immediately and wipe every hidden category.
+                    if (plan.importPreferences && backupData.portableProviderPreferences != null) {
+                        ContentType.entries.forEach { type ->
+                            add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_HIDDEN_CATEGORIES, type))
+                        }
                     }
                     if (plan.importPreferences) {
                         add(RESTORE_SECTION_REPLACE_SCOPE to ReplaceScopePayload(provider, RESTORE_SECTION_SEARCH_HISTORY))
@@ -4396,7 +4422,8 @@ class BackupManagerImpl @Inject constructor(
     }
 
     private suspend fun restoreCheckpointPreferenceSnapshot(snapshot: Map<String, String>) {
-        restorePreferences(snapshot)
+        // Rolling back to the device's own earlier state is never a weakening by a foreign backup.
+        restorePreferences(snapshot, parentalVerified = true)
         clearCheckpointUnsetPreferences(snapshot)
         snapshot[RESTORE_SNAPSHOT_CHANNEL_PREFERENCES]?.let { encoded ->
             restoreChannelPreferenceSnapshot(encoded)
@@ -5285,10 +5312,41 @@ class BackupManagerImpl @Inject constructor(
         }
     }
 
+    private suspend fun restoreParentalSettings(prefs: Map<String, String>, parentalVerified: Boolean) {
+        val hasPinKeys = prefs.containsKey("parentalPinHash") || prefs.containsKey("parentalPinSalt")
+        val backupLevel = prefs["parentalControlLevel"]?.toIntOrNull()
+        val devicePinPresent = preferencesRepository.hasParentalPinNow() == true
+        // The device level only matters when an unverified backup might lower it.
+        val deviceLevel = if (devicePinPresent && !parentalVerified && backupLevel != null) {
+            preferencesRepository.parentalControlLevel.first()
+        } else {
+            0
+        }
+        val decision = decideParentalRestore(
+            devicePinPresent = devicePinPresent,
+            deviceLevel = deviceLevel,
+            backupLevel = backupLevel,
+            // Backups from releases before PIN export carry neither key; keep the device PIN then.
+            backupPinPresent = hasPinKeys,
+            backupPin = ParentalPinBackupData(
+                hash = prefs["parentalPinHash"].orEmpty(),
+                saltBase64 = prefs["parentalPinSalt"].orEmpty()
+            ).takeIf { it.hash.isNotBlank() && it.saltBase64.isNotBlank() },
+            verified = parentalVerified
+        )
+        decision.level?.let { preferencesRepository.setParentalControlLevel(it) }
+        when (val pin = decision.pin) {
+            ParentalPinRestore.Keep -> Unit
+            ParentalPinRestore.Clear -> preferencesRepository.restoreParentalPinBackup(null)
+            is ParentalPinRestore.Replace -> preferencesRepository.restoreParentalPinBackup(pin.backup)
+        }
+    }
+
     private suspend fun restorePreferences(
         prefs: Map<String, String>,
         skipProviderScopedReferences: Boolean = false,
-        skipSportsProviderReferences: Boolean = false
+        skipSportsProviderReferences: Boolean = false,
+        parentalVerified: Boolean = false
     ) {
         prefs["automaticSyncDefaults"]?.let { encoded ->
             val settings = gson.fromJson(encoded, com.streamvault.domain.sync.AutomaticSyncSettings::class.java)
@@ -5305,19 +5363,7 @@ class BackupManagerImpl @Inject constructor(
                 }
             }
         }
-        prefs["parentalControlLevel"]?.toIntOrNull()?.let {
-            preferencesRepository.setParentalControlLevel(it)
-        }
-        // Backups from releases before PIN export carry neither key; keep the device PIN then.
-        // Current exports always write both keys, blank when no PIN is set, which clears it.
-        if (prefs.containsKey("parentalPinHash") || prefs.containsKey("parentalPinSalt")) {
-            preferencesRepository.restoreParentalPinBackup(
-                ParentalPinBackupData(
-                    hash = prefs["parentalPinHash"].orEmpty(),
-                    saltBase64 = prefs["parentalPinSalt"].orEmpty()
-                ).takeIf { it.hash.isNotBlank() && it.saltBase64.isNotBlank() }
-            )
-        }
+        restoreParentalSettings(prefs, parentalVerified)
         prefs["appLanguage"]?.takeIf { it.isNotBlank() }?.let { preferencesRepository.setAppLanguage(it) }
         prefs["appTimeFormat"]?.takeIf { it.isNotBlank() }?.let { savedFormat ->
             preferencesRepository.setAppTimeFormat(
@@ -5848,10 +5894,10 @@ class BackupManagerImpl @Inject constructor(
                 storedProviders = initialStoredProviders,
                 importedSections = emptyList(),
                 skippedSections = buildList {
-                    add("Providers")
-                    add("Combined M3U Profiles")
-                    add("Saved Library")
-                    add("Playback History")
+                    add(BackupSection.PROVIDERS.english)
+                    add(BackupSection.COMBINED_M3U_PROFILES.english)
+                    add(BackupSection.SAVED_LIBRARY.english)
+                    add(BackupSection.PLAYBACK_HISTORY.english)
                     if (!plan.importStremioAddons || backupData.stremioAddons == null) add(BACKUP_SECTION_STREMIO_ADDONS)
                 },
                 unresolvedReferences = emptyList()
@@ -5866,6 +5912,8 @@ class BackupManagerImpl @Inject constructor(
         transactionRunner.inTransaction {
             if (importProviders) {
                 backupData.providers?.let { providers ->
+                    // Read inside the transaction so a restore that committed earlier is visible.
+                    storedProviders = loadStoredProviders()
                     providers.forEach { provider ->
                         val existing = storedProviders
                             .filter { it.type == provider.type }
@@ -5933,6 +5981,10 @@ class BackupManagerImpl @Inject constructor(
                             existing.id
                         }
                         persistRestoredProvider(restoredId, restoredProvider.copy(id = restoredId))
+                        if (existing == null) {
+                            // Later duplicates in the same backup must match the row just inserted.
+                            storedProviders = loadStoredProviders()
+                        }
                     }
                     storedProviders = loadStoredProviders()
                     backupData.preferences
@@ -5952,13 +6004,13 @@ class BackupManagerImpl @Inject constructor(
                             conflictStrategy = plan.conflictStrategy
                         )
                     }
-                    importedSections += "Providers"
-                    if (backupData.combinedM3uProfiles != null) importedSections += "Combined M3U Profiles"
-                } ?: run { skippedSections += "Providers" }
+                    importedSections += BackupSection.PROVIDERS.english
+                    if (backupData.combinedM3uProfiles != null) importedSections += BackupSection.COMBINED_M3U_PROFILES.english
+                } ?: run { skippedSections += BackupSection.PROVIDERS.english }
                 backupData.epgSources?.let { sources ->
                     val dao = epgSourceDao
                     if (dao == null) {
-                        skippedSections += "EPG Sources"
+                        skippedSections += BackupSection.EPG_SOURCES.english
                     } else {
                         sources.forEach { source ->
                             val existing = dao.getByUrl(source.url)
@@ -5975,7 +6027,7 @@ class BackupManagerImpl @Inject constructor(
                             ).toEntity()
                             if (existing == null) dao.insert(entity) else dao.update(entity)
                         }
-                        importedSections += "EPG Sources"
+                        importedSections += BackupSection.EPG_SOURCES.english
                     }
                 }
                 backupData.providerEpgAssignments?.let { assignments ->
@@ -5985,7 +6037,7 @@ class BackupManagerImpl @Inject constructor(
                         storedProviders = storedProviders,
                         conflictStrategy = plan.conflictStrategy
                     )
-                    importedSections += "Provider EPG Assignments"
+                    importedSections += BackupSection.PROVIDER_EPG_ASSIGNMENTS.english
                 }
                 backupData.manualEpgMappings?.let { mappings ->
                     unresolvedReferences += restoreManualEpgMappings(
@@ -5994,7 +6046,7 @@ class BackupManagerImpl @Inject constructor(
                         storedProviders = storedProviders,
                         conflictStrategy = plan.conflictStrategy
                     )
-                    importedSections += "Manual EPG Mappings"
+                    importedSections += BackupSection.MANUAL_EPG_MAPPINGS.english
                 }
                 backupData.m3uClassificationOverrides?.let { overrides ->
                     unresolvedReferences += restoreM3uClassification(
@@ -6004,7 +6056,7 @@ class BackupManagerImpl @Inject constructor(
                         storedProviders = storedProviders,
                         conflictStrategy = plan.conflictStrategy
                     )
-                    importedSections += "M3U Classification"
+                    importedSections += BackupSection.M3U_CLASSIFICATION.english
                 } ?: backupData.m3uClassificationRules?.let { rules ->
                     unresolvedReferences += restoreM3uClassification(
                         overrides = emptyList(),
@@ -6013,7 +6065,7 @@ class BackupManagerImpl @Inject constructor(
                         storedProviders = storedProviders,
                         conflictStrategy = plan.conflictStrategy
                     )
-                    importedSections += "M3U Classification"
+                    importedSections += BackupSection.M3U_CLASSIFICATION.english
                 }
                 backupData.programReminders?.let { reminders ->
                     unresolvedReferences += restoreProgramReminders(
@@ -6021,18 +6073,18 @@ class BackupManagerImpl @Inject constructor(
                         storedProviders = storedProviders,
                         conflictStrategy = plan.conflictStrategy
                     )
-                    importedSections += "Program Reminders"
+                    importedSections += BackupSection.PROGRAM_REMINDERS.english
                 }
             } else {
-                skippedSections += "Providers"
-                if (backupData.combinedM3uProfiles != null) skippedSections += "Combined M3U Profiles"
-                if (!backupData.epgSources.isNullOrEmpty()) skippedSections += "EPG Sources"
-                if (backupData.providerEpgAssignments != null) skippedSections += "Provider EPG Assignments"
-                if (backupData.manualEpgMappings != null) skippedSections += "Manual EPG Mappings"
+                skippedSections += BackupSection.PROVIDERS.english
+                if (backupData.combinedM3uProfiles != null) skippedSections += BackupSection.COMBINED_M3U_PROFILES.english
+                if (!backupData.epgSources.isNullOrEmpty()) skippedSections += BackupSection.EPG_SOURCES.english
+                if (backupData.providerEpgAssignments != null) skippedSections += BackupSection.PROVIDER_EPG_ASSIGNMENTS.english
+                if (backupData.manualEpgMappings != null) skippedSections += BackupSection.MANUAL_EPG_MAPPINGS.english
                 if (backupData.m3uClassificationOverrides != null || backupData.m3uClassificationRules != null) {
-                    skippedSections += "M3U Classification"
+                    skippedSections += BackupSection.M3U_CLASSIFICATION.english
                 }
-                if (backupData.programReminders != null) skippedSections += "Program Reminders"
+                if (backupData.programReminders != null) skippedSections += BackupSection.PROGRAM_REMINDERS.english
             }
 
             if (plan.importSavedLibrary) {
@@ -6041,9 +6093,9 @@ class BackupManagerImpl @Inject constructor(
                     storedProviders = storedProviders,
                     conflictStrategy = plan.conflictStrategy
                 )
-                importedSections += "Saved Library"
+                importedSections += BackupSection.SAVED_LIBRARY.english
             } else {
-                skippedSections += "Saved Library"
+                skippedSections += BackupSection.SAVED_LIBRARY.english
             }
 
             if (plan.importPlaybackHistory) {
@@ -6062,12 +6114,12 @@ class BackupManagerImpl @Inject constructor(
                     importedHistory = true
                 }
                 if (importedHistory || backupData.portablePlaybackHistory != null) {
-                    importedSections += "Playback History"
+                    importedSections += BackupSection.PLAYBACK_HISTORY.english
                 } else {
-                    skippedSections += "Playback History"
+                    skippedSections += BackupSection.PLAYBACK_HISTORY.english
                 }
             } else {
-                skippedSections += "Playback History"
+                skippedSections += BackupSection.PLAYBACK_HISTORY.english
             }
 
             if (plan.importStremioAddons) {
@@ -6650,16 +6702,9 @@ class BackupManagerImpl @Inject constructor(
         legacyContentId: Long
     ): Long? {
         if (remoteContentId == null) {
-            return when (contentType) {
-                ContentType.LIVE -> channelDao.getById(legacyContentId)
-                    ?.takeIf { it.providerId == providerId }?.id
-                ContentType.MOVIE, ContentType.VOD -> movieDao.getById(legacyContentId)
-                    ?.takeIf { it.providerId == providerId }?.id
-                ContentType.SERIES -> seriesDao.getById(legacyContentId)
-                    ?.takeIf { it.providerId == providerId }?.id
-                ContentType.SERIES_EPISODE -> episodeDao.getById(legacyContentId)
-                    ?.takeIf { it.providerId == providerId }?.id
-            }
+            // Legacy favorites carry only the source database row id and no name/URL hints, so a
+            // row found by that id cannot be verified on this install. Leave it unresolved.
+            return null
         }
         return when (contentType) {
             ContentType.LIVE -> remoteContentId.toLongOrNull()?.let { channelDao.getByStreamId(providerId, it)?.id }
@@ -6809,18 +6854,22 @@ class BackupManagerImpl @Inject constructor(
         item: com.streamvault.domain.model.PlaybackHistory
     ): ResolvedContentIdentity? {
         if (item.remoteContentId == null && item.remoteSeriesId == null) {
+            // Row ids are only meaningful on the install that exported the backup: trust one only
+            // when the row's title/URL also matches the history item.
+            fun matches(name: String?, url: String?) =
+                legacyRowMatchesHints(item.title, item.streamUrl, name, url)
             return when (item.contentType) {
                 ContentType.LIVE -> channelDao.getById(item.contentId)
-                    ?.takeIf { it.providerId == providerId }
+                    ?.takeIf { it.providerId == providerId && matches(it.name, it.streamUrl) }
                     ?.let { ResolvedContentIdentity(it.id) }
                 ContentType.MOVIE, ContentType.VOD -> movieDao.getById(item.contentId)
-                    ?.takeIf { it.providerId == providerId }
+                    ?.takeIf { it.providerId == providerId && matches(it.name, it.streamUrl) }
                     ?.let { ResolvedContentIdentity(it.id) }
                 ContentType.SERIES -> seriesDao.getById(item.contentId)
-                    ?.takeIf { it.providerId == providerId }
+                    ?.takeIf { it.providerId == providerId && matches(it.name, null) }
                     ?.let { ResolvedContentIdentity(it.id) }
                 ContentType.SERIES_EPISODE -> episodeDao.getById(item.contentId)
-                    ?.takeIf { it.providerId == providerId }
+                    ?.takeIf { it.providerId == providerId && matches(it.title, it.streamUrl) }
                     ?.let { episode ->
                         val parentId = item.seriesId?.takeIf { seriesId ->
                             seriesDao.getById(seriesId)?.providerId == providerId
@@ -7232,12 +7281,8 @@ private fun com.streamvault.data.local.entity.EpisodeEntity.toPortableContentRef
     urlFallback = streamUrl.takeIf { it.isNotBlank() }
 )
 
-private fun BackupProviderReference.stableIdentityKey(): String = listOf(
-    normalizeProviderServerUrl(serverUrl),
-    username.trim(),
-    providerType?.name.orEmpty(),
-    stalkerMacAddress.normalizedIdentity()
-).joinToString("|")
+private fun BackupProviderReference.stableIdentityKey(): String =
+    providerIdentityKey(serverUrl, username, providerType?.name, stalkerMacAddress)
 
 private fun Iterable<Provider>.findUnambiguousPortableProvider(
     reference: BackupProviderReference
@@ -7256,28 +7301,7 @@ private fun Iterable<Provider>.findUnambiguousPortableProvider(
  * canonical value, but backups can cross releases/devices where harmless differences such as
  * a trailing slash, URL scheme/host case, or an explicit default port are present.
  */
-private fun normalizeProviderServerUrl(value: String): String {
-    val trimmed = value.trim()
-    return runCatching {
-        val uri = URI(trimmed)
-        val scheme = uri.scheme?.lowercase(Locale.ROOT)
-        val host = uri.host?.lowercase(Locale.ROOT)
-        if (scheme.isNullOrBlank() || host.isNullOrBlank()) {
-            return@runCatching trimmed.trimEnd('/').lowercase(Locale.ROOT)
-        }
-        val port = when {
-            uri.port < 0 -> ""
-            scheme == "http" && uri.port == 80 -> ""
-            scheme == "https" && uri.port == 443 -> ""
-            else -> ":${uri.port}"
-        }
-        val path = uri.rawPath.orEmpty().trimEnd('/')
-        val query = uri.rawQuery?.let { "?$it" }.orEmpty()
-        "$scheme://$host$port$path$query"
-    }.getOrElse {
-        trimmed.trimEnd('/').lowercase(Locale.ROOT)
-    }
-}
+private fun normalizeProviderServerUrl(value: String): String = normalizeProviderIdentityUrl(value)
 
 private fun List<com.streamvault.domain.model.Category>.resolvePortableCategory(
     reference: PortableCategoryReference

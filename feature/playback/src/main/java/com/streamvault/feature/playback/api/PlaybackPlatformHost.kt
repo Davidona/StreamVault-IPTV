@@ -10,6 +10,14 @@ data class PlaybackPictureInPictureState(
     val pixelWidthHeightRatio: Float
 )
 
+/** Result of asking the platform to open a stream in another app. */
+enum class ExternalPlayerLaunchOutcome {
+    LAUNCHED,
+    INVALID_URL,
+    NO_HANDLER,
+    FAILED
+}
+
 interface PlaybackPlatformHost {
     val pictureInPictureMode: StateFlow<Boolean>
 
@@ -22,4 +30,10 @@ interface PlaybackPlatformHost {
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
+
+    /**
+     * Opens [url] in an external player app. When [chooserTitle] is non-null the Android app
+     * chooser is shown with that title instead of launching the default handler directly.
+     */
+    fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
 }

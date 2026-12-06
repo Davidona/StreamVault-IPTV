@@ -57,6 +57,19 @@ import com.streamvault.core.ui.design.browse.Primary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val MAX_TRACKED_SENT_QUERIES = 8
+
+/**
+ * Decides whether a query arriving from the view model should replace the text in the field.
+ * Echoes of values the field itself sent (possibly trimmed or delayed) are ignored; anything
+ * else (external clear, reset, category change) is adopted.
+ */
+internal fun shouldAdoptExternalGuideSearchQuery(
+    incoming: String,
+    localQuery: String,
+    sentQueries: Collection<String>
+): Boolean = incoming != localQuery && incoming.trim() !in sentQueries
+
 @Composable
 fun LiveGuideProgramSearchRow(
     query: String,
@@ -76,8 +89,21 @@ fun LiveGuideProgramSearchRow(
     var localQuery by rememberSaveable { mutableStateOf(query) }
     var refocusToken by rememberSaveable { mutableStateOf(0) }
 
+    // Values this field pushed to the view model. The view model echoes them back (trimmed, and
+    // late), so an echo must never overwrite text typed in the meantime.
+    val sentQueries = remember { ArrayDeque<String>() }
+
+    fun recordSent(sent: String) {
+        val key = sent.trim()
+        if (key.isEmpty()) sentQueries.clear() else sentQueries.remove("")
+        sentQueries.remove(key)
+        sentQueries.addLast(key)
+        while (sentQueries.size > MAX_TRACKED_SENT_QUERIES) sentQueries.removeFirst()
+    }
+
     LaunchedEffect(query) {
-        if (query != localQuery) {
+        if (shouldAdoptExternalGuideSearchQuery(query, localQuery, sentQueries)) {
+            sentQueries.clear()
             localQuery = query
         }
     }
@@ -85,11 +111,13 @@ fun LiveGuideProgramSearchRow(
     LaunchedEffect(localQuery) {
         if (localQuery == query) return@LaunchedEffect
         if (localQuery.isBlank()) {
+            recordSent("")
             onQueryChange("")
             return@LaunchedEffect
         }
         delay(250)
         if (localQuery != query) {
+            recordSent(localQuery)
             onQueryChange(localQuery)
         }
     }
@@ -103,7 +131,7 @@ fun LiveGuideProgramSearchRow(
             Text(
                 text = searchLabel,
                 style = MaterialTheme.typography.labelMedium,
-                color = OnSurfaceDim
+                color = BrowseColors.TextSecondary
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -250,13 +278,13 @@ fun LiveGuideSearchField(
     TvClickableSurface(
         onClick = { requestKeyboard() },
         modifier = modifier
-            .height(40.dp)
+            .height(48.dp)
             .focusRequester(focusRequester)
             .bringIntoViewRequester(bringIntoViewRequester)
             .onFocusChanged { hasContainerFocus = it.isFocused },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = BrowseColors.ControlContainer,
-            focusedContainerColor = BrowseColors.ControlContainer,
+            containerColor = BrowseColors.SurfaceElevated,
+            focusedContainerColor = BrowseColors.SurfaceAccent,
             contentColor = BrowseColors.TextPrimary,
             focusedContentColor = BrowseColors.TextPrimary
         ),
@@ -326,7 +354,7 @@ fun LiveGuideSearchField(
                         },
                     textStyle = MaterialTheme.typography.bodySmall.copy(color = BrowseColors.TextPrimary),
                     singleLine = true,
-                    cursorBrush = SolidColor(Primary),
+                    cursorBrush = SolidColor(BrowseColors.Focus),
                     readOnly = isTelevisionDevice && !acceptsInput,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = {

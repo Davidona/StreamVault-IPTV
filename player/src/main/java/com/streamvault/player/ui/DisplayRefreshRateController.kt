@@ -41,7 +41,17 @@ internal class DisplayRefreshRateController(private val view: PlayerView) :
         surfaceView?.holder?.addCallback(this)
     }
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val deferredClear = Runnable { update(null) }
+
+    /** Clears the vote after [CLEAR_DEFER_MS] unless [update] supplies a new rate first. */
+    fun clearDeferred() {
+        mainHandler.removeCallbacks(deferredClear)
+        mainHandler.postDelayed(deferredClear, CLEAR_DEFER_MS)
+    }
+
     fun update(frameRate: Float?) {
+        mainHandler.removeCallbacks(deferredClear)
         rate = frameRate?.takeIf(DisplayRefreshRatePolicy::validRate)
         if (rate != null && view.isAttachedToWindow && !listening) {
             runCatching {
@@ -189,6 +199,7 @@ internal class DisplayRefreshRateController(private val view: PlayerView) :
 
     companion object {
         private const val TAG = "DisplayRefreshRate"
+        internal const val CLEAR_DEFER_MS = 1_500L
         private fun absRate(a: Float, b: Float) = kotlin.math.abs(a - b) < 0.01f
         private tailrec fun Context.activity(): Activity? = when (this) {
             is Activity -> this

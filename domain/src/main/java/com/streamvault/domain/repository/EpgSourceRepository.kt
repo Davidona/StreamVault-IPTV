@@ -92,4 +92,17 @@ interface EpgSourceRepository {
         startTime: Long,
         endTime: Long
     ): Map<String, List<Program>>
+
+    /**
+     * External-guide programmes in the window whose title or description contains [query], keyed by the
+     * internal channel id each is mapped to. [channelIds] limits the search; null searches every channel.
+     */
+    suspend fun searchResolvedPrograms(
+        providerId: Long,
+        query: String,
+        startTime: Long,
+        endTime: Long,
+        channelIds: List<Long>? = null,
+        limit: Int = 250
+    ): Map<Long, List<Program>> = emptyMap()
 }

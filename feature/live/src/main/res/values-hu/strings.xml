@@ -424,4 +424,13 @@
     <string name="live_sports_session_stage">%1$d. szakasz</string>
     <string name="live_sports_session_group_stage">Csoportkör</string>
     <string name="live_epg_playlist_source_name">Lejátszási lista útmutatója %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d találat</item>
+        <item quantity="other">%1$d találat</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d csatorna</item>
+        <item quantity="other">%1$d csatorna</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">A felvétel ütközik egy meglévő felvétellel</string>
 </resources>

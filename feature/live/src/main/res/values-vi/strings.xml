@@ -425,4 +425,11 @@
     <string name="live_sports_session_stage">Chặng %1$d</string>
     <string name="live_sports_session_group_stage">Vòng bảng</string>
     <string name="live_epg_playlist_source_name">Hướng dẫn danh sách phát %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="other">%1$d kết quả</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="other">%1$d kênh</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Bản ghi xung đột với bản ghi hiện có</string>
 </resources>

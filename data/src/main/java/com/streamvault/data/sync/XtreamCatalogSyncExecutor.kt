@@ -24,6 +24,7 @@ import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.sync.Section
 import com.streamvault.domain.sync.SyncProgress
 import kotlinx.coroutines.flow.first
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** The durable update emitted by Xtream catalog orchestration for an index job. */
 internal data class XtreamIndexJobUpdate(
@@ -84,7 +85,7 @@ internal class XtreamCatalogSyncExecutor(
             throw IllegalStateException(message)
         }
 
-        progress(provider.id, onProgress, "Connecting to server...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_CONNECTING_SERVER))
         val useTextClassification = preferencesRepository.useXtreamTextClassification.first()
         val enableBase64TextCompatibility = preferencesRepository.xtreamBase64TextCompatibility.first()
         val mappingProfile = "text=$useTextClassification;base64=$enableBase64TextCompatibility"
@@ -272,9 +273,9 @@ internal class XtreamCatalogSyncExecutor(
                     preservedActiveCatalog = true
                     val existingChannelCount = channelDao.getCount(provider.id).first()
                     warnings += liveSyncResult.warnings + liveResult.warnings + if (existingChannelCount == 0) {
-                        "Live TV provider exposed no live channels; continuing with VOD and series only."
+                        syncMessage(SyncMessageCode.WARN_LIVE_NONE_VOD_ONLY)
                     } else {
-                        "Live TV refresh returned an empty valid catalog; keeping previous channel library."
+                        syncMessage(SyncMessageCode.WARN_LIVE_EMPTY_KEEPING)
                     }
                     existingChannelCount
                 }
@@ -282,9 +283,9 @@ internal class XtreamCatalogSyncExecutor(
                     preservedActiveCatalog = true
                     val existingChannelCount = channelDao.getCount(provider.id).first()
                     warnings += liveSyncResult.warnings + liveResult.warnings + if (existingChannelCount == 0) {
-                        "Live TV could not be fetched; continuing with VOD and series only."
+                        syncMessage(SyncMessageCode.WARN_LIVE_UNFETCHED_VOD_ONLY)
                     } else {
-                        "Live TV sync degraded; keeping previous channel library."
+                        syncMessage(SyncMessageCode.WARN_LIVE_DEGRADED_KEEPING)
                     }
                     existingChannelCount
                 }
@@ -361,9 +362,9 @@ internal class XtreamCatalogSyncExecutor(
             onProgress = onProgress
         ).getOrElse { error ->
             warnings += if (indexFailureState(error) == "FAILED_RETRYABLE") {
-                "Movies categories could not be loaded; movie indexing will retry later."
+                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_RETRY_LATER, syncSection("Movies"), "movie")
             } else {
-                "Movies categories were rejected; check provider credentials before retrying."
+                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_REJECTED, syncSection("Movies"))
             }
             if (indexFailureState(error) == "FAILED_RETRYABLE") {
                 continuationWork += SyncContinuation(
@@ -411,9 +412,9 @@ internal class XtreamCatalogSyncExecutor(
             onProgress = onProgress
         ).getOrElse { error ->
             warnings += if (indexFailureState(error) == "FAILED_RETRYABLE") {
-                "Series categories could not be loaded; series indexing will retry later."
+                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_RETRY_LATER, syncSection("Series"), "series")
             } else {
-                "Series categories were rejected; check provider credentials before retrying."
+                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_REJECTED, syncSection("Series"))
             }
             if (indexFailureState(error) == "FAILED_RETRYABLE") {
                 continuationWork += SyncContinuation(

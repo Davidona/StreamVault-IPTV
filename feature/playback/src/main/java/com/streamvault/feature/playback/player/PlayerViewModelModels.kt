@@ -268,7 +268,8 @@ enum class PlayerNoticeAction {
     RETRY,
     LAST_CHANNEL,
     ALTERNATE_STREAM,
-    OPEN_GUIDE
+    OPEN_GUIDE,
+    ALLOW_EXACT_ALARMS
 }
 
 sealed interface PlaybackResolutionUiState {

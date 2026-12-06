@@ -805,7 +805,7 @@ class StreamVaultPluginManager @Inject constructor(
                         vodClassificationEnabled = false
                     )
                 ),
-                onProgress = onProgress
+                onProgress = { progress -> onProgress(progress.englishText) }
             )) {
                 is Result.Error -> return PluginActionResult(false, createResult.message)
                 Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))

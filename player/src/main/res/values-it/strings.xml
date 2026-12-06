@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Provisioning DRM non riuscito.</string>
     <string name="player_error_drm_generic">Errore DRM. Questo contenuto potrebbe richiedere una licenza.</string>
     <string name="player_error_no_audio_decoder">Nessun decoder audio compatibile per questo flusso (%1$s). Il codec audio non è supportato su questo dispositivo.</string>
+    <string name="player_error_drm_keys_missing">Chiavi DRM mancanti. Questo stream è crittografato e non può essere decrittografato su questo dispositivo.</string>
+    <string name="player_error_no_video_decoder">Nessun decoder video compatibile per questo stream (%1$s). Il codec video non è supportato su questo dispositivo.</string>
     <string name="player_error_video_stalled">La riproduzione video si è bloccata. Prova un altro flusso.</string>
     <string name="player_error_video_stalled_deferred">La riproduzione video si è bloccata. Il ripristino automatico non è stato tentato per evitare di aprire un’altra connessione al provider.</string>
     <string name="player_error_video_stalled_device">La riproduzione video si è bloccata su questo dispositivo. Prova un altro flusso o apri la diagnostica.</string>

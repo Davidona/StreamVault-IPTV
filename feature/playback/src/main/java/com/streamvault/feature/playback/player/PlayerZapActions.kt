@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.feature.playback.R
@@ -154,6 +155,24 @@ internal fun releaseOutgoingLiveZapPlayback(
     stopPlayback()
     stopLiveTimeshift()
     clearPreload()
+}
+
+/**
+ * A decoder error switches the engine to software decoding for the stream that failed. That
+ * override must not leak into the next channel, so reapply the preferred modes when a new
+ * session starts after a software fallback. Returns true when modes were restored.
+ */
+internal fun restorePreferredDecoderModesAfterSoftwareFallback(
+    softwareFallbackActive: Boolean,
+    preferredAudioMode: DecoderMode,
+    preferredVideoMode: DecoderMode,
+    setEngineModes: (DecoderMode, DecoderMode) -> Unit,
+    updateDiagnostics: (DecoderMode, DecoderMode) -> Unit
+): Boolean {
+    if (!softwareFallbackActive) return false
+    setEngineModes(preferredAudioMode, preferredVideoMode)
+    updateDiagnostics(preferredAudioMode, preferredVideoMode)
+    return true
 }
 
 fun PlayerViewModel.playNext() = stepLiveChannel(1)
@@ -401,6 +420,7 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
     finishWebhookPlayback()
     // A failed resolution of the previous item must not cover (and hide errors of) this channel.
     clearPlaybackResolutionFailure()
+    restorePreferredDecoderModesAfterSoftwareFallback()
     val requestVersion = beginPlaybackSession()
     releaseOutgoingLiveZapPlayback(
         stopPlayback = playerEngine::stop,
@@ -449,7 +469,7 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
             return@launch
         }
         if (!preparePlayer(streamInfo, requestVersion)) return@launch
-        playerEngine.play()
+        playIfForeground()
 
         playerEngine.playbackState
             .filter {

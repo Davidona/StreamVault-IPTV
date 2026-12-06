@@ -51,6 +51,7 @@ import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
+import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.CatalogLayout
@@ -157,6 +158,10 @@ class SyncManagerTest {
         override suspend fun deactivateAll() = Unit
         override suspend fun activate(id: Long) = Unit
         override suspend fun setActive(id: Long) = Unit
+        override suspend fun updateStatus(id: Long, status: ProviderStatus) = Unit
+        override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
+        override suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus) = Unit
+        override suspend fun updateStatusAndSyncTimeAndDeactivate(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
     }
 
     private class FakeStalkerRemoteIdentityDao : StalkerRemoteIdentityDao {
@@ -853,7 +858,7 @@ class SyncManagerTest {
         val release = java.util.concurrent.CountDownLatch(1)
         val foreground = async(kotlinx.coroutines.Dispatchers.Default) {
             mgr.sync(1L, onProgress = { message ->
-                if (message == "Connecting to server...") {
+                if (com.streamvault.domain.sync.SyncMessages.english(message) == "Connecting to server...") {
                     entered.complete(Unit)
                     check(release.await(5, java.util.concurrent.TimeUnit.SECONDS))
                 }
@@ -1355,7 +1360,7 @@ class SyncManagerTest {
         val receipt = manager.syncSection(1L, SyncRepairSection.EPG).getOrNull()
         assertThat(receipt?.partial).isTrue()
         // The real reason is kept (sanitized) so Settings can show why the guide failed.
-        val xmltvWarning = receipt?.warnings.orEmpty().single { it.startsWith("EPG XMLTV sync failed: ") }
+        val xmltvWarning = receipt?.warnings.orEmpty().map(com.streamvault.domain.sync.SyncMessages::english).single { it.startsWith("EPG XMLTV sync failed: ") }
         assertThat(xmltvWarning).contains("XMLTV rejected")
         verify(epgSourceRepo).refreshAllForProvider(1L)
     }
@@ -1381,7 +1386,7 @@ class SyncManagerTest {
         val result = mgr.retrySection(
             providerId = 1L,
             section = SyncRepairSection.LIVE,
-            onProgress = progressMessages::add
+            onProgress = { progressMessages += com.streamvault.domain.sync.SyncMessages.english(it) }
         )
         advanceUntilIdle()
 
@@ -4637,7 +4642,7 @@ class SyncManagerTest {
             .containsAtLeast("News 1", "News 2", "News 3", "Sports")
         val state = manager.currentSyncState(1L)
         assertThat(state).isInstanceOf(SyncState.Partial::class.java)
-        assertThat((state as SyncState.Partial).warnings)
+        assertThat((state as SyncState.Partial).warnings.map(com.streamvault.domain.sync.SyncMessages::english))
             .contains("Live TV category \"News\" has more items than can be loaded; showing the first 3.")
         // The capped category is promoted without stale pruning, so it is never treated as shrunk.
         val prunedScopes = argumentCaptor<List<Long>>()
@@ -5223,7 +5228,8 @@ class SyncManagerTest {
         assertThat(result.isSuccess).isTrue()
         val state = mgr.currentSyncState(1L)
         assertThat(state).isInstanceOf(SyncState.Partial::class.java)
-        assertThat((state as SyncState.Partial).warnings).contains("Ignored 1 insecure playlist stream URL(s).")
+        assertThat((state as SyncState.Partial).warnings.map(com.streamvault.domain.sync.SyncMessages::english))
+            .contains("Ignored 1 insecure playlist stream URL(s).")
         val insertedChannels = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
         verify(catalogSyncDao, atLeastOnce()).insertM3uChannelStagesIgnoringConflicts(insertedChannels.capture())
         assertThat(insertedChannels.allValues.flatten()).hasSize(1)
@@ -5247,7 +5253,7 @@ class SyncManagerTest {
         advanceUntilIdle()
 
         assertThat(result.isSuccess).isTrue()
-        assertThat((mgr.currentSyncState(1L) as SyncState.Partial).warnings)
+        assertThat((mgr.currentSyncState(1L) as SyncState.Partial).warnings.map(com.streamvault.domain.sync.SyncMessages::english))
             .contains("Ignored unsupported EPG URL from playlist header.")
     }
 

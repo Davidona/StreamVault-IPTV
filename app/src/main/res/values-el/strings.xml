@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Επιλέξτε πηγή</string>
     <string name="tv_input_setup_source_current">Τρέχουσα</string>
     <string name="tv_input_setup_done">Τέλος</string>
+    <string name="external_link_other_provider_named">Αυτό το στοιχείο προέρχεται από τον πάροχο %1$s. Αλλάξτε σε αυτόν τον πάροχο για να συνεχίσετε.</string>
+    <string name="external_link_other_provider">Αυτό το στοιχείο ανήκει σε άλλον πάροχο. Αλλάξτε σε αυτόν τον πάροχο για να συνεχίσετε.</string>
 </resources>

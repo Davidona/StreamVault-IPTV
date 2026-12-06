@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Opptaket stoppet for tidlig: %1$s</string>
     <string name="recording_time_limit_body_kept">Androids daglige grense på 6 timer for opptak i bakgrunnen ble nådd. Delen som er tatt opp så langt, er beholdt.</string>
     <string name="recording_time_limit_body_empty">Androids daglige grense på 6 timer for opptak i bakgrunnen ble nådd før noe ble tatt opp.</string>
+    <string name="sync_notification_channel_name">Synkronisering i bakgrunnen</string>
+    <string name="sync_notification_catalog_title">Oppdaterer kanaler og spillelister</string>
+    <string name="sync_notification_guide_title">Oppdaterer TV-guiden</string>
 </resources>

@@ -47,6 +47,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -203,7 +204,10 @@ abstract class RepositoryModule {
         @Provides
         @Singleton
         fun provideRepositoryCoroutineScope(): CoroutineScope {
-            return CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val exceptionHandler = CoroutineExceptionHandler { _, error ->
+                android.util.Log.e("RepositoryScope", "Unhandled background failure (${error.javaClass.simpleName})")
+            }
+            return CoroutineScope(SupervisorJob() + Dispatchers.Default + exceptionHandler)
         }
 
         @Provides

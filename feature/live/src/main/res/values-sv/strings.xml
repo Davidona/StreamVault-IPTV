@@ -424,4 +424,13 @@
     <string name="live_sports_session_stage">Etapp %1$d</string>
     <string name="live_sports_session_group_stage">Gruppspel</string>
     <string name="live_epg_playlist_source_name">Spellistguide %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d träff</item>
+        <item quantity="other">%1$d träffar</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanaler</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Inspelningen krockar med en befintlig inspelning</string>
 </resources>

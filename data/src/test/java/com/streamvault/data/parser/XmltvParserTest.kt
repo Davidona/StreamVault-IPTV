@@ -404,6 +404,49 @@ class XmltvParserTest {
         assertThat(timestamps.distinct()).containsExactly(1_735_722_000_000L)
     }
 
+    @Test
+    fun `parseStreaming_trimsChannelAttribute`() = runTest {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <tv>
+              <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel=" bbc1.uk ">
+                <title>News</title>
+              </programme>
+            </tv>
+        """.trimIndent()
+        val programs = mutableListOf<com.streamvault.domain.model.Program>()
+
+        parser.parseStreaming(xml.byteInputStream()) { programs.add(it) }
+
+        assertThat(programs.single().channelId).isEqualTo("bbc1.uk")
+    }
+
+    @Test
+    fun `parseStreamingWithChannels_prefersFirstNonNumericDisplayNameAndKeepsAlternates`() = runTest {
+        val names = (1..12).joinToString("") { "<display-name>Alt $it</display-name>" }
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <tv>
+              <channel id="a"><display-name>101</display-name><display-name>BBC One</display-name><display-name>BBC One HD</display-name></channel>
+              <channel id="b"><display-name>7</display-name><display-name> 8 </display-name></channel>
+              <channel id="c">$names</channel>
+            </tv>
+        """.trimIndent()
+        val channels = mutableListOf<XmltvChannel>()
+
+        parser.parseStreamingWithChannels(
+            inputStream = xml.byteInputStream(),
+            onChannel = { channels.add(it) },
+            onProgramme = { }
+        )
+
+        assertThat(channels[0].displayName).isEqualTo("BBC One")
+        assertThat(channels[0].displayNames).containsExactly("101", "BBC One", "BBC One HD").inOrder()
+        // All-numeric names fall back to the first one.
+        assertThat(channels[1].displayName).isEqualTo("7")
+        assertThat(channels[2].displayNames).hasSize(8)
+    }
+
     // ── parseStreamingWithChannels ─────────────────────────────────
 
     @Test

@@ -438,7 +438,10 @@ class ProviderSavedWithSyncErrorException(
     val provider: LegacyProvider,
     message: String,
     cause: Throwable? = null
-) : Exception(message, cause)
+) : Exception(message, cause), com.streamvault.domain.provider.ProviderSetupDetailCarrier {
+    override val detail: com.streamvault.domain.provider.ProviderSetupDetail
+        get() = com.streamvault.domain.provider.ProviderSetupDetail.INITIAL_SYNC_FAILED
+}
 
 /**
  * Authentication and the selected classic-MAG identity succeeded, but the bounded Live

@@ -1,5 +1,9 @@
 package com.streamvault.data.remote.stalker
 
+import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailException
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 
 import android.util.Log
@@ -125,7 +129,7 @@ class StalkerProvider(
     private val portalStateStore: StalkerPortalStateStore? = null,
     private val discoveryCoordinator: StalkerDiscoveryCoordinator =
         StalkerDiscoveryCoordinator(api),
-    private val onProgress: ((String) -> Unit)? = null,
+    private val onProgress: ((ProviderSetupProgress) -> Unit)? = null,
     private val resolvedCategoryHandoffKey: String? = null
 ) : ProviderAuthenticator,
     LiveCatalogSource,
@@ -266,9 +270,25 @@ internal companion object {
     private val categoryIdentityCache = ConcurrentHashMap<Pair<ContentType, String>, Long>()
 
     suspend fun invalidateAuthentication() {
+        sharedAuthMutexes.withLock(authMutexKey()) { clearAuthenticationLocked() }
+    }
+
+    /**
+     * Invalidates only when [failedToken] still identifies the current session. A request that
+     * failed on a session another request has already replaced must not wipe the fresh session
+     * (and the category caches) or it would force a redundant handshake per failing request.
+     */
+    private suspend fun invalidateIfCurrent(failedToken: String): Boolean =
+        sharedAuthMutexes.withLock(authMutexKey()) {
+            if (sessionCache?.token != failedToken) return@withLock false
+            clearAuthenticationLocked()
+            true
+        }
+
+    private suspend fun clearAuthenticationLocked() {
         resolvedCategorySnapshot = null
         resolvedCategoryHandoffKey?.let(StalkerResolvedCategoryHandoff::invalidate)
-        sharedAuthMutexes.withLock(authMutexKey()) {
+        run {
             sessionCache = null
             accountProfileCache = null
             authFailureCache = null
@@ -286,11 +306,24 @@ internal companion object {
         }
     }
 
-    private fun resolvedStreamUrlCacheKey(kind: StalkerStreamKind, cmd: String): String =
-        "$providerId|${kind.name}|$cmd"
+    // Episodes of a season share one cmd (selected via series=N) and archive playback reuses the
+    // channel cmd with a utc/lutc window, so those request parameters must be part of the key.
+    private fun resolvedStreamUrlCacheKey(
+        kind: StalkerStreamKind,
+        cmd: String,
+        seriesNumber: Int? = null,
+        archiveStartSeconds: Long? = null,
+        archiveEndSeconds: Long? = null
+    ): String = "$providerId|${kind.name}|$cmd|s=${seriesNumber ?: ""}|a=${archiveStartSeconds ?: ""}-${archiveEndSeconds ?: ""}"
 
-    private fun consultResolvedStreamUrlCache(kind: StalkerStreamKind, cmd: String): String? {
-        val key = resolvedStreamUrlCacheKey(kind, cmd)
+    private fun consultResolvedStreamUrlCache(
+        kind: StalkerStreamKind,
+        cmd: String,
+        seriesNumber: Int? = null,
+        archiveStartSeconds: Long? = null,
+        archiveEndSeconds: Long? = null
+    ): String? {
+        val key = resolvedStreamUrlCacheKey(kind, cmd, seriesNumber, archiveStartSeconds, archiveEndSeconds)
         val entry = resolvedStreamUrlCache[key] ?: return null
         if (System.currentTimeMillis() >= entry.expiresAt) {
             resolvedStreamUrlCache.remove(key, entry)
@@ -299,13 +332,20 @@ internal companion object {
         return entry.url
     }
 
-    private fun storeResolvedStreamUrl(kind: StalkerStreamKind, cmd: String, url: String) {
+    private fun storeResolvedStreamUrl(
+        kind: StalkerStreamKind,
+        cmd: String,
+        url: String,
+        seriesNumber: Int? = null,
+        archiveStartSeconds: Long? = null,
+        archiveEndSeconds: Long? = null
+    ) {
         val now = System.currentTimeMillis()
         val expiry = extractStreamExpirationTime(url)
             ?.takeIf { it > now }
             ?.coerceIn(now + RESOLVED_URL_CACHE_MIN_TTL_MILLIS, now + RESOLVED_URL_CACHE_MAX_TTL_MILLIS)
             ?: (now + RESOLVED_URL_CACHE_SOFT_TTL_MILLIS)
-        resolvedStreamUrlCache[resolvedStreamUrlCacheKey(kind, cmd)] =
+        resolvedStreamUrlCache[resolvedStreamUrlCacheKey(kind, cmd, seriesNumber, archiveStartSeconds, archiveEndSeconds)] =
             CachedResolvedUrl(url = url, expiresAt = expiry)
         trimSharedCaches()
     }
@@ -1209,7 +1249,7 @@ internal companion object {
                         continue
                     }
 
-                    consultResolvedStreamUrlCache(kind, variant.cmd)?.let { cachedResolvedUrl ->
+                    consultResolvedStreamUrlCache(kind, variant.cmd, seriesNumber, archiveStartSeconds, archiveEndSeconds)?.let { cachedResolvedUrl ->
                         Log.d(
                             TAG,
                             "Resolved create_link playback provider=$providerId kind=${kind.name} mode=${adapter.adapterMode.name} " +
@@ -1247,7 +1287,7 @@ is Result.Success -> {
                                 archiveStartSeconds = archiveStartSeconds,
                                 archiveEndSeconds = archiveEndSeconds
                             )
-                            storeResolvedStreamUrl(kind, variant.cmd, resolvedUrl)
+                            storeResolvedStreamUrl(kind, variant.cmd, resolvedUrl, seriesNumber, archiveStartSeconds, archiveEndSeconds)
                             Log.d(
                                 TAG,
                                 "Resolved create_link playback provider=$providerId kind=${kind.name} mode=${adapter.adapterMode.name} " +
@@ -1364,6 +1404,7 @@ is Result.Success -> {
                     )
                 }
 
+                var setupDetail: ProviderSetupDetail? = null
                 val message = when {
                     generateSequence(lastError?.exception) { it.cause }
                         .any { it is StalkerApiError.ContentUnavailable } ->
@@ -1374,14 +1415,20 @@ is Result.Success -> {
                         lastError?.message?.takeIf { it.isNotBlank() }
                             ?: "The provider could not resolve this item for playback."
 
-                    accountProfile.strictFingerprintRequired && lastError?.message.isNullOrBlank() ->
+                    accountProfile.strictFingerprintRequired && lastError?.message.isNullOrBlank() -> {
+                        setupDetail = ProviderSetupDetail.STALKER_STRICT_MAG
                         "Portal requires stricter MAG emulation."
+                    }
 
-                    accountProfile.fallbackRecipeUsed && descriptor.capabilities.usesTemporaryLinks ->
+                    accountProfile.fallbackRecipeUsed && descriptor.capabilities.usesTemporaryLinks -> {
+                        setupDetail = ProviderSetupDetail.STALKER_LEGACY_RETRY
                         "Portal matched a legacy MAG recipe and was retried automatically, but playback still failed."
+                    }
 
-                    accountProfile.rediscoveryAttempted ->
+                    accountProfile.rediscoveryAttempted -> {
+                        setupDetail = ProviderSetupDetail.STALKER_RECIPE_REDISCOVERY
                         "Stored portal recipe failed; rediscovery attempted."
+                    }
 
                     descriptor.capabilities.ambiguousAccountState || accountProfile.ambiguousState ->
                         "Portal profile is ambiguous; playback/session validation failed."
@@ -1394,7 +1441,10 @@ is Result.Success -> {
                             ?: "Portal could not issue a valid temporary playback link for this stream."
 
                     else -> lastError?.message?.takeIf { it.isNotBlank() }
-                        ?: "Portal family detected, but no working recipe succeeded."
+                        ?: run {
+                            setupDetail = ProviderSetupDetail.STALKER_NO_RECIPE
+                            "Portal family detected, but no working recipe succeeded."
+                        }
                 }
                 Log.w(
                     TAG,
@@ -1410,7 +1460,8 @@ is Result.Success -> {
                     message,
                     StalkerPlaybackResolutionException(
                         message = message,
-                        cause = lastError?.exception,
+                        cause = setupDetail?.let { ProviderSetupDetailException(it, message, lastError?.exception) }
+                            ?: lastError?.exception,
                         streamKind = kind,
                         portalFingerprint = accountProfile.portalFingerprint,
                         magPreset = accountProfile.magPreset,
@@ -1775,7 +1826,7 @@ is Result.Success -> {
                 when (val result = block(session, profile)) {
                     is Result.Error ->
                         if (retryOnAuthorizationFailure && isAuthorizationFailure(result.message, result.exception)) {
-                            invalidateAuthentication()
+                            invalidateIfCurrent(session.token)
                             runWithAuthorizedSession(false, block)
                         } else {
                             Result.error(result.message, result.exception)

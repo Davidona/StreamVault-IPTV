@@ -73,6 +73,13 @@ class DownloadManagerImpl @Inject constructor(
     private val applicationScope: CoroutineScope
 ) : DownloadManager {
 
+    /**
+     * Downloads (often GBs) must not be copied into the shared HTTP disk cache, so they use a
+     * cache-less derivative of the app client, built once. Torrent downloads resolve to a local
+     * stream URL and go through this same client.
+     */
+    private val downloadHttpClient: OkHttpClient by lazy { okHttpClient.uncachedForDownloads() }
+
     private val activeJobs = ConcurrentHashMap<String, Job>()
     private val activeCalls = ConcurrentHashMap<String, okhttp3.Call>()
     private val playbackPausedIds = ConcurrentHashMap.newKeySet<String>()
@@ -108,10 +115,14 @@ class DownloadManagerImpl @Inject constructor(
         connectivityManager.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 applicationScope.launch(Dispatchers.IO) {
-                    downloadDao.getRetryablePausedOnce(MAX_RETRIES)
-                        .filter { it.retryCount == 0 }
-                        .forEach { scheduleExisting(it.id, keepPaused = true) }
-                    startNextQueued()
+                    runSuspendCatching {
+                        downloadDao.getRetryablePausedOnce(MAX_RETRIES)
+                            .filter { it.retryCount == 0 }
+                            .forEach { scheduleExisting(it.id, keepPaused = true) }
+                        startNextQueued()
+                    }.onFailure { error ->
+                        Log.w("DownloadManager", "Network-available download resume failed (${error.javaClass.simpleName})")
+                    }
                 }
             }
         })
@@ -484,7 +495,7 @@ class DownloadManagerImpl @Inject constructor(
                 userAgent = resolvedStream?.userAgent,
                 resumeFrom = resumeFrom
             )
-            val call = okHttpClient.newCall(request)
+            val call = downloadHttpClient.newCall(request)
             activeCalls[initial.id] = call
             call.useCancellableResponse { response ->
                 val body = response.body ?: error("Empty response body")
@@ -650,20 +661,25 @@ class DownloadManagerImpl @Inject constructor(
                         keepPartialDownload(current, transition.status, transition.reason.orEmpty())
                     }
                 } else {
-                    handleDownloadFailure(current, error)
+                    runSuspendCatching { handleDownloadFailure(current, error) }.onFailure { secondary ->
+                        Log.e("DownloadManager", "Unable to record download failure (${secondary.javaClass.simpleName})")
+                    }
                 }
             }
         } finally {
             activeCalls.remove(initial.id)
             playbackPausedIds.remove(initial.id)
             activeJobs.remove(initial.id)
-            startNextQueued()
+            runSuspendCatching { startNextQueued() }.onFailure { secondary ->
+                Log.w("DownloadManager", "Unable to start next queued download (${secondary.javaClass.simpleName})")
+            }
         }
     }
 
     /** Best effort: many providers reject HEAD, in which case the download is accepted as before. */
     private suspend fun fetchAdvertisedLength(url: String, headers: Map<String, String>, userAgent: String?): Long? {
         val request = Request.Builder().url(url).head()
+            .header("Cache-Control", "no-store")
             .apply {
                 headers.forEach { (name, value) -> header(name, value) }
                 userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
@@ -671,7 +687,7 @@ class DownloadManagerImpl @Inject constructor(
             }
             .build()
         return try {
-            okHttpClient.newCall(request).useCancellableResponse { response ->
+            downloadHttpClient.newCall(request).useCancellableResponse { response ->
                 if (!response.isSuccessful || !response.header("Content-Encoding").isNullOrBlank()) null
                 else response.header("Content-Length")?.toLongOrNull()?.takeIf { it > 0L }
             }
@@ -714,10 +730,16 @@ class DownloadManagerImpl @Inject constructor(
                 downloadDao.getByIdOnce(entity.id)
                     ?.takeIf { it.status == DownloadStatus.PAUSED && it.retryCount == retryCount }
                     ?.let { downloadDao.update(it.copy(status = DownloadStatus.PENDING)) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("DownloadManager", "Retry timer failed (${error.javaClass.simpleName})")
             } finally {
                 pendingRetryIds -= entity.id
             }
-            startNextQueued()
+            runSuspendCatching { startNextQueued() }.onFailure { error ->
+                Log.w("DownloadManager", "Unable to start next queued download (${error.javaClass.simpleName})")
+            }
         }
     }
 
@@ -1204,6 +1226,8 @@ internal fun resolveResumeResponse(
     )
 }
 
+internal fun OkHttpClient.uncachedForDownloads(): OkHttpClient = newBuilder().cache(null).build()
+
 internal fun isTruncatedAgainstAdvertisedLength(advertisedLength: Long?, bytesWritten: Long): Boolean =
     advertisedLength != null && advertisedLength > bytesWritten
 
@@ -1215,6 +1239,7 @@ internal fun buildDownloadHttpRequest(
 ): Request = Request.Builder()
     .url(url)
     .get()
+    .header("Cache-Control", "no-store")
     .apply {
         headers.forEach { (name, value) -> header(name, value) }
         userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }

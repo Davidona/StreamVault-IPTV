@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">توقف التسجيل مبكرًا: %1$s</string>
     <string name="recording_time_limit_body_kept">تم بلوغ حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية. تم الاحتفاظ بالجزء الذي سُجّل حتى الآن.</string>
     <string name="recording_time_limit_body_empty">تم بلوغ حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية قبل تسجيل أي شيء.</string>
+    <string name="sync_notification_channel_name">المزامنة في الخلفية</string>
+    <string name="sync_notification_catalog_title">جارٍ تحديث القنوات وقوائم التشغيل</string>
+    <string name="sync_notification_guide_title">جارٍ تحديث دليل البرامج</string>
 </resources>

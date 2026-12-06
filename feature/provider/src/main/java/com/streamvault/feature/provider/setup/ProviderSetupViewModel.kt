@@ -61,6 +61,7 @@ class ProviderSetupViewModel @Inject constructor(
     private val importBackup: ImportBackup,
     private val driveBackupSyncManager: DriveBackupSyncManager,
     private val providerQrPairingManager: ProviderQrPairingManager,
+    private val settingsPreferences: com.streamvault.domain.settings.SettingsPreferences,
 ) : ViewModel() {
 
     enum class OnboardingCompletion {
@@ -583,7 +584,10 @@ class ProviderSetupViewModel @Inject constructor(
             }
             when (val result = validateAndAddProvider.loginStalker(
                 command,
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
+                onProgress = { progress ->
+                    val text = ProviderSetupProgressMessages.format(appContext, progress)
+                    _uiState.update { it.copy(syncProgress = text) }
+                }
             )) {
                 is ValidateAndAddProviderResult.Success -> {
                     pendingStalkerCommand = null
@@ -617,7 +621,7 @@ class ProviderSetupViewModel @Inject constructor(
                 is ValidateAndAddProviderResult.ValidationError -> {
                     pendingStalkerCommand = null
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired -> {
@@ -697,7 +701,10 @@ class ProviderSetupViewModel @Inject constructor(
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
                     existingProviderId = existingId
                 ),
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
+                onProgress = { progress ->
+                    val text = ProviderSetupProgressMessages.format(appContext, progress)
+                    _uiState.update { it.copy(syncProgress = text) }
+                }
             )) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
@@ -728,7 +735,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -791,7 +798,10 @@ class ProviderSetupViewModel @Inject constructor(
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
                     existingProviderId = existingId
                 ),
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
+                onProgress = { progress ->
+                    val text = ProviderSetupProgressMessages.format(appContext, progress)
+                    _uiState.update { it.copy(syncProgress = text) }
+                }
             )) {
                 is ValidateAndAddProviderResult.Success -> {
                     // Only prompt to attach to the active combined profile for newly created
@@ -850,7 +860,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -907,7 +917,10 @@ class ProviderSetupViewModel @Inject constructor(
                     name = name,
                     existingProviderId = existingId
                 ),
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
+                onProgress = { progress ->
+                    val text = ProviderSetupProgressMessages.format(appContext, progress)
+                    _uiState.update { it.copy(syncProgress = text) }
+                }
             )) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
@@ -938,7 +951,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -996,7 +1009,10 @@ class ProviderSetupViewModel @Inject constructor(
                         it.copy(jellyfinQuickConnectCode = code, syncProgress = appContext.getString(R.string.setup_jellyfin_waiting_approval), isLoading = false)
                     }
                 },
-                onProgress = { msg -> _uiState.update { it.copy(syncProgress = msg) } }
+                onProgress = { progress ->
+                    val text = ProviderSetupProgressMessages.format(appContext, progress)
+                    _uiState.update { it.copy(syncProgress = text) }
+                }
             )) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
@@ -1027,7 +1043,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.ValidationError -> {
                     _uiState.update {
-                        it.copy(isLoading = false, validationError = result.message, error = null, syncProgress = null)
+                        it.copy(isLoading = false, validationError = ProviderInputMessages.format(appContext, result), error = null, syncProgress = null)
                     }
                 }
                 is ValidateAndAddProviderResult.TransportConsentRequired,
@@ -1102,7 +1118,7 @@ class ProviderSetupViewModel @Inject constructor(
                     is InspectBackupResult.Error -> state.copy(
                         syncProgress = null,
                         pendingDriveCredentials = null,
-                        error = appContext.getString(R.string.setup_import_failed, result.message)
+                        error = appContext.getString(R.string.setup_import_failed, BackupImportMessages.issue(appContext, result.issue))
                     )
 
                     is InspectBackupResult.Success -> state.copy(
@@ -1122,7 +1138,10 @@ class ProviderSetupViewModel @Inject constructor(
                 backupPreview = null,
                 pendingBackupUri = null,
                 backupImportPlan = BackupImportPlan(),
-                pendingDriveCredentials = null
+                pendingDriveCredentials = null,
+                backupPinPromptVisible = false,
+                backupPinRejected = false,
+                backupPinLockoutRemainingMs = 0L
             )
         }
     }
@@ -1159,7 +1178,48 @@ class ProviderSetupViewModel @Inject constructor(
         _uiState.update { it.copy(backupImportPlan = it.backupImportPlan.copy(importStremioAddons = enabled)) }
     }
 
-    fun confirmBackupImport() {
+    /**
+     * Confirms the pending import. When the device has a parental PIN and the plan includes
+     * Preferences, the import (which could replace or remove that PIN) needs the current PIN:
+     * the first call without [pin] opens the PIN prompt, and a wrong or locked-out PIN keeps it
+     * open with an error.
+     */
+    fun confirmBackupImport(pin: String? = null) {
+        val state = _uiState.value
+        if (state.isImportingBackup || state.pendingBackupUri == null) return
+        if (!state.backupImportPlan.importPreferences) {
+            startBackupImport(parentalVerified = false)
+            return
+        }
+        viewModelScope.launch {
+            if (!settingsPreferences.hasParentalPin.first()) {
+                startBackupImport(parentalVerified = false)
+                return@launch
+            }
+            if (pin == null) {
+                _uiState.update { it.copy(backupPinPromptVisible = true, backupPinRejected = false, backupPinLockoutRemainingMs = 0L) }
+                return@launch
+            }
+            if (settingsPreferences.verifyParentalPin(pin)) {
+                _uiState.update { it.copy(backupPinPromptVisible = false, backupPinRejected = false, backupPinLockoutRemainingMs = 0L) }
+                startBackupImport(parentalVerified = true)
+            } else {
+                _uiState.update {
+                    it.copy(
+                        backupPinPromptVisible = true,
+                        backupPinRejected = true,
+                        backupPinLockoutRemainingMs = settingsPreferences.parentalPinLockoutRemainingMs()
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissBackupPinPrompt() {
+        _uiState.update { it.copy(backupPinPromptVisible = false, backupPinRejected = false, backupPinLockoutRemainingMs = 0L) }
+    }
+
+    private fun startBackupImport(parentalVerified: Boolean) {
         var capturedUri: String? = null
         var capturedPlan: BackupImportPlan? = null
         _uiState.update { state ->
@@ -1172,7 +1232,7 @@ class ProviderSetupViewModel @Inject constructor(
                 return@update state.copy(error = appContext.getString(R.string.setup_import_select_section))
             }
             capturedUri = state.pendingBackupUri
-            capturedPlan = plan
+            capturedPlan = plan.copy(parentalVerified = parentalVerified)
             state.copy(
                 isImportingBackup = true,
                 syncProgress = null,
@@ -1206,11 +1266,11 @@ class ProviderSetupViewModel @Inject constructor(
                     backupImportPlan = if (completed) BackupImportPlan() else state.backupImportPlan,
                     backupImportSuccess = hasProviders,
                     error = if (result is ImportBackupResult.Error) {
-                        appContext.getString(R.string.setup_import_failed, result.message)
+                        appContext.getString(R.string.setup_import_failed, BackupImportMessages.issue(appContext, result.issue))
                     } else if (!completed) {
                         // PARTIAL / FAILED_BEFORE_COMMIT: stay on this screen with the preview and
                         // pending Drive credentials kept so the user can retry the restore.
-                        (result as ImportBackupResult.Success).importedSummary
+                        BackupImportSummaryFormatter.format(appContext, (result as ImportBackupResult.Success).result)
                     } else if (!hasProviders) {
                         appContext.getString(R.string.setup_import_no_providers)
                     } else {
@@ -1294,6 +1354,9 @@ data class ProviderSetupState(
     val pendingCombinedAttachProfileId: Long? = null,
     val pendingCombinedAttachProfileName: String? = null,
     val isImportingBackup: Boolean = false,
+    val backupPinPromptVisible: Boolean = false,
+    val backupPinRejected: Boolean = false,
+    val backupPinLockoutRemainingMs: Long = 0L,
     val backupPreview: BackupPreview? = null,
     val pendingBackupUri: String? = null,
     val backupImportPlan: BackupImportPlan = BackupImportPlan(),

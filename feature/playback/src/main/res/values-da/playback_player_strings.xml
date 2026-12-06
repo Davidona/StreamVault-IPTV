@@ -409,4 +409,6 @@
     <string name="player_season_label">Sæson %1$d</string>
     <string name="player_episode_label">Afsnit %1$d</string>
     <string name="player_vod_ends_at">Slutter kl. %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s er planlagt, men Android starter muligvis optagelsen et par minutter for sent. Tillad alarmer og påmindelser for præcis timing.</string>
+    <string name="player_allow_exact_alarms_action">Tillad præcis timing</string>
 </resources>

@@ -425,4 +425,17 @@
     <string name="live_sports_session_stage">Етап %1$d</string>
     <string name="live_sports_session_group_stage">Груповий етап</string>
     <string name="live_epg_playlist_source_name">Телегід плейлиста %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d збіг</item>
+        <item quantity="few">%1$d збіги</item>
+        <item quantity="many">%1$d збігів</item>
+        <item quantity="other">%1$d збігу</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d канал</item>
+        <item quantity="few">%1$d канали</item>
+        <item quantity="many">%1$d каналів</item>
+        <item quantity="other">%1$d каналу</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Запис конфліктує з наявним записом</string>
 </resources>

@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM sağlama işlemi başarısız oldu.</string>
     <string name="player_error_drm_generic">DRM hatası. Bu içerik bir lisans gerektirebilir.</string>
     <string name="player_error_no_audio_decoder">Bu yayın (%1$s) için uyumlu bir ses kod çözücü yok. Ses kodeği bu cihazda desteklenmiyor.</string>
+    <string name="player_error_drm_keys_missing">DRM anahtarları eksik. Bu yayın şifrelidir ve bu cihazda çözülemez.</string>
+    <string name="player_error_no_video_decoder">Bu yayın için uyumlu bir video kod çözücü yok (%1$s). Video codec bileşeni bu cihazda desteklenmiyor.</string>
     <string name="player_error_video_stalled">Video oynatma takıldı. Başka bir yayın deneyin.</string>
     <string name="player_error_video_stalled_deferred">Video oynatma takıldı. Sağlayıcıya yeni bir bağlantı açmamak için otomatik kurtarma denenmedi.</string>
     <string name="player_error_video_stalled_device">Video oynatma bu cihazda takıldı. Başka bir yayın deneyin veya tanılamayı açın.</string>

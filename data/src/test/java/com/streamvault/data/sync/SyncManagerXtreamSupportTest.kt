@@ -32,8 +32,7 @@ class SyncManagerXtreamSupportTest {
         sanitizeThrowableMessage = { it?.message.orEmpty() },
         progress = { _, _, _ -> },
         movieRequestTimeoutMillis = 60_000L,
-        seriesRequestTimeoutMillis = 60_000L,
-        recoveryAbortWarningSuffix = "aborted"
+        seriesRequestTimeoutMillis = 60_000L
     )
 
     @Test

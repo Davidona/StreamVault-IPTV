@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">소스 선택</string>
     <string name="tv_input_setup_source_current">현재</string>
     <string name="tv_input_setup_done">완료</string>
+    <string name="external_link_other_provider_named">이 항목은 %1$s의 항목입니다. 계속하려면 해당 제공자로 전환하세요.</string>
+    <string name="external_link_other_provider">이 항목은 다른 제공자의 항목입니다. 계속하려면 해당 제공자로 전환하세요.</string>
 </resources>

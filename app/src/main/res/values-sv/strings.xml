@@ -344,4 +344,6 @@
     <string name="tv_input_setup_choose_source_title">Välj en källa</string>
     <string name="tv_input_setup_source_current">Nuvarande</string>
     <string name="tv_input_setup_done">Klart</string>
+    <string name="external_link_other_provider_named">Det här objektet kommer från %1$s. Byt till den leverantören för att fortsätta.</string>
+    <string name="external_link_other_provider">Det här objektet tillhör en annan leverantör. Byt till den leverantören för att fortsätta.</string>
 </resources>

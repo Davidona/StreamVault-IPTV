@@ -166,7 +166,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
 
     override suspend fun markAsWatched(history: PlaybackHistory): Result<Unit> {
         return try {
-            if (isIncognito.value) {
+            if (preferencesRepository.isIncognitoMode.first()) {
                 return Result.success(Unit)
             }
 
@@ -231,7 +231,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
 
     override suspend fun recordPlayback(history: PlaybackHistory): Result<Unit> {
         return try {
-            if (isIncognito.value) {
+            if (preferencesRepository.isIncognitoMode.first()) {
                 return Result.success(Unit)
             }
 
@@ -267,7 +267,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
 
     override suspend fun updateResumePosition(history: PlaybackHistory): Result<Unit> {
         return try {
-            if (isIncognito.value) {
+            if (preferencesRepository.isIncognitoMode.first()) {
                 return Result.success(Unit)
             }
 

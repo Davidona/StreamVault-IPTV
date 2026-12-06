@@ -425,4 +425,13 @@
     <string name="live_sports_session_stage">चरण %1$d</string>
     <string name="live_sports_session_group_stage">ग्रुप चरण</string>
     <string name="live_epg_playlist_source_name">प्लेलिस्ट गाइड %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d मिलान</item>
+        <item quantity="other">%1$d मिलान</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d चैनल</item>
+        <item quantity="other">%1$d चैनल</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">यह रिकॉर्डिंग मौजूदा रिकॉर्डिंग से टकराती है</string>
 </resources>

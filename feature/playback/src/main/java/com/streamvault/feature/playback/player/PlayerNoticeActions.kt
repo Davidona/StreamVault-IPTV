@@ -1,11 +1,32 @@
 package com.streamvault.feature.playback.player
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/**
+ * Opens the system "Alarms & reminders" page for this app. TV builds often lack that page, so
+ * it falls back to the app details screen, and a missing settings UI is never fatal.
+ */
+internal fun openExactAlarmSettings(context: Context) {
+    val packageUri = Uri.fromParts("package", context.packageName, null)
+    val candidates = buildList {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri))
+        }
+        add(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
+    }
+    val intent = candidates.firstOrNull { it.resolveActivity(context.packageManager) != null } ?: return
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
 
 fun PlayerViewModel.dismissPlayerNotice() {
     playerNoticeHideJob?.cancel()
@@ -36,6 +57,10 @@ fun PlayerViewModel.runPlayerNoticeAction(action: PlayerNoticeAction) {
         PlayerNoticeAction.OPEN_GUIDE -> {
             appendRecoveryAction("Opened guide from recovery")
             openEpgOverlay()
+        }
+        PlayerNoticeAction.ALLOW_EXACT_ALARMS -> {
+            appendRecoveryAction("Opened exact alarm settings")
+            openExactAlarmSettings(appContext)
         }
     }
     dismissPlayerNotice()

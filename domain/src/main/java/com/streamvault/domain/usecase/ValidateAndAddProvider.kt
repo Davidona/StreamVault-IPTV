@@ -9,6 +9,10 @@ import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.provider.ProviderInputError
+import com.streamvault.domain.provider.ProviderInputIssue
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.findProviderInputError
 import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
@@ -26,8 +30,7 @@ import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StalkerDeviceIdentity
 import com.streamvault.domain.model.JellyfinConfig
 import java.net.URI
-import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
+import com.streamvault.domain.util.XtreamPlaylistLink
 import javax.inject.Inject
 
 data class XtreamProviderSetupCommand(
@@ -103,7 +106,14 @@ data class JellyfinQuickConnectProviderSetupCommand(
 sealed class ValidateAndAddProviderResult {
     data class Success(val provider: Provider) : ValidateAndAddProviderResult()
     data class SavedWithWarning(val provider: Provider, val warning: String) : ValidateAndAddProviderResult()
-    data class ValidationError(val message: String) : ValidateAndAddProviderResult()
+    /**
+     * [error] is the typed reason and is what the UI must localize; [message] is English
+     * diagnostic text. [error] is null only when a custom validator supplied no typed reason.
+     */
+    data class ValidationError(
+        val message: String,
+        val error: ProviderInputError? = null
+    ) : ValidateAndAddProviderResult()
     data class TransportConsentRequired(
         val challenge: StalkerTransportChallenge
     ) : ValidateAndAddProviderResult()
@@ -143,7 +153,7 @@ class ValidateAndAddProvider @Inject constructor(
                 httpHeaders = command.httpHeaders
             )
         ) {
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(result.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(result.message, result.exception.findProviderInputError())
             else -> null
         }
     }
@@ -162,7 +172,7 @@ class ValidateAndAddProvider @Inject constructor(
                 httpHeaders = command.httpHeaders
             )
         ) {
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(result.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(result.message, result.exception.findProviderInputError())
             else -> null
         }
     }
@@ -194,14 +204,14 @@ class ValidateAndAddProvider @Inject constructor(
                 stalkerAdvancedOptionsJson = command.stalkerAdvancedOptionsJson
             )
         ) {
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(result.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(result.message, result.exception.findProviderInputError())
             else -> null
         }
     }
 
     suspend fun loginXtream(
         command: XtreamProviderSetupCommand,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): ValidateAndAddProviderResult {
         return when (
             val validated = providerSetupInputValidator.validateXtream(
@@ -234,14 +244,14 @@ class ValidateAndAddProvider @Inject constructor(
                 onProgress = onProgress
             ).toUseCaseResult()
 
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
         }
     }
 
     suspend fun addM3u(
         command: M3uProviderSetupCommand,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): ValidateAndAddProviderResult {
         return when (
             val validated = providerSetupInputValidator.validateM3u(
@@ -255,7 +265,7 @@ class ValidateAndAddProvider @Inject constructor(
                 val validatedInput = validated.data
                 when (val parsedStalker = parseStalkerPlaylistUrl(validatedInput.url)) {
                     is ParsedStalkerUrlResult.ValidationError ->
-                        return ValidateAndAddProviderResult.ValidationError(parsedStalker.message)
+                        return ValidateAndAddProviderResult.ValidationError(parsedStalker.error.englishMessage, parsedStalker.error)
 
                     is ParsedStalkerUrlResult.Success -> return loginStalker(
                         StalkerProviderSetupCommand(
@@ -277,7 +287,7 @@ class ValidateAndAddProvider @Inject constructor(
                 }
                 when (val parsedXtream = parseXtreamPlaylistUrl(validatedInput.url)) {
                     is ParsedXtreamPlaylistUrlResult.ValidationError ->
-                        ValidateAndAddProviderResult.ValidationError(parsedXtream.message)
+                        ValidateAndAddProviderResult.ValidationError(parsedXtream.error.englishMessage, parsedXtream.error)
 
                     is ParsedXtreamPlaylistUrlResult.Success -> {
                         providerRepository.setupProvider(
@@ -323,14 +333,14 @@ class ValidateAndAddProvider @Inject constructor(
                 }
             }
 
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
         }
     }
 
     suspend fun loginStalker(
         command: StalkerProviderSetupCommand,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): ValidateAndAddProviderResult = loginStalker(
         command = command,
         onProgress = onProgress,
@@ -339,7 +349,7 @@ class ValidateAndAddProvider @Inject constructor(
 
     private suspend fun loginStalker(
         command: StalkerProviderSetupCommand,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         transportGrantAttempts: Int
     ): ValidateAndAddProviderResult {
         return when (
@@ -425,14 +435,14 @@ class ValidateAndAddProvider @Inject constructor(
                 }
             }
 
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
         }
     }
 
     suspend fun loginJellyfin(
         command: JellyfinProviderSetupCommand,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): ValidateAndAddProviderResult {
         return when (
             val validated = providerSetupInputValidator.validateJellyfin(
@@ -456,7 +466,7 @@ class ValidateAndAddProvider @Inject constructor(
                 onProgress = onProgress
             ).toUseCaseResult()
 
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
         }
     }
@@ -464,7 +474,7 @@ class ValidateAndAddProvider @Inject constructor(
     suspend fun loginJellyfinQuickConnect(
         command: JellyfinQuickConnectProviderSetupCommand,
         onCode: ((String) -> Unit)? = null,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): ValidateAndAddProviderResult {
         return when (
             val validated = providerSetupInputValidator.validateJellyfinQuickConnect(
@@ -482,7 +492,7 @@ class ValidateAndAddProvider @Inject constructor(
                 onCode = onCode
             ).toUseCaseResult()
 
-            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message)
+            is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
         }
     }
@@ -524,7 +534,7 @@ class ValidateAndAddProvider @Inject constructor(
 
     private sealed interface ParsedXtreamPlaylistUrlResult {
         data object NotXtreamPlaylist : ParsedXtreamPlaylistUrlResult
-        data class ValidationError(val message: String) : ParsedXtreamPlaylistUrlResult
+        data class ValidationError(val error: ProviderInputError) : ParsedXtreamPlaylistUrlResult
         data class Success(
             val serverUrl: String,
             val username: String,
@@ -535,7 +545,7 @@ class ValidateAndAddProvider @Inject constructor(
 
     private sealed interface ParsedStalkerUrlResult {
         data object NotStalkerUrl : ParsedStalkerUrlResult
-        data class ValidationError(val message: String) : ParsedStalkerUrlResult
+        data class ValidationError(val error: ProviderInputError) : ParsedStalkerUrlResult
         data class Success(val portalUrl: String, val macAddress: String) : ParsedStalkerUrlResult
     }
 
@@ -573,10 +583,10 @@ class ValidateAndAddProvider @Inject constructor(
 
         val validatedMacAddress = macAddress?.takeIf(STALKER_MAC_ADDRESS::matches)
             ?: return ParsedStalkerUrlResult.ValidationError(
-                "Stalker URL must include a valid MAC address."
+                ProviderInputError(ProviderInputIssue.STALKER_URL_MAC_INVALID)
             )
         val host = uri.host?.takeIf { it.isNotBlank() }
-            ?: return ParsedStalkerUrlResult.ValidationError("Stalker URL must include a host.")
+            ?: return ParsedStalkerUrlResult.ValidationError(ProviderInputError(ProviderInputIssue.STALKER_URL_HOST))
         val portalPath = when {
             path.endsWith("/get.php") -> uri.path.orEmpty().dropLast("/get.php".length).trimEnd('/')
             path.endsWith("/play/live.php") -> uri.path.orEmpty().dropLast("/play/live.php".length).trimEnd('/')
@@ -600,8 +610,7 @@ class ValidateAndAddProvider @Inject constructor(
         val scheme = uri.scheme?.lowercase() ?: return ParsedXtreamPlaylistUrlResult.NotXtreamPlaylist
         if (scheme != "http" && scheme != "https") return ParsedXtreamPlaylistUrlResult.NotXtreamPlaylist
 
-        val normalizedPath = uri.path.orEmpty().lowercase()
-        if (!normalizedPath.endsWith("/get.php")) return ParsedXtreamPlaylistUrlResult.NotXtreamPlaylist
+        if (!XtreamPlaylistLink.isGetPhpPath(uri)) return ParsedXtreamPlaylistUrlResult.NotXtreamPlaylist
 
         val query = parseQueryParameters(uri.rawQuery)
         val username = query["username"]?.takeIf { it.isNotBlank() }
@@ -613,20 +622,20 @@ class ValidateAndAddProvider @Inject constructor(
         if (type != "m3u" && type != "m3u_plus") return ParsedXtreamPlaylistUrlResult.NotXtreamPlaylist
 
         if (username.length > MAX_XTREAM_PLAYLIST_USERNAME_LENGTH) {
-            return ParsedXtreamPlaylistUrlResult.ValidationError("Playlist username is too long.")
+            return ParsedXtreamPlaylistUrlResult.ValidationError(ProviderInputError(ProviderInputIssue.PLAYLIST_USERNAME_TOO_LONG))
         }
         if (password.length > MAX_XTREAM_PLAYLIST_PASSWORD_LENGTH) {
-            return ParsedXtreamPlaylistUrlResult.ValidationError("Playlist password is too long.")
+            return ParsedXtreamPlaylistUrlResult.ValidationError(ProviderInputError(ProviderInputIssue.PLAYLIST_PASSWORD_TOO_LONG))
         }
 
         if (!uri.userInfo.isNullOrBlank()) {
             return ParsedXtreamPlaylistUrlResult.ValidationError(
-                "Playlist sources must not include embedded credentials in the URL authority."
+                ProviderInputError(ProviderInputIssue.PLAYLIST_URL_CREDENTIALS)
             )
         }
 
         val host = uri.host?.takeIf { it.isNotBlank() }
-            ?: return ParsedXtreamPlaylistUrlResult.ValidationError("Playlist sources must include a host.")
+            ?: return ParsedXtreamPlaylistUrlResult.ValidationError(ProviderInputError(ProviderInputIssue.PLAYLIST_URL_HOST))
         val authority = buildString {
             append(host.asXtreamServerHost())
             if (uri.port != -1) {
@@ -635,7 +644,7 @@ class ValidateAndAddProvider @Inject constructor(
             }
         }
         return ParsedXtreamPlaylistUrlResult.Success(
-            serverUrl = "$scheme://$authority",
+            serverUrl = "$scheme://$authority${XtreamPlaylistLink.pathPrefix(uri)}",
             username = username,
             password = password,
             preferredLiveStreamFormat = when (query["output"]?.lowercase()) {
@@ -646,21 +655,8 @@ class ValidateAndAddProvider @Inject constructor(
         )
     }
 
-    private fun parseQueryParameters(rawQuery: String?): Map<String, String> {
-        if (rawQuery.isNullOrBlank()) return emptyMap()
-        return rawQuery.split('&')
-            .mapNotNull { part ->
-                val key = part.substringBefore('=', "")
-                    .takeIf { it.isNotBlank() }
-                    ?: return@mapNotNull null
-                val value = part.substringAfter('=', "")
-                decodeQueryComponent(key) to decodeQueryComponent(value)
-            }
-            .toMap()
-    }
-
-    private fun decodeQueryComponent(value: String): String =
-        URLDecoder.decode(value, StandardCharsets.UTF_8.name())
+    private fun parseQueryParameters(rawQuery: String?): Map<String, String> =
+        XtreamPlaylistLink.parseQuery(rawQuery)
 
     private fun String.asXtreamServerHost(): String =
         if (contains(':') && !startsWith("[")) "[$this]" else this

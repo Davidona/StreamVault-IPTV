@@ -19,6 +19,7 @@ import com.streamvault.domain.settings.PlaybackQualityProfile
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.SettingsOperations
+import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.domain.settings.SettingsXtreamIndexJob
 import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.manager.BackupConflictStrategy
@@ -190,7 +191,9 @@ class SettingsViewModel @Inject constructor(
         uiState = _uiState,
         appContext = appContext,
         stremioAddonSectionLabel = { appContext.getString(R.string.settings_backup_section_stremio_addons) },
-        loadRestoreProviders = { providerRepository.getProviders().first() }
+        loadRestoreProviders = { providerRepository.getProviders().first() },
+        hasParentalPin = { preferencesRepository.hasParentalPin.first() },
+        verifyParentalPin = { preferencesRepository.verifyParentalPin(it) }
     )
     private val driveBackupActions = SettingsDriveBackupActions(
         driveManager = driveBackupSyncManager,
@@ -362,7 +365,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private var previousIndexWarnings = emptySet<String>()
+    private var previousIndexWarnings = emptySet<SettingsSyncWarning>()
 
     private fun registerXtreamIndexJobObserver() {
         viewModelScope.launch {
@@ -370,7 +373,7 @@ class SettingsViewModel @Inject constructor(
                 val jobWarningsByProvider = jobs
                     .groupBy { it.providerId }
                     .mapValues { (_, providerJobs) ->
-                        providerJobs.mapNotNull { job -> job.toSettingsWarningMessage() }
+                        providerJobs.mapNotNull { job -> job.toSettingsWarning() }
                     }
                     .filterValues { it.isNotEmpty() }
                 val outdatedWarnings = previousIndexWarnings
@@ -378,23 +381,23 @@ class SettingsViewModel @Inject constructor(
 
                 _uiState.update { state ->
                     val providerIds = state.providers.map { it.id }.toSet()
-                    val completedLabelsByProvider = jobs
+                    val completedSectionsByProvider = jobs
                         .filter { it.state in setOf("SUCCESS", "COMPLETE") }
                         .groupBy { it.providerId }
                         .mapValues { (_, providerJobs) -> providerJobs.mapNotNull { job ->
                             when (job.section) {
-                                "MOVIE" -> ProviderSyncSelection.MOVIES
-                                "SERIES" -> ProviderSyncSelection.SERIES
-                                "EPG" -> ProviderSyncSelection.EPG
+                                "MOVIE" -> SettingsSyncSection.MOVIES
+                                "SERIES" -> SettingsSyncSection.SERIES
+                                "EPG" -> SettingsSyncSection.EPG
                                 else -> null
-                            }?.label(appContext)
+                            }
                         } }
                     val preservedWarnings = state.syncWarningsByProvider
                         .filterKeys { it in providerIds }
                         .mapValues { (providerId, warnings) ->
                             warnings.filterNot { warning ->
                                 warning in outdatedWarnings ||
-                                    completedLabelsByProvider[providerId].orEmpty().any { warning.startsWith("$it:") }
+                                    warning.section in completedSectionsByProvider[providerId].orEmpty()
                             }
                         }
                         .filterValues { it.isNotEmpty() }
@@ -455,20 +458,20 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun SettingsXtreamIndexJob.toSettingsWarningMessage(): String? {
-        val label = when (section) {
-            "LIVE" -> appContext.getString(R.string.settings_sync_option_tv)
-            "MOVIE" -> appContext.getString(R.string.settings_sync_option_movies)
-            "SERIES" -> appContext.getString(R.string.settings_sync_option_series)
-            "EPG" -> appContext.getString(R.string.settings_sync_option_epg)
+    private fun SettingsXtreamIndexJob.toSettingsWarning(): SettingsSyncWarning? {
+        val warningSection = when (section) {
+            "LIVE" -> SettingsSyncSection.LIVE
+            "MOVIE" -> SettingsSyncSection.MOVIES
+            "SERIES" -> SettingsSyncSection.SERIES
+            "EPG" -> SettingsSyncSection.EPG
             else -> return null
         }
-        val message = when (state) {
-            "PARTIAL", "TRUNCATED" -> appContext.getString(R.string.settings_sync_incomplete)
-            "FAILED", "FAILED_RETRYABLE", "FAILED_PERMANENT" -> appContext.getString(R.string.settings_auto_sync_status_failed)
-            else -> null
+        val kind = when (state) {
+            "PARTIAL", "TRUNCATED" -> SettingsSyncWarningKind.INCOMPLETE
+            "FAILED", "FAILED_RETRYABLE", "FAILED_PERMANENT" -> SettingsSyncWarningKind.FAILED
+            else -> return null
         }
-        return message?.let { appContext.getString(R.string.settings_sync_index_progress, label, it) }
+        return SettingsSyncWarning(warningSection, kind)
     }
 
     fun setActiveProvider(providerId: Long) {
@@ -600,6 +603,8 @@ class SettingsViewModel @Inject constructor(
     fun setParentalControlLevel(level: Int) {
         viewModelScope.launch {
             preferencesRepository.setParentalControlLevel(level)
+            // A new level must take effect at once, so earlier PIN unlocks no longer apply.
+            parentalControlManager.clearUnlockedCategories()
         }
     }
 
@@ -1556,8 +1561,10 @@ class SettingsViewModel @Inject constructor(
         backupActions.setImportStremioAddons(enabled)
     }
 
-    fun confirmBackupImport() {
-        backupActions.confirmBackupImport(viewModelScope) {
+    fun backupImportRequiresPin(): Boolean = backupActions.importRequiresPin()
+
+    fun confirmBackupImport(pin: String? = null, onPinRejected: (() -> Unit)? = null) {
+        backupActions.confirmBackupImport(viewModelScope, pin, onPinRejected) {
             driveBackupActions.applyPendingCredentials(viewModelScope)
         }
     }

@@ -38,6 +38,8 @@ data class StremioCatalogRowState(
     val addonUpdatedAt: Long,
     val catalog: StremioCatalogRef,
     val metas: List<StremioMetaPreview> = emptyList(),
+    /** Items withheld because their own id/name/genres are parentally locked; shown again once unlocked. */
+    val withheldMetas: List<StremioMetaPreview> = emptyList(),
     val extraValues: Map<String, List<String>> = emptyMap(),
     val loadedExtraValues: Map<String, List<String>> = emptyMap(),
     val search: String = "",
@@ -115,11 +117,20 @@ class StremioCatalogBrowseViewModel @Inject constructor(
     private val unlockedCatalogKeys = mutableSetOf<StremioCatalogRowKey>()
     private val unlockedGenreKeys = mutableSetOf<Pair<StremioCatalogRowKey, String>>()
     private var currentParentalState = StremioCatalogParentalState()
+    private var seenRelockGeneration = parentalAccess.relockGeneration.value
     init {
         viewModelScope.launch {
-            combine(repository.observeAddons(), parentalAccess.state) { addons, parental ->
-                addons to parental
-            }.collectLatest { (addons, parental) -> refreshRows(addons, parental) }
+            combine(repository.observeAddons(), parentalAccess.state, parentalAccess.relockGeneration) { addons, parental, generation ->
+                Triple(addons, parental, generation)
+            }.collectLatest { (addons, parental, generation) ->
+                if (generation != seenRelockGeneration) {
+                    // Every PIN unlock was dropped: local unlocks must not keep granting access.
+                    seenRelockGeneration = generation
+                    unlockedCatalogKeys.clear()
+                    unlockedGenreKeys.clear()
+                }
+                refreshRows(addons, parental)
+            }
         }
     }
 
@@ -162,6 +173,7 @@ class StremioCatalogBrowseViewModel @Inject constructor(
                                     addonUpdatedAt = addon.updatedAt,
                                     catalog = catalog,
                                     metas = emptyList(),
+                                    withheldMetas = emptyList(),
                                     loadedSearch = null,
                                     loadedGenre = null,
                                     loading = false,
@@ -202,6 +214,8 @@ class StremioCatalogBrowseViewModel @Inject constructor(
                         access.locked && !isGenreRuntimeUnlocked(key, genre)
                     }
                     val clearResults = isCatalogLocked || clearHiddenGenre || selectedGenreLocked
+                    val (visibleMetas, withheldMetas) = (row.metas + row.withheldMetas)
+                        .partition { isItemAllowed(key, it, parental) }
                     if (clearResults) parentalClearedKeys += key
                     val updatedGenre = if (clearHiddenGenre) "" else row.genre
                     val updatedRow = row.copy(
@@ -213,7 +227,8 @@ class StremioCatalogBrowseViewModel @Inject constructor(
                         lockedGenreCategoryIds = lockedGenreAccess
                             .mapValues { (_, access) -> access.protectedCategoryIds },
                         selectedGenreLocked = selectedGenreLocked,
-                        metas = if (clearResults) emptyList() else row.metas,
+                        metas = if (clearResults) emptyList() else visibleMetas,
+                        withheldMetas = if (clearResults) emptyList() else withheldMetas,
                         loadedSearch = if (clearResults) null else row.loadedSearch,
                         loadedGenre = if (clearResults) null else row.loadedGenre,
                         loading = if (clearResults) false else row.loading,
@@ -356,6 +371,25 @@ class StremioCatalogBrowseViewModel @Inject constructor(
         )
     }
 
+    /**
+     * Per-item parental check, as the Library does: an item whose own id/name or any of its genres
+     * is hidden or still locked is withheld even inside an unprotected catalog.
+     */
+    private fun isItemAllowed(
+        key: StremioCatalogRowKey,
+        meta: StremioMetaPreview,
+        parental: StremioCatalogParentalState
+    ): Boolean {
+        if (key in unlockedCatalogKeys) return true
+        val ref = StremioCatalogRef(meta.type, meta.id, meta.name)
+        val own = parental.accessFor(ref)
+        if (own.hidden || own.locked) return false
+        return meta.genres.none { genre ->
+            val access = parental.accessForGenre(ref, genre)
+            access.hidden || (access.locked && !isGenreRuntimeUnlocked(key, genre))
+        }
+    }
+
     private fun isGenreRuntimeUnlocked(key: StremioCatalogRowKey, genre: String): Boolean =
         (key to normalizeCategoryName(genre)) in unlockedGenreKeys
 
@@ -398,6 +432,7 @@ class StremioCatalogBrowseViewModel @Inject constructor(
                     selectedGenreLocked = true,
                     lockedGenreCategoryIds = it.lockedGenreCategoryIds + (normalizedGenre to locked.values.flatMap { it.protectedCategoryIds }.toSet()),
                     metas = emptyList(),
+                    withheldMetas = emptyList(),
                     loadedSearch = null,
                     loadedGenre = null,
                     loading = false,
@@ -456,6 +491,7 @@ class StremioCatalogBrowseViewModel @Inject constructor(
             updateRow(key) {
                 it.copy(
                     metas = if (rowCanRequest(it)) it.metas else emptyList(),
+                    withheldMetas = if (rowCanRequest(it)) it.withheldMetas else emptyList(),
                     loading = rowCanRequest(it),
                     loadingMore = false,
                     nextSkip = 0,
@@ -561,9 +597,12 @@ class StremioCatalogBrowseViewModel @Inject constructor(
         val seen = seenPageFingerprints.getOrPut(key) { mutableSetOf() }
         val repeated = !seen.add(fingerprint)
         val current = _state.value.rows.firstOrNull { it.key == key } ?: return
-        val known = if (reset) emptySet() else current.metas.mapTo(mutableSetOf()) { it.type.typeName to it.id }
-        val uniqueNew = page.metas.distinctBy { it.type.typeName to it.id }
+        val known = if (reset) emptySet() else {
+            (current.metas + current.withheldMetas).mapTo(mutableSetOf()) { it.type.typeName to it.id }
+        }
+        val (uniqueNew, newWithheld) = page.metas.distinctBy { it.type.typeName to it.id }
             .filterNot { (it.type.typeName to it.id) in known }
+            .partition { isItemAllowed(key, it, currentParentalState) }
         val nextSkip = skip + page.rawItemCount
         val rawHasMore = page.hasMore ?: (page.rawItemCount >= PAGE_SIZE)
         val canLoadMore = requestedRow.supportsSkip && rawHasMore && page.rawItemCount > 0 &&
@@ -571,6 +610,7 @@ class StremioCatalogBrowseViewModel @Inject constructor(
         updateRow(key) {
             it.copy(
                 metas = if (reset) uniqueNew else it.metas + uniqueNew,
+                withheldMetas = if (reset) newWithheld else it.withheldMetas + newWithheld,
                 loadedSearch = requestedRow.search.trim(),
                 loadedGenre = requestedRow.genre.trim(),
                 loadedExtraValues = requestedRow.extraValues,

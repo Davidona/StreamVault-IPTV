@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Registrazione interrotta in anticipo: %1$s</string>
     <string name="recording_time_limit_body_kept">È stato raggiunto il limite giornaliero di Android di 6 ore per la registrazione in background. La parte registrata finora è stata conservata.</string>
     <string name="recording_time_limit_body_empty">Il limite giornaliero di Android di 6 ore per la registrazione in background è stato raggiunto prima che venisse registrato qualcosa.</string>
+    <string name="sync_notification_channel_name">Sincronizzazione in background</string>
+    <string name="sync_notification_catalog_title">Aggiornamento di canali e playlist</string>
+    <string name="sync_notification_guide_title">Aggiornamento della guida TV</string>
 </resources>

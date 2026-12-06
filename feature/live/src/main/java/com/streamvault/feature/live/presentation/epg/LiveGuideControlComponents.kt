@@ -25,6 +25,12 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.BrowseFocusSpec
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.layout.size
+import androidx.tv.material3.Icon
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
@@ -206,22 +212,25 @@ fun LiveGuideDayRow(
                 TvClickableSurface(
                     onClick = { onDaySelected(dayStart) },
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = if (isSelected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight,
-                        contentColor = if (isSelected) Primary else OnSurface,
-                        focusedContentColor = OnSurface
+                        containerColor = if (isSelected) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
+                        focusedContainerColor = BrowseColors.SurfaceAccent,
+                        contentColor = if (isSelected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary,
+                        focusedContentColor = BrowseColors.TextPrimary
                     ),
                     shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
                     border = ClickableSurfaceDefaults.border(
                         focusedBorder = Border(
-                            border = BorderStroke(2.dp, FocusBorder),
+                            border = BorderStroke(BrowseFocusSpec.BorderWidth, BrowseColors.Focus),
                             shape = BrowseShapes.Control
                         )
                     )
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(text = dayRelativeLabel(dayStart, labels), style = MaterialTheme.typography.labelLarge)
-                        Text(text = dayFormat.format(Date(dayStart)), style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (isSelected) Icon(imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(text = dayRelativeLabel(dayStart, labels), style = MaterialTheme.typography.labelLarge)
+                        }
+                        Text(text = dayFormat.format(Date(dayStart)), style = MaterialTheme.typography.bodySmall, color = if (isSelected) BrowseColors.OnSelectedContainer else BrowseColors.TextSecondary)
                     }
                 }
             }
@@ -243,22 +252,25 @@ fun LiveGuideViewOptionsRow(
                 TvClickableSurface(
                     onClick = onToggleScheduledOnly,
                     colors = ClickableSurfaceDefaults.colors(
-                        containerColor = if (showScheduledOnly) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight,
-                        contentColor = if (showScheduledOnly) Primary else OnSurface,
-                        focusedContentColor = OnSurface
+                        containerColor = if (showScheduledOnly) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
+                        focusedContainerColor = BrowseColors.SurfaceAccent,
+                        contentColor = if (showScheduledOnly) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary,
+                        focusedContentColor = BrowseColors.TextPrimary
                     ),
                     shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
                     border = ClickableSurfaceDefaults.border(
                         focusedBorder = Border(
-                            border = BorderStroke(2.dp, FocusBorder),
+                            border = BorderStroke(BrowseFocusSpec.BorderWidth, BrowseColors.Focus),
                             shape = BrowseShapes.Control
                         )
                     )
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(text = if (showScheduledOnly) labels.scheduledOnlyOn else labels.scheduledOnlyOff, style = MaterialTheme.typography.labelLarge)
-                        Text(text = labels.scheduledOnlyHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (showScheduledOnly) Icon(imageVector = Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(text = if (showScheduledOnly) labels.scheduledOnlyOn else labels.scheduledOnlyOff, style = MaterialTheme.typography.labelLarge)
+                        }
+                        Text(text = labels.scheduledOnlyHint, style = MaterialTheme.typography.bodySmall, color = if (showScheduledOnly) BrowseColors.OnSelectedContainer else BrowseColors.TextSecondary)
                     }
                 }
             }

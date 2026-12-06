@@ -3,6 +3,7 @@ package com.streamvault.feature.live.epg
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.live.presentation.model.guideLookupKey
 import androidx.lifecycle.ViewModel
+import kotlin.coroutines.cancellation.CancellationException
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.LiveCategoryOrder
 import com.streamvault.domain.model.LiveChannelOrder
@@ -41,6 +42,7 @@ import com.streamvault.domain.repository.LiveStreamProgramRequest
 import com.streamvault.domain.repository.LiveChannelOrderSaveResult
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.model.RecordingRecurrence
+import com.streamvault.domain.model.RecordingConflictException
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingRequest
 import com.streamvault.domain.model.Result
@@ -51,6 +53,7 @@ import com.streamvault.domain.usecase.ScheduleRecording
 import com.streamvault.domain.usecase.ScheduleRecordingCommand
 import com.streamvault.data.preferences.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -91,6 +94,7 @@ import com.streamvault.feature.live.presentation.epg.GuideChannelMode
 import com.streamvault.feature.live.presentation.epg.GuideDensity
 import com.streamvault.feature.live.presentation.epg.programReminderDeliveryIssue
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryAccessible
+import com.streamvault.feature.live.presentation.epg.resolveUnlockedCombinedCategoryIds
 import com.streamvault.feature.live.presentation.epg.matchesLiveGuideMetadataSearch
 import com.streamvault.feature.live.presentation.epg.resolveLiveGuideCategorySelection
 import com.streamvault.feature.live.presentation.epg.countMissingLiveGuideEntries
@@ -296,6 +300,7 @@ class EpgViewModel @Inject constructor(
 
     companion object {
         const val MAX_CHANNELS = 60
+        private const val MAX_EXTERNAL_SEARCH_SCOPE_IDS = 2_000
         private const val XTREAM_GUIDE_FALLBACK_CHUNK_SIZE = 12
         private const val MAX_XTREAM_GUIDE_FALLBACK_PROGRAMS = 6
         const val LOOKBACK_MS = 60 * 60 * 1000L
@@ -347,6 +352,12 @@ class EpgViewModel @Inject constructor(
     private val sessionEmptyGuideKeys = mutableSetOf<GuideCacheKey>()
     private val persistedEmptyGuideKeys = mutableMapOf<Long, Map<String, Long>>()
     private var loadMoreJob: Job? = null
+    @Volatile private var emptyFilterPageStreak: Int = 0
+    // Pages of visibleChannels added by a focus jump without programme data, keyed to the
+    // allChannels instance they belong to (a refresh replaces it and resets the bookkeeping).
+    private var gapPagesOwner: List<Channel>? = null
+    private val pendingGapPages = mutableSetOf<Int>()
+    private val inFlightGapPages = mutableSetOf<Int>()
     private var combinedCategoriesById: Map<Long, CombinedCategory> = emptyMap()
     private var previewPlayerEngine: PlayerEngine? = null
     private var previewSessionVersion: Long = 0L
@@ -606,6 +617,13 @@ class EpgViewModel @Inject constructor(
     }
 
     fun unlockCategory(categoryId: Long) {
+        if (_uiState.value.combinedProfileId != null) {
+            // Combined guide: the category id is synthetic, so unlock it for every member provider.
+            combinedCategoriesById[categoryId]?.bindings?.forEach { binding ->
+                parentalControlManager.unlockCategory(binding.providerId, binding.categoryId)
+            }
+            return
+        }
         val providerId = baseGuideSnapshot.value?.providerId?.takeIf { it > 0L } ?: return
         parentalControlManager.unlockCategory(providerId, categoryId)
     }
@@ -614,31 +632,142 @@ class EpgViewModel @Inject constructor(
         refreshNonce.update { it + 1 }
     }
 
+    private fun isGuideFilterActive(): Boolean =
+        showScheduledOnly.value || selectedChannelMode.value != GuideChannelMode.ALL
+
+    private fun canPageGuideChannels(snapshot: GuideBaseSnapshot): Boolean =
+        resolveGuideHasMoreChannels(
+            baseHasMore = snapshot.hasMoreChannels,
+            searchActive = programSearchQuery.value.isNotBlank(),
+            filterActive = isGuideFilterActive(),
+            consecutiveEmptyPages = emptyFilterPageStreak
+        )
+
     fun requestMoreChannels() {
         val snapshot = baseGuideSnapshot.value ?: return
-        if (!snapshot.hasMoreChannels) return
+        if (!canPageGuideChannels(snapshot)) return
         if (loadMoreJob?.isActive == true) return
-        val nextChannels = snapshot.allChannels
-            .drop(snapshot.visibleChannels.size)
-            .take(MAX_CHANNELS)
-        if (nextChannels.isEmpty()) {
+        val start = snapshot.visibleChannels.size
+        val end = minOf(snapshot.allChannels.size, start + MAX_CHANNELS)
+        if (end <= start) {
             baseGuideSnapshot.update { it?.copy(hasMoreChannels = false) }
             return
         }
-        _uiState.update { it.copy(isLoadingMoreChannels = true) }
-        loadMoreJob = viewModelScope.launch {
+        startChannelRangeLoad(snapshot, programsFrom = start, newVisibleEnd = end)
+    }
+
+    /**
+     * Loads, in one request, the page containing [channelId] (used to restore focus on a far-away
+     * channel). Returns true when a load was started and the caller should wait for it; false when
+     * no paging is needed or possible (channel already loaded, unknown to this category, search
+     * active), in which case the caller should focus what it has.
+     *
+     * Channels between the loaded range and the target page are added without programme data, so
+     * the cost is one page of programmes rather than one page per skipped page.
+     */
+    fun requestChannelWindow(channelId: Long): Boolean {
+        val snapshot = baseGuideSnapshot.value ?: return false
+        if (!canPageGuideChannels(snapshot)) return false
+        val plan = planGuideChannelJump(
+            allChannels = snapshot.allChannels,
+            visibleCount = snapshot.visibleChannels.size,
+            targetChannelId = channelId,
+            pageSize = MAX_CHANNELS
+        ) ?: return false
+        startChannelRangeLoad(snapshot, programsFrom = plan.programsFrom, newVisibleEnd = plan.newVisibleEnd)
+        return true
+    }
+
+    /**
+     * Loads programmes for pages of [GuideBaseSnapshot.visibleChannels] that a focus jump added
+     * without programme data. [first] and [last] are indexes into the visible channels. Idempotent:
+     * pages already loaded or in flight are skipped.
+     */
+    fun ensureProgrammesForRange(first: Int, last: Int) {
+        if (pendingGapPages.isEmpty() || last < first) return
+        ensureGapPages((first / MAX_CHANNELS..last / MAX_CHANNELS).toSet())
+    }
+
+    /** Grid entry point: the ids of the rows currently on screen. */
+    fun ensureProgrammesForChannels(channelIds: List<Long>) {
+        if (pendingGapPages.isEmpty() || channelIds.isEmpty()) return
+        val snapshot = baseGuideSnapshot.value ?: return
+        val wanted = channelIds.toHashSet()
+        val pages = mutableSetOf<Int>()
+        snapshot.allChannels.forEachIndexed { index, channel ->
+            if (channel.id in wanted) pages.add(index / MAX_CHANNELS)
+        }
+        if (pages.isNotEmpty()) ensureGapPages(pages)
+    }
+
+    private fun ensureGapPages(pages: Set<Int>) {
+        val snapshot = baseGuideSnapshot.value ?: return
+        if (gapPagesOwner !== snapshot.allChannels) {
+            pendingGapPages.clear()
+            inFlightGapPages.clear()
+            gapPagesOwner = null
+            return
+        }
+        val toLoad = pages.filter { page ->
+            page in pendingGapPages && page !in inFlightGapPages &&
+                page * MAX_CHANNELS < snapshot.visibleChannels.size
+        }.sorted()
+        if (toLoad.isEmpty()) return
+        inFlightGapPages.addAll(toLoad)
+        val channels = toLoad.flatMap { page ->
+            snapshot.allChannels.subList(
+                page * MAX_CHANNELS,
+                minOf(snapshot.allChannels.size, (page + 1) * MAX_CHANNELS)
+            )
+        }
+        viewModelScope.launch {
             try {
-                val programs = loadGuideProgramsForSnapshot(snapshot, nextChannels)
+                val programs = loadGuideProgramsForSnapshot(snapshot, channels)
+                var applied = false
+                baseGuideSnapshot.update { s ->
+                    applied = s != null &&
+                        s.allChannels === snapshot.allChannels &&
+                        s.providerId == snapshot.providerId &&
+                        s.guideWindowStart == snapshot.guideWindowStart &&
+                        s.guideWindowEnd == snapshot.guideWindowEnd
+                    if (applied) s?.copy(baseProgramsByChannel = s!!.baseProgramsByChannel + programs.programsByChannel) else s
+                }
+                if (applied && gapPagesOwner === snapshot.allChannels) {
+                    pendingGapPages.removeAll(toLoad.toSet())
+                    if (!isGuideFilterActive()) {
+                        baseGuideSnapshot.value?.let { enrichGuideSnapshot(it, channels) }
+                    }
+                }
+            } finally {
+                inFlightGapPages.removeAll(toLoad.toSet())
+            }
+        }
+    }
+
+    private fun startChannelRangeLoad(
+        snapshot: GuideBaseSnapshot,
+        programsFrom: Int,
+        newVisibleEnd: Int
+    ) {
+        loadMoreJob?.cancel()
+        val loadedChannels = snapshot.allChannels.subList(programsFrom, newVisibleEnd).toList()
+        val isJump = programsFrom != snapshot.visibleChannels.size
+        _uiState.update { it.copy(isLoadingMoreChannels = true) }
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val self = coroutineContext[Job]
+            try {
+                val programs = loadGuideProgramsForSnapshot(snapshot, loadedChannels)
                 val current = baseGuideSnapshot.value ?: return@launch
-                // Discard a page if the underlying guide changed while it was loading.
+                // Discard a page if the underlying guide changed while it was loading. Snapshots
+                // copy() these lists untouched, so reference equality is a cheap, safe check.
                 if (current.providerId != snapshot.providerId ||
                     current.selectedCategoryId != snapshot.selectedCategoryId ||
                     current.guideWindowStart != snapshot.guideWindowStart ||
                     current.guideWindowEnd != snapshot.guideWindowEnd ||
-                    current.allChannels != snapshot.allChannels ||
-                    current.visibleChannels != snapshot.visibleChannels
+                    current.allChannels !== snapshot.allChannels ||
+                    current.visibleChannels !== snapshot.visibleChannels
                 ) return@launch
-                val newVisible = current.visibleChannels + nextChannels
+                val newVisible = current.allChannels.subList(0, newVisibleEnd).toList()
                 baseGuideSnapshot.update { s ->
                     s?.copy(
                         visibleChannels = newVisible,
@@ -646,12 +775,29 @@ class EpgViewModel @Inject constructor(
                         hasMoreChannels = newVisible.size < s.allChannels.size
                     )
                 }
-                baseGuideSnapshot.value?.let(::enrichGuideSnapshot)
+                if (isJump) {
+                    if (gapPagesOwner !== snapshot.allChannels) {
+                        pendingGapPages.clear()
+                        inFlightGapPages.clear()
+                        gapPagesOwner = snapshot.allChannels
+                    }
+                    val firstGapPage = (snapshot.visibleChannels.size + MAX_CHANNELS - 1) / MAX_CHANNELS
+                    for (page in firstGapPage until programsFrom / MAX_CHANNELS) pendingGapPages.add(page)
+                }
+                // Pages loaded only to feed a filter must not trigger network fallbacks; they are
+                // enriched when the filter is cleared (see observeGuidePresentation).
+                if (!isGuideFilterActive()) {
+                    baseGuideSnapshot.value?.let { enrichGuideSnapshot(it, if (isJump) loadedChannels else null) }
+                }
             } finally {
-                loadMoreJob = null
-                _uiState.update { it.copy(isLoadingMoreChannels = false) }
+                if (loadMoreJob === self) {
+                    loadMoreJob = null
+                    _uiState.update { it.copy(isLoadingMoreChannels = false) }
+                }
             }
         }
+        loadMoreJob = job
+        job.start()
     }
 
     private suspend fun loadGuideProgramsForSnapshot(
@@ -782,8 +928,7 @@ class EpgViewModel @Inject constructor(
                     _uiState.update { it.copy(recordingMessage = message) }
                 }
                 is Result.Error -> {
-                    val msg = result.message.orEmpty()
-                    if (msg.contains("conflicts", ignoreCase = true)) {
+                    if (result.exception is RecordingConflictException) {
                         val scheduledStartMs = maxOf(System.currentTimeMillis(), program.startTime)
                         val conflicts = recordingManager.getConflictingRecordings(
                             scheduledStartMs, program.endTime, channel.providerId
@@ -810,13 +955,14 @@ class EpgViewModel @Inject constructor(
                             return@launch
                         }
                     }
-                    _uiState.update {
-                        it.copy(
-                            recordingMessage = msg.ifBlank {
-                                appContext.getString(R.string.epg_recording_failed_notice)
-                            }
-                        )
+                    val notice = when {
+                        result.exception is RecordingConflictException ->
+                            appContext.getString(R.string.epg_recording_conflict_notice)
+                        else -> result.message.orEmpty().ifBlank {
+                            appContext.getString(R.string.epg_recording_failed_notice)
+                        }
                     }
+                    _uiState.update { it.copy(recordingMessage = notice) }
                 }
                 else -> {}
             }
@@ -1205,6 +1351,8 @@ class EpgViewModel @Inject constructor(
         }.combine(preferencesRepository.getCombinedLiveCategoryOrder(profileIdentity)) { data, order ->
             data to order
         }.combine(preferencesRepository.showAllChannelsCategory) { (data, order), showAllChannels ->
+            Triple(data, order, showAllChannels)
+        }.combine(parentalControlManager.unlockedCategoriesByProvider) { (data, order, showAllChannels), unlockedByProvider ->
             val categories = applyLiveCategorySections(buildGuideCategoryList(
                 providerCategories = data.combinedCategories.map { it.category },
                 customCategories = data.customCategories,
@@ -1214,7 +1362,10 @@ class EpgViewModel @Inject constructor(
                 requestedCategoryId = data.selection.first.requestedCategoryId,
                 categories = categories,
                 parentalControlLevel = data.selection.second,
-                unlockedCategoryIds = emptySet(),
+                unlockedCategoryIds = resolveUnlockedCombinedCategoryIds(
+                    data.combinedCategories,
+                    unlockedByProvider
+                ),
                 fallbackFromEmptyFavorites = data.selection.first.isStartupSelection
             )
             CombinedGuideRequest(
@@ -1476,6 +1627,10 @@ class EpgViewModel @Inject constructor(
 
     private fun observeGuidePresentation() {
         viewModelScope.launch {
+            var lastFilterKey: List<Any?>? = null
+            var lastLoadedCount = 0
+            var lastDisplayedCount = 0
+            var lastFilterActive = false
             combine(
                 baseGuideSnapshot,
                 programSearchQuery.debounce(150L),
@@ -1510,6 +1665,32 @@ class EpgViewModel @Inject constructor(
                     channelMode = presentation.channelMode
                 )
 
+                val searchActive = presentation.searchQuery.isNotBlank()
+                val filterActive = presentation.scheduledOnly || presentation.channelMode != GuideChannelMode.ALL
+                val filterKey = listOf(
+                    baseSnapshot.providerId,
+                    baseSnapshot.selectedCategoryId,
+                    baseSnapshot.showFavoritesOnly,
+                    baseSnapshot.guideAnchorTime,
+                    baseSnapshot.guideWindowStart,
+                    presentation.scheduledOnly,
+                    presentation.channelMode
+                )
+                val loadedCount = baseSnapshot.visibleChannels.size
+                emptyFilterPageStreak = nextEmptyFilterPageStreak(
+                    previous = emptyFilterPageStreak,
+                    filterActive = filterActive,
+                    filterKeyChanged = filterKey != lastFilterKey,
+                    loadedGrew = loadedCount > lastLoadedCount,
+                    displayedGrew = displaySnapshot.channels.size > lastDisplayedCount
+                )
+                lastFilterKey = filterKey
+                lastLoadedCount = loadedCount
+                lastDisplayedCount = displaySnapshot.channels.size
+                // Pages loaded while a filter was active skipped network enrichment.
+                if (lastFilterActive && !filterActive && !searchActive) enrichGuideSnapshot(baseSnapshot)
+                lastFilterActive = filterActive
+
                 _uiState.update {
                     it.copy(
                         currentProviderName = baseSnapshot.currentProviderName,
@@ -1537,8 +1718,13 @@ class EpgViewModel @Inject constructor(
                         guideAnchorTime = baseSnapshot.guideAnchorTime,
                         guideWindowStart = baseSnapshot.guideWindowStart,
                         guideWindowEnd = baseSnapshot.guideWindowEnd,
-                        hasMoreChannels = baseSnapshot.hasMoreChannels,
-                        loadedChannelCount = baseSnapshot.visibleChannels.size
+                        hasMoreChannels = resolveGuideHasMoreChannels(
+                            baseHasMore = baseSnapshot.hasMoreChannels,
+                            searchActive = searchActive,
+                            filterActive = filterActive,
+                            consecutiveEmptyPages = emptyFilterPageStreak
+                        ),
+                        loadedChannelCount = loadedCount
                     )
                 }
             }
@@ -1930,7 +2116,7 @@ class EpgViewModel @Inject constructor(
         }
     }
 
-    private fun enrichGuideSnapshot(snapshot: GuideBaseSnapshot) {
+    private fun enrichGuideSnapshot(snapshot: GuideBaseSnapshot, channelsToEnrich: List<Channel>? = null) {
         scheduleGuideFallbackEnrichment(
             snapshotContext = GuideFallbackContext(
                 providerId = snapshot.providerId,
@@ -1941,7 +2127,7 @@ class EpgViewModel @Inject constructor(
                 visibleChannelIds = snapshot.visibleChannels.map(Channel::id),
                 guideSourcePolicy = snapshot.guideSourcePolicy
             ),
-            channels = snapshot.visibleChannels,
+            channels = channelsToEnrich ?: snapshot.visibleChannels,
             existingProgramsByChannel = snapshot.baseProgramsByChannel
         )
     }
@@ -2149,17 +2335,50 @@ class EpgViewModel @Inject constructor(
             channel.matchesGuideMetadataSearch(searchQuery)
         }.mapNotNull(Channel::guideLookupKey).toSet()
 
-        val repositoryMatchedPrograms = epgRepository.searchPrograms(
-            providerId = baseSnapshot.providerId,
-            query = searchQuery,
-            startTime = baseSnapshot.guideWindowStart,
-            endTime = baseSnapshot.guideWindowEnd,
-            categoryId = baseSnapshot.selectedCategoryId.takeIf { it >= 0L }
-        ).first().groupBy { it.channelId }
-        val repositoryMatchedProgramsByGuideKey = mapProviderProgramsByGuideKey(
-            channels = scopedChannels,
-            programsByProviderKey = repositoryMatchedPrograms
-        )
+        val isCombinedScope = baseSnapshot.providerId == 0L
+        val providerScopes = searchProviderScopes(baseSnapshot, scopedChannels, isCombinedScope)
+        val mergedCategoryBindings = if (isCombinedScope && baseSnapshot.selectedCategoryId > 0L) {
+            combinedCategoriesById[baseSnapshot.selectedCategoryId]?.bindings.orEmpty()
+        } else {
+            emptyList()
+        }
+        // One bounded repository query per member provider (a single query for non-combined guides).
+        val repositoryMatchedProgramsByGuideKey = linkedMapOf<String, List<Program>>()
+        providerScopes.forEach { (providerId, providerChannels) ->
+            val providerCategoryId = if (isCombinedScope) {
+                mergedCategoryBindings.filter { it.providerId == providerId }
+                    .singleOrNull()?.categoryId
+            } else {
+                baseSnapshot.selectedCategoryId.takeIf { it >= 0L }
+            }
+            val matched = epgRepository.searchPrograms(
+                providerId = providerId,
+                query = searchQuery,
+                startTime = baseSnapshot.guideWindowStart,
+                endTime = baseSnapshot.guideWindowEnd,
+                categoryId = providerCategoryId
+            ).first().groupBy { it.channelId }
+            repositoryMatchedProgramsByGuideKey.putAll(
+                mapProviderProgramsByGuideKey(
+                    channels = providerChannels,
+                    programsByProviderKey = matched
+                )
+            )
+            // searchPrograms only covers the provider's own guide; external XMLTV guides (including a
+            // playlist's url-tvg) are searched through their channel mappings.
+            val externalMatched = searchExternalGuidePrograms(
+                providerId = providerId,
+                providerChannels = providerChannels,
+                searchQuery = searchQuery,
+                baseSnapshot = baseSnapshot
+            )
+            externalMatched.forEach { (guideKey, programs) ->
+                val merged = (programs + repositoryMatchedProgramsByGuideKey[guideKey].orEmpty())
+                    .distinctBy { program -> Triple(program.title, program.startTime, program.endTime) }
+                    .sortedBy(Program::startTime)
+                repositoryMatchedProgramsByGuideKey[guideKey] = merged
+            }
+        }
 
         val repositoryMatchedLookupKeys = repositoryMatchedProgramsByGuideKey.keys
         val matchedLookupKeys = buildList {
@@ -2178,19 +2397,21 @@ class EpgViewModel @Inject constructor(
             emptyMap()
         } else {
             val missingMetadataChannels = missingMetadataLookupKeys.mapNotNull(scopedChannelsByLookup::get)
-            val providerKeys = missingMetadataChannels
-                .flatMap { channel -> channel.providerProgramLookupKeys() }
-                .distinct()
-            if (providerKeys.isEmpty()) {
-                emptyMap()
-            } else {
-                val providerPrograms = epgRepository.getProgramsForChannelsSnapshot(
-                    providerId = baseSnapshot.providerId,
-                    channelIds = providerKeys,
-                    startTime = baseSnapshot.guideWindowStart,
-                    endTime = baseSnapshot.guideWindowEnd
-                )
-                mapProviderProgramsByGuideKey(missingMetadataChannels, providerPrograms)
+            buildMap<String, List<Program>> {
+                searchProviderScopes(baseSnapshot, missingMetadataChannels, isCombinedScope)
+                    .forEach { (providerId, providerChannels) ->
+                        val providerKeys = providerChannels
+                            .flatMap { channel -> channel.providerProgramLookupKeys() }
+                            .distinct()
+                        if (providerKeys.isEmpty()) return@forEach
+                        val providerPrograms = epgRepository.getProgramsForChannelsSnapshot(
+                            providerId = providerId,
+                            channelIds = providerKeys,
+                            startTime = baseSnapshot.guideWindowStart,
+                            endTime = baseSnapshot.guideWindowEnd
+                        )
+                        putAll(mapProviderProgramsByGuideKey(providerChannels, providerPrograms))
+                    }
             }
         }
 
@@ -2206,6 +2427,48 @@ class EpgViewModel @Inject constructor(
         }
         return matchedChannels to matchedPrograms
     }
+
+    /** External-guide search hits for [providerChannels], keyed by guide lookup key. */
+    private suspend fun searchExternalGuidePrograms(
+        providerId: Long,
+        providerChannels: List<Channel>,
+        searchQuery: String,
+        baseSnapshot: GuideBaseSnapshot
+    ): Map<String, List<Program>> {
+        if (providerId <= 0L || providerChannels.isEmpty()) return emptyMap()
+        val channelsById = providerChannels.associateBy(Channel::id)
+        // A category scope is passed to SQL; a very large scope (All Channels) is filtered here instead.
+        val scopeIds = channelsById.keys.toList().takeIf { it.size <= MAX_EXTERNAL_SEARCH_SCOPE_IDS }
+        val matched: Map<Long, List<Program>>? = try {
+            epgRepository.searchResolvedPrograms(
+                providerId = providerId,
+                query = searchQuery,
+                startTime = baseSnapshot.guideWindowStart,
+                endTime = baseSnapshot.guideWindowEnd,
+                channelIds = scopeIds
+            )
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            // Same tolerance as the resolved guide load: an unreadable external guide just adds no hits.
+            null
+        }
+        return matched.orEmpty().mapNotNull { (channelId, programs) ->
+            val guideKey = channelsById[channelId]?.guideLookupKey() ?: return@mapNotNull null
+            if (programs.isEmpty()) null else guideKey to programs
+        }.toMap()
+    }
+
+    private fun searchProviderScopes(
+        baseSnapshot: GuideBaseSnapshot,
+        channels: List<Channel>,
+        isCombinedScope: Boolean
+    ): List<Pair<Long, List<Channel>>> =
+        if (isCombinedScope) {
+            channels.groupBy(Channel::providerId).toList()
+        } else {
+            listOf(baseSnapshot.providerId to channels)
+        }
 
     private fun Channel.providerProgramLookupKeys(): List<String> = buildList {
         epgChannelId?.trim()?.takeIf { it.isNotEmpty() }?.let(::add)
@@ -2224,6 +2487,11 @@ class EpgViewModel @Inject constructor(
     }.toMap()
 
     private suspend fun loadGuideSearchScopeChannels(baseSnapshot: GuideBaseSnapshot): List<Channel> {
+        if (baseSnapshot.providerId == 0L) {
+            // Combined M3U guide: the snapshot already holds the selected (All / merged / virtual)
+            // category's channels from every member provider; provider 0 owns nothing.
+            return baseSnapshot.allChannels
+        }
         val rawChannels = when {
             baseSnapshot.showFavoritesOnly || baseSnapshot.selectedCategoryId < 0L -> baseSnapshot.allChannels
             baseSnapshot.selectedCategoryId == ChannelRepository.ALL_CHANNELS_ID ->

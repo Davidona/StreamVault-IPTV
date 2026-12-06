@@ -189,15 +189,25 @@ class SearchRepositoryImpl @Inject constructor(
                     is SearchLookupState.FtsResult -> {
                         val hits = lookupState.hits
                         if (hits.isEmpty()) {
-                            logSearchResult(
-                                source = "unified-fts-empty",
+                            // FTS found nothing (e.g. a CJK substring that is not a token prefix): reuse the
+                            // section searches, whose channel path runs the bounded normalized keyset scan.
+                            legacySearchContent(
                                 providerId = providerId,
-                                queryLength = normalizedQuery.length,
-                                scopeLabel = scopeLabel,
-                                startedAtNanos = startedAtNanos,
-                                result = SearchRepositoryResult()
-                            )
-                            flowOf(SearchRepositoryResult())
+                                query = normalizedQuery,
+                                includeLive = includeLive,
+                                includeMovies = includeMovies,
+                                includeSeries = includeSeries,
+                                maxResultsPerSection = vodCandidateLimit
+                            ).onEach { result ->
+                                logSearchResult(
+                                    source = "unified-fts-empty-fallback",
+                                    providerId = providerId,
+                                    queryLength = normalizedQuery.length,
+                                    scopeLabel = scopeLabel,
+                                    startedAtNanos = startedAtNanos,
+                                    result = result
+                                )
+                            }
                         } else {
                             hydrateHits(hits, includeLive, includeMovies, includeSeries)
                                 .onEach { result ->

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_external_player_not_found_internal">Nu a fost găsit niciun player extern. Se redă în playerul intern.</string>
+    <string name="player_external_player_failed_internal">Playerul extern nu a putut fi deschis. Se redă în playerul intern.</string>
+    <string name="player_external_player_not_found">Nu a fost găsit niciun player extern.</string>
+    <string name="player_external_player_failed">Playerul extern nu a putut fi deschis.</string>
+</resources>

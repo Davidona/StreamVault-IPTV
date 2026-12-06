@@ -43,14 +43,8 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.design.browse.FocusBorder
-import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
-import com.streamvault.core.ui.design.browse.Primary
-import com.streamvault.core.ui.design.browse.SurfaceElevated
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
-import com.streamvault.core.ui.design.browse.TextPrimary
-import com.streamvault.core.ui.design.browse.TextSecondary
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.playback.archivePlaybackCapability
@@ -94,6 +88,10 @@ fun LiveGuideGridRow(
     onProgramFocused: (Program) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    // Over video the cell sits on a black scrim of at least 55%, so its text is white (rule 9).
+    val onScrim = transparentOverlay && !isFocused
+    val ink = if (onScrim) Color.White else BrowseColors.TextPrimary
+    val inkDim = if (onScrim) Color.White else BrowseColors.TextSecondary
     val now = currentLiveGuideNow()
     val currentProgram by remember(programs, now) {
         derivedStateOf { programs.liveCurrentProgramAt(now) }
@@ -143,13 +141,13 @@ fun LiveGuideGridRow(
                     isFocused = it.isFocused
                 },
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = if (transparentOverlay) SurfaceElevated.copy(alpha = 0.62f) else SurfaceElevated,
-                focusedContainerColor = if (transparentOverlay) SurfaceHighlight.copy(alpha = 0.88f) else SurfaceHighlight
+                containerColor = if (transparentOverlay) GuideScrim else BrowseColors.SurfaceElevated,
+                focusedContainerColor = BrowseColors.SurfaceAccent
             ),
             shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = Border(
-                    border = BorderStroke(2.dp, FocusBorder),
+                    border = BorderStroke(BrowseFocusSpec.BorderWidth, BrowseColors.Focus),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                 )
             )
@@ -176,7 +174,7 @@ fun LiveGuideGridRow(
                     Text(
                         text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (isFocused) TextPrimary else OnSurface,
+                        color = ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = if (isFocused) {
@@ -193,7 +191,7 @@ fun LiveGuideGridRow(
                     Text(
                         text = currentProgram?.title ?: labels.noSchedule,
                         style = MaterialTheme.typography.labelSmall,
-                        color = OnSurfaceDim,
+                        color = inkDim,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -202,14 +200,14 @@ fun LiveGuideGridRow(
                     Icon(
                         imageVector = if (hasUsableArchive) Icons.Default.History else Icons.Default.Star,
                         contentDescription = if (hasUsableArchive) labels.archiveBadge else labels.favoriteBadge,
-                        tint = Primary,
+                        tint = ink,
                         modifier = Modifier.size(14.dp)
                     )
                 } else if (isFavorite || hasUsableArchive) {
                     Box(
                         modifier = Modifier
                             .background(
-                                color = Primary.copy(alpha = 0.16f),
+                                color = if (onScrim) Color.White.copy(alpha = 0.2f) else BrowseColors.SurfaceEmphasis,
                                 shape = androidx.compose.foundation.shape.CircleShape
                             )
                             .padding(horizontal = 5.dp, vertical = 1.dp)
@@ -217,7 +215,7 @@ fun LiveGuideGridRow(
                         Text(
                             text = if (hasUsableArchive) labels.archiveBadge else labels.favoriteBadge,
                             style = MaterialTheme.typography.labelSmall,
-                            color = Primary,
+                            color = ink,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -233,7 +231,7 @@ fun LiveGuideGridRow(
                 .width(timelineViewportWidth)
                 .fillMaxHeight()
                 .background(
-                    if (transparentOverlay) SurfaceElevated.copy(alpha = 0.48f) else SurfaceElevated,
+                    if (transparentOverlay) GuideScrim else BrowseColors.SurfaceElevated,
                     androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                 )
                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
@@ -265,12 +263,12 @@ fun LiveGuideGridRow(
                                 .padding(start = totalTimelineWidth * markerRatio)
                                 .width(1.dp)
                                 .fillMaxHeight()
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(BrowseColors.Divider)
                         )
                     }
                     if (programs.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(labels.noSchedule, color = OnSurfaceDim)
+                            Text(labels.noSchedule, color = if (transparentOverlay) Color.White else BrowseColors.TextSecondary)
                         }
                     } else {
                         // Start order is the D-pad order; each cell is clipped at the next cell's start.
@@ -393,50 +391,73 @@ fun LiveGuideProgramItem(
             },
         colors = ClickableSurfaceDefaults.colors(
             containerColor = when {
-                isCurrent && transparentOverlay -> Primary.copy(alpha = 0.28f)
-                isCurrent -> Primary.copy(alpha = 0.2f)
-                transparentOverlay -> SurfaceElevated.copy(alpha = 0.54f)
-                else -> SurfaceElevated
+                transparentOverlay -> GuideScrim
+                isCurrent -> BrowseColors.SelectedContainer
+                else -> BrowseColors.SurfaceElevated
             },
-            focusedContainerColor = if (transparentOverlay) SurfaceHighlight.copy(alpha = 0.88f) else SurfaceHighlight
+            focusedContainerColor = BrowseColors.SurfaceAccent
         ),
         shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
-            ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusBorder),
+                border = BorderStroke(BrowseFocusSpec.BorderWidth, BrowseColors.Focus),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
             )
         )
     ) {
-        Column(
+        val onScrim = transparentOverlay && !isFocused
+        val titleInk = when {
+            isFocused -> BrowseColors.TextPrimary
+            onScrim -> Color.White
+            isCurrent -> BrowseColors.OnSelectedContainer
+            else -> BrowseColors.TextPrimary
+        }
+        val timeInk = when {
+            isFocused -> BrowseColors.TextSecondary
+            onScrim -> Color.White
+            isCurrent -> BrowseColors.OnSelectedContainer
+            else -> BrowseColors.TextSecondary
+        }
+        Row(
             modifier = Modifier
                 .padding(horizontal = innerHorizontalPadding, vertical = innerVerticalPadding)
                 .fillMaxSize(),
-            verticalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.spacedBy(innerHorizontalPadding),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = program.title,
-                style = titleStyle,
-                color = if (isFocused) TextPrimary else if (isCurrent) Primary else OnSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (!isVeryCompactCell) {
+            if (isCurrent) {
+                // Shape cue for "on now" so the state never relies on the container colour alone.
+                Box(
+                    modifier = Modifier
+                        .width(3.dp)
+                        .fillMaxHeight()
+                        .background(if (onScrim) Color.White else titleInk, androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 Text(
-                    text = "$startStr - $endStr",
-                    style = timeStyle,
-                    color = if (isFocused) TextSecondary else OnSurfaceDim,
+                    text = program.title,
+                    style = titleStyle,
+                    color = titleInk,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (!isVeryCompactCell) {
+                    Text(
+                        text = "$startStr - $endStr",
+                        style = timeStyle,
+                        color = timeInk,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
 }
+
+/** Black scrim (at least 55%) behind guide text that sits over video. */
+private val GuideScrim = Color.Black.copy(alpha = 0.62f)
 
 /**
  * Width of a programme cell. Short programmes are widened to [minimumWidthDp] so they stay

@@ -395,4 +395,6 @@
     <string name="tv_input_setup_choose_source_title">Изберете извор</string>
     <string name="tv_input_setup_source_current">Тековен</string>
     <string name="tv_input_setup_done">Готово</string>
+    <string name="external_link_other_provider_named">Оваа ставка е од %1$s. Префрлете се на тој провајдер за да продолжите.</string>
+    <string name="external_link_other_provider">Оваа ставка припаѓа на друг провајдер. Префрлете се на тој провајдер за да продолжите.</string>
 </resources>

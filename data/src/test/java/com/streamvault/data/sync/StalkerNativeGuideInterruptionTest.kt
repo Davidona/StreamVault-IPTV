@@ -155,8 +155,7 @@ class StalkerNativeGuideInterruptionTest {
                 sanitizeThrowableMessage = { it?.message.orEmpty() },
                 progress = { _, _, _ -> },
                 movieRequestTimeoutMillis = 1_000L,
-                seriesRequestTimeoutMillis = 1_000L,
-                recoveryAbortWarningSuffix = "fixture"
+                seriesRequestTimeoutMillis = 1_000L
             ),
             progress = { _, _, _ -> },
             sanitizeThrowableMessage = { it?.message.orEmpty() }

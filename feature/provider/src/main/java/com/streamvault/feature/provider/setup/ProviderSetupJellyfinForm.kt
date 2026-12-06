@@ -23,11 +23,9 @@ import java.nio.charset.StandardCharsets
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.streamvault.feature.provider.R
-import com.streamvault.core.ui.interaction.TvButton
-import com.streamvault.core.ui.design.browse.AccentCyan
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.design.browse.TextPrimary
 import com.streamvault.core.ui.design.browse.TextSecondary
-import com.streamvault.core.ui.design.browse.TextTertiary
 
 @Composable
 internal fun JellyfinProviderForm(
@@ -59,10 +57,8 @@ internal fun JellyfinProviderForm(
 
         // Quick Connect button + QR code display
         if (!isEditing) {
-            TvButton(
-                onClick = onQuickConnectRequest,
-                colors = ButtonDefaults.colors(containerColor = AccentCyan, contentColor = Color.Black)
-            ) {
+            // Secondary: the single primary CTA on this form is the submit button.
+            TvSecondaryButton(onClick = onQuickConnectRequest) {
                 Text(stringResource(R.string.setup_jellyfin_quick_connect))
             }
         }
@@ -99,7 +95,7 @@ internal fun JellyfinProviderForm(
             Text(
                 text = stringResource(R.string.setup_jellyfin_quick_connect_code_instructions),
                 style = MaterialTheme.typography.bodySmall,
-                color = TextTertiary
+                color = TextSecondary
             )
             Spacer(modifier = Modifier.height(14.dp))
         }

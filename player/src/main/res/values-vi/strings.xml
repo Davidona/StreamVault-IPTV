@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Cấp phép DRM không thành công.</string>
     <string name="player_error_drm_generic">Lỗi DRM. Nội dung này có thể yêu cầu giấy phép.</string>
     <string name="player_error_no_audio_decoder">Không có bộ giải mã âm thanh tương thích cho luồng này (%1$s). Thiết bị này không hỗ trợ codec âm thanh.</string>
+    <string name="player_error_drm_keys_missing">Thiếu khóa DRM. Luồng này đã được mã hóa và không thể giải mã trên thiết bị này.</string>
+    <string name="player_error_no_video_decoder">Không có bộ giải mã video tương thích cho luồng này (%1$s). Thiết bị này không hỗ trợ codec video.</string>
     <string name="player_error_video_stalled">Phát video bị đứng. Hãy thử luồng khác.</string>
     <string name="player_error_video_stalled_deferred">Phát video bị đứng. Không thử khôi phục tự động để tránh mở thêm một kết nối nhà cung cấp khác.</string>
     <string name="player_error_video_stalled_device">Phát video bị đứng trên thiết bị này. Hãy thử luồng khác hoặc mở chẩn đoán.</string>

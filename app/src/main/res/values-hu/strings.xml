@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Válasszon forrást</string>
     <string name="tv_input_setup_source_current">Jelenlegi</string>
     <string name="tv_input_setup_done">Kész</string>
+    <string name="external_link_other_provider_named">Ez az elem a(z) %1$s szolgáltatótól származik. A folytatáshoz váltson arra a szolgáltatóra.</string>
+    <string name="external_link_other_provider">Ez az elem egy másik szolgáltatóhoz tartozik. A folytatáshoz váltson arra a szolgáltatóra.</string>
 </resources>

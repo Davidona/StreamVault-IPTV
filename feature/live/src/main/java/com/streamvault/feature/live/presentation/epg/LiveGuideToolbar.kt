@@ -2,15 +2,14 @@ package com.streamvault.feature.live.presentation.epg
 
 import com.streamvault.core.ui.layout.isPortraitLayout
 
-import com.streamvault.core.ui.design.BrowseShapes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,16 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
-import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.design.browse.FocusBorder
-import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.SurfaceElevated
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 
 data class LiveGuideToolbarLabels(
     val jumpNow: String,
@@ -50,7 +42,7 @@ fun LiveGuideToolbarRow(
 ) {
     Row(
         modifier = if (isPortraitLayout()) modifier.horizontalScroll(rememberScrollState()) else modifier,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LiveGuideToolbarButton(
@@ -73,31 +65,15 @@ fun LiveGuideToolbarButton(
     onFocused: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    TvClickableSurface(
+    val spacing = LocalAppSpacing.current
+    TvSecondaryButton(
         onClick = onClick,
         modifier = modifier.onFocusChanged {
             if (it.isFocused && !focused) onFocused()
             focused = it.isFocused
         },
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = SurfaceElevated,
-            focusedContainerColor = SurfaceHighlight
-        ),
-        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusBorder),
-                shape = BrowseShapes.Control
-            )
-        )
+        contentPadding = PaddingValues(horizontal = spacing.sm, vertical = spacing.xs)
     ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-            style = MaterialTheme.typography.labelMedium,
-            color = OnSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

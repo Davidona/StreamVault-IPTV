@@ -416,6 +416,9 @@ class SeriesDetailViewModelCastingTest {
             traktWatchlist = com.streamvault.feature.catalog.presentation.NoopTraktWatchlist(),
             traktFavorites = traktFavorites,
             traktRatings = traktRatings,
+            traktShowLookup = object : com.streamvault.domain.trakt.TraktShowLookup {
+                override suspend fun findShowTmdbId(imdbId: String?, title: String, year: Int?): Long? = null
+            },
         )
     }
 

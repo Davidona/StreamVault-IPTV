@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM-provisioning is mislukt.</string>
     <string name="player_error_drm_generic">DRM-fout. Voor deze content is mogelijk een licentie nodig.</string>
     <string name="player_error_no_audio_decoder">Geen compatibele audiodecoder voor deze stream (%1$s). De audiocodec wordt op dit apparaat niet ondersteund.</string>
+    <string name="player_error_drm_keys_missing">DRM-sleutels ontbreken. Deze stream is versleuteld en kan op dit apparaat niet worden ontsleuteld.</string>
+    <string name="player_error_no_video_decoder">Geen compatibele videodecoder voor deze stream (%1$s). De videocodec wordt op dit apparaat niet ondersteund.</string>
     <string name="player_error_video_stalled">Het afspelen van de video is vastgelopen. Probeer een andere stream.</string>
     <string name="player_error_video_stalled_deferred">Het afspelen van de video is vastgelopen. Automatisch herstel is niet geprobeerd om geen extra verbinding met de aanbieder te openen.</string>
     <string name="player_error_video_stalled_device">Het afspelen van de video is op dit apparaat vastgelopen. Probeer een andere stream of open de diagnostiek.</string>

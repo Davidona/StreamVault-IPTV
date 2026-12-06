@@ -66,6 +66,23 @@ class CatalogSearchUnicodeTest {
         )
     }
 
+    @Test
+    fun `punctuated titles are found by their typed form`() = runTest {
+        assertEachWordFindsItsTitle(
+            "Spider-Man" to "Spider-Man",
+            "Spider-Man" to "spider man",
+            "X-Men" to "x-men",
+            "9-1-1" to "9-1-1",
+            "L'Équipe" to "l'équipe",
+            "AC/DC" to "AC/DC",
+            "S.W.A.T." to "S.W.A.T.",
+            "Vitamin C" to "vitamin c",
+            "Plan 9 from Space" to "plan 9",
+            "Foo OR Bar" to "foo OR bar",
+            "Quoted Title" to "\"quoted\" *title"
+        )
+    }
+
     private suspend fun assertEachWordFindsItsTitle(vararg cases: Pair<String, String>) {
         database.providerDao().insert(
             ProviderEntity(id = PROVIDER_ID, name = "Provider", type = ProviderType.M3U)

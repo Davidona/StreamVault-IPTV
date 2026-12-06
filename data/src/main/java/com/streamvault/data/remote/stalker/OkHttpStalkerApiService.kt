@@ -1,5 +1,9 @@
 package com.streamvault.data.remote.stalker
 
+import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailException
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 
 import android.util.Log
@@ -148,7 +152,7 @@ class OkHttpStalkerApiService @Inject constructor(
                 var endpointFamily = endpointPreferenceFor(loadUrl).name
                 val profileLabel = StalkerCompatibilityRegistry.find(recipe.compatibilityProfileId)
                     ?.displayName ?: recipe.compatibilityProfileId
-                profile.onProgress?.invoke("Trying $profileLabel")
+                profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.TRYING_PROFILE, profileLabel))
                 StalkerTelemetry.authenticationAttempt(
                     profile.providerId,
                     recipe.compatibilityProfileId,
@@ -237,7 +241,7 @@ class OkHttpStalkerApiService @Inject constructor(
                         evidence += "endpoint_redirect"
                     }
                     evidence += "handshake"
-                    profile.onProgress?.invoke("Handshake accepted")
+                    profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.HANDSHAKE_ACCEPTED))
                     StalkerTelemetry.authenticationAttempt(
                         profile.providerId,
                         recipe.compatibilityProfileId,
@@ -248,7 +252,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
                     if (recipe.authMode.requiresCredentials()) {
                         if (attemptProfile.username.isBlank()) {
-                            lastError = IOException("Portal requires account credentials for this connection.")
+                            lastError = ProviderSetupDetailException(ProviderSetupDetail.STALKER_CREDENTIALS_REQUIRED, "Portal requires account credentials for this connection.")
                             continue
                         }
                         val authPayload = runSuspendCatching {
@@ -327,11 +331,13 @@ class OkHttpStalkerApiService @Inject constructor(
                     profilePayload.ensureNoPortalError()
                     evidence += "get_profile"
                     profile.onProgress?.invoke(
-                        if (profile.requireCatalogValidation) {
-                            "Profile accepted; checking catalog"
-                        } else {
-                            "Profile accepted"
-                        }
+                        ProviderSetupProgress.Step(
+                            if (profile.requireCatalogValidation) {
+                                ProviderSetupStep.PROFILE_ACCEPTED_CHECKING_CATALOG
+                            } else {
+                                ProviderSetupStep.PROFILE_ACCEPTED
+                            }
+                        )
                     )
                     StalkerTelemetry.authenticationAttempt(
                         profile.providerId,
@@ -450,7 +456,10 @@ class OkHttpStalkerApiService @Inject constructor(
                                         loadUrl = attempt.loadUrl
                                     )
                                     profile.onProgress?.invoke(
-                                        "Portal reports ${reportedProfile.displayName}; validating that profile"
+                                        ProviderSetupProgress.Step(
+                                            ProviderSetupStep.PORTAL_REPORTS_PROFILE,
+                                            reportedProfile.displayName
+                                        )
                                     )
                                     StalkerTelemetry.authenticationAttempt(
                                         profile.providerId,
@@ -466,7 +475,7 @@ class OkHttpStalkerApiService @Inject constructor(
                                     retriedPartialAuthorization.add(retryKey)
                                 ) {
                                     attempts.addFirst(attempt)
-                                    profile.onProgress?.invoke("Catalog authorization rejected; retrying fresh session")
+                                    profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.RETRYING_FRESH_SESSION))
                                     StalkerTelemetry.authenticationAttempt(
                                         profile.providerId,
                                         recipe.compatibilityProfileId,
@@ -492,7 +501,10 @@ class OkHttpStalkerApiService @Inject constructor(
                                 lastError = preferredAuthenticationFailure(lastError, error)
                                 if (profile.allowCompatibilityDiscovery) {
                                     profile.onProgress?.invoke(
-                                        "Catalog rejected $profileLabel; trying another compatibility profile"
+                                        ProviderSetupProgress.Step(
+                                            ProviderSetupStep.CATALOG_REJECTED_TRYING_OTHER_PROFILE,
+                                            profileLabel
+                                        )
                                     )
                                     continue
                                 }
@@ -539,11 +551,11 @@ class OkHttpStalkerApiService @Inject constructor(
                         attemptProfile.username.isNotBlank() &&
                         ambiguousState
                     ) {
-                        lastError = IOException("Portal partially accepted MAC identity; retrying credential-backed auth.")
+                        lastError = ProviderSetupDetailException(ProviderSetupDetail.STALKER_MAC_PARTIAL, "Portal partially accepted MAC identity; retrying credential-backed auth.")
                         continue
                     }
                     if (effectiveAuthMode == StalkerAuthMode.MAC_ONLY && credentialRequired) {
-                        lastError = IOException("Portal requires account credentials for this connection.")
+                        lastError = ProviderSetupDetailException(ProviderSetupDetail.STALKER_CREDENTIALS_REQUIRED, "Portal requires account credentials for this connection.")
                         continue
                     }
                     val fallbackRecipeUsed = recipeIndex > 0
@@ -1427,6 +1439,7 @@ class OkHttpStalkerApiService @Inject constructor(
         val items = mutableListOf<StalkerItemRecord>()
         val zoneId = profile.timezone.toPortalZoneId()
         val fingerprints = mutableSetOf<String>()
+        val seenIds = HashSet<String>()
         var page = 1
         var advertisedTotalPages: Int? = null
         var pinnedPageSize: Int? = null
@@ -1450,32 +1463,26 @@ class OkHttpStalkerApiService @Inject constructor(
                 ).joinToString(":")
             }
             if (page > 1 && fingerprint.isNotEmpty() && !fingerprints.add(fingerprint)) {
-                throw StalkerApiError.Malformed(
-                    "Portal repeated a catalog page while loading page $page."
-                )
+                // Portal ignores `p` or loops: keep what was collected and report truncation.
+                break
             }
             if (fingerprint.isNotEmpty()) fingerprints += fingerprint
 
             if (pinnedPageSize == null) pinnedPageSize = pagePayload.pageSize(pageEntries.size).takeIf { it > 0 }
             val reportedTotalPages = pagePayload.advertisedTotalPages(pinnedPageSize)
-            if (advertisedTotalPages != null && reportedTotalPages != null &&
-                advertisedTotalPages != reportedTotalPages
-            ) {
-                throw StalkerApiError.Malformed(
-                    "Portal changed its advertised catalog page count while loading page $page."
-                )
-            }
-            advertisedTotalPages = advertisedTotalPages ?: reportedTotalPages
+            advertisedTotalPages = maxAdvertisedPages(advertisedTotalPages, reportedTotalPages)
             if (pageEntries.isEmpty() && reportedTotalPages != null && page < reportedTotalPages) {
                 throw StalkerApiError.Malformed(
                     "Portal returned an empty catalog page before its advertised end."
                 )
             }
 
-            items += pageEntries.mapNotNull { it.toItemRecord(zoneId) }
+            pageEntries.mapNotNull { it.toItemRecord(zoneId) }.forEach { item ->
+                if (item.id.isBlank() || seenIds.add(item.id)) items += item
+            }
             reachedEnd = when {
                 pageEntries.isEmpty() -> true
-                reportedTotalPages != null -> page >= reportedTotalPages
+                advertisedTotalPages != null -> page >= advertisedTotalPages
                 else -> false
             }
             if (reachedEnd) break
@@ -1488,6 +1495,13 @@ class OkHttpStalkerApiService @Inject constructor(
             reportCatalogTruncation(baseQuery, items.size, advertisedTotalPages)
         }
         return items
+    }
+
+    /** A portal may grow mid-read; keep the larger advertised page count rather than failing. */
+    private fun maxAdvertisedPages(current: Int?, reported: Int?): Int? = when {
+        current == null -> reported
+        reported == null -> current
+        else -> maxOf(current, reported)
     }
 
     /** Streams one category with the same page validation used by complete catalog reads. */
@@ -1504,6 +1518,7 @@ class OkHttpStalkerApiService @Inject constructor(
         var pinnedPageSize: Int? = null
         var reachedEnd = false
         var itemCount = 0
+        val seenIds = HashSet<String>()
 
         while (page <= MAX_PAGE_COUNT) {
             val payload = requestJson(
@@ -1523,29 +1538,26 @@ class OkHttpStalkerApiService @Inject constructor(
                 ).joinToString(":")
             }
             if (page > 1 && fingerprint.isNotEmpty() && !fingerprints.add(fingerprint)) {
-                throw StalkerApiError.Malformed("Portal repeated a catalog page while loading page $page.")
+                // Portal ignores `p` or loops: keep what was emitted and report truncation.
+                break
             }
             if (fingerprint.isNotEmpty()) fingerprints += fingerprint
 
             if (pinnedPageSize == null) pinnedPageSize = payload.pageSize(entries.size).takeIf { it > 0 }
             val reportedTotalPages = payload.advertisedTotalPages(pinnedPageSize)
-            if (advertisedTotalPages != null && reportedTotalPages != null &&
-                advertisedTotalPages != reportedTotalPages
-            ) {
-                throw StalkerApiError.Malformed("Portal changed its advertised catalog page count while loading page $page.")
-            }
-            advertisedTotalPages = advertisedTotalPages ?: reportedTotalPages
+            advertisedTotalPages = maxAdvertisedPages(advertisedTotalPages, reportedTotalPages)
             if (entries.isEmpty() && reportedTotalPages != null && page < reportedTotalPages) {
                 throw StalkerApiError.Malformed("Portal returned an empty catalog page before its advertised end.")
             }
 
             entries.mapNotNull { it.toItemRecord(zoneId) }.forEach { item ->
+                if (item.id.isNotBlank() && !seenIds.add(item.id)) return@forEach
                 onItem(item)
                 itemCount++
             }
             reachedEnd = when {
                 entries.isEmpty() -> true
-                reportedTotalPages != null -> page >= reportedTotalPages
+                advertisedTotalPages != null -> page >= advertisedTotalPages
                 else -> false
             }
             if (reachedEnd) break
@@ -1824,7 +1836,8 @@ class OkHttpStalkerApiService @Inject constructor(
                 endpointFamily = endpointFamily(request),
                 action = action,
                 durationMillis = System.currentTimeMillis() - startedAt,
-                responseBytes = raw.toByteArray(charset).size.toLong(),
+                // Avoid re-encoding the whole body just for telemetry (large catalogs are several MB).
+                responseBytes = responseBody.contentLength().takeIf { it >= 0L } ?: raw.length.toLong(),
                 status = response.code,
                 outcome = "SUCCESS"
             )
@@ -1926,6 +1939,7 @@ class OkHttpStalkerApiService @Inject constructor(
         "get_categories", "get_live_categories"         -> 2L * 1024 * 1024    // 2 MB
         "get_ordered_list", "get_vod_list", "get_series",
         "get_seasons", "get_series_info", "get_vod_info" -> 8L * 1024 * 1024  // 8 MB
+        "get_all_channels"                              -> 16L * 1024 * 1024  // 16 MB, whole live catalog in one body
         else                                             -> 4L * 1024 * 1024   // 4 MB default
     }
 
@@ -2458,7 +2472,7 @@ class OkHttpStalkerApiService @Inject constructor(
         session: StalkerSession,
         profile: StalkerDeviceProfile
     ): List<String> {
-        profile.onProgress?.invoke("Validating Live TV categories")
+        profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_LIVE_CATEGORIES))
         val categoriesPayload = runSuspendCatching {
             requestJson(
                 url = session.loadUrl,
@@ -2487,7 +2501,7 @@ class OkHttpStalkerApiService @Inject constructor(
             throw IOException("Portal accepted the profile but returned no live channel categories.")
         }
 
-        profile.onProgress?.invoke("Validating Live TV channel list")
+        profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_LIVE_CHANNELS))
         var lastPageFailure: Throwable? = null
         var channels = emptyList<StalkerItemRecord>()
         val categoryStrategies = buildList<String?> {
@@ -2547,7 +2561,7 @@ class OkHttpStalkerApiService @Inject constructor(
             ?: playable.commandVariants.firstOrNull { it.cmd.isNotBlank() }?.cmd
             ?: playable.streamUrl.orEmpty()
 
-        profile.onProgress?.invoke("Validating Live TV playback link")
+        profile.onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_LIVE_PLAYBACK))
         val playbackEvidence = if (command.isResolvedPlaybackUrl()) {
             "playback:live:direct"
         } else {
@@ -4501,7 +4515,7 @@ internal fun buildStalkerDeviceProfile(
     allowCompatibilityDiscovery: Boolean = true,
     discoveryBudget: DiscoveryBudget = DiscoveryBudget(),
     discoveryRuntime: StalkerDiscoveryRuntime = StalkerDiscoveryRuntime(discoveryBudget),
-    onProgress: ((String) -> Unit)? = null
+    onProgress: ((ProviderSetupProgress) -> Unit)? = null
 ): StalkerDeviceProfile {
     val advancedOptions = StalkerAdvancedOptionsCodec.decode(stalkerAdvancedOptionsJson)
     val requestedCompatibilityProfile = StalkerCompatibilityRegistry.find(requestedProfileId)

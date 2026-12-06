@@ -49,6 +49,18 @@ class WatchNextManager @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @OptIn(FlowPreview::class)
     private val historyRefresh: Job by lazy { scope.launch {
+        if (context.isTelevisionDevice()) {
+            // Rows of the previous provider must leave the launcher when the active provider changes. The first
+            // emission is the provider the startup refresh already covers, so it is skipped.
+            launch {
+                providerRepository.getActiveProvider().map { it?.id }.distinctUntilChanged().drop(1)
+                    .collectLatest {
+                        try { refreshWatchNext()
+                        } catch (cancel: CancellationException) { throw cancel
+                        } catch (error: Exception) { Log.w(TAG, "Watch Next provider-change refresh failed", error) }
+                    }
+            }
+        }
         if (context.isTelevisionDevice()) combine(stremioHistory.observeHistory(),
             stremioAddons.observeAddons(), preferences.hideStremioAddons, parental.state) { _, _, _, _ -> Unit }
             .debounce(500).collectLatest {
@@ -115,6 +127,10 @@ class WatchNextManager @Inject constructor(
         if (!context.isTelevisionDevice()) return@withContext
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@withContext
         updateMutex.withLock {
+            // Rows are published for the active provider only; a stale or foreign history entry must not
+            // resurface a row that opens Home. A provider switch triggers a full refresh instead.
+            val activeProviderId = providerRepository.getActiveProvider().first()?.id
+            if (activeProviderId == null || history.providerId != activeProviderId) return@withLock
             runCatching {
                 val key = watchNextKey(history)
                 val existingEntries = loadExistingEntries()

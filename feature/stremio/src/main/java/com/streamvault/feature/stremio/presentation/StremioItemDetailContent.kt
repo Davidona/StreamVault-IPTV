@@ -54,6 +54,9 @@ import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.browsePanel
+import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.feature.stremio.parentalPinRejectedMessage
+import kotlinx.coroutines.launch
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvPrimaryButton
@@ -75,6 +78,35 @@ internal fun StremioItemDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val serviceState by serviceViewModel.state.collectAsStateWithLifecycle()
+    val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+    val incorrectParentalPinMessage = stringResource(R.string.movies_incorrect_pin)
+    val parentalPinContext = androidx.compose.ui.platform.LocalContext.current
+    var parentalPinError by remember { mutableStateOf<String?>(null) }
+    if (state.parentalPinRequired) {
+        PinDialog(
+            title = stringResource(R.string.pin_dialog_title),
+            cancelLabel = stringResource(R.string.pin_dialog_cancel),
+            error = parentalPinError,
+            onDismissRequest = {
+                parentalPinError = null
+                viewModel.dismissParentalPin()
+            },
+            onPinEntered = { pin ->
+                coroutineScope.launch {
+                    if (viewModel.verifyParentalPin(pin)) {
+                        parentalPinError = null
+                        viewModel.unlockParental()
+                    } else {
+                        parentalPinError = parentalPinRejectedMessage(
+                            parentalPinContext,
+                            viewModel.explainRejectedParentalPin(),
+                            incorrectParentalPinMessage
+                        )
+                    }
+                }
+            }
+        )
+    }
     scaffold(
         AppDestination.Addons,
         state.displayName,

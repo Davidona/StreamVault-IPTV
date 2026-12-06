@@ -149,15 +149,34 @@ class StremioAccountService(
     private suspend fun synchronize(token: String) {
         logger.info("Stremio sync: fetching add-on collection")
         val collection=api.call("addonCollectionGet",jsonObject("type" to "AddonCollectionGet","authKey" to token,"update" to false)).asJsonObject
-        val installed=addons.observeAddons().first().map { it.installUrl }.toSet()
+        val installed=addons.observeAddons().first().map { normalizeAddonUrl(it.installUrl) }.toSet()
         var unavailableAddon=false
+        // Removal tombstones and the last-seen cloud set keep an add-on the user removed here from
+        // coming back on the next sync. Only add-ons that are new in the cloud are auto-installed;
+        // the first sync after connecting (no baseline yet) installs everything. Installed add-ons
+        // are never touched, so their local order is preserved.
+        val hadAddonBaseline=session.has("addonCloud")
+        val knownCloud=session.urlSet("addonCloud")
+        val knownLocal=session.urlSet("addonLocal")
+        val removed=session.urlSet("addonRemoved").toMutableSet()
+        removed += knownLocal - installed
+        removed -= installed
+        val cloudUrls=linkedSetOf<String>()
+        val failedUrls=mutableSetOf<String>()
         collection.getAsJsonArray("addons")?.take(200)?.forEach { descriptor ->
             val item=descriptor.takeIf { it.isJsonObject }?.asJsonObject ?: return@forEach
             val url=item.text("transportUrl")?.let { com.streamvault.data.remote.stremio.StremioAddonUrl.parse(it)?.manifestUrl } ?: return@forEach
-            if (item.text("transportName") in setOf(null,"http","ipfs","ipns") && url !in installed) {
-                if (addons.installAddon(url).isError) unavailableAddon=true
-            }
+            if (item.text("transportName") !in setOf(null,"http","ipfs","ipns")) return@forEach
+            cloudUrls += url
+            if (url in installed || url in removed || (hadAddonBaseline && url in knownCloud)) return@forEach
+            if (addons.installAddon(url).isError) { unavailableAddon=true; failedUrls += url }
         }
+        // A tombstone only matters while the cloud still lists the add-on; a later cloud re-add installs again.
+        removed.retainAll(cloudUrls)
+        session.add("addonCloud",urlArray(cloudUrls - failedUrls))
+        session.add("addonLocal",urlArray(addons.observeAddons().first().map { normalizeAddonUrl(it.installUrl) }))
+        session.add("addonRemoved",urlArray(removed))
+        store.write(session)
         logger.info("Stremio sync: fetching library")
         val remoteArray=api.call("datastoreGet",jsonObject("type" to "DatastoreGet","authKey" to token,"collection" to "libraryItem","ids" to JsonArray(),"all" to true)).asJsonArray
         require(remoteArray.size()<=5000)
@@ -348,6 +367,11 @@ class StremioAccountService(
 
     private fun baseline(): Map<String,String> = session.getAsJsonObject("baseline")?.entrySet()
         ?.associate { it.key to it.value.asString }.orEmpty()
+    private fun normalizeAddonUrl(url: String): String =
+        com.streamvault.data.remote.stremio.StremioAddonUrl.parse(url)?.manifestUrl ?: url
+    private fun JsonObject.urlSet(name: String): Set<String> =
+        getAsJsonArray(name)?.mapNotNull { it.takeIf { e -> e.isJsonPrimitive }?.asString }?.toSet() ?: emptySet()
+    private fun urlArray(values: Collection<String>)=JsonArray().apply { values.toSortedSet().forEach { add(it) } }
     private fun signatures(values: Map<String,String>)=JsonObject().apply { values.toSortedMap().forEach { (k,v) -> addProperty(k,v) } }
     private fun publish(error: StremioAccountError?=null) {
         mutableState.value=StremioAccountState(ready=true,connected=session.text("authKey")!=null,

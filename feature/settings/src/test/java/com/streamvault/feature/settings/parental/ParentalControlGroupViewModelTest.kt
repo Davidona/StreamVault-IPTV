@@ -28,6 +28,13 @@ class ParentalControlGroupViewModelTest {
 
     private val categoryRepository: CategoryRepository = mock()
     private val preferencesRepository: SettingsPreferences = mock()
+    private val parentalControlManager = com.streamvault.domain.manager.ParentalControlManager(
+        object : com.streamvault.domain.manager.ParentalControlSessionStore {
+            private var state = com.streamvault.domain.manager.ParentalControlSessionState()
+            override fun readSessionState() = state
+            override fun writeSessionState(state: com.streamvault.domain.manager.ParentalControlSessionState) { this.state = state }
+        }
+    )
 
     // ViewModel coroutines can resume after a test body returns, so Main stays a test dispatcher
     // for the whole test lifecycle rather than being reset inside the test.
@@ -65,6 +72,7 @@ class ParentalControlGroupViewModelTest {
             appContext = com.streamvault.feature.settings.presentation.fakeSettingsContext(),
             categoryRepository = categoryRepository,
             preferencesRepository = preferencesRepository,
+            parentalControlManager = parentalControlManager,
             savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
         )
 
@@ -96,6 +104,7 @@ class ParentalControlGroupViewModelTest {
                 appContext = com.streamvault.feature.settings.presentation.fakeSettingsContext(),
                 categoryRepository = categoryRepository,
                 preferencesRepository = preferencesRepository,
+            parentalControlManager = parentalControlManager,
                 savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
             )
             val collector = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -123,6 +132,7 @@ class ParentalControlGroupViewModelTest {
             appContext = com.streamvault.feature.settings.presentation.fakeSettingsContext(),
             categoryRepository = categoryRepository,
             preferencesRepository = preferencesRepository,
+            parentalControlManager = parentalControlManager,
             savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
         )
         return viewModel to news
@@ -219,6 +229,38 @@ class ParentalControlGroupViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.exitRequested.value).isFalse()
         assertThat(viewModel.uiState.value.pendingProtectionChangeCount).isEqualTo(1)
+        collector.cancel()
+    }
+
+    @Test
+    fun savingProtectionChangesClearsUnlockedCategoriesForProvider() = runTest {
+        val (viewModel, news) = unsavedChangesViewModel()
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+        parentalControlManager.unlockCategory(7L, 99L)
+        parentalControlManager.unlockCategory(8L, 5L)
+        viewModel.toggleCategoryProtection(news)
+
+        viewModel.saveProtectionChanges()
+        advanceUntilIdle()
+
+        assertThat(parentalControlManager.isCategoryUnlocked(7L, 99L)).isFalse()
+        assertThat(parentalControlManager.isCategoryUnlocked(8L, 5L)).isTrue()
+        collector.cancel()
+    }
+
+    @Test
+    fun failedProtectionSaveKeepsUnlockedCategories() = runTest {
+        val (viewModel, news) = unsavedChangesViewModel(saveResult = Result.error("boom"))
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }
+        parentalControlManager.unlockCategory(7L, 99L)
+        viewModel.toggleCategoryProtection(news)
+
+        viewModel.saveProtectionChanges()
+        advanceUntilIdle()
+
+        assertThat(parentalControlManager.isCategoryUnlocked(7L, 99L)).isTrue()
         collector.cancel()
     }
 }

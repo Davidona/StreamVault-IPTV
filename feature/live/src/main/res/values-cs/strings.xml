@@ -424,4 +424,17 @@
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Skupinová fáze</string>
     <string name="live_epg_playlist_source_name">Průvodce playlistu %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d shoda</item>
+        <item quantity="few">%1$d shody</item>
+        <item quantity="many">%1$d shody</item>
+        <item quantity="other">%1$d shod</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d kanál</item>
+        <item quantity="few">%1$d kanály</item>
+        <item quantity="many">%1$d kanálu</item>
+        <item quantity="other">%1$d kanálů</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Nahrávka je v konfliktu s existující nahrávkou</string>
 </resources>

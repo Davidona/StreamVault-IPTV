@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Aufnahme vorzeitig beendet: %1$s</string>
     <string name="recording_time_limit_body_kept">Das tägliche Android-Limit von 6 Stunden für Aufnahmen im Hintergrund wurde erreicht. Der bisher aufgenommene Teil wurde behalten.</string>
     <string name="recording_time_limit_body_empty">Das tägliche Android-Limit von 6 Stunden für Aufnahmen im Hintergrund wurde erreicht, bevor etwas aufgenommen wurde.</string>
+    <string name="sync_notification_channel_name">Hintergrundsynchronisierung</string>
+    <string name="sync_notification_catalog_title">Kanäle und Playlists werden aktualisiert</string>
+    <string name="sync_notification_guide_title">TV-Programm wird aktualisiert</string>
 </resources>

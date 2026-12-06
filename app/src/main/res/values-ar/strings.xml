@@ -345,4 +345,6 @@
     <string name="tv_input_setup_choose_source_title">اختر مصدرًا</string>
     <string name="tv_input_setup_source_current">الحالي</string>
     <string name="tv_input_setup_done">تم</string>
+    <string name="external_link_other_provider_named">هذا العنصر من %1$s. بدّل إلى ذلك المزوّد للمتابعة.</string>
+    <string name="external_link_other_provider">هذا العنصر يخص مزوّدًا آخر. بدّل إلى ذلك المزوّد للمتابعة.</string>
 </resources>

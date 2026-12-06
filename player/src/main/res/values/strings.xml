@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM provisioning failed.</string>
     <string name="player_error_drm_generic">DRM error. This content may require a license.</string>
     <string name="player_error_no_audio_decoder">No compatible audio decoder for this stream (%1$s). The audio codec is not supported on this device.</string>
+    <string name="player_error_drm_keys_missing">DRM keys are missing. This stream is encrypted and cannot be decrypted on this device.</string>
+    <string name="player_error_no_video_decoder">No compatible video decoder for this stream (%1$s). The video codec is not supported on this device.</string>
     <string name="player_error_video_stalled">Video playback stalled. Try another stream.</string>
     <string name="player_error_video_stalled_deferred">Video playback stalled. Automatic recovery was not attempted to avoid opening another provider connection.</string>
     <string name="player_error_video_stalled_device">Video playback stalled on this device. Try another stream or open diagnostics.</string>

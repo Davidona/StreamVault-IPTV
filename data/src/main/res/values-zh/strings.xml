@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">录制提前停止：%1$s</string>
     <string name="recording_time_limit_body_kept">已达到 Android 后台录制每天 6 小时的上限。已保留目前录制的部分。</string>
     <string name="recording_time_limit_body_empty">在录制任何内容之前，已达到 Android 后台录制每天 6 小时的上限。</string>
+    <string name="sync_notification_channel_name">后台同步</string>
+    <string name="sync_notification_catalog_title">正在更新频道和播放列表</string>
+    <string name="sync_notification_guide_title">正在更新电视节目指南</string>
 </resources>

@@ -79,7 +79,7 @@ data class SettingsUiState(
     val syncSectionLabel: String? = null,
     val syncCanCancel: Boolean = false,
     val userMessage: String? = null,
-    val syncWarningsByProvider: Map<Long, List<String>> = emptyMap(),
+    val syncWarningsByProvider: Map<Long, List<SettingsSyncWarning>> = emptyMap(),
     val xtreamLiveOnboardingPhaseByProvider: Map<Long, String> = emptyMap(),
     val xtreamLiveOnboardingByProvider: Map<Long, XtreamLiveOnboardingUiModel> = emptyMap(),
     val xtreamIndexSectionStatusByProvider: Map<Long, Map<String, ProviderCatalogCountStatus>> = emptyMap(),

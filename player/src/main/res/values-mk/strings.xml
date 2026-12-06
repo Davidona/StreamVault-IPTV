@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM-провизијата не успеа.</string>
     <string name="player_error_drm_generic">DRM грешка. Оваа содржина можеби бара лиценца.</string>
     <string name="player_error_no_audio_decoder">Нема компатибилен аудиодекодер за овој пренос (%1$s). Аудиокодекот не е поддржан на овој уред.</string>
+    <string name="player_error_drm_keys_missing">Недостасуваат DRM клучеви. Овој стрим е шифриран и не може да се дешифрира на овој уред.</string>
+    <string name="player_error_no_video_decoder">Нема компатибилен видео декодер за овој стрим (%1$s). Видео кодекот не е поддржан на овој уред.</string>
     <string name="player_error_video_stalled">Репродукцијата на видеото запре. Обидете се со друг пренос.</string>
     <string name="player_error_video_stalled_deferred">Репродукцијата на видеото запре. Автоматското обновување не беше обидено за да не се отвора уште една врска со операторот.</string>
     <string name="player_error_video_stalled_device">Репродукцијата на видеото запре на овој уред. Обидете се со друг пренос или отворете ја дијагностиката.</string>

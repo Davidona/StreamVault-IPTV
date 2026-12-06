@@ -404,4 +404,6 @@
     <string name="player_recording_failure_time_limit">Android\'s 6-hour daily limit for background recording was reached.</string>
     <string name="player_recording_scheduled_time_limit_notice">Recording scheduled: %1$s. Android limits background recording to 6 hours a day, so it may stop early. Opening the app resets the limit.</string>
     <string name="player_recording_started_time_limit_notice">Recording started for %1$s. Android limits background recording to 6 hours a day, so it may stop early. Opening the app resets the limit.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s is scheduled, but Android may start it a few minutes late. Allow alarms and reminders for exact timing.</string>
+    <string name="player_allow_exact_alarms_action">Allow exact timing</string>
 </resources>

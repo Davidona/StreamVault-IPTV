@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Die DRM-Bereitstellung ist fehlgeschlagen.</string>
     <string name="player_error_drm_generic">DRM-Fehler. Für diesen Inhalt ist möglicherweise eine Lizenz erforderlich.</string>
     <string name="player_error_no_audio_decoder">Kein kompatibler Audio-Decoder für diesen Stream (%1$s). Der Audiocodec wird auf diesem Gerät nicht unterstützt.</string>
+    <string name="player_error_drm_keys_missing">DRM-Schlüssel fehlen. Dieser Stream ist verschlüsselt und kann auf diesem Gerät nicht entschlüsselt werden.</string>
+    <string name="player_error_no_video_decoder">Kein kompatibler Video-Decoder für diesen Stream (%1$s). Der Videocodec wird auf diesem Gerät nicht unterstützt.</string>
     <string name="player_error_video_stalled">Die Videowiedergabe ist hängen geblieben. Versuche einen anderen Stream.</string>
     <string name="player_error_video_stalled_deferred">Die Videowiedergabe ist hängen geblieben. Eine automatische Wiederherstellung wurde nicht versucht, um keine weitere Verbindung zum Anbieter zu öffnen.</string>
     <string name="player_error_video_stalled_device">Die Videowiedergabe ist auf diesem Gerät hängen geblieben. Versuche einen anderen Stream oder öffne die Diagnose.</string>

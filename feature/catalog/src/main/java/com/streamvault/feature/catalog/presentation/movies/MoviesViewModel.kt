@@ -74,10 +74,14 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -90,6 +94,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+import com.streamvault.feature.catalog.presentation.vod.VodCountsSnapshot
+import com.streamvault.feature.catalog.presentation.vod.toVodCountsSnapshots
 
 enum class MovieLibraryLens {
     FAVORITES,
@@ -132,10 +139,24 @@ class MoviesViewModel @Inject constructor(
         .debounce { query ->
             if (query.isBlank() || query.length < MIN_SEARCH_QUERY_LENGTH) 0L else 300L
         }
+    // One shared subscription per provider for categories + counts + library size. The browse, count and
+    // selection pipelines all derive from it so a running sync re-runs the GROUP BY once, not three times.
+    private val catalogSnapshots = providerRepository.getActiveProvider()
+        .filterNotNull()
+        .map { it.id }
+        .distinctUntilChanged()
+        .toVodCountsSnapshots(
+            categories = { id -> movieRepository.getCategories(id) },
+            categoryCounts = { id -> movieRepository.getCategoryItemCounts(id) },
+            libraryCount = { id -> movieRepository.getLibraryCount(id) }
+        )
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
     private val _selectedCategoryLoadLimit = MutableStateFlow(VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE)
     private val _selectedLibraryFilterType = MutableStateFlow(LibraryFilterType.ALL)
     private val _selectedLibrarySortBy = MutableStateFlow(LibrarySortBy.LIBRARY)
     private val _previewBatchSize = MutableStateFlow(INITIAL_PREVIEW_BATCH_SIZE)
+    private val latestCatalogCounts = MutableStateFlow(MovieCatalogCounts())
     private var activeProviderId: Long? = null
     private var remotePageRequestInFlight = false
     private var initialRemoteRequestInFlight = false
@@ -279,21 +300,20 @@ class MoviesViewModel @Inject constructor(
                     combine(
                         favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
                         getCustomCategories(provider.id, ContentType.MOVIE),
-                        movieRepository.getCategories(provider.id),
-                        movieRepository.getCategoryItemCounts(provider.id),
-                        movieRepository.getLibraryCount(provider.id),
+                        catalogSnapshots.filter { it.providerId == provider.id },
                         preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE),
                         preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.MOVIE)
                     ) { values ->
                         val allFavorites = values[0] as List<com.streamvault.domain.model.Favorite>
                         val customCategories = values[1] as List<Category>
-                        val providerCategories = values[2] as List<Category>
-                        val providerCategoryCounts = values[3] as Map<Long, Int>
-                        val libraryCount = values[4] as Int
-                        val hiddenCategoryIds = values[5] as Set<Long>
-                        val sortMode = values[6] as CategorySortMode
-                        val pinnedCategoryIds = values[7] as Set<Long>
+                        val catalogSnapshot = values[2] as VodCountsSnapshot
+                        val providerCategories = catalogSnapshot.categories
+                        val providerCategoryCounts = catalogSnapshot.categoryCounts
+                        val libraryCount = catalogSnapshot.libraryCount
+                        val hiddenCategoryIds = values[3] as Set<Long>
+                        val sortMode = values[4] as CategorySortMode
+                        val pinnedCategoryIds = values[5] as Set<Long>
                         val visibleProviderCategories = applyProviderCategoryDisplayPreferences(
                             categories = providerCategories,
                             hiddenCategoryIds = hiddenCategoryIds,
@@ -332,6 +352,14 @@ class MoviesViewModel @Inject constructor(
                             query = query
                         )
                     }
+                    // Counts change on every sync batch; publish them separately so the expensive preview
+                    // pipeline can stay deduped while the UI still receives the latest counts.
+                    .onEach { params ->
+                        latestCatalogCounts.value = MovieCatalogCounts(
+                            providerCategoryCounts = params.providerCategoryCounts,
+                            libraryCount = params.libraryCount
+                        )
+                    }
                     .distinctUntilChangedBy { params ->
                         params.copy(
                             providerCategoryCounts = emptyMap(),
@@ -344,22 +372,30 @@ class MoviesViewModel @Inject constructor(
                         if (params.query.isBlank()) {
                             val categoryIds = params.providerCategories.take(batchSize).map { it.id }
                             if (categoryIds.isEmpty()) {
-                                flow {
-                                    emit(PreviewLoadResult(buildPreviewCatalog(params, emptyMap()), false, false))
+                                latestCatalogCounts.map { counts ->
+                                    PreviewLoadResult(
+                                        buildPreviewCatalog(params.withCounts(counts), emptyMap()),
+                                        false,
+                                        false
+                                    )
                                 }
                             } else {
                                 movieRepository.getCategoryPreviewRows(
                                     providerId = params.providerId,
                                     categoryIds = categoryIds,
                                     limitPerCategory = VodBrowseDefaults.PREVIEW_ROW_LIMIT
-                                ).map { providerPreviews ->
+                                ).combine(latestCatalogCounts) { providerPreviews, counts ->
                                     // The repository includes an entry for every category whose
                                     // preview query is active. An empty list is a valid result (and
                                     // can also be populated later by Room); it must not keep the
                                     // category paginator permanently locked in its loading state.
                                     val isLoading = categoryIds.none(providerPreviews::containsKey)
                                     val hasMore = params.providerCategories.size > batchSize
-                                    PreviewLoadResult(buildPreviewCatalog(params, providerPreviews), isLoading, hasMore)
+                                    PreviewLoadResult(
+                                        buildPreviewCatalog(params.withCounts(counts), providerPreviews),
+                                        isLoading,
+                                        hasMore
+                                    )
                                 }
                             }
                         } else if (params.query.length < MIN_SEARCH_QUERY_LENGTH) {
@@ -432,8 +468,10 @@ class MoviesViewModel @Inject constructor(
                         )
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message ?: appContext.getString(R.string.vod_error_load_movies)) }
+                _uiState.update { it.copy(isLoading = false, errorMessage = appContext.getString(R.string.vod_error_load_movies)) }
             }
         }
 
@@ -453,15 +491,12 @@ class MoviesViewModel @Inject constructor(
             providerRepository.getActiveProvider()
                 .filterNotNull()
                 .flatMapLatest { provider ->
-                    combine(
-                        movieRepository.getCategoryItemCounts(provider.id),
-                        movieRepository.getLibraryCount(provider.id),
-                        movieRepository.getCategories(provider.id)
-                    ) { counts, libraryCount, categories ->
-                        Triple(counts, libraryCount, categories)
-                    }
+                    catalogSnapshots.filter { it.providerId == provider.id }
                 }
-                .collectLatest { (counts, libraryCount, categories) ->
+                .collectLatest { snapshot ->
+                    val counts = snapshot.categoryCounts
+                    val libraryCount = snapshot.libraryCount
+                    val categories = snapshot.categories
                     val countsByKey = categories.associate { category ->
                         VodCategoryKey.provider(category.id) to (counts[category.id] ?: 0)
                     }
@@ -481,17 +516,17 @@ class MoviesViewModel @Inject constructor(
                     combine(
                         favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
                         getCustomCategories(provider.id, ContentType.MOVIE),
-                        movieRepository.getCategories(provider.id),
-                        movieRepository.getCategoryItemCounts(provider.id),
+                        catalogSnapshots.filter { it.providerId == provider.id },
                         preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.MOVIE)
                     ) { values ->
                         val allFavorites = values[0] as List<com.streamvault.domain.model.Favorite>
                         val customCategories = values[1] as List<Category>
-                        val providerCategories = values[2] as List<Category>
-                        val providerCategoryCounts = values[3] as Map<Long, Int>
-                        val hiddenCategoryIds = values[4] as Set<Long>
-                        val sortMode = values[5] as CategorySortMode
+                        val catalogSnapshot = values[2] as VodCountsSnapshot
+                        val providerCategories = catalogSnapshot.categories
+                        val providerCategoryCounts = catalogSnapshot.categoryCounts
+                        val hiddenCategoryIds = values[3] as Set<Long>
+                        val sortMode = values[4] as CategorySortMode
                         MovieCategorySelectionDependencies(
                             allFavorites = allFavorites,
                             customCategories = customCategories,
@@ -615,7 +650,11 @@ class MoviesViewModel @Inject constructor(
                             combine(
                                 favoriteRepository.getAllFavorites(provider.id, ContentType.MOVIE),
                                 playbackHistoryRepository.getRecentlyWatchedByProvider(provider.id, limit = 24),
-                                movieRepository.getTopRatedPreview(provider.id, VodBrowseDefaults.PREVIEW_ROW_LIMIT),
+                                movieRepository.getTopRatedPreviewExcludingHiddenCategories(
+                                    provider.id,
+                                    hiddenCategoryIds,
+                                    VodBrowseDefaults.PREVIEW_ROW_LIMIT
+                                ),
                                 movieRepository.getFreshPreviewExcludingHiddenCategories(
                                     provider.id,
                                     hiddenCategoryIds,
@@ -1690,6 +1729,16 @@ private data class MovieCatalogParams(
     val pinnedCategoryIds: Set<Long> = emptySet(),
     val categorySortMode: CategorySortMode,
     val query: String
+) {
+    fun withCounts(counts: MovieCatalogCounts): MovieCatalogParams = copy(
+        providerCategoryCounts = counts.providerCategoryCounts,
+        libraryCount = counts.libraryCount
+    )
+}
+
+private data class MovieCatalogCounts(
+    val providerCategoryCounts: Map<Long, Int> = emptyMap(),
+    val libraryCount: Int = 0
 )
 
 private data class MovieCatalogDependencies(

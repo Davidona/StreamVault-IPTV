@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM 配置失败。</string>
     <string name="player_error_drm_generic">DRM 错误。此内容可能需要许可证。</string>
     <string name="player_error_no_audio_decoder">此直播流（%1$s）没有兼容的音频解码器。此设备不支持该音频编解码器。</string>
+    <string name="player_error_drm_keys_missing">缺少 DRM 密钥。此流已加密，无法在此设备上解密。</string>
+    <string name="player_error_no_video_decoder">此流（%1$s）没有兼容的视频解码器。此设备不支持该视频编解码器。</string>
     <string name="player_error_video_stalled">视频播放卡住。请尝试其他直播流。</string>
     <string name="player_error_video_stalled_deferred">视频播放卡住。为避免再开启一个提供商连接，未尝试自动恢复。</string>
     <string name="player_error_video_stalled_device">此设备上的视频播放卡住。请尝试其他直播流或打开诊断。</string>

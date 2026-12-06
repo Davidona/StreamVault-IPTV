@@ -28,8 +28,16 @@ class SettingsBackupActions(
     private val uiState: MutableStateFlow<SettingsUiState>,
     private val appContext: Context,
     private val stremioAddonSectionLabel: (() -> String)? = null,
-    private val loadRestoreProviders: suspend () -> List<LegacyProvider> = { uiState.value.providers }
+    private val loadRestoreProviders: suspend () -> List<LegacyProvider> = { uiState.value.providers },
+    private val hasParentalPin: suspend () -> Boolean = { uiState.value.hasParentalPin },
+    private val verifyParentalPin: suspend (String) -> Boolean = { false }
 ) {
+    /** True when confirming the current import plan must first be authorised with the PIN. */
+    fun importRequiresPin(): Boolean {
+        val state = uiState.value
+        return state.backupImportPlan.importPreferences && state.hasParentalPin
+    }
+
     fun exportConfig(
         scope: CoroutineScope,
         uriString: String,
@@ -88,7 +96,7 @@ class SettingsBackupActions(
                         syncStartedAt = 0L,
                         syncSectionLabel = null,
                         syncCanCancel = false,
-                        userMessage = appContext.getString(R.string.settings_msg_import_failed, result.message)
+                        userMessage = appContext.getString(R.string.settings_msg_import_failed, BackupImportMessages.issue(appContext, result.issue))
                     )
                     is InspectBackupResult.Success -> state.copy(
                         isSyncing = false,
@@ -147,9 +155,38 @@ class SettingsBackupActions(
         uiState.update { it.copy(backupImportPlan = it.backupImportPlan.copy(importStremioAddons = enabled)) }
     }
 
+    /**
+     * Confirms the pending import. When the device has a parental PIN and the plan includes
+     * Preferences, [pin] must verify first (this honours the PIN lockout); otherwise
+     * [onPinRejected] is invoked and nothing is imported.
+     */
     fun confirmBackupImport(
         scope: CoroutineScope,
+        pin: String? = null,
+        onPinRejected: (() -> Unit)? = null,
         onSuccess: (suspend () -> Unit)? = null,
+    ) {
+        if (!uiState.value.backupImportPlan.importPreferences) {
+            startBackupImport(scope, parentalVerified = false, onSuccess = onSuccess)
+            return
+        }
+        scope.launch {
+            if (!hasParentalPin()) {
+                startBackupImport(this, parentalVerified = false, onSuccess = onSuccess)
+                return@launch
+            }
+            if (pin == null || !verifyParentalPin(pin)) {
+                onPinRejected?.invoke()
+                return@launch
+            }
+            startBackupImport(this, parentalVerified = true, onSuccess = onSuccess)
+        }
+    }
+
+    private fun startBackupImport(
+        scope: CoroutineScope,
+        parentalVerified: Boolean,
+        onSuccess: (suspend () -> Unit)?,
     ) {
         // Atomically capture uri+plan and mark in-flight so rapid double-taps cannot both
         // pass the guard before the flag is written. MutableStateFlow.update {} is a CAS
@@ -167,7 +204,7 @@ class SettingsBackupActions(
                 return@update state.copy(userMessage = appContext.getString(R.string.settings_msg_import_select_section))
             }
             capturedUri = state.pendingBackupUri
-            capturedPlan = plan
+            capturedPlan = plan.copy(parentalVerified = parentalVerified)
             offerProviderSync = plan.importProviders && (state.backupPreview?.providerCount ?: 0) > 0
             state.copy(isImportingBackup = true)
         }
@@ -191,12 +228,13 @@ class SettingsBackupActions(
                     isImportingBackup = false,
                     isSyncing = false,
                     userMessage = if (result is ImportBackupResult.Error) {
-                        appContext.getString(R.string.settings_msg_import_failed, result.message)
+                        appContext.getString(R.string.settings_msg_import_failed, BackupImportMessages.issue(appContext, result.issue))
                     } else {
                         val success = result as ImportBackupResult.Success
+                        val formatted = BackupImportSummaryFormatter.format(appContext, success.result)
                         val summary = stremioAddonSectionLabel?.let { label ->
-                            success.importedSummary.replace(BACKUP_SECTION_STREMIO_ADDONS, label())
-                        } ?: success.importedSummary
+                            formatted.replace(BACKUP_SECTION_STREMIO_ADDONS, label())
+                        } ?: formatted
                         appContext.getString(R.string.settings_msg_import_success, summary)
                     },
                     // Preserve the source and plan after partial/failed-before-commit outcomes so

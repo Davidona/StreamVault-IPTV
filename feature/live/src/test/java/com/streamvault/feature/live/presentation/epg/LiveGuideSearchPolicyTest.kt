@@ -20,4 +20,27 @@ class LiveGuideSearchPolicyTest {
 
         assertThat(matchesLiveGuideMetadataSearch(channel, "")).isTrue()
     }
+
+    @Test
+    fun `stale echo of an earlier query does not overwrite newer typing`() {
+        // Typed "Sk", it was sent, then "y" was typed locally; the VM echoes the trimmed "Sk".
+        assertThat(shouldAdoptExternalGuideSearchQuery("Sk", "Sky", listOf("Sk"))).isFalse()
+        assertThat(shouldAdoptExternalGuideSearchQuery("Sk", "Sky", listOf("Sk", "Sky"))).isFalse()
+    }
+
+    @Test
+    fun `trimmed echo of a sent query with trailing space is ignored`() {
+        assertThat(shouldAdoptExternalGuideSearchQuery("Sky", "Sky ", listOf("Sky"))).isFalse()
+    }
+
+    @Test
+    fun `external clear or reset is adopted`() {
+        assertThat(shouldAdoptExternalGuideSearchQuery("", "Sky", listOf("Sk", "Sky"))).isTrue()
+        assertThat(shouldAdoptExternalGuideSearchQuery("News", "Sky", listOf("Sky"))).isTrue()
+    }
+
+    @Test
+    fun `incoming equal to local text needs no sync`() {
+        assertThat(shouldAdoptExternalGuideSearchQuery("Sky", "Sky", emptyList())).isFalse()
+    }
 }

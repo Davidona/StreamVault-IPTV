@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Bản ghi đã dừng sớm: %1$s</string>
     <string name="recording_time_limit_body_kept">Đã đạt giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền. Phần đã ghi đến nay vẫn được giữ lại.</string>
     <string name="recording_time_limit_body_empty">Đã đạt giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền trước khi ghi được bất cứ thứ gì.</string>
+    <string name="sync_notification_channel_name">Đồng bộ nền</string>
+    <string name="sync_notification_catalog_title">Đang cập nhật kênh và danh sách phát</string>
+    <string name="sync_notification_guide_title">Đang cập nhật hướng dẫn TV</string>
 </resources>

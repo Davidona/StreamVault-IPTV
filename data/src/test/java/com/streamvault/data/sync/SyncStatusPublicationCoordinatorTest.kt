@@ -145,6 +145,43 @@ class SyncStatusPublicationCoordinatorTest {
         coordinator.finishProgressSession(replacement)
     }
 
+    @Test
+    fun `guide session finishing first does not hide catalog success`() {
+        val coordinator = SyncStatusPublicationCoordinator(
+            FakeSyncMetadataRepository(),
+            SyncProgressBus()
+        )
+        val catalog = coordinator.beginStateSession(9L)
+        coordinator.publish(9L, SyncState.Syncing("catalog"))
+        val guide = coordinator.beginStateSession(9L, SyncStateLane.GUIDE)
+        coordinator.publish(guide, SyncState.Syncing("guide"))
+
+        coordinator.publish(guide, SyncState.Partial("guide warnings", listOf("w")))
+        coordinator.finishStateSession(guide)
+        coordinator.publish(9L, SyncState.Success(1L))
+        coordinator.finishStateSession(catalog)
+
+        assertThat(coordinator.currentSyncState(9L)).isEqualTo(SyncState.Success(1L))
+    }
+
+    @Test
+    fun `resetting a guide run does not clear the catalog session`() {
+        val coordinator = SyncStatusPublicationCoordinator(
+            FakeSyncMetadataRepository(),
+            SyncProgressBus()
+        )
+        val catalog = coordinator.beginStateSession(9L)
+        coordinator.publish(9L, SyncState.Syncing("catalog"))
+        val guide = coordinator.beginStateSession(9L, SyncStateLane.GUIDE)
+        coordinator.publish(guide, SyncState.Syncing("guide"))
+
+        coordinator.resetRun(guide)
+        coordinator.publish(9L, SyncState.Success(2L))
+
+        assertThat(coordinator.currentSyncState(9L)).isEqualTo(SyncState.Success(2L))
+        coordinator.finishStateSession(catalog)
+    }
+
     private class FakeSyncMetadataRepository(initial: SyncMetadata? = null) : SyncMetadataRepository {
         private val values = mutableMapOf<Long, SyncMetadata>()
 

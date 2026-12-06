@@ -41,6 +41,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.StalkerPortalLearning
@@ -764,6 +765,10 @@ class XtreamStreamUrlResolverTest {
         override val fixtureProvider: Provider?
     ) : ProviderDao(), ProviderFixtureSource {
         private val provider = fixtureProvider?.toEntity()
+        override suspend fun updateStatus(id: Long, status: ProviderStatus) = Unit
+        override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
+        override suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus) = Unit
+        override suspend fun updateStatusAndSyncTimeAndDeactivate(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
         override fun getAll() = flowOf(listOfNotNull(provider))
         override suspend fun getAllSync(): List<ProviderEntity> = listOfNotNull(provider)
         override fun getActive() = flowOf(provider)

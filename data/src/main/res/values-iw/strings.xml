@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">ההקלטה נעצרה מוקדם: %1$s</string>
     <string name="recording_time_limit_body_kept">הושגה המגבלה היומית של Android של 6 שעות להקלטה ברקע. החלק שהוקלט עד כה נשמר.</string>
     <string name="recording_time_limit_body_empty">המגבלה היומית של Android של 6 שעות להקלטה ברקע הושגה לפני שהוקלט משהו.</string>
+    <string name="sync_notification_channel_name">סנכרון ברקע</string>
+    <string name="sync_notification_catalog_title">מעדכן ערוצים ורשימות השמעה</string>
+    <string name="sync_notification_guide_title">מעדכן את מדריך הטלוויזיה</string>
 </resources>

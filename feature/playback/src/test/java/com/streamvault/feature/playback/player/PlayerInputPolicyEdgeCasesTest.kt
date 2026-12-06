@@ -126,12 +126,25 @@ class PlayerInputPolicyEdgeCasesTest {
     }
 
     @Test
-    fun `next episode countdown consumes keys and only back cancels it`() {
+    fun `next episode countdown consumes navigation keys and only back cancels it`() {
         val countdown = state(contentType = "SERIES_EPISODE", nextEpisodeCountdownVisible = true)
 
         assertThat(action(countdown, PlayerInputKey.Back)).isEqualTo(PlayerInputAction.CancelAutoPlay)
-        assertThat(action(countdown, PlayerInputKey.MediaPlayPause)).isEqualTo(PlayerInputAction.Consume)
         assertThat(action(countdown, PlayerInputKey.DpadCenter)).isEqualTo(PlayerInputAction.Consume)
+        assertThat(action(countdown, PlayerInputKey.DpadLeft)).isEqualTo(PlayerInputAction.Consume)
+        assertThat(action(countdown, PlayerInputKey.DpadRight)).isEqualTo(PlayerInputAction.Consume)
+        assertThat(action(countdown, PlayerInputKey.MediaNext)).isEqualTo(PlayerInputAction.Consume)
+    }
+
+    @Test
+    fun `next episode countdown lets transport and seek keys through`() {
+        val countdown = state(contentType = "SERIES_EPISODE", nextEpisodeCountdownVisible = true)
+
+        assertThat(action(countdown, PlayerInputKey.MediaPlayPause)).isEqualTo(PlayerInputAction.TogglePlayback)
+        assertThat(action(countdown, PlayerInputKey.MediaPlay)).isEqualTo(PlayerInputAction.Play)
+        assertThat(action(countdown, PlayerInputKey.MediaPause)).isEqualTo(PlayerInputAction.Pause)
+        assertThat(action(countdown, PlayerInputKey.MediaFastForward)).isEqualTo(PlayerInputAction.SeekForward)
+        assertThat(action(countdown, PlayerInputKey.MediaRewind)).isEqualTo(PlayerInputAction.SeekBackward)
     }
 
     @Test

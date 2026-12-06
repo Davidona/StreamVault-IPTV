@@ -117,6 +117,21 @@ class PlaybackLoadControlTest {
             playerId = PlayerId.PRELOAD, updateMultiview = true, stopSharedPreload = true)).isFalse()
     }
 
+    @Test
+    fun `memory timeshift shrinks the buffer to its share of the media budget`() {
+        // 192 MiB heap: 96 MiB buffer alone (72 MiB foreground), 32 MiB buffer share with memory timeshift (24 MiB).
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000))).isTrue()
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000), memoryTimeshift = true)).isFalse()
+        assertThat(loadingAfter(20, 192, fixedVideo(80_000_000), memoryTimeshift = true)).isTrue()
+    }
+
+    @Test
+    fun `an existing player updates its budget when memory timeshift starts or stops`() {
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000), updateMemoryTimeshift = true)).isFalse()
+        assertThat(loadingAfter(30, 192, fixedVideo(80_000_000), memoryTimeshift = true, updateMemoryTimeshift = false))
+            .isTrue()
+    }
+
     private fun loadingAfter(
         allocatedMiB: Int,
         heapMiB: Int,
@@ -125,9 +140,12 @@ class PlaybackLoadControlTest {
         playerId: PlayerId = PlayerId.UNSET,
         updateMultiview: Boolean? = null,
         releaseSharedPreload: Boolean = false,
-        stopSharedPreload: Boolean = false
+        stopSharedPreload: Boolean = false,
+        memoryTimeshift: Boolean = false,
+        updateMemoryTimeshift: Boolean? = null
     ): Boolean {
         val control = PlaybackLoadControl(policy, heapMiB.toLong() * MIB, multiview)
+        control.setMemoryTimeshiftActive(memoryTimeshift)
         control.onPrepared(playerId)
         if (releaseSharedPreload || stopSharedPreload) control.onPrepared(playerId)
         val parameters = LoadControl.Parameters(
@@ -141,6 +159,7 @@ class PlaybackLoadControlTest {
         if (releaseSharedPreload) control.onReleased(playerId)
         if (stopSharedPreload) control.onStopped(playerId)
         updateMultiview?.let(control::setMultiview)
+        updateMemoryTimeshift?.let(control::setMemoryTimeshiftActive)
         return try {
             control.shouldContinueLoading(parameters)
         } finally {

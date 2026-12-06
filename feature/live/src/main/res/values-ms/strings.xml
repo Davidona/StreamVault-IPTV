@@ -424,4 +424,13 @@
     <string name="live_sports_session_stage">Peringkat %1$d</string>
     <string name="live_sports_session_group_stage">Peringkat Kumpulan</string>
     <string name="live_epg_playlist_source_name">Panduan senarai main %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d padanan</item>
+        <item quantity="other">%1$d padanan</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d saluran</item>
+        <item quantity="other">%1$d saluran</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Rakaman bercanggah dengan rakaman sedia ada</string>
 </resources>

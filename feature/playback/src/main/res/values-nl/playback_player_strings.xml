@@ -409,4 +409,6 @@
     <string name="player_season_label">Seizoen %1$d</string>
     <string name="player_episode_label">Aflevering %1$d</string>
     <string name="player_vod_ends_at">Eindigt om %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s is gepland, maar Android kan de opname enkele minuten te laat starten. Sta alarmen en herinneringen toe voor een exact tijdstip.</string>
+    <string name="player_allow_exact_alarms_action">Exacte timing toestaan</string>
 </resources>

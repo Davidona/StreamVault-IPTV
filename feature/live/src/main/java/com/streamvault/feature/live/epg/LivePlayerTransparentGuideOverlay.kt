@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,8 +44,6 @@ import com.streamvault.feature.live.presentation.epg.LiveGuideGrid
 import com.streamvault.feature.live.presentation.epg.LiveGuideGridLabels
 import com.streamvault.feature.live.presentation.epg.currentLiveGuideNow
 import com.streamvault.feature.live.epg.isGuideCategoryLocked
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
-import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
@@ -65,6 +64,8 @@ fun PlayerTransparentGuideOverlay(
     onWatchChannel: (Channel) -> Unit,
     onWatchArchive: (Channel, Program) -> Unit,
     onRequestMoreChannels: () -> Unit,
+    onRequestChannelWindow: (Long) -> Boolean = { false },
+    onVisibleChannelsChanged: (List<Long>) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var focusedChannel by remember(uiState.channels, currentPlayerChannelId) {
@@ -131,7 +132,8 @@ fun PlayerTransparentGuideOverlay(
                     .padding(start = 18.dp, top = 16.dp, end = 18.dp),
                 shape = BrowseShapes.Panel,
                 colors = SurfaceDefaults.colors(
-                    containerColor = Color.Black.copy(alpha = 0.32f)
+                    // Header text sits on this panel over video: black scrim of at least 55% (AGENTS.md rule 9).
+                    containerColor = Color.Black.copy(alpha = 0.62f)
                 )
             ) {
                 Row(
@@ -146,7 +148,7 @@ fun PlayerTransparentGuideOverlay(
                         Text(
                             text = headerDateFormat.format(Date(now)),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Primary
+                            color = Color.White
                         )
                         Text(
                             text = headerTitle,
@@ -159,7 +161,7 @@ fun PlayerTransparentGuideOverlay(
                             Text(
                                 text = contextLabel,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceDim,
+                                color = Color.White,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -256,6 +258,8 @@ fun PlayerTransparentGuideOverlay(
                                 focusedProgram = program
                             },
                             onRequestMoreChannels = onRequestMoreChannels,
+                            onRequestChannelWindow = onRequestChannelWindow,
+                            onVisibleChannelsChanged = onVisibleChannelsChanged,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -264,6 +268,7 @@ fun PlayerTransparentGuideOverlay(
         }
 
         if (showCategoryPicker) {
+            val categoryResources = LocalContext.current.resources
             LiveGuideCategoryPickerDialog(
                 categories = uiState.categories,
                 selectedCategoryId = selectedPickerCategoryId,
@@ -274,8 +279,8 @@ fun PlayerTransparentGuideOverlay(
                     searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                     clearSearch = stringResource(R.string.epg_clear_search),
                     parentalControl = stringResource(R.string.settings_parental_control),
-                    matchesCount = { count -> "$count matches" },
-                    channelCount = { count -> if (count == 1) "1 channel" else "$count channels" },
+                    matchesCount = { count -> categoryResources.getQuantityString(R.plurals.epg_category_matches_count, count, count) },
+                    channelCount = { count -> categoryResources.getQuantityString(R.plurals.epg_category_channel_count, count, count) },
                     jumpNow = stringResource(R.string.epg_jump_now)
                 ),
                 isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },

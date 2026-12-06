@@ -121,7 +121,7 @@ class StremioBackgroundWorker(
                 val meta=try { withTimeoutOrNull(6_000) { addons.resolveMeta(addon.id,StremioMediaType.SERIES,id).result?.resource }
                     } catch(cancel:CancellationException) { throw cancel } catch(_:Exception) { null }
                 if(meta==null) { failed=true; continue }
-                if(meta.isLive || meta.hasScheduledVideos) continue
+                if(meta.isLive) continue
                 val ref=StremioCatalogRef(meta.type,meta.id,meta.name)
                 val gate=parent.accessFor(ref)
                 if(gate.hidden || gate.locked || meta.genres.any { parent.accessForGenre(ref,it).let { access -> access.hidden || access.locked } }) continue

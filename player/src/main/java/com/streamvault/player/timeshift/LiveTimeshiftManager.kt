@@ -19,6 +19,7 @@ import com.streamvault.domain.util.livePlaybackRequestFingerprint
 import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.playback.applyPlaybackTransportPolicy
 import com.streamvault.player.playback.effectivePlaybackRequestProperties
+import com.streamvault.player.playback.MediaMemoryBudget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -532,7 +533,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         /**
          * Rolling-window byte budget. Over budget the oldest media is pruned; capture never stops
          * for budget reasons. Disk: the global budget, limited by free space (see
-         * [timeshiftWindowByteBudget]). Memory: a quarter of the heap.
+         * [timeshiftWindowByteBudget]). Memory: half of the shared media-memory pool ([MediaMemoryBudget]).
          */
         val windowByteBudget: Long = if (backend == LiveTimeshiftBackend.DISK) {
             timeshiftWindowByteBudget(
@@ -541,7 +542,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                 minFreeBytes = MIN_FREE_DISK_BYTES
             )
         } else {
-            (Runtime.getRuntime().maxMemory() / 4).coerceAtLeast(MIN_TIMESHIFT_WINDOW_BYTES)
+            MediaMemoryBudget.memoryTimeshiftBytes(Runtime.getRuntime().maxMemory())
         }
         @Volatile private var lastFreeSpaceCheckMs = 0L
 

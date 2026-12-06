@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Recording stopped early: %1$s</string>
     <string name="recording_time_limit_body_kept">Android\'s 6-hour daily limit for background recording was reached. The part recorded so far was kept.</string>
     <string name="recording_time_limit_body_empty">Android\'s 6-hour daily limit for background recording was reached before anything was recorded.</string>
+    <string name="sync_notification_channel_name">Background sync</string>
+    <string name="sync_notification_catalog_title">Updating channels and playlists</string>
+    <string name="sync_notification_guide_title">Updating the TV guide</string>
 </resources>

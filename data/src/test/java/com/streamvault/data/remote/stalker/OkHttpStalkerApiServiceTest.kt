@@ -324,7 +324,7 @@ class OkHttpStalkerApiServiceTest {
                 requestedProfileId = StalkerCompatibilityProfileIds.CLASSIC_MAG250_GENERIC,
                 requireCatalogValidation = true,
                 allowCompatibilityDiscovery = false,
-                onProgress = progress::add
+                onProgress = { progress += it.englishText }
             )
         )
 
@@ -393,7 +393,7 @@ class OkHttpStalkerApiServiceTest {
                 timezone = "UTC",
                 locale = "en",
                 requireCatalogValidation = true,
-                onProgress = progress::add
+                onProgress = { progress += it.englishText }
             )
         )
 
@@ -2223,20 +2223,24 @@ class OkHttpStalkerApiServiceTest {
     }
 
     @Test
-    fun getVodStreams_rejects_changing_advertised_page_totals() = runTest {
+    fun getVodStreams_continues_with_the_larger_page_count_when_the_portal_total_grows() = runTest {
         val service = OkHttpStalkerApiService(
             okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain ->
                     val page = chain.request().url.queryParameter("p")?.toIntOrNull() ?: 1
                     val totalItems = if (page == 1) 4 else 6
-                    val id = page.toString()
+                    // Page 2 repeats id 2 to prove the aggregate read dedupes by id.
+                    val ids = when (page) { 1 -> listOf(1, 2); 2 -> listOf(2, 3); 3 -> listOf(4); else -> emptyList() }
+                    val data = ids.joinToString(",") { id ->
+                        """{"id":"$id","name":"Movie $id","category_id":"42","cmd":"ffmpeg http://example.com/movie.mp4"}"""
+                    }
                     Response.Builder()
                         .request(chain.request())
                         .protocol(Protocol.HTTP_1_1)
                         .code(200)
                         .message("OK")
                         .body(
-                            """{"js":{"total_items":$totalItems,"max_page_items":2,"data":[{"id":"$id","name":"Movie $id","category_id":"42","cmd":"ffmpeg http://example.com/movie.mp4"}]}}"""
+                            """{"js":{"total_items":$totalItems,"max_page_items":2,"data":[$data]}}"""
                                 .toResponseBody("application/json".toMediaType())
                         )
                         .build()
@@ -2247,8 +2251,8 @@ class OkHttpStalkerApiServiceTest {
 
         val result = service.getVodStreams(stalkerSession(), stalkerProfile(), categoryId = "42")
 
-        assertThat(result).isInstanceOf(Result.Error::class.java)
-        assertThat((result as Result.Error).exception).isInstanceOf(StalkerApiError.Malformed::class.java)
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.map { it.id }).containsExactly("1", "2", "3", "4").inOrder()
     }
 
     @Test
@@ -2284,18 +2288,22 @@ class OkHttpStalkerApiServiceTest {
     }
 
     @Test
-    fun getVodStreams_rejects_repeated_page_payloads() = runTest {
+    fun getVodStreams_returns_collected_items_and_reports_truncation_when_a_page_repeats() = runTest {
         val service = OkHttpStalkerApiService(
             okHttpClient = fakeClient(
                 "get_ordered_list" to """{"js":{"total_items":3,"max_page_items":1,"data":[{"id":"same","name":"Repeated","category_id":"42","cmd":"ffmpeg http://example.com/movie.mp4"}]}}"""
             ),
             json = Json { ignoreUnknownKeys = true }
         )
+        val sink = StalkerCatalogTruncationSink()
 
-        val result = service.getVodStreams(stalkerSession(), stalkerProfile(), categoryId = "42")
+        val result = kotlinx.coroutines.withContext(sink) {
+            service.getVodStreams(stalkerSession(), stalkerProfile(), categoryId = "42")
+        }
 
-        assertThat(result).isInstanceOf(Result.Error::class.java)
-        assertThat((result as Result.Error).exception).isInstanceOf(StalkerApiError.Malformed::class.java)
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.map { it.id }).containsExactly("same")
+        assertThat(sink.truncation).isNotNull()
     }
 
     @Test
@@ -2437,6 +2445,40 @@ class OkHttpStalkerApiServiceTest {
             "https://portal.example.com/server/load.php?type=itv&action=get_all_channels&JsHttpRequest=1-xml",
             "https://portal.example.com/server/load.php?type=itv&action=get_all_channels&JsHttpRequest=1-xml"
         )
+    }
+
+    @Test
+    fun getLiveStreams_accepts_get_all_channels_bodies_over_four_megabytes() = runTest {
+        val requestedActions = mutableListOf<String>()
+        val rows = (1..30_000).joinToString(",") { id ->
+            """{"id":"$id","name":"Channel $id with a padded name for size","tv_genre_id":"10","cmd":"ffmpeg http://example.com/live/$id.ts","logo":"http://example.com/logos/$id.png"}"""
+        }
+        val body = """{"js":{"data":[$rows]}}"""
+        assertThat(body.length).isGreaterThan(4 * 1024 * 1024)
+        val service = OkHttpStalkerApiService(
+            okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    val action = request.url.queryParameter("action").orEmpty()
+                    requestedActions += action
+                    check(action == "get_all_channels") { "Unexpected action '$action'" }
+                    Response.Builder()
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(body.toResponseBody("application/json".toMediaType()))
+                        .build()
+                }
+                .build(),
+            json = Json { ignoreUnknownKeys = true }
+        )
+
+        val result = service.getLiveStreams(stalkerSession(), stalkerProfile(), categoryId = null)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data).hasSize(30_000)
+        assertThat(requestedActions).containsExactly("get_all_channels")
     }
 
     @Test

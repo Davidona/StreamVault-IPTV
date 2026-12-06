@@ -2,8 +2,6 @@ package com.streamvault.app.phone
 
 import android.content.Context
 import android.content.res.Configuration
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.util.Log
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.XmltvTimezonePolicy
@@ -14,6 +12,7 @@ import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.StremioAddonRepository
 import com.streamvault.feature.provider.R as ProviderR
+import com.streamvault.feature.provider.pairing.LanAddressResolver
 import com.streamvault.feature.settings.R as SettingsR
 import com.streamvault.feature.stremio.R as StremioR
 import dagger.Binds
@@ -23,10 +22,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.BufferedInputStream
 import java.io.OutputStream
-import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
@@ -413,20 +410,7 @@ class PhoneAddSessionImpl @Inject constructor(
         return context.createConfigurationContext(config)
     }
 
-    private fun lanAddress(): String? {
-        val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val active = connectivity?.activeNetwork
-        val caps = active?.let(connectivity::getNetworkCapabilities)
-        if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) != true &&
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) != true) return null
-        return connectivity.getLinkProperties(active)?.linkAddresses?.mapNotNull { it.address as? Inet4Address }
-            ?.firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress }?.hostAddress
-            ?: NetworkInterface.getNetworkInterfaces()?.toList()?.asSequence()
-                ?.filter { it.name.startsWith("wlan") || it.name.startsWith("eth") }
-                ?.flatMap { it.inetAddresses.toList().asSequence() }
-                ?.filterIsInstance<Inet4Address>()
-                ?.firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress }?.hostAddress
-    }
+    private fun lanAddress(): String? = LanAddressResolver.resolve(context)
 }
 
 @Module

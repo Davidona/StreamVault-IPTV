@@ -64,9 +64,40 @@ internal fun isUsableTokenRenewalExpiry(
     return refreshedExpiry > previousExpiryTime && refreshedExpiry > nowMs
 }
 
+/**
+ * The engine's position/duration belong to [currentContentId] only once that request has prepared
+ * its media. While the next item is still resolving, [PlayerViewModel.applyPrepareSessionState]
+ * has already switched the identity but the old media keeps playing, so a snapshot taken then
+ * would save the old item's position under the new item.
+ */
+internal fun isEngineMediaForCurrentContent(
+    readySideEffectsRequestVersion: Long?,
+    prepareRequestVersion: Long
+): Boolean = readySideEffectsRequestVersion == prepareRequestVersion
+
+/** Whether playback should come back when the app returns, judged from playback intent. */
+internal fun shouldResumeAfterBackground(
+    isPlaying: Boolean,
+    hasPendingRetry: Boolean,
+    playbackState: PlaybackState
+): Boolean = isPlaying || hasPendingRetry || playbackState == PlaybackState.BUFFERING
+
+/**
+ * Starts playback only while the app is visible. Session coroutines (zap, recovery) outlive
+ * ON_STOP, so a deferred start is remembered and run by [onAppForegrounded].
+ */
+internal fun PlayerViewModel.playIfForeground() {
+    if (isAppInForeground) {
+        playerEngine.play()
+    } else {
+        shouldResumeAfterForeground = true
+    }
+}
+
 /** Captures the old content before prepare mutates the shared playback context. */
 internal fun PlayerViewModel.queueContentSwitchProgressFlush(): Job? {
     if (currentContentType == ContentType.LIVE) return null
+    if (!isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)) return null
     val stremioHistory = buildStremioPlaybackHistorySnapshot(
         positionMs = playerEngine.currentPosition.value,
         durationMs = playerEngine.duration.value
@@ -105,6 +136,15 @@ internal fun PlayerViewModel.queueContentSwitchProgressFlush(): Job? {
  */
 internal fun PlayerViewModel.queueForcedProgressFlush(): Job? {
     if (currentContentType == ContentType.LIVE) return null
+    if (!isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)) {
+        // The next item is still resolving: the engine still reports the previous item's position.
+        return viewModelScope.launch {
+            logRepositoryFailure(
+                operation = "Flush pending playback progress at lifecycle boundary",
+                result = playbackHistoryCoordinator.flushPendingProgress()
+            )
+        }
+    }
     val stremioHistory = buildStremioPlaybackHistorySnapshot(
         playerEngine.currentPosition.value,
         playerEngine.duration.value
@@ -146,6 +186,7 @@ internal fun PlayerViewModel.startProgressTracking() {
 }
 
 internal suspend fun PlayerViewModel.persistPlaybackProgress() {
+    if (!isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)) return
     val pos = playerEngine.currentPosition.value
     val dur = playerEngine.duration.value
 
@@ -247,9 +288,18 @@ fun PlayerViewModel.onAppBackgrounded(): Job? {
     isAppInForeground = false
     // A pending reconnect countdown is "about to play": pause defers it so it neither fires in the
     // background nor is lost; play() on return runs the deferred retry.
-    shouldResumeAfterForeground = playerEngine.isPlaying.value || playerEngine.retryStatus.value != null
-    if (shouldResumeAfterForeground) {
-        playerEngine.pause()
+    // Buffering and an in-flight prepare are not isPlaying yet but would start in the background.
+    shouldResumeAfterForeground = shouldResumeAfterBackground(
+        isPlaying = playerEngine.isPlaying.value,
+        hasPendingRetry = playerEngine.retryStatus.value != null,
+        playbackState = playerEngine.playbackState.value
+    ) || shouldResumeAfterForeground
+    playerEngine.pause()
+    // A countdown must not start the next episode while hidden; onAppForegrounded restarts it.
+    if (autoPlayCountdownJob?.isActive == true) {
+        val episode = autoPlayCountdown.value?.episode
+        cancelAutoPlay()
+        if (episode != null) deferredAutoPlay = DeferredAutoPlay(episode, prepareRequestVersion)
     }
     return queueForcedProgressFlush()
 }
@@ -262,6 +312,10 @@ fun PlayerViewModel.onAppForegrounded() {
         playerEngine.play()
     }
     shouldResumeAfterForeground = false
+    deferredAutoPlay?.let { deferred ->
+        deferredAutoPlay = null
+        if (deferred.requestVersion == prepareRequestVersion) startAutoPlayCountdown(deferred.episode)
+    }
 }
 
 fun PlayerViewModel.onPlayerScreenDisposed(): Job? {

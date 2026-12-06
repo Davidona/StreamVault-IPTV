@@ -68,7 +68,12 @@ import com.streamvault.domain.repository.LiveChannelOrderRepository
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.LiveStreamProgramRequest
 import com.streamvault.domain.repository.ProviderDeleteOutcome
+import com.streamvault.domain.provider.ProviderInputError
+import com.streamvault.domain.provider.ProviderInputIssue
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.domain.repository.ProviderDeleteProgress
+import com.streamvault.domain.repository.ProviderDeleteStep
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.ProviderSetupRequest
 import com.streamvault.domain.repository.SyncMetadataRepository
@@ -193,7 +198,34 @@ class ProviderRepositoryImpl @Inject constructor(
         Result.error("Failed to add provider: ${e.message}", e)
     }
 
+    /**
+     * The live-order source identity is derived from connection fields, so an edit that changes it
+     * must carry saved orders to the new identity or they are orphaned. Best effort and idempotent:
+     * the old rows are left in place and a failure must not fail the already-committed edit.
+     */
+    private suspend fun migrateLiveOrderIdentity(previous: Provider?, updated: Provider?) {
+        if (previous == null || updated == null) return
+        val oldIdentity = com.streamvault.domain.policy.liveProviderOrderIdentity(previous)
+        val newIdentity = com.streamvault.domain.policy.liveProviderOrderIdentity(updated)
+        if (oldIdentity == newIdentity) return
+        try {
+            liveChannelOrderRepository.migrateSourceIdentity(oldIdentity, newIdentity)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warning("Live order source migration failed for provider ${updated.id}: ${e::class.java.simpleName}")
+        }
+        try {
+            liveChannelOrderRepository.migrateMemberIdentity(oldIdentity, newIdentity)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warning("Live order member migration failed for provider ${updated.id}: ${e::class.java.simpleName}")
+        }
+    }
+
     override suspend fun updateProvider(provider: Provider): Result<Unit> = try {
+        val previousProvider = loadLegacyProvider(provider.id)
         transactionRunner.inTransaction {
             val current = providerSnapshotDao.getConfig(provider.id)
             val currentConfiguration = current?.let { stored ->
@@ -203,6 +235,7 @@ class ProviderRepositoryImpl @Inject constructor(
             providerDao.update(persistedProvider.toSecureEntity())
             persistTypedSnapshot(provider.id, persistedProvider, current?.configurationGeneration)
         }
+        migrateLiveOrderIdentity(previousProvider, loadLegacyProvider(provider.id))
         if (provider.type == ProviderType.STALKER_PORTAL) {
             stalkerPortalStateStore.invalidate(provider.id)
         }
@@ -337,16 +370,18 @@ class ProviderRepositoryImpl @Inject constructor(
         var completedWeight = 0
         var pendingCleanupActions = 0
 
-        fun reportProgress(message: String) {
+        fun reportProgress(message: String, step: ProviderDeleteStep, count: Int = 0) {
             onProgress?.invoke(
                 ProviderDeleteProgress(
                     message = message,
-                    fraction = (completedWeight.toFloat() / totalWeight.toFloat()).coerceIn(0f, 1f)
+                    fraction = (completedWeight.toFloat() / totalWeight.toFloat()).coerceIn(0f, 1f),
+                    step = step,
+                    count = count
                 )
             )
         }
 
-        reportProgress("Preparing to remove provider...")
+        reportProgress("Preparing to remove provider...", ProviderDeleteStep.PREPARING)
         transactionRunner.inTransaction {
             // Re-read alarm identities under the same Room transaction that removes
             // their rows. This closes the window where a newly committed alarm could
@@ -360,23 +395,23 @@ class ProviderRepositoryImpl @Inject constructor(
                     ProviderDeletionCleanupEntity(id = 0, providerId = id, action = ProviderDeletionCleanupWorker.LIVE_USAGE)
             )
             // ProgramEntity still has no provider FK, so it requires explicit cleanup.
-            if (programCount > 0) reportProgress("Removing $programCount guide entries...")
+            if (programCount > 0) reportProgress("Removing $programCount guide entries...", ProviderDeleteStep.REMOVING_GUIDE_ENTRIES, programCount)
             programDao.deleteByProvider(id)
             completedWeight += programCount
 
-            if (channelCount > 0) reportProgress("Removing $channelCount channels...")
+            if (channelCount > 0) reportProgress("Removing $channelCount channels...", ProviderDeleteStep.REMOVING_CHANNELS, channelCount)
             channelDao.deleteByProvider(id)
             completedWeight += channelCount
 
-            if (movieCount > 0) reportProgress("Removing $movieCount movies...")
+            if (movieCount > 0) reportProgress("Removing $movieCount movies...", ProviderDeleteStep.REMOVING_MOVIES, movieCount)
             movieDao.deleteByProvider(id)
             completedWeight += movieCount
 
-            if (seriesCount > 0) reportProgress("Removing $seriesCount series...")
+            if (seriesCount > 0) reportProgress("Removing $seriesCount series...", ProviderDeleteStep.REMOVING_SERIES, seriesCount)
             seriesDao.deleteByProvider(id)
             completedWeight += seriesCount
 
-            reportProgress("Removing provider record...")
+            reportProgress("Removing provider record...", ProviderDeleteStep.REMOVING_PROVIDER_RECORD)
             providerDao.delete(id)
             completedWeight += PROVIDER_ROW_STEP_WEIGHT
             pendingCleanupActions = providerDeletionCleanupDao.countByProvider(id)
@@ -393,8 +428,8 @@ class ProviderRepositoryImpl @Inject constructor(
             logger.warning("Could not clear the saved live source for deleted provider $id")
         }
         stalkerApiService.invalidateSessionScopes(id)
-        reportProgress("Provider library removed.")
-        reportProgress("Finalizing provider cleanup...")
+        reportProgress("Provider library removed.", ProviderDeleteStep.LIBRARY_REMOVED)
+        reportProgress("Finalizing provider cleanup...", ProviderDeleteStep.FINALIZING_CLEANUP)
         val reconciliationRequested = runCatching {
             providerDeletionCleanupEnqueuer.enqueue()
             true
@@ -408,6 +443,11 @@ class ProviderRepositoryImpl @Inject constructor(
                 "Provider library deleted; final cleanup continues."
             } else {
                 "Provider library deleted; cleanup is pending and will retry on startup."
+            },
+            if (reconciliationRequested) {
+                ProviderDeleteStep.DELETED_CLEANUP_CONTINUES
+            } else {
+                ProviderDeleteStep.DELETED_CLEANUP_PENDING
             }
         )
         Result.success(
@@ -431,7 +471,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 syncManager.scheduleProviderSyncResume(id)
                 return Result.error("Provider is saved but no content has been committed yet. Sync will resume in background.")
             }
-            providerDao.setActive(id)
+            activateProviderState(id)
             syncManager.scheduleAutomaticSyncCheck()
             Result.success(Unit)
         } catch (e: Exception) {
@@ -439,9 +479,28 @@ class ProviderRepositoryImpl @Inject constructor(
         }
     }
 
+    private suspend fun hasOtherActiveProvider(providerId: Long): Boolean =
+        providerDao.getAllSync().any { it.isActive && it.id != providerId }
+
+    /**
+     * The single place that makes a provider the active one: the DAO flag, the last-active id and
+     * the Live TV source move together. Used by Settings activation and first-provider onboarding.
+     * Surface refreshes (Watch Next, recommendations, TV input) stay with the callers that own
+     * those ports.
+     */
+    private suspend fun activateProviderState(id: Long) {
+        providerDao.setActive(id)
+        persistActiveProviderPreferences(id)
+    }
+
+    private suspend fun persistActiveProviderPreferences(id: Long) {
+        preferencesRepository.setLastActiveProviderId(id)
+        preferencesRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(id))
+    }
+
     override suspend fun setupProvider(
         request: ProviderSetupRequest,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         onCode: ((String) -> Unit)?
     ): Result<Provider> = when (request) {
         is ProviderSetupRequest.Configured -> when (val config = request.configuration) {
@@ -533,7 +592,7 @@ class ProviderRepositoryImpl @Inject constructor(
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
         preferredLiveStreamFormat: LiveStreamFormatMode? = null,
-        onProgress: ((String) -> Unit)? = null,
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> = try {
         val normalizedServerUrl = ProviderInputSanitizer.normalizeUrl(serverUrl)
@@ -541,13 +600,13 @@ class ProviderRepositoryImpl @Inject constructor(
         val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
         val resolvedServerUrl = ProviderUrlProtocolResolver.resolve(normalizedServerUrl)
 
-        ProviderInputSanitizer.validateUrl(resolvedServerUrl)?.let { message ->
-            return Result.error(message)
+        ProviderInputSanitizer.validateUrlIssue(resolvedServerUrl)?.let { issue ->
+            return invalidInput(issue)
         }
-        UrlSecurityPolicy.validateXtreamServerUrl(resolvedServerUrl)?.let { message ->
-            return Result.error(message)
+        UrlSecurityPolicy.xtreamServerUrlIssue(resolvedServerUrl)?.let { issue ->
+            return invalidInput(issue)
         }
-        onProgress?.invoke("Authenticating...")
+        onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.AUTHENTICATING))
         val existingProvider = if (id != null) {
             // Edit path: check that the new normalized identity does not collide with a
             // different provider before we commit the update.
@@ -555,7 +614,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 XtreamConfig(resolvedServerUrl, normalizedUsername, "")
             )
             if (collision != null && collision.id != id) {
-                return Result.error("A provider with this server URL and username already exists.")
+                return invalidInput(ProviderInputIssue.DUPLICATE_XTREAM_PROVIDER)
             }
             loadLegacyProvider(id)
         } else {
@@ -603,9 +662,9 @@ class ProviderRepositoryImpl @Inject constructor(
         }
         when (val authResult = provider.authenticate()) {
             is Result.Success -> {
-                onProgress?.invoke("Profile accepted; catalog validated")
+                onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.CATALOG_VALIDATED))
                 val onboardingTarget = if (existingProvider != null) {
-                    onProgress?.invoke("Updating existing provider...")
+                    onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.UPDATING_EXISTING_PROVIDER))
                     val updated = authResult.data.copy(
                         id = existingProvider.id,
                         name = normalizedName.ifBlank { existingProvider.name },
@@ -683,7 +742,7 @@ class ProviderRepositoryImpl @Inject constructor(
         m3uVodClassificationEnabled: Boolean = false,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
-        onProgress: ((String) -> Unit)? = null,
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> = try {
         val normalizedUrl = ProviderUrlProtocolResolver.resolve(
@@ -691,13 +750,13 @@ class ProviderRepositoryImpl @Inject constructor(
         )
         val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
 
-        ProviderInputSanitizer.validateUrl(normalizedUrl)?.let { message ->
-            return Result.error(message)
+        ProviderInputSanitizer.validateUrlIssue(normalizedUrl)?.let { issue ->
+            return invalidInput(issue)
         }
-        UrlSecurityPolicy.validatePlaylistSourceUrl(normalizedUrl)?.let { message ->
-            return Result.error(message)
+        UrlSecurityPolicy.playlistSourceUrlIssue(normalizedUrl)?.let { issue ->
+            return invalidInput(issue)
         }
-        onProgress?.invoke("Validating playlist URL...")
+        onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.VALIDATING_PLAYLIST_URL))
         val providerName = normalizedName.ifBlank {
             normalizedUrl.substringAfterLast("/").substringBefore("?").ifBlank { "M3U Playlist" }
         }
@@ -707,7 +766,7 @@ class ProviderRepositoryImpl @Inject constructor(
             // provider before we commit the update.
             val collision = findProviderByConfigurationIdentity(M3uConfig(normalizedUrl))
             if (collision != null && collision.id != id) {
-                return Result.error("A playlist provider with this URL already exists.")
+                return invalidInput(ProviderInputIssue.DUPLICATE_M3U_PROVIDER)
             }
             loadLegacyProvider(id)
         } else {
@@ -772,7 +831,7 @@ class ProviderRepositoryImpl @Inject constructor(
         username: String,
         password: String,
         name: String,
-        onProgress: ((String) -> Unit)? = null,
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> {
         return try {
@@ -782,8 +841,8 @@ class ProviderRepositoryImpl @Inject constructor(
             val normalizedUsername = ProviderInputSanitizer.normalizeUsername(username)
             val normalizedPassword = ProviderInputSanitizer.normalizePassword(password)
             val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
-            ProviderInputSanitizer.validateUrl(normalizedServerUrl)?.let { return Result.error(it) }
-            if (normalizedUsername.isBlank()) return Result.error("Please enter Jellyfin username")
+            ProviderInputSanitizer.validateUrlIssue(normalizedServerUrl)?.let { return invalidInput(it) }
+            if (normalizedUsername.isBlank()) return invalidInput(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED)
             val providerName = normalizedName.ifBlank {
                 normalizedServerUrl.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" }
             }
@@ -791,7 +850,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 val collision = findProviderByConfigurationIdentity(
                     JellyfinConfig(normalizedServerUrl, normalizedUsername, "")
                 )
-                if (collision != null && collision.id != id) return Result.error("A Jellyfin provider with this server URL and username already exists.")
+                if (collision != null && collision.id != id) return invalidInput(ProviderInputIssue.DUPLICATE_JELLYFIN_PROVIDER)
                 loadLegacyProvider(id)
             } else {
                 findProviderByConfigurationIdentity(
@@ -801,7 +860,7 @@ class ProviderRepositoryImpl @Inject constructor(
             val existingProvider = existingProviderEntity
             val authResult = when {
                 normalizedPassword.isNotBlank() -> {
-                    onProgress?.invoke("Signing in to Jellyfin...")
+                    onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.SIGNING_IN_JELLYFIN))
                     when (val loginResult = jellyfinProvider.authenticate(normalizedServerUrl, normalizedUsername, normalizedPassword)) {
                         is Result.Success -> loginResult.data
                         is Result.Error -> return Result.error(loginResult.message, loginResult.exception)
@@ -809,7 +868,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     }
                 }
                 existingProvider != null -> existingProvider.password
-                else -> return Result.error("Please enter Jellyfin password")
+                else -> return invalidInput(ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED)
             }
             val onboardingTarget = if (existingProvider != null) {
                 val updated = existingProvider.copy(
@@ -848,7 +907,7 @@ class ProviderRepositoryImpl @Inject constructor(
         serverUrl: String,
         name: String,
         onCode: ((String) -> Unit)? = null,
-        onProgress: ((String) -> Unit)? = null,
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> {
         return try {
@@ -856,12 +915,12 @@ class ProviderRepositoryImpl @Inject constructor(
                 ProviderInputSanitizer.normalizeUrl(serverUrl)
             )
             val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
-            ProviderInputSanitizer.validateUrl(normalizedServerUrl)?.let { return Result.error(it) }
+            ProviderInputSanitizer.validateUrlIssue(normalizedServerUrl)?.let { return invalidInput(it) }
             val providerName = normalizedName.ifBlank {
                 normalizedServerUrl.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" }
             }
             val existingProvider = id?.let { loadLegacyProvider(it) }
-            onProgress?.invoke("Requesting Quick Connect code...")
+            onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.REQUESTING_QUICK_CONNECT_CODE))
             val quickConnect = when (val quickConnectResult = jellyfinProvider.authenticateQuickConnect(
                 serverUrl = normalizedServerUrl, onCode = onCode, onProgress = onProgress
             )) {
@@ -937,7 +996,7 @@ class ProviderRepositoryImpl @Inject constructor(
         catalogMode: StalkerCatalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
-        onProgress: ((String) -> Unit)? = null,
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> {
         val normalizedPortalUrl = ProviderInputSanitizer.normalizeUrl(portalUrl)
@@ -961,35 +1020,36 @@ class ProviderRepositoryImpl @Inject constructor(
         val normalizedAdvancedOptionsJson = stalkerAdvancedOptionsJson.trim()
 
         if (protocolPreference == StalkerProtocolPreference.MINISTRA_API_V3) {
-            return Result.error(
-                "This portal requires the licensed Ministra API-v3 flow. API-v3 activation is isolated from classic MAG and needs provider-issued OAuth/license configuration."
-            )
+            return invalidInput(ProviderInputIssue.MINISTRA_API_V3_UNSUPPORTED)
         }
         val requestedCompatibility = StalkerCompatibilityRegistry.find(requestedProfileId)
         if (requestedCompatibility?.identityStrategy ==
             StalkerIdentityStrategy.MANUAL_FIELDS_REQUIRED &&
             normalizedSerialNumber.isBlank() && normalizedDeviceId.isBlank() && normalizedSignature.isBlank()
         ) {
-            return Result.error(
-                "${requestedCompatibility.displayName} is experimental and has no verified hardware UID algorithm. Enter captured serial/device identity fields or use Automatic."
+            return invalidInput(
+                ProviderInputError(
+                    ProviderInputIssue.STALKER_PROFILE_NEEDS_IDENTITY,
+                    listOf(requestedCompatibility.displayName)
+                )
             )
         }
 
-        ProviderInputSanitizer.validateUrl(resolvedPortalUrl)?.let { message ->
-            return Result.error(message)
+        ProviderInputSanitizer.validateUrlIssue(resolvedPortalUrl)?.let { issue ->
+            return invalidInput(issue)
         }
-        UrlSecurityPolicy.validateStalkerPortalUrl(resolvedPortalUrl)?.let { message ->
-            return Result.error(message)
+        UrlSecurityPolicy.stalkerPortalUrlIssue(resolvedPortalUrl)?.let { issue ->
+            return invalidInput(issue)
         }
         if (normalizedMacAddress.isNotBlank()) {
-            ProviderInputSanitizer.validateMacAddress(normalizedMacAddress)?.let { message ->
-                return Result.error(message)
+            ProviderInputSanitizer.validateMacAddressIssue(normalizedMacAddress)?.let { issue ->
+                return invalidInput(issue)
             }
         }
 
         val requestedProfileLabel = StalkerCompatibilityRegistry.find(requestedProfileId)?.displayName
             ?: "Automatic MAG compatibility"
-        onProgress?.invoke("Trying $requestedProfileLabel")
+        onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.TRYING_PROFILE, requestedProfileLabel))
         val existingProvider = if (id != null) {
             // Edit path: check that the new normalized identity does not collide with a
             // different provider before we commit the update.
@@ -1001,7 +1061,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 )
             )
             if (collision != null && collision.id != id) {
-                return Result.error("A Stalker provider with this portal URL and identity already exists.")
+                return invalidInput(ProviderInputIssue.DUPLICATE_STALKER_PROVIDER)
             }
             loadLegacyProvider(id)
         } else {
@@ -1102,7 +1162,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     .firstOrNull()
             }
         if (saveWithoutVerification && readinessWasInconclusive != null) {
-            onProgress?.invoke("Authentication confirmed; saving with Live TV verification pending")
+            onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.AUTHENTICATION_CONFIRMED_VERIFICATION_PENDING))
             // The failed readiness attempt is cached per portal/API identity. Clear that failure
             // before the deliberately weaker authentication retry, otherwise the retry returns
             // the cached inconclusive result without issuing the confirmation request.
@@ -1134,7 +1194,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     )
                 )
                 val onboardingTarget = if (existingProvider != null) {
-                    onProgress?.invoke("Updating existing provider...")
+                    onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.UPDATING_EXISTING_PROVIDER))
                     val updated = finalAuthResult.data.copy(
                         id = existingProvider.id,
                         name = normalizedName.ifBlank { existingProvider.name },
@@ -1409,19 +1469,27 @@ class ProviderRepositoryImpl @Inject constructor(
         }
     }
 
+    private fun invalidInput(issue: ProviderInputIssue): Result.Error = invalidInput(ProviderInputError(issue))
+
+    private fun invalidInput(error: ProviderInputError): Result.Error =
+        Result.Error(error.englishMessage, error.toException())
+
     /** Runs a candidate configuration without exposing it through the committed provider row. */
     private suspend fun syncInitialOnboarding(
         target: InitialOnboardingTarget,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         trackInitialLiveOnboarding: Boolean = false
     ): Result<Unit> {
+        val syncProgress: ((String) -> Unit)? = onProgress?.let { report ->
+            { message: String -> report(ProviderSetupProgress.Sync(message)) }
+        }
         return try {
         val pendingEdit = target.pendingEdit
         if (pendingEdit == null) {
             syncManager.sync(
                 providerId = target.providerData.id,
                 force = false,
-                onProgress = onProgress,
+                onProgress = syncProgress,
                 trackInitialLiveOnboarding = trackInitialLiveOnboarding,
                 bootstrap = true
             )
@@ -1439,7 +1507,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     // committed provider's cache is still fresh. Otherwise a successful edit can
                     // finish without invoking the promotion callback and remain forever pending.
                     force = true,
-                    onProgress = onProgress,
+                    onProgress = syncProgress,
                     trackInitialLiveOnboarding = trackInitialLiveOnboarding,
                     providerOverride = pendingEdit.candidate,
                     afterCatalogApply = { promoteProviderEdit(pendingEdit) }
@@ -1555,6 +1623,7 @@ class ProviderRepositoryImpl @Inject constructor(
      */
     private suspend fun promoteProviderEdit(pendingEdit: PendingProviderEdit) {
         val now = System.currentTimeMillis()
+        val previousProvider = loadLegacyProvider(pendingEdit.candidate.id)
         check(
             providerConfigRevisionDao.markCommitted(
                 pendingEdit.candidate.id,
@@ -1574,6 +1643,8 @@ class ProviderRepositoryImpl @Inject constructor(
                 lastSyncedAt = now
             )
         )
+        // Runs before the post-sync live-order reconciliation, so it sees the migrated orders.
+        migrateLiveOrderIdentity(previousProvider, loadLegacyProvider(pendingEdit.candidate.id))
     }
 
     private suspend fun handleInitialOnboardingSync(
@@ -1637,14 +1708,22 @@ class ProviderRepositoryImpl @Inject constructor(
                     )
                 )
             } else {
-                providerDao.setActive(providerData.id)
+                // Policy: a freshly added provider only becomes active when nothing else is. An
+                // existing active provider and live source (possibly a combined profile) stay as
+                // they are. Edits keep their previous behaviour (promoteProviderEdit activates).
+                val activate = pendingEdit != null || !hasOtherActiveProvider(providerData.id)
+                if (pendingEdit != null) {
+                    providerDao.setActive(providerData.id)
+                } else if (activate) {
+                    activateProviderState(providerData.id)
+                }
                 updateProviderSyncStatus(
                     providerData.id,
                     finalStatus,
                     lastSyncedAt = System.currentTimeMillis()
                 )
                 maybeScheduleBackgroundEpgSync(providerData.id)
-                Result.success(providerData.copy(status = finalStatus, isActive = true))
+                Result.success(providerData.copy(status = finalStatus, isActive = activate))
             }
         }
         is Result.Error -> {
@@ -1869,6 +1948,7 @@ class ProviderRepositoryImpl @Inject constructor(
     private suspend fun finalizeSuccessfulManualSync(providerId: Long) {
         var shouldResume = false
         var shouldScheduleEpg = false
+        var newlyActivated = false
         transactionRunner.inTransaction {
             providerWorkflowCommitFence.assertCanCommit(providerId)
             val finalStatus = if (syncManager.currentSyncState(providerId) is SyncState.Partial) {
@@ -1895,17 +1975,25 @@ class ProviderRepositoryImpl @Inject constructor(
                 )
                 shouldResume = true
             } else {
-                if (provider != null) {
+                // A manual sync only finishes a provider's setup (inactive PARTIAL providers are
+                // resumed this way); it must not steal the active slot from another provider.
+                val wasActive = provider?.isActive == true
+                val activate = provider != null && !wasActive && !hasOtherActiveProvider(providerId)
+                if (activate) {
                     providerDao.setActive(providerId)
+                    newlyActivated = true
                 }
                 updateProviderSyncStatus(
                     providerId,
                     finalStatus,
                     lastSyncedAt = System.currentTimeMillis(),
-                    isActive = true
+                    isActive = wasActive || activate
                 )
                 shouldScheduleEpg = true
             }
+        }
+        if (newlyActivated) {
+            persistActiveProviderPreferences(providerId)
         }
         if (shouldResume) {
             syncManager.scheduleProviderSyncResume(providerId)
@@ -2114,7 +2202,7 @@ class ProviderRepositoryImpl @Inject constructor(
         requireCatalogValidation: Boolean = true,
         catalogLayoutHint: com.streamvault.domain.model.CatalogLayout = com.streamvault.domain.model.CatalogLayout.UNKNOWN,
         catalogLayoutDetectionVersionHint: Int = 0,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): StalkerProvider {
         val generation = configurationGeneration.coerceAtLeast(1L)
         val learning = StalkerPortalLearning(

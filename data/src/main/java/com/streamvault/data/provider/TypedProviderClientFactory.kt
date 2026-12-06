@@ -1,5 +1,7 @@
 package com.streamvault.data.provider
 
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.http.buildGenericProviderRequestProfile
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
@@ -29,6 +31,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 import com.streamvault.data.remote.xtream.XtreamStreamKind
+import com.streamvault.data.remote.xtream.XtreamUrlFactory
 
 /**
  * Constructs provider protocol clients from the typed snapshot boundary.
@@ -58,7 +61,7 @@ class TypedProviderClientFactory @Inject constructor(
             XtreamProvider(
                 providerId = snapshot.provider.id,
                 api = xtreamApiService,
-                serverUrl = config.serverUrl,
+                serverUrl = XtreamUrlFactory.normalizeServerUrl(config.serverUrl),
                 username = config.username,
                 password = config.password,
                 allowedOutputFormats = snapshot.accountRuntime.allowedOutputFormats,
@@ -187,7 +190,7 @@ data class XtreamClientOptions(
 
 data class StalkerClientOptions(
     val requireCatalogValidation: Boolean = true,
-    val onProgress: ((String) -> Unit)? = null
+    val onProgress: ((ProviderSetupProgress) -> Unit)? = null
 )
 
 data class JellyfinClientContext(

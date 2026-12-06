@@ -85,4 +85,34 @@ class TextureViewFallbackPolicyTest {
 
         assertThat(shouldFallback).isFalse()
     }
+
+    private fun resolve(
+        requested: PlayerSurfaceMode,
+        knownBad: Set<String> = emptySet(),
+        sessionOverride: PlayerSurfaceMode? = null,
+        forceSurfaceView: Boolean = false,
+        autoPrefersTexture: Boolean = true
+    ) = resolveRequestedSurfaceMode(requested, sessionOverride, knownBad, forceSurfaceView, autoPrefersTexture)
+
+    @Test
+    fun `compatibility history never overrides an explicit texture view choice`() {
+        val knownBad = setOf(PlayerRenderSurfaceType.TEXTURE_VIEW.name)
+        assertThat(resolve(PlayerSurfaceMode.TEXTURE_VIEW, knownBad)).isEqualTo(PlayerSurfaceMode.TEXTURE_VIEW)
+    }
+
+    @Test
+    fun `compatibility history moves auto off a known bad texture view only`() {
+        val knownBad = setOf(PlayerRenderSurfaceType.TEXTURE_VIEW.name)
+        assertThat(resolve(PlayerSurfaceMode.AUTO, knownBad)).isEqualTo(PlayerSurfaceMode.SURFACE_VIEW)
+        assertThat(resolve(PlayerSurfaceMode.AUTO, knownBad, autoPrefersTexture = false)).isEqualTo(PlayerSurfaceMode.AUTO)
+        assertThat(resolve(PlayerSurfaceMode.AUTO)).isEqualTo(PlayerSurfaceMode.AUTO)
+    }
+
+    @Test
+    fun `session fallback and platform force still win over the request`() {
+        assertThat(resolve(PlayerSurfaceMode.TEXTURE_VIEW, sessionOverride = PlayerSurfaceMode.SURFACE_VIEW))
+            .isEqualTo(PlayerSurfaceMode.SURFACE_VIEW)
+        assertThat(resolve(PlayerSurfaceMode.TEXTURE_VIEW, forceSurfaceView = true))
+            .isEqualTo(PlayerSurfaceMode.SURFACE_VIEW)
+    }
 }

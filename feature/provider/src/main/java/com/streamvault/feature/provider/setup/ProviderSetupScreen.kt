@@ -666,6 +666,21 @@ fun ProviderSetupScreen(
         )
     }
 
+    if (uiState.backupPinPromptVisible) {
+        val lockoutMinutes = ((uiState.backupPinLockoutRemainingMs + 59_999L) / 60_000L).toInt()
+        com.streamvault.core.ui.components.dialogs.PinDialog(
+            cancelLabel = stringResource(R.string.setup_import_pin_cancel),
+            onDismissRequest = { viewModel.dismissBackupPinPrompt() },
+            onPinEntered = { pin -> viewModel.confirmBackupImport(pin) },
+            title = stringResource(R.string.setup_import_pin_title),
+            error = when {
+                !uiState.backupPinRejected -> null
+                lockoutMinutes > 0 -> stringResource(R.string.setup_import_pin_locked_out, lockoutMinutes)
+                else -> stringResource(R.string.setup_import_pin_incorrect)
+            }
+        )
+    }
+
     if (uiState.driveBackupOptions.isNotEmpty()) {
         DriveBackupSnapshotChoiceDialog(
             snapshots = uiState.driveBackupOptions,

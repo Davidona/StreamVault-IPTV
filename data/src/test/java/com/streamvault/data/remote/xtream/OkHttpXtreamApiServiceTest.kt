@@ -3,6 +3,7 @@ package com.streamvault.data.remote.xtream
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.remote.NetworkTimeoutConfig
 import com.streamvault.data.remote.http.HttpRequestProfile
+import com.streamvault.domain.provider.ProviderSetupFailureKind
 import com.streamvault.data.remote.dto.XtreamSeriesInfoResponse
 import java.io.IOException
 import java.io.InputStream
@@ -324,6 +325,74 @@ class OkHttpXtreamApiServiceTest {
             scope.cancel()
         }
     }
+
+    @Test
+    fun `mid-stream connection reset on VOD and series streams is a retryable network error`() = runTest {
+        val prefix = """[{"stream_id":1,"name":"One","series_id":1},{"stream_id":2,"na"""
+        for (series in listOf(false, true)) {
+            val service = OkHttpXtreamApiService(
+                clientWithBody(prefix.toByteArray()) { throw IOException("Connection reset") }, json)
+            val failure = runCatching {
+                if (series) service.streamSeriesList("https://example.test/player_api.php?action=get_series") { }
+                else service.streamVodStreams("https://example.test/player_api.php?action=get_vod_streams") { }
+            }.exceptionOrNull()
+            assertThat(failure).isInstanceOf(XtreamNetworkException::class.java)
+            assertThat((failure as XtreamNetworkException).kind).isEqualTo(ProviderSetupFailureKind.NETWORK)
+        }
+    }
+
+    @Test
+    fun `cancelling a VOD or series summary stream mid-body propagates cancellation instead of a result`() = runBlocking {
+        for (series in listOf(false, true)) {
+            val bodyBlocked = CountDownLatch(1)
+            val prefix = ("""[{"stream_id":1,"name":"One","series_id":1},""" + " ".repeat(16_384)).toByteArray()
+            lateinit var call: okhttp3.Call
+            val client = clientWithBody(prefix, onChain = { call = it.call() }) {
+                bodyBlocked.countDown()
+                while (!call.isCanceled()) Thread.sleep(10)
+                throw IOException("Canceled")
+            }
+            val provider = XtreamProvider(
+                providerId = 1, api = OkHttpXtreamApiService(client, json),
+                serverUrl = "https://example.test", username = "u", password = "p")
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            try {
+                var completedWithResult = false
+                val job = scope.launch {
+                    if (series) provider.streamSeriesSummaries(adultCategoryIds = emptySet()) { }
+                    else provider.streamVodSummaries(adultCategoryIds = emptySet()) { }
+                    completedWithResult = true
+                }
+                assertThat(bodyBlocked.await(5, TimeUnit.SECONDS)).isTrue()
+                withTimeout(5_000) { job.cancelAndJoin() }
+                assertThat(job.isCancelled).isTrue()
+                assertThat(completedWithResult).isFalse()
+            } finally {
+                scope.cancel()
+            }
+        }
+    }
+
+    private fun clientWithBody(
+        prefix: ByteArray,
+        onChain: (Interceptor.Chain) -> Unit = {},
+        afterPrefix: () -> Nothing
+    ): OkHttpClient = OkHttpClient.Builder().addInterceptor { chain ->
+        onChain(chain)
+        val source = object : InputStream() {
+            var offset = 0
+            override fun read(): Int {
+                if (offset < prefix.size) return prefix[offset++].toInt() and 0xFF
+                afterPrefix()
+            }
+        }.source().buffer()
+        Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+            .body(object : ResponseBody() {
+                override fun contentType() = "application/json".toMediaType()
+                override fun contentLength() = -1L
+                override fun source() = source
+            }).build()
+    }.build()
 
     @Test
     fun `segmented live requests use segmented timeout profile`() = runTest {

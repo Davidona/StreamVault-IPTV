@@ -211,6 +211,98 @@ class XtreamIncrementalIndexExecutorTest {
     }
 
     @Test
+    fun `persistently failing category is skipped after three consecutive failures and later categories are indexed`() = runTest {
+        val checkpoint = XtreamIndexJobEntity(
+            providerId = 1L, section = "MOVIE", state = "PARTIAL",
+            totalCategories = 4, nextCategoryIndex = 1, completedCategories = 1, failedCategories = 1, indexedRows = 5
+        )
+        val operations = FakeOperations(
+            categories = listOf(category(1L), category(2L), category(3L), category(4L)),
+            job = checkpoint,
+            failureCategoryId = 2L
+        )
+        val executor = XtreamIncrementalIndexExecutor(operations)
+        suspend fun runSlice() = runCatching {
+            executor.processSummary(provider(), mock(), ContentType.MOVIE, null, onProgress = null)
+        }.exceptionOrNull()
+
+        // First two failures keep the cursor on the failing category and stop the slice.
+        assertThat(runSlice()).isInstanceOf(IOException::class.java)
+        assertThat(runSlice()).isInstanceOf(IOException::class.java)
+        assertThat(operations.fetchedCategoryIds).containsExactly(2L, 2L).inOrder()
+        assertThat(operations.updates.last().nextCategoryIndex).isEqualTo(1)
+
+        // Third consecutive failure skips it and the slice continues with the remaining categories.
+        assertThat(runSlice()).isInstanceOf(IOException::class.java)
+        assertThat(operations.fetchedCategoryIds).containsExactly(2L, 2L, 2L, 3L, 4L).inOrder()
+        val last = operations.updates.last()
+        assertThat(last.nextCategoryIndex).isEqualTo(4)
+        assertThat(last.state).isEqualTo("PARTIAL")
+        assertThat(last.failedCategories).isEqualTo(1)
+        assertThat(operations.snapshots).doesNotContain("finish")
+    }
+
+    @Test
+    fun `successful retry resets consecutive failure count`() = runTest {
+        val checkpoint = XtreamIndexJobEntity(
+            providerId = 1L, section = "MOVIE", state = "QUEUED",
+            totalCategories = 3, nextCategoryIndex = 1, completedCategories = 1
+        )
+        val operations = FakeOperations(
+            listOf(category(1L), category(2L), category(3L)), job = checkpoint, failureCategoryId = 2L
+        )
+        val executor = XtreamIncrementalIndexExecutor(operations)
+        suspend fun runSlice() = runCatching {
+            executor.processSummary(provider(), mock(), ContentType.MOVIE, null, onProgress = null)
+        }
+        runSlice()
+        runSlice()
+        operations.failureCategoryId = null
+        assertThat(runSlice().exceptionOrNull()).isNull()
+        operations.failureCategoryId = 2L
+        // Count restarted after the success, so one more failure stops the slice instead of skipping.
+        operations.fetchedCategoryIds.clear()
+        assertThat(runSlice().exceptionOrNull()).isInstanceOf(IOException::class.java)
+        assertThat(operations.fetchedCategoryIds).containsExactly(2L)
+    }
+
+    @Test
+    fun `cursor restarts at zero when category count changed since cursor was written`() = runTest {
+        val operations = FakeOperations(
+            categories = listOf(category(10L), category(11L), category(1L), category(2L)),
+            job = XtreamIndexJobEntity(
+                providerId = 1L, section = "MOVIE", state = "QUEUED",
+                totalCategories = 2, nextCategoryIndex = 1, completedCategories = 1, indexedRows = 4
+            )
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(
+            provider(), mock(), ContentType.MOVIE, null, onProgress = null
+        )
+
+        assertThat(operations.fetchedCategoryIds).containsExactly(10L, 11L, 1L, 2L).inOrder()
+        assertThat(operations.updates.last().completedCategories).isEqualTo(4)
+        assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
+    }
+
+    @Test
+    fun `cursor restarts at zero when same-size category list was reordered between slices`() = runTest {
+        val job = XtreamIndexJobEntity(
+            providerId = 1L, section = "MOVIE", state = "QUEUED",
+            totalCategories = 3, nextCategoryIndex = 1, completedCategories = 1
+        )
+        val operations = FakeOperations(listOf(category(1L), category(2L), category(3L)), job = job)
+        val executor = XtreamIncrementalIndexExecutor(operations)
+        executor.processSummary(provider(), mock(), ContentType.MOVIE, 1, onProgress = null)
+        assertThat(operations.fetchedCategoryIds).containsExactly(2L)
+
+        operations.categories = listOf(category(3L), category(1L), category(2L))
+        operations.fetchedCategoryIds.clear()
+        executor.processSummary(provider(), mock(), ContentType.MOVIE, 1, onProgress = null)
+        assertThat(operations.fetchedCategoryIds).containsExactly(3L)
+    }
+
+    @Test
     fun `cancellation after first category persists only completed cursor`() = runTest {
         val operations = FakeOperations(
             categories = listOf(category(1L), category(2L), category(3L)),
@@ -371,10 +463,10 @@ class XtreamIncrementalIndexExecutorTest {
     }
 
     private class FakeOperations(
-        private val categories: List<CategoryEntity>,
+        var categories: List<CategoryEntity>,
         private val job: XtreamIndexJobEntity? = null,
         private val streamMovieResult: Result<Int> = Result.success(0),
-        private val failureCategoryId: Long? = null,
+        var failureCategoryId: Long? = null,
         private val categoryFailure: Throwable = IOException("category failed"),
         private val cancelCategoryId: Long? = null,
         private val movieRowsByCategory: Map<Long, Int> = emptyMap(),

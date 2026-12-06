@@ -25,6 +25,7 @@ import com.streamvault.domain.manager.ProviderCredentials
 import com.streamvault.domain.model.Result as DomainResult
 import com.streamvault.domain.usecase.ImportBackup
 import com.streamvault.domain.usecase.ImportBackupResult
+import com.streamvault.domain.usecase.ImportBackupCommand
 import com.streamvault.domain.usecase.ValidateAndAddProvider
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
 import kotlinx.coroutines.CompletableDeferred
@@ -59,11 +60,13 @@ class ProviderSetupViewModelTest {
     private val importBackup: ImportBackup = mock()
     private val driveBackupSyncManager: DriveBackupSyncManager = mock()
     private val providerQrPairingManager: ProviderQrPairingManager = mock()
+    private val settingsPreferences: com.streamvault.domain.settings.SettingsPreferences = mock()
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        whenever(settingsPreferences.hasParentalPin).thenReturn(flowOf(false))
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(providerRepository.getProviders()).thenReturn(flowOf(emptyList()))
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(flowOf(null))
@@ -90,7 +93,9 @@ class ProviderSetupViewModelTest {
                 validateAndAddProvider = validateAndAddProvider,
                 importBackup = importBackup,
                 driveBackupSyncManager = driveBackupSyncManager,
-                providerQrPairingManager = providerQrPairingManager)
+                providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
+        )
             assertThat(viewModel.uiState.value.stalkerCatalogLoadOrder)
                 .isEqualTo(com.streamvault.domain.model.StalkerCatalogLoadOrder.PARALLEL)
             viewModel.loadProvider(7L)
@@ -128,6 +133,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.addM3u("https://example.com/list.m3u", "Playlist 7", "", "")
@@ -139,6 +145,46 @@ class ProviderSetupViewModelTest {
         assertThat(viewModel.uiState.value.loginSuccess).isFalse()
         assertThat(viewModel.uiState.value.onboardingCompletion)
             .isEqualTo(ProviderSetupViewModel.OnboardingCompletion.READY)
+    }
+
+    @Test
+    fun `validation error shows the localized typed message not the english text`() = runTest {
+        whenever(validateAndAddProvider.loginXtream(any(), any())).thenReturn(
+            ValidateAndAddProviderResult.ValidationError(
+                message = "Please enter server URL",
+                error = com.streamvault.domain.provider.ProviderInputError(
+                    com.streamvault.domain.provider.ProviderInputIssue.SERVER_URL_REQUIRED
+                )
+            )
+        )
+        val viewModel = newViewModel()
+
+        viewModel.loginXtream("", "alice", "secret", "Premium", "", "")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.validationError)
+            .isEqualTo(fakeString(com.streamvault.feature.provider.R.string.setup_input_server_url_required))
+    }
+
+    @Test
+    fun `setup progress steps are localized before reaching ui state`() = runTest {
+        whenever(validateAndAddProvider.loginXtream(any(), any())).thenAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val callback = invocation.arguments[1] as (com.streamvault.domain.provider.ProviderSetupProgress) -> Unit
+            callback(
+                com.streamvault.domain.provider.ProviderSetupProgress.Step(
+                    com.streamvault.domain.provider.ProviderSetupStep.AUTHENTICATING
+                )
+            )
+            ValidateAndAddProviderResult.ValidationError("x")
+        }
+        val viewModel = newViewModel()
+
+        viewModel.loginXtream("https://a.example", "alice", "secret", "Premium", "", "")
+        advanceUntilIdle()
+
+        // The failure path clears progress; reaching it without a cast error proves the typed callback type.
+        assertThat(viewModel.uiState.value.syncProgress).isNull()
     }
 
     @Test
@@ -164,6 +210,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.loginXtream("https://example.com", "alice", "secret", "Premium", "", "")
@@ -198,6 +245,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
         val field = ProviderSetupViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST")
@@ -234,6 +282,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
         val credentials = listOf(
             ProviderCredentials(
@@ -274,6 +323,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.importBackupFromDrive()
@@ -294,6 +344,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         val seededState = viewModel.uiState.value.copy(
@@ -347,6 +398,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.addM3u("https://example.com/list.m3u", "Playlist 7", "", "")
@@ -370,6 +422,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.applySourceDefaults(ProviderSetupViewModel.SetupSourceType.STALKER)
@@ -389,6 +442,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.applySourceDefaults(ProviderSetupViewModel.SetupSourceType.XTREAM)
@@ -408,6 +462,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.applySourceDefaults(ProviderSetupViewModel.SetupSourceType.M3U)
@@ -427,6 +482,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.updateEpgSyncMode(ProviderEpgSyncMode.SKIP)
@@ -461,6 +517,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         // Simulate being in edit mode for provider 7.
@@ -483,7 +540,10 @@ class ProviderSetupViewModelTest {
     fun `m3u sync failure error does not include could not validate playlist prefix`() = runTest {
         whenever(validateAndAddProvider.addM3u(any(), any())).thenReturn(
             ValidateAndAddProviderResult.Error(
-                message = "Playlist saved, but initial sync failed. The provider was saved and can be retried from Settings: timeout"
+                message = "Playlist saved, but initial sync failed. The provider was saved and can be retried from Settings: timeout",
+                exception = com.streamvault.domain.provider.ProviderSetupDetailException(
+                    com.streamvault.domain.provider.ProviderSetupDetail.INITIAL_SYNC_FAILED, "timeout"
+                )
             )
         )
 
@@ -495,6 +555,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.addM3u("https://example.com/list.m3u", "Playlist", "", "")
@@ -509,7 +570,10 @@ class ProviderSetupViewModelTest {
     fun `stalker error maps sync failure to user friendly message`() = runTest {
         whenever(validateAndAddProvider.loginStalker(any(), any())).thenReturn(
             ValidateAndAddProviderResult.Error(
-                message = "Provider login succeeded, but initial sync failed. The provider was saved and can be retried from Settings: timeout"
+                message = "Provider login succeeded, but initial sync failed. The provider was saved and can be retried from Settings: timeout",
+                exception = com.streamvault.domain.provider.ProviderSetupDetailException(
+                    com.streamvault.domain.provider.ProviderSetupDetail.INITIAL_SYNC_FAILED, "timeout"
+                )
             )
         )
 
@@ -521,6 +585,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.loginStalker(
@@ -568,6 +633,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.loginStalker(
@@ -627,6 +693,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.loginStalker(
@@ -672,6 +739,7 @@ class ProviderSetupViewModelTest {
             importBackup = importBackup,
             driveBackupSyncManager = driveBackupSyncManager,
             providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
         )
 
         viewModel.loginStalker(
@@ -703,7 +771,8 @@ class ProviderSetupViewModelTest {
         importBackup = importBackup,
         driveBackupSyncManager = driveBackupSyncManager,
         providerQrPairingManager = providerQrPairingManager,
-    )
+            settingsPreferences = settingsPreferences
+        )
 
     private fun ProviderSetupViewModel.seedState(transform: (ProviderSetupState) -> ProviderSetupState) {
         val field = ProviderSetupViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }
@@ -774,7 +843,13 @@ class ProviderSetupViewModelTest {
         assertThat(viewModel.uiState.value.backupImportSuccess).isFalse()
         assertThat(viewModel.uiState.value.pendingDriveCredentials).isEqualTo(credentials)
         assertThat(viewModel.uiState.value.pendingBackupUri).isEqualTo("content://drive-backup.json")
-        assertThat(viewModel.uiState.value.error).contains("Partially imported")
+        assertThat(viewModel.uiState.value.error)
+            .contains(
+                fakeString(
+                    com.streamvault.feature.provider.R.string.setup_import_summary_partial,
+                    fakeString(com.streamvault.feature.provider.R.string.setup_backup_section_providers),
+                )
+            )
     }
 
     @Test
@@ -823,5 +898,86 @@ class ProviderSetupViewModelTest {
         assertThat(viewModel.uiState.value.loginSuccess).isFalse()
         assertThat(viewModel.uiState.value.onboardingCompletion)
             .isEqualTo(ProviderSetupViewModel.OnboardingCompletion.NONE)
+    }
+
+    private fun importViewModel(plan: BackupImportPlan = BackupImportPlan()): ProviderSetupViewModel {
+        val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
+            providerRepository = providerRepository,
+            combinedM3uRepository = combinedM3uRepository,
+            validateAndAddProvider = validateAndAddProvider,
+            importBackup = importBackup,
+            driveBackupSyncManager = driveBackupSyncManager,
+            providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
+        )
+        val field = ProviderSetupViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val stateFlow = field.get(viewModel) as MutableStateFlow<ProviderSetupState>
+        stateFlow.value = stateFlow.value.copy(pendingBackupUri = "content://backup.json", backupImportPlan = plan)
+        return viewModel
+    }
+
+    @Test
+    fun `import with preferences asks for the PIN when the device has one and does not import yet`() = runTest {
+        whenever(settingsPreferences.hasParentalPin).thenReturn(flowOf(true))
+        val viewModel = importViewModel()
+
+        viewModel.confirmBackupImport()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.backupPinPromptVisible).isTrue()
+        verify(importBackup, never()).confirm(any())
+    }
+
+    @Test
+    fun `wrong PIN keeps the prompt open and never imports`() = runTest {
+        whenever(settingsPreferences.hasParentalPin).thenReturn(flowOf(true))
+        whenever(settingsPreferences.verifyParentalPin("0000")).thenReturn(false)
+        whenever(settingsPreferences.parentalPinLockoutRemainingMs()).thenReturn(120_000L)
+        val viewModel = importViewModel()
+
+        viewModel.confirmBackupImport("0000")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.backupPinPromptVisible).isTrue()
+        assertThat(viewModel.uiState.value.backupPinRejected).isTrue()
+        assertThat(viewModel.uiState.value.backupPinLockoutRemainingMs).isEqualTo(120_000L)
+        verify(importBackup, never()).confirm(any())
+    }
+
+    @Test
+    fun `correct PIN imports with the parental verified flag`() = runTest {
+        whenever(settingsPreferences.hasParentalPin).thenReturn(flowOf(true))
+        whenever(settingsPreferences.verifyParentalPin("1234")).thenReturn(true)
+        whenever(importBackup.confirm(any())).thenReturn(
+            ImportBackupResult.Success(BackupImportResult(importedSections = listOf("Preferences")))
+        )
+        val viewModel = importViewModel()
+
+        viewModel.confirmBackupImport("1234")
+        advanceUntilIdle()
+
+        val captor = argumentCaptor<ImportBackupCommand>()
+        verify(importBackup).confirm(captor.capture())
+        assertThat(captor.firstValue.plan.parentalVerified).isTrue()
+        assertThat(viewModel.uiState.value.backupPinPromptVisible).isFalse()
+    }
+
+    @Test
+    fun `import without preferences needs no PIN and is not marked verified`() = runTest {
+        whenever(settingsPreferences.hasParentalPin).thenReturn(flowOf(true))
+        whenever(importBackup.confirm(any())).thenReturn(
+            ImportBackupResult.Success(BackupImportResult(importedSections = listOf("Providers")))
+        )
+        val viewModel = importViewModel(BackupImportPlan(importPreferences = false))
+
+        viewModel.confirmBackupImport()
+        advanceUntilIdle()
+
+        val captor = argumentCaptor<ImportBackupCommand>()
+        verify(importBackup).confirm(captor.capture())
+        assertThat(captor.firstValue.plan.parentalVerified).isFalse()
+        assertThat(viewModel.uiState.value.backupPinPromptVisible).isFalse()
     }
 }

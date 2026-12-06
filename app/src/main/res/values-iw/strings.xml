@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">בחירת מקור</string>
     <string name="tv_input_setup_source_current">נוכחי</string>
     <string name="tv_input_setup_done">סיום</string>
+    <string name="external_link_other_provider_named">הפריט הזה הוא של %1$s. עברו לספק הזה כדי להמשיך.</string>
+    <string name="external_link_other_provider">הפריט הזה שייך לספק אחר. עברו לספק הזה כדי להמשיך.</string>
 </resources>

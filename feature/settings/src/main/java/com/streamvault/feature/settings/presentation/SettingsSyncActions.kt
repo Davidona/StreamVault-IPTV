@@ -184,19 +184,20 @@ internal class SettingsSyncActions(
                         // Provider diagnostics retain technical details. Product messages
                         // are rendered from this module's localized resources.
                         val warnings = if (receipt.partial || receipt.warnings.isNotEmpty()) {
-                            listOf(appContext.getString(R.string.settings_sync_index_progress,
-                                sectionLabel, appContext.getString(R.string.settings_sync_incomplete)))
+                            listOf(SettingsSyncWarning(section, SettingsSyncWarningKind.INCOMPLETE))
                         } else emptyList()
                         uiState.update { state ->
                             val previous = state.syncWarningsByProvider[providerId].orEmpty()
                             val updated = if (receipt.queued) previous + warnings else {
-                                previous.filterNot { it.startsWith("$sectionLabel:") || it.startsWith("$sectionLabel ·") } + warnings
+                                previous.filterNot { it.section == section } + warnings
                             }.distinct()
                             state.copy(syncWarningsByProvider = if (updated.isEmpty()) {
                                 state.syncWarningsByProvider - providerId
                             } else state.syncWarningsByProvider + (providerId to updated))
                         }
-                        if (receipt.partial || warnings.isNotEmpty()) failures += warnings
+                        if (receipt.partial || warnings.isNotEmpty()) {
+                            failures += warnings.map { it.format(appContext) }
+                        }
                         if (!receipt.partial) {
                             completed += if (receipt.queued) {
                                 appContext.getString(R.string.settings_sync_section_queued, sectionLabel)

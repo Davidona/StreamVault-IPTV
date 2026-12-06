@@ -365,6 +365,35 @@ class SyncCatalogStoreTest {
     }
 
     @Test
+    fun `stageChannelBatch fingerprint changes when only url credentials or port change`() = runTest {
+        val providerId = 7L
+        val base = ChannelEntity(
+            streamId = 900L,
+            name = "News",
+            streamUrl = "http://host.example.test:8080/live/user/pass1/1.ts",
+            catchUpSource = "http://host.example.test/arch?token=a",
+            providerId = providerId
+        )
+        val variants = listOf(
+            base,
+            base.copy(streamUrl = "http://host.example.test:8080/live/user/pass2/1.ts"),
+            base.copy(streamUrl = "http://host.example.test:8080/live/user/pass1/1.ts?token=x"),
+            base.copy(streamUrl = "http://host.example.test:9090/live/user/pass1/1.ts"),
+            base.copy(catchUpSource = "http://host.example.test/arch?token=b")
+        )
+
+        val store = store()
+        variants.forEachIndexed { index, channel ->
+            store.stageChannelBatch(providerId, 100L + index, listOf(channel))
+        }
+
+        val inserted = argumentCaptor<List<ChannelImportStageEntity>>()
+        verify(catalogSyncDao, org.mockito.kotlin.times(variants.size)).insertChannelStages(inserted.capture())
+        val fingerprints = inserted.allValues.map { it.single().syncFingerprint }
+        assertThat(fingerprints.distinct()).hasSize(variants.size)
+    }
+
+    @Test
     fun `stageChannelBatch persists and fingerprints M3U catch-up mode and correction`() = runTest {
         val providerId = 7L
         val baseChannel = ChannelEntity(

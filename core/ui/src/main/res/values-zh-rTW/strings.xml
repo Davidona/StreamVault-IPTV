@@ -3,4 +3,5 @@
     <string name="navigation_menu">導覽選單</string>
     <string name="season_number_label">第 %1$d 季</string>
     <string name="episode_number_label">第 %1$d 集</string>
+    <string name="pin_entry_backspace">刪除最後一位數字</string>
 </resources>

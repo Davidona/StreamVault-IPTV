@@ -407,6 +407,8 @@ class OkHttpXtreamApiService(
                 ).also { completed = true }
             }
         } catch (e: XtreamApiException) {
+            // A cancelled call closes the socket mid-read; never let that surface as a parsing failure.
+            currentCoroutineContext().ensureActive()
             throw e
         } catch (e: EOFException) {
             currentCoroutineContext().ensureActive()
@@ -584,6 +586,12 @@ class OkHttpXtreamApiService(
                         } catch (e: XtreamLiveRowTooLargeException) {
                             throw e
                         } catch (e: RuntimeException) {
+                            // Gson wraps socket IOExceptions in JsonIOException. Hand real transport
+                            // failures back to the outer IOException handler so they are classified
+                            // as retryable network errors (or cancellation) rather than parsing.
+                            val transportFailure = generateSequence<Throwable>(e) { it.cause }
+                                .firstOrNull { it is IOException && it !is EOFException && it !is MalformedJsonException }
+                            if (transportFailure != null) throw transportFailure
                             throw XtreamParsingException(
                                 "Malformed JSON from ${descriptor.hint}${sanitizedPreview(preview)?.let { " (preview=$it)" } ?: ""}",
                                 e

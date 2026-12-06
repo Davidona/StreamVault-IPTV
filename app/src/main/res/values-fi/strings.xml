@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Valitse lähde</string>
     <string name="tv_input_setup_source_current">Nykyinen</string>
     <string name="tv_input_setup_done">Valmis</string>
+    <string name="external_link_other_provider_named">Tämä kohde on palveluntarjoajalta %1$s. Vaihda kyseiseen palveluntarjoajaan jatkaaksesi.</string>
+    <string name="external_link_other_provider">Tämä kohde kuuluu toiselle palveluntarjoajalle. Vaihda kyseiseen palveluntarjoajaan jatkaaksesi.</string>
 </resources>

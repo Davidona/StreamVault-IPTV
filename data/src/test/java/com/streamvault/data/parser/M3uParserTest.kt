@@ -709,6 +709,164 @@ class M3uParserTest {
         entries.forEach { entry -> assertThat(M3uParser.isVodEntry(entry)).isFalse() }
     }
 
+    // ── Review fixes: SYNC-04 / 05 / 13 / 25 ─────────────────────────
+
+    @Test
+    fun `SYNC-04 directives before EXTINF are applied to the entry`() {
+        val m3u = """
+            #EXTM3U
+            #KODIPROP:inputstream.adaptive.manifest_type=mpd
+            #EXTVLCOPT:http-user-agent=PreAgent
+            #EXTGRP:Movies
+            #EXTINF:-1 tvg-id="a",A
+            http://x.example/a.mpd
+            #EXTINF:-1 tvg-id="b",B
+            http://x.example/b.ts
+        """.trimIndent()
+
+        val (a, b) = parseEntries(m3u)
+
+        assertThat(a.playbackMetadata?.manifestType).isEqualTo(com.streamvault.domain.model.StreamType.DASH)
+        assertThat(a.playbackMetadata?.userAgent).isEqualTo("PreAgent")
+        assertThat(a.groupTitle).isEqualTo("Movies")
+        // Discarded at the consumed URL line: nothing leaks into the next entry.
+        assertThat(b.playbackMetadata).isNull()
+        assertThat(b.groupTitle).isEqualTo("Uncategorized")
+    }
+
+    @Test
+    fun `SYNC-04 directives after EXTINF win over directives before it`() {
+        val m3u = """
+            #EXTM3U
+            #EXTVLCOPT:http-user-agent=Pre
+            #EXTGRP:PreGroup
+            #EXTINF:-1,A
+            #EXTVLCOPT:http-user-agent=Post
+            #EXTGRP:PostGroup
+            http://x.example/a.ts
+        """.trimIndent()
+
+        val entry = parseEntries(m3u).single()
+
+        assertThat(entry.playbackMetadata?.userAgent).isEqualTo("Post")
+        assertThat(entry.groupTitle).isEqualTo("PostGroup")
+    }
+
+    @Test
+    fun `SYNC-04 pre-EXTINF EXTGRP only fills a missing group-title`() {
+        val m3u = "#EXTM3U\n#EXTGRP:Pre\n#EXTINF:-1 group-title=\"Attr\",A\nhttp://x.example/a.ts\n" +
+            "#EXTGRP:Pre\n#EXTINF:-1,B\nhttp://x.example/b.ts\n"
+
+        val (a, b) = parseEntries(m3u)
+
+        assertThat(a.groupTitle).isEqualTo("Attr")
+        assertThat(b.groupTitle).isEqualTo("Pre")
+    }
+
+    @Test
+    fun `SYNC-04 streaming parser applies directives before EXTINF`() = runBlocking {
+        val m3u = "#EXTM3U\n#EXTVLCOPT:http-referrer=http://ref.example/\n#EXTGRP:G\n#EXTINF:-1,A\nhttp://x.example/a.ts\n" +
+            "#EXTINF:-1,B\nhttp://x.example/b.ts\n"
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+
+        parser.parseStreaming(m3u.byteInputStream(), onEntry = { entries += it })
+
+        assertThat(entries).hasSize(2)
+        assertThat(entries[0].playbackMetadata?.referer).isEqualTo("http://ref.example/")
+        assertThat(entries[0].groupTitle).isEqualTo("G")
+        assertThat(entries[1].playbackMetadata).isNull()
+        assertThat(entries[1].groupTitle).isEqualTo("Uncategorized")
+    }
+
+    @Test
+    fun `SYNC-05 blank tvg-id group-title and tvg-name normalize to null`() {
+        val m3u = "#EXTM3U\n#EXTINF:-1 tvg-id=\"\" tvg-name=\"BBC One\" group-title=\"\",BBC One\nhttp://x.example/a.ts\n" +
+            "#EXTINF:-1 tvg-id=\"  \" tvg-name=\"\" group-title=\" \",Other\nhttp://x.example/b.ts\n"
+
+        val (a, b) = parseEntries(m3u)
+
+        assertThat(a.tvgId).isNull()
+        assertThat(a.tvgName).isEqualTo("BBC One")
+        assertThat(a.groupTitle).isEqualTo("Uncategorized")
+        assertThat(a.tvgId ?: a.tvgName).isEqualTo("BBC One")
+        assertThat(b.tvgId).isNull()
+        assertThat(b.tvgName).isNull()
+        // Identity input is unchanged: a blank tvg-id still counts as "blank", not as tvg-name.
+        assertThat(a.identityExternalId).isEqualTo("")
+        assertThat(b.identityExternalId).isEqualTo("  ")
+    }
+
+    @Test
+    fun `SYNC-05 parseToChannels uses tvg-name as epg id for blank tvg-id`() {
+        val m3u = "#EXTM3U\n#EXTINF:-1 tvg-id=\"\" tvg-name=\"BBC One\",BBC One\nhttp://x.example/a.ts\n"
+
+        val channel = parser.parseToChannels(m3u.byteInputStream(), providerId = 1).single()
+
+        assertThat(channel.epgChannelId).isEqualTo("BBC One")
+    }
+
+    @Test
+    fun `SYNC-13 EXTINF without duration keeps its first attribute`() {
+        val m3u = "#EXTM3U\n#EXTINF:tvg-id=\"bbc1\" tvg-name=\"BBC One\",BBC One\nhttp://x.example/a.ts\n" +
+            "#EXTINF:-1 tvg-id=\"c\",C\nhttp://x.example/c.ts\n" +
+            "#EXTINF:12.5 tvg-id=\"d\",D\nhttp://x.example/d.ts\n" +
+            "#EXTINF:-1,E\nhttp://x.example/e.ts\n"
+
+        val entries = parseEntries(m3u)
+
+        assertThat(entries[0].tvgId).isEqualTo("bbc1")
+        assertThat(entries[0].tvgName).isEqualTo("BBC One")
+        assertThat(entries[0].durationSeconds).isNull()
+        assertThat(entries[1].tvgId).isEqualTo("c")
+        assertThat(entries[1].durationSeconds).isEqualTo(-1)
+        assertThat(entries[2].tvgId).isEqualTo("d")
+        assertThat(entries[3].tvgId).isNull()
+        assertThat(entries[3].durationSeconds).isEqualTo(-1)
+    }
+
+    @Test
+    fun `SYNC-25 relative urls resolve against http and file playlist urls`() = runBlocking {
+        val m3u = "#EXTM3U\n#EXTINF:-1,A\nmovies/a b.mkv\n#EXTINF:-1,B\n../b.ts\n#EXTINF:-1,C\n/c.ts\n" +
+            "#EXTINF:-1,D\nhttp://other.example/d.ts\n"
+        val entries = mutableListOf<M3uParser.M3uEntry>()
+        var invalid = 0
+
+        parser.parseStreaming(
+            m3u.byteInputStream(),
+            onEntry = { entries += it },
+            onInvalidEntry = { invalid++ },
+            baseUrl = "http://nas/lists/list.m3u?x=1"
+        )
+
+        assertThat(invalid).isEqualTo(0)
+        assertThat(entries.map { it.url }).containsExactly(
+            "http://nas/lists/movies/a%20b.mkv",
+            "http://nas/b.ts",
+            "http://nas/c.ts",
+            "http://other.example/d.ts"
+        ).inOrder()
+
+        val fileEntries = parser.parse("#EXTM3U\n#EXTINF:-1,A\nmovies/a.mkv\n".byteInputStream(), baseUrl = "file:///sdcard/list.m3u").entries
+        assertThat(fileEntries.single().url).isEqualTo("file:/sdcard/movies/a.mkv")
+    }
+
+    @Test
+    fun `SYNC-25 relative urls stay invalid without a resolvable base`() = runBlocking {
+        val m3u = "#EXTM3U\n#EXTINF:-1,A\nmovies/a.mkv\n"
+        for (base in listOf(null, "content://provider/doc/1", "not a url")) {
+            var invalid = 0
+            val entries = mutableListOf<M3uParser.M3uEntry>()
+            parser.parseStreaming(
+                m3u.byteInputStream(),
+                onEntry = { entries += it },
+                onInvalidEntry = { invalid++ },
+                baseUrl = base
+            )
+            assertThat(entries).isEmpty()
+            assertThat(invalid).isEqualTo(1)
+        }
+    }
+
     // ── Helpers ────────────────────────────────────────────────────
 
     private fun buildPlaylist(vararg entries: Pair<String, String>): String {

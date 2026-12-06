@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import com.streamvault.domain.sync.SyncMessageCode
 
 /**
  * Owns the playlist provider's catalog import policy.
@@ -174,7 +175,7 @@ internal class M3uCatalogSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Retrying Live TV...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection("Live TV")))
         val previous = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val stats = withContext(Dispatchers.IO) {
             importer.importPlaylist(
@@ -204,7 +205,7 @@ internal class M3uCatalogSyncExecutor(
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Retrying Movies...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection("Movies")))
         val previous = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val stats = withContext(Dispatchers.IO) {
             importer.importPlaylist(
@@ -260,7 +261,7 @@ internal class M3uCatalogSyncExecutor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    warnings += "Could not remove outdated playlist EPG source: ${sanitizeThrowableMessage(e)}"
+                    warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_REMOVE_FAILED, sanitizeThrowableMessage(e))
                 }
             }
         if (skipProviderGuide) return
@@ -277,21 +278,21 @@ internal class M3uCatalogSyncExecutor(
                 ) {
                     is Result.Success -> addResult.data
                     is Result.Error -> {
-                        warnings += "Could not add playlist EPG source ${priority + 1}: ${addResult.message}"
+                        warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_ADD_FAILED, priority + 1, addResult.message)
                         null
                     }
                     Result.Loading -> null
                 }
                 if (source != null && assignedSourceIds.add(source.id)) {
                     when (val assignment = epgSourceRepository.assignSourceToProvider(provider.id, source.id, priority)) {
-                        is Result.Error -> warnings += "Could not assign playlist EPG source ${priority + 1}: ${assignment.message}"
+                        is Result.Error -> warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_ASSIGN_FAILED, priority + 1, assignment.message)
                         else -> Unit
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                warnings += "Could not configure playlist EPG source ${priority + 1}: ${sanitizeThrowableMessage(e)}"
+                warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_CONFIGURE_FAILED, priority + 1, sanitizeThrowableMessage(e))
             }
         }
     }

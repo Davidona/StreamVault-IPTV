@@ -300,16 +300,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             combinedM3uRepository.getActiveLiveSourceOptions().collectLatest { options ->
                 _uiState.update { state ->
-                    state.copy(
-                        liveSourceOptions = options.filter { option ->
-                            when (val source = option.source) {
-                                is ActiveLiveSource.ProviderSource -> {
-                                    state.allProviders.firstOrNull { it.id == source.providerId }?.type == ProviderType.M3U
-                                }
-                                is ActiveLiveSource.CombinedM3uSource -> true
-                            }
-                        }
-                    )
+                    // The repository already limits provider options to M3U; filtering by
+                    // state.allProviders here dropped every option when it emitted before providers loaded.
+                    state.copy(liveSourceOptions = options)
                 }
             }
         }
@@ -478,14 +471,7 @@ class HomeViewModel @Inject constructor(
             providerRepository.getProviders().collect { providers ->
                 _uiState.update { state ->
                     state.copy(
-                        allProviders = providers,
-                        liveSourceOptions = state.liveSourceOptions.filter { option ->
-                            when (val source = option.source) {
-                                is ActiveLiveSource.ProviderSource ->
-                                    providers.firstOrNull { it.id == source.providerId }?.type == ProviderType.M3U
-                                is ActiveLiveSource.CombinedM3uSource -> true
-                            }
-                        }
+                        allProviders = providers
                     )
                 }
             }

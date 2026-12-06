@@ -365,4 +365,6 @@
     <string name="tv_input_setup_choose_source_title">選擇來源</string>
     <string name="tv_input_setup_source_current">目前</string>
     <string name="tv_input_setup_done">完成</string>
+    <string name="external_link_other_provider_named">此項目來自 %1$s。請切換至該供應商以繼續。</string>
+    <string name="external_link_other_provider">此項目屬於其他供應商。請切換至該供應商以繼續。</string>
 </resources>

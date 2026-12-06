@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">Vyberte zdroj</string>
     <string name="tv_input_setup_source_current">Aktuálny</string>
     <string name="tv_input_setup_done">Hotovo</string>
+    <string name="external_link_other_provider_named">Táto položka je od poskytovateľa %1$s. Ak chcete pokračovať, prepnite na tohto poskytovateľa.</string>
+    <string name="external_link_other_provider">Táto položka patrí inému poskytovateľovi. Ak chcete pokračovať, prepnite na tohto poskytovateľa.</string>
 </resources>

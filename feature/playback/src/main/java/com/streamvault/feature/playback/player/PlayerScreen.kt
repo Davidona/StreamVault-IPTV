@@ -74,6 +74,7 @@ import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
+import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
@@ -255,6 +256,58 @@ fun PlayerScreen(
         {
             playbackPlatformHost?.enterPictureInPicture()
             Unit
+        }
+    }
+
+    val externalLaunchContext = androidx.compose.ui.platform.LocalContext.current
+    val externalPlayerChooserTitle = stringResource(R.string.player_open_in_external_player)
+    val launchExternalPlayer = remember(playbackPlatformHost, viewModel, externalLaunchContext) {
+        { url: String, showChooser: Boolean, fallbackToInternal: Boolean ->
+            val outcome = playbackPlatformHost?.launchExternalPlayer(
+                url = url,
+                chooserTitle = externalPlayerChooserTitle.takeIf { showChooser }
+            ) ?: ExternalPlayerLaunchOutcome.NO_HANDLER
+            when (outcome) {
+                ExternalPlayerLaunchOutcome.LAUNCHED -> if (!fallbackToInternal) viewModel.pause()
+                ExternalPlayerLaunchOutcome.NO_HANDLER -> {
+                    viewModel.showPlayerNotice(
+                        message = externalLaunchContext.getString(
+                            if (fallbackToInternal) R.string.player_external_player_not_found_internal
+                            else R.string.player_external_player_not_found
+                        )
+                    )
+                    if (fallbackToInternal) viewModel.playResolvedStreamInternally()
+                }
+                ExternalPlayerLaunchOutcome.INVALID_URL,
+                ExternalPlayerLaunchOutcome.FAILED -> {
+                    viewModel.showPlayerNotice(
+                        message = externalLaunchContext.getString(
+                            if (fallbackToInternal) R.string.player_external_player_failed_internal
+                            else R.string.player_external_player_failed
+                        )
+                    )
+                    if (fallbackToInternal) viewModel.playResolvedStreamInternally()
+                }
+            }
+            Unit
+        }
+    }
+    val externalLaunchRequest by viewModel.externalLaunchRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(externalLaunchRequest) {
+        val request = externalLaunchRequest ?: return@LaunchedEffect
+        viewModel.consumeExternalLaunchRequest(request)
+        launchExternalPlayer(request.url, request.showChooser, true)
+    }
+    val openExternalPlayerFromOverlay: (() -> Unit)? = playbackPlatformHost?.let {
+        {
+            val url = viewModel.externalPlaybackUrl.value
+            if (isExternalPlayerLaunchableUrl(url)) {
+                // An explicit request from the overlay always lets the user pick the app unless
+                // the setting says to use the default one.
+                val showChooser = playerPreferences.externalPlaybackMode !=
+                    com.streamvault.domain.model.ExternalPlaybackMode.EXTERNAL_PLAYER
+                launchExternalPlayer(url, showChooser, false)
+            }
         }
     }
 
@@ -770,6 +823,8 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.SeekBackward -> {
+                        // Rewinding out of the credits window abandons the next-episode countdown.
+                        if (viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         viewModel.seekBackward()
                         true
                     }
@@ -782,6 +837,8 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.TogglePlayback -> {
+                        // Pausing must not let the countdown start the next episode underneath.
+                        if (isPlaying && viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         if (isPlaying) viewModel.pause() else viewModel.play()
                         true
                     }
@@ -790,6 +847,7 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.Pause -> {
+                        if (viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         viewModel.pause()
                         true
                     }
@@ -1003,6 +1061,7 @@ fun PlayerScreen(
             onEnterPictureInPicture = enterPictureInPicture,
             onRunRecordingAction = notificationPermissionGate::runRecordingAction,
             onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
+            onOpenExternalPlayer = openExternalPlayerFromOverlay,
             onScheduleByTime = { showScheduleByTimeDialog = true },
             showBackButton = backButtonPlacement == PlayerBackButtonPlacement.CONTROLS_TOP_BAR,
             onBackToMenu = onBack

@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">Choose a source</string>
     <string name="tv_input_setup_source_current">Current</string>
     <string name="tv_input_setup_done">Done</string>
+    <string name="external_link_other_provider_named">This item is from %1$s. Switch to that provider to continue.</string>
+    <string name="external_link_other_provider">This item belongs to another provider. Switch to that provider to continue.</string>
 </resources>

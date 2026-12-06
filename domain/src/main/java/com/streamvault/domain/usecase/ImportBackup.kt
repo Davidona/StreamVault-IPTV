@@ -1,10 +1,12 @@
 package com.streamvault.domain.usecase
 
+import com.streamvault.domain.manager.BackupImportIssue
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupImportResult
 import com.streamvault.domain.manager.BackupManager
 import com.streamvault.domain.manager.BackupPreview
 import com.streamvault.domain.manager.BackupRestoreOutcome
+import com.streamvault.domain.manager.findBackupImportIssue
 import com.streamvault.domain.model.Result
 import javax.inject.Inject
 
@@ -24,7 +26,12 @@ sealed class InspectBackupResult {
         val defaultPlan: BackupImportPlan = BackupImportPlan()
     ) : InspectBackupResult()
 
-    data class Error(val message: String, val exception: Throwable? = null) : InspectBackupResult()
+    data class Error(
+        val message: String,
+        val exception: Throwable? = null,
+        /** Typed reason; the UI localizes this instead of [message]. Null when the cause is not classified. */
+        val issue: BackupImportIssue? = exception.findBackupImportIssue(),
+    ) : InspectBackupResult()
 }
 
 sealed class ImportBackupResult {
@@ -57,7 +64,12 @@ sealed class ImportBackupResult {
             }
     }
 
-    data class Error(val message: String, val exception: Throwable? = null) : ImportBackupResult()
+    data class Error(
+        val message: String,
+        val exception: Throwable? = null,
+        /** Typed reason; the UI localizes this instead of [message]. Null when the cause is not classified. */
+        val issue: BackupImportIssue? = exception.findBackupImportIssue(),
+    ) : ImportBackupResult()
 }
 
 class ImportBackup @Inject constructor(
@@ -65,7 +77,7 @@ class ImportBackup @Inject constructor(
 ) {
     suspend fun inspect(command: InspectBackupCommand): InspectBackupResult {
         if (command.uriString.isBlank()) {
-            return InspectBackupResult.Error("Backup source is unavailable.")
+            return InspectBackupResult.Error(BackupImportIssue.SOURCE_UNAVAILABLE.englishMessage, issue = BackupImportIssue.SOURCE_UNAVAILABLE)
         }
 
         return when (val result = backupManager.inspectBackup(command.uriString)) {
@@ -84,19 +96,19 @@ class ImportBackup @Inject constructor(
             )
 
             is Result.Error -> InspectBackupResult.Error(result.message, result.exception)
-            is Result.Loading -> InspectBackupResult.Error("Unexpected loading state")
+            is Result.Loading -> InspectBackupResult.Error("Unexpected loading state", issue = BackupImportIssue.FAILED)
         }
     }
 
     suspend fun confirm(command: ImportBackupCommand): ImportBackupResult {
         if (command.uriString.isBlank()) {
-            return ImportBackupResult.Error("Backup source is unavailable.")
+            return ImportBackupResult.Error(BackupImportIssue.SOURCE_UNAVAILABLE.englishMessage, issue = BackupImportIssue.SOURCE_UNAVAILABLE)
         }
 
         return when (val result = backupManager.importConfig(command.uriString, command.plan)) {
             is Result.Success -> ImportBackupResult.Success(result.data)
             is Result.Error -> ImportBackupResult.Error(result.message, result.exception)
-            is Result.Loading -> ImportBackupResult.Error("Unexpected loading state")
+            is Result.Loading -> ImportBackupResult.Error("Unexpected loading state", issue = BackupImportIssue.FAILED)
         }
     }
 }

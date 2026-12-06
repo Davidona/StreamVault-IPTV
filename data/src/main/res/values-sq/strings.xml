@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Regjistrimi ndaloi para kohe: %1$s</string>
     <string name="recording_time_limit_body_kept">U arrit kufiri ditor prej 6 orësh i Android për regjistrimin në sfond. Pjesa e regjistruar deri tani u ruajt.</string>
     <string name="recording_time_limit_body_empty">Kufiri ditor prej 6 orësh i Android për regjistrimin në sfond u arrit para se të regjistrohej ndonjë gjë.</string>
+    <string name="sync_notification_channel_name">Sinkronizimi në prapaskenë</string>
+    <string name="sync_notification_catalog_title">Po përditësohen kanalet dhe listat e luajtjes</string>
+    <string name="sync_notification_guide_title">Po përditësohet udhëzuesi i TV-së</string>
 </resources>

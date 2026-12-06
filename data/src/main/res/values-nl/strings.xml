@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Opname vroegtijdig gestopt: %1$s</string>
     <string name="recording_time_limit_body_kept">De dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond is bereikt. Het tot nu toe opgenomen deel is bewaard.</string>
     <string name="recording_time_limit_body_empty">De dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond werd bereikt voordat er iets was opgenomen.</string>
+    <string name="sync_notification_channel_name">Synchronisatie op de achtergrond</string>
+    <string name="sync_notification_catalog_title">Zenders en afspeellijsten worden bijgewerkt</string>
+    <string name="sync_notification_guide_title">Tv-gids wordt bijgewerkt</string>
 </resources>

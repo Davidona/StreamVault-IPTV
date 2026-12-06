@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">Bir kaynak seçin</string>
     <string name="tv_input_setup_source_current">Geçerli</string>
     <string name="tv_input_setup_done">Bitti</string>
+    <string name="external_link_other_provider_named">Bu öğe %1$s sağlayıcısına ait. Devam etmek için o sağlayıcıya geçin.</string>
+    <string name="external_link_other_provider">Bu öğe başka bir sağlayıcıya ait. Devam etmek için o sağlayıcıya geçin.</string>
 </resources>

@@ -418,4 +418,6 @@
     <string name="player_season_label">Сезон %1$d</string>
     <string name="player_episode_label">Епизод %1$d</string>
     <string name="player_vod_ends_at">Свършва в %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s е насрочен, но Android може да го стартира със закъснение от няколко минути. Разрешете аларми и напомняния за точно време.</string>
+    <string name="player_allow_exact_alarms_action">Разрешаване на точно време</string>
 </resources>

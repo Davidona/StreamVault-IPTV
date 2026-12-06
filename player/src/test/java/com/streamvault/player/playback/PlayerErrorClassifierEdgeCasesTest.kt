@@ -203,6 +203,47 @@ class PlayerErrorClassifierEdgeCasesTest {
     }
 
     @Test
+    fun `transport wording with unsupported is not a format problem`() {
+        listOf(
+            "Unsupported protocol: ftp",
+            "unsupported content encoding: br",
+            "Unsupported authentication scheme",
+            "Server error: unsupported request"
+        ).forEach { message ->
+            assertThat(classify(IOException(message))).isNotEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
+            assertThat(classify(playback("Source error", PlaybackException.ERROR_CODE_IO_UNSPECIFIED, IOException(message))))
+                .isEqualTo(PlaybackErrorCategory.NETWORK)
+        }
+    }
+
+    @Test
+    fun `http data source error mentioning unsupported is not a format problem`() {
+        val error = HttpDataSource.HttpDataSourceException(
+            "Unsupported media type",
+            dataSpec,
+            PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
+            HttpDataSource.HttpDataSourceException.TYPE_OPEN
+        )
+
+        assertThat(classify(error)).isNotEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
+    }
+
+    @Test
+    fun `parser exception with unsupported wording stays a parser error`() {
+        val error = ParserException.createForUnsupportedContainerFeature("Unsupported container feature")
+
+        assertThat(classify(error)).isEqualTo(PlaybackErrorCategory.SOURCE_MALFORMED)
+        assertThat(classify(playback("Source error", PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED, error)))
+            .isEqualTo(PlaybackErrorCategory.SOURCE_MALFORMED)
+    }
+
+    @Test
+    fun `unsupported wording about media still maps to format unsupported`() {
+        assertThat(classify(IllegalStateException("Unsupported codec profile")))
+            .isEqualTo(PlaybackErrorCategory.FORMAT_UNSUPPORTED)
+    }
+
+    @Test
     fun `cleartext wording and code map to clear text blocked`() {
         assertThat(classify(IOException("Cleartext HTTP traffic to host not permitted")))
             .isEqualTo(PlaybackErrorCategory.CLEAR_TEXT_BLOCKED)

@@ -55,6 +55,7 @@ import com.streamvault.data.sync.ProviderWorkflowDisposition
 import com.streamvault.data.sync.ProviderWorkflowOutcome
 import com.streamvault.data.sync.ProviderWorkflowRunner
 import com.streamvault.data.sync.ProviderWorkflowCommitFence
+import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.Result
@@ -184,6 +185,11 @@ class ProviderRepositoryImplTest {
 
     init {
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        kotlinx.coroutines.runBlocking {
+            whenever(providerDao.getAllSync()).thenReturn(emptyList())
+            whenever(preferencesRepository.setLastActiveProviderId(any())).thenReturn(Unit)
+            whenever(preferencesRepository.setActiveLiveSource(anyOrNull())).thenReturn(Unit)
+        }
         whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { invocation ->
             invocation.getArgument<String>(0)
         }
@@ -605,6 +611,69 @@ class ProviderRepositoryImplTest {
         verify(providerDao).setActive(9L)
     }
 
+    private suspend fun arrangeSuccessfulNewM3uOnboarding(otherProviders: List<ProviderEntity>) {
+        whenever(credentialCrypto.encryptIfNeeded("")).thenReturn("")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(providerDao.getAllSync()).thenReturn(otherProviders)
+        whenever(providerDao.getById(9L)).thenReturn(
+            ProviderEntity(
+                id = 9L,
+                name = "Playlist",
+                type = ProviderType.M3U,
+                serverUrl = "https://example.com/list.m3u",
+                m3uUrl = "https://example.com/list.m3u",
+                isActive = false,
+                status = ProviderStatus.PARTIAL
+            )
+        )
+        whenever(syncManager.sync(9L, false, null, null, null, false, true)).thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+    }
+
+    private suspend fun addNewM3u(): Result<Provider> = repository.validateM3u(
+        url = "https://example.com/list.m3u",
+        name = "Playlist",
+        epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+        m3uVodClassificationEnabled = false,
+        onProgress = null,
+        id = null
+    )
+
+    @Test
+    fun `first provider onboarding activates it and selects its live source`() = runTest {
+        arrangeSuccessfulNewM3uOnboarding(otherProviders = emptyList())
+
+        val result = addNewM3u()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat((result as Result.Success).data.isActive).isTrue()
+        verify(providerDao).setActive(9L)
+        verify(preferencesRepository).setLastActiveProviderId(9L)
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(9L))
+    }
+
+    @Test
+    fun `adding a provider while another is active leaves active provider and live source untouched`() = runTest {
+        val active = ProviderEntity(
+            id = 1L,
+            name = "Existing",
+            type = ProviderType.M3U,
+            serverUrl = "https://other.example.com/list.m3u",
+            m3uUrl = "https://other.example.com/list.m3u",
+            isActive = true,
+            status = ProviderStatus.ACTIVE
+        )
+        arrangeSuccessfulNewM3uOnboarding(otherProviders = listOf(active))
+
+        val result = addNewM3u()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat((result as Result.Success).data.isActive).isFalse()
+        verify(providerDao, never()).setActive(any())
+        verify(preferencesRepository, never()).setLastActiveProviderId(any())
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+    }
+
     @Test
     fun `refreshProviderData leaves xtream provider inactive partial when sync commits no live channels`() = runTest {
         whenever(providerDao.getById(9L)).thenReturn(
@@ -764,6 +833,54 @@ class ProviderRepositoryImplTest {
         assertThat(updatedProvider.firstValue.isActive).isTrue()
         assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.PARTIAL)
         verify(syncManager, never()).scheduleProviderSyncResume(9L)
+    }
+
+    private fun xtreamEntity(id: Long, active: Boolean) = ProviderEntity(
+        id = id,
+        name = "Xtream $id",
+        type = ProviderType.XTREAM_CODES,
+        serverUrl = "https://example.com",
+        username = "user",
+        isActive = active,
+        status = ProviderStatus.PARTIAL,
+        lastSyncedAt = 0L
+    )
+
+    private suspend fun runManualRefreshWithCommittedVod(): Result<Unit> {
+        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(1L))
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(
+            SyncMetadata(providerId = 9L, movieCount = 63, seriesCount = 63)
+        )
+        return repository.refreshProviderData(9L, false, null, null, null)
+    }
+
+    @Test
+    fun `manual refresh of an inactive provider does not steal the active slot from another provider`() = runTest {
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(1L, active = true), xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod().isSuccess).isTrue()
+
+        verify(providerDao, never()).setActive(any())
+        verify(preferencesRepository, never()).setLastActiveProviderId(any())
+        verify(preferencesRepository, never()).setActiveLiveSource(anyOrNull())
+        val updated = argumentCaptor<ProviderEntity>()
+        verify(providerDao).update(updated.capture())
+        assertThat(updated.firstValue.isActive).isFalse()
+    }
+
+    @Test
+    fun `manual refresh activating the only provider also selects its live source`() = runTest {
+        whenever(providerDao.getById(9L)).thenReturn(xtreamEntity(9L, active = false))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(9L, active = false)))
+
+        assertThat(runManualRefreshWithCommittedVod().isSuccess).isTrue()
+
+        verify(providerDao).setActive(9L)
+        verify(preferencesRepository).setLastActiveProviderId(9L)
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(9L))
     }
 
     @Test

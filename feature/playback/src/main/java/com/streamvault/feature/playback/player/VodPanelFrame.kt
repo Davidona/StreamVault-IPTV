@@ -19,6 +19,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -85,6 +88,8 @@ internal fun VodPanelFrame(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                // Tap outside the panel dismisses it. pointerInput (unlike clickable) keeps the scrim out of D-pad focus.
+                .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
                 .padding(top = PanelTopMargin, end = VOD_OVERLAY_HORIZONTAL_PADDING, bottom = PanelBottomMargin),
             contentAlignment = Alignment.BottomEnd,
         ) {
@@ -92,6 +97,8 @@ internal fun VodPanelFrame(
                 Column(
                     modifier = Modifier
                         .width(PanelWidth)
+                        // Swallow taps on the panel body so they do not reach the scrim behind it.
+                        .pointerInput(Unit) { detectTapGestures { } }
                         .clip(PanelShape)
                         .background(AppColors.Surface)
                         .padding(PanelSpacing.lg),
@@ -120,6 +127,14 @@ internal fun VodPanelFrame(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        // Touch-reachable close (48dp target). Last in the header, so panel content keeps initial focus.
+                        VodControlButton(onDismiss, modifier = Modifier.size(48.dp)) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.player_close),
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
                     }
                     content()
                 }

@@ -1,6 +1,5 @@
 package com.streamvault.feature.provider.setup
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -11,21 +10,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.design.browse.FocusBorder
-import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.Primary
-import com.streamvault.core.ui.design.browse.Surface as SurfaceColor
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
-import com.streamvault.core.ui.design.browse.TextPrimary
 
 internal enum class SourceType { XTREAM, STALKER, M3U_URL, M3U_FILE, JELLYFIN }
 
@@ -77,29 +71,29 @@ internal fun SourceTypeTabRow(
 
 @Composable
 private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit) {
-    var isFocused by remember { mutableStateOf(false) }
     Surface(
         onClick = onClick,
-        modifier = Modifier.onFocusEvent { isFocused = it.hasFocus }.mouseClickable(onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+        modifier = Modifier.mouseClickable(onClick = onClick),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.2f) else SurfaceColor,
-            focusedContainerColor = SurfaceHighlight
+            containerColor = if (isSelected) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
+            focusedContainerColor = if (isSelected) BrowseColors.SelectedContainer else BrowseColors.SurfaceAccent,
+            contentColor = optionInk(isSelected),
+            focusedContentColor = optionInk(isSelected),
         ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, if (isSelected) Primary.copy(alpha = 0.4f) else SurfaceHighlight)),
-            focusedBorder = Border(BorderStroke(2.dp, FocusBorder))
-        )
+        // No stroke at rest; the selected tab is a tonal fill plus a check mark.
+        border = selectableFocusBorder(RoundedCornerShape(10.dp))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (isSelected) SelectedCheckIcon()
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isSelected) Primary else if (isFocused) TextPrimary else OnSurface
+                color = optionInk(isSelected)
             )
         }
     }

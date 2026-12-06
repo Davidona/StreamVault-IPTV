@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 import java.io.IOException
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** Owns Jellyfin pagination, checkpoint recovery, staging, and catalog activation. */
 internal class JellyfinCatalogSyncExecutor(
@@ -57,7 +58,7 @@ internal class JellyfinCatalogSyncExecutor(
 
         try {
             if (checkpoint.phase == JellyfinCatalogPhase.MOVIES) {
-                progress(provider.id, onProgress, "Loading Jellyfin movies...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_LOADING_MOVIES))
                 do {
                     when (val result = jellyfinProvider.fetchMoviesPage(decryptedProvider, checkpoint.movieStartIndex)) {
                         is Result.Error -> throw result.exception ?: IllegalStateException(result.message)
@@ -79,7 +80,7 @@ internal class JellyfinCatalogSyncExecutor(
             }
 
             if (checkpoint.phase == JellyfinCatalogPhase.SERIES) {
-                progress(provider.id, onProgress, "Loading Jellyfin series...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_LOADING_SERIES))
                 do {
                     when (val result = jellyfinProvider.fetchSeriesPage(decryptedProvider, checkpoint.seriesStartIndex)) {
                         is Result.Error -> throw result.exception ?: IllegalStateException(result.message)
@@ -100,7 +101,7 @@ internal class JellyfinCatalogSyncExecutor(
                 saveCheckpoint(provider.id, checkpoint)
             }
 
-            progress(provider.id, onProgress, "Importing Jellyfin library...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_IMPORTING))
             syncCatalogStore.applyStagedJellyfinCatalog(
                 providerId = provider.id,
                 movieSessionId = checkpoint.movieSessionId,
@@ -149,7 +150,7 @@ internal class JellyfinCatalogSyncExecutor(
         provider: Provider,
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
-        progress(provider.id, onProgress, "Retrying Jellyfin movies...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_RETRY_MOVIES))
         val sessionId = syncCatalogStore.newSessionId()
         var startIndex = 0
         var expectedTotal: Int? = null
@@ -209,7 +210,7 @@ internal class JellyfinCatalogSyncExecutor(
         provider: Provider,
         onProgress: ((String) -> Unit)?
     ): SyncOutcome {
-        progress(provider.id, onProgress, "Retrying Jellyfin series...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_RETRY_SERIES))
         val sessionId = syncCatalogStore.newSessionId()
         var startIndex = 0
         var expectedTotal: Int? = null

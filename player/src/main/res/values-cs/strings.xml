@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Zřízení DRM se nezdařilo.</string>
     <string name="player_error_drm_generic">Chyba DRM. Tento obsah může vyžadovat licenci.</string>
     <string name="player_error_no_audio_decoder">Pro tento stream (%1$s) není k dispozici kompatibilní zvukový dekodér. Zvukový kodek toto zařízení nepodporuje.</string>
+    <string name="player_error_drm_keys_missing">Chybí klíče DRM. Tento stream je šifrovaný a v tomto zařízení ho nelze dešifrovat.</string>
+    <string name="player_error_no_video_decoder">Pro tento stream není k dispozici kompatibilní video dekodér (%1$s). Video kodek toto zařízení nepodporuje.</string>
     <string name="player_error_video_stalled">Přehrávání videa se zastavilo. Zkuste jiný stream.</string>
     <string name="player_error_video_stalled_deferred">Přehrávání videa se zastavilo. Automatická obnova nebyla zkoušena, aby se neotevíralo další připojení k poskytovateli.</string>
     <string name="player_error_video_stalled_device">Přehrávání videa se na tomto zařízení zastavilo. Zkuste jiný stream nebo otevřete diagnostiku.</string>

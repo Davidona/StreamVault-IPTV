@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Не удалось выполнить подготовку DRM.</string>
     <string name="player_error_drm_generic">Ошибка DRM. Для этого контента может потребоваться лицензия.</string>
     <string name="player_error_no_audio_decoder">Нет совместимого аудиодекодера для этого потока (%1$s). Аудиокодек не поддерживается на этом устройстве.</string>
+    <string name="player_error_drm_keys_missing">Отсутствуют ключи DRM. Этот поток зашифрован и не может быть расшифрован на этом устройстве.</string>
+    <string name="player_error_no_video_decoder">Нет совместимого видеодекодера для этого потока (%1$s). Видеокодек не поддерживается на этом устройстве.</string>
     <string name="player_error_video_stalled">Воспроизведение видео зависло. Попробуйте другой поток.</string>
     <string name="player_error_video_stalled_deferred">Воспроизведение видео зависло. Автоматическое восстановление не выполнялось, чтобы не открывать ещё одно подключение к провайдеру.</string>
     <string name="player_error_video_stalled_device">Воспроизведение видео зависло на этом устройстве. Попробуйте другой поток или откройте диагностику.</string>

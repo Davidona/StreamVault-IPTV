@@ -399,4 +399,6 @@
     <string name="tv_input_setup_choose_source_title">یک منبع انتخاب کنید</string>
     <string name="tv_input_setup_source_current">فعلی</string>
     <string name="tv_input_setup_done">تمام</string>
+    <string name="external_link_other_provider_named">این مورد از %1$s است. برای ادامه به آن ارائه‌دهنده تغییر دهید.</string>
+    <string name="external_link_other_provider">این مورد متعلق به ارائه‌دهنده دیگری است. برای ادامه به آن ارائه‌دهنده تغییر دهید.</string>
 </resources>

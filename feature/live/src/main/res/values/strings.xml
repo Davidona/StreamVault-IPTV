@@ -424,4 +424,13 @@
     <string name="live_sports_session_stage">Stage %1$d</string>
     <string name="live_sports_session_group_stage">Group Stage</string>
     <string name="live_epg_playlist_source_name">Playlist guide %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Recording conflicts with an existing recording</string>
 </resources>

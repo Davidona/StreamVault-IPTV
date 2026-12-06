@@ -90,7 +90,7 @@ class GuideHttpFailureTest {
             stalkerPortalStateStore = mock(), stalkerRequestCoordinator = mock(),
             createStalkerProvider = { error("Unexpected Stalker request") },
             xtreamSupport = SyncManagerXtreamSupport(mock(), { false }, { it?.message.orEmpty() },
-                { _, _, _ -> }, 1000L, 1000L, "fixture"),
+                { _, _, _ -> }, 1000L, 1000L),
             progress = { _, _, _ -> }, sanitizeThrowableMessage = { it?.message.orEmpty() })
         val provider = LegacyProvider(id = 7L, name = "Fixture", type = ProviderType.XTREAM_CODES,
             serverUrl = "https://example.test", username = "fixture", password = "fixture",

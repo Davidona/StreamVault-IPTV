@@ -1213,6 +1213,7 @@ internal class SyncCatalogStore(
         if (xtreamLiveToken != null) {
             return fingerprint(
                 channel.streamId.toString(),
+                channel.logicalGroupId.toString(),
                 normalizeText(channel.name),
                 normalizeUrl(channel.logoUrl),
                 normalizeText(channel.groupTitle),
@@ -1229,17 +1230,18 @@ internal class SyncCatalogStore(
             )
         }
         return fingerprint(
+            channel.logicalGroupId.toString(),
             normalizeText(channel.name),
             normalizeUrl(channel.logoUrl),
             normalizeText(channel.groupTitle),
             channel.categoryId?.toString().orEmpty(),
             normalizeText(channel.categoryName),
-            normalizeUrl(channel.streamUrl),
+            rawUrlForFingerprint(channel.streamUrl),
             normalizeText(channel.epgChannelId),
             channel.number.toString(),
             channel.catchUpSupported.toString(),
             channel.catchUpDays.toString(),
-            normalizeUrl(channel.catchUpSource),
+            rawUrlForFingerprint(channel.catchUpSource),
             channel.catchUpType.orEmpty(),
             channel.catchUpCorrectionSeconds.toString(),
             channel.isAdult.toString(),
@@ -1254,7 +1256,7 @@ internal class SyncCatalogStore(
             normalizeUrl(movie.backdropUrl),
             movie.categoryId?.toString().orEmpty(),
             normalizeText(movie.categoryName),
-            normalizeUrl(movie.streamUrl),
+            rawUrlForFingerprint(movie.streamUrl),
             normalizeText(movie.containerExtension),
             normalizeText(movie.plot),
             normalizeText(movie.cast),
@@ -1335,6 +1337,12 @@ internal class SyncCatalogStore(
             .lowercase()
     }
 
+    /**
+     * Change-detection input for playback URLs: the full raw value, so a rotated token, password
+     * or port (which [normalizeUrl] drops) still marks the row as changed and gets rewritten.
+     */
+    private fun rawUrlForFingerprint(value: String?): String = value?.trim().orEmpty()
+
     private fun normalizeUrl(value: String?): String {
         val url = value?.trim().orEmpty()
         if (url.isEmpty()) {
@@ -1342,7 +1350,8 @@ internal class SyncCatalogStore(
         }
         val parsed = runCatching { URI(url) }.getOrNull()
         val scheme = parsed?.scheme?.lowercase().orEmpty()
-        val host = parsed?.host?.lowercase().orEmpty()
+        val host = parsed?.host?.lowercase().orEmpty() +
+            (parsed?.port?.takeIf { it > 0 }?.let { ":$it" }.orEmpty())
         val path = parsed?.path.orEmpty().trimEnd('/')
         val query = parsed?.query
             ?.split('&')

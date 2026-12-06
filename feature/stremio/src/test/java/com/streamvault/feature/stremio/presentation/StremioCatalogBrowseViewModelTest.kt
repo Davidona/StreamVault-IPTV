@@ -51,6 +51,47 @@ class StremioCatalogBrowseViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun adultParentalState(unlocked: Set<Long> = emptySet()) = StremioCatalogParentalState(
+        isReady = true,
+        providerId = 1L,
+        categories = listOf(
+            com.streamvault.domain.model.Category(
+                id = 5L, name = "Adult", type = com.streamvault.domain.model.ContentType.MOVIE, isAdult = true
+            )
+        ),
+        parentalControlLevel = 1,
+        unlockedCategoryIds = unlocked
+    )
+
+    @Test
+    fun itemsWithLockedGenresAreWithheldInsideUnprotectedCatalogAndReturnOnUnlock() = runTest(dispatcher) {
+        val repository = CatalogRepositoryFake(catalogWithSkip())
+        repository.fetchResponder = {
+            Result.success(
+                StremioCatalogPage(
+                    listOf(
+                        StremioMetaPreview("a", StremioMediaType.MOVIE, "Clean", genres = listOf("Drama")),
+                        StremioMetaPreview("b", StremioMediaType.MOVIE, "Flagged", genres = listOf("Adult"))
+                    )
+                )
+            )
+        }
+        val parental = FakeStremioCatalogParentalAccess(adultParentalState())
+        val viewModel = StremioCatalogBrowseViewModel(
+            repository, FakeStremioContentAccess(), parental, contextWithResourceIds()
+        )
+        advanceUntilIdle()
+
+        val row = viewModel.state.value.rows.single()
+        assertThat(row.metas.map { it.id }).containsExactly("a")
+        assertThat(row.withheldMetas.map { it.id }).containsExactly("b")
+
+        parental.mutableState.value = adultParentalState(unlocked = setOf(5L))
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.rows.single().metas.map { it.id }).containsExactly("a", "b")
+    }
+
     @Test
     fun multiGenreSelectionRespectsManifestLimitAndReachesQuery() = runTest(dispatcher) {
         val catalog = catalogWithSkip(extras = listOf(

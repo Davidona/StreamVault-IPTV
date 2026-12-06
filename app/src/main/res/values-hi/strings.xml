@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">स्रोत चुनें</string>
     <string name="tv_input_setup_source_current">वर्तमान</string>
     <string name="tv_input_setup_done">हो गया</string>
+    <string name="external_link_other_provider_named">यह आइटम %1$s का है। जारी रखने के लिए उस प्रदाता पर स्विच करें।</string>
+    <string name="external_link_other_provider">यह आइटम किसी अन्य प्रदाता का है। जारी रखने के लिए उस प्रदाता पर स्विच करें।</string>
 </resources>

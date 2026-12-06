@@ -204,6 +204,35 @@ object XtreamSeriesInfoResponseSerializer : KSerializer<XtreamSeriesInfoResponse
     }
 }
 
+object XtreamVodInfoResponseSerializer : KSerializer<XtreamVodInfoResponse> {
+    override val descriptor: SerialDescriptor = buildClassSerialDescriptor("XtreamVodInfoResponse") {
+        element<XtreamVodInfo?>("info", isOptional = true)
+        element<XtreamVodMovieData?>("movie_data", isOptional = true)
+    }
+
+    override fun deserialize(decoder: Decoder): XtreamVodInfoResponse {
+        val jsonDecoder = decoder as? JsonDecoder
+            ?: throw SerializationException("XtreamVodInfoResponseSerializer only supports JSON")
+        val obj = jsonDecoder.decodeJsonElement() as? JsonObject ?: return XtreamVodInfoResponse()
+        val json = jsonDecoder.json
+        return XtreamVodInfoResponse(
+            info = (obj["info"] as? JsonObject)?.let { runCatching { json.decodeFromJsonElement<XtreamVodInfo>(it) }.getOrNull() },
+            movieData = (obj["movie_data"] as? JsonObject)?.let { runCatching { json.decodeFromJsonElement<XtreamVodMovieData>(it) }.getOrNull() }
+        )
+    }
+
+    override fun serialize(encoder: Encoder, value: XtreamVodInfoResponse) {
+        val jsonEncoder = encoder as? JsonEncoder
+            ?: throw SerializationException("XtreamVodInfoResponseSerializer only supports JSON")
+        jsonEncoder.encodeJsonElement(
+            buildJsonObject {
+                value.info?.let { put("info", jsonEncoder.json.encodeToJsonElement(XtreamVodInfo.serializer(), it)) }
+                value.movieData?.let { put("movie_data", jsonEncoder.json.encodeToJsonElement(XtreamVodMovieData.serializer(), it)) }
+            }
+        )
+    }
+}
+
 private fun decodePrimitive(decoder: Decoder): String? {
     return when (decoder) {
         is JsonDecoder -> decoder.decodeJsonElement().primitiveContentOrNull()

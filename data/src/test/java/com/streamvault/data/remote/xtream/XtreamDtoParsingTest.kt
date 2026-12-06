@@ -6,6 +6,7 @@ import com.streamvault.data.remote.dto.XtreamLiveStreamRow
 import com.streamvault.data.remote.dto.XtreamSeriesInfoResponse
 import com.streamvault.data.remote.dto.XtreamSeriesItem
 import com.streamvault.data.remote.dto.XtreamStream
+import com.streamvault.data.remote.dto.XtreamVodInfoResponse
 import com.streamvault.data.remote.dto.XtreamVodMovieData
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -242,5 +243,48 @@ class XtreamDtoParsingTest {
         )
 
         assertThat(response.episodes["1"]?.single()?.season).isEqualTo(1)
+    }
+
+    @Test
+    fun `vod info keeps movie data when info is an empty array`() {
+        val response = json.decodeFromString<XtreamVodInfoResponse>(
+            """{"info": [], "movie_data": {"stream_id": 7, "name": "Movie", "container_extension": "mkv"}}"""
+        )
+
+        assertThat(response.info).isNull()
+        assertThat(response.movieData?.streamId).isEqualTo(7L)
+        assertThat(response.movieData?.containerExtension).isEqualTo("mkv")
+    }
+
+    @Test
+    fun `vod info tolerates both blocks being empty arrays`() {
+        val response = json.decodeFromString<XtreamVodInfoResponse>("""{"info": [], "movie_data": []}""")
+
+        assertThat(response.info).isNull()
+        assertThat(response.movieData).isNull()
+    }
+
+    @Test
+    fun `vod info tolerates info false and non-object root`() {
+        val falseInfo = json.decodeFromString<XtreamVodInfoResponse>(
+            """{"info": false, "movie_data": {"stream_id": 8, "name": "M"}}"""
+        )
+        val falseRoot = json.decodeFromString<XtreamVodInfoResponse>("false")
+
+        assertThat(falseInfo.info).isNull()
+        assertThat(falseInfo.movieData?.streamId).isEqualTo(8L)
+        assertThat(falseRoot.info).isNull()
+        assertThat(falseRoot.movieData).isNull()
+    }
+
+    @Test
+    fun `vod info decodes a normal response`() {
+        val response = json.decodeFromString<XtreamVodInfoResponse>(
+            """{"info": {"plot": "A plot", "tmdb_id": "99"}, "movie_data": {"stream_id": 9, "name": "Film"}}"""
+        )
+
+        assertThat(response.info?.plot).isEqualTo("A plot")
+        assertThat(response.info?.tmdbId).isEqualTo(99L)
+        assertThat(response.movieData?.name).isEqualTo("Film")
     }
 }

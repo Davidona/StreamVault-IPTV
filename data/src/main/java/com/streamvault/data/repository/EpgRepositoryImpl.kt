@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import java.util.Locale
 import android.util.Log
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelDao
@@ -20,6 +21,7 @@ import com.streamvault.data.remote.http.safeRequestIdentitySummary
 import com.streamvault.data.remote.http.toGenericRequestProfile
 import com.streamvault.data.remote.http.withRequestProfile
 import com.streamvault.data.util.rankSearchResults
+import com.streamvault.data.util.throttleLatest
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StalkerConfig
@@ -36,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -94,11 +97,21 @@ class EpgRepositoryImpl @Inject constructor(
     companion object {
         private const val MAX_EPG_SIZE_BYTES = NetworkTimeoutConfig.EPG_MAX_SIZE_BYTES
         private const val BYTES_PER_MIB = 1_048_576L
-        private const val EPG_PROGRAM_BATCH_SIZE = 5_000
+        private const val EPG_PROGRAM_BATCH_SIZE = 10_000
         internal const val PROGRAM_DELETE_CHUNK_ROWS = 5_000
 
         /** Channels per swap transaction; also keeps `IN (...)` well under SQLite's 999 bound args. */
         internal const val PROGRAM_SWAP_CHANNEL_CHUNK = 100
+
+        /**
+         * Channel chunks swapped per transaction. Each commit invalidates every open `programs`
+         * query, so 3 x 100 channels (~60k rows for a 1M-programme guide) cuts swap invalidations
+         * threefold while keeping each write transaction short.
+         */
+        internal const val PROGRAM_SWAP_CHUNKS_PER_TRANSACTION = 3
+
+        /** Window in which bursts of table invalidations collapse into one downstream emission. */
+        internal const val GUIDE_BURST_WINDOW_MS = 300L
         private const val NOW_AND_NEXT_LOOKBACK_MS = 60L * 60L * 1000L
         private const val NOW_AND_NEXT_LOOKAHEAD_MS = 2L * 60L * 60L * 1000L
         private const val NOW_AND_NEXT_REFRESH_INTERVAL_MS = 60L * 1000L
@@ -121,7 +134,7 @@ class EpgRepositoryImpl @Inject constructor(
             val offsetMs = minutes * 60_000L
             programDao.getForChannel(providerId, channelId, startTime - offsetMs, endTime - offsetMs)
                 .map { entities -> entities.map { it.toDomain().shifted(offsetMs) } }
-        }
+        }.distinctUntilChanged()
 
     override fun getProgramsForChannels(
         providerId: Long,
@@ -147,6 +160,11 @@ class EpgRepositoryImpl @Inject constructor(
                 }
             }
         }
+            // Imports invalidate `programs` once per committed batch; collapse the burst (first value
+            // is immediate) and drop identical results. The O(n) equals is bounded by the visible
+            // window (<=500 channels x a few hours) and is far cheaper than a Compose re-render.
+            .throttleLatest(GUIDE_BURST_WINDOW_MS)
+            .distinctUntilChanged()
     }
 
     override suspend fun getProgramsForChannelsSnapshot(
@@ -184,7 +202,7 @@ class EpgRepositoryImpl @Inject constructor(
             val offsetMs = minutes * 60_000L
             programDao.getForCategory(providerId, categoryId, startTime - offsetMs, endTime - offsetMs)
                 .map { entities -> entities.map { it.toDomain().shifted(offsetMs) } }
-        }
+        }.throttleLatest(GUIDE_BURST_WINDOW_MS).distinctUntilChanged()
 
     override fun searchPrograms(
         providerId: Long,
@@ -210,7 +228,7 @@ class EpgRepositoryImpl @Inject constructor(
                 entities.map { it.toDomain().shifted(offsetMs) }
                     .rankSearchResults(normalizedQuery) { it.title }
             }
-        }
+        }.distinctUntilChanged()
     }
 
     override fun getNowPlaying(providerId: Long, channelId: String): Flow<Program?> =
@@ -220,7 +238,7 @@ class EpgRepositoryImpl @Inject constructor(
                 programDao.getNowPlaying(providerId, channelId, realNow - offsetMs)
                     .map { it?.toDomain()?.shifted(offsetMs) }
             }
-        }
+        }.distinctUntilChanged()
 
     override fun getNowPlayingForChannels(providerId: Long, channelIds: List<String>): Flow<Map<String, Program?>> {
         if (channelIds.isEmpty()) return flowOf(emptyMap())
@@ -241,7 +259,7 @@ class EpgRepositoryImpl @Inject constructor(
                     }
                 }
             }
-        }
+        }.throttleLatest(GUIDE_BURST_WINDOW_MS).distinctUntilChanged()
     }
 
     override suspend fun getNowPlayingForChannelsSnapshot(
@@ -282,7 +300,7 @@ class EpgRepositoryImpl @Inject constructor(
                     current?.shifted(offsetMs) to next?.shifted(offsetMs)
                 }
             }
-        }
+        }.distinctUntilChanged()
 
     override suspend fun refreshEpg(providerId: Long, epgUrl: String): Result<Unit> =
         withContext(Dispatchers.IO) {
@@ -369,24 +387,32 @@ class EpgRepositoryImpl @Inject constructor(
                             // payloads without transparent decompression continue to work.
                             openLimitedXmltvInput(rawStream, epgUrl, xmltvParser, ingestionLimits).use { xmlInput ->
                                 xmltvParser.parseStreaming(xmlInput, timezoneId = providerTimezoneId) { program ->
-                                    if (knownGuideKeys != null &&
-                                        program.channelId !in knownGuideKeys &&
-                                        program.channelId.trim() !in knownGuideKeys
-                                    ) {
+                                    // Store under the playlist's own epgChannelId spelling(s) so lookups
+                                    // by epgChannelId hit regardless of XMLTV casing/whitespace.
+                                    val storedIds = if (knownGuideKeys == null) {
+                                        listOf(program.channelId)
+                                    } else {
+                                        knownGuideKeys[canonicalGuideKey(program.channelId)]
+                                    }
+                                    if (storedIds == null) {
                                         skippedProgramCount++
                                         return@parseStreaming
                                     }
-                                    if (stagedProgramCount >= ingestionLimits.maxProgrammes) {
-                                        throw XmltvLimitExceeded(
-                                            XmltvLimitKind.PROGRAMMES,
-                                            ingestionLimits.maxProgrammes.toLong()
+                                    storedIds.forEach { storedId ->
+                                        if (stagedProgramCount >= ingestionLimits.maxProgrammes) {
+                                            throw XmltvLimitExceeded(
+                                                XmltvLimitKind.PROGRAMMES,
+                                                ingestionLimits.maxProgrammes.toLong()
+                                            )
+                                        }
+                                        batch.add(
+                                            program.copy(channelId = storedId, providerId = stagingProviderId).toEntity()
                                         )
-                                    }
-                                    batch.add(program.copy(providerId = stagingProviderId).toEntity())
-                                    stagedChannelIds += program.channelId
-                                    stagedProgramCount++
-                                    if (batch.size >= EPG_PROGRAM_BATCH_SIZE) {
-                                        flushBatch()
+                                        stagedChannelIds += storedId
+                                        stagedProgramCount++
+                                        if (batch.size >= EPG_PROGRAM_BATCH_SIZE) {
+                                            flushBatch()
+                                        }
                                     }
                                 }
                             }
@@ -448,13 +474,19 @@ class EpgRepositoryImpl @Inject constructor(
         stagedChannelIds: Collection<String>
     ) {
         val previousChannelIds = programDao.getChannelIdsForProvider(providerId)
-        stagedChannelIds.chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
-            transactionRunner.inTransaction {
-                programDao.deleteForChannels(providerId, channels)
-                programDao.moveChannelsToProvider(stagingProviderId, providerId, channels)
+        // Statements stay at 100 channels (bind-arg bound); several statements share one transaction
+        // so readers see one invalidation per group instead of one per 100 channels.
+        stagedChannelIds.chunked(PROGRAM_SWAP_CHANNEL_CHUNK)
+            .chunked(PROGRAM_SWAP_CHUNKS_PER_TRANSACTION)
+            .forEach { group ->
+                transactionRunner.inTransaction {
+                    group.forEach { channels ->
+                        programDao.deleteForChannels(providerId, channels)
+                        programDao.moveChannelsToProvider(stagingProviderId, providerId, channels)
+                    }
+                }
+                yield()
             }
-            yield()
-        }
         val staged = stagedChannelIds.toHashSet()
         previousChannelIds.filterNot(staged::contains).chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
             programDao.deleteForChannels(providerId, channels)
@@ -462,20 +494,32 @@ class EpgRepositoryImpl @Inject constructor(
         }
     }
 
-    private suspend fun loadKnownGuideKeys(providerId: Long): Set<String>? {
+    /** Canonical matching key for guide channel ids: trimmed and case-folded. */
+    private fun canonicalGuideKey(id: String): String = id.trim().lowercase(Locale.ROOT)
+
+    /**
+     * Maps the canonical key of every playlist channel id to the exact spelling(s) the playlist
+     * uses (channel lookups query `programs.channel_id` by the channel's own epgChannelId).
+     */
+    private suspend fun loadKnownGuideKeys(providerId: Long): Map<String, List<String>>? {
         val entries = channelDao?.getGuideSyncEntriesByProvider(providerId).orEmpty()
         // Without a catalog (first sync, or no channel DAO in tests) keep the previous
         // behaviour and import everything rather than dropping the whole guide.
         if (entries.isEmpty()) return null
-        val keys = HashSet<String>(entries.size * 2)
-        entries.forEach { entry ->
-            entry.epgChannelId?.let { raw ->
-                if (raw.isNotEmpty()) keys += raw
-                raw.trim().takeIf(String::isNotEmpty)?.let(keys::add)
-            }
-            entry.streamId.takeIf { it > 0L }?.let { keys += it.toString() }
+        val keys = HashMap<String, LinkedHashSet<String>>(entries.size * 2)
+        fun add(spelling: String) {
+            val canonical = canonicalGuideKey(spelling)
+            if (canonical.isNotEmpty()) keys.getOrPut(canonical) { LinkedHashSet(2) } += spelling
         }
-        return keys.takeIf { it.isNotEmpty() }
+        entries.forEach { entry ->
+            // Lookups use the channel's epgChannelId both raw and trimmed, so keep both spellings.
+            entry.epgChannelId?.let { raw ->
+                add(raw)
+                add(raw.trim())
+            }
+            entry.streamId.takeIf { it > 0L }?.let { add(it.toString()) }
+        }
+        return keys.takeIf { it.isNotEmpty() }?.mapValues { it.value.toList() }
     }
 
     private fun formatXmltvLimit(kind: XmltvLimitKind, limit: Long): String = when (kind) {
@@ -501,6 +545,20 @@ class EpgRepositoryImpl @Inject constructor(
         val offsetMs = shiftMsFor(providerId)
         return epgSourceRepository.getResolvedProgramsForChannels(
             providerId, channelIds, startTime - offsetMs, endTime - offsetMs
+        ).mapValues { (_, programs) -> programs.shiftAll(offsetMs) }
+    }
+
+    override suspend fun searchResolvedPrograms(
+        providerId: Long,
+        query: String,
+        startTime: Long,
+        endTime: Long,
+        channelIds: List<Long>?,
+        limit: Int
+    ): Map<Long, List<Program>> {
+        val offsetMs = shiftMsFor(providerId)
+        return epgSourceRepository.searchResolvedPrograms(
+            providerId, query, startTime - offsetMs, endTime - offsetMs, channelIds, limit
         ).mapValues { (_, programs) -> programs.shiftAll(offsetMs) }
     }
 

@@ -49,6 +49,9 @@ class PlayerRecordingCoordinator @Inject constructor(
     internal suspend fun stopRecording(recordingId: String): Result<Unit> =
         recordingManager.stopRecording(recordingId)
 
+    /** False when exact alarms are denied, so scheduled recordings are armed inexactly and may start late. */
+    internal fun canScheduleExactAlarms(): Boolean = recordingManager.canScheduleExactAlarms()
+
     /** Android 15+ background allowance projection for a just scheduled or started recording. */
     internal suspend fun mayExceedBackgroundTimeAllowance(result: Result<RecordingItem>): Boolean {
         val item = (result as? Result.Success)?.data ?: return false

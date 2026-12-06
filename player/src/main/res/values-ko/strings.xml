@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM 프로비저닝에 실패했습니다.</string>
     <string name="player_error_drm_generic">DRM 오류입니다. 이 콘텐츠에는 라이선스가 필요할 수 있습니다.</string>
     <string name="player_error_no_audio_decoder">이 스트림(%1$s)에 호환되는 오디오 디코더가 없습니다. 이 기기에서는 오디오 코덱을 지원하지 않습니다.</string>
+    <string name="player_error_drm_keys_missing">DRM 키가 없습니다. 이 스트림은 암호화되어 있어 이 기기에서 복호화할 수 없습니다.</string>
+    <string name="player_error_no_video_decoder">이 스트림(%1$s)에 호환되는 비디오 디코더가 없습니다. 이 기기에서는 비디오 코덱이 지원되지 않습니다.</string>
     <string name="player_error_video_stalled">동영상 재생이 멈췄습니다. 다른 스트림을 시도해 보세요.</string>
     <string name="player_error_video_stalled_deferred">동영상 재생이 멈췄습니다. 제공업체에 추가 연결을 열지 않기 위해 자동 복구를 시도하지 않았습니다.</string>
     <string name="player_error_video_stalled_device">이 기기에서 동영상 재생이 멈췄습니다. 다른 스트림을 시도하거나 진단을 열어 보세요.</string>

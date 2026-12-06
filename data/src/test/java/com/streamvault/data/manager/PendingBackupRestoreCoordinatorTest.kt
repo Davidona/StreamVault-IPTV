@@ -900,6 +900,125 @@ class PendingBackupRestoreCoordinatorTest {
         verify(recordings, never()).cancelRecording(any())
     }
 
+    @Test
+    fun `provider identity keys keep query and lowercase host-less urls`() {
+        val queryKey = providerIdentityKey(
+            "HTTP://Example.COM:80/get.php/?username=U&password=P", "u", "M3U", null
+        )
+        assertThat(queryKey).isEqualTo("http://example.com/get.php?username=U&password=P|u|M3U|")
+        // Keys written by older versions used exactly this form, so queued rows keep matching.
+        val fileKey = providerIdentityKey("File:///Storage/List.M3U/", "", "M3U", null)
+        assertThat(fileKey).isEqualTo("file:///storage/list.m3u||M3U|")
+        assertThat(normalizeProviderIdentityUrl("https://a.com:443/x/?k=v")).isEqualTo("https://a.com/x?k=v")
+    }
+
+    @Test
+    fun `provider pass matches ledger rows queued under a query url identity key`() = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providerDao: ProviderDao = mock()
+        val snapshots: ProviderSnapshotRepository = mock()
+        val provider = LegacyProvider(
+            id = 77, name = "P", type = ProviderType.M3U,
+            serverUrl = "http://example.com/get.php?username=u&password=p"
+        )
+        whenever(providerDao.getById(77)).thenReturn(
+            ProviderEntity(id = provider.id, name = provider.name, type = provider.type, serverUrl = provider.serverUrl)
+        )
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(emptyList())
+        whenever(ledger.getRetryableItems("__GLOBAL__")).thenReturn(emptyList())
+        whenever(snapshots.getSnapshot(77)).thenReturn(provider.toProviderSnapshot())
+        PendingBackupRestoreCoordinator(
+            ledgerDao = ledger, providerDao = providerDao, favoriteDao = mock(),
+            virtualGroupDao = mock(), playbackHistoryDao = mock(), channelDao = mock(),
+            movieDao = mock(), seriesDao = mock(), episodeDao = mock(), searchHistoryDao = mock(),
+            channelPreferenceDao = mock(), channelEpgMappingDao = mock(), epgSourceDao = mock(),
+            preferencesRepository = mock(), providerSnapshotRepository = snapshots,
+            recordingManager = mock(), gson = Gson()
+        ).applyForProvider(77)
+        verify(ledger).getRetryableItems("http://example.com/get.php?username=u&password=p||M3U|")
+        Unit
+    }
+
+    @Test
+    fun `legacy local id is not trusted when the row does not match name hints`() = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providerDao: ProviderDao = mock()
+        val channelDao: ChannelDao = mock()
+        val favoriteDao: FavoriteDao = mock()
+        val gson = Gson()
+        val provider = ProviderEntity(id = 77, name = "Provider", type = ProviderType.XTREAM_CODES)
+        val reference = PortableContentReference(
+            provider = BackupProviderReference("https://example.com/", "user", providerType = provider.type),
+            contentType = ContentType.LIVE,
+            remoteContentId = "legacy-local-id:5",
+            name = "News"
+        )
+        val item = BackupRestoreItemEntity(
+            id = 5, jobId = "job", providerIdentityKey = "k", section = "FAVORITES",
+            contentType = "LIVE", stableReferenceKey = "r",
+            referenceJson = gson.toJson(reference),
+            payloadJson = gson.toJson(PortableFavoriteBackup(reference, position = 0, addedAt = 1)),
+            createdAt = 1, updatedAt = 1
+        )
+        whenever(providerDao.getById(77)).thenReturn(provider)
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(item))
+        whenever(ledger.getRetryableItems("__GLOBAL__")).thenReturn(emptyList())
+        whenever(channelDao.getById(5)).thenReturn(
+            ChannelEntity(id = 5, streamId = 9, name = "Sports", providerId = 77)
+        )
+
+        val result = coordinator(ledger, providerDao, favoriteDao, channelDao, gson).applyForProvider(77)
+
+        assertThat(result.appliedCount).isEqualTo(0)
+        verify(favoriteDao, never()).insert(any())
+        Unit
+    }
+
+    @Test
+    fun `legacy local id is trusted when the row matches name hints`() = runBlocking {
+        val ledger: BackupRestoreLedgerDao = mock()
+        val providerDao: ProviderDao = mock()
+        val channelDao: ChannelDao = mock()
+        val favoriteDao: FavoriteDao = mock()
+        val gson = Gson()
+        val provider = ProviderEntity(id = 77, name = "Provider", type = ProviderType.XTREAM_CODES)
+        val reference = PortableContentReference(
+            provider = BackupProviderReference("https://example.com/", "user", providerType = provider.type),
+            contentType = ContentType.LIVE,
+            remoteContentId = "legacy-local-id:5",
+            name = "News"
+        )
+        val item = BackupRestoreItemEntity(
+            id = 5, jobId = "job", providerIdentityKey = "k", section = "FAVORITES",
+            contentType = "LIVE", stableReferenceKey = "r",
+            referenceJson = gson.toJson(reference),
+            payloadJson = gson.toJson(PortableFavoriteBackup(reference, position = 0, addedAt = 1)),
+            createdAt = 1, updatedAt = 1
+        )
+        whenever(providerDao.getById(77)).thenReturn(provider)
+        whenever(ledger.getRetryableItemsByLocalProviderId(77)).thenReturn(listOf(item))
+        whenever(ledger.getRetryableItems("__GLOBAL__")).thenReturn(emptyList())
+        whenever(channelDao.getById(5)).thenReturn(
+            ChannelEntity(id = 5, streamId = 9, name = " news ", providerId = 77)
+        )
+        whenever(favoriteDao.get(77, 5, "LIVE", null)).thenReturn(null)
+
+        val result = coordinator(ledger, providerDao, favoriteDao, channelDao, gson).applyForProvider(77)
+
+        assertThat(result.appliedCount).isEqualTo(1)
+        Unit
+    }
+
+    @Test
+    fun `legacy row guard needs a name or url hint that matches the row`() {
+        assertThat(legacyRowMatchesHints("News", null, " news ", null)).isTrue()
+        assertThat(legacyRowMatchesHints(null, "http://h/a/1.ts", "Other", "http://H/a/1.ts")).isTrue()
+        assertThat(legacyRowMatchesHints("News", null, "Sports", null)).isFalse()
+        // No hints at all (legacy favorites): never trusted.
+        assertThat(legacyRowMatchesHints(null, null, "Sports", "http://h/x")).isFalse()
+        assertThat(legacyRowMatchesHints("", "", "", "")).isFalse()
+    }
+
     private fun coordinator(
         ledger: BackupRestoreLedgerDao,
         providerDao: ProviderDao,

@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Maagang huminto ang pag-record: %1$s</string>
     <string name="recording_time_limit_body_kept">Naabot na ang 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background. Naitago ang bahaging na-record hanggang ngayon.</string>
     <string name="recording_time_limit_body_empty">Naabot ang 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background bago may na-record.</string>
+    <string name="sync_notification_channel_name">Pag-sync sa background</string>
+    <string name="sync_notification_catalog_title">Ina-update ang mga channel at playlist</string>
+    <string name="sync_notification_guide_title">Ina-update ang TV guide</string>
 </resources>

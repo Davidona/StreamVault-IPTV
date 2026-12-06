@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Velg en kilde</string>
     <string name="tv_input_setup_source_current">Gjeldende</string>
     <string name="tv_input_setup_done">Ferdig</string>
+    <string name="external_link_other_provider_named">Dette elementet er fra %1$s. Bytt til den leverandøren for å fortsette.</string>
+    <string name="external_link_other_provider">Dette elementet tilhører en annen leverandør. Bytt til den leverandøren for å fortsette.</string>
 </resources>

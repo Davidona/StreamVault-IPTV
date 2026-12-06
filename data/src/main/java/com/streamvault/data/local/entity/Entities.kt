@@ -1,6 +1,7 @@
 package com.streamvault.data.local.entity
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Fts4
@@ -1304,6 +1305,12 @@ data class EpgProgrammeEntity(
 )
 
 // ── Channel EPG Mapping (resolved) ─────────────────────────────────
+
+/** An external-guide programme matched by search, with the internal channel it is mapped to. */
+data class EpgProgrammeSearchRow(
+    @Embedded val programme: EpgProgrammeEntity,
+    @ColumnInfo(name = "provider_channel_id") val providerChannelId: Long
+)
 
 @Entity(
     tableName = "channel_epg_mappings",

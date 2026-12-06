@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Tallennus päättyi ennenaikaisesti: %1$s</string>
     <string name="recording_time_limit_body_kept">Androidin päivittäinen 6 tunnin raja taustatallennukselle saavutettiin. Tähän mennessä tallennettu osa säilytettiin.</string>
     <string name="recording_time_limit_body_empty">Androidin päivittäinen 6 tunnin raja taustatallennukselle saavutettiin ennen kuin mitään tallennettiin.</string>
+    <string name="sync_notification_channel_name">Taustasynkronointi</string>
+    <string name="sync_notification_catalog_title">Päivitetään kanavia ja soittolistoja</string>
+    <string name="sync_notification_guide_title">Päivitetään TV-opasta</string>
 </resources>

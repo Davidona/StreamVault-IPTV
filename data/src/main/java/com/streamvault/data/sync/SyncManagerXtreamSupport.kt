@@ -21,6 +21,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import kotlin.random.Random
+import com.streamvault.domain.sync.SyncMessageCode
 
 private const val XTREAM_SUPPORT_TAG = "SyncManager"
 private const val MAX_CAUSE_DEPTH = 8
@@ -31,8 +32,7 @@ internal class SyncManagerXtreamSupport(
     private val sanitizeThrowableMessage: (Throwable?) -> String,
     private val progress: (Long, ((String) -> Unit)?, String) -> Unit,
     private val movieRequestTimeoutMillis: Long,
-    private val seriesRequestTimeoutMillis: Long,
-    private val recoveryAbortWarningSuffix: String
+    private val seriesRequestTimeoutMillis: Long
 ) {
     suspend fun <T> executeCategoryRecoveryPlan(
         provider: Provider,
@@ -70,7 +70,7 @@ internal class SyncManagerXtreamSupport(
             } else {
                 "$startingCategoryNumber-$endingCategoryNumber"
             }
-            progress(provider.id, onProgress, "Downloading $sectionLabel by category $windowLabel/${categories.size}...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection(sectionLabel), windowLabel, categories.size))
             val windowOutcomes = coroutineScope {
                 window.map { category ->
                     async { fetch(category) }
@@ -89,7 +89,7 @@ internal class SyncManagerXtreamSupport(
             }
 
             val completed = outcomes.size
-            progress(provider.id, onProgress, "Downloading $sectionLabel by category $completed/${categories.size}...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection(sectionLabel), completed, categories.size))
             // Hook d'emission optionnel (M1 — T4) : permet aux strategies d'emettre un
             // SyncProgress structure apres chaque fenetre traitee. Le label correspond a
             // la derniere categorie de la fenetre (pertinent en mode sequentiel ; en mode
@@ -118,7 +118,7 @@ internal class SyncManagerXtreamSupport(
                     }
                 }
                 if (consecutiveSequentialStressFailures >= 3 && nextIndex < categories.size) {
-                    warnings += "$sectionLabel $recoveryAbortWarningSuffix"
+                    warnings += syncMessage(SyncMessageCode.WARN_SECTION_RECOVERY_ABORTED, syncSection(sectionLabel))
                     Log.w(
                         XTREAM_SUPPORT_TAG,
                         "Xtream $sectionLabel category sync stopped early for provider ${provider.id} after repeated sequential stress failures. completed=$completed total=${categories.size}"
@@ -178,7 +178,7 @@ internal class SyncManagerXtreamSupport(
                 results += result
                 val outcome = result.second.outcome
                 val error = (outcome as? CategoryFetchOutcome.Failure)?.error
-                progress(provider.id, onProgress, "Downloading $sectionLabel by category ${results.size}/${categories.size}...")
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_BY_CATEGORY_COUNT, syncSection(sectionLabel), results.size, categories.size))
                 onCategoryCompleted?.invoke(results.size, categories.size, result.second.category.categoryName)
                 if (error is XtreamAuthenticationException || (error != null && shouldStopOnFailure(error))) {
                     stopReason = CategoryExecutionStopReason.AUTHENTICATION
@@ -191,7 +191,7 @@ internal class SyncManagerXtreamSupport(
                     stressFailures = if (error != null && shouldRememberSequentialPreference(error)) stressFailures + 1 else 0
                     if (stressFailures >= 3) {
                         stopReason = CategoryExecutionStopReason.PROVIDER_STRESS
-                        if (nextIndex < categories.size) warnings += "$sectionLabel $recoveryAbortWarningSuffix"
+                        if (nextIndex < categories.size) warnings += syncMessage(SyncMessageCode.WARN_SECTION_RECOVERY_ABORTED, syncSection(sectionLabel))
                     }
                 }
                 // Already running attempts drain before a downgrade admits another.

@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Nahrávání skončilo předčasně: %1$s</string>
     <string name="recording_time_limit_body_kept">Byl dosažen denní limit Androidu 6 hodin pro nahrávání na pozadí. Dosud nahraná část byla zachována.</string>
     <string name="recording_time_limit_body_empty">Denní limit Androidu 6 hodin pro nahrávání na pozadí byl dosažen dříve, než se cokoli nahrálo.</string>
+    <string name="sync_notification_channel_name">Synchronizace na pozadí</string>
+    <string name="sync_notification_catalog_title">Aktualizace kanálů a playlistů</string>
+    <string name="sync_notification_guide_title">Aktualizace televizního programu</string>
 </resources>

@@ -90,7 +90,7 @@ object ExternalPlayerLauncher {
      * @param url     the stream URL to play in an external player
      * @return the launch result indicating success or the specific failure mode
      */
-    fun launch(context: Context, url: String): ExternalPlayerLaunchResult {
+    fun launch(context: Context, url: String, chooserTitle: String? = null): ExternalPlayerLaunchResult {
         val trimmed = url.trim()
 
         // 1. Build the intent; reject invalid URLs
@@ -108,14 +108,17 @@ object ExternalPlayerLauncher {
             return ExternalPlayerLaunchResult.NoHandler(url = url)
         }
 
-        // 3. Add FLAG_ACTIVITY_NEW_TASK when context is not an Activity
+        // 3. Wrap in the system app chooser when requested (ask-every-time mode)
+        val launchIntent = if (chooserTitle != null) Intent.createChooser(intent, chooserTitle) else intent
+
+        // 4. Add FLAG_ACTIVITY_NEW_TASK when context is not an Activity
         if (context !is Activity) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
-        // 4. Launch the intent with error handling
+        // 5. Launch the intent with error handling
         return try {
-            context.startActivity(intent)
+            context.startActivity(launchIntent)
             val mimeType = inferExternalPlayerMimeType(trimmed)
             ExternalPlayerLaunchResult.Success(url = url, mimeType = mimeType)
         } catch (e: ActivityNotFoundException) {

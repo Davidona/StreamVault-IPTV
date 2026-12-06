@@ -160,10 +160,16 @@ internal fun playerInputDecision(
     key: PlayerInputKey
 ): PlayerInputDecision {
     if (state.nextEpisodeCountdownVisible) {
-        return if (key == PlayerInputKey.Back) {
-            PlayerInputDecision(PlayerInputAction.CancelAutoPlay)
-        } else {
-            PlayerInputDecision(PlayerInputAction.Consume)
+        // The countdown overlay owns D-pad/OK focus; transport keys stay usable. The screen
+        // cancels the countdown when the key pauses playback or seeks backward.
+        return when (key) {
+            PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.CancelAutoPlay)
+            PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)
+            PlayerInputKey.MediaPlay -> PlayerInputDecision(PlayerInputAction.Play)
+            PlayerInputKey.MediaPause -> PlayerInputDecision(PlayerInputAction.Pause)
+            PlayerInputKey.MediaFastForward -> PlayerInputDecision(PlayerInputAction.SeekForward)
+            PlayerInputKey.MediaRewind -> PlayerInputDecision(PlayerInputAction.SeekBackward)
+            else -> PlayerInputDecision(PlayerInputAction.Consume)
         }
     }
 

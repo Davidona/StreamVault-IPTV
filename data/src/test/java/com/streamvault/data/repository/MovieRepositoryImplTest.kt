@@ -217,6 +217,7 @@ class MovieRepositoryImplTest {
 
     whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
     whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.MOVIE)).thenReturn(flowOf(emptySet()))
         whenever(movieDao.getTopRatedPreview(7L, 48)).thenReturn(flowOf(listOf(recommendedMovie, unrelatedMovie, watchedMovie)))
         whenever(movieDao.getFreshPreview(7L, 48)).thenReturn(flowOf(listOf(recommendedMovie, unrelatedMovie, watchedMovie)))
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
@@ -269,6 +270,7 @@ class MovieRepositoryImplTest {
 
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.MOVIE)).thenReturn(flowOf(emptySet()))
         whenever(movieDao.getCountByCategory(7L, 10L)).thenReturn(flowOf(1))
         whenever(movieDao.getById(targetMovie.id)).thenReturn(
             movieRecord(
@@ -287,6 +289,42 @@ class MovieRepositoryImplTest {
         val result = repository.getRelatedContent(7L, targetMovie.id, limit = 5).first()
 
         assertThat(result.map { it.name }).containsExactly("Galaxy Pursuit", "Harbor Escape").inOrder()
+    }
+
+    @Test
+    fun `getTopRatedPreviewExcludingHiddenCategories queries dao with hidden ids`() = runTest {
+        val visible = movieEntity(id = 2L, name = "Visible", genre = "Drama", categoryId = 11L, rating = 8f)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(movieDao.getTopRatedPreviewExcludingHiddenCategories(7L, listOf(10L), 10))
+            .thenReturn(flowOf(listOf(visible)))
+
+        val result = createRepository()
+            .getTopRatedPreviewExcludingHiddenCategories(7L, setOf(10L), 10)
+            .first()
+
+        assertThat(result.map { it.name }).containsExactly("Visible")
+        verify(movieDao, never()).getTopRatedPreview(any(), any())
+    }
+
+    @Test
+    fun `getRecommendations excludes movies from hidden categories`() = runTest {
+        val visible = movieEntity(id = 2L, name = "Visible", genre = "Drama", categoryId = 11L, rating = 8f)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.MOVIE)).thenReturn(flowOf(setOf(10L)))
+        whenever(movieDao.getTopRatedPreviewExcludingHiddenCategories(7L, listOf(10L), 48))
+            .thenReturn(flowOf(listOf(visible)))
+        whenever(movieDao.getFreshPreviewExcludingHiddenCategories(7L, listOf(10L), 48))
+            .thenReturn(flowOf(listOf(visible)))
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getRecentlyWatchedByProvider(eq(7L), eq(24))).thenReturn(flowOf(emptyList()))
+
+        val result = createRepository().getRecommendations(7L, limit = 5).first()
+
+        assertThat(result.map { it.name }).containsExactly("Visible")
+        verify(movieDao, never()).getTopRatedPreview(any(), any())
+        verify(movieDao, never()).getFreshPreview(any(), any())
     }
 
     @Test
@@ -974,16 +1012,17 @@ class MovieRepositoryImplTest {
         whenever(movieDao.search(eq(7L), any(), any())).thenReturn(
             flow { throw SQLiteException("malformed MATCH expression") }
         )
-        whenever(movieDao.getByProviderPage(eq(7L), any(), any())).thenReturn(
-            flowOf(
-                listOf(
-                    movieEntity(
-                        id = 101L,
-                        name = "Matrix Reloaded",
-                        genre = "Action",
-                        categoryId = 42L,
-                        rating = 8.0f
-                    )
+        whenever(movieDao.getSearchCandidatesByProviderAfter(eq(7L), any(), any())).thenReturn(
+            listOf(com.streamvault.data.local.dao.MovieSearchCandidate(id = 101L, name = "Matrix Reloaded", genre = "Action"))
+        )
+        whenever(movieDao.getBrowseByIds(eq(7L), any())).thenReturn(
+            listOf(
+                movieEntity(
+                    id = 101L,
+                    name = "Matrix Reloaded",
+                    genre = "Action",
+                    categoryId = 42L,
+                    rating = 8.0f
                 )
             )
         )

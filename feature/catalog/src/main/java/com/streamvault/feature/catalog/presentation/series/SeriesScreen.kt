@@ -698,7 +698,7 @@ private fun SeriesVodContent(
                                 VodActionChip(
                                     key = "favorites",
                                     label = stringResource(R.string.favorites_title),
-                                    detail = stringResource(R.string.library_saved_items_count, favoriteSeries.size),
+                                    detail = stringResource(R.string.library_saved_items_count, uiState.categoryCounts[uiState.favoriteCategoryKey] ?: favoriteSeries.size),
                                     onClick = { onSelectCategory(uiState.favoriteCategoryKey) }
                                 )
                             )

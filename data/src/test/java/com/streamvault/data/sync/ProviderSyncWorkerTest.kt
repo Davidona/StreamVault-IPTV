@@ -319,11 +319,9 @@ class ProviderSyncWorkerTest {
             currentTimeMillis = 456L
         )
 
-        val updatedProvider = argumentCaptor<ProviderEntity>()
-        verify(providerDao).update(updatedProvider.capture())
-        assertThat(updatedProvider.firstValue.isActive).isTrue()
-        assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.ACTIVE)
-        assertThat(updatedProvider.firstValue.lastSyncedAt).isEqualTo(456L)
+        verify(providerDao).updateStatusAndSyncTime(9L, ProviderStatus.ACTIVE, 456L)
+        verify(providerDao).setActive(9L)
+        verify(providerDao, never()).update(any())
     }
 
     @Test
@@ -352,11 +350,9 @@ class ProviderSyncWorkerTest {
             currentTimeMillis = 456L
         )
 
-        val updatedProvider = argumentCaptor<ProviderEntity>()
-        verify(providerDao).update(updatedProvider.capture())
-        assertThat(updatedProvider.firstValue.isActive).isFalse()
-        assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.ACTIVE)
-        assertThat(updatedProvider.firstValue.lastSyncedAt).isEqualTo(456L)
+        verify(providerDao).updateStatusAndSyncTime(9L, ProviderStatus.ACTIVE, 456L)
+        verify(providerDao, never()).setActive(any())
+        verify(providerDao, never()).update(any())
     }
 
     @Test
@@ -385,11 +381,8 @@ class ProviderSyncWorkerTest {
             currentTimeMillis = 456L
         )
 
-        val updatedProvider = argumentCaptor<ProviderEntity>()
-        verify(providerDao).update(updatedProvider.capture())
-        assertThat(updatedProvider.firstValue.isActive).isFalse()
-        assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.PARTIAL)
-        assertThat(updatedProvider.firstValue.lastSyncedAt).isEqualTo(456L)
+        verify(providerDao).updateStatusAndSyncTimeAndDeactivate(9L, ProviderStatus.PARTIAL, 456L)
+        verify(providerDao, never()).update(any())
     }
 
     @Test
@@ -421,11 +414,9 @@ class ProviderSyncWorkerTest {
             currentTimeMillis = 456L
         )
 
-        val updatedProvider = argumentCaptor<ProviderEntity>()
-        verify(providerDao).update(updatedProvider.capture())
-        assertThat(updatedProvider.firstValue.isActive).isTrue()
-        assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.ACTIVE)
-        assertThat(updatedProvider.firstValue.lastSyncedAt).isEqualTo(456L)
+        verify(providerDao).updateStatusAndSyncTime(9L, ProviderStatus.ACTIVE, 456L)
+        verify(providerDao).setActive(9L)
+        verify(providerDao, never()).update(any())
     }
 
     @Test
@@ -467,23 +458,98 @@ class ProviderSyncWorkerTest {
             currentTimeMillis = 456L
         )
 
-        val updatedProvider = argumentCaptor<ProviderEntity>()
-        verify(providerDao).update(updatedProvider.capture())
-        assertThat(updatedProvider.firstValue.isActive).isTrue()
-        assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.ACTIVE)
-        assertThat(updatedProvider.firstValue.lastSyncedAt).isEqualTo(456L)
+        verify(providerDao).updateStatusAndSyncTime(9L, ProviderStatus.ACTIVE, 456L)
+        verify(providerDao).setActive(9L)
+        verify(providerDao, never()).update(any())
     }
 
     @Test
-    fun `targeted resume failure marks non-partial provider inactive and error`() = runTest {
+    fun `targeted resume failure keeps an active provider with a committed catalog selected`() = runTest {
         val provider = ProviderEntity(
             id = 9L,
             name = "Playlist",
             type = ProviderType.M3U,
-            serverUrl = "https://example.com/list.m3u",
-            m3uUrl = "https://example.com/list.m3u",
             isActive = true,
             status = ProviderStatus.ACTIVE
+        )
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(1200))
+
+        reconcileTargetedProviderStatus(
+            providerDao = providerDao,
+            channelDao = channelDao,
+            categoryDao = categoryDao,
+            syncMetadataRepository = syncMetadataRepository,
+            syncManager = syncManager,
+            provider = provider,
+            result = Result.error("timeout")
+        )
+
+        verify(providerDao).updateStatus(9L, ProviderStatus.ERROR)
+        verify(providerDao, never()).updateStatusAndDeactivate(any(), any())
+        verify(providerDao, never()).update(any())
+        verify(syncManager, never()).currentSyncState(9L)
+    }
+
+    @Test
+    fun `targeted resume failure deactivates a provider that never had a usable catalog`() = runTest {
+        val provider = ProviderEntity(
+            id = 9L,
+            name = "Playlist",
+            type = ProviderType.M3U,
+            isActive = true,
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+
+        reconcileTargetedProviderStatus(
+            providerDao = providerDao,
+            channelDao = channelDao,
+            categoryDao = categoryDao,
+            syncMetadataRepository = syncMetadataRepository,
+            syncManager = syncManager,
+            provider = provider,
+            result = Result.error("timeout")
+        )
+
+        verify(providerDao).updateStatusAndDeactivate(9L, ProviderStatus.ERROR)
+        verify(providerDao, never()).updateStatus(any(), any())
+        verify(providerDao, never()).update(any())
+    }
+
+    @Test
+    fun `targeted resume failure of a xtream provider with only vod metadata keeps it selected`() = runTest {
+        val provider = ProviderEntity(
+            id = 9L,
+            name = "Xtream",
+            type = ProviderType.XTREAM_CODES,
+            isActive = true,
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(SyncMetadata(providerId = 9L, movieCount = 4))
+
+        reconcileTargetedProviderStatus(
+            providerDao = providerDao,
+            channelDao = channelDao,
+            categoryDao = categoryDao,
+            syncMetadataRepository = syncMetadataRepository,
+            syncManager = syncManager,
+            provider = provider,
+            result = Result.error("HTTP 503")
+        )
+
+        verify(providerDao).updateStatus(9L, ProviderStatus.ERROR)
+        verify(providerDao, never()).updateStatusAndDeactivate(any(), any())
+    }
+
+    @Test
+    fun `targeted resume failure leaves a partial provider untouched`() = runTest {
+        val provider = ProviderEntity(
+            id = 9L,
+            name = "Playlist",
+            type = ProviderType.M3U,
+            isActive = true,
+            status = ProviderStatus.PARTIAL
         )
 
         reconcileTargetedProviderStatus(
@@ -496,11 +562,33 @@ class ProviderSyncWorkerTest {
             result = Result.error("timeout")
         )
 
-        val updatedProvider = argumentCaptor<ProviderEntity>()
-        verify(providerDao).update(updatedProvider.capture())
-        assertThat(updatedProvider.firstValue.isActive).isFalse()
-        assertThat(updatedProvider.firstValue.status).isEqualTo(ProviderStatus.ERROR)
-        assertThat(updatedProvider.firstValue.lastSyncedAt).isEqualTo(provider.lastSyncedAt)
-        verify(syncManager, never()).currentSyncState(9L)
+        verify(providerDao, never()).updateStatus(any(), any())
+        verify(providerDao, never()).updateStatusAndDeactivate(any(), any())
+        verify(providerDao, never()).update(any())
+    }
+
+    @Test
+    fun `status write does not use the stale full-row copy when the row was renamed mid-sync`() = runTest {
+        val stale = ProviderEntity(
+            id = 9L, name = "Old name", type = ProviderType.M3U,
+            isActive = false, status = ProviderStatus.PARTIAL
+        )
+        whenever(providerDao.getById(9L)).thenReturn(stale.copy(name = "New name", isActive = true))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+
+        reconcileTargetedProviderStatus(
+            providerDao = providerDao,
+            channelDao = channelDao,
+            categoryDao = categoryDao,
+            syncMetadataRepository = syncMetadataRepository,
+            syncManager = syncManager,
+            provider = stale,
+            result = Result.success(Unit),
+            currentTimeMillis = 456L
+        )
+
+        verify(providerDao).updateStatusAndSyncTime(9L, ProviderStatus.ACTIVE, 456L)
+        verify(providerDao, never()).setActive(any())
+        verify(providerDao, never()).update(any())
     }
 }

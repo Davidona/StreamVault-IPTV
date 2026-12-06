@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Quelle auswählen</string>
     <string name="tv_input_setup_source_current">Aktuell</string>
     <string name="tv_input_setup_done">Fertig</string>
+    <string name="external_link_other_provider_named">Dieses Element stammt von %1$s. Wechseln Sie zu diesem Anbieter, um fortzufahren.</string>
+    <string name="external_link_other_provider">Dieses Element gehört zu einem anderen Anbieter. Wechseln Sie zu diesem Anbieter, um fortzufahren.</string>
 </resources>

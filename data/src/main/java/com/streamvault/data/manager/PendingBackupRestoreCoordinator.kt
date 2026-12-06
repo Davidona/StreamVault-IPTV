@@ -48,7 +48,6 @@ import com.streamvault.domain.manager.ScheduledRecordingBackup
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.model.Result
 import com.streamvault.data.provider.toLegacyProvider
-import java.net.URI
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.PortableSearchHistoryBackup
 import com.streamvault.domain.model.ContentType
@@ -707,27 +706,10 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         return (byLocalId + ledgerDao.getRetryableItems(identityKey).orEmpty()).distinctBy { it.id }
     }
 
-    private fun BackupProviderReference.stableIdentityKey(): String = listOf(
-        normalizeUrl(serverUrl),
-        username.trim(),
-        providerType?.name.orEmpty(),
-        // Must match BackupManagerImpl.stableIdentityKey, which wrote the ledger keys lowercased;
-        // uppercasing here meant a Stalker MAC with letters never matched its queued items.
-        stalkerMacAddress.orEmpty().trim().lowercase(Locale.ROOT)
-    ).joinToString("|")
+    private fun BackupProviderReference.stableIdentityKey(): String =
+        providerIdentityKey(serverUrl, username, providerType?.name, stalkerMacAddress)
 
-    private fun normalizeUrl(value: String): String = runCatching {
-        val uri = URI(value.trim())
-        val scheme = uri.scheme?.lowercase(Locale.ROOT).orEmpty()
-        val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
-        val port = when {
-            uri.port < 0 -> ""
-            scheme == "http" && uri.port == 80 -> ""
-            scheme == "https" && uri.port == 443 -> ""
-            else -> ":${uri.port}"
-        }
-        "$scheme://$host$port${uri.rawPath.orEmpty().trimEnd('/')}"
-    }.getOrElse { value.trim().trimEnd('/').lowercase(Locale.ROOT) }
+    private fun normalizeUrl(value: String): String = normalizeProviderIdentityUrl(value)
 
     private suspend fun applySearchHistory(item: BackupRestoreItemEntity, providerId: Long): Boolean {
         val backup = gson.fromJson(item.payloadJson, PortableSearchHistoryBackup::class.java)
@@ -746,22 +728,25 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     }
 
     private suspend fun resolveContent(providerId: Long, reference: PortableContentReference): ResolvedContent? {
+        // Pre-v14 backups only carry the source database's row id, which is meaningless on another
+        // install. Trust it only when the row it points at also matches the item's name/URL hints;
+        // otherwise fall through to hint matching (which resolves nothing when there are no hints).
         reference.remoteContentId.removePrefix(LEGACY_LOCAL_ID_PREFIX)
             .takeIf { reference.remoteContentId.startsWith(LEGACY_LOCAL_ID_PREFIX) }
             ?.toLongOrNull()
             ?.let { localId ->
-                return when (reference.contentType) {
+                val trusted: ResolvedContent? = when (reference.contentType) {
                     ContentType.LIVE -> channelDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.name, it.streamUrl) }
                         ?.let { ResolvedContent(it.id, ContentType.LIVE) }
                     ContentType.VOD, ContentType.MOVIE -> movieDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.name, it.streamUrl) }
                         ?.let { ResolvedContent(it.id, ContentType.MOVIE) }
                     ContentType.SERIES -> seriesDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.name, null) }
                         ?.let { ResolvedContent(it.id, ContentType.SERIES) }
                     ContentType.SERIES_EPISODE -> episodeDao.getById(localId)
-                        ?.takeIf { it.providerId == providerId }
+                        ?.takeIf { it.providerId == providerId && legacyRowMatchesHints(reference, it.title, it.streamUrl) }
                         ?.takeIf { episode ->
                             reference.parentRemoteContentId
                                 ?.let { resolveParentSeriesId(providerId, it) == episode.seriesId }
@@ -769,6 +754,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         }
                         ?.let { ResolvedContent(it.id, ContentType.SERIES_EPISODE, seriesId = it.seriesId) }
                 }
+                if (trusted != null) return trusted
             }
         val remoteLong = reference.remoteContentId.toLongOrNull()
         return when (reference.contentType) {
@@ -819,6 +805,9 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             }
         }
     }
+
+    private fun legacyRowMatchesHints(reference: PortableContentReference, name: String?, url: String?): Boolean =
+        legacyRowMatchesHints(reference.name, reference.urlFallback, name, url)
 
     private suspend fun resolveParentSeriesId(providerId: Long, remoteSeriesId: String): Long? {
         val series = seriesDao.getByProviderSeriesId(providerId, remoteSeriesId)

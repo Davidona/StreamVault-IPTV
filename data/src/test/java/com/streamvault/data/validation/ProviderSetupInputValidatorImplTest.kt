@@ -1,8 +1,13 @@
 package com.streamvault.data.validation
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.manager.ValidatedXtreamProviderInput
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StalkerAuthMode
+import com.streamvault.domain.provider.ProviderInputError
+import com.streamvault.domain.provider.ProviderInputField
+import com.streamvault.domain.provider.ProviderInputIssue
+import com.streamvault.domain.provider.findProviderInputError
 import org.junit.Test
 
 class ProviderSetupInputValidatorImplTest {
@@ -242,5 +247,69 @@ class ProviderSetupInputValidatorImplTest {
         assertThat(data.serverUrl).isEqualTo("http://myiptv.example:8080")
         assertThat(data.username).isEqualTo("u1")
         assertThat(data.password).isEqualTo("p@1")
+    }
+
+    private fun splitGetPhp(link: String): ValidatedXtreamProviderInput {
+        val result = validator.validateXtream(
+            serverUrl = link,
+            username = "",
+            password = "",
+            allowBlankPassword = false,
+            name = "Premium"
+        )
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        return (result as Result.Success).data
+    }
+
+    @Test
+    fun `validateXtream keeps literal plus in pasted get php password`() {
+        assertThat(splitGetPhp("http://h.example/get.php?username=u&password=ab+12&type=m3u").password)
+            .isEqualTo("ab+12")
+        assertThat(splitGetPhp("http://h.example/get.php?username=u&password=ab%2B12&type=m3u").password)
+            .isEqualTo("ab+12")
+        assertThat(splitGetPhp("http://h.example/get.php?username=u&password=a%20b&type=m3u").password)
+            .isEqualTo("a b")
+    }
+
+    @Test
+    fun `validateXtream keeps path prefix of pasted get php link`() {
+        val data = splitGetPhp("http://h.example:8080/panel/get.php?username=u&password=p&type=m3u")
+
+        assertThat(data.serverUrl).isEqualTo("http://h.example:8080/panel")
+    }
+
+    private fun issueOf(result: Result<*>): ProviderInputError? =
+        (result as Result.Error).exception.findProviderInputError()
+
+    @Test
+    fun `validation failures carry typed issues instead of relying on message text`() {
+        assertThat(issueOf(validator.validateXtream("", "u", "p", false, "", "", "")))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.SERVER_URL_REQUIRED))
+        assertThat(issueOf(validator.validateXtream("http://h.example", "", "p", false, "", "", "")))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.USERNAME_REQUIRED))
+        assertThat(issueOf(validator.validateXtream("ftp://h.example", "u", "p", false, "", "", "")))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.XTREAM_URL_SCHEME))
+        assertThat(issueOf(validator.validateM3u("", "", "", "")))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.M3U_URL_REQUIRED))
+        assertThat(issueOf(validator.validateJellyfin("", "u", "p", "", false)))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED))
+    }
+
+    @Test
+    fun `stalker issues carry arguments and fields`() {
+        assertThat(issueOf(stalkerResult(timezone = "Nowhere/Land")))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.TIMEZONE_UNKNOWN))
+        assertThat(issueOf(stalkerResult(macAddress = "")))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.MAC_OR_USERNAME_REQUIRED))
+        assertThat(issueOf(stalkerResult(httpHeaders = "X-A: 1 | X-A: 2")))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.HEADERS_DUPLICATE, listOf("X-A")))
+        val bad = validator.validateStalker(
+            "https://portal.example.com", "00:1A:79:12:34:56", "MAG", StalkerAuthMode.AUTO, "", "", false,
+            "", "", "MAG250", "UTC", "en", "", "zz!", "", "", ""
+        )
+        val error = issueOf(bad)
+        assertThat(error?.issue).isEqualTo(ProviderInputIssue.IDENTITY_UNSUPPORTED)
+        assertThat(error?.identityField).isEqualTo(ProviderInputField.DEVICE_ID)
+        assertThat(error?.englishMessage).isEqualTo((bad as Result.Error).message)
     }
 }

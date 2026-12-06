@@ -20,6 +20,8 @@ import java.time.format.ResolverStyle
 import java.util.Base64
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -276,6 +278,7 @@ class XtreamProvider(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
         Result.error(XtreamErrorFormatter.message("Failed to stream VOD index", e), e)
     }
 
@@ -428,6 +431,7 @@ class XtreamProvider(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
         Result.error(XtreamErrorFormatter.message("Failed to stream series index", e), e)
     }
 

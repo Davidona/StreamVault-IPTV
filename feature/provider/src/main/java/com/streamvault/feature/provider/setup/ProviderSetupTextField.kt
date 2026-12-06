@@ -17,6 +17,7 @@ import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -27,7 +28,8 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.FocusSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -90,7 +92,10 @@ internal fun ProviderTextField(
         }
     }
 
-    LaunchedEffect(value) {
+    // Keep the editor state in step with the owner's value in the same frame. This used to be a
+    // LaunchedEffect(value): the effect body ran later, captured a stale `value`, and reset the field
+    // to it, which dropped characters when the IME committed text quickly (e.g. `adb input text`).
+    SideEffect {
         if (value != fieldValue.text) {
             val coercedSelectionStart = fieldValue.selection.start.coerceIn(0, value.length)
             val coercedSelectionEnd = fieldValue.selection.end.coerceIn(0, value.length)
@@ -147,8 +152,12 @@ internal fun ProviderTextField(
         if (revealedPasswordIndex == idx) revealedPasswordIndex = null
     }
 
-    val borderColor by animateColorAsState(if (isFocused) Primary else SurfaceHighlight, tween(150), label = "border")
-    val bgColor     by animateColorAsState(if (isFocused) Surface  else SurfaceElevated, tween(150), label = "bg")
+    // Rule 14: at rest the input is a filled surfaceElevated container with no stroke. Focus swaps the
+    // container to surfaceAccent and adds the shared focus ring.
+    val palette = BrowseColors.current
+    val bgColor by animateColorAsState(if (isFocused) palette.surfaceAccent else palette.surfaceElevated, tween(150), label = "bg")
+    val ringColor by animateColorAsState(if (isFocused) palette.focus else Color.Transparent, tween(150), label = "ring")
+    val focusManager = LocalFocusManager.current
 
     Box(
         modifier = modifier
@@ -162,7 +171,17 @@ internal fun ProviderTextField(
                     keyboardController?.hide()
                 }
             }
-            .mouseClickable(focusRequester = containerFocusRequester, onClick = ::activateInput)
+            // On phones/tablets mouseClickable's pointerInteropFilter consumes the whole touch
+            // stream (returns true on ACTION_DOWN), which blocks the inner BasicTextField's
+            // long-press selection / paste toolbar. Touch devices rely on clickable + the field's
+            // own gestures; mouse-pointer handling is only needed on TV.
+            .then(
+                if (isTelevisionDevice) {
+                    Modifier.mouseClickable(focusRequester = containerFocusRequester, onClick = ::activateInput)
+                } else {
+                    Modifier
+                }
+            )
             .clickable(onClick = ::activateInput)
             .focusable()
             .padding(0.dp)
@@ -186,6 +205,18 @@ internal fun ProviderTextField(
                     }
                 }
                 .onPreviewKeyEvent { event ->
+                    if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
+                        // A single-line field has nowhere to go with UP/DOWN, and a remote has no TAB:
+                        // move focus out of the field instead of swallowing the key.
+                        val direction = when (event.nativeKeyEvent.keyCode) {
+                            android.view.KeyEvent.KEYCODE_DPAD_DOWN -> FocusDirection.Down
+                            android.view.KeyEvent.KEYCODE_DPAD_UP -> FocusDirection.Up
+                            else -> null
+                        }
+                        if (direction != null) {
+                            return@onPreviewKeyEvent focusManager.moveFocus(direction)
+                        }
+                    }
                     if (!isTelevisionDevice || !acceptsInput || event.nativeKeyEvent.action != android.view.KeyEvent.ACTION_DOWN) {
                         return@onPreviewKeyEvent false
                     }
@@ -237,17 +268,19 @@ internal fun ProviderTextField(
             readOnly = isTelevisionDevice && !acceptsInput,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(color = OnBackground),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.textPrimary),
             visualTransformation = when {
                 !isPassword || isPasswordVisible -> VisualTransformation.None
                 else -> RevealingPasswordVisualTransformation(revealedPasswordIndex)
             },
-            cursorBrush = SolidColor(Primary),
+            cursorBrush = SolidColor(palette.textPrimary),
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
                         .background(bgColor, RoundedCornerShape(10.dp))
-                        .border(if (isFocused) 2.dp else 1.dp, borderColor, RoundedCornerShape(10.dp))
+                        .then(
+                            if (isFocused) Modifier.border(FocusSpec.BorderWidth, ringColor, RoundedCornerShape(10.dp)) else Modifier
+                        )
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -256,7 +289,7 @@ internal fun ProviderTextField(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         if (fieldValue.text.isEmpty()) {
-                            Text(text = placeholder, style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
+                            Text(text = placeholder, style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
                         }
                         innerTextField()
                     }
@@ -292,7 +325,7 @@ internal fun ProviderTextField(
                         ) {
                             PasswordVisibilityGlyph(
                                 isVisible = isPasswordVisible,
-                                tint = if (isFocused) Primary else OnSurfaceDim,
+                                tint = if (isFocused) palette.textPrimary else palette.textSecondary,
                                 modifier = Modifier.align(Alignment.Center)
                             )
                         }

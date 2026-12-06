@@ -69,6 +69,10 @@ data class LiveTimeshiftState(
 ) {
     val canSeekToLive: Boolean = supported && currentOffsetFromLiveMs > 1_000L
     val isActive: Boolean = enabled && supported && status != LiveTimeshiftStatus.DISABLED && status != LiveTimeshiftStatus.UNSUPPORTED
+
+    /** True while the rolling window lives on the Java heap, so the player buffer must shrink to its share. */
+    fun isMemoryTimeshiftHoldingMedia(): Boolean =
+        isActive && backend == LiveTimeshiftBackend.MEMORY && status != LiveTimeshiftStatus.FAILED
 }
 
 internal data class LiveTimeshiftSnapshot(

@@ -25,7 +25,7 @@ class TvSurfaceParentalGateRulesTest {
     private val categories: CategoryRepository = mock()
     private val movies: MovieRepository = mock()
     private val series: SeriesRepository = mock()
-    private val gate = TvSurfaceParentalGate(preferences, categories, movies, series)
+    private val gate = TvSurfaceParentalGate(preferences, categories, mock(), movies, series)
 
     private fun givenProvider(
         level: Int,

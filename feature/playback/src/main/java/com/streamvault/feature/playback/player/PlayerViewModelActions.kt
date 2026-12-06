@@ -250,15 +250,20 @@ fun PlayerViewModel.scheduleRecordingByTime(
         )
         val title = (result as? Result.Success)?.data?.programTitle ?: channel.name
         val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
+        val inexactAlarm = result is Result.Success && !playerRecordingCoordinator.canScheduleExactAlarms()
         showPlayerNotice(
             message = if (result is Result.Error) {
                 appContext.getString(recordingFailureMessageRes(result))
+            } else if (inexactAlarm) {
+                appContext.getString(R.string.player_recording_scheduled_inexact_notice, title)
             } else if (mayStopEarly) {
                 appContext.getString(R.string.player_recording_scheduled_time_limit_notice, title)
             } else {
                 recordingScheduledNotice(recurrence, title)
             },
-            recoveryType = if (result is Result.Error) PlayerRecoveryType.SOURCE else PlayerRecoveryType.UNKNOWN
+            recoveryType = if (result is Result.Error) PlayerRecoveryType.SOURCE else PlayerRecoveryType.UNKNOWN,
+            actions = if (inexactAlarm) listOf(PlayerNoticeAction.ALLOW_EXACT_ALARMS) else emptyList(),
+            durationMs = if (inexactAlarm) maxOf(playerNoticeTimeoutMs, 10_000L) else playerNoticeTimeoutMs
         )
     }
 }
@@ -279,15 +284,20 @@ private fun PlayerViewModel.scheduleRecordingInternal(recurrence: RecordingRecur
         val scheduledItem = (result as? Result.Success)?.data
         val title = scheduledItem?.programTitle ?: currentTitle
         val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
+        val inexactAlarm = result is Result.Success && !playerRecordingCoordinator.canScheduleExactAlarms()
         showPlayerNotice(
             message = if (result is Result.Error) {
                 appContext.getString(recordingFailureMessageRes(result))
+            } else if (inexactAlarm) {
+                appContext.getString(R.string.player_recording_scheduled_inexact_notice, title)
             } else if (mayStopEarly) {
                 appContext.getString(R.string.player_recording_scheduled_time_limit_notice, title)
             } else {
                 recordingScheduledNotice(recurrence, title)
             },
-            recoveryType = if (result is Result.Error) PlayerRecoveryType.SOURCE else PlayerRecoveryType.UNKNOWN
+            recoveryType = if (result is Result.Error) PlayerRecoveryType.SOURCE else PlayerRecoveryType.UNKNOWN,
+            actions = if (inexactAlarm) listOf(PlayerNoticeAction.ALLOW_EXACT_ALARMS) else emptyList(),
+            durationMs = if (inexactAlarm) maxOf(playerNoticeTimeoutMs, 10_000L) else playerNoticeTimeoutMs
         )
     }
 }

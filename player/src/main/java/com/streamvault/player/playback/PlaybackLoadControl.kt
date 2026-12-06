@@ -18,7 +18,7 @@ import androidx.media3.exoplayer.upstream.DefaultAllocator
  */
 internal class PlaybackLoadControl(
     private val policy: PlaybackBufferPolicy,
-    heapBytes: Long,
+    private val heapBytes: Long,
     multiview: Boolean
 ) : DefaultLoadControl(
     DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
@@ -27,9 +27,10 @@ internal class PlaybackLoadControl(
     C.LENGTH_UNSET, false, false, 0, false
 ) {
     @Volatile private var multiviewMode = multiview
+    @Volatile private var memoryTimeshiftActive = false
     // Accessed only on Media3's playback thread.
     private val selections = mutableMapOf<PlayerId, Array<out ExoTrackSelection?>>()
-    private val appliedModes = mutableMapOf<PlayerId, Boolean>()
+    private val appliedModes = mutableMapOf<PlayerId, Int>()
     private val references = mutableMapOf<PlayerId, Int>()
     private var foregroundTargetBytes = DEFAULT_MIN_BUFFER_SIZE
     private data class AllocationSnapshot(val playerId: PlayerId, val bytes: Int, val target: Int, val atMs: Long)
@@ -54,21 +55,28 @@ internal class PlaybackLoadControl(
         multiviewMode = multiview
     }
 
+    /** While the memory timeshift backend holds media on the heap, the buffer shrinks to its share. */
+    fun setMemoryTimeshiftActive(active: Boolean) {
+        memoryTimeshiftActive = active
+    }
+
+    private fun budgetModeKey(): Int = (if (multiviewMode) 1 else 0) or (if (memoryTimeshiftActive) 2 else 0)
+
     override fun onTracksSelected(
         parameters: LoadControl.Parameters,
         trackGroups: TrackGroupArray,
         trackSelections: Array<out ExoTrackSelection?>
     ) {
         selections[parameters.playerId] = trackSelections.copyOf()
-        appliedModes[parameters.playerId] = multiviewMode
+        appliedModes[parameters.playerId] = budgetModeKey()
         super.onTracksSelected(parameters, trackGroups, trackSelections)
     }
 
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
-        if (appliedModes[parameters.playerId] != multiviewMode) {
+        if (appliedModes[parameters.playerId] != budgetModeKey()) {
             selections[parameters.playerId]?.let {
                 super.onTracksSelected(parameters, TrackGroupArray.EMPTY, it)
-                appliedModes[parameters.playerId] = multiviewMode
+                appliedModes[parameters.playerId] = budgetModeKey()
             }
         }
         val loading = super.shouldContinueLoading(parameters)
@@ -102,10 +110,13 @@ internal class PlaybackLoadControl(
             if (foregroundAllocation?.playerId == playerId) foregroundAllocation = null
         }
     }
-    // Reserve half the Java heap for the app, decoder bookkeeping and chunk overshoot.
+    // Reserve the rest of the Java heap for the app, decoder bookkeeping and chunk overshoot.
     // Multiview has at most four foreground players; each gets one quarter of this pool.
-    // This is a conservative allocation policy, not a guarantee against every OOM.
-    private val deviceBudget = (heapBytes / 2).coerceAtMost(DEFAULT_MAX_BUFFER_SIZE.toLong())
+    // While memory timeshift is active the pool is the buffer's share of the budget in
+    // [MediaMemoryBudget]. This is a conservative allocation policy, not a guarantee against every OOM.
+    private val deviceBudget: Long
+        get() = MediaMemoryBudget.loadControlBytes(heapBytes, memoryTimeshiftActive)
+            .coerceAtMost(DEFAULT_MAX_BUFFER_SIZE.toLong())
 
     override fun calculateTargetBufferBytes(
         parameters: LoadControl.Parameters,

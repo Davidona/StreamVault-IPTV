@@ -133,14 +133,12 @@ import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.streamvault.domain.sync.SyncMessageCode
 
 private const val TAG = "SyncManager"
 private const val XTREAM_FALLBACK_STAGE_BATCH_SIZE = 500
 private const val STALKER_INDEX_CATEGORY_SLICE_SIZE = 32
-private const val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING =
-    "Live category sync downgraded to sequential mode after provider stress signals."
-private const val XTREAM_RECOVERY_ABORT_WARNING_SUFFIX =
-    "recovery stopped early after repeated provider stress signals; keeping recovered results."
+private val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING = syncMessage(SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE)
 private const val XTREAM_AVOID_FULL_CATALOG_COOLDOWN_MILLIS = 6 * 60 * 60 * 1000L
 private const val XTREAM_MOVIE_REQUEST_TIMEOUT_MILLIS = 60_000L
 private const val XTREAM_SERIES_REQUEST_TIMEOUT_MILLIS = 60_000L
@@ -534,8 +532,7 @@ class SyncManager @Inject constructor(
         sanitizeThrowableMessage = ::sanitizeThrowableMessage,
         progress = ::progress,
         movieRequestTimeoutMillis = XTREAM_MOVIE_REQUEST_TIMEOUT_MILLIS,
-        seriesRequestTimeoutMillis = XTREAM_SERIES_REQUEST_TIMEOUT_MILLIS,
-        recoveryAbortWarningSuffix = XTREAM_RECOVERY_ABORT_WARNING_SUFFIX
+        seriesRequestTimeoutMillis = XTREAM_SERIES_REQUEST_TIMEOUT_MILLIS
     )
     private val providerEpgExecutor by lazy {
         ProviderEpgSyncExecutor(
@@ -1092,8 +1089,8 @@ class SyncManager @Inject constructor(
             lastAttemptAt = startedAt,
             lastError = null
         )
-        val stateSession = beginSyncStateSession(providerId)
-        publishSyncState(providerId, SyncState.Syncing("Downloading EPG..."))
+        val stateSession = syncStatusPublicationCoordinator.beginStateSession(providerId, SyncStateLane.GUIDE)
+        publishSyncState(stateSession, SyncState.Syncing("Downloading EPG..."))
 
         return try {
             val snapshot = syncProviderSnapshotAdapter.getSnapshot(providerId)
@@ -1107,9 +1104,9 @@ class SyncManager @Inject constructor(
                 )
             )) {
                 is CapabilityResolution.Available -> result.capability
-                is CapabilityResolution.ConfigurationError -> return failGuideResolution(provider, result.reason)
-                is CapabilityResolution.Restricted -> return failGuideResolution(provider, result.reason)
-                is CapabilityResolution.Unsupported -> return failGuideResolution(provider, result.reason)
+                is CapabilityResolution.ConfigurationError -> return failGuideResolution(provider, stateSession, result.reason)
+                is CapabilityResolution.Restricted -> return failGuideResolution(provider, stateSession, result.reason)
+                is CapabilityResolution.Unsupported -> return failGuideResolution(provider, stateSession, result.reason)
             }
             val finishedAt = System.currentTimeMillis()
             val epgCount = programDao.countByProvider(providerId)
@@ -1130,7 +1127,7 @@ class SyncManager @Inject constructor(
                 status = if (epgResult.warnings.isEmpty()) "SUCCESS" else "PARTIAL"
             )
             publishSyncState(
-                providerId,
+                stateSession,
                 if (epgResult.warnings.isEmpty()) {
                     SyncState.Success()
                 } else {
@@ -1151,7 +1148,7 @@ class SyncManager @Inject constructor(
                     lastAttemptAt = startedAt
                 )
             }
-            resetState(providerId)
+            syncStatusPublicationCoordinator.resetRun(stateSession)
             throw e
         } catch (e: Exception) {
             val safeMessage = syncErrorSanitizer.userMessage(e, "EPG sync failed")
@@ -1165,7 +1162,7 @@ class SyncManager @Inject constructor(
                 lastError = safeMessage
             )
             updateSyncStatusMetadata(providerId = providerId, status = syncFailureStatus(provider, e))
-            publishSyncState(providerId, SyncState.Error(safeMessage, e))
+            publishSyncState(stateSession, SyncState.Error(safeMessage, e))
             com.streamvault.domain.model.Result.error(safeMessage, e)
         } finally {
             finishSyncStateSession(stateSession)
@@ -1174,6 +1171,7 @@ class SyncManager @Inject constructor(
 
     private suspend fun failGuideResolution(
         provider: Provider,
+        stateSession: SyncStateSession,
         reason: String
     ): com.streamvault.domain.model.Result<Unit> {
         val failedAt = System.currentTimeMillis()
@@ -1185,7 +1183,7 @@ class SyncManager @Inject constructor(
             lastError = reason
         )
         updateSyncStatusMetadata(providerId = provider.id, status = "FAILED_PERMANENT")
-        publishSyncState(provider.id, SyncState.Error(reason))
+        publishSyncState(stateSession, SyncState.Error(reason))
         return Result.error(reason)
     }
 
@@ -1468,7 +1466,7 @@ class SyncManager @Inject constructor(
                     )
                 }
                 val restoreStartedAt = System.currentTimeMillis()
-                progress(providerId, onProgress, "Restoring backup choices...")
+                progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
                 pendingBackupRestoreCoordinator?.applyForProvider(providerId)
                 Log.i(TAG, "backup restore resolution provider=$providerId took=${System.currentTimeMillis() - restoreStartedAt}ms")
                 publishSyncState(providerId, if (outcome.requiresPartialActivation) {
@@ -1478,7 +1476,7 @@ class SyncManager @Inject constructor(
                 })
                 com.streamvault.domain.model.Result.success(Unit)
             } catch (e: CancellationException) {
-                resetState(providerId)
+                progressSession?.let(syncStatusPublicationCoordinator::resetRun)
                 throw e
             } catch (e: Exception) {
                 val safeMessage = syncErrorSanitizer.userMessage(e, "Sync failed")
@@ -1524,7 +1522,7 @@ class SyncManager @Inject constructor(
 
         try {
             withContext(Dispatchers.IO) {
-                progress(providerId, onProgress, "Marking existing index rows stale...")
+                progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_MARKING_INDEX_STALE))
                 val staleRows = xtreamContentIndexDao.markVodAndSeriesRowsStaleForRebuild(providerId)
                 Log.i(TAG, "Marked $staleRows Xtream VOD/series index rows STALE_REMOTE for provider $providerId rebuild.")
 
@@ -1540,7 +1538,7 @@ class SyncManager @Inject constructor(
                     now = now,
                     onProgress = onProgress
                 ).getOrElse { error ->
-                    warnings += "Movies index rebuild could not be queued."
+                    warnings += syncMessage(SyncMessageCode.WARN_INDEX_REBUILD_NOT_QUEUED, syncSection("Movies"))
                     upsertXtreamIndexJob(
                         providerId = providerId,
                         section = ContentType.MOVIE.name,
@@ -1560,7 +1558,7 @@ class SyncManager @Inject constructor(
                     now = now,
                     onProgress = onProgress
                 ).getOrElse { error ->
-                    warnings += "Series index rebuild could not be queued."
+                    warnings += syncMessage(SyncMessageCode.WARN_INDEX_REBUILD_NOT_QUEUED, syncSection("Series"))
                     upsertXtreamIndexJob(
                         providerId = providerId,
                         section = ContentType.SERIES.name,
@@ -1593,7 +1591,7 @@ class SyncManager @Inject constructor(
                 partial = warnings.isNotEmpty(), warnings = warnings, queued = true
             ))
         } catch (e: CancellationException) {
-            resetState(providerId)
+            syncStatusPublicationCoordinator.resetRun(progressSession)
             throw e
         } catch (e: Exception) {
             val safeMessage = syncErrorSanitizer.userMessage(e, "Index rebuild failed")
@@ -1774,7 +1772,7 @@ class SyncManager @Inject constructor(
                 providerId = providerId,
                 status = if (outcome.requiresPartialActivation) "PARTIAL" else "SUCCESS"
             )
-            progress(providerId, onProgress, "Restoring backup choices...")
+            progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
             pendingBackupRestoreCoordinator?.applyForProvider(providerId)
             publishSyncState(
                 providerId,
@@ -1796,7 +1794,7 @@ class SyncManager @Inject constructor(
                     updateEpgJobState("FAILED_RETRYABLE", System.currentTimeMillis())
                 }
             }
-            resetState(providerId)
+            syncStatusPublicationCoordinator.resetRun(progressSession)
             throw e
         } catch (e: Exception) {
             val safeMessage = syncErrorSanitizer.userMessage(e, "Retry failed")
@@ -1891,7 +1889,7 @@ class SyncManager @Inject constructor(
                 }
                 failures += failure
                 sawRetryableFailure = sawRetryableFailure || state != "FAILED_PERMANENT"
-                warnings += "${contentType.name.lowercase().replaceFirstChar { it.titlecase() }} indexing failed: ${sanitizeThrowableMessage(failure)}"
+                warnings += syncMessage(SyncMessageCode.WARN_INDEXING_FAILED, syncSection(contentType.name.lowercase().replaceFirstChar { it.titlecase() }), sanitizeThrowableMessage(failure))
             }
         }
 
@@ -2604,7 +2602,7 @@ class SyncManager @Inject constructor(
         onProgress: ((String) -> Unit)?
     ) {
         val now = System.currentTimeMillis()
-        progress(providerId, onProgress, "Preparing Live TV index...")
+        progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_PREPARING_LIVE_INDEX))
         upsertXtreamIndexJob(
             providerId = providerId,
             section = ContentType.LIVE.name,
@@ -2769,8 +2767,9 @@ class SyncManager @Inject constructor(
         syncStatusPublicationCoordinator.publish(providerId, state)
     }
 
-    private fun beginSyncStateSession(providerId: Long): SyncStateSession =
-        syncStatusPublicationCoordinator.beginStateSession(providerId)
+    private fun publishSyncState(session: SyncStateSession, state: SyncState) {
+        syncStatusPublicationCoordinator.publish(session, state)
+    }
 
     private fun finishSyncStateSession(session: SyncStateSession) {
         syncStatusPublicationCoordinator.finishStateSession(session)
@@ -2810,9 +2809,9 @@ class SyncManager @Inject constructor(
     private fun fullCatalogFallbackWarning(sectionLabel: String, error: Throwable?): String {
         return when (error) {
             is XtreamResponseTooLargeException ->
-                "$sectionLabel full catalog was too large for one request, so sync continued with a safer segmented mode."
+                syncMessage(SyncMessageCode.WARN_FULL_CATALOG_TOO_LARGE, syncSection(sectionLabel))
             else ->
-                "$sectionLabel full catalog request failed, so sync continued with a safer fallback mode."
+                syncMessage(SyncMessageCode.WARN_FULL_CATALOG_FAILED, syncSection(sectionLabel))
         }
     }
 
@@ -2820,10 +2819,14 @@ class SyncManager @Inject constructor(
         val safeCategoryName = sanitizeLogMessage(categoryName).takeIf { it.isNotBlank() } ?: "Unknown"
         return when (error) {
             is XtreamResponseTooLargeException ->
-                "$sectionLabel category '$safeCategoryName' was too large to load safely."
+                syncMessage(SyncMessageCode.WARN_CATEGORY_TOO_LARGE, syncSection(sectionLabel), safeCategoryName)
             else ->
-                "$sectionLabel category '$safeCategoryName' failed: " +
+                syncMessage(
+                    SyncMessageCode.WARN_CATEGORY_FAILED,
+                    syncSection(sectionLabel),
+                    safeCategoryName,
                     syncErrorSanitizer.userMessage(error, "Provider request failed.")
+                )
         }
     }
 
@@ -2960,7 +2963,7 @@ class SyncManager @Inject constructor(
             return requireResult(api.getVodStreams(null), "Failed to load movies")
         }
         return categories.flatMap { category ->
-            progress(api.providerId, onProgress, "Loading ${category.name}...")
+            progress(api.providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_LOADING_CATEGORY, category.name))
             requireResult(api.getVodStreams(category.id), "Failed to load movies for ${category.name}")
         }.distinctBy { it.streamId }
     }
@@ -2974,7 +2977,7 @@ class SyncManager @Inject constructor(
             return requireResult(api.getSeriesList(null), "Failed to load series")
         }
         return categories.flatMap { category ->
-            progress(api.providerId, onProgress, "Loading ${category.name}...")
+            progress(api.providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_LOADING_CATEGORY, category.name))
             requireResult(api.getSeriesList(category.id), "Failed to load series for ${category.name}")
         }.distinctBy { it.seriesId }
     }

@@ -21,6 +21,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -99,16 +100,17 @@ public fun ProviderM3uOptionsPanel(
 @Composable
 public fun ProviderSyncWarningsPanel(
     providerType: ProviderType,
-    syncWarnings: List<String>,
+    syncWarnings: List<SettingsSyncWarning>,
     isSyncing: Boolean,
     onRetryWarningAction: (ProviderWarningAction) -> Unit
 ) {
-    val hasEpgWarning = syncWarnings.any { it.contains("EPG", ignoreCase = true) }
-    val hasMoviesWarning = syncWarnings.any { it.contains("Movies", ignoreCase = true) }
-    val hasSeriesWarning = syncWarnings.any { it.contains("Series", ignoreCase = true) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val hasEpgWarning = syncWarnings.any { it.section == SettingsSyncSection.EPG }
+    val hasMoviesWarning = syncWarnings.any { it.section == SettingsSyncSection.MOVIES }
+    val hasSeriesWarning = syncWarnings.any { it.section == SettingsSyncSection.SERIES }
 
     Text(
-        text = stringResource(R.string.settings_provider_warnings, syncWarnings.take(3).joinToString(", ")),
+        text = stringResource(R.string.settings_provider_warnings, syncWarnings.take(3).joinToString(", ") { it.format(context) }),
         style = MaterialTheme.typography.bodySmall,
         color = Secondary
     )

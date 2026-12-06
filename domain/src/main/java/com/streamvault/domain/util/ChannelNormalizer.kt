@@ -12,16 +12,32 @@ data class ChannelClassification(
 
 object ChannelNormalizer {
     private val bracketRegex = Regex("""\[(.*?)]|\((.*?)\)|\|(.*?)\|""")
-    private val leadingRegionRegex = Regex("""^\s*([a-z]{2,3})\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
+    private val leadingRegionRegex: Regex by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        // Only known country/language codes count as a prefix; otherwise "CBS - News" and
+        // "NBC - News" would both collapse to "news".
+        val codes = (
+            Locale.getISOCountries().toList() + Locale.getISOLanguages().toList() + extraRegionPrefixCodes
+            ).map { it.lowercase(Locale.ROOT) }.filter { it.length in 2..3 }.distinct()
+        Regex("""^\s*(${codes.joinToString("|") { Regex.escape(it) }})\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
+    }
+    private val extraRegionPrefixCodes = listOf(
+        "uk", "usa", "gbr", "can", "aus", "fra", "deu", "ger", "ita", "esp", "spa", "prt", "por", "bra", "mex", "tur",
+        "ara", "eng", "fre", "rus", "ind", "pak", "nld", "bel", "swe", "nor", "dnk", "fin", "pol", "gre", "grc",
+        "alb", "srb", "hrv", "bih", "mkd", "bgr", "rou", "hun", "cze", "svk", "ukr", "isr", "sau", "are", "egy",
+        "mar", "dza", "tun", "irn", "afg", "qat", "kwt", "lby", "jor", "lbn", "irq", "syr", "chn", "jpn", "kor"
+    )
     private val separatorRegex = Regex("""[\s_\-./]+""")
     private val collapseWhitespaceRegex = Regex("""\s+""")
-    private val nonAlphaNumericRegex = Regex("""[^a-z0-9 ]""")
     private val frameRateRegex = Regex("""(?<!\d)(24|25|30|50|60)\s*fps(?!\d)""", RegexOption.IGNORE_CASE)
-    private val heightRegex = Regex("""(?<!\d)(4320|2160|1440|1080|720|576|540|480|360|240)\s*p?(?!\d)""", RegexOption.IGNORE_CASE)
+    // Heights written with a "p" suffix ("720p", "1080 p").
+    private val heightRegex = Regex("""(?<!\d)(4320|2160|1440|1080|720|576|540|480|360|240)\s?p(?![a-z])""", RegexOption.IGNORE_CASE)
+    // Bare heights are only treated as resolutions when unambiguous; "TV 360" or "Channel 480" keep their number.
+    private val bareHeightRegex = Regex("""(?<!\d)(4320|2160|1440|1080|720|576)(?!\d)""")
+    // Stream URLs commonly carry bare heights in path segments (".../1080/..."), so stay lenient there.
+    private val urlHeightRegex = Regex("""(?<!\d)(4320|2160|1440|1080|720|576|540|480|360|240)\s*p?(?!\d)""", RegexOption.IGNORE_CASE)
     private val plusRegex = Regex("""\+""")
     private val colonOrPipeRegex = Regex("""[:|]""")
     private val dvRegex = Regex("""(?<![a-z0-9])dv(?![a-z0-9])""")
-    private val combiningMarksRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
 
     private val resolutionTags = linkedMapOf(
         "8k" to 4320,
@@ -188,21 +204,43 @@ object ChannelNormalizer {
     }
 
     private fun buildLogicalGroupId(originalName: String, canonicalName: String, providerId: Long): String {
-        val logicalKey = canonicalName
-            .stripAccents()
-            .lowercase(Locale.ROOT)
-            .replace(nonAlphaNumericRegex, " ")
-            .replace(collapseWhitespaceRegex, " ")
-            .trim()
-            .replace(" ", "")
-            .ifEmpty {
-                originalName.stripAccents()
-                    .lowercase(Locale.ROOT)
-                    .replace(nonAlphaNumericRegex, "")
-                    .ifBlank { "channel${providerId}" }
-            }
+        val logicalKey = canonicalName.toLogicalKey()
+            .ifEmpty { originalName.toLogicalKey().ifBlank { "channel${providerId}" } }
 
         return "${providerId}_$logicalKey"
+    }
+
+    /**
+     * Keeps ASCII letters/digits exactly as before for Latin text (accents folded, other
+     * non-ASCII Latin letters dropped) and additionally keeps letters, digits and combining marks of
+     * non-Latin scripts (Arabic, Hebrew, Cyrillic, CJK, ...) so those names stay distinct.
+     */
+    private fun String.toLogicalKey(): String {
+        val decomposed = Normalizer.normalize(this, Normalizer.Form.NFD)
+        val out = StringBuilder(decomposed.length)
+        var previousBaseWasLatin = false
+        var index = 0
+        while (index < decomposed.length) {
+            val cp = decomposed.codePointAt(index)
+            index += Character.charCount(cp)
+            val type = Character.getType(cp)
+            val isMark = type == Character.NON_SPACING_MARK.toInt() ||
+                type == Character.COMBINING_SPACING_MARK.toInt() ||
+                type == Character.ENCLOSING_MARK.toInt()
+            if (isMark) {
+                if (!previousBaseWasLatin) out.appendCodePoint(cp)
+                continue
+            }
+            val isLatin = Character.UnicodeScript.of(cp) == Character.UnicodeScript.LATIN
+            previousBaseWasLatin = isLatin
+            if (cp < 128) {
+                val lower = Character.toLowerCase(cp)
+                if ((lower in 'a'.code..'z'.code) || (lower in '0'.code..'9'.code)) out.appendCodePoint(lower)
+            } else if (!isLatin && (Character.isLetter(cp) || type == Character.DECIMAL_DIGIT_NUMBER.toInt())) {
+                out.appendCodePoint(Character.toLowerCase(cp))
+            }
+        }
+        return out.toString()
     }
 
     private fun buildCanonicalName(originalName: String): String {
@@ -218,6 +256,7 @@ object ChannelNormalizer {
             }
         }
         cleaned = heightRegex.replace(cleaned, " ")
+        cleaned = bareHeightRegex.replace(cleaned, " ")
         cleaned = frameRateRegex.replace(cleaned, " ")
 
         cleaned = cleaned
@@ -231,7 +270,7 @@ object ChannelNormalizer {
     }
 
     private fun resolveDeclaredHeight(lowerName: String, lowerUrl: String): Int? {
-        val directHeight = heightRegex.find(lowerName)?.groupValues?.get(1)?.toIntOrNull()
+        val directHeight = (heightRegex.find(lowerName) ?: bareHeightRegex.find(lowerName))?.groupValues?.get(1)?.toIntOrNull()
         if (directHeight != null) {
             return directHeight
         }
@@ -240,7 +279,7 @@ object ChannelNormalizer {
                 return height
             }
         }
-        return heightRegex.find(lowerUrl)?.groupValues?.get(1)?.toIntOrNull()
+        return urlHeightRegex.find(lowerUrl)?.groupValues?.get(1)?.toIntOrNull()
     }
 
     private fun resolveCodecLabel(lowerName: String, lowerUrl: String): String? =
@@ -332,8 +371,4 @@ object ChannelNormalizer {
         height >= 576 -> 2
         else -> 1
     }
-
-    private fun String.stripAccents(): String =
-        Normalizer.normalize(this, Normalizer.Form.NFD)
-            .replace(combiningMarksRegex, "")
 }

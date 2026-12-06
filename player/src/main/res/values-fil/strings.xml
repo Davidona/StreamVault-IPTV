@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Nabigo ang DRM provisioning.</string>
     <string name="player_error_drm_generic">Error sa DRM. Maaaring mangailangan ng lisensya ang content na ito.</string>
     <string name="player_error_no_audio_decoder">Walang katugmang audio decoder para sa stream na ito (%1$s). Hindi sinusuportahan ng device na ito ang audio codec.</string>
+    <string name="player_error_drm_keys_missing">Nawawala ang mga DRM key. Naka-encrypt ang stream na ito at hindi ito made-decrypt sa device na ito.</string>
+    <string name="player_error_no_video_decoder">Walang katugmang video decoder para sa stream na ito (%1$s). Hindi sinusuportahan ang video codec sa device na ito.</string>
     <string name="player_error_video_stalled">Huminto ang pag-play ng video. Subukan ang ibang stream.</string>
     <string name="player_error_video_stalled_deferred">Huminto ang pag-play ng video. Hindi sinubukan ang awtomatikong pagbawi para hindi magbukas ng isa pang koneksyon sa provider.</string>
     <string name="player_error_video_stalled_device">Huminto ang pag-play ng video sa device na ito. Subukan ang ibang stream o buksan ang diagnostics.</string>

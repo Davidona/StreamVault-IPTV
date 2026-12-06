@@ -20,7 +20,8 @@ import javax.inject.Inject
 
 class GetCustomCategories @Inject constructor(
     private val favoriteRepository: FavoriteRepository,
-    private val channelRepository: ChannelRepository
+    private val channelRepository: ChannelRepository,
+    private val labels: VirtualCategoryLabels = VirtualCategoryLabels.English
 ) {
     private val logger = Logger.getLogger("GetCustomCategories")
     operator fun invoke(providerId: Long, contentType: ContentType = ContentType.LIVE): Flow<List<Category>> =
@@ -104,7 +105,7 @@ class GetCustomCategories @Inject constructor(
             index = 0,
             element = Category(
                 id = VirtualCategoryIds.FAVORITES,
-                name = "Favorites",
+                name = labels.favorites(),
                 type = contentType,
                 isVirtual = true,
                 count = globalCount

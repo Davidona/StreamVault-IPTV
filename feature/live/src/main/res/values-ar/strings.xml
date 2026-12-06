@@ -424,4 +424,21 @@
     <string name="live_sports_session_stage">المرحلة %1$d</string>
     <string name="live_sports_session_group_stage">دور المجموعات</string>
     <string name="live_epg_playlist_source_name">دليل قائمة التشغيل %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="zero">%1$d نتيجة</item>
+        <item quantity="one">نتيجة واحدة</item>
+        <item quantity="two">نتيجتان</item>
+        <item quantity="few">%1$d نتائج</item>
+        <item quantity="many">%1$d نتيجة</item>
+        <item quantity="other">%1$d نتيجة</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="zero">%1$d قناة</item>
+        <item quantity="one">قناة واحدة</item>
+        <item quantity="two">قناتان</item>
+        <item quantity="few">%1$d قنوات</item>
+        <item quantity="many">%1$d قناة</item>
+        <item quantity="other">%1$d قناة</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">يتعارض التسجيل مع تسجيل موجود</string>
 </resources>

@@ -76,8 +76,8 @@ class RecordingForegroundService : Service() {
                 )
             )
         }.onFailure { error ->
-            Log.e("RecordingFgService", "Unable to enter foreground", error)
-            stopSelf(startId)
+            Log.e(TAG, "Unable to enter foreground (${error.javaClass.simpleName})")
+            handleForegroundStartFailure(action, intent, startId)
             return START_NOT_STICKY
         }
         ensureDataSyncQuotaLease()
@@ -128,6 +128,36 @@ class RecordingForegroundService : Service() {
             else -> evaluateIdleState()
         }
         return START_STICKY
+    }
+
+    /**
+     * The service could not enter the foreground (for example the dataSync time allowance is used
+     * up). A due capture can no longer run, so its run is failed with a user notification instead
+     * of staying SCHEDULED. The service only stops when nothing else is recording or pending.
+     */
+    private fun handleForegroundStartFailure(action: String?, intent: Intent?, startId: Int) {
+        if (action == ACTION_START_CAPTURE) {
+            val recordingId = intent?.getStringExtra(EXTRA_RECORDING_ID).orEmpty()
+            serviceScope.launch {
+                try {
+                    entryPoint().recordingManager().failScheduledRecordingForegroundUnavailable(recordingId)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    Log.e(TAG, "Unable to fail recording after foreground start failure (${error.javaClass.simpleName})")
+                } finally {
+                    finishCommandAfterForegroundFailure(startId)
+                }
+            }
+        } else {
+            finishCommandAfterForegroundFailure(startId)
+        }
+    }
+
+    private fun finishCommandAfterForegroundFailure(startId: Int) {
+        if (idleGate.hasPendingCommands) idleGate.onCommandFinished()
+        // Never stop a service that still hosts active recordings or other pending commands.
+        if (!idleGate.shouldKeepAlive()) stopSelf(startId)
     }
 
     override fun onDestroy() {

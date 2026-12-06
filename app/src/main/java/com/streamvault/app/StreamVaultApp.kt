@@ -14,7 +14,9 @@ import coil3.request.crossfade
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.diagnostics.RuntimeDiagnosticsManager
 import com.streamvault.core.ui.accessibility.isReducedMotionEnabled
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.data.remote.jellyfin.JellyfinImageAuthInterceptor
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +53,9 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var preferencesRepository: PreferencesRepository
 
+    @Inject
+    lateinit var parentalControlManager: ParentalControlManager
+
     private val imageOkHttpClient: OkHttpClient by lazy {
         okHttpClient.get().newBuilder()
             .addInterceptor(jellyfinImageAuthInterceptor.get())
@@ -71,6 +76,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         CrashReportStore.install(this)
+        com.streamvault.core.ui.time.UiTimeFormatEnvironment.install(this)
         // Keep Application resources (view models, services, notifications, TV rows) on the
         // language chosen in Settings, not just the Compose tree.
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
@@ -78,6 +84,8 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
                 .distinctUntilChanged()
                 .collect { languageTag -> AppLanguage.apply(resources, languageTag) }
         }
+        // Unlocked parental categories re-lock when the whole app leaves the foreground.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(ParentalRelockObserver(parentalControlManager))
         runtimeDiagnosticsManager.start()
         // Open Room once the process has completed lightweight setup, then admit
         // database-backed maintenance through the Phase 5 startup coordinator.

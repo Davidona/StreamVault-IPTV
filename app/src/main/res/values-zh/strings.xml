@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">选择来源</string>
     <string name="tv_input_setup_source_current">当前</string>
     <string name="tv_input_setup_done">完成</string>
+    <string name="external_link_other_provider_named">此项目来自 %1$s。请切换到该提供商以继续。</string>
+    <string name="external_link_other_provider">此项目属于其他提供商。请切换到该提供商以继续。</string>
 </resources>

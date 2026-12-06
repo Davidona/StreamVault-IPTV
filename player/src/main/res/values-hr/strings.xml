@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM provizioniranje nije uspjelo.</string>
     <string name="player_error_drm_generic">DRM pogreška. Ovaj sadržaj možda zahtijeva licenciju.</string>
     <string name="player_error_no_audio_decoder">Nema kompatibilnog audiodekodera za ovaj prijenos (%1$s). Audiokodek nije podržan na ovom uređaju.</string>
+    <string name="player_error_drm_keys_missing">Nedostaju DRM ključevi. Ovaj je stream šifriran i ne može se dešifrirati na ovom uređaju.</string>
+    <string name="player_error_no_video_decoder">Nema kompatibilnog video dekodera za ovaj stream (%1$s). Video kodek nije podržan na ovom uređaju.</string>
     <string name="player_error_video_stalled">Reprodukcija videa se zaustavila. Pokušajte s drugim prijenosom.</string>
     <string name="player_error_video_stalled_deferred">Reprodukcija videa se zaustavila. Automatski oporavak nije pokušan kako se ne bi otvorila još jedna veza s pružateljem.</string>
     <string name="player_error_video_stalled_device">Reprodukcija videa se zaustavila na ovom uređaju. Pokušajte s drugim prijenosom ili otvorite dijagnostiku.</string>

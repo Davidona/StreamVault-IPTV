@@ -424,4 +424,15 @@
     <string name="live_sports_session_stage">שלב %1$d</string>
     <string name="live_sports_session_group_stage">שלב הבתים</string>
     <string name="live_epg_playlist_source_name">מדריך רשימת ההשמעה %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">תוצאה אחת</item>
+        <item quantity="two">%1$d תוצאות</item>
+        <item quantity="other">%1$d תוצאות</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">ערוץ אחד</item>
+        <item quantity="two">%1$d ערוצים</item>
+        <item quantity="other">%1$d ערוצים</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">ההקלטה מתנגשת עם הקלטה קיימת</string>
 </resources>

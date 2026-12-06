@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Chọn nguồn</string>
     <string name="tv_input_setup_source_current">Hiện tại</string>
     <string name="tv_input_setup_done">Xong</string>
+    <string name="external_link_other_provider_named">Mục này thuộc về %1$s. Hãy chuyển sang nhà cung cấp đó để tiếp tục.</string>
+    <string name="external_link_other_provider">Mục này thuộc về một nhà cung cấp khác. Hãy chuyển sang nhà cung cấp đó để tiếp tục.</string>
 </resources>

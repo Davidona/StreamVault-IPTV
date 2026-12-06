@@ -428,4 +428,6 @@
     <string name="player_season_label">시즌 %1$d</string>
     <string name="player_episode_label">에피소드 %1$d</string>
     <string name="player_vod_ends_at">%1$s에 종료</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s 예약이 완료되었지만 Android에서 몇 분 늦게 시작할 수 있습니다. 정확한 시간에 시작하려면 알람 및 미리 알림을 허용하세요.</string>
+    <string name="player_allow_exact_alarms_action">정확한 시간 허용</string>
 </resources>

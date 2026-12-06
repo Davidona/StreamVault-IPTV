@@ -262,14 +262,21 @@ class DashboardViewModel @Inject constructor(
                         .take(MOVIE_SHELF_LIMIT)
                 }
             }
-        val topRatedMovieShelf = combine(
-            movieRepository.getTopRatedPreview(provider.id, MOVIE_SHELF_LIMIT),
-            preferencesRepository.parentalControlLevel
-        ) { movies, level ->
-            movies
-                .filter { !shouldHideVodFromHome(it, level) }
-                .take(MOVIE_SHELF_LIMIT)
-        }
+        val topRatedMovieShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
+            .flatMapLatest { hiddenCategoryIds ->
+                combine(
+                    movieRepository.getTopRatedPreviewExcludingHiddenCategories(
+                        provider.id,
+                        hiddenCategoryIds,
+                        MOVIE_SHELF_LIMIT
+                    ),
+                    preferencesRepository.parentalControlLevel
+                ) { movies, level ->
+                    movies
+                        .filter { !shouldHideVodFromHome(it, level) }
+                        .take(MOVIE_SHELF_LIMIT)
+                }
+            }
         val recommendedMovieShelf = combine(
             movieRepository.getRecommendations(provider.id, MOVIE_SHELF_LIMIT),
             preferencesRepository.parentalControlLevel
@@ -490,8 +497,8 @@ class DashboardViewModel @Inject constructor(
                     maxConnections = provider.maxConnections
                 ),
                 providerWarnings = when (syncState) {
-                    is SyncState.Partial -> syncState.warnings
-                    is SyncState.Error -> listOf(syncState.message)
+                    is SyncState.Partial -> syncState.warnings.map { SyncWarningFormatter.format(appContext, it) }
+                    is SyncState.Error -> listOf(SyncWarningFormatter.formatError(appContext, syncState.message))
                     else -> emptyList()
                 },
                 updateNotice = snapshot.updateNotice,
@@ -510,6 +517,9 @@ class DashboardViewModel @Inject constructor(
                     .take(FAVORITE_CHANNEL_LIMIT)
             }
             .flatMapLatest(::loadChannelsByOrderedIds)
+            .combine(preferencesRepository.parentalControlLevel) { channels, level ->
+                filterFavoriteChannelsForHome(channels, level)
+            }
 
     private fun observeFavoriteMovies(providerIds: List<Long>): Flow<List<Movie>> =
         observeFavorites(providerIds, ContentType.MOVIE)
@@ -1075,3 +1085,11 @@ enum class DashboardShortcutType {
     LAST_GROUP,
     CUSTOM_GROUP
 }
+
+/**
+ * Favourite channels shelf follows the same aggregated-surface rule as recent channels: adult or
+ * user-protected channels are hidden from Home unless the parental level allows them. (The player
+ * still enforces its own PIN lock for any channel that is shown and later gets locked.)
+ */
+internal fun filterFavoriteChannelsForHome(channels: List<Channel>, level: Int): List<Channel> =
+    AdultContentVisibilityPolicy.filterForAggregatedSurface(channels, level) { isAdult || isUserProtected }

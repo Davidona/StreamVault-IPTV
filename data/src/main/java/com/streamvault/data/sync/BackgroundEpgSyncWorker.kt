@@ -8,11 +8,13 @@ import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
+import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
 import androidx.work.WorkerParameters
+import com.streamvault.data.R
 import com.streamvault.data.local.entity.ProviderWorkflowPhase
 import com.streamvault.data.local.entity.ProviderWorkflowReason
 import com.streamvault.data.local.dao.ProviderDao
@@ -20,7 +22,9 @@ import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.sync.AutomaticSyncActivity
 import com.streamvault.data.preferences.PreferencesRepository
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -43,7 +47,29 @@ class BackgroundEpgSyncWorker(
         fun preferencesRepository(): PreferencesRepository
     }
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = coroutineScope {
+        val promotion = launch {
+            promoteToForegroundWhenLongRunning(
+                TAG,
+                EPG_SYNC_FOREGROUND_NOTIFICATION_ID,
+                R.string.sync_notification_guide_title
+            )
+        }
+        try {
+            runEpgWork()
+        } finally {
+            promotion.cancel()
+        }
+    }
+
+    /** Required for expedited work (and API < 31 expedited fallback). */
+    override suspend fun getForegroundInfo(): ForegroundInfo = buildSyncForegroundInfo(
+        applicationContext,
+        EPG_SYNC_FOREGROUND_NOTIFICATION_ID,
+        R.string.sync_notification_guide_title
+    )
+
+    private suspend fun runEpgWork(): Result {
         val providerId = inputData.getLong(KEY_PROVIDER_ID, INVALID_PROVIDER_ID)
         if (providerId == INVALID_PROVIDER_ID) {
             return Result.failure()

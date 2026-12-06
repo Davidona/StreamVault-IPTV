@@ -30,6 +30,7 @@ import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
 import com.streamvault.data.util.VodPresentationSettings
+import com.streamvault.data.util.containsCjk
 import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
 import com.streamvault.data.util.findMovieGroups
 import com.streamvault.data.util.observeVodPresentationSettings
@@ -76,6 +77,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
@@ -114,6 +116,7 @@ class MovieRepositoryImpl @Inject constructor(
 ) : MovieRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
+        const val MAX_SQL_HIDDEN_CATEGORY_IDS = 900
         const val TAG = "MovieRepository"
         const val SEARCH_RESULT_LIMIT = 200
         const val SEARCH_OVERSAMPLE_LIMIT = 500
@@ -326,6 +329,41 @@ class MovieRepositoryImpl @Inject constructor(
                 buildPresentedMovies(movies, settings).take(limit)
             }.flowOn(Dispatchers.Default)
 
+    override fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: Set<Long>,
+        limit: Int
+    ): Flow<List<Movie>> {
+        if (hiddenCategoryIds.isEmpty()) return getTopRatedPreview(providerId, limit)
+        // SQLite caps bound variables (999 on older devices); beyond that, over-fetch and filter in memory.
+        if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
+            return getTopRatedPreview(providerId, limit * 8).map { movies ->
+                movies.filterNot { movie -> movie.categoryId?.let(hiddenCategoryIds::contains) == true }
+                    .take(limit)
+            }
+        }
+        return combine(
+            movieDao.getTopRatedPreviewExcludingHiddenCategories(
+                providerId = providerId,
+                hiddenCategoryIds = hiddenCategoryIds.toList(),
+                limit = limit
+            ),
+            preferencesRepository.parentalControlLevel
+        ) { entities, level: Int ->
+            if (level >= 3) {
+                entities.filter { !it.isUserProtected }
+            } else {
+                entities
+            }
+        }.map { list -> list.map { it.toDomain() } }
+            .combine(moviePresentationSettingsFlow) { movies, settings ->
+                buildPresentedMovies(movies, settings).take(limit)
+            }.flowOn(Dispatchers.Default)
+    }
+
+    private fun hiddenMovieCategoryIds(providerId: Long): Flow<Set<Long>> =
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE)
+
     override fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Movie>> =
         combine(
             movieDao.getFreshPreview(providerId, limit),
@@ -367,22 +405,24 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     override fun getRecommendations(providerId: Long, limit: Int): Flow<List<Movie>> =
-        combine(
-            getTopRatedPreview(providerId, limit = maxOf(limit * 6, 48)),
-            getFreshPreview(providerId, limit = maxOf(limit * 6, 48)),
-            favoriteDao.getAllByType(providerId, ContentType.MOVIE.name),
-            playbackHistoryDao.getRecentlyWatchedByProvider(providerId, limit = maxOf(limit * 4, 24))
-        ) { topRated, fresh, favorites, history ->
-            buildRecommendations(
-                movies = (topRated + fresh).distinctBy { it.id },
-                favoriteIds = favorites.map { it.contentId }.toSet(),
-                recentlyWatchedIds = history
-                    .asSequence()
-                    .filter { it.contentType == ContentType.MOVIE }
-                    .map { it.contentId }
-                    .toSet(),
-                limit = limit
-            )
+        hiddenMovieCategoryIds(providerId).distinctUntilChanged().flatMapLatest { hidden ->
+            combine(
+                getTopRatedPreviewExcludingHiddenCategories(providerId, hidden, limit = maxOf(limit * 6, 48)),
+                getFreshPreviewExcludingHiddenCategories(providerId, hidden, limit = maxOf(limit * 6, 48)),
+                favoriteDao.getAllByType(providerId, ContentType.MOVIE.name),
+                playbackHistoryDao.getRecentlyWatchedByProvider(providerId, limit = maxOf(limit * 4, 24))
+            ) { topRated, fresh, favorites, history ->
+                buildRecommendations(
+                    movies = (topRated + fresh).distinctBy { it.id },
+                    favoriteIds = favorites.map { it.contentId }.toSet(),
+                    recentlyWatchedIds = history
+                        .asSequence()
+                        .filter { it.contentType == ContentType.MOVIE }
+                        .map { it.contentId }
+                        .toSet(),
+                    limit = limit
+                )
+            }
         }
 
     override fun getRelatedContent(providerId: Long, movieId: Long, limit: Int): Flow<List<Movie>> =
@@ -395,15 +435,20 @@ class MovieRepositoryImpl @Inject constructor(
                 getMoviesByCategoryPreview(providerId, categoryId, limit = maxOf(limit * 6, 48))
             } ?: flowOf(emptyList())
             emitAll(
-                combine(
-                    categoryFlow,
-                    getTopRatedPreview(providerId, limit = maxOf(limit * 4, 32))
-                ) { categoryItems, topRated ->
-                    buildRelatedContent(
-                        target = targetMovie,
-                        candidates = (categoryItems + topRated).distinctBy { it.id }.filterNot { it.id == movieId },
-                        limit = limit
-                    )
+                hiddenMovieCategoryIds(providerId).distinctUntilChanged().flatMapLatest { hidden ->
+                    combine(
+                        categoryFlow,
+                        getTopRatedPreviewExcludingHiddenCategories(providerId, hidden, limit = maxOf(limit * 4, 32))
+                    ) { categoryItems, topRated ->
+                        buildRelatedContent(
+                            target = targetMovie,
+                            candidates = (categoryItems + topRated)
+                                .distinctBy { it.id }
+                                .filterNot { it.id == movieId }
+                                .filterNot { movie -> movie.categoryId?.let(hidden::contains) == true },
+                            limit = limit
+                        )
+                    }
                 }
             )
         }
@@ -1686,7 +1731,10 @@ class MovieRepositoryImpl @Inject constructor(
     ): Flow<List<MovieBrowseEntity>> = flow {
         try {
             source.collect { ftsRows ->
-                if (ftsRows.isEmpty()) {
+                if (ftsRows.isEmpty() && rawQuery.containsCjk()) {
+                    // A CJK word inside an unspaced title is not an FTS token prefix; scan in pages instead.
+                    emitAll(fallback())
+                } else if (ftsRows.isEmpty()) {
                     emit(emptyList())
                 } else {
                     emit(ftsRows)
@@ -1704,33 +1752,28 @@ class MovieRepositoryImpl @Inject constructor(
         limit: Int,
         categoryId: Long? = null
     ): Flow<List<MovieBrowseEntity>> {
-        val foldedQuery = SearchTextNormalizer.normalize(query)
-        if (foldedQuery.isBlank() || limit <= 0) return flowOf(emptyList())
+        if (SearchTextNormalizer.normalize(query).isBlank() || limit <= 0) return flowOf(emptyList())
 
         return flow {
-            val matches = sortedSetOf(compareBy<MovieBrowseEntity> { it.name }.thenBy { it.id })
-            var offset = 0
-            while (true) {
-                val page = categoryId?.let {
-                    movieDao.getByCategoryPage(providerId, it, SEARCH_FALLBACK_PAGE_SIZE, offset)
-                }?.first() ?: movieDao.getByProviderPage(providerId, SEARCH_FALLBACK_PAGE_SIZE, offset).first()
-                if (page.isEmpty()) break
-
-                page.forEach { movie ->
-                    val matchesQuery = sequenceOf(movie.name, movie.genre, movie.categoryName, movie.year)
-                        .filterNotNull()
-                        .any { SearchTextNormalizer.normalize(it).contains(foldedQuery) }
-                    if (matchesQuery) {
-                        matches += movie
-                        if (matches.size > limit) matches.remove(matches.last())
-                    }
-                }
-
-                offset += page.size
-                if (page.size < SEARCH_FALLBACK_PAGE_SIZE) break
-            }
-
-            emit(matches.toList())
+            emit(
+                keysetSearchFallback(
+                    query = query,
+                    limit = limit,
+                    pageSize = SEARCH_FALLBACK_PAGE_SIZE,
+                    candidateId = { it.id },
+                    candidateName = { it.name },
+                    candidateTexts = { listOf(it.name, it.genre, it.categoryName, it.year) },
+                    fetchCandidates = { lastId, pageSize ->
+                        if (categoryId != null) {
+                            movieDao.getSearchCandidatesByCategoryAfter(providerId, categoryId, lastId, pageSize)
+                        } else {
+                            movieDao.getSearchCandidatesByProviderAfter(providerId, lastId, pageSize)
+                        }
+                    },
+                    fetchRows = { ids -> movieDao.getBrowseByIds(providerId, ids) },
+                    rowId = { it.id }
+                )
+            )
         }
     }
 

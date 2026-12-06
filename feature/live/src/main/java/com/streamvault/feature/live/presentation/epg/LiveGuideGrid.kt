@@ -18,6 +18,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -26,6 +28,7 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.feature.live.presentation.model.guideLookupKey
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 fun liveGuideInitialFocusIndex(
     channels: List<Channel>,
@@ -59,7 +62,9 @@ fun LiveGuideGrid(
     onProgramClick: (Channel, Program) -> Unit,
     onChannelFocused: (Channel, Program?, Boolean) -> Unit,
     onProgramFocused: (Channel, Program, Boolean) -> Unit,
-    onRequestMoreChannels: () -> Unit = {}
+    onRequestMoreChannels: () -> Unit = {},
+    onRequestChannelWindow: (Long) -> Boolean = { false },
+    onVisibleChannelsChanged: (List<Long>) -> Unit = {}
 ) {
     val portrait = isPortraitLayout()
     val channelRailWidth = if (portrait) 112.dp else 180.dp
@@ -73,6 +78,7 @@ fun LiveGuideGrid(
     val verticalListState = rememberLazyListState()
     val requestedChannelId = remember { initialFocusedChannelId }
     var initialFocusApplied by remember { mutableStateOf(false) }
+    var channelWindowRequested by remember { mutableStateOf(false) }
     val initialFocusIndex = liveGuideInitialFocusIndex(channels, requestedChannelId)
     val resolvedInitialChannelId = channels.getOrNull(initialFocusIndex)?.id
     val initialFocusRequester = remember { FocusRequester() }
@@ -80,14 +86,28 @@ fun LiveGuideGrid(
 
     LaunchedEffect(channels, loadedChannelCount, hasMoreChannels, isLoadingMoreChannels, focusReady, initialFocusApplied) {
         if (initialFocusApplied || !focusReady || isLoadingMoreChannels || channels.isEmpty()) return@LaunchedEffect
-        if (requestedChannelId != null && channels.none { it.id == requestedChannelId } && hasMoreChannels) {
-            onRequestMoreChannels()
-            return@LaunchedEffect
+        if (requestedChannelId != null && !channelWindowRequested &&
+            channels.none { it.id == requestedChannelId } && hasMoreChannels
+        ) {
+            // Ask once for the page holding the target. If it is not loadable (not in this
+            // category, filtered out, search active) fall through and focus the first row.
+            channelWindowRequested = true
+            if (onRequestChannelWindow(requestedChannelId)) return@LaunchedEffect
         }
         verticalListState.scrollToItem((initialFocusIndex - 2).coerceAtLeast(0))
         delay(140)
         initialFocusRequester.requestFocus()
         initialFocusApplied = true
+    }
+
+    val currentChannels by rememberUpdatedState(channels)
+    LaunchedEffect(verticalListState) {
+        snapshotFlow { verticalListState.layoutInfo.visibleItemsInfo.map { it.index } }
+            .distinctUntilChanged()
+            .collect { indexes ->
+                val ids = indexes.mapNotNull { currentChannels.getOrNull(it)?.id }
+                if (ids.isNotEmpty()) onVisibleChannelsChanged(ids)
+            }
     }
 
     BoxWithConstraints(

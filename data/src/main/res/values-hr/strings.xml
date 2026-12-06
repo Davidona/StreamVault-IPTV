@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Snimanje je prijevremeno zaustavljeno: %1$s</string>
     <string name="recording_time_limit_body_kept">Dosegnuto je Androidovo dnevno ograničenje od 6 sati za snimanje u pozadini. Dosad snimljeni dio je sačuvan.</string>
     <string name="recording_time_limit_body_empty">Androidovo dnevno ograničenje od 6 sati za snimanje u pozadini dosegnuto je prije nego što je išta snimljeno.</string>
+    <string name="sync_notification_channel_name">Sinkronizacija u pozadini</string>
+    <string name="sync_notification_catalog_title">Ažuriranje kanala i popisa za reprodukciju</string>
+    <string name="sync_notification_guide_title">Ažuriranje TV vodiča</string>
 </resources>

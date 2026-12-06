@@ -206,4 +206,72 @@ class StremioAccountServiceTest {
         accountId="account-two";service.beginLink();service.pollLink();assertTrue(uploaded.isEmpty())
         assertEquals("account-two",store.value.text("userId"))
     }
+
+    private fun cloudAddon(url:String)=jsonObject("transportName" to "http","transportUrl" to url)
+    private fun stubInstall()=runBlocking<Unit> {
+        whenever(addons.installAddon(any())).thenAnswer { call ->
+            val url=call.getArgument<String>(0)
+            val installed=StremioAddon(addonFlow.value.size+10L,url,"installed","Installed","1")
+            addonFlow.value=addonFlow.value+installed;Result.success(installed)
+        }
+    }
+    private fun addonSession(cloudUrls:List<String>,local:List<String>,removed:List<String> = emptyList()) {
+        session()
+        fun arr(v:List<String>)=JsonArray().apply { v.forEach { add(it) } }
+        store.value.add("addonCloud",arr(cloudUrls));store.value.add("addonLocal",arr(local));store.value.add("addonRemoved",arr(removed))
+    }
+    private val other="https://other.test/manifest.json"
+
+    @Test fun removedAddonIsNotReinstalledByTheNextSync()=runBlocking<Unit> {
+        stubInstall()
+        addonSession(listOf(addon.installUrl),listOf(addon.installUrl))
+        collection.add(cloudAddon(addon.installUrl))
+        addonFlow.value=emptyList() // user removed it locally
+        assertTrue(service.sync())
+        verify(addons,never()).installAddon(any())
+        assertTrue(addonFlow.value.isEmpty())
+        assertEquals(listOf(addon.installUrl),store.value.getAsJsonArray("addonRemoved").map { it.asString })
+        assertTrue(service.sync())
+        verify(addons,never()).installAddon(any())
+    }
+    @Test fun addonNewInTheCloudIsInstalledButRemovedOneIsNot()=runBlocking<Unit> {
+        stubInstall()
+        addonSession(listOf(addon.installUrl),listOf(addon.installUrl))
+        collection.add(cloudAddon(addon.installUrl));collection.add(cloudAddon(other))
+        addonFlow.value=emptyList()
+        assertTrue(service.sync())
+        verify(addons).installAddon(other);verify(addons,never()).installAddon(addon.installUrl)
+        assertEquals(listOf(other),addonFlow.value.map { it.installUrl })
+    }
+    @Test fun manualReinstallClearsTheTombstoneAndKeepsLocalOrder()=runBlocking<Unit> {
+        stubInstall()
+        addonSession(listOf(addon.installUrl,other),listOf(addon.installUrl,other),listOf(addon.installUrl))
+        collection.add(cloudAddon(addon.installUrl));collection.add(cloudAddon(other))
+        val first=addon.copy(id=1,sortOrder=1);val second=addon.copy(id=2,installUrl=other,sortOrder=0)
+        addonFlow.value=listOf(second,first) // user reordered and reinstalled the removed add-on
+        assertTrue(service.sync())
+        assertEquals(listOf(second,first),addonFlow.value)
+        assertTrue(store.value.getAsJsonArray("addonRemoved").size()==0)
+        verify(addons,never()).installAddon(any())
+    }
+    @Test fun firstSyncAfterConnectInstallsEveryCloudAddonAndReconnectStartsFresh()=runBlocking<Unit> {
+        stubInstall();session()
+        collection.add(cloudAddon(other))
+        assertTrue(service.sync())
+        verify(addons).installAddon(other)
+        service.disconnect()
+        assertEquals(0,store.value.size())
+        addonFlow.value=emptyList()
+        accountId="account-two";service.beginLink();service.pollLink()
+        assertTrue(service.sync())
+        verify(addons,times(2)).installAddon(other) // new account ledger: no baseline, so cloud add-ons install again
+    }
+    @Test fun failedAddonInstallStaysOutOfTheBaselineSoItRetries()=runBlocking<Unit> {
+        session();collection.add(cloudAddon(other))
+        whenever(addons.installAddon(any())).thenReturn(Result.error("down"))
+        assertFalse(service.sync())
+        assertEquals(0,store.value.getAsJsonArray("addonCloud").size())
+        assertFalse(service.sync())
+        verify(addons,times(2)).installAddon(other)
+    }
 }

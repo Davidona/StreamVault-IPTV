@@ -641,6 +641,48 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `getChannelsByIds splits more than 999 ids into chunks and keeps requested order`() = runTest {
+        whenever(preferencesRepository.liveChannelGroupingMode)
+            .thenReturn(flowOf(LiveChannelGroupingMode.RAW_VARIANTS))
+        val ids = (1L..2500L).toList()
+        val requested = ids.reversed()
+        val queriedChunks = mutableListOf<List<Long>>()
+        whenever(channelDao.getByIds(org.mockito.kotlin.any())).thenAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val chunk = invocation.arguments[0] as List<Long>
+            queriedChunks += chunk
+            flowOf(
+                chunk.map { id ->
+                    ChannelBrowseEntity(
+                        id = id,
+                        streamId = id,
+                        name = "Channel $id",
+                        streamUrl = "https://stream/$id",
+                        number = 1,
+                        providerId = 1L
+                    )
+                }
+            )
+        }
+
+        val result = createRepository().getChannelsByIds(requested).first()
+
+        assertThat(queriedChunks).isNotEmpty()
+        assertThat(queriedChunks.all { it.size <= 999 }).isTrue()
+        assertThat(queriedChunks.size).isAtLeast(3)
+        assertThat(queriedChunks.flatten()).containsExactlyElementsIn(ids)
+        assertThat(result.map { it.id }).containsExactlyElementsIn(requested).inOrder()
+    }
+
+    @Test
+    fun `getChannelsByIds with empty ids does not query`() = runTest {
+        val result = createRepository().getChannelsByIds(emptyList()).first()
+
+        assertThat(result).isEmpty()
+        org.mockito.kotlin.verify(channelDao, org.mockito.kotlin.never()).getByIds(org.mockito.kotlin.any())
+    }
+
+    @Test
     fun `presented channels expose whether the catch-up fallback is configured`() = runTest {
         whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(
             flowOf(LiveChannelGroupingMode.RAW_VARIANTS)
@@ -730,7 +772,10 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.search(eq(7L), any(), any())).thenReturn(
             flow { throw SQLiteException("malformed MATCH expression") }
         )
-        whenever(channelDao.getByProviderBrowsePageOffset(eq(7L), any(), any())).thenReturn(
+        whenever(channelDao.getSearchCandidatesByProviderAfter(eq(7L), any(), any())).thenReturn(
+            listOf(com.streamvault.data.local.dao.ChannelSearchCandidate(id = 99L, name = "News One"))
+        )
+        whenever(channelDao.getBrowseByIds(eq(7L), any())).thenReturn(
             listOf(
                 ChannelBrowseEntity(
                     id = 99L,

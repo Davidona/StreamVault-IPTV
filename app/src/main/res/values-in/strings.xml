@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Pilih sumber</string>
     <string name="tv_input_setup_source_current">Saat ini</string>
     <string name="tv_input_setup_done">Selesai</string>
+    <string name="external_link_other_provider_named">Item ini berasal dari %1$s. Beralih ke penyedia tersebut untuk melanjutkan.</string>
+    <string name="external_link_other_provider">Item ini milik penyedia lain. Beralih ke penyedia tersebut untuk melanjutkan.</string>
 </resources>

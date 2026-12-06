@@ -325,6 +325,74 @@ class StremioItemDetailViewModelTest {
         assertThat(repository.streamCalls).isEmpty()
     }
 
+    private fun lockedAdultParental() = FakeStremioCatalogParentalAccess(
+        StremioCatalogParentalState(
+            isReady = true,
+            providerId = 1L,
+            categories = listOf(
+                com.streamvault.domain.model.Category(
+                    id = 5L, name = "Adult", type = com.streamvault.domain.model.ContentType.MOVIE, isAdult = true
+                )
+            ),
+            parentalControlLevel = 1
+        )
+    )
+
+    @Test
+    fun `item with a locked genre does not resolve streams until the PIN unlocks it`() = runTest(dispatcher) {
+        val repository = ItemRepositoryFake(addon(11L)).apply {
+            meta = StremioMetaDetail(
+                id = "tt1", type = StremioMediaType.MOVIE, name = "Film",
+                genres = listOf("Adult"), defaultVideoId = "tt1"
+            )
+        }
+        val parental = lockedAdultParental()
+        val viewModel = viewModel(repository, "movie", "tt1", parentalAccess = parental)
+        advanceUntilIdle()
+
+        assertThat(repository.streamCalls).isEmpty()
+        assertThat(viewModel.state.value.parentalPinRequired).isTrue()
+
+        viewModel.unlockParental()
+        advanceUntilIdle()
+
+        assertThat(parental.unlockCalls).containsExactly(1L to setOf(5L))
+        assertThat(viewModel.state.value.parentalPinRequired).isFalse()
+        assertThat(repository.streamCalls.single().exactId).isEqualTo("tt1")
+    }
+
+    @Test
+    fun `dismissing the PIN prompt keeps streams unresolved`() = runTest(dispatcher) {
+        val repository = ItemRepositoryFake(addon(11L)).apply {
+            meta = StremioMetaDetail(
+                id = "tt1", type = StremioMediaType.MOVIE, name = "Film",
+                genres = listOf("Adult"), defaultVideoId = "tt1"
+            )
+        }
+        val viewModel = viewModel(repository, "movie", "tt1", parentalAccess = lockedAdultParental())
+        advanceUntilIdle()
+
+        viewModel.dismissParentalPin()
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.parentalPinRequired).isFalse()
+        assertThat(repository.streamCalls).isEmpty()
+    }
+
+    @Test
+    fun `item without locked genres resolves streams with parental control on`() = runTest(dispatcher) {
+        val repository = ItemRepositoryFake(addon(11L)).apply {
+            meta = StremioMetaDetail(
+                id = "tt1", type = StremioMediaType.MOVIE, name = "Film",
+                genres = listOf("Drama"), defaultVideoId = "tt1"
+            )
+        }
+        viewModel(repository, "movie", "tt1", parentalAccess = lockedAdultParental())
+        advanceUntilIdle()
+
+        assertThat(repository.streamCalls.single().exactId).isEqualTo("tt1")
+    }
+
     @Test
     fun `retry requests only failed addon and keeps other addon rows`() = runTest(dispatcher) {
         val repository = ItemRepositoryFake(addon(11L)).apply {
@@ -569,7 +637,8 @@ class StremioItemDetailViewModelTest {
         exactId: String,
         name: String = "Preview",
         contentAccess: StremioContentAccess = FakeStremioContentAccess(),
-        playbackHistoryRepository: com.streamvault.domain.repository.StremioPlaybackHistoryRepository? = null
+        playbackHistoryRepository: com.streamvault.domain.repository.StremioPlaybackHistoryRepository? = null,
+        parentalAccess: StremioCatalogParentalAccess = NoopStremioCatalogParentalAccess
     ) = StremioItemDetailViewModel(
         savedStateHandle = SavedStateHandle(
             mapOf(
@@ -585,7 +654,8 @@ class StremioItemDetailViewModelTest {
         downloadManager = mock<DownloadManager>(),
         downloadStarter = StremioDownloadStarter { },
             context = contextWithResourceIds(),
-        playbackHistoryRepository = playbackHistoryRepository
+        playbackHistoryRepository = playbackHistoryRepository,
+        parentalAccess = parentalAccess
     )
 
     private fun contextWithResourceIds(): Context = mock<Context>().also { context ->

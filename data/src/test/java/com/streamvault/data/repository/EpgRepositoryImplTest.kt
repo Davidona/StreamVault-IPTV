@@ -614,7 +614,48 @@ class EpgRepositoryImplTest {
         val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.isSuccess).isTrue()
-        assertThat(inserted.map { it.channelId }).containsExactly("bbc1.uk", "42")
+        // Stored under the playlist's own spellings (raw and trimmed), never the feed's.
+        assertThat(inserted.map { it.channelId }).containsExactly(" bbc1.uk ", "bbc1.uk", "42")
+    }
+
+    @Test
+    fun `refreshEpg matches XMLTV channel ids case-insensitively and stores playlist spelling`() = runTest {
+        val channelDao: ChannelDao = mock()
+        whenever(channelDao.getGuideSyncEntriesByProvider(7L)).thenReturn(
+            listOf(
+                ChannelGuideSyncEntity(name = "BBC One", streamId = 0L, epgChannelId = "bbc1.uk"),
+                ChannelGuideSyncEntity(name = "Sky", streamId = 0L, epgChannelId = "Sky.News")
+            )
+        )
+        val inserted = mutableListOf<ProgramEntity>()
+        doAnswer { invocation ->
+            inserted += invocation.getArgument<List<ProgramEntity>>(0)
+            Unit
+        }.whenever(programDao).insertAll(any())
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+            val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
+            runBlocking {
+                listOf("BBC1.uk", "sky.news", "other").forEach { channelId ->
+                    onProgram(Program(channelId = channelId, title = channelId, startTime = 1L, endTime = 2L))
+                }
+            }
+        }
+
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository,
+            channelDao = channelDao
+        )
+
+        val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(inserted.map { it.channelId }).containsExactly("bbc1.uk", "Sky.News")
     }
 
     @Test
@@ -641,7 +682,7 @@ class EpgRepositoryImplTest {
         whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
             val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
             runBlocking {
-                repeat(5_001) { index ->
+                repeat(10_001) { index ->
                     parserCallbackTransactionDepths += transactionDepth
                     onProgram(
                         Program(
@@ -671,10 +712,11 @@ class EpgRepositoryImplTest {
         val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
 
         assertThat(result.isSuccess).isTrue()
-        // Two staging batches, then one short swap transaction per group of 100 channels (5,001 channels).
-        val swapTransactions = (5_001 + EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK - 1) / EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK
+        // Two staging batches (10,000 + 1), then one short swap transaction per group of 3 x 100 channels (10,001 channels).
+        val swapChunks = (10_001 + EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK - 1) / EpgRepositoryImpl.PROGRAM_SWAP_CHANNEL_CHUNK
+        val swapTransactions = (swapChunks + EpgRepositoryImpl.PROGRAM_SWAP_CHUNKS_PER_TRANSACTION - 1) / EpgRepositoryImpl.PROGRAM_SWAP_CHUNKS_PER_TRANSACTION
         assertThat(transactionCount).isEqualTo(2 + swapTransactions)
-        assertThat(parserCallbackTransactionDepths).hasSize(5_001)
+        assertThat(parserCallbackTransactionDepths).hasSize(10_001)
         assertThat(parserCallbackTransactionDepths.all { it == 0 }).isTrue()
         assertThat(insertTransactionDepths).hasSize(2)
         assertThat(insertTransactionDepths.all { it > 0 }).isTrue()

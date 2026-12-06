@@ -1,5 +1,9 @@
 package com.streamvault.data.remote.jellyfin
 
+import com.streamvault.domain.provider.ProviderSetupFailure
+import com.streamvault.domain.provider.ProviderSetupFailureKind
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
@@ -97,10 +101,10 @@ class JellyfinProvider @Inject constructor(
     suspend fun authenticateQuickConnect(
         serverUrl: String,
         onCode: ((String) -> Unit)? = null,
-        onProgress: ((String) -> Unit)? = null
+        onProgress: ((ProviderSetupProgress) -> Unit)? = null
     ): Result<JellyfinQuickConnectAuthenticationResult> {
         return try {
-            onProgress?.invoke("Requesting Quick Connect code...")
+            onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.REQUESTING_QUICK_CONNECT_CODE))
             val initiation = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 initiateQuickConnect(serverUrl)
             }
@@ -108,7 +112,7 @@ class JellyfinProvider @Inject constructor(
                 ?: throw IllegalStateException("Jellyfin Quick Connect did not return a secret")
             val code = initiation.code?.takeIf { it.isNotBlank() } ?: secret
             onCode?.invoke(code)
-            onProgress?.invoke("Waiting for approval on your Jellyfin server...")
+            onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.WAITING_FOR_QUICK_CONNECT_APPROVAL))
             val deadline = System.currentTimeMillis() + QUICK_CONNECT_TIMEOUT_MILLIS
             while (System.currentTimeMillis() < deadline) {
                 val state = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -379,7 +383,7 @@ class JellyfinProvider @Inject constructor(
             .newCall(request)
             .useCancellableResponse { response ->
                 if (!response.isSuccessful) {
-                    throw IllegalStateException("$errorPrefix with HTTP ${response.code}")
+                    throw JellyfinHttpException("$errorPrefix with HTTP ${response.code}", response.code)
                 }
                 return response.body?.string().orEmpty()
             }
@@ -388,7 +392,7 @@ class JellyfinProvider @Inject constructor(
     /** Decodes the response envelope incrementally; neither a String nor a whole JSON tree is retained. */
     private suspend fun executeItemsPage(request: Request, errorPrefix: String, startIndex: Int): JellyfinPage<JellyfinItemDto> {
         okHttpClient.newBuilder().callTimeout(REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS).build().newCall(request).useCancellableResponse { response ->
-            if (!response.isSuccessful) throw IllegalStateException("$errorPrefix with HTTP ${response.code}")
+            if (!response.isSuccessful) throw JellyfinHttpException("$errorPrefix with HTTP ${response.code}", response.code)
             val body = response.body ?: throw IllegalStateException("$errorPrefix with an empty body")
             if (body.contentLength() > MAX_PAGE_BYTES) throw JellyfinResponseTooLargeException(body.contentLength(), MAX_PAGE_BYTES)
             val reader = com.google.gson.stream.JsonReader(InputStreamReader(BoundedInputStream(body.byteStream(), MAX_PAGE_BYTES), body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8))
@@ -519,6 +523,13 @@ data class JellyfinPage<T>(val startIndex: Int, val totalRecordCount: Int, val i
     val nextStartIndex: Int get() = startIndex + items.size
     fun <R> map(transform: (T) -> R): JellyfinPage<R> =
         JellyfinPage(startIndex, totalRecordCount, items.map(transform))
+}
+
+/** A non-success Jellyfin response. Typed so setup can tell bad credentials from a busy or failing server. */
+class JellyfinHttpException(message: String, override val statusCode: Int) :
+    IllegalStateException(message), ProviderSetupFailure {
+    override val kind: ProviderSetupFailureKind
+        get() = if (statusCode == 401) ProviderSetupFailureKind.AUTHENTICATION else ProviderSetupFailureKind.REQUEST
 }
 
 class JellyfinResponseTooLargeException(val observedBytes: Long, val maxAllowedBytes: Long) : IOException("Jellyfin response exceeded safe page budget ($observedBytes B > $maxAllowedBytes B)")

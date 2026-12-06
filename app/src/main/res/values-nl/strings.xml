@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Kies een bron</string>
     <string name="tv_input_setup_source_current">Huidig</string>
     <string name="tv_input_setup_done">Klaar</string>
+    <string name="external_link_other_provider_named">Dit item is van %1$s. Schakel over naar die aanbieder om door te gaan.</string>
+    <string name="external_link_other_provider">Dit item hoort bij een andere aanbieder. Schakel over naar die aanbieder om door te gaan.</string>
 </resources>

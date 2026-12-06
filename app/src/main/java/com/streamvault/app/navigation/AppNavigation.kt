@@ -8,6 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import com.streamvault.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -35,6 +38,15 @@ fun AppNavigation(
     val pending by coordinator.pendingCommand.collectAsStateWithLifecycle()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val playbackPlatformHost = rememberPlaybackPlatformHost()
+
+    val context = LocalContext.current
+    LaunchedEffect(coordinator) {
+        coordinator.foreignProviderNotices.collect { notice ->
+            val message = notice.providerName?.let { context.getString(R.string.external_link_other_provider_named, it) }
+                ?: context.getString(R.string.external_link_other_provider)
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
 
     NavigationCommandEffect(
         pending = pending,

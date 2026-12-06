@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">فشل توفير DRM.</string>
     <string name="player_error_drm_generic">خطأ في DRM. قد يتطلب هذا المحتوى ترخيصًا.</string>
     <string name="player_error_no_audio_decoder">لا توجد أداة فك ترميز صوت متوافقة لهذا البث (%1$s). ترميز الصوت غير مدعوم على هذا الجهاز.</string>
+    <string name="player_error_drm_keys_missing">مفاتيح DRM مفقودة. هذا البث مشفّر ولا يمكن فك تشفيره على هذا الجهاز.</string>
+    <string name="player_error_no_video_decoder">لا توجد أداة فك ترميز فيديو متوافقة لهذا البث (%1$s). ترميز الفيديو غير مدعوم على هذا الجهاز.</string>
     <string name="player_error_video_stalled">توقف تشغيل الفيديو. جرّب بثًا آخر.</string>
     <string name="player_error_video_stalled_deferred">توقف تشغيل الفيديو. لم تتم محاولة الاسترداد التلقائي لتجنب فتح اتصال آخر بالمزوّد.</string>
     <string name="player_error_video_stalled_device">توقف تشغيل الفيديو على هذا الجهاز. جرّب بثًا آخر أو افتح التشخيص.</string>

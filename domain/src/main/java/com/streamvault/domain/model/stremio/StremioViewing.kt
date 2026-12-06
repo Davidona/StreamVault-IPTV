@@ -16,7 +16,7 @@ fun StremioVideo.releaseInstant(): Instant? = released?.let { value ->
 
 /** Never guesses episode IDs or advances into an unreleased/unknown episode. */
 fun nextUnwatchedStremioVideo(meta: StremioMetaDetail, currentId: String, watchedIds: Set<String>, now: Instant): StremioVideo? {
-    if (meta.type != StremioMediaType.SERIES || meta.isLive || meta.hasScheduledVideos) return null
+    if (meta.type != StremioMediaType.SERIES || meta.isLive) return null
     val ordered = meta.videos.distinctBy { it.id }.sortedWith(compareBy({ it.season ?: Int.MAX_VALUE }, { it.episode ?: Int.MAX_VALUE }))
     val index = ordered.indexOfFirst { it.id == currentId }
     if (index < 0) return null

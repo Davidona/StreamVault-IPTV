@@ -409,4 +409,6 @@
     <string name="player_season_label">%1$d. évad</string>
     <string name="player_episode_label">%1$d. epizód</string>
     <string name="player_vod_ends_at">Vége: %1$s</string>
+    <string name="player_recording_scheduled_inexact_notice">A(z) %1$s ütemezve van, de az Android néhány perccel később indíthatja el. Engedélyezd az ébresztéseket és emlékeztetőket a pontos időzítéshez.</string>
+    <string name="player_allow_exact_alarms_action">Pontos időzítés engedélyezése</string>
 </resources>

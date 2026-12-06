@@ -75,8 +75,14 @@ class PlayerViewBinder(
         applyInjectedCues(playerView)
     }
 
-    fun attachPlayer(player: androidx.media3.exoplayer.ExoPlayer?) {
-        refreshRateController?.update(if (player == null) null else displayFrameRate)
+    /**
+     * [keepRefreshRateVote] keeps the current display-rate vote across an internal detach (player recreate),
+     * avoiding a clear-then-reacquire that would resync the HDMI link twice.
+     */
+    fun attachPlayer(player: androidx.media3.exoplayer.ExoPlayer?, keepRefreshRateVote: Boolean = false) {
+        if (player != null || !keepRefreshRateVote) {
+            refreshRateController?.update(if (player == null) null else displayFrameRate)
+        }
         boundPlayerView?.player = player
         boundPlayerView?.applyResizeMode(boundResizeMode)
         subtitleStyleController.apply(boundPlayerView)
@@ -100,6 +106,12 @@ class PlayerViewBinder(
         refreshRateController = null
         boundPlayerView?.player = null
         boundPlayerView = null
+    }
+
+    /** Clears the rate after a short delay so a zap that immediately supplies a new rate keeps one HDMI mode. */
+    fun clearDisplayFrameRateDeferred() {
+        displayFrameRate = null
+        refreshRateController?.clearDeferred()
     }
 
     fun setDisplayFrameRate(frameRate: Float?) {

@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">Zgjidh një burim</string>
     <string name="tv_input_setup_source_current">Aktual</string>
     <string name="tv_input_setup_done">U krye</string>
+    <string name="external_link_other_provider_named">Ky artikull është nga %1$s. Kaloni te ai ofrues për të vazhduar.</string>
+    <string name="external_link_other_provider">Ky artikull i përket një ofruesi tjetër. Kaloni te ai ofrues për të vazhduar.</string>
 </resources>

@@ -41,6 +41,7 @@ internal fun PlayerViewModel.observeCombinedLivePlaylist(
     categoryId == VirtualCategoryIds.RECENT -> {
         combinedProviderIdsFlow(profileId)
             .flatMapLatest { providerIds -> observeRecentLiveIds(effectiveCombinedProviderIds(providerIds), 24) }
+            .withFrozenRecentOrder()
             .flatMapLatest { ids -> loadLiveChannelsByOrderedIds(ids, currentCombinedSourceFilterProviderId) }
     }
 
@@ -317,6 +318,7 @@ private fun PlayerViewModel.observePlaylistChannels(
                         .map { it.contentId }
                         .toList()
                 }
+                .withFrozenRecentOrder()
                 .flatMapLatest { ids ->
                     if (ids.isEmpty()) flowOf(emptyList())
                     else playerPlaylistCoordinator.getChannelsByIds(ids).map { unsorted ->
@@ -392,6 +394,29 @@ private fun PlayerViewModel.effectiveCombinedProviderIds(providerIds: List<Long>
     currentCombinedSourceFilterProviderId?.let { selectedProviderId ->
         providerIds.filter { it == selectedProviderId }
     } ?: providerIds
+
+/**
+ * Keeps the zapping order of the Recent category stable for one collection of the flow. The
+ * player's own playback writes bump lastWatchedAt of the channel being zapped to, which would
+ * otherwise re-sort the list on every zap and make CH+/CH- bounce between two channels.
+ */
+internal fun Flow<List<Long>>.withFrozenRecentOrder(): Flow<List<Long>> = flow {
+    var snapshot: List<Long>? = null
+    collect { ids ->
+        val frozen = freezeRecentOrder(snapshot, ids)
+        snapshot = frozen
+        emit(frozen)
+    }
+}
+
+/** Existing ids keep their [previous] order, removed ids drop out, new ids are appended. */
+internal fun freezeRecentOrder(previous: List<Long>?, latest: List<Long>): List<Long> {
+    if (previous == null) return latest
+    val latestSet = latest.toHashSet()
+    val kept = previous.filter { it in latestSet }
+    val keptSet = kept.toHashSet()
+    return kept + latest.filter { it !in keptSet }
+}
 
 private fun PlayerViewModel.observeLiveFavorites(providerIds: List<Long>): Flow<List<Favorite>> = when (providerIds.size) {
     0 -> flowOf(emptyList())

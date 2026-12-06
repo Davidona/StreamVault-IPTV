@@ -547,7 +547,14 @@ data class BackupImportPlan(
     val importMultiViewPresets: Boolean = true,
     val importRecordingSchedules: Boolean = true,
     val importStremioAddons: Boolean = importPreferences,
-    val conflictStrategy: BackupConflictStrategy = BackupConflictStrategy.KEEP_EXISTING
+    val conflictStrategy: BackupConflictStrategy = BackupConflictStrategy.KEEP_EXISTING,
+    /**
+     * True only when the caller verified the device's current parental PIN for this import.
+     * Without it a restore never removes the device PIN or lowers the protection level. Transient
+     * so it is neither serialized into restore keys nor persisted: a resumed restore fails safe.
+     */
+    @Transient
+    val parentalVerified: Boolean = false
 )
 
 data class BackupExportPlan(

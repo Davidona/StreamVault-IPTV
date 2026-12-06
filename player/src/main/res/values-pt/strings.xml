@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Falha no aprovisionamento DRM.</string>
     <string name="player_error_drm_generic">Erro de DRM. Este conteúdo pode exigir uma licença.</string>
     <string name="player_error_no_audio_decoder">Não existe um descodificador de áudio compatível para esta transmissão (%1$s). O codec de áudio não é suportado neste dispositivo.</string>
+    <string name="player_error_drm_keys_missing">Faltam as chaves DRM. Esta transmissão está criptografada e não pode ser descriptografada neste dispositivo.</string>
+    <string name="player_error_no_video_decoder">Não há um decodificador de vídeo compatível para esta transmissão (%1$s). O codec de vídeo não é compatível com este dispositivo.</string>
     <string name="player_error_video_stalled">A reprodução de vídeo bloqueou. Experimente outra transmissão.</string>
     <string name="player_error_video_stalled_deferred">A reprodução de vídeo bloqueou. A recuperação automática não foi tentada para evitar abrir outra ligação ao fornecedor.</string>
     <string name="player_error_video_stalled_device">A reprodução de vídeo bloqueou neste dispositivo. Experimente outra transmissão ou abra o diagnóstico.</string>

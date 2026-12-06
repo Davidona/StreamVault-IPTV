@@ -1,9 +1,7 @@
 package com.streamvault.feature.provider.setup
 
 import com.streamvault.core.ui.design.BrowseShapes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -17,16 +15,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.Glow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
-import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.design.browse.*
+import androidx.compose.ui.text.style.TextOverflow
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 import kotlinx.coroutines.delay
 
 @Composable
@@ -40,21 +38,27 @@ internal fun StalkerLinkOptionButton(
         modifier = Modifier.mouseClickable(onClick = onClick),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.18f) else Surface,
-            focusedContainerColor = Primary.copy(alpha = 0.28f)
+            containerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
+            focusedContainerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceAccent,
+            contentColor = optionInk(selected),
+            focusedContentColor = optionInk(selected),
         ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, if (selected) Primary else SurfaceHighlight)),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-        ),
+        // No stroke at rest; the selected option is a tonal fill plus a check mark.
+        border = selectableFocusBorder(BrowseShapes.Control),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Text(
-            text = text,
+        Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = TextPrimary
-        )
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (selected) SelectedCheckIcon()
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                color = optionInk(selected)
+            )
+        }
     }
 }
 
@@ -79,8 +83,6 @@ internal fun StalkerRequestRulesEditor(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Surface, BrowseShapes.Artwork)
-            .border(1.dp, SurfaceHighlight, BrowseShapes.Artwork)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -90,11 +92,11 @@ internal fun StalkerRequestRulesEditor(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.setup_stalker_rules_title), style = MaterialTheme.typography.titleSmall, color = TextPrimary)
+                Text(stringResource(R.string.setup_stalker_rules_title), style = MaterialTheme.typography.titleSmall, color = BrowseColors.TextPrimary)
                 Text(
                     stringResource(R.string.setup_stalker_rules_helper),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = BrowseColors.TextSecondary
                 )
             }
             RequestRuleActionButton(text = stringResource(R.string.setup_stalker_rule_add), onClick = onAddRule)
@@ -110,7 +112,6 @@ internal fun StalkerRequestRulesEditor(
                             Modifier
                         }
                     )
-                    .border(1.dp, SurfaceHighlight.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -119,7 +120,7 @@ internal fun StalkerRequestRulesEditor(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.setup_stalker_rule_number, index + 1), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                    Text(stringResource(R.string.setup_stalker_rule_number, index + 1), style = MaterialTheme.typography.bodyMedium, color = BrowseColors.TextPrimary)
                     RequestRuleActionButton(
                         text = stringResource(R.string.setup_stalker_rule_delete),
                         onClick = { onRemoveRule(index) },
@@ -136,7 +137,7 @@ internal fun StalkerRequestRulesEditor(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.setup_stalker_rule_block), style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+                    Text(stringResource(R.string.setup_stalker_rule_block), style = MaterialTheme.typography.bodySmall, color = BrowseColors.TextPrimary)
                     Switch(
                         checked = rule.blockRequest,
                         onCheckedChange = { onUpdateRule(index, rule.copy(blockRequest = it)) }
@@ -146,7 +147,7 @@ internal fun StalkerRequestRulesEditor(
                     Text(
                         text = stringResource(R.string.setup_stalker_rule_block_warning, rule.action.trim()),
                         style = MaterialTheme.typography.bodySmall,
-                        color = AccentAmber
+                        color = BrowseColors.Warning
                     )
                 }
                 ProviderTextField(
@@ -165,37 +166,17 @@ internal fun RequestRuleActionButton(
     onClick: () -> Unit,
     compact: Boolean = false
 ) {
-    TvClickableSurface(
+    // Secondary action (add / delete rule): filled container, textPrimary label, no stroke.
+    TvSecondaryButton(
         onClick = onClick,
-        modifier = Modifier
-            .width(if (compact) 88.dp else 124.dp)
-            .height(40.dp)
-            .mouseClickable(onClick = onClick)
-            .semantics { contentDescription = text },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (compact) SurfaceHighlight.copy(alpha = 0.9f) else Primary,
-            focusedContainerColor = if (compact) SurfaceHighlight else PrimaryLight
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow.None),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (compact) SurfaceHighlight.copy(alpha = 0.8f) else PrimaryLight
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
-        )
+        modifier = Modifier.semantics { contentDescription = text },
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextPrimary,
-                textAlign = TextAlign.Center
-            )
-        }
+        Text(
+            text = text,
+            style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
     }
 }

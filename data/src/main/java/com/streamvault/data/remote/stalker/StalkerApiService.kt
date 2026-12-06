@@ -1,5 +1,7 @@
 package com.streamvault.data.remote.stalker
 
+import com.streamvault.domain.provider.ProviderSetupProgress
+import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 
 import com.streamvault.domain.model.Result
@@ -60,7 +62,7 @@ data class StalkerDeviceProfile(
     val allowCompatibilityDiscovery: Boolean = true,
     val discoveryBudget: DiscoveryBudget = DiscoveryBudget(),
     val discoveryRuntime: StalkerDiscoveryRuntime = StalkerDiscoveryRuntime(discoveryBudget),
-    val onProgress: ((String) -> Unit)? = null
+    val onProgress: ((ProviderSetupProgress) -> Unit)? = null
 )
 
 class StalkerDiscoveryRuntime(

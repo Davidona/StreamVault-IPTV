@@ -2,6 +2,7 @@ package com.streamvault.data.local.dao
 
 import androidx.room.*
 import com.streamvault.data.local.entity.*
+import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import kotlinx.coroutines.flow.Flow
 
@@ -60,6 +61,28 @@ abstract class ProviderDao {
     @Query("UPDATE providers SET last_synced_at = :timestamp WHERE id = :id")
     abstract suspend fun updateSyncTime(id: Long, timestamp: Long)
 
+    /**
+     * Targeted status writes for sync workers. They touch only the named columns so a long sync
+     * never overwrites a concurrent rename/URL edit with a stale full-row copy.
+     */
+    @Query("UPDATE providers SET status = :status WHERE id = :id")
+    abstract suspend fun updateStatus(id: Long, status: ProviderStatus)
+
+    @Query("UPDATE providers SET status = :status, last_synced_at = :lastSyncedAt WHERE id = :id")
+    abstract suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long)
+
+    @Query("UPDATE providers SET status = :status, is_active = 0 WHERE id = :id")
+    abstract suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus)
+
+    @Query(
+        "UPDATE providers SET status = :status, last_synced_at = :lastSyncedAt, is_active = 0 WHERE id = :id"
+    )
+    abstract suspend fun updateStatusAndSyncTimeAndDeactivate(
+        id: Long,
+        status: ProviderStatus,
+        lastSyncedAt: Long
+    )
+
     @Transaction
     open suspend fun insert(provider: ProviderEntity): Long {
         if (provider.isActive) {
@@ -84,8 +107,35 @@ abstract class ProviderDao {
     }
 }
 
+/** Minimal projection read by the normalized channel search fallback (not a Room entity). */
+data class ChannelSearchCandidate(
+    val id: Long,
+    val name: String,
+    @ColumnInfo(name = "group_title") val groupTitle: String? = null,
+    @ColumnInfo(name = "category_name") val categoryName: String? = null
+)
+
+/** Minimal projections read by the normalized movie/series search fallback (not Room entities). */
+data class MovieSearchCandidate(
+    val id: Long,
+    val name: String,
+    val genre: String? = null,
+    @ColumnInfo(name = "category_name") val categoryName: String? = null,
+    val year: String? = null
+)
+
+data class SeriesSearchCandidate(
+    val id: Long,
+    val name: String,
+    val genre: String? = null,
+    @ColumnInfo(name = "category_name") val categoryName: String? = null
+)
+
 @Dao
 abstract class ChannelDao {
+    @Query("SELECT id FROM channels WHERE provider_id = :providerId AND (is_adult = 1 OR is_user_protected = 1)")
+    abstract fun observeProtectedIds(providerId: Long): Flow<List<Long>>
+
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
@@ -277,6 +327,53 @@ abstract class ChannelDao {
         """
     )
     abstract suspend fun getByProviderBrowsePageOffset(providerId: Long, limit: Int, offset: Int): List<ChannelBrowseEntity>
+
+    /** Cheap keyset page (primary key order, no joins) used by the normalized search fallback. */
+    @Query(
+        """
+        SELECT id, name, group_title, category_name
+        FROM channels
+        WHERE provider_id = :providerId AND id > :lastId
+        ORDER BY id ASC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun getSearchCandidatesByProviderAfter(providerId: Long, lastId: Long, limit: Int): List<ChannelSearchCandidate>
+
+    @Query(
+        """
+        SELECT id, name, group_title, category_name
+        FROM channels
+        WHERE provider_id = :providerId AND category_id = :categoryId AND id > :lastId
+        ORDER BY id ASC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun getSearchCandidatesByCategoryAfter(
+        providerId: Long,
+        categoryId: Long,
+        lastId: Long,
+        limit: Int
+    ): List<ChannelSearchCandidate>
+
+    @Query(
+        """
+        SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
+               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.catch_up_type, c.catch_up_correction_seconds,
+               c.provider_id,
+               (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
+               (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
+               ec.icon_url AS epg_icon_url,
+               c.is_adult, c.is_user_protected, c.logical_group_id, c.error_count
+        FROM channels c
+        JOIN providers p ON p.id = c.provider_id
+        LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
+        LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
+        WHERE c.provider_id = :providerId AND c.id IN (:ids)
+        """
+    )
+    abstract suspend fun getBrowseByIds(providerId: Long, ids: List<Long>): List<ChannelBrowseEntity>
 
     @Query(
         """
@@ -1086,6 +1183,15 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 0 ORDER BY added_at DESC, name ASC, id ASC")
     fun getByProviderUnprotected(providerId: Long): Flow<List<MovieBrowseEntity>>
 
+    @Query("SELECT id, name, genre, category_name, year FROM movies WHERE provider_id = :providerId AND id > :lastId ORDER BY id ASC LIMIT :limit")
+    suspend fun getSearchCandidatesByProviderAfter(providerId: Long, lastId: Long, limit: Int): List<MovieSearchCandidate>
+
+    @Query("SELECT id, name, genre, category_name, year FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND id > :lastId ORDER BY id ASC LIMIT :limit")
+    suspend fun getSearchCandidatesByCategoryAfter(providerId: Long, categoryId: Long, lastId: Long, limit: Int): List<MovieSearchCandidate>
+
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND id IN (:ids)")
+    suspend fun getBrowseByIds(providerId: Long, ids: List<Long>): List<MovieBrowseEntity>
+
     @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
     fun getByProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<MovieBrowseEntity>>
 
@@ -1450,6 +1556,22 @@ interface MovieDao : UserContentBindingQueries {
 
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND rating > 0 ORDER BY rating DESC, name ASC LIMIT :limit")
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM movies
+        WHERE provider_id = :providerId
+          AND rating > 0
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+        ORDER BY rating DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
 
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND rating > 0")
     fun getTopRatedCountByProvider(providerId: Long): Flow<Int>
@@ -2036,6 +2158,15 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY last_modified DESC, name ASC, id ASC")
     fun getByProvider(providerId: Long): Flow<List<SeriesBrowseEntity>>
 
+    @Query("SELECT id, name, genre, category_name FROM series WHERE provider_id = :providerId AND id > :lastId ORDER BY id ASC LIMIT :limit")
+    suspend fun getSearchCandidatesByProviderAfter(providerId: Long, lastId: Long, limit: Int): List<SeriesSearchCandidate>
+
+    @Query("SELECT id, name, genre, category_name FROM series WHERE provider_id = :providerId AND category_id = :categoryId AND id > :lastId ORDER BY id ASC LIMIT :limit")
+    suspend fun getSearchCandidatesByCategoryAfter(providerId: Long, categoryId: Long, lastId: Long, limit: Int): List<SeriesSearchCandidate>
+
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND id IN (:ids)")
+    suspend fun getBrowseByIds(providerId: Long, ids: List<Long>): List<SeriesBrowseEntity>
+
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
     fun getByProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
 
@@ -2537,6 +2668,21 @@ interface SeriesDao : UserContentBindingQueries {
 
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY rating DESC, name ASC LIMIT :limit")
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM series
+        WHERE provider_id = :providerId
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+        ORDER BY rating DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
 
     @Query("SELECT COUNT(*) FROM series WHERE provider_id = :providerId AND rating > 0")
     fun getTopRatedCountByProvider(providerId: Long): Flow<Int>
@@ -4312,6 +4458,64 @@ interface EpgProgrammeDao {
         ORDER BY xmltv_channel_id ASC, start_time ASC
     """)
     suspend fun getForChannels(sourceId: Long, channelIds: List<String>, startTime: Long, endTime: Long): List<EpgProgrammeEntity>
+
+    /**
+     * External-guide programmes in the window whose title or description matches [queryPattern] (a LIKE
+     * pattern escaped with `\`), for channels of [providerId] that are mapped to an external source.
+     * Each mapped channel is a range scan on the (source, channel, start) index.
+     */
+    @Query("""
+        SELECT epg_programmes.*, channel_epg_mappings.provider_channel_id AS provider_channel_id
+        FROM channel_epg_mappings
+        JOIN epg_programmes
+          ON epg_programmes.epg_source_id = channel_epg_mappings.epg_source_id
+         AND epg_programmes.xmltv_channel_id = channel_epg_mappings.xmltv_channel_id
+        WHERE channel_epg_mappings.provider_id = :providerId
+          AND channel_epg_mappings.source_type = 'EXTERNAL'
+          AND epg_programmes.end_time > :startTime
+          AND epg_programmes.start_time < :endTime
+          AND (
+              LOWER(epg_programmes.title) LIKE LOWER(:queryPattern) ESCAPE '\'
+              OR LOWER(epg_programmes.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+          )
+        ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
+        LIMIT :limit
+    """)
+    suspend fun searchMappedProgrammes(
+        providerId: Long,
+        queryPattern: String,
+        startTime: Long,
+        endTime: Long,
+        limit: Int
+    ): List<EpgProgrammeSearchRow>
+
+    /** [searchMappedProgrammes] limited to the given internal channel ids (a guide category). */
+    @Query("""
+        SELECT epg_programmes.*, channel_epg_mappings.provider_channel_id AS provider_channel_id
+        FROM channel_epg_mappings
+        JOIN epg_programmes
+          ON epg_programmes.epg_source_id = channel_epg_mappings.epg_source_id
+         AND epg_programmes.xmltv_channel_id = channel_epg_mappings.xmltv_channel_id
+        WHERE channel_epg_mappings.provider_id = :providerId
+          AND channel_epg_mappings.provider_channel_id IN (:channelIds)
+          AND channel_epg_mappings.source_type = 'EXTERNAL'
+          AND epg_programmes.end_time > :startTime
+          AND epg_programmes.start_time < :endTime
+          AND (
+              LOWER(epg_programmes.title) LIKE LOWER(:queryPattern) ESCAPE '\'
+              OR LOWER(epg_programmes.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+          )
+        ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
+        LIMIT :limit
+    """)
+    suspend fun searchMappedProgrammesForChannels(
+        providerId: Long,
+        channelIds: List<Long>,
+        queryPattern: String,
+        startTime: Long,
+        endTime: Long,
+        limit: Int
+    ): List<EpgProgrammeSearchRow>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(programmes: List<EpgProgrammeEntity>)

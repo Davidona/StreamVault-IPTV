@@ -84,6 +84,7 @@ internal fun PlayerControlsOverlayHost(
     onEnterPictureInPicture: () -> Unit,
     onRunRecordingAction: (() -> Unit) -> Unit,
     onOpenCastRouteChooser: () -> Unit,
+    onOpenExternalPlayer: (() -> Unit)? = null,
     onScheduleByTime: () -> Unit = {},
     showBackButton: Boolean = false,
     onBackToMenu: () -> Unit = {}
@@ -139,6 +140,9 @@ internal fun PlayerControlsOverlayHost(
         }
     }
 
+    val externalPlaybackUrl by viewModel.externalPlaybackUrl.collectAsControlsState(observeControls)
+    val showExternalPlayerAction = onOpenExternalPlayer != null &&
+        isExternalPlayerLaunchableUrl(externalPlaybackUrl)
     val isCastConnected = castConnectionState == CastConnectionState.CONNECTED
     val vodOverlayState = buildVodOverlayState(
         contentType = contentType,
@@ -154,7 +158,7 @@ internal fun PlayerControlsOverlayHost(
         videoQualityCount = availableVideoQualities.size,
         audioVideoSyncEnabled = audioVideoSyncEnabled,
         onlineSubtitleSearchAvailable = onlineSubtitleSearchAvailable,
-        showExternalPlayerAction = false,
+        showExternalPlayerAction = showExternalPlayerAction,
         isCastConnected = isCastConnected
     )
 
@@ -238,7 +242,7 @@ internal fun PlayerControlsOverlayHost(
                 onSelectAspectRatio = viewModel::setAspectRatio,
                 onToggleMute = viewModel::toggleMute,
                 onEnterPictureInPicture = onEnterPictureInPicture,
-                onOpenExternalPlayer = {},
+                onOpenExternalPlayer = { onOpenExternalPlayer?.invoke() },
                 onOpenSplitScreen = onOpenSplitScreen,
                 onCast = { viewModel.castCurrentMedia(onOpenCastRouteChooser) },
                 onStopCasting = viewModel::stopCasting,
@@ -297,6 +301,8 @@ internal fun PlayerControlsOverlayHost(
             onOpenEpisodes = onOpenEpisodes,
             onOpenSplitScreen = onOpenSplitScreen,
             onEnterPictureInPicture = onEnterPictureInPicture,
+            showExternalPlayerAction = showExternalPlayerAction,
+            onOpenExternalPlayer = { onOpenExternalPlayer?.invoke() },
             onToggleMute = viewModel::toggleMute,
             isCastConnected = isCastConnected,
             onCast = { viewModel.castCurrentMedia(onOpenCastRouteChooser) },

@@ -35,6 +35,38 @@ class DisplayRefreshRateControllerTest {
         }
     }
 
+    @Test fun `internal detach during player recreate keeps the vote while screen detach clears it`() = withDisplay { activity, view, target ->
+        val player = ExoPlayer.Builder(activity).build()
+        val binder = PlayerViewBinder(SubtitleStyleController())
+        try {
+            binder.setDisplayFrameRate(25f)
+            binder.bind(view, player, PlayerSurfaceResizeMode.FIT)
+            assertEquals(target, activity.window.attributes.preferredDisplayModeId)
+            binder.attachPlayer(null, keepRefreshRateVote = true)
+            assertEquals(target, activity.window.attributes.preferredDisplayModeId)
+            binder.attachPlayer(null)
+            assertEquals(0, activity.window.attributes.preferredDisplayModeId)
+        } finally {
+            binder.clear()
+            player.release()
+        }
+    }
+
+    @Test fun `deferred clear is cancelled by a new rate and applied otherwise`() = withDisplay { activity, view, target ->
+        val controller = DisplayRefreshRateController(view)
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        controller.update(25f)
+        controller.clearDeferred()
+        looper.idleFor(java.time.Duration.ofMillis(500))
+        controller.update(25f)
+        looper.idleFor(java.time.Duration.ofMillis(3_000))
+        assertEquals(target, activity.window.attributes.preferredDisplayModeId)
+        controller.clearDeferred()
+        looper.idleFor(java.time.Duration.ofMillis(3_000))
+        assertEquals(0, activity.window.attributes.preferredDisplayModeId)
+        controller.close()
+    }
+
     @Test fun `legacy TV matches and restores on off and disposal`() = withDisplay { activity, view, target ->
         val matcher = DisplayRefreshRateController(view)
         matcher.update(25f)

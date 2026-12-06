@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">Pumili ng source</string>
     <string name="tv_input_setup_source_current">Kasalukuyan</string>
     <string name="tv_input_setup_done">Tapos na</string>
+    <string name="external_link_other_provider_named">Ang item na ito ay mula sa %1$s. Lumipat sa provider na iyon para magpatuloy.</string>
+    <string name="external_link_other_provider">Ang item na ito ay pag-aari ng ibang provider. Lumipat sa provider na iyon para magpatuloy.</string>
 </resources>

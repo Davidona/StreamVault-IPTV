@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">Odaberite izvor</string>
     <string name="tv_input_setup_source_current">Trenutni</string>
     <string name="tv_input_setup_done">Gotovo</string>
+    <string name="external_link_other_provider_named">Ova stavka je od pružatelja %1$s. Prebacite se na tog pružatelja za nastavak.</string>
+    <string name="external_link_other_provider">Ova stavka pripada drugom pružatelju. Prebacite se na tog pružatelja za nastavak.</string>
 </resources>

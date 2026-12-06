@@ -324,6 +324,7 @@ enum class PlayerErrorReason {
     VIDEO_STALL,
     VIDEO_STALL_DEFERRED,
     NO_AUDIO_DECODER,
+    NO_VIDEO_DECODER,
     UNKNOWN
 }
 

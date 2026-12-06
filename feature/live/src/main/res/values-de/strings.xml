@@ -424,4 +424,13 @@
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Gruppenphase</string>
     <string name="live_epg_playlist_source_name">Playlist-Guide %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d Treffer</item>
+        <item quantity="other">%1$d Treffer</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d Kanal</item>
+        <item quantity="other">%1$d Kanäle</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Die Aufnahme überschneidet sich mit einer bestehenden Aufnahme</string>
 </resources>

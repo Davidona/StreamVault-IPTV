@@ -261,6 +261,10 @@ class PlayerViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), com.streamvault.domain.model.RemoteShortcutPreferences())
     private val _playerPreferencesUiState = MutableStateFlow(PlayerPreferencesUiState())
     val playerPreferencesUiState: StateFlow<PlayerPreferencesUiState> = _playerPreferencesUiState.asStateFlow()
+    private val _externalLaunchRequest = MutableStateFlow<ExternalPlayerLaunchRequest?>(null)
+    internal val externalLaunchRequest: StateFlow<ExternalPlayerLaunchRequest?> = _externalLaunchRequest.asStateFlow()
+    /** Set once an external launch could not happen so later re-preparations stay internal. */
+    private var internalPlaybackForced = false
     private val _externalPlaybackUrl = MutableStateFlow("")
     val externalPlaybackUrl: StateFlow<String> = _externalPlaybackUrl.asStateFlow()
     private val _playbackResolutionUiState = MutableStateFlow<PlaybackResolutionUiState>(
@@ -522,6 +526,8 @@ class PlayerViewModel @Inject constructor(
     internal var isLiveUsageScreenActive: Boolean = false
     internal val liveUsageOwner = "primary:${java.util.UUID.randomUUID()}"
     internal var shouldResumeAfterForeground: Boolean = false
+    /** Next-episode autoplay that came due (or was counting down) while the app was hidden. */
+    internal var deferredAutoPlay: DeferredAutoPlay? = null
     internal var seekPreviewRequestVersion: Long = 0L
     internal var lastMuteToggleAtMs: Long = 0L
     internal var stopPlaybackTimerEndsAtMs: Long = 0L
@@ -1234,6 +1240,17 @@ class PlayerViewModel @Inject constructor(
         _playbackCompleted.value = false
     }
 
+    /** Undoes a per-stream software decoder fallback; must run before [beginPlaybackSession]. */
+    internal fun restorePreferredDecoderModesAfterSoftwareFallback() {
+        restorePreferredDecoderModesAfterSoftwareFallback(
+            softwareFallbackActive = playerRecoveryCoordinator.retriedWithSoftwareDecoder,
+            preferredAudioMode = preferredAudioDecoderMode,
+            preferredVideoMode = preferredVideoDecoderMode,
+            setEngineModes = { audio, video -> playerEngine.setDecoderModes(audioMode = audio, videoMode = video) },
+            updateDiagnostics = { audio, video -> updateDecoderModes(audioMode = audio, videoMode = video) }
+        )
+    }
+
     internal fun beginPlaybackSession(): Long {
         _playbackCompleted.value = false
         val sessionId = playbackSessionCoordinator.begin().id
@@ -1637,6 +1654,8 @@ class PlayerViewModel @Inject constructor(
                 ?.toString()
         }
         refreshCurrentPlaybackQualityPreferenceScope()
+        val externalMode = playerPreferencesCoordinator.playerExternalPlaybackMode.first()
+        val deferToExternal = !internalPlaybackForced && externalMode.defersPlaybackToExternalPlayer()
         fun isCurrent() = isEpisodePreparationCurrent(episodeSourceState, episodeToken,
             isActivePlaybackSession(requestVersion), hasManualVideoTrackChoice(playerEngine.availableVideoTracks.value),
             videoSelectionRevision, requireAutoVideoSelection)
@@ -1666,7 +1685,8 @@ class PlayerViewModel @Inject constructor(
                 temporaryPlaybackQualityPreference = temporaryPlaybackQualityPreferenceFlow.value,
                 requiredSourceType = requiredSourceType ?: episodeSourceState.source(episodeToken)?.let {
                     com.streamvault.player.playback.ResolvedStreamType.PROGRESSIVE
-                }
+                },
+                deferEngineToExternalPlayer = deferToExternal
             ),
             isCurrent = { isCurrent() }
         ) ?: return false
@@ -1695,8 +1715,35 @@ class PlayerViewModel @Inject constructor(
         readySideEffectsRequestVersion = requestVersion
         refreshLiveTranslationAvailability()
         startTokenRenewalMonitoring(success.streamInfo.expirationTime)
-        maybeStartLiveTimeshift(success.streamInfo)
+        if (success.enginePrepared) {
+            if (!isAppInForeground) {
+                // Engine.prepare auto-plays; the app was backgrounded while this was resolving.
+                playerEngine.pause()
+                shouldResumeAfterForeground = true
+            }
+            maybeStartLiveTimeshift(success.streamInfo)
+        } else {
+            _externalLaunchRequest.value = ExternalPlayerLaunchRequest(
+                url = success.streamInfo.url.trim(),
+                showChooser = externalMode.showsExternalPlayerChooser(),
+                requestVersion = requestVersion
+            )
+        }
         return true
+    }
+
+    internal fun consumeExternalLaunchRequest(request: ExternalPlayerLaunchRequest) {
+        _externalLaunchRequest.compareAndSet(request, null)
+    }
+
+    /** Falls back to the internal engine after an external launch failed or found no app. */
+    internal fun playResolvedStreamInternally() {
+        internalPlaybackForced = true
+        val streamInfo = currentResolvedStreamInfo ?: return
+        val requestVersion = prepareRequestVersion
+        viewModelScope.launch {
+            preparePlayer(streamInfo, requestVersion, probeBeforePlayback = false)
+        }
     }
 
     fun prepare(
@@ -1727,6 +1774,8 @@ class PlayerViewModel @Inject constructor(
         stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
     ) {
         _resumePrompt.value = ResumePromptState()
+        internalPlaybackForced = false
+        _externalLaunchRequest.value = null
         val hasArchiveRequest = hasArchivePlaybackIdentity(
             contentType = contentType,
             archiveStartMs = archiveStartMs,

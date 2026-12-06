@@ -15,6 +15,7 @@ import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.sync.Section
 import kotlinx.coroutines.flow.first
+import com.streamvault.domain.sync.SyncMessageCode
 
 /** Owns Stalker movie/series repair setup and durable index continuation handoff. */
 internal class StalkerCatalogSectionExecutor(
@@ -57,11 +58,11 @@ internal class StalkerCatalogSectionExecutor(
         indexCatalog: Boolean = true
     ): SyncOutcome {
         if (indexCatalog && preservePendingIndex && hasPendingIndex(provider.id, ContentType.MOVIE)) {
-            progress(provider.id, onProgress, "Resuming Movies index...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESUMING_INDEX, syncSection("Movies")))
             return queuedOutcome(ContentType.MOVIE)
         }
         val now = System.currentTimeMillis()
-        progress(provider.id, onProgress, "Queueing Movies index...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_QUEUEING_INDEX, syncSection("Movies")))
         val api = createProvider(provider)
         val unified = provider.catalogLayout == com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD
         val categoryType = if (unified) ContentType.VOD else ContentType.MOVIE
@@ -124,10 +125,10 @@ internal class StalkerCatalogSectionExecutor(
         indexCatalog: Boolean = true
     ): SyncOutcome {
         if (indexCatalog && preservePendingIndex && hasPendingIndex(provider.id, ContentType.SERIES)) {
-            progress(provider.id, onProgress, "Resuming Series index...")
+            progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESUMING_INDEX, syncSection("Series")))
             return queuedOutcome(ContentType.SERIES)
         }
-        progress(provider.id, onProgress, "Queueing Series index...")
+        progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_QUEUEING_INDEX, syncSection("Series")))
         val api = createProvider(provider)
         val categories = requireResult(api.getSeriesCategories(), "Failed to load series categories")
         emitSectionProgress(

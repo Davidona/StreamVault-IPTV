@@ -33,7 +33,7 @@ public fun ProviderSettingsCard(
     xtreamIndexSectionStatuses: Map<String, ProviderCatalogCountStatus>,
     diagnostics: ProviderDiagnosticsUiModel?,
     databaseMaintenance: DatabaseMaintenanceUiModel?,
-    syncWarnings: List<String>,
+    syncWarnings: List<SettingsSyncWarning>,
     guideLastError: String? = null,
     onRetryWarningAction: (ProviderWarningAction) -> Unit,
     onConnect: () -> Unit,

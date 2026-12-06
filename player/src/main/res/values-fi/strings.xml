@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM-käyttöönotto epäonnistui.</string>
     <string name="player_error_drm_generic">DRM-virhe. Tämä sisältö saattaa vaatia lisenssin.</string>
     <string name="player_error_no_audio_decoder">Tälle suoratoistolle (%1$s) ei ole yhteensopivaa äänidekooderia. Äänikoodekki ei ole tuettu tällä laitteella.</string>
+    <string name="player_error_drm_keys_missing">DRM-avaimet puuttuvat. Tämä lähetys on salattu, eikä sitä voi purkaa tällä laitteella.</string>
+    <string name="player_error_no_video_decoder">Tälle lähetykselle ei ole yhteensopivaa videodekooderia (%1$s). Videokoodekkia ei tueta tällä laitteella.</string>
     <string name="player_error_video_stalled">Videon toisto jumittui. Kokeile toista suoratoistoa.</string>
     <string name="player_error_video_stalled_deferred">Videon toisto jumittui. Automaattista palautusta ei yritetty, jotta palveluntarjoajaan ei avattaisi uutta yhteyttä.</string>
     <string name="player_error_video_stalled_device">Videon toisto jumittui tällä laitteella. Kokeile toista suoratoistoa tai avaa diagnostiikka.</string>

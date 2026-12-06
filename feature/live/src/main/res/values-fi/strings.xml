@@ -424,4 +424,13 @@
     <string name="live_sports_session_stage">Etappi %1$d</string>
     <string name="live_sports_session_group_stage">Lohkovaihe</string>
     <string name="live_epg_playlist_source_name">Soittolistan opas %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d osuma</item>
+        <item quantity="other">%1$d osumaa</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d kanava</item>
+        <item quantity="other">%1$d kanavaa</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Tallennus on ristiriidassa olemassa olevan tallenteen kanssa</string>
 </resources>

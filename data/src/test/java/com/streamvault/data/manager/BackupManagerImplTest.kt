@@ -198,7 +198,7 @@ class BackupManagerImplTest {
         assertThat(result).isInstanceOf(Result.Success::class.java)
         val import = (result as Result.Success).data
         assertThat(import.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
-        assertThat(import.failedSections.single()).contains("previous settings restored")
+        assertThat(com.streamvault.domain.manager.BackupSections.english(import.failedSections.single())).contains("previous settings restored")
         val order = org.mockito.kotlin.inOrder(preferences)
         order.verify(preferences).setVodFeaturedMode(series = false, mode = "RANDOM")
         order.verify(preferences).clearVodFeaturedMode(series = false)
@@ -1434,6 +1434,7 @@ class BackupManagerImplTest {
                     providerId = 100L,
                     contentId = 88L,
                     contentType = ContentType.MOVIE,
+                    remoteContentId = "8800",
                     position = 0
                 )
             ),
@@ -1463,6 +1464,9 @@ class BackupManagerImplTest {
             )
         )
         whenever(movieDao.getById(88L)).thenReturn(
+            MovieEntity(id = 88L, streamId = 8800L, name = "Favorite", providerId = 7L)
+        )
+        whenever(movieDao.getByStreamId(7L, 8800L)).thenReturn(
             MovieEntity(id = 88L, streamId = 8800L, name = "Favorite", providerId = 7L)
         )
         whenever(movieDao.getById(55L)).thenReturn(
@@ -2009,6 +2013,7 @@ class BackupManagerImplTest {
                     providerId = 100L,
                     contentId = 88L,
                     contentType = ContentType.MOVIE,
+                    remoteContentId = "8800",
                     position = 0
                 )
             )
@@ -2028,6 +2033,9 @@ class BackupManagerImplTest {
             )
         )
         whenever(movieDao.getById(88L)).thenReturn(
+            MovieEntity(id = 88L, streamId = 8800L, name = "Favorite", providerId = 7L)
+        )
+        whenever(movieDao.getByStreamId(7L, 8800L)).thenReturn(
             MovieEntity(id = 88L, streamId = 8800L, name = "Favorite", providerId = 7L)
         )
         whenever(favoriteDao.get(any(), any(), any(), any())).thenReturn(null)
@@ -2107,7 +2115,7 @@ class BackupManagerImplTest {
         assertThat(result).isInstanceOf(Result.Success::class.java)
         val import = (result as Result.Success).data
         assertThat(import.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
-        assertThat(import.failedSections.single()).contains("Preferences: DataStore unavailable")
+        assertThat(com.streamvault.domain.manager.BackupSections.english(import.failedSections.single())).contains("Preferences: DataStore unavailable")
     }
 
     @Test

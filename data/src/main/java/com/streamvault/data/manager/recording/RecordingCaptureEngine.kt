@@ -131,13 +131,13 @@ internal class TransientRetryBudget(
 
 private fun checkRecordingResponse(response: okhttp3.Response, source: ResolvedRecordingSource) {
     if (response.isSuccessful) return
-    if (response.code == 403) {
+    if (response.code == 403 || response.code == 401) {
         val request = response.request
         val policyMode = source.networkProfile.playbackTransportPolicy?.mode?.name
             ?: if (source.networkProfile.allowInvalidSsl) "LEGACY_UNVERIFIED" else "STRICT"
         Log.w(
             RECORDING_CAPTURE_TAG,
-            "Upstream denied recording with HTTP 403 host=${request.url.host} type=${source.sourceType} " +
+            "Upstream denied recording with HTTP ${response.code} host=${request.url.host} type=${source.sourceType} " +
                 "ua=${request.header("User-Agent") != null} referer=${request.header("Referer") != null} " +
                 "cookie=${request.header("Cookie") != null} auth=${request.header("Authorization") != null} " +
                 "xua=${request.header("X-User-Agent") != null} proxy=${source.networkProfile.proxyHost.isNotBlank()} " +
@@ -501,11 +501,15 @@ class HlsLiveCaptureEngine @Inject constructor(
                         delay(HLS_SHARED_POLL_INTERVAL_MS)
                         continue
                     }
+                    var fetchedFinalUrl: String? = null
                     val playlistText = if (activeCapture != null) {
                         requireNotNull(sharedPlaylist).bytes.toString(Charsets.UTF_8)
                     } else {
                         try {
-                            fetchText(currentPlaylistUrl, headers, client, source, handover)
+                            fetchText(currentPlaylistUrl, headers, client, source, handover).let {
+                                fetchedFinalUrl = it.finalUrl
+                                it.text
+                            }
                         } catch (e: Throwable) {
                             if (handover?.isPreempted == true) continue
                             if (!isTransientFailure(e) || retryCount >= MAX_TRANSIENT_RETRIES) throw e
@@ -519,7 +523,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                             continue
                         }
                     }
-                    val playlistBaseUrl = sharedPlaylist?.url ?: currentPlaylistUrl
+                    val playlistBaseUrl = sharedPlaylist?.url ?: fetchedFinalUrl ?: currentPlaylistUrl
                     val playlist = parsePlaylist(playlistBaseUrl, playlistText, maxVideoHeight, byteRangeState)
                     when (playlist) {
                         is ParsedHlsPlaylist.Master -> {
@@ -738,15 +742,19 @@ class HlsLiveCaptureEngine @Inject constructor(
         client: OkHttpClient,
         source: ResolvedRecordingSource,
         handover: DirectConnectionHandover?
-    ): String {
+    ): FetchedPlaylist {
         val request = Request.Builder().url(url).apply {
             headers.forEach { (key, value) -> header(key, value) }
         }.build()
         client.newCall(request).let { handover?.track(it) ?: it }.useCancellableResponse { response ->
             checkRecordingResponse(response, source)
-            return response.body?.string().orEmpty()
+            // response.request is the last request after redirects, so its URL is the correct
+            // base for resolving relative variant/segment URIs.
+            return FetchedPlaylist(response.body?.string().orEmpty(), response.request.url.toString())
         }
     }
+
+    private class FetchedPlaylist(val text: String, val finalUrl: String)
 
     private suspend fun fetchBytes(
         url: String,

@@ -20,6 +20,7 @@ import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
 import com.streamvault.data.util.VodPresentationSettings
+import com.streamvault.data.util.containsCjk
 import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
 import com.streamvault.data.util.findSeriesGroups
 import com.streamvault.data.util.observeVodPresentationSettings
@@ -88,6 +89,7 @@ class SeriesRepositoryImpl @Inject constructor(
 ) : SeriesRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
+        const val MAX_SQL_HIDDEN_CATEGORY_IDS = 900
         const val TAG = "SeriesRepository"
         const val SEARCH_RESULT_LIMIT = 200
         const val SEARCH_OVERSAMPLE_LIMIT = 500
@@ -309,6 +311,38 @@ class SeriesRepositoryImpl @Inject constructor(
             .combine(seriesPresentationSettingsFlow) { list, settings ->
                 buildPresentedSeries(list, settings).take(limit)
             }.flowOn(Dispatchers.Default)
+
+    override fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: Set<Long>,
+        limit: Int
+    ): Flow<List<Series>> {
+        if (hiddenCategoryIds.isEmpty()) return getTopRatedPreview(providerId, limit)
+        // SQLite caps bound variables (999 on older devices); beyond that, over-fetch and filter in memory.
+        if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
+            return getTopRatedPreview(providerId, limit * 8).map { series ->
+                series.filterNot { item -> item.categoryId?.let(hiddenCategoryIds::contains) == true }
+                    .take(limit)
+            }
+        }
+        return combine(
+            seriesDao.getTopRatedPreviewExcludingHiddenCategories(
+                providerId = providerId,
+                hiddenCategoryIds = hiddenCategoryIds.toList(),
+                limit = limit
+            ),
+            preferencesRepository.parentalControlLevel
+        ) { entities, level: Int ->
+            if (level >= 3) {
+                entities.filter { !it.isUserProtected }
+            } else {
+                entities
+            }
+        }.map { list -> list.map { it.toDomain() } }
+            .combine(seriesPresentationSettingsFlow) { list, settings ->
+                buildPresentedSeries(list, settings).take(limit)
+            }.flowOn(Dispatchers.Default)
+    }
 
     override fun getFreshPreview(providerId: Long, limit: Int): Flow<List<Series>> =
         combine(
@@ -1709,7 +1743,10 @@ class SeriesRepositoryImpl @Inject constructor(
     ): Flow<List<SeriesBrowseEntity>> = flow {
         try {
             source.collect { ftsRows ->
-                if (ftsRows.isEmpty()) {
+                if (ftsRows.isEmpty() && rawQuery.containsCjk()) {
+                    // A CJK word inside an unspaced title is not an FTS token prefix; scan in pages instead.
+                    emitAll(fallback())
+                } else if (ftsRows.isEmpty()) {
                     emit(emptyList())
                 } else {
                     emit(ftsRows)
@@ -1727,33 +1764,28 @@ class SeriesRepositoryImpl @Inject constructor(
         limit: Int,
         categoryId: Long? = null
     ): Flow<List<SeriesBrowseEntity>> {
-        val foldedQuery = SearchTextNormalizer.normalize(query)
-        if (foldedQuery.isBlank() || limit <= 0) return flowOf(emptyList())
+        if (SearchTextNormalizer.normalize(query).isBlank() || limit <= 0) return flowOf(emptyList())
 
         return flow {
-            val matches = sortedSetOf(compareBy<SeriesBrowseEntity> { it.name }.thenBy { it.id })
-            var offset = 0
-            while (true) {
-                val page = categoryId?.let {
-                    seriesDao.getByCategoryPage(providerId, it, SEARCH_FALLBACK_PAGE_SIZE, offset)
-                }?.first() ?: seriesDao.getByProviderPage(providerId, SEARCH_FALLBACK_PAGE_SIZE, offset).first()
-                if (page.isEmpty()) break
-
-                page.forEach { item ->
-                    val matchesQuery = sequenceOf(item.name, item.genre, item.categoryName)
-                        .filterNotNull()
-                        .any { SearchTextNormalizer.normalize(it).contains(foldedQuery) }
-                    if (matchesQuery) {
-                        matches += item
-                        if (matches.size > limit) matches.remove(matches.last())
-                    }
-                }
-
-                offset += page.size
-                if (page.size < SEARCH_FALLBACK_PAGE_SIZE) break
-            }
-
-            emit(matches.toList())
+            emit(
+                keysetSearchFallback(
+                    query = query,
+                    limit = limit,
+                    pageSize = SEARCH_FALLBACK_PAGE_SIZE,
+                    candidateId = { it.id },
+                    candidateName = { it.name },
+                    candidateTexts = { listOf(it.name, it.genre, it.categoryName) },
+                    fetchCandidates = { lastId, pageSize ->
+                        if (categoryId != null) {
+                            seriesDao.getSearchCandidatesByCategoryAfter(providerId, categoryId, lastId, pageSize)
+                        } else {
+                            seriesDao.getSearchCandidatesByProviderAfter(providerId, lastId, pageSize)
+                        }
+                    },
+                    fetchRows = { ids -> seriesDao.getBrowseByIds(providerId, ids) },
+                    rowId = { it.id }
+                )
+            )
         }
     }
 

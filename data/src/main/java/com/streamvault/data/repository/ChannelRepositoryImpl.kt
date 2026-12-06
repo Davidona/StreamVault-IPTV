@@ -144,6 +144,9 @@ class ChannelRepositoryImpl @Inject constructor(
         offset: Int
     ): List<Channel> = channelPageOneShot(providerId, categoryId, limit, offset, withoutErrors = false).channels
 
+    override fun observeProtectedChannelIds(providerId: Long): Flow<Set<Long>> =
+        channelDao.observeProtectedIds(providerId).map { it.toSet() }
+
     override suspend fun getChannelsPageSnapshot(providerId: Long, limit: Int, offset: Int): ChannelPage =
         channelPageOneShot(providerId, ChannelRepository.ALL_CHANNELS_ID, limit, offset, withoutErrors = false)
 
@@ -324,7 +327,8 @@ class ChannelRepositoryImpl @Inject constructor(
 
     override fun getChannelsByIds(ids: List<Long>): Flow<List<Channel>> {
         if (ids.isEmpty()) return flowOf(emptyList())
-        return channelDao.getByIds(ids).flatMapLatest { requestedEntities ->
+        // SQLite on Android 7-10 caps bound variables at 999; chunk the IN (...) queries.
+        return observeInChunks(ids.distinct()) { chunk -> channelDao.getByIds(chunk) }.flatMapLatest { requestedEntities ->
             if (requestedEntities.isEmpty()) {
                 return@flatMapLatest flowOf(emptyList())
             }
@@ -334,7 +338,7 @@ class ChannelRepositoryImpl @Inject constructor(
             val entityPoolFlow = if (logicalGroupIds.isEmpty()) {
                 flowOf(requestedEntities)
             } else {
-                channelDao.getByLogicalGroupIds(logicalGroupIds)
+                observeInChunks(logicalGroupIds) { chunk -> channelDao.getByLogicalGroupIds(chunk) }
             }
             combine(
                 flowOf(requestedEntities),
@@ -864,40 +868,10 @@ class ChannelRepositoryImpl @Inject constructor(
         query: String,
         limit: Int
     ): Flow<List<ChannelBrowseEntity>> {
-        val foldedQuery = SearchTextNormalizer.normalize(query)
-        if (foldedQuery.isBlank() || limit <= 0) return flowOf(emptyList())
+        if (SearchTextNormalizer.normalize(query).isBlank() || limit <= 0) return flowOf(emptyList())
 
         return flow {
-            val matches = sortedSetOf(compareBy<ChannelBrowseEntity> { it.name }.thenBy { it.id })
-            var offset = 0
-            while (true) {
-                val page = if (categoryId == ChannelRepository.ALL_CHANNELS_ID) {
-                    channelDao.getByProviderBrowsePageOffset(providerId, SEARCH_FALLBACK_PAGE_SIZE, offset)
-                } else {
-                    channelDao.getByCategoryBrowsePageOffset(
-                        providerId,
-                        categoryId,
-                        SEARCH_FALLBACK_PAGE_SIZE,
-                        offset
-                    )
-                }
-                if (page.isEmpty()) break
-
-                page.forEach { channel ->
-                    val matchesQuery = sequenceOf(channel.name, channel.groupTitle, channel.categoryName)
-                        .filterNotNull()
-                        .any { SearchTextNormalizer.normalize(it).contains(foldedQuery) }
-                    if (matchesQuery) {
-                        matches += channel
-                        if (matches.size > limit) matches.remove(matches.last())
-                    }
-                }
-
-                offset += page.size
-                if (page.size < SEARCH_FALLBACK_PAGE_SIZE) break
-            }
-
-            emit(matches.toList())
+            emit(ChannelSearchFallback.search(channelDao, providerId, categoryId, query, limit, SEARCH_FALLBACK_PAGE_SIZE))
         }
     }
 

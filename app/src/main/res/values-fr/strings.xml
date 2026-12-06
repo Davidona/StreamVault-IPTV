@@ -355,4 +355,6 @@
     <string name="tv_input_setup_choose_source_title">Choisir une source</string>
     <string name="tv_input_setup_source_current">Actuelle</string>
     <string name="tv_input_setup_done">Terminé</string>
+    <string name="external_link_other_provider_named">Cet élément provient de %1$s. Passez à ce fournisseur pour continuer.</string>
+    <string name="external_link_other_provider">Cet élément appartient à un autre fournisseur. Passez à ce fournisseur pour continuer.</string>
 </resources>

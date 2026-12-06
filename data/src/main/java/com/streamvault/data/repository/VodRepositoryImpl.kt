@@ -300,9 +300,9 @@ class VodRepositoryImpl @Inject constructor(
  */
 internal const val MAX_SQL_IN_CLAUSE_IDS = 900
 
-internal fun <T> observeInChunks(
-    ids: List<Long>,
-    query: (List<Long>) -> Flow<List<T>>
+internal fun <K, T> observeInChunks(
+    ids: List<K>,
+    query: (List<K>) -> Flow<List<T>>
 ): Flow<List<T>> {
     if (ids.isEmpty()) return flowOf(emptyList())
     return ids.chunked(MAX_SQL_IN_CLAUSE_IDS)

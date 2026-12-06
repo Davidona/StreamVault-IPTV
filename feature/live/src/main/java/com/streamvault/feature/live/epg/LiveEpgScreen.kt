@@ -125,6 +125,10 @@ import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
 import kotlinx.coroutines.launch
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
@@ -304,49 +308,49 @@ fun LiveEpgScreen(
     }
 
     uiState.pendingRecordingConflict?.let { conflict ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { viewModel.dismissRecordingConflict() },
-            title = {
-                androidx.compose.material3.Text(
-                    text = stringResource(R.string.epg_recording_conflict_title),
-                    color = com.streamvault.core.ui.theme.OnSurface
-                )
-            },
-            text = {
-                val conflictNames = conflict.conflictingItems.joinToString(", ") {
-                    it.programTitle ?: it.channelName
-                }
-                androidx.compose.material3.Text(
-                    text = stringResource(R.string.epg_recording_conflict_body, conflict.programTitle, conflictNames),
-                    color = com.streamvault.core.ui.theme.TextSecondary
-                )
-            },
-            confirmButton = {
-                androidx.compose.material3.TextButton(
-                    onClick = {
-                        notificationPermissionGate.runRecordingAction {
-                            viewModel.forceScheduleRecording()
-                        }
+        val replaceFocusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { replaceFocusRequester.requestFocus() }
+        BrowseVisualStyle {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { viewModel.dismissRecordingConflict() },
+                title = {
+                    androidx.compose.material3.Text(
+                        text = stringResource(R.string.epg_recording_conflict_title),
+                        color = BrowseColors.TextPrimary
+                    )
+                },
+                text = {
+                    val conflictNames = conflict.conflictingItems.joinToString(", ") {
+                        it.programTitle ?: it.channelName
                     }
-                ) {
                     androidx.compose.material3.Text(
-                        text = stringResource(R.string.epg_recording_conflict_replace),
-                        color = com.streamvault.core.ui.theme.Primary
+                        text = stringResource(R.string.epg_recording_conflict_body, conflict.programTitle, conflictNames),
+                        color = BrowseColors.TextSecondary
                     )
-                }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { viewModel.dismissRecordingConflict() }) {
-                    androidx.compose.material3.Text(
-                        text = stringResource(R.string.epg_recording_conflict_cancel),
-                        color = com.streamvault.core.ui.theme.OnSurface
-                    )
-                }
-            },
-            containerColor = com.streamvault.core.ui.theme.SurfaceElevated,
-            titleContentColor = com.streamvault.core.ui.theme.OnSurface,
-            textContentColor = com.streamvault.core.ui.theme.TextSecondary
-        )
+                },
+                confirmButton = {
+                    // The one primary CTA of this dialog; it holds initial focus.
+                    TvPrimaryButton(
+                        onClick = {
+                            notificationPermissionGate.runRecordingAction {
+                                viewModel.forceScheduleRecording()
+                            }
+                        },
+                        modifier = Modifier.focusRequester(replaceFocusRequester)
+                    ) {
+                        Text(text = stringResource(R.string.epg_recording_conflict_replace))
+                    }
+                },
+                dismissButton = {
+                    TvTertiaryButton(onClick = { viewModel.dismissRecordingConflict() }) {
+                        Text(text = stringResource(R.string.epg_recording_conflict_cancel))
+                    }
+                },
+                containerColor = BrowseColors.Surface,
+                titleContentColor = BrowseColors.TextPrimary,
+                textContentColor = BrowseColors.TextSecondary
+            )
+        }
     }
 
     LaunchedEffect(uiState.channels, uiState.programsByChannel) {
@@ -523,11 +527,14 @@ fun LiveEpgScreen(
                 focusedChannel = channel
                 focusedProgram = program
             },
-            onRequestMoreChannels = viewModel::requestMoreChannels
+            onRequestMoreChannels = viewModel::requestMoreChannels,
+            onRequestChannelWindow = viewModel::requestChannelWindow,
+            onVisibleChannelsChanged = viewModel::ensureProgrammesForChannels
         )
     }
 
     if (showCategoryPicker) {
+        val categoryResources = LocalContext.current.resources
         LiveGuideCategoryPickerDialog(
             categories = uiState.categories,
             selectedCategoryId = uiState.selectedCategoryId,
@@ -538,8 +545,8 @@ fun LiveEpgScreen(
                 searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                 clearSearch = stringResource(R.string.epg_clear_search),
                 parentalControl = stringResource(R.string.settings_parental_control),
-                matchesCount = { count -> "$count matches" },
-                channelCount = { count -> if (count == 1) "1 channel" else "$count channels" },
+                matchesCount = { count -> categoryResources.getQuantityString(R.plurals.epg_category_matches_count, count, count) },
+                channelCount = { count -> categoryResources.getQuantityString(R.plurals.epg_category_channel_count, count, count) },
                 jumpNow = stringResource(R.string.epg_jump_now)
             ),
             isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },
@@ -923,7 +930,7 @@ private fun GuideStatusCard(
                     else -> stringResource(R.string.epg_archive_unavailable_hint)
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isArchiveReady) Primary else OnSurfaceDim
+                color = if (isArchiveReady) BrowseColors.TextPrimary else BrowseColors.TextSecondary
             )
             if (isGuideStale) {
                 Text(
@@ -981,7 +988,7 @@ private fun GuideProviderTroubleshootingCard(
             Text(
                 text = channelReason,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (archiveCapability.canBuildReplayCandidate) Primary else OnSurfaceDim
+                color = if (archiveCapability.canBuildReplayCandidate) BrowseColors.TextPrimary else BrowseColors.TextSecondary
             )
             if (isGuideStale) {
                 Text(

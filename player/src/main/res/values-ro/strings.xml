@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">Aprovizionarea DRM a eșuat.</string>
     <string name="player_error_drm_generic">Eroare DRM. Este posibil ca acest conținut să necesite o licență.</string>
     <string name="player_error_no_audio_decoder">Nu există un decodor audio compatibil pentru acest flux (%1$s). Codecul audio nu este acceptat pe acest dispozitiv.</string>
+    <string name="player_error_drm_keys_missing">Lipsesc cheile DRM. Acest flux este criptat și nu poate fi decriptat pe acest dispozitiv.</string>
+    <string name="player_error_no_video_decoder">Nu există un decodor video compatibil pentru acest flux (%1$s). Codecul video nu este acceptat pe acest dispozitiv.</string>
     <string name="player_error_video_stalled">Redarea video s-a blocat. Încercați alt flux.</string>
     <string name="player_error_video_stalled_deferred">Redarea video s-a blocat. Recuperarea automată nu a fost încercată pentru a nu deschide o altă conexiune la furnizor.</string>
     <string name="player_error_video_stalled_device">Redarea video s-a blocat pe acest dispozitiv. Încercați alt flux sau deschideți diagnosticarea.</string>

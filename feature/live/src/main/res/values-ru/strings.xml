@@ -425,4 +425,17 @@
     <string name="live_sports_session_stage">Этап %1$d</string>
     <string name="live_sports_session_group_stage">Групповой этап</string>
     <string name="live_epg_playlist_source_name">Телегид плейлиста %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d совпадение</item>
+        <item quantity="few">%1$d совпадения</item>
+        <item quantity="many">%1$d совпадений</item>
+        <item quantity="other">%1$d совпадения</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d канал</item>
+        <item quantity="few">%1$d канала</item>
+        <item quantity="many">%1$d каналов</item>
+        <item quantity="other">%1$d канала</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Запись конфликтует с существующей записью</string>
 </resources>

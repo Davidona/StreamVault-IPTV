@@ -109,51 +109,46 @@ fun PlayerNoticeBanner(
     modifier: Modifier = Modifier
 ) {
     if (notice == null) return
-
-    val (containerColor, focusedContainerColor) = when {
-        notice.isRetryNotice || notice.recoveryType == PlayerRecoveryType.NETWORK || notice.recoveryType == PlayerRecoveryType.CATCH_UP ->
-            Color(0xCC17314E) to Color(0xFF214C78)
-        notice.recoveryType == PlayerRecoveryType.SOURCE ||
-            notice.recoveryType == PlayerRecoveryType.BUFFER_TIMEOUT ||
-            notice.recoveryType == PlayerRecoveryType.DECODER ->
-            Color(0xCC4A3314) to Color(0xFF6D4A19)
-        notice.recoveryType == PlayerRecoveryType.DRM ->
-            Color(0xCC5B1F1F) to Color(0xFFE45757)
-        else -> SurfaceElevated.copy(alpha = 0.96f) to SurfaceHighlight
-    }
+    val spacing = LocalAppSpacing.current
 
     Box(
         modifier = modifier,
         contentAlignment = Alignment.TopCenter
     ) {
+        // Opaque themed panel limited to the text region, so the notice never sits directly on video.
         Column(
             modifier = Modifier
                 .widthIn(max = 760.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(containerColor)
-                .padding(horizontal = 18.dp, vertical = 12.dp)
+                .clip(BrowseShapes.Control)
+                .background(AppColors.Surface)
+                .padding(horizontal = spacing.lg, vertical = spacing.sm)
+                .focusGroup()
         ) {
             Text(
                 text = notice.message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White
+                color = AppColors.TextPrimary,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis
             )
             if (notice.actions.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(modifier = Modifier.height(spacing.sm))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     notice.actions.forEach { action ->
-                        TvClickableSurface(
+                        TvButton(
                             onClick = { onAction(action) },
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                            colors = ClickableSurfaceDefaults.colors(
-                                containerColor = Color.White.copy(alpha = 0.12f),
-                                focusedContainerColor = focusedContainerColor
-                            )
+                            shape = ButtonDefaults.shape(BrowseShapes.Control),
+                            colors = secondaryButtonColors(),
+                            border = focusRingButtonBorder(BrowseShapes.Control),
+                            scale = ButtonDefaults.scale(focusedScale = 1.035f)
                         ) {
                             Text(
                                 text = playerNoticeActionLabel(action),
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -1676,6 +1671,7 @@ private fun playerNoticeActionLabel(action: PlayerNoticeAction): String =
         PlayerNoticeAction.LAST_CHANNEL -> stringResource(R.string.player_last_channel_action)
         PlayerNoticeAction.ALTERNATE_STREAM -> stringResource(R.string.player_try_alternate_stream)
         PlayerNoticeAction.OPEN_GUIDE -> stringResource(R.string.player_open_guide_action)
+        PlayerNoticeAction.ALLOW_EXACT_ALARMS -> stringResource(R.string.player_allow_exact_alarms_action)
     }
 
 @Composable

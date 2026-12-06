@@ -424,4 +424,13 @@
     <string name="live_sports_session_stage">Yugto %1$d</string>
     <string name="live_sports_session_group_stage">Yugto ng Grupo</string>
     <string name="live_epg_playlist_source_name">Gabay ng playlist %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d tugma</item>
+        <item quantity="other">%1$d tugma</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channel</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Nagbabanggaan ang recording sa isang umiiral na recording</string>
 </resources>

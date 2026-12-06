@@ -411,7 +411,7 @@ internal class SettingsProviderActions(
             when (val result = providerRepository.deleteProvider(providerId) { progress ->
                 uiState.update {
                     it.copy(
-                        deleteProviderProgressMessage = progress.message,
+                        deleteProviderProgressMessage = deleteProgressText(appContext, progress),
                         deleteProviderProgressFraction = progress.fraction
                     )
                 }
@@ -446,6 +446,25 @@ internal class SettingsProviderActions(
                 Result.Loading -> Unit
             }
         }
+    }
+}
+
+private fun deleteProgressText(
+    ctx: Context,
+    progress: com.streamvault.domain.repository.ProviderDeleteProgress
+): String {
+    return when (progress.step) {
+        com.streamvault.domain.repository.ProviderDeleteStep.PREPARING -> ctx.getString(R.string.settings_msg_delete_preparing)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_GUIDE_ENTRIES -> ctx.getString(R.string.settings_msg_delete_removing_guide, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_CHANNELS -> ctx.getString(R.string.settings_msg_delete_removing_channels, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_MOVIES -> ctx.getString(R.string.settings_msg_delete_removing_movies, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_SERIES -> ctx.getString(R.string.settings_msg_delete_removing_series, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_PROVIDER_RECORD -> ctx.getString(R.string.settings_msg_delete_removing_record)
+        com.streamvault.domain.repository.ProviderDeleteStep.LIBRARY_REMOVED -> ctx.getString(R.string.settings_msg_delete_library_removed)
+        com.streamvault.domain.repository.ProviderDeleteStep.FINALIZING_CLEANUP -> ctx.getString(R.string.settings_msg_delete_finalizing)
+        com.streamvault.domain.repository.ProviderDeleteStep.DELETED_CLEANUP_CONTINUES -> ctx.getString(R.string.settings_msg_provider_library_deleted_cleanup)
+        com.streamvault.domain.repository.ProviderDeleteStep.DELETED_CLEANUP_PENDING -> ctx.getString(R.string.settings_msg_delete_cleanup_pending)
+        null -> ctx.getString(R.string.settings_msg_delete_preparing)
     }
 }
 

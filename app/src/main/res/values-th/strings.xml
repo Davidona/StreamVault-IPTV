@@ -396,4 +396,6 @@
     <string name="tv_input_setup_choose_source_title">เลือกแหล่งที่มา</string>
     <string name="tv_input_setup_source_current">ปัจจุบัน</string>
     <string name="tv_input_setup_done">เสร็จสิ้น</string>
+    <string name="external_link_other_provider_named">รายการนี้มาจาก %1$s สลับไปยังผู้ให้บริการนั้นเพื่อดำเนินการต่อ</string>
+    <string name="external_link_other_provider">รายการนี้เป็นของผู้ให้บริการรายอื่น สลับไปยังผู้ให้บริการนั้นเพื่อดำเนินการต่อ</string>
 </resources>

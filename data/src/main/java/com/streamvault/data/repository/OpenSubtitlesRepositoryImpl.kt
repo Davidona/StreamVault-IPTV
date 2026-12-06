@@ -88,19 +88,30 @@ class OpenSubtitlesRepositoryImpl @Inject constructor(
         seasonNumber: Int?,
         episodeNumber: Int?,
         language: String?,
-    ): Result<List<ExternalSubtitle>> = try {
-        val queries = subtitleSearchQueries(contentType, title, year, tmdbId, parentTmdbId, seasonNumber, episodeNumber, language)
-        var result: Result<List<ExternalSubtitle>> = Result.success(emptyList())
-        for (query in queries) {
-            result = requestWithOptionalSession { session ->
-                api.search(query, session?.token, session?.baseUrl ?: OPENSUBTITLES_DEFAULT_BASE_HOST)
-            }.map { subtitles -> subtitles.mapNotNull(::mapSubtitle) }
-            if (result !is Result.Success || result.data.isNotEmpty()) break
+    ): Result<List<ExternalSubtitle>> {
+        return try {
+            val queries = subtitleSearchQueries(contentType, title, year, tmdbId, parentTmdbId, seasonNumber, episodeNumber, language)
+            var firstError: Result.Error? = null
+            var anyQuerySucceeded = queries.isEmpty()
+            for (query in queries) {
+                val result = requestWithOptionalSession { session ->
+                    api.search(query, session?.token, session?.baseUrl ?: OPENSUBTITLES_DEFAULT_BASE_HOST)
+                }.map { subtitles -> subtitles.mapNotNull(::mapSubtitle) }
+                when (result) {
+                    is Result.Success -> {
+                        if (result.data.isNotEmpty()) return result
+                        anyQuerySucceeded = true
+                    }
+                    // A failed query (e.g. the TMDb-id lookup) must not hide the title-based fallbacks.
+                    is Result.Error -> if (firstError == null) firstError = result
+                    is Result.Loading -> Unit
+                }
+            }
+            if (anyQuerySucceeded) Result.success(emptyList()) else firstError ?: Result.success(emptyList())
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Result.error("OpenSubtitles search failed: ${e.message}", e)
         }
-        result
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.error("OpenSubtitles search failed: ${e.message}", e)
     }
 
     override suspend fun languages(): Result<List<ExternalSubtitleLanguage>> {

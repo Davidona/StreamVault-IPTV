@@ -55,9 +55,13 @@ class SearchRepositoryImplTest {
     )
 
     @Test
-    fun `empty unified FTS result does not trigger legacy LIKE fallback`() = runTest {
+    fun `empty unified FTS result falls back to the bounded section searches`() = runTest {
         whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
             .thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.searchChannels(PROVIDER_ID, "missing"))
+            .thenReturn(flowOf(listOf(Channel(id = 7L, name = "Substring missing match"))))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "missing")).thenReturn(flowOf(emptyList()))
+        whenever(seriesRepository.searchSeries(PROVIDER_ID, "missing")).thenReturn(flowOf(emptyList()))
 
         val result = repository.searchContent(
             providerId = PROVIDER_ID,
@@ -68,12 +72,10 @@ class SearchRepositoryImplTest {
             maxResultsPerSection = LIMIT
         ).first()
 
-        assertThat(result.channels).isEmpty()
+        assertThat(result.channels.map { it.id }).containsExactly(7L)
         assertThat(result.movies).isEmpty()
         assertThat(result.series).isEmpty()
-        verify(channelRepository, never()).searchChannels(any(), any())
-        verify(movieRepository, never()).searchMovies(any(), any())
-        verify(seriesRepository, never()).searchSeries(any(), any())
+        verify(channelRepository).searchChannels(PROVIDER_ID, "missing")
     }
 
     @Test
@@ -142,6 +144,9 @@ class SearchRepositoryImplTest {
     fun `unified search uses the case-insensitive DAO path for mixed-case navbar queries`() = runTest {
         whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT)))
             .thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.searchChannels(PROVIDER_ID, "NeWs")).thenReturn(flowOf(emptyList()))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "NeWs")).thenReturn(flowOf(emptyList()))
+        whenever(seriesRepository.searchSeries(PROVIDER_ID, "NeWs")).thenReturn(flowOf(emptyList()))
 
         repository.searchContent(
             providerId = PROVIDER_ID,
@@ -160,9 +165,6 @@ class SearchRepositoryImplTest {
             limitPerSection = eq(LIMIT),
             vodLimitPerSection = eq(LIMIT)
         )
-        verify(channelRepository, never()).searchChannels(any(), any())
-        verify(movieRepository, never()).searchMovies(any(), any())
-        verify(seriesRepository, never()).searchSeries(any(), any())
     }
 
     @Test

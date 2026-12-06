@@ -1351,15 +1351,16 @@ class SeriesRepositoryImplTest {
         whenever(seriesDao.search(eq(7L), any(), any())).thenReturn(
             flow { throw SQLiteException("malformed MATCH expression") }
         )
-        whenever(seriesDao.getByProviderPage(eq(7L), any(), any())).thenReturn(
-            flowOf(
-                listOf(
-                    SeriesBrowseEntity(
-                        id = 15L,
-                        seriesId = 1500L,
-                        name = "Drama House",
-                        providerId = 7L
-                    )
+        whenever(seriesDao.getSearchCandidatesByProviderAfter(eq(7L), any(), any())).thenReturn(
+            listOf(com.streamvault.data.local.dao.SeriesSearchCandidate(id = 15L, name = "Drama House"))
+        )
+        whenever(seriesDao.getBrowseByIds(eq(7L), any())).thenReturn(
+            listOf(
+                SeriesBrowseEntity(
+                    id = 15L,
+                    seriesId = 1500L,
+                    name = "Drama House",
+                    providerId = 7L
                 )
             )
         )

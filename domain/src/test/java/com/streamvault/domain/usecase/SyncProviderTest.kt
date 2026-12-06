@@ -17,6 +17,7 @@ import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.domain.model.StalkerTransportGrant
 import com.streamvault.domain.model.SyncState
+import com.streamvault.domain.provider.ProviderSetupProgress
 import com.streamvault.domain.repository.ProviderDeleteProgress
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.ProviderSetupRequest
@@ -126,7 +127,7 @@ private class FakeSyncProviderRepository(
 
     override suspend fun setupProvider(
         request: ProviderSetupRequest,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         onCode: ((String) -> Unit)?
     ): Result<Provider> = error("Not used in test")
 
@@ -142,7 +143,7 @@ private class FakeSyncProviderRepository(
         xtreamLiveSyncMode: ProviderXtreamLiveSyncMode,
         guideSourcePolicy: GuideSourcePolicy,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         id: Long?
     ): Result<Provider> = error("Not used in test")
 
@@ -155,7 +156,7 @@ private class FakeSyncProviderRepository(
         m3uVodClassificationEnabled: Boolean,
         guideSourcePolicy: GuideSourcePolicy,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         id: Long?
     ): Result<Provider> = error("Not used in test")
 
@@ -185,7 +186,7 @@ private class FakeSyncProviderRepository(
         catalogMode: StalkerCatalogMode,
         guideSourcePolicy: GuideSourcePolicy,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         id: Long?
     ): Result<Provider> = error("Not used in test")
 
@@ -194,7 +195,7 @@ private class FakeSyncProviderRepository(
         username: String,
         password: String,
         name: String,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         id: Long?
     ): Result<Provider> = error("Not used in test")
 
@@ -202,7 +203,7 @@ private class FakeSyncProviderRepository(
         serverUrl: String,
         name: String,
         onCode: ((String) -> Unit)?,
-        onProgress: ((String) -> Unit)?,
+        onProgress: ((ProviderSetupProgress) -> Unit)?,
         id: Long?
     ): Result<Provider> = error("Not used in test")
 

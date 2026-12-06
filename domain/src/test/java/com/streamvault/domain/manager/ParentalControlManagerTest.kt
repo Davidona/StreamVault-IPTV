@@ -46,6 +46,33 @@ class ParentalControlManagerTest {
     }
 
     @Test
+    fun `unlockCategories unlocks the whole set at once`() {
+        manager.unlockCategories(1L, setOf(100L, 200L, 300L))
+
+        assertThat(manager.isCategoryUnlocked(1L, 100L)).isTrue()
+        assertThat(manager.isCategoryUnlocked(1L, 200L)).isTrue()
+        assertThat(manager.isCategoryUnlocked(1L, 300L)).isTrue()
+        assertThat(manager.isCategoryUnlocked(2L, 100L)).isFalse()
+    }
+
+    @Test
+    fun `unlockCategories replaces the provider slot with the whole set`() {
+        manager.unlockCategory(1L, 50L)
+        manager.unlockCategories(1L, setOf(100L, 200L))
+
+        assertThat(manager.isCategoryUnlocked(1L, 50L)).isFalse()
+        assertThat(manager.unlockedCategoriesByProvider.value[1L]).containsExactly(100L, 200L)
+    }
+
+    @Test
+    fun `unlockCategories with empty set keeps existing unlocks`() {
+        manager.unlockCategory(1L, 50L)
+        manager.unlockCategories(1L, emptySet())
+
+        assertThat(manager.isCategoryUnlocked(1L, 50L)).isTrue()
+    }
+
+    @Test
     fun `clearUnlockedCategories with provider clears that provider only`() {
         manager.unlockCategory(1L, 100L)
         manager.unlockCategory(2L, 200L)

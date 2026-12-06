@@ -1,6 +1,9 @@
 package com.streamvault.feature.provider.setup
 
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.selectableFocusBorder
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -44,12 +47,12 @@ internal fun SourceTypeSelectorPanel(
             Text(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_shell_subtitle),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             Text(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_source_type_label),
                 style = MaterialTheme.typography.labelSmall,
-                color = TextTertiary
+                color = TextSecondary
             )
             if (!isEditing || sourceType == SourceType.XTREAM) {
                 SourceTypeCard(
@@ -108,12 +111,12 @@ internal fun SourceTypeSelectorPanel(
             Text(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_info_manage_title),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             Text(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_info_manage_body),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim.copy(alpha = 0.55f)
+                color = TextSecondary
             )
         }
     }
@@ -132,13 +135,15 @@ internal fun SourceTypeCard(
         modifier = Modifier.fillMaxWidth().mouseClickable(enabled = enabled, onClick = onClick),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor  = if (selected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.28f) else SurfaceHighlight
+            containerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
+            focusedContainerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceAccent,
+            contentColor = optionInk(selected),
+            focusedContentColor = optionInk(selected),
+            disabledContainerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
+            disabledContentColor = optionInk(selected),
         ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, if (selected) Primary.copy(alpha = 0.5f) else SurfaceHighlight)),
-            focusedBorder = Border(BorderStroke(2.dp, FocusBorder))
-        )
+        // No stroke at rest: the selected card is a tonal fill plus a check mark; the ring is focus only.
+        border = selectableFocusBorder(RoundedCornerShape(10.dp))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -151,10 +156,12 @@ internal fun SourceTypeCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (selected) Primary else TextPrimary
+                    color = optionInk(selected),
+                    modifier = Modifier.weight(1f)
                 )
+                if (selected) SelectedCheckIcon()
             }
-            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim, maxLines = 2)
+            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = optionInkDim(selected), maxLines = 2)
         }
     }
 }

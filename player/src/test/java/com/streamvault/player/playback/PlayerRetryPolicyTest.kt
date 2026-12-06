@@ -658,4 +658,21 @@ class PlayerRetryPolicyTest {
             errorCount
         )
     }
+
+    @Test
+    fun `ready then fail cycles exhaust the whole-source retry budget`() {
+        val policy = PlayerRetryPolicy(
+            streamContext = liveContext,
+            playbackStarted = { true }
+        )
+        val error = androidx.media3.common.PlaybackException(
+            "net", java.net.SocketTimeoutException(), androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+        )
+        var attempt = 0
+        // Each cycle reaches READY for only 2s, which must not reset the counter.
+        attempt = resolveRetryAttemptAfterStablePlayback(resolveNextAppSourceRetryAttempt(attempt), 2_000L)
+        org.junit.Assert.assertTrue(policy.shouldRetryWholeSource(error, true, attempt))
+        attempt = resolveRetryAttemptAfterStablePlayback(resolveNextAppSourceRetryAttempt(attempt), 2_000L)
+        org.junit.Assert.assertFalse(policy.shouldRetryWholeSource(error, true, attempt))
+    }
 }

@@ -424,4 +424,15 @@
     <string name="live_sports_session_stage">Etapa %1$d</string>
     <string name="live_sports_session_group_stage">Faza grupelor</string>
     <string name="live_epg_playlist_source_name">Ghid din listă %1$d</string>
+    <plurals name="epg_category_matches_count">
+        <item quantity="one">%1$d rezultat</item>
+        <item quantity="few">%1$d rezultate</item>
+        <item quantity="other">%1$d de rezultate</item>
+    </plurals>
+    <plurals name="epg_category_channel_count">
+        <item quantity="one">%1$d canal</item>
+        <item quantity="few">%1$d canale</item>
+        <item quantity="other">%1$d de canale</item>
+    </plurals>
+    <string name="epg_recording_conflict_notice">Înregistrarea intră în conflict cu o înregistrare existentă</string>
 </resources>

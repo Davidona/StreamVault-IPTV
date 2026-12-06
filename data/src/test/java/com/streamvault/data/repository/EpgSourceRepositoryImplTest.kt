@@ -16,6 +16,7 @@ import com.streamvault.data.local.entity.EpgChannelEntity
 import com.streamvault.data.local.entity.EpgProgrammeEntity
 import com.streamvault.data.local.entity.EpgSourceEntity
 import com.streamvault.data.local.entity.ProviderEpgSourceEntity
+import com.streamvault.data.parser.XmltvChannel
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.parser.XmltvIngestionLimits
 import com.streamvault.data.parser.XmltvLimitExceeded
@@ -339,6 +340,61 @@ class EpgSourceRepositoryImplTest {
         val synthesized = channelCaptor.firstValue.single()
         assertThat(synthesized.xmltvChannelId).isEqualTo("channel-1")
         assertThat(synthesized.epgSourceId).isEqualTo(-10L)
+    }
+
+    @Test
+    fun `refreshSource writes every epg_channels batch inside a transaction and batches 2000 rows`() = runTest {
+        val source = EpgSourceEntity(id = 10L, name = "Primary", url = "content://epg/source.xml")
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream(byteArrayOf(1)))
+        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
+        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
+        var depth = 0
+        val channelInsertDepths = mutableListOf<Int>()
+        val channelBatchSizes = mutableListOf<Int>()
+        val tracking = object : DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T {
+                depth++
+                try {
+                    return block()
+                } finally {
+                    depth--
+                }
+            }
+        }
+        doAnswer { invocation ->
+            channelInsertDepths += depth
+            channelBatchSizes += invocation.getArgument<List<EpgChannelEntity>>(0).size
+            Unit
+        }.whenever(epgChannelDao).insertAll(any())
+        doAnswer { invocation ->
+            val onChannel = invocation.getArgument<suspend (XmltvChannel) -> Unit>(2)
+            val onProgramme = invocation.getArgument<suspend (XmltvProgramme) -> Unit>(3)
+            runBlocking {
+                repeat(4_001) { onChannel(XmltvChannel(id = "c$it", displayName = "Channel $it")) }
+                onProgramme(XmltvProgramme(channelId = "c0", title = "News", startTime = 1L, endTime = 2L))
+            }
+            Unit
+        }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any())
+        val trackedRepository = EpgSourceRepositoryImpl(
+            context = context,
+            epgSourceDao = epgSourceDao,
+            providerEpgSourceDao = providerEpgSourceDao,
+            channelEpgMappingDao = channelEpgMappingDao,
+            epgChannelDao = epgChannelDao,
+            epgProgrammeDao = epgProgrammeDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClient,
+            resolutionEngine = resolutionEngine,
+            preferencesRepository = preferencesRepository,
+            transactionRunner = tracking
+        )
+
+        val result = trackedRepository.refreshSource(10L)
+
+        assertThat(result is Result.Success).isTrue()
+        assertThat(channelBatchSizes).containsExactly(2_000, 2_000, 1).inOrder()
+        assertThat(channelInsertDepths.all { it > 0 }).isTrue()
     }
 
     @Test

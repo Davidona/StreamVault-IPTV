@@ -420,6 +420,38 @@ class EpgResolutionEngine @Inject constructor(
         }
     }
 
+    /**
+     * External-guide programmes in the window whose title or description contains [query], keyed by the
+     * internal channel id they are mapped to. Returns nothing when the provider's guide policy excludes
+     * external guides. [channelIds] limits the search to a guide category; null searches every mapped channel.
+     */
+    suspend fun searchResolvedProgrammes(
+        providerId: Long,
+        query: String,
+        startTime: Long,
+        endTime: Long,
+        channelIds: List<Long>?,
+        limit: Int
+    ): Map<Long, List<Program>> = withContext(Dispatchers.IO) {
+        val trimmed = query.trim()
+        if (trimmed.length < 2 || limit <= 0) return@withContext emptyMap()
+        val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
+        if (!allowsExternalMappings(guideSourcePolicy)) return@withContext emptyMap()
+        val pattern = "%" + trimmed.escapeLike() + "%"
+        val rows = when {
+            channelIds == null -> epgProgrammeDao.searchMappedProgrammes(providerId, pattern, startTime, endTime, limit)
+            channelIds.isEmpty() -> emptyList()
+            else -> channelIds.distinct().chunked(500).flatMap { chunk ->
+                epgProgrammeDao.searchMappedProgrammesForChannels(providerId, chunk, pattern, startTime, endTime, limit)
+            }.sortedBy { it.programme.startTime }.take(limit)
+        }
+        rows.groupBy({ it.providerChannelId }, { it.programme.toDomainProgram(providerId) })
+            .mapValues { (_, programs) -> programs.sortedBy { it.startTime } }
+    }
+
+    private fun String.escapeLike(): String =
+        replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
     private fun allowsExternalMappings(policy: GuideSourcePolicy): Boolean =
         policy == GuideSourcePolicy.AUTO || policy == GuideSourcePolicy.EXTERNAL_ONLY
 

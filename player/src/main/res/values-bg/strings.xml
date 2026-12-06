@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">DRM провизирането не бе успешно.</string>
     <string name="player_error_drm_generic">DRM грешка. Това съдържание може да изисква лиценз.</string>
     <string name="player_error_no_audio_decoder">Няма съвместим аудио декодер за този поток (%1$s). Аудио кодекът не се поддържа на това устройство.</string>
+    <string name="player_error_drm_keys_missing">Липсват DRM ключове. Този поток е криптиран и не може да бъде декриптиран на това устройство.</string>
+    <string name="player_error_no_video_decoder">Няма съвместим видео декодер за този поток (%1$s). Видео кодекът не се поддържа на това устройство.</string>
     <string name="player_error_video_stalled">Възпроизвеждането на видеото спря. Опитайте друг поток.</string>
     <string name="player_error_video_stalled_deferred">Възпроизвеждането на видеото спря. Не е направен опит за автоматично възстановяване, за да не се отваря още една връзка към доставчика.</string>
     <string name="player_error_video_stalled_device">Възпроизвеждането на видеото спря на това устройство. Опитайте друг поток или отворете диагностиката.</string>

@@ -10,11 +10,27 @@ import kotlinx.coroutines.launch
 private const val AUTO_PLAY_MIN_WATCHED_MS = 5_000L
 private const val AUTO_PLAY_COUNTDOWN_SECONDS = 10
 
+internal data class DeferredAutoPlay(val episode: Episode, val requestVersion: Long)
+
+/**
+ * Duration to record when an item ends. VOD served without a duration (progressive TS, chunked
+ * HTTP) reports <= 0 / C.TIME_UNSET; the end position is then the best available length.
+ * Returns null when neither is usable, so nothing is recorded.
+ */
+internal fun resolveCompletionDurationMs(durationMs: Long, positionMs: Long): Long? = when {
+    durationMs > 0L -> durationMs
+    positionMs > 0L -> positionMs
+    else -> null
+}
+
 internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
-    val durationMs = playerEngine.duration.value
+    // Live channels never end and must not get watched state or a resume point.
+    if (currentContentType == ContentType.LIVE) return
+    val position = playerEngine.currentPosition.value
+    val durationMs = resolveCompletionDurationMs(playerEngine.duration.value, position) ?: return
     if (currentStremioPlaybackReference != null) {
         val history = buildStremioPlaybackHistorySnapshot(
-            positionMs = durationMs.coerceAtLeast(playerEngine.currentPosition.value),
+            positionMs = durationMs.coerceAtLeast(position),
             durationMs = durationMs,
             watched = true
         ) ?: return
@@ -25,7 +41,7 @@ internal suspend fun PlayerViewModel.persistPlaybackCompletion() {
         return
     }
     val completedHistory = buildPlaybackHistorySnapshot(
-        positionMs = durationMs.coerceAtLeast(playerEngine.currentPosition.value),
+        positionMs = durationMs.coerceAtLeast(position),
         durationMs = durationMs
     ) ?: return
     val result = playbackHistoryCoordinator.markAsWatched(completedHistory)
@@ -99,6 +115,7 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
 
 internal fun PlayerViewModel.startAutoPlayCountdown(episode: Episode) {
     autoPlayCountdownJob?.cancel()
+    val requestVersion = prepareRequestVersion
     autoPlayCountdownJob = playbackSessionScope()?.launch {
         for (remaining in AUTO_PLAY_COUNTDOWN_SECONDS downTo 1) {
             _autoPlayCountdown.value = AutoPlayCountdownUiState(
@@ -108,11 +125,17 @@ internal fun PlayerViewModel.startAutoPlayCountdown(episode: Episode) {
             delay(1_000L)
         }
         _autoPlayCountdown.value = null
+        if (!isAppInForeground) {
+            // Never start the next episode behind the Home screen; onAppForegrounded re-arms it.
+            deferredAutoPlay = DeferredAutoPlay(episode, requestVersion)
+            return@launch
+        }
         playEpisode(episode, showResumePrompt = false)
     }
 }
 
 fun PlayerViewModel.cancelAutoPlay() {
+    deferredAutoPlay = null
     autoPlayCountdownJob?.cancel()
     autoPlayCountdownJob = null
     _autoPlayCountdown.value = null

@@ -343,4 +343,6 @@
     <string name="tv_input_setup_choose_source_title">Выберите источник</string>
     <string name="tv_input_setup_source_current">Текущий</string>
     <string name="tv_input_setup_done">Готово</string>
+    <string name="external_link_other_provider_named">Этот элемент принадлежит поставщику %1$s. Переключитесь на него, чтобы продолжить.</string>
+    <string name="external_link_other_provider">Этот элемент принадлежит другому поставщику. Переключитесь на него, чтобы продолжить.</string>
 </resources>

@@ -419,7 +419,7 @@ class SettingsDriveBackupActions(
                         driveIsBusy = false,
                         driveBackupOptions = emptyList(),
                         pendingDriveCredentials = null,
-                        userMessage = appContext.getString(R.string.settings_drive_msg_import_failed, inspectResult.message)
+                        userMessage = appContext.getString(R.string.settings_drive_msg_import_failed, BackupImportMessages.issue(appContext, inspectResult.issue))
                     )
                 }
             }

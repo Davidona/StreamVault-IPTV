@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">Kayıt erken durdu: %1$s</string>
     <string name="recording_time_limit_body_kept">Arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı. Şu ana kadar kaydedilen bölüm saklandı.</string>
     <string name="recording_time_limit_body_empty">Henüz hiçbir şey kaydedilmeden arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı.</string>
+    <string name="sync_notification_channel_name">Arka planda eşitleme</string>
+    <string name="sync_notification_catalog_title">Kanallar ve oynatma listeleri güncelleniyor</string>
+    <string name="sync_notification_guide_title">TV rehberi güncelleniyor</string>
 </resources>

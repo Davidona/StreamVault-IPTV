@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
@@ -40,6 +42,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
@@ -48,6 +51,9 @@ import com.streamvault.feature.catalog.R
 
 private val detailPanelShape = RoundedCornerShape(20.dp)
 private val detailControlShape = RoundedCornerShape(11.dp)
+
+/** Minimum touch target for phone layouts (AGENTS.md rule 20). */
+internal val DetailMinTouchTarget = 48.dp
 
 @Composable
 fun DetailInfoPanel(
@@ -106,9 +112,10 @@ fun DetailActionButton(
     icon: ImageVector? = if (primary) Icons.Default.PlayArrow else null,
     compact: Boolean = false
 ) {
+    val spacing = LocalAppSpacing.current
     TvButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = DetailMinTouchTarget),
         enabled = enabled,
         shape = ButtonDefaults.shape(shape = detailControlShape),
         // A focused primary stays filled brand; the ring and scale carry focus.
@@ -123,20 +130,21 @@ fun DetailActionButton(
             secondaryButtonColors()
         },
         border = focusRingButtonBorder(detailControlShape),
-        scale = ButtonDefaults.scale(focusedScale = 1f),
+        // The primary keeps its brand fill when focused, so scale (with the ring) marks focus; secondaries brighten instead.
+        scale = ButtonDefaults.scale(focusedScale = if (primary) BrowseFocusSpec.FocusedScale else 1f),
         contentPadding = PaddingValues(
-            horizontal = if (compact) 12.dp else 18.dp,
-            vertical = if (compact) 8.dp else 11.dp
+            horizontal = if (compact) spacing.sm else spacing.md,
+            vertical = if (compact) spacing.xs else spacing.sm
         )
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(spacing.xs))
         }
+        // 14sp: the smallest size allowed for text read on TV (rule 20).
         Text(
             label,
-            style = if (compact) MaterialTheme.typography.labelMedium
-            else MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold
         )
     }
@@ -246,9 +254,10 @@ fun DetailVariantButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val spacing = LocalAppSpacing.current
     TvButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = DetailMinTouchTarget),
         shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
         colors = ButtonDefaults.colors(
             containerColor = if (selected) AppColors.SelectedContainer else AppColors.ControlContainer,
@@ -258,8 +267,14 @@ fun DetailVariantButton(
         ),
         border = focusRingButtonBorder(BrowseShapes.Control)
     ) {
+        // Selection is also shown by a check mark and weight, never by the container colour alone.
+        if (selected) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(spacing.md))
+            Spacer(Modifier.width(spacing.xs))
+        }
         Text(
             text = label,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

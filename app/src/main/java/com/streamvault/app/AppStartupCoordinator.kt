@@ -98,6 +98,7 @@ internal class AppStartupCoordinator internal constructor(
             },
             providerTask("tv-input-catalog-refresh", tvInputChannelSyncManager) {
                 it.refreshTvInputCatalog()
+                it.startObservingVisibilityChanges()
             }
         ),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),

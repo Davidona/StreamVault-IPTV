@@ -10,7 +10,11 @@ import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 /**
  * Parental filter for the system TV surfaces (Live Channels / TV input, Watch Next and the
@@ -21,6 +25,7 @@ import kotlinx.coroutines.flow.first
 open class TvSurfaceParentalGate @Inject constructor(
     private val preferences: PreferencesRepository,
     private val categories: CategoryRepository,
+    private val channels: com.streamvault.domain.repository.ChannelRepository,
     private val movies: MovieRepository,
     private val series: SeriesRepository
 ) {
@@ -30,6 +35,32 @@ open class TvSurfaceParentalGate @Inject constructor(
         val rules = loadRules(providerId)
         return channels.filter { rules.allowsChannel(it) }
     }
+
+    /**
+     * Everything that decides whether a live channel may be published to the TV input. Emits
+     * only when one of those inputs actually changes, so callers can republish on hide/lock edits.
+     */
+    open fun channelVisibility(providerId: Long): Flow<ChannelVisibility> = combine(
+        preferences.parentalControlLevel,
+        preferences.getHiddenChannelIds(providerId),
+        preferences.getHiddenCategoryIds(providerId, ContentType.LIVE),
+        categories.getCategories(providerId).map { all ->
+            all.filter { it.type == ContentType.LIVE && (it.isAdult || it.isUserProtected) }
+                .map { it.id }
+                .toSet()
+        },
+        channels.observeProtectedChannelIds(providerId)
+    ) { level, hiddenChannels, hiddenCategories, lockedCategories, protectedChannels ->
+        ChannelVisibility(level, hiddenChannels, hiddenCategories, lockedCategories, protectedChannels)
+    }.distinctUntilChanged()
+
+    data class ChannelVisibility(
+        val parentalLevel: Int,
+        val hiddenChannelIds: Set<Long>,
+        val hiddenLiveCategoryIds: Set<Long>,
+        val lockedLiveCategoryIds: Set<Long>,
+        val protectedChannelIds: Set<Long>
+    )
 
     open suspend fun allowsChannel(channel: Channel): Boolean =
         loadRules(channel.providerId).allowsChannel(channel)

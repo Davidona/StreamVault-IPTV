@@ -1,6 +1,5 @@
 package com.streamvault.feature.provider.setup
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,16 +10,15 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.design.selectableSurfaceColors
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
@@ -49,19 +47,8 @@ internal fun XtreamLiveSyncModeOptionRow(
             .fillMaxWidth()
             .mouseClickable(onClick = onSelect),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-        ),
+        colors = selectableSurfaceColors(selected),
+        border = selectableFocusBorder(RoundedCornerShape(10.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Row(
@@ -77,12 +64,12 @@ internal fun XtreamLiveSyncModeOptionRow(
                 Text(
                     text = androidx.compose.ui.res.stringResource(titleRes),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = optionInk(selected)
                 )
                 Text(
                     text = androidx.compose.ui.res.stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = optionInkDim(selected)
                 )
             }
         }
@@ -113,19 +100,8 @@ internal fun StalkerAuthModeOptionRow(
             .fillMaxWidth()
             .mouseClickable(onClick = onSelect),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-        ),
+        colors = selectableSurfaceColors(selected),
+        border = selectableFocusBorder(RoundedCornerShape(10.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Row(
@@ -141,12 +117,12 @@ internal fun StalkerAuthModeOptionRow(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = optionInk(selected)
                 )
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = optionInkDim(selected)
                 )
             }
         }
@@ -188,19 +164,8 @@ internal fun EpgSyncModeOptionRow(
             .fillMaxWidth()
             .mouseClickable(onClick = onSelect),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-        ),
+        colors = selectableSurfaceColors(selected),
+        border = selectableFocusBorder(RoundedCornerShape(10.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Row(
@@ -216,12 +181,12 @@ internal fun EpgSyncModeOptionRow(
                 Text(
                     text = androidx.compose.ui.res.stringResource(titleRes),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = optionInk(selected)
                 )
                 Text(
                     text = androidx.compose.ui.res.stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = optionInkDim(selected)
                 )
             }
         }
@@ -291,19 +256,8 @@ internal fun PolicyOptionRow(
             .fillMaxWidth()
             .mouseClickable(onClick = onSelect),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.12f) else Color.Transparent,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-        ),
+        colors = selectableSurfaceColors(selected),
+        border = selectableFocusBorder(RoundedCornerShape(10.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Row(
@@ -313,8 +267,8 @@ internal fun PolicyOptionRow(
         ) {
             RadioButton(selected = selected, onClick = onSelect)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
-                Text(text = description, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = optionInk(selected))
+                Text(text = description, style = MaterialTheme.typography.bodySmall, color = optionInkDim(selected))
             }
         }
     }

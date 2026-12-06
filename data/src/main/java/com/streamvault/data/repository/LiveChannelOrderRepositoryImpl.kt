@@ -52,6 +52,29 @@ class LiveChannelOrderRepositoryImpl(
             preferences[redirect] = newSource
         }
     }
+    override suspend fun migrateMemberIdentity(oldIdentity: String, newIdentity: String) {
+        require(oldIdentity.isNotBlank() && newIdentity.isNotBlank() && oldIdentity != newIdentity)
+        val oldPrefix = "$oldIdentity|"
+        val newPrefix = "$newIdentity|"
+        store.edit { preferences ->
+            val indexPrefix = "liveChannelOrderScopes_"
+            preferences.asMap().keys.filter { it.name.startsWith(indexPrefix) }.forEach { indexKey ->
+                val source = String(Base64.getUrlDecoder().decode(indexKey.name.removePrefix(indexPrefix)), Charsets.UTF_8)
+                if (!source.startsWith("combined:")) return@forEach
+                readList(preferences[stringPreferencesKey(indexKey.name)]).forEach { category ->
+                    val orderKey = key(LiveChannelOrderScope(source, category))
+                    val stored = preferences[orderKey] ?: return@forEach
+                    val order = decode(stored)
+                    if (order.manualKeys.none { it.startsWith(oldPrefix) }) return@forEach
+                    val rewritten = order.manualKeys
+                        .map { if (it.startsWith(oldPrefix)) newPrefix + it.removePrefix(oldPrefix) else it }
+                        .distinct()
+                    check(order.revision < Long.MAX_VALUE)
+                    preferences[orderKey] = encode(order.copy(manualKeys = rewritten, revision = order.revision + 1))
+                }
+            }
+        }
+    }
     override suspend fun copySourceIdentity(oldSource: String, newSource: String) {
         require(oldSource.isNotBlank() && newSource.isNotBlank() && oldSource != newSource)
         store.edit { preferences ->

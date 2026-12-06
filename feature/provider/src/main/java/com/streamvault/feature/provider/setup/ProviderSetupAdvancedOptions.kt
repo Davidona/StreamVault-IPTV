@@ -28,7 +28,8 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
@@ -208,19 +209,8 @@ internal fun AdvancedProviderOptionsSection(
                 .fillMaxWidth()
                 .mouseClickable(onClick = { showAdvancedOptions = !showAdvancedOptions }),
             shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
-            colors = ClickableSurfaceDefaults.colors(
-                containerColor = if (showAdvancedOptions) Primary.copy(alpha = 0.12f) else Surface,
-                focusedContainerColor = Primary.copy(alpha = 0.24f)
-            ),
-            border = ClickableSurfaceDefaults.border(
-                border = Border(
-                    BorderStroke(
-                        1.dp,
-                        if (showAdvancedOptions) Primary.copy(alpha = 0.45f) else SurfaceHighlight
-                    )
-                ),
-                focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-            ),
+            colors = rowSurfaceColors(),
+            border = selectableFocusBorder(BrowseShapes.Artwork),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
         ) {
             Row(
@@ -235,12 +225,12 @@ internal fun AdvancedProviderOptionsSection(
                     Text(
                         text = androidx.compose.ui.res.stringResource(R.string.setup_advanced_options_label),
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimary
+                        color = BrowseColors.TextPrimary
                     )
                     Text(
                         text = androidx.compose.ui.res.stringResource(R.string.setup_advanced_options_helper),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = BrowseColors.TextSecondary
                     )
                 }
                 Text(
@@ -250,7 +240,7 @@ internal fun AdvancedProviderOptionsSection(
                         androidx.compose.ui.res.stringResource(R.string.setup_advanced_options_show)
                     },
                     style = MaterialTheme.typography.labelMedium,
-                    color = PrimaryLight
+                    color = BrowseColors.TextPrimary
                 )
             }
         }
@@ -264,19 +254,8 @@ internal fun AdvancedProviderOptionsSection(
                             .fillMaxWidth()
                             .mouseClickable(onClick = onToggleM3uVodClassification),
                         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = if (uiState.m3uVodClassificationEnabled) Primary.copy(alpha = 0.1f) else Surface,
-                            focusedContainerColor = Primary.copy(alpha = 0.22f)
-                        ),
-                        border = ClickableSurfaceDefaults.border(
-                            border = Border(
-                                BorderStroke(
-                                    1.dp,
-                                    if (uiState.m3uVodClassificationEnabled) Primary.copy(alpha = 0.4f) else SurfaceHighlight
-                                )
-                            ),
-                            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-                        ),
+                        colors = rowSurfaceColors(),
+                        border = selectableFocusBorder(BrowseShapes.Artwork),
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                     ) {
                         Row(
@@ -288,12 +267,12 @@ internal fun AdvancedProviderOptionsSection(
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(R.string.setup_m3u_vod_classification_label),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary
+                                    color = BrowseColors.TextPrimary
                                 )
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(R.string.setup_m3u_vod_classification_helper),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = OnSurfaceDim
+                                    color = BrowseColors.TextSecondary
                                 )
                             }
                             Switch(
@@ -341,20 +320,18 @@ internal fun AdvancedProviderOptionsSection(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Surface, BrowseShapes.Artwork)
-                                .border(1.dp, SurfaceHighlight, BrowseShapes.Artwork)
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
                                 text = androidx.compose.ui.res.stringResource(R.string.setup_xtream_live_sync_mode_label),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary
+                                color = BrowseColors.TextPrimary
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(R.string.setup_xtream_live_sync_mode_helper),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceDim
+                                color = BrowseColors.TextSecondary
                             )
                             ProviderXtreamLiveSyncMode.entries.forEach { mode ->
                                 XtreamLiveSyncModeOptionRow(
@@ -369,20 +346,18 @@ internal fun AdvancedProviderOptionsSection(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Surface, BrowseShapes.Artwork)
-                            .border(1.dp, SurfaceHighlight, BrowseShapes.Artwork)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_guide_source_title),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary
+                            color = BrowseColors.TextPrimary
                         )
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_guide_source_helper),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = BrowseColors.TextSecondary
                         )
                         GuideSourcePolicy.entries.forEach { policy ->
                             GuideSourcePolicyOptionRow(
@@ -396,20 +371,18 @@ internal fun AdvancedProviderOptionsSection(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Surface, BrowseShapes.Artwork)
-                            .border(1.dp, SurfaceHighlight, BrowseShapes.Artwork)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_channel_logos_title),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary
+                            color = BrowseColors.TextPrimary
                         )
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_channel_logos_helper),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = BrowseColors.TextSecondary
                         )
                         ChannelLogoSourcePolicy.entries.forEach { policy ->
                             ChannelLogoSourcePolicyOptionRow(
@@ -423,15 +396,13 @@ internal fun AdvancedProviderOptionsSection(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Surface, BrowseShapes.Artwork)
-                            .border(1.dp, SurfaceHighlight, BrowseShapes.Artwork)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_epg_sync_mode_label),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary
+                            color = BrowseColors.TextPrimary
                         )
                         Text(
                             text = androidx.compose.ui.res.stringResource(
@@ -442,7 +413,7 @@ internal fun AdvancedProviderOptionsSection(
                                 }
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = BrowseColors.TextSecondary
                         )
                         ProviderEpgSyncMode.entries.forEach { mode ->
                             EpgSyncModeOptionRow(
@@ -459,20 +430,18 @@ internal fun AdvancedProviderOptionsSection(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Surface, BrowseShapes.Artwork)
-                            .border(1.dp, SurfaceHighlight, BrowseShapes.Artwork)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.setup_stalker_catalog_title),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary
+                            color = BrowseColors.TextPrimary
                         )
                         Text(
                             text = stringResource(R.string.setup_stalker_catalog_description),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = BrowseColors.TextSecondary
                         )
                         PolicyOptionRow(
                             title = stringResource(R.string.setup_stalker_catalog_on_demand_title),
@@ -489,7 +458,7 @@ internal fun AdvancedProviderOptionsSection(
                         Text(
                             text = stringResource(R.string.setup_stalker_load_order_title),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary
+                            color = BrowseColors.TextPrimary
                         )
                         PolicyOptionRow(
                             title = stringResource(R.string.setup_stalker_load_parallel_title),
@@ -514,20 +483,18 @@ internal fun AdvancedProviderOptionsSection(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Surface, BrowseShapes.Artwork)
-                            .border(1.dp, SurfaceHighlight, BrowseShapes.Artwork)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mode_title),
                             style = MaterialTheme.typography.titleSmall,
-                            color = TextPrimary
+                            color = BrowseColors.TextPrimary
                         )
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mode_helper),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = BrowseColors.TextSecondary
                         )
                         StalkerAuthMode.entries.forEach { mode ->
                             StalkerAuthModeOptionRow(
@@ -605,16 +572,16 @@ internal fun AdvancedProviderOptionsSection(
                         onValueChange = onStalkerSignatureChange,
                         placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_signature_hint)
                     )
-                    HorizontalDivider(color = SurfaceHighlight.copy(alpha = 0.45f))
+                    HorizontalDivider(color = BrowseColors.SurfaceAccent)
                     Text(
                         text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_compat_title),
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimary
+                        color = BrowseColors.TextPrimary
                     )
                     Text(
                         text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_compat_helper),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = BrowseColors.TextSecondary
                     )
                     ProviderTextField(
                         value = stalkerHwVersion,
@@ -640,7 +607,7 @@ internal fun AdvancedProviderOptionsSection(
                         Text(
                             text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_x_user_agent_link),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextPrimary
+                            color = BrowseColors.TextPrimary
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             StalkerLinkOptionButton(
@@ -662,19 +629,8 @@ internal fun AdvancedProviderOptionsSection(
                             .fillMaxWidth()
                             .semantics { contentDescription = proxyEnableLabel },
                         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = if (stalkerProxyEnabled) Primary.copy(alpha = 0.1f) else Surface,
-                            focusedContainerColor = Primary.copy(alpha = 0.22f)
-                        ),
-                        border = ClickableSurfaceDefaults.border(
-                            border = Border(
-                                BorderStroke(
-                                    1.dp,
-                                    if (stalkerProxyEnabled) Primary.copy(alpha = 0.4f) else SurfaceHighlight
-                                )
-                            ),
-                            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
-                        ),
+                        colors = rowSurfaceColors(),
+                        border = selectableFocusBorder(BrowseShapes.Artwork),
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                     ) {
                         Row(
@@ -686,12 +642,12 @@ internal fun AdvancedProviderOptionsSection(
                                 Text(
                                     text = proxyEnableLabel,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary
+                                    color = BrowseColors.TextPrimary
                                 )
                                 Text(
                                     text = androidx.compose.ui.res.stringResource(R.string.setup_stalker_proxy_helper),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = OnSurfaceDim
+                                    color = BrowseColors.TextSecondary
                                 )
                             }
                             Switch(

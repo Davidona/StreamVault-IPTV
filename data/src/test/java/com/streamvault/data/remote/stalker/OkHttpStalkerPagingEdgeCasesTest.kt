@@ -150,6 +150,35 @@ class OkHttpStalkerPagingEdgeCasesTest {
         assertThat(sink.truncation).isNull()
     }
 
+    @Test
+    fun `streamed read keeps emitted items and reports truncation when a page repeats`() = runTest {
+        val service = service { _ -> livePage(totalItems = 5, maxPageItems = 1, ids = listOf(1)) }
+        val emitted = mutableListOf<String>()
+        val sink = StalkerCatalogTruncationSink()
+
+        val result = withContext(sink) {
+            service.streamLiveStreamsByCategory(session(), profile(), categoryId = "7") { emitted += it.id }
+        }
+
+        assertThat(result).isEqualTo(Result.success(1))
+        assertThat(emitted).containsExactly("1")
+        assertThat(sink.truncation).isNotNull()
+    }
+
+    @Test
+    fun `streamed read continues past a page count change and dedupes by id`() = runTest {
+        val service = service { page ->
+            val ids = when (page) { 1 -> listOf(1, 2); 2 -> listOf(2, 3); 3 -> listOf(4); else -> emptyList() }
+            livePage(totalItems = if (page == 1) 4 else 6, maxPageItems = 2, ids = ids)
+        }
+        val emitted = mutableListOf<String>()
+
+        val result = service.streamLiveStreamsByCategory(session(), profile(), categoryId = "7") { emitted += it.id }
+
+        assertThat(result).isEqualTo(Result.success(4))
+        assertThat(emitted).containsExactly("1", "2", "3", "4").inOrder()
+    }
+
     // ── helpers ────────────────────────────────────────────────────
 
     private fun service(body: (page: Int) -> String) = OkHttpStalkerApiService(

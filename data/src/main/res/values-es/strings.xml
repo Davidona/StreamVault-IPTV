@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">La grabación se detuvo antes de tiempo: %1$s</string>
     <string name="recording_time_limit_body_kept">Se alcanzó el límite diario de Android de 6 horas para grabar en segundo plano. Se conservó la parte grabada hasta ahora.</string>
     <string name="recording_time_limit_body_empty">Se alcanzó el límite diario de Android de 6 horas para grabar en segundo plano antes de grabar nada.</string>
+    <string name="sync_notification_channel_name">Sincronización en segundo plano</string>
+    <string name="sync_notification_catalog_title">Actualizando canales y listas de reproducción</string>
+    <string name="sync_notification_guide_title">Actualizando la guía de TV</string>
 </resources>

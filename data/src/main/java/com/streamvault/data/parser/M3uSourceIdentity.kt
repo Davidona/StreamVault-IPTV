@@ -48,19 +48,73 @@ internal object M3uSourceIdentity {
     private const val MIN_EPOCH_SECONDS = 1_000_000_000L
     private const val MAX_EPOCH_SECONDS = 4_102_444_800L
 
-    fun fromEntry(providerId: Long, entry: M3uParser.M3uEntry): String =
-        hex(identity(providerId, entry.tvgId ?: entry.tvgName, entry.url))
+    /**
+     * [stripShapes] = false keeps query values that are only volatile by shape (hex / base64 /
+     * epoch), see [urlKey]. The importer uses it solely for an entry whose default identity
+     * collides with a different URL earlier in the same playlist ([CollisionResolver]).
+     */
+    // Entry identity is derived from M3uEntry.identityExternalId (the raw `tvg-id ?: tvg-name`),
+    // not from the blank-normalized tvgId/tvgName used for EPG mapping: normalizing must not
+    // re-key channels whose tvg-id was blank.
+    fun fromEntry(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): String =
+        hex(identity(providerId, entry.identityExternalId, entry.url, stripShapes))
 
-    fun stableLongId(providerId: Long, entry: M3uParser.M3uEntry): Long =
-        longFromIdentity(identity(providerId, entry.tvgId ?: entry.tvgName, entry.url))
+    fun stableLongId(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): Long =
+        longFromIdentity(identity(providerId, entry.identityExternalId, entry.url, stripShapes))
 
     /** Source key of [entry] when it is imported as a movie (URL only, see the class comment). */
-    fun movieSourceKey(providerId: Long, entry: M3uParser.M3uEntry): String =
-        hex(identity(providerId, null, entry.url))
+    fun movieSourceKey(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): String =
+        hex(identity(providerId, null, entry.url, stripShapes))
 
     /** Stream id of [entry] when it is imported as a movie (URL only, see the class comment). */
-    fun movieStableLongId(providerId: Long, entry: M3uParser.M3uEntry): Long =
-        longFromIdentity(identity(providerId, null, entry.url))
+    fun movieStableLongId(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): Long =
+        longFromIdentity(identity(providerId, null, entry.url, stripShapes))
+
+    /** Identity of one entry in both its live and movie forms. */
+    data class EntryIds(
+        val sourceKey: String,
+        val sourceStableId: Long,
+        val movieSourceKey: String,
+        val movieStableId: Long
+    )
+
+    /**
+     * Per-playlist guard against shape-stripping merging two different URLs into one identity
+     * (AceStream `?id=<40-hex>`, `?file=<md5>`, `?channelId=<uuid>`...).
+     *
+     * Every entry gets its normal v2 identity, so existing identities never change. Only when
+     * that identity was already taken by an earlier entry with a different shape-preserving URL
+     * key does the later entry switch to the identity that keeps shape-only parameters. Those
+     * later entries were previously dropped as duplicates, so no stored row or user content
+     * exists under the new key. Not thread-safe; create one per import attempt.
+     */
+    class CollisionResolver(private val providerId: Long) {
+        private val liveSeen = HashMap<Long, String>()
+        private val movieSeen = HashMap<Long, String>()
+
+        fun resolve(entry: M3uParser.M3uEntry): EntryIds {
+            val strictUrl = urlKey(entry.url, stripShapes = false) ?: entry.url.trim()
+            var ids = idsOf(entry, stripShapes = true)
+            val collides = liveSeen[ids.sourceStableId]?.let { it != strictUrl } == true ||
+                movieSeen[ids.movieStableId]?.let { it != strictUrl } == true
+            if (collides) ids = idsOf(entry, stripShapes = false)
+            liveSeen.putIfAbsent(ids.sourceStableId, strictUrl)
+            movieSeen.putIfAbsent(ids.movieStableId, strictUrl)
+            return ids
+        }
+
+        private fun idsOf(entry: M3uParser.M3uEntry, stripShapes: Boolean): EntryIds {
+            val hasExternalId = !(entry.identityExternalId).isNullOrBlank()
+            val sourceKey = fromEntry(providerId, entry, stripShapes)
+            val sourceStableId = stableLongId(providerId, entry, stripShapes)
+            return EntryIds(
+                sourceKey = sourceKey,
+                sourceStableId = sourceStableId,
+                movieSourceKey = if (hasExternalId) movieSourceKey(providerId, entry, stripShapes) else sourceKey,
+                movieStableId = if (hasExternalId) movieStableLongId(providerId, entry, stripShapes) else sourceStableId
+            )
+        }
+    }
 
     fun fromChannel(channel: ChannelEntity): String =
         hex(identity(channel.providerId, channel.epgChannelId, channel.streamUrl))
@@ -101,7 +155,7 @@ internal object M3uSourceIdentity {
      * and digits). Feeds the v2 identities above and the binder / restore URL matching.
      * Returns null for a blank URL.
      */
-    fun urlKey(url: String?): String? {
+    fun urlKey(url: String?, stripShapes: Boolean = true): String? {
         val trimmed = url?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         return runCatching {
             val parsed = URI(trimmed)
@@ -121,7 +175,7 @@ internal object M3uSourceIdentity {
                 append(parsed.rawPath.orEmpty())
                 parsed.rawQuery
                     ?.split('&')
-                    ?.filter { pair -> pair.isNotEmpty() && !isVolatileParameter(pair) }
+                    ?.filter { pair -> pair.isNotEmpty() && !isVolatileParameter(pair, stripShapes) }
                     ?.sorted()
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { append('?').append(it.joinToString("&")) }
@@ -129,9 +183,10 @@ internal object M3uSourceIdentity {
         }.getOrElse { trimmed.substringBefore('#') }
     }
 
-    private fun isVolatileParameter(rawPair: String): Boolean {
+    private fun isVolatileParameter(rawPair: String, stripShapes: Boolean): Boolean {
         val name = rawPair.substringBefore('=').lowercase(Locale.ROOT)
         if (name in volatileQueryKeys || name.startsWith(VOLATILE_KEY_PREFIX)) return true
+        if (!stripShapes) return false
         val rawValue = rawPair.substringAfter('=', "")
         if (rawValue.isEmpty()) return false
         val value = runCatching { URLDecoder.decode(rawValue.replace("+", "%2B"), "UTF-8") }.getOrDefault(rawValue)
@@ -165,9 +220,9 @@ internal object M3uSourceIdentity {
         return (result and Long.MAX_VALUE).coerceAtLeast(1L)
     }
 
-    private fun identity(providerId: Long, externalId: String?, url: String): String {
+    private fun identity(providerId: Long, externalId: String?, url: String, stripShapes: Boolean = true): String {
         val normalizedExternalId = externalId?.trim()?.lowercase(Locale.ROOT).orEmpty()
-        val key = urlKey(url) ?: url.trim()
+        val key = urlKey(url, stripShapes) ?: url.trim()
         return if (normalizedExternalId.isNotBlank()) {
             // Same shape as v1, so a tvg-id entry whose URL has no volatile parameter, default
             // port or unsorted query keeps its v1 id.

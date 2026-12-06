@@ -58,7 +58,14 @@ class M3uParser {
         val durationSeconds: Int? = null,
         val playbackMetadata: M3uPlaybackMetadata? = null,
         val catchUpType: String? = catchUp,
-        val catchUpCorrectionSeconds: Int = 0
+        val catchUpCorrectionSeconds: Int = 0,
+        /**
+         * Raw `tvg-id ?: tvg-name` exactly as the pre-normalization parser produced it: a blank
+         * `tvg-id=""` stays "" (so it does NOT fall through to tvg-name). Persisted M3U identities
+         * (source keys / stream ids) are derived from this value, so it must not change when
+         * [tvgId] / [tvgName] are normalized for EPG mapping. Never use it for EPG lookups.
+         */
+        val identityExternalId: String? = tvgId ?: tvgName
     )
 
     data class ParseResult(
@@ -66,12 +73,18 @@ class M3uParser {
         val entries: List<M3uEntry>
     )
 
-    fun parse(inputStream: InputStream, declaredCharset: Charset? = null): ParseResult {
+    fun parse(
+        inputStream: InputStream,
+        declaredCharset: Charset? = null,
+        baseUrl: String? = null
+    ): ParseResult {
         val source = playlistLines(inputStream, declaredCharset)
+        val resolver = RelativeUrlResolver.create(baseUrl)
         val entries = mutableListOf<M3uEntry>()
         var header = M3uHeader()
         var pendingExtinf: ParsedExtinf? = null
         var pendingPlaybackMetadata: M3uPlaybackMetadataBuilder? = null
+        val preDirectives = PreExtinfDirectives()
 
         // lineSequence() streams the InputStream one line at a time — only a single
         // String is allocated per iteration; prior lines are immediately eligible for GC.
@@ -82,21 +95,29 @@ class M3uParser {
                 .filter { it.isNotEmpty() }
                 .forEach { line ->
                     when {
+                        line == OVERLONG_LINE_MARKER -> {
+                            pendingExtinf = null
+                            pendingPlaybackMetadata = null
+                            preDirectives.clear()
+                        }
                         line.startsWith("#EXTM3U", ignoreCase = true) -> {
                             header = parseHeader(line)
+                            preDirectives.clear()
                         }
                         line.startsWith("#EXTINF", ignoreCase = true) -> {
-                            pendingExtinf = parseExtinf(line)
+                            pendingExtinf = parseExtinf(line)?.let(preDirectives::applyGroupTo)
                             pendingPlaybackMetadata = pendingExtinf?.let { extinf ->
-                                M3uPlaybackMetadataBuilder().also { builder ->
-                                    (extinf.userAgent ?: header.userAgent)
-                                        ?.let { builder.applyHeader("User-Agent", it) }
-                                }
+                                newMetadataBuilder(extinf, header, preDirectives)
                             }
+                            preDirectives.clear()
                         }
                         line.startsWith("#") -> {
-                            pendingPlaybackMetadata?.applyDirective(line)
-                            pendingExtinf = pendingExtinf?.let { applyPendingDirective(it, line) }
+                            if (pendingExtinf == null) {
+                                preDirectives.add(line)
+                            } else {
+                                pendingPlaybackMetadata?.applyDirective(line)
+                                pendingExtinf = pendingExtinf?.let { applyPendingDirective(it, line) }
+                            }
                         }
                         pendingExtinf != null -> {
                             val (streamUrl, suffixHeaders) = splitStreamUrl(line)
@@ -105,16 +126,18 @@ class M3uParser {
                             }
                             parseEntry(
                                 pendingExtinf!!,
-                                streamUrl,
+                                resolver.resolve(streamUrl),
                                 header.userAgent,
                                 header.catchUpCorrectionSeconds,
                                 pendingPlaybackMetadata?.build()
                             )?.let(entries::add)
                             pendingExtinf = null
                             pendingPlaybackMetadata = null
+                            preDirectives.clear()
                         }
                         else -> {
                             // Non-comment, non-URL line with no pending EXTINF — skip
+                            preDirectives.clear()
                         }
                     }
                 }
@@ -132,12 +155,17 @@ class M3uParser {
         // Entries with a well-formed URL whose scheme is not playable (e.g. acestream://).
         // They are reported separately so callers can warn instead of treating them as
         // malformed input. Defaults to the malformed-entry callback.
-        onUnsupportedUrl: suspend () -> Unit = onInvalidEntry
+        onUnsupportedUrl: suspend () -> Unit = onInvalidEntry,
+        // Playlist location used to resolve relative stream URLs (`movies/a.mkv`). Only
+        // http, https and file bases can resolve; otherwise relative entries stay invalid.
+        baseUrl: String? = null
     ) {
         val source = playlistLines(inputStream, declaredCharset)
+        val resolver = RelativeUrlResolver.create(baseUrl)
         var header = M3uHeader()
         var pendingExtinf: ParsedExtinf? = null
         var pendingPlaybackMetadata: M3uPlaybackMetadataBuilder? = null
+        val preDirectives = PreExtinfDirectives()
 
         // Use a for-loop over lineSequence() rather than .forEach{} because onHeader and
         // onEntry are suspend lambdas. Sequence.forEach is not an inline function, so the
@@ -150,12 +178,22 @@ class M3uParser {
                 if (line.isEmpty()) continue
 
                 when {
+                    line == OVERLONG_LINE_MARKER -> {
+                        // The importer's line bound replaced an over-long line with this marker.
+                        // Count one invalid entry; if an #EXTINF was waiting, its URL (or the
+                        // #EXTINF itself) was the dropped line, so the pair is gone either way.
+                        pendingExtinf = null
+                        pendingPlaybackMetadata = null
+                        preDirectives.clear()
+                        onInvalidEntry()
+                    }
                     line.startsWith("#EXTM3U", ignoreCase = true) -> {
                         if (pendingExtinf != null) {
                             onInvalidEntry()
                             pendingExtinf = null
                             pendingPlaybackMetadata = null
                         }
+                        preDirectives.clear()
                         header = parseHeader(line)
                         onHeader(header)
                     }
@@ -163,48 +201,121 @@ class M3uParser {
                         if (pendingExtinf != null) {
                             onInvalidEntry()
                         }
-                        pendingExtinf = parseExtinf(line)
+                        pendingExtinf = parseExtinf(line)?.let(preDirectives::applyGroupTo)
                         // An unparseable #EXTINF drops the entry that follows it; count it.
                         if (pendingExtinf == null) onInvalidEntry()
                         pendingPlaybackMetadata = pendingExtinf?.let { extinf ->
-                            M3uPlaybackMetadataBuilder().also { builder ->
-                                (extinf.userAgent ?: header.userAgent)
-                                    ?.let { builder.applyHeader("User-Agent", it) }
-                            }
+                            newMetadataBuilder(extinf, header, preDirectives)
                         }
+                        preDirectives.clear()
                     }
                     line.startsWith("#") -> {
-                        pendingPlaybackMetadata?.applyDirective(line)
-                        pendingExtinf = pendingExtinf?.let { applyPendingDirective(it, line) }
+                        if (pendingExtinf == null) {
+                            preDirectives.add(line)
+                        } else {
+                            pendingPlaybackMetadata?.applyDirective(line)
+                            pendingExtinf = pendingExtinf?.let { applyPendingDirective(it, line) }
+                        }
                     }
                     pendingExtinf != null -> {
                         val (streamUrl, suffixHeaders) = splitStreamUrl(line)
                         suffixHeaders.forEach { (name, value) ->
                             pendingPlaybackMetadata?.applyHeader(name, value)
                         }
+                        val resolvedUrl = resolver.resolve(streamUrl)
                         val parsedEntry = parseEntry(
                             pendingExtinf!!,
-                            streamUrl,
+                            resolvedUrl,
                             header.userAgent,
                             header.catchUpCorrectionSeconds,
                             pendingPlaybackMetadata?.build()
                         )
                         when {
                             parsedEntry != null -> onEntry(parsedEntry)
-                            hasUnsupportedScheme(pendingExtinf!!, streamUrl) -> onUnsupportedUrl()
+                            hasUnsupportedScheme(pendingExtinf!!, resolvedUrl) -> onUnsupportedUrl()
                             else -> onInvalidEntry()
                         }
                         pendingExtinf = null
                         pendingPlaybackMetadata = null
+                        preDirectives.clear()
                     }
                     else -> {
                         // Non-comment, non-URL line with no pending EXTINF — skip
+                        preDirectives.clear()
                     }
                 }
             }
             if (pendingExtinf != null) {
                 onInvalidEntry()
                 pendingPlaybackMetadata = null
+            }
+        }
+    }
+
+    /**
+     * `#KODIPROP` / `#EXTVLCOPT` / `#EXTGRP` lines that appear BEFORE their `#EXTINF` (common in
+     * Kodi-style playlists). They are replayed into the entry created at the next `#EXTINF` and
+     * dropped at every URL line. Precedence on conflict: header User-Agent < pre-EXTINF
+     * directives < directives after `#EXTINF`; a pre-EXTINF `#EXTGRP` only fills a missing
+     * `group-title`, while an `#EXTGRP` after `#EXTINF` still overrides it.
+     */
+    private inner class PreExtinfDirectives {
+        private val lines = ArrayList<String>()
+        private var groupTitle: String? = null
+
+        fun add(line: String) {
+            when {
+                line.startsWith(EXT_GRP_TAG, ignoreCase = true) -> {
+                    parseStandaloneGroupTitle(line)?.let { groupTitle = it }
+                }
+                line.startsWith("#KODIPROP:", ignoreCase = true) ||
+                    line.startsWith("#EXTVLCOPT:", ignoreCase = true) -> {
+                    if (lines.size < MAX_PRE_DIRECTIVES) lines += line
+                }
+            }
+        }
+
+        fun applyTo(builder: M3uPlaybackMetadataBuilder) = lines.forEach(builder::applyDirective)
+
+        fun applyGroupTo(extinf: ParsedExtinf): ParsedExtinf =
+            if (extinf.groupTitle == null && groupTitle != null) extinf.copy(groupTitle = groupTitle) else extinf
+
+        fun clear() {
+            lines.clear()
+            groupTitle = null
+        }
+    }
+
+    private fun newMetadataBuilder(
+        extinf: ParsedExtinf,
+        header: M3uHeader,
+        preDirectives: PreExtinfDirectives
+    ): M3uPlaybackMetadataBuilder = M3uPlaybackMetadataBuilder().also { builder ->
+        (extinf.userAgent ?: header.userAgent)?.let { builder.applyHeader("User-Agent", it) }
+        preDirectives.applyTo(builder)
+    }
+
+    /** Resolves scheme-less stream URLs against the playlist location. */
+    private class RelativeUrlResolver private constructor(private val base: java.net.URI?) {
+        fun resolve(url: String): String {
+            val base = base
+            if (base == null || url.isBlank()) return url
+            if (StreamEntryUrlPolicy.schemeOf(url) != null) return url
+            // encodeIllegalCharacters leaves scheme-less input untouched, so borrow a scheme.
+            val encoded = StreamEntryUrlPolicy.encodeIllegalCharacters("rel:$url").removePrefix("rel:")
+            return runCatching { base.resolve(encoded).toString() }.getOrDefault(url)
+        }
+
+        companion object {
+            fun create(baseUrl: String?): RelativeUrlResolver {
+                val trimmed = baseUrl?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: return RelativeUrlResolver(null)
+                val scheme = StreamEntryUrlPolicy.schemeOf(trimmed)
+                if (scheme != "http" && scheme != "https" && scheme != "file") return RelativeUrlResolver(null)
+                val uri = runCatching { java.net.URI(StreamEntryUrlPolicy.encodeIllegalCharacters(trimmed)) }
+                    .getOrNull()
+                    ?.takeIf { !it.isOpaque }
+                return RelativeUrlResolver(uri)
             }
         }
     }
@@ -272,7 +383,8 @@ class M3uParser {
                 ?.takeIf(String::isNotBlank)
                 ?: extinf.timeshift?.toIntOrNull()?.takeIf { it > 0 }?.let { "shift" },
             catchUpCorrectionSeconds = parseCatchUpCorrectionSeconds(extinf.catchUpCorrection)
-                ?: globalCatchUpCorrectionSeconds
+                ?: globalCatchUpCorrectionSeconds,
+            identityExternalId = extinf.identityExternalId
         )
     }
 
@@ -323,7 +435,9 @@ class M3uParser {
         val userAgent: String?,
         val rating: String?,
         val year: String?,
-        val genre: String?
+        val genre: String?,
+        /** Raw `tvg-id ?: tvg-name` before blank normalization; see [M3uEntry.identityExternalId]. */
+        val identityExternalId: String?
     )
 
     private fun parseHeader(line: String): M3uHeader {
@@ -461,10 +575,10 @@ class M3uParser {
         return ParsedExtinf(
             name = name,
             durationSeconds = extractDuration(metadata),
-            tvgId = attributes["tvg-id"],
-            tvgName = attributes["tvg-name"],
+            tvgId = attributes["tvg-id"].nullIfBlank(),
+            tvgName = attributes["tvg-name"].nullIfBlank(),
             tvgLogo = attributes["tvg-logo"],
-            groupTitle = attributes["group-title"],
+            groupTitle = attributes["group-title"].nullIfBlank(),
             tvgChno = attributes["tvg-chno"],
             tvgLanguage = attributes["tvg-language"],
             tvgCountry = attributes["tvg-country"],
@@ -477,9 +591,12 @@ class M3uParser {
             userAgent = attributes["user-agent"],
             rating = attributes["rating"],
             year = attributes["year"],
-            genre = attributes["genre"]
+            genre = attributes["genre"],
+            identityExternalId = attributes["tvg-id"] ?: attributes["tvg-name"]
         )
     }
+
+    private fun String?.nullIfBlank(): String? = this?.takeIf { it.isNotBlank() }
 
     private fun extractDuration(metadata: String): Int? {
         val attributeStart = findAttributeStart(metadata)
@@ -487,11 +604,19 @@ class M3uParser {
         return metadata.substring(0, durationEnd).trim().toIntOrNull()
     }
 
+    /**
+     * Index of the first attribute, or -1 when there is none. The first whitespace-delimited token
+     * is the duration only when it is numeric (`-1`, `0`, `12.5`); `#EXTINF:tvg-id="x" ...,Name`
+     * has no duration and its first token is already an attribute.
+     */
     private fun findAttributeStart(metadata: String): Int {
         val length = metadata.length
         var index = 0
         while (index < length && !metadata[index].isWhitespace()) {
             index++
+        }
+        if (!DURATION_TOKEN.matches(metadata.substring(0, index))) {
+            return if (length > 0) 0 else -1
         }
         while (index < length && metadata[index].isWhitespace()) {
             index++
@@ -670,6 +795,14 @@ class M3uParser {
 
     companion object {
         private const val EXT_GRP_TAG = "#EXTGRP"
+        private const val MAX_PRE_DIRECTIVES = 64
+        private val DURATION_TOKEN = Regex("^-?\\d+(\\.\\d+)?$")
+
+        /**
+         * Stand-in line the importer's bounded stream emits in place of a line that exceeded the
+         * line-length limit. The parser counts it as one invalid entry.
+         */
+        const val OVERLONG_LINE_MARKER = "#STREAMVAULT-OVERLONG-LINE"
 
         private val headerEpgAttributes = listOf(
             "x-tvg-url",

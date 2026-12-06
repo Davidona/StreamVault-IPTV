@@ -50,7 +50,20 @@ interface RecordingManager {
     /** Stops a recording because Android exhausted the foreground-service time allowance. */
     suspend fun stopRecordingForForegroundServiceTimeout(recordingId: String): Result<Unit> =
         stopRecording(recordingId)
+    /**
+     * Fails a SCHEDULED run whose capture service could not enter the foreground (for example the
+     * Android dataSync time allowance is used up), notifies the user and arms the next recurring
+     * occurrence. A run that is not SCHEDULED is left alone.
+     */
+    suspend fun failScheduledRecordingForegroundUnavailable(recordingId: String): Result<Unit> =
+        Result.error("Foreground failure handling is not supported by this recording manager.")
     suspend fun cancelRecording(recordingId: String): Result<Unit>
+
+    /**
+     * False when Android denies exact alarms (the default on Android 14+). Recordings are then armed
+     * with inexact alarms and may start a few minutes late until the user allows exact alarms.
+     */
+    fun canScheduleExactAlarms(): Boolean = true
     suspend fun deleteRecording(recordingId: String): Result<Unit>
     suspend fun retryRecording(recordingId: String): Result<Unit> = Result.error("Retry is not supported by this recording manager.")
     suspend fun setScheduleEnabled(recordingId: String, enabled: Boolean): Result<Unit> =

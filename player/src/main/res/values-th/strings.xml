@@ -29,6 +29,8 @@
     <string name="player_error_drm_provisioning_failed">การจัดเตรียม DRM ล้มเหลว</string>
     <string name="player_error_drm_generic">ข้อผิดพลาด DRM เนื้อหานี้อาจต้องใช้ใบอนุญาต</string>
     <string name="player_error_no_audio_decoder">ไม่มีตัวถอดรหัสเสียงที่เข้ากันได้สำหรับสตรีมนี้ (%1$s) อุปกรณ์นี้ไม่รองรับตัวแปลงสัญญาณเสียง</string>
+    <string name="player_error_drm_keys_missing">ไม่มีคีย์ DRM สตรีมนี้ถูกเข้ารหัสและไม่สามารถถอดรหัสบนอุปกรณ์นี้ได้</string>
+    <string name="player_error_no_video_decoder">ไม่มีตัวถอดรหัสวิดีโอที่เข้ากันได้สำหรับสตรีมนี้ (%1$s) อุปกรณ์นี้ไม่รองรับตัวแปลงสัญญาณวิดีโอ</string>
     <string name="player_error_video_stalled">การเล่นวิดีโอค้าง โปรดลองสตรีมอื่น</string>
     <string name="player_error_video_stalled_deferred">การเล่นวิดีโอค้าง ระบบไม่ได้พยายามกู้คืนอัตโนมัติ เพื่อหลีกเลี่ยงการเปิดการเชื่อมต่อกับผู้ให้บริการเพิ่มอีก</string>
     <string name="player_error_video_stalled_device">การเล่นวิดีโอค้างบนอุปกรณ์นี้ โปรดลองสตรีมอื่นหรือเปิดการวินิจฉัย</string>

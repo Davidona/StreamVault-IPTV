@@ -25,4 +25,7 @@
     <string name="recording_time_limit_title">錄影提前停止：%1$s</string>
     <string name="recording_time_limit_body_kept">已達到 Android 背景錄影每天 6 小時的上限。已保留目前錄製的部分。</string>
     <string name="recording_time_limit_body_empty">在錄製任何內容之前，已達到 Android 背景錄影每天 6 小時的上限。</string>
+    <string name="sync_notification_channel_name">背景同步</string>
+    <string name="sync_notification_catalog_title">正在更新頻道和播放清單</string>
+    <string name="sync_notification_guide_title">正在更新電視節目指南</string>
 </resources>

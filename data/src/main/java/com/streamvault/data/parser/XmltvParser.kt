@@ -25,9 +25,21 @@ import org.tukaani.xz.XZInputStream
  */
 data class XmltvChannel(
     val id: String,
+    /** Best name for matching: the first non-numeric `<display-name>`, else the first non-blank one. */
     val displayName: String,
-    val iconUrl: String? = null
-)
+    val iconUrl: String? = null,
+    /** Every distinct non-blank `<display-name>` (bounded), in document order. */
+    val displayNames: List<String> = emptyList()
+) {
+    companion object {
+        const val MAX_DISPLAY_NAMES = 8
+
+        /** Picks the name best suited to name matching: channel numbers like "101" match nothing. */
+        fun chooseDisplayName(names: List<String>): String? =
+            names.firstOrNull { name -> name.any { !it.isDigit() && !it.isWhitespace() } }
+                ?: names.firstOrNull()
+    }
+}
 
 data class XmltvProgramme(
     val channelId: String,
@@ -158,7 +170,7 @@ class XmltvParser {
                         when (parser.name) {
                             "programme" -> {
                                 inProgramme = true
-                                currentChannelId = parser.getAttributeValue(null, "channel")
+                                currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
                                 currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
                                 currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
                                 currentTitle = null
@@ -282,7 +294,7 @@ class XmltvParser {
                         when (parser.name) {
                             "programme" -> {
                                 inProgramme = true
-                                currentChannelId = parser.getAttributeValue(null, "channel")
+                                currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
                                 currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
                                 currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
                                 currentTitle = null
@@ -404,7 +416,7 @@ class XmltvParser {
         // Channel state
         var inChannel = false
         var channelId: String? = null
-        var channelDisplayName: String? = null
+        val channelDisplayNames = ArrayList<String>(2)
         var channelIconUrl: String? = null
         var channelTag: String? = null
         // Programme state
@@ -447,7 +459,7 @@ class XmltvParser {
                                 inChannel = true
                                 // Ids are matched against playlist tvg-ids, so strip stray whitespace.
                                 channelId = parser.getAttributeValue(null, "id")?.trim()?.takeIf(String::isNotEmpty)
-                                channelDisplayName = null
+                                channelDisplayNames.clear()
                                 channelIconUrl = null
                             }
                             "display-name" -> {
@@ -518,8 +530,12 @@ class XmltvParser {
                         if (inChannel) {
                             when (channelTag) {
                                 "display-name" -> {
-                                    if (channelDisplayName == null) {
-                                        channelDisplayName = parser.text?.trim()
+                                    val name = parser.text?.trim()
+                                    if (!name.isNullOrEmpty() &&
+                                        channelDisplayNames.size < XmltvChannel.MAX_DISPLAY_NAMES &&
+                                        name !in channelDisplayNames
+                                    ) {
+                                        channelDisplayNames += name
                                     }
                                 }
                             }
@@ -570,8 +586,9 @@ class XmltvParser {
                                     XmltvChannel(
                                         id = channelId!!,
                                         // A channel without <display-name> is still matchable by id.
-                                        displayName = channelDisplayName?.takeIf(String::isNotEmpty) ?: channelId!!,
-                                        iconUrl = channelIconUrl
+                                        displayName = XmltvChannel.chooseDisplayName(channelDisplayNames) ?: channelId!!,
+                                        iconUrl = channelIconUrl,
+                                        displayNames = channelDisplayNames.toList()
                                     )
                                 )
                                 channelCount++
