@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Όλα τα φορτωμένα κανάλια</string>
     <string name="epg_view_scheduled_only_on">Μόνο προγραμματισμένα</string>
     <string name="epg_watch_archive">Αναπαραγωγή catch-up</string>
+    <string name="epg_archive_rejected">Η επανάληψη δεν είναι πλέον διαθέσιμη για αυτή την εκπομπή.</string>
     <string name="epg_watch_live">Παρακολούθηση ζωντανά</string>
     <string name="guide_shell_subtitle">Φίλτρα οδηγού, πυκνότητα προγράμματος και εστιασμένες λεπτομέρειες εκπομπών σε ένα περιβάλλον σχεδιασμένο για το τηλεχειριστήριο.</string>
     <string name="nav_epg">Οδηγός</string>

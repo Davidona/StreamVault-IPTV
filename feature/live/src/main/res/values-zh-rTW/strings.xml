@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">所有已載入的頻道</string>
     <string name="epg_view_scheduled_only_on">僅顯示已排程</string>
     <string name="epg_watch_archive">播放回看</string>
+    <string name="epg_archive_rejected">此節目已無法回看。</string>
     <string name="epg_watch_live">觀看直播</string>
     <string name="guide_shell_subtitle">節目表篩選、節目表密度與聚焦的節目詳情，全都整合在以遙控器為優先的介面中。</string>
     <string name="nav_epg">節目表</string>

@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Todos los canales cargados</string>
     <string name="epg_view_scheduled_only_on">Solo programados</string>
     <string name="epg_watch_archive">Ponerse al día</string>
+    <string name="epg_archive_rejected">Ya no se puede ver este programa en diferido.</string>
     <string name="epg_watch_live">Ver en vivo</string>
     <string name="guide_shell_subtitle">Filtros de guía, densidad de programación y detalle enfocado en una sola vista pensada para el mando.</string>
     <string name="nav_epg">Guía</string>

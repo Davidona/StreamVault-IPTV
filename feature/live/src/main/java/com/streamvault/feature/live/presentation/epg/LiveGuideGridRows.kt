@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -271,12 +272,18 @@ fun LiveGuideGridRow(
                             Text(labels.noSchedule, color = if (transparentOverlay) Color.White else BrowseColors.TextSecondary)
                         }
                     } else {
-                        // Start order is the D-pad order; each cell is clipped at the next cell's start.
-                        val orderedPrograms = remember(programs) { programs.sortedBy { it.startTime } }
-                        orderedPrograms.forEachIndexed { index, program ->
+                        // Start order is the D-pad order; invalid, off-window, duplicate and overlapping
+                        // programmes are resolved up front so no invisible focus stops are composed.
+                        val cells = remember(programs, windowStart, windowEnd) {
+                            prepareLiveGuideRowCells(programs, windowStart, windowEnd)
+                        }
+                        cells.forEachIndexed { index, cell ->
+                            val program = cell.program
                             LiveGuideProgramItem(
                                 program = program,
-                                nextProgramStart = orderedPrograms.getOrNull(index + 1)?.startTime,
+                                visibleStart = cell.visibleStart,
+                                visibleEnd = cell.visibleEnd,
+                                nextProgramStart = cells.getOrNull(index + 1)?.visibleStart,
                                 density = density,
                                 transparentOverlay = transparentOverlay,
                                 windowStart = windowStart,
@@ -303,6 +310,8 @@ fun LiveGuideProgramItem(
     totalTimelineWidth: Dp,
     onClick: () -> Unit,
     onFocused: () -> Unit,
+    visibleStart: Long = max(program.startTime, windowStart),
+    visibleEnd: Long = minOf(program.endTime, windowEnd),
     nextProgramStart: Long? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -312,11 +321,13 @@ fun LiveGuideProgramItem(
     val appTimeFormat = LocalLiveTimeFormat.current
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormatter() }
     val zone = remember { ZoneId.systemDefault() }
-    val startStr = format.format(Instant.ofEpochMilli(program.startTime).atZone(zone))
-    val endStr = format.format(Instant.ofEpochMilli(program.endTime).atZone(zone))
+    val startStr = remember(program.startTime, format, zone) {
+        format.format(Instant.ofEpochMilli(program.startTime).atZone(zone))
+    }
+    val endStr = remember(program.endTime, format, zone) {
+        format.format(Instant.ofEpochMilli(program.endTime).atZone(zone))
+    }
     val totalDuration = (windowEnd - windowStart).coerceAtLeast(1L)
-    val visibleStart = max(program.startTime, windowStart)
-    val visibleEnd = max(visibleStart + 1, minOf(program.endTime, windowEnd))
     val startRatio = ((visibleStart - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
     val widthRatio = ((visibleEnd - visibleStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
     val itemStart = totalTimelineWidth * startRatio
@@ -335,6 +346,7 @@ fun LiveGuideProgramItem(
         startDp = itemStart.value,
         nextStartDp = nextStartDp
     ).dp
+    val cellFocusable = liveGuideCellFocusable(itemWidth.value)
     val isCompactCell = itemWidth < 148.dp
     val isVeryCompactCell = itemWidth < 116.dp
     val outerVerticalPadding = when (density) {
@@ -383,6 +395,7 @@ fun LiveGuideProgramItem(
             .padding(start = itemStart, top = outerVerticalPadding, bottom = outerVerticalPadding)
             .width(itemWidth)
             .fillMaxHeight()
+            .focusProperties { canFocus = cellFocusable }
             .onFocusChanged {
                 if (it.isFocused && !isFocused) {
                     onFocused()
@@ -475,3 +488,42 @@ internal fun liveGuideCellWidthDp(
     return minOf(widened, room).coerceAtLeast(1f)
 }
 
+
+/** Cells narrower than this (dp) are not drawn usefully, so they must not be D-pad stops. */
+internal const val LIVE_GUIDE_MIN_FOCUSABLE_CELL_DP = 12f
+
+internal fun liveGuideCellFocusable(widthDp: Float): Boolean = widthDp >= LIVE_GUIDE_MIN_FOCUSABLE_CELL_DP
+
+/** A programme plus the part of it that is actually laid out inside the guide window. */
+internal data class LiveGuideRowCell(
+    val program: Program,
+    val visibleStart: Long,
+    val visibleEnd: Long
+)
+
+/**
+ * Prepares a row's programmes for layout: drops programmes with stop <= start or no overlap with
+ * [windowStart, windowEnd), dedupes by (startTime, title), orders by start and clips each programme's
+ * visible start to the previous visible end so cells never stack. Programmes with nothing left are dropped.
+ */
+internal fun prepareLiveGuideRowCells(
+    programs: List<Program>,
+    windowStart: Long,
+    windowEnd: Long
+): List<LiveGuideRowCell> {
+    val result = ArrayList<LiveGuideRowCell>(programs.size)
+    var previousEnd = windowStart
+    programs.asSequence()
+        .filter { it.endTime > it.startTime && it.endTime > windowStart && it.startTime < windowEnd }
+        .distinctBy { it.startTime to it.title }
+        .sortedBy { it.startTime }
+        .forEach { program ->
+            val visibleStart = max(program.startTime, previousEnd)
+            val visibleEnd = minOf(program.endTime, windowEnd)
+            if (visibleEnd > visibleStart) {
+                result.add(LiveGuideRowCell(program, visibleStart, visibleEnd))
+                previousEnd = visibleEnd
+            }
+        }
+    return result
+}

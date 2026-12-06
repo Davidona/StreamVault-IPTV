@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">読み込まれた全チャンネル</string>
     <string name="epg_view_scheduled_only_on">予定ありのみ</string>
     <string name="epg_watch_archive">見逃し再生</string>
+    <string name="epg_archive_rejected">この番組の見逃し再生は利用できなくなりました。</string>
     <string name="epg_watch_live">ライブ視聴</string>
     <string name="guide_shell_subtitle">ガイドのフィルター、番組密度、詳細情報をリモコン操作向けの画面に集約。</string>
     <string name="nav_epg">ガイド</string>

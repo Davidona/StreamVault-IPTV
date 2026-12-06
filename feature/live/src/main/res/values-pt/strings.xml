@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Todos os canais carregados</string>
     <string name="epg_view_scheduled_only_on">Somente agendado</string>
     <string name="epg_watch_archive">Brincar de atualização</string>
+    <string name="epg_archive_rejected">A reprodução em diferido já não está disponível para este programa.</string>
     <string name="epg_watch_live">Assistir ao vivo</string>
     <string name="guide_shell_subtitle">Filtros de guia, densidade de programação e detalhes de programa focados em uma única superfície remota.</string>
     <string name="nav_epg">Guia</string>

@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">ช่องที่โหลดทั้งหมด</string>
     <string name="epg_view_scheduled_only_on">เฉพาะที่ตั้งเวลาไว้</string>
     <string name="epg_watch_archive">เล่นย้อนหลัง</string>
+    <string name="epg_archive_rejected">รายการนี้ไม่สามารถรับชมย้อนหลังได้อีกต่อไป</string>
     <string name="epg_watch_live">ดูทีวีสด</string>
     <string name="guide_shell_subtitle">ตัวกรองผังรายการ ความหนาแน่นของตาราง และรายละเอียดรายการแบบเจาะจง รวมไว้ในหน้าจอที่ออกแบบสำหรับรีโมต</string>
     <string name="nav_epg">ผังรายการ</string>

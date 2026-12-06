@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Alle geladenen Kanäle</string>
     <string name="epg_view_scheduled_only_on">Nur geplant</string>
     <string name="epg_watch_archive">Spielen Sie Aufholjagd</string>
+    <string name="epg_archive_rejected">Für diese Sendung ist keine Wiedergabe zum Nachschauen mehr verfügbar.</string>
     <string name="epg_watch_live">Live ansehen</string>
     <string name="guide_shell_subtitle">Guide-Filter, Programmdichte und fokussierte Programmdetails in einer fernbedienungsfreundlichen Ansicht.</string>
     <string name="nav_epg">Leitfaden</string>

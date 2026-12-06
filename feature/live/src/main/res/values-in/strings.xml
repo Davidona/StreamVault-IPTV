@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Semua saluran dimuat</string>
     <string name="epg_view_scheduled_only_on">Hanya terjadwal</string>
     <string name="epg_watch_archive">Mainkan Kejar-kejaran</string>
+    <string name="epg_archive_rejected">Tayangan ulang tidak lagi tersedia untuk acara ini.</string>
     <string name="epg_watch_live">Tonton Langsung</string>
     <string name="guide_shell_subtitle">Filter panduan, kepadatan jadwal, dan detail program terfokus dalam satu permukaan yang mengutamakan jarak jauh.</string>
     <string name="nav_epg">Panduan</string>

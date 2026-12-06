@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Tutti i canali caricati</string>
     <string name="epg_view_scheduled_only_on">Solo programmato</string>
     <string name="epg_watch_archive">Riproduci Catch-up</string>
+    <string name="epg_archive_rejected">La riproduzione differita non è più disponibile per questo programma.</string>
     <string name="epg_watch_live">Guarda dal vivo</string>
     <string name="guide_shell_subtitle">Filtri guida, densità di pianificazione e dettagli mirati del programma in un\'unica superficie remota.</string>
     <string name="nav_epg">Guida</string>

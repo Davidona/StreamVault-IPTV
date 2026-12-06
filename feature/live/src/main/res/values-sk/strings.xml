@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Všetky načítané kanály</string>
     <string name="epg_view_scheduled_only_on">Iba naplánované</string>
     <string name="epg_watch_archive">Prehrať spätne</string>
+    <string name="epg_archive_rejected">Spätné prehrávanie už nie je pre túto reláciu dostupné.</string>
     <string name="epg_watch_live">Sledovať naživo</string>
     <string name="guide_shell_subtitle">Filtre sprievodcu, hustota programu a podrobnosti o programe na jednom mieste ovládateľnom diaľkovým ovládačom.</string>
     <string name="nav_epg">Sprievodca</string>

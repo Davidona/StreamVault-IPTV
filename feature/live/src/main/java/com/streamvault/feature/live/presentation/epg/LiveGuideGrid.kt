@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.feature.live.presentation.model.guideLookupKey
@@ -76,6 +77,15 @@ fun LiveGuideGrid(
     }
     val horizontalScrollState = rememberScrollState()
     val verticalListState = rememberLazyListState()
+    // The window is always the same width, so an old pixel offset points at a different time once the
+    // window start moves (Jump to now, day/page jumps). Reset to the fresh-open offset on a change.
+    var lastWindowStart by remember { mutableStateOf(guideWindowStart) }
+    LaunchedEffect(guideWindowStart) {
+        if (guideWindowStart != lastWindowStart) {
+            lastWindowStart = guideWindowStart
+            horizontalScrollState.scrollTo(0)
+        }
+    }
     val requestedChannelId = remember { initialFocusedChannelId }
     var initialFocusApplied by remember { mutableStateOf(false) }
     var channelWindowRequested by remember { mutableStateOf(false) }
@@ -95,8 +105,12 @@ fun LiveGuideGrid(
             if (onRequestChannelWindow(requestedChannelId)) return@LaunchedEffect
         }
         verticalListState.scrollToItem((initialFocusIndex - 2).coerceAtLeast(0))
+        if (verticalListState.layoutInfo.visibleItemsInfo.none { it.index == initialFocusIndex }) {
+            // Short viewport: the -2 lead-in left the target row uncomposed, so bring it in directly.
+            verticalListState.scrollToItem(initialFocusIndex)
+        }
         delay(140)
-        initialFocusRequester.requestFocus()
+        initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
         initialFocusApplied = true
     }
 

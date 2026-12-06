@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Сви учитани канали</string>
     <string name="epg_view_scheduled_only_on">Само заказано</string>
     <string name="epg_watch_archive">Гледај уназад</string>
+    <string name="epg_archive_rejected">Гледање уназад више није доступно за ову емисију.</string>
     <string name="epg_watch_live">Гледај уживо</string>
     <string name="guide_shell_subtitle">Филтери водича, густина програма и детаљи одабраног програма на једном екрану прилагођеном даљинском управљачу.</string>
     <string name="nav_epg">Водич</string>

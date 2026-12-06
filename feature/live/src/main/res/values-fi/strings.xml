@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Kaikki ladatut kanavat</string>
     <string name="epg_view_scheduled_only_on">Vain aikataulutettu</string>
     <string name="epg_watch_archive">Pelaa Catch-up</string>
+    <string name="epg_archive_rejected">Jälkikatselu ei ole enää käytettävissä tälle ohjelmalle.</string>
     <string name="epg_watch_live">Katso suorana</string>
     <string name="guide_shell_subtitle">Ohjaa suodattimet, aikataulutiheys ja tarkennetut ohjelman yksityiskohdat yhdellä kaukosäätimen pinnalla.</string>
     <string name="nav_epg">Opas</string>

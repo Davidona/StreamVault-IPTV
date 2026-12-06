@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Всички заредени канали</string>
     <string name="epg_view_scheduled_only_on">Само планирани</string>
     <string name="epg_watch_archive">Гледай от архив</string>
+    <string name="epg_archive_rejected">Гледането от архив вече не е налично за това предаване.</string>
     <string name="epg_watch_live">Гледай на живо</string>
     <string name="guide_shell_subtitle">Филтри за справочника, гъстота на програмата и подробности за избраната програма на един екран, оптимизиран за дистанционно.</string>
     <string name="nav_epg">Програма</string>

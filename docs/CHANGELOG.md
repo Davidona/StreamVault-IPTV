@@ -163,6 +163,17 @@ All notable product changes are recorded in this document.
 - Live channels in raw MPEG-TS format are no longer sent to the Cast device, which cannot play them. The app shows that the stream cannot be cast and keeps playing locally.
 - Channels without guide data no longer ask the provider for the guide every 30 seconds while they play.
 - MultiView now limits the number of tiles to what the device's video decoders can play at once.
+- The Guide now follows the clock while it stays open: after a few hours it moves its time window on by itself, so the now-line and the "on now" highlight no longer disappear. Coming back to the Guide after watching for a long time opens it on the current time.
+- "Now", the day jumps and the page jumps in the Guide now scroll back to the start of the new time window, so the current time is in view instead of the old scroll position.
+- Moving the Guide by half an hour or a day no longer reloads the whole channel list and every channel you scrolled past. Only the rows around the screen are reloaded and the rest fill in as you scroll, so time jumps are much faster in large channel lists.
+- Fixed invisible programme cells in the Guide that took D-pad focus (focus seemed to disappear when pressing Right). Overlapping, duplicate, zero-length and off-screen programmes are now cleaned up before the row is drawn.
+- The Guide redraws less often: the clock updates once a minute, exactly on the minute, and only the parts that show the time are redrawn.
+- Fixed a possible crash when the Guide opens on a channel further down the list on a small screen.
+- The Live TV list's "now playing" now changes when a programme ends, and no longer shows a programme that already ended or has not started yet when the guide has a gap.
+- The Live TV list no longer asks for guide data twice after every update or after adding a favorite.
+- Live TV categories with a custom channel order no longer re-sort the whole category on every page, search keystroke and sync update.
+- The Sports screen no longer keeps every channel list loaded and re-filtered in the background after you leave it, and channel updates during a sync no longer replace the events you were looking at with a loading spinner.
+- "Play Catch-up" in the Guide now tells you when the programme is no longer available instead of doing nothing, and the channel preview keeps playing.
 
 ## [1.2.8] Quick-fix
 

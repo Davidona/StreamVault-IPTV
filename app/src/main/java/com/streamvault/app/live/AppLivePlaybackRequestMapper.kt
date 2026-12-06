@@ -43,3 +43,16 @@ internal fun LiveArchivePlaybackRequest.toAppArchivePlayerNavigationRequest(
         returnDestination = returnRoute?.let(AppRouteCodec::decode),
     )
 }
+
+/**
+ * Opens the archive player when the request is accepted and reports whether navigation happened,
+ * so the Guide can keep its preview and tell the user when the request was rejected.
+ */
+internal fun LiveArchivePlaybackRequest.openArchivePlayback(
+    openPlayer: (PlayerNavigationRequest) -> Unit,
+    now: Long = System.currentTimeMillis(),
+): Boolean {
+    val request = toAppArchivePlayerNavigationRequest(now) ?: return false
+    openPlayer(request)
+    return true
+}

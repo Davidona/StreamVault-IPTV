@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">불러온 모든 채널</string>
     <string name="epg_view_scheduled_only_on">편성된 항목만</string>
     <string name="epg_watch_archive">다시보기 재생</string>
+    <string name="epg_archive_rejected">이 프로그램은 더 이상 다시보기를 이용할 수 없습니다.</string>
     <string name="epg_watch_live">라이브 시청</string>
     <string name="guide_shell_subtitle">가이드 필터, 일정 밀도, 집중된 프로그램 정보를 리모컨 중심 화면에서 한 번에.</string>
     <string name="nav_epg">가이드</string>

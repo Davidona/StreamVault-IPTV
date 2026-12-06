@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Alla laddade kanaler</string>
     <string name="epg_view_scheduled_only_on">Endast schemalagd</string>
     <string name="epg_watch_archive">Spela Catch-up</string>
+    <string name="epg_archive_rejected">Efterhandsvisning är inte längre tillgänglig för det här programmet.</string>
     <string name="epg_watch_live">Se live</string>
     <string name="guide_shell_subtitle">Guidefilter, schematäthet och fokuserad programinformation i ett fjärrvänligt gränssnitt.</string>
     <string name="nav_epg">Guide</string>

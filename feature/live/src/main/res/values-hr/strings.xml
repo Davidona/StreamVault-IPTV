@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Svi učitani kanali</string>
     <string name="epg_view_scheduled_only_on">Samo zakazano</string>
     <string name="epg_watch_archive">Gledaj odgođeno</string>
+    <string name="epg_archive_rejected">Odgođeno gledanje više nije dostupno za ovu emisiju.</string>
     <string name="epg_watch_live">Gledaj uživo</string>
     <string name="guide_shell_subtitle">Filtri vodiča, gustoća rasporeda i detalji odabrane emisije na jednom sučelju prilagođenom daljinskom upravljaču.</string>
     <string name="nav_epg">Vodič</string>

@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Wszystkie załadowane kanały</string>
     <string name="epg_view_scheduled_only_on">Tylko zaplanowane</string>
     <string name="epg_watch_archive">Zagraj w Nadrabianie zaległości</string>
+    <string name="epg_archive_rejected">Odtwarzanie archiwalne tego programu nie jest już dostępne.</string>
     <string name="epg_watch_live">Oglądaj na żywo</string>
     <string name="guide_shell_subtitle">Filtry przewodnika, gęstość programu i szczegóły programu w jednym widoku zoptymalizowanym pod pilota.</string>
     <string name="nav_epg">Przewodnik</string>

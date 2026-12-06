@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">כל הערוצים הטעונים</string>
     <string name="epg_view_scheduled_only_on">מתוזמן בלבד</string>
     <string name="epg_watch_archive">שחקו Catch-up</string>
+    <string name="epg_archive_rejected">צפייה בדיעבד אינה זמינה עוד לתוכנית זו.</string>
     <string name="epg_watch_live">צפו בשידור חי</string>
     <string name="guide_shell_subtitle">מסנני מדריך, צפיפות לוח זמנים ופרטי תוכנית ממוקדים במשטח אחד מרוחק-ראשון.</string>
     <string name="nav_epg">מדריך</string>

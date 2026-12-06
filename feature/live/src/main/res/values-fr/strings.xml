@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Toutes les chaînes chargées</string>
     <string name="epg_view_scheduled_only_on">Programmé uniquement</string>
     <string name="epg_watch_archive">Jouer au rattrapage</string>
+    <string name="epg_archive_rejected">Le replay n\'est plus disponible pour cette émission.</string>
     <string name="epg_watch_live">Regarder en direct</string>
     <string name="guide_shell_subtitle">Filtres de guidage, densité de planification et détails ciblés du programme dans une seule surface accessible à distance.</string>
     <string name="nav_epg">Guider</string>

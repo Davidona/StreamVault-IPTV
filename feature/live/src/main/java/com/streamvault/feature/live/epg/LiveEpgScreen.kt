@@ -170,7 +170,7 @@ fun LiveEpgScreen(
     initialAnchorTime: Long? = null,
     initialFavoritesOnly: Boolean = false,
     onPlayChannel: (Channel, Long, Boolean, Long?, String) -> Unit,
-    onPlayArchive: (Channel, Program, Long, Boolean, Long?, String) -> Unit,
+    onPlayArchive: (Channel, Program, Long, Boolean, Long?, String) -> Boolean,
     onNavigate: (String) -> Unit,
     scaffold: LiveEpgScaffoldContent,
     viewModel: EpgViewModel = hiltViewModel()
@@ -205,6 +205,7 @@ fun LiveEpgScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
+    val archiveUnavailableMessage = stringResource(R.string.epg_archive_rejected)
     val notificationPermissionGate = rememberNotificationPermissionGate(
         onNotificationsBlocked = { message ->
             android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
@@ -235,6 +236,24 @@ fun LiveEpgScreen(
         playerCategoryId == VirtualCategoryIds.RECENT ||
         playerCategoryId < 0L
 
+    // The app may reject the request (for example when the archive window closed after the guide
+    // clock last ticked). Keep the preview running in that case and tell the user why.
+    fun playArchive(channel: Channel, program: Program, archiveReturnRoute: String) {
+        val started = onPlayArchive(
+            channel,
+            program,
+            playerCategoryId,
+            playerIsVirtualCategory,
+            uiState.combinedProfileId,
+            archiveReturnRoute
+        )
+        if (started) {
+            viewModel.clearPreview()
+        } else {
+            android.widget.Toast.makeText(context, archiveUnavailableMessage, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun executeLockedGuideAction(action: LockedGuideAction) {
         when (action) {
             is LockedGuideAction.SelectCategory -> viewModel.selectCategory(action.category.id)
@@ -249,17 +268,8 @@ fun LiveEpgScreen(
                     action.returnRoute
                 )
             }
-            is LockedGuideAction.PlayArchive -> {
-                viewModel.clearPreview()
-                onPlayArchive(
-                    action.channel,
-                    action.program,
-                    playerCategoryId,
-                    playerIsVirtualCategory,
-                    uiState.combinedProfileId,
-                    action.returnRoute
-                )
-            }
+            is LockedGuideAction.PlayArchive ->
+                playArchive(action.channel, action.program, action.returnRoute)
         }
     }
 
@@ -741,12 +751,13 @@ fun LiveEpgScreen(
             } else {
                 null
             }
-            val canWatchArchive = channel.isArchivePlayable(program, currentLiveGuideNow())
+            val guideNow = currentLiveGuideNow()
+            val canWatchArchive = channel.isArchivePlayable(program, guideNow)
             LiveCompactGuideProgramDialog(
                 channel = channel,
                 program = program,
                 providerLabel = uiState.providerSourceLabel,
-                now = currentLiveGuideNow(),
+                now = guideNow,
                 labels = LiveCompactGuideProgramLabels(
                     noInfo = stringResource(R.string.epg_no_info),
                     watchLive = stringResource(R.string.epg_watch_live),
@@ -781,15 +792,7 @@ fun LiveEpgScreen(
                         if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
                             requestLockedGuideAction(LockedGuideAction.PlayArchive(channel, program, returnRoute))
                         } else {
-                            viewModel.clearPreview()
-                            onPlayArchive(
-                                channel,
-                                program,
-                                playerCategoryId,
-                                playerIsVirtualCategory,
-                                uiState.combinedProfileId,
-                                returnRoute
-                            )
+                            playArchive(channel, program, returnRoute)
                         }
                     }
                 } else {

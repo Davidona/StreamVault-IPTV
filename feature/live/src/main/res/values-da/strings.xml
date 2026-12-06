@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Alle indlæste kanaler</string>
     <string name="epg_view_scheduled_only_on">Kun planlagt</string>
     <string name="epg_watch_archive">Spil Catch-up</string>
+    <string name="epg_archive_rejected">Genafspilning er ikke længere tilgængelig for dette program.</string>
     <string name="epg_watch_live">Se live</string>
     <string name="guide_shell_subtitle">Guidefiltre, programtæthed og fokuserede programdetaljer i én fjernbetjeningsvenlig visning.</string>
     <string name="nav_epg">Vejledning</string>

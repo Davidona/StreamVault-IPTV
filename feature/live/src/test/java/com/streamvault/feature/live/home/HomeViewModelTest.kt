@@ -75,6 +75,18 @@ class HomeViewModelTest {
     private lateinit var viewModel: HomeViewModel
 
     private val testDispatcher = StandardTestDispatcher()
+    private var useVirtualClock = false
+    private val EPG_T0 = 1_700_000_000_000L
+    private val minute = 60_000L
+
+    private fun settle() {
+        if (useVirtualClock) {
+            testDispatcher.scheduler.advanceTimeBy(1_000L)
+            testDispatcher.scheduler.runCurrent()
+        } else {
+            testDispatcher.scheduler.advanceUntilIdle()
+        }
+    }
 
     @Before
     fun setup() {
@@ -168,7 +180,12 @@ class HomeViewModelTest {
             pluginManager = pluginManager,
             playerEngineProvider = playerEngineProvider,
             liveWatchUsageRepository = usage
-        ).also(createdViewModels::add)
+        ).also {
+            it.computeDispatcher = testDispatcher
+            it.epgRolloverEnabled = useVirtualClock
+            if (useVirtualClock) it.clock = { EPG_T0 + testDispatcher.scheduler.currentTime }
+            createdViewModels.add(it)
+        }
 
     private fun clearViewModel(viewModel: HomeViewModel) {
         val clearMethod = ViewModel::class.java.declaredMethods.firstOrNull {
@@ -527,7 +544,10 @@ class HomeViewModelTest {
         assertThat(state.isLoading).isFalse()
     }
 
-    private suspend fun prepareProviderReorder(count: Int = 500): Pair<Category, List<Channel>> {
+    private suspend fun prepareProviderReorder(
+        count: Int = 500,
+        beforeSettle: (HomeViewModel) -> Unit = {}
+    ): Pair<Category, List<Channel>> {
         val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
         val category = Category(id = 12L, name = "Sports", count = count)
         val channels = (1..count).map { Channel(id = it.toLong(), providerId = provider.id, streamId = it.toLong(), name = "Channel $it") }
@@ -540,7 +560,8 @@ class HomeViewModelTest {
         }
         whenever(channelRepository.getChannelsByCategory(provider.id, category.id)).thenReturn(flowOf(channels))
         viewModel = createViewModel()
-        testDispatcher.scheduler.advanceUntilIdle()
+        beforeSettle(viewModel)
+        settle()
         return category to channels
     }
 
@@ -1397,5 +1418,100 @@ class HomeViewModelTest {
         val collected = viewModel.hiddenChannelsLiveTv.value
         assertThat(collected.map(Channel::id)).containsExactly(2L, 3L).inOrder()
         assertThat(collected.map(Channel::name)).containsExactly("Alpha", "Zulu").inOrder()
+    }
+
+    // The EPG rollover loop never goes idle on a virtual clock, so stop it before runTest drains.
+    private fun virtualEpgTest(body: suspend TestScope.() -> Unit) = runTest {
+        useVirtualClock = true
+        try {
+            body()
+        } finally {
+            createdViewModels.forEach(::clearViewModel)
+        }
+    }
+
+    private fun program(key: String, start: Long, end: Long, title: String) =
+        com.streamvault.domain.model.Program(channelId = key, title = title, startTime = start, endTime = end)
+
+    private fun stubEpg() = runBlocking {
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(
+            mapOf(
+                "1" to listOf(
+                    program("1", EPG_T0 - 30 * minute, EPG_T0 + 10 * minute, "A"),
+                    program("1", EPG_T0 + 10 * minute, EPG_T0 + 40 * minute, "B")
+                ),
+                // One ended before now, one starts later: neither is on now.
+                "2" to listOf(
+                    program("2", EPG_T0 - 50 * minute, EPG_T0 - 10 * minute, "Old"),
+                    program("2", EPG_T0 + 30 * minute, EPG_T0 + 60 * minute, "Later")
+                )
+            )
+        )
+    }
+
+    private fun programOf(id: Long) =
+        viewModel.uiState.value.filteredChannels.first { it.id == id }.currentProgram?.title
+
+    @Test fun `now playing never falls back to a programme that is not on now`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        assertThat(programOf(2L)).isNull()
+    }
+
+    @Test fun `current programme rolls over when it ends without a refetch`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        testDispatcher.scheduler.advanceTimeBy(11 * minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(programOf(1L)).isEqualTo("B")
+        // Channel 2's "Later" programme starts at +30m.
+        testDispatcher.scheduler.advanceTimeBy(20 * minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(programOf(1L)).isEqualTo("B")
+        assertThat(programOf(2L)).isEqualTo("Later")
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
+    @Test fun `an EPG result does not trigger a second fetch`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
+    @Test fun `toggling a favourite does not refetch EPG`() = virtualEpgTest {
+        stubEpg()
+        val favorites = MutableStateFlow<List<Favorite>>(emptyList())
+        whenever(favoriteRepository.getFavorites(any<Long>(), eq(ContentType.LIVE))).thenReturn(favorites)
+        prepareProviderReorder(20)
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+        favorites.value = listOf(Favorite(providerId = 71L, contentId = 1L, contentType = ContentType.LIVE))
+        settle()
+        assertThat(viewModel.uiState.value.filteredChannels.first { it.id == 1L }.isFavorite).isTrue()
+        assertThat(programOf(1L)).isEqualTo("A")
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
+    @Test fun `custom order sorts once while paging and searching`() = runTest {
+        whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(
+            com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.MANUAL,
+                listOf("stream:500"), revision = 1)))
+        var sorts = 0
+        prepareProviderReorder(525) { vm ->
+            vm.channelSorter = { snapshot, channels -> sorts++; snapshot.apply(channels) }
+        }
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)
+        assertThat(sorts).isEqualTo(1)
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(400)
+        viewModel.updateChannelSearchQuery("Channel 52")
+        advanceUntilIdle()
+        viewModel.updateChannelSearchQuery("Channel 5")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isNotEmpty()
+        assertThat(sorts).isEqualTo(1)
     }
 }

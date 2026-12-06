@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Semua saluran yang dimuatkan</string>
     <string name="epg_view_scheduled_only_on">Dijadualkan sahaja</string>
     <string name="epg_watch_archive">Main Tontonan Semula</string>
+    <string name="epg_archive_rejected">Tontonan semula tidak lagi tersedia untuk program ini.</string>
     <string name="epg_watch_live">Tonton Langsung</string>
     <string name="guide_shell_subtitle">Penapis panduan, kepadatan jadual dan butiran program yang fokus dalam satu permukaan mesra alat kawalan jauh.</string>
     <string name="nav_epg">Panduan</string>

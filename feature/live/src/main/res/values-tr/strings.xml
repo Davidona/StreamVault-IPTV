@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Yüklenen tüm kanallar</string>
     <string name="epg_view_scheduled_only_on">Yalnızca planlananlar</string>
     <string name="epg_watch_archive">Geri Sarmayı Oynat</string>
+    <string name="epg_archive_rejected">Bu program için geri sarma artık kullanılamıyor.</string>
     <string name="epg_watch_live">Canlı İzle</string>
     <string name="guide_shell_subtitle">Rehber filtreleri, program yoğunluğu ve odaklı program ayrıntıları tek bir uzaktan kumanda öncelikli ekranda.</string>
     <string name="nav_epg">Rehber</string>

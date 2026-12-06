@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Tất cả kênh đã tải</string>
     <string name="epg_view_scheduled_only_on">Chỉ có lịch</string>
     <string name="epg_watch_archive">Phát xem lại</string>
+    <string name="epg_archive_rejected">Chương trình này không còn hỗ trợ xem lại.</string>
     <string name="epg_watch_live">Xem trực tiếp</string>
     <string name="guide_shell_subtitle">Bộ lọc hướng dẫn, mật độ lịch và chi tiết chương trình tập trung trong một giao diện ưu tiên điều khiển từ xa.</string>
     <string name="nav_epg">Hướng dẫn</string>

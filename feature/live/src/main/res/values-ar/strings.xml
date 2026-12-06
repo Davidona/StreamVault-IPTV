@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">كل القنوات المحمّلة</string>
     <string name="epg_view_scheduled_only_on">المجدول فقط</string>
     <string name="epg_watch_archive">تشغيل Catch-up</string>
+    <string name="epg_archive_rejected">لم يعد التشغيل المتأخر متاحًا لهذا البرنامج.</string>
     <string name="epg_watch_live">مشاهدة مباشرة</string>
     <string name="guide_shell_subtitle">فلاتر الدليل، وكثافة الجدول، وتفاصيل البرامج المركزة في واجهة واحدة مخصصة للريموت.</string>
     <string name="nav_epg">دليل البرامج</string>

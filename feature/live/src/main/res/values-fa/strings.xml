@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">همه کانال‌های بارگذاری‌شده</string>
     <string name="epg_view_scheduled_only_on">فقط زمان‌بندی‌شده</string>
     <string name="epg_watch_archive">پخش تأخیری</string>
+    <string name="epg_archive_rejected">پخش تأخیری برای این برنامه دیگر در دسترس نیست.</string>
     <string name="epg_watch_live">تماشای زنده</string>
     <string name="guide_shell_subtitle">فیلترهای راهنما، تراکم برنامه و جزئیات متمرکز برنامه، همه در یک محیط مناسب کنترل از راه دور.</string>
     <string name="nav_epg">راهنما</string>

@@ -23,6 +23,7 @@ import com.streamvault.domain.policy.combinedLiveChannelOrderScope
 import com.streamvault.domain.policy.liveFavoritesOrderScope
 import com.streamvault.domain.policy.liveCustomGroupOrderScope
 import com.streamvault.domain.policy.liveOrderKeys
+import com.streamvault.domain.policy.LiveChannelOrderSnapshot
 import com.streamvault.domain.model.LiveChannelOrder
 import com.streamvault.domain.model.LiveChannelOrderMode
 import com.streamvault.domain.model.LiveChannelOrderScope
@@ -81,6 +82,8 @@ import com.streamvault.feature.live.presentation.home.HomeUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.streamvault.feature.live.R
 import java.util.concurrent.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -128,7 +131,25 @@ class HomeViewModel @Inject constructor(
         const val ADAPTIVE_PREVIEW_REPRIME_DELAY_MS = 2_500L
         // One limit for both the Recent list and its sidebar count.
         const val RECENT_CHANNEL_LIMIT = 24
+        const val EPG_WINDOW_BEHIND_MS = 60L * 60L * 1000L
+        const val EPG_WINDOW_AHEAD_MS = 2L * 60L * 60L * 1000L
+        // Refetch once the window has aged this much, so it always still covers now + 1h.
+        const val EPG_WINDOW_REFETCH_MS = 60L * 60L * 1000L
+        const val EPG_MIN_ROLLOVER_DELAY_MS = 15_000L
     }
+
+    /** Test seam for the wall clock used by the now-playing selection. */
+    internal var clock: () -> Long = System::currentTimeMillis
+    /**
+     * Test seam: off, the now-playing job selects once and stops instead of waiting for the next
+     * programme boundary (tests on a real clock would otherwise never go idle).
+     */
+    internal var epgRolloverEnabled: Boolean = true
+    /** Dispatcher for sorting and searching large channel lists off the main thread. */
+    internal var computeDispatcher: CoroutineDispatcher = Dispatchers.Default
+    /** Test seam: custom-order sort, run once per (channels, snapshot). */
+    internal var channelSorter: (LiveChannelOrderSnapshot, List<Channel>) -> List<Channel> =
+        { snapshot, channels -> snapshot.apply(channels) }
 
     private val channelOrdering = com.streamvault.domain.usecase.ObserveLiveChannelOrdering(
         providerRepository, liveChannelOrderRepository, preferencesRepository, liveWatchUsageRepository)
@@ -148,6 +169,9 @@ class HomeViewModel @Inject constructor(
     private val _visibleChannelWindow = MutableStateFlow<Set<Long>>(emptySet())
     private val _epgProgramMap = MutableStateFlow<Map<String, Program>>(emptyMap())
     private var epgJob: Job? = null
+    private data class EpgChannelKey(
+        val id: Long, val providerId: Long, val streamId: Long, val epgChannelId: String?
+    )
     private var loadChannelsJob: Job? = null
     // True while the category search or a quick filter hides the selected category and its
     // channel list was cleared. Showing the category again reloads its channels.
@@ -341,13 +365,15 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            // Keyed on channel identity (what the EPG lookup uses), not on the decorated channel
+            // objects: an EPG result or a favourite toggle must not trigger another fetch.
             combine(
-                _uiState.map { it.filteredChannels.map(Channel::providerId).toSet() }.distinctUntilChanged(),
-                _uiState.map { it.filteredChannels }.distinctUntilChanged(),
+                _uiState.map { state ->
+                    state.filteredChannels.map { EpgChannelKey(it.id, it.providerId, it.streamId, it.epgChannelId) }
+                }.distinctUntilChanged(),
                 _visibleChannelWindow.debounce(120)
-            ) { providerIds, channels, visibleIds ->
-                Triple(providerIds, channels, visibleIds)
-            }.collectLatest { (_, channels, visibleIds) ->
+            ) { _, visibleIds -> visibleIds }.collectLatest { visibleIds ->
+                val channels = _uiState.value.filteredChannels
                 if (channels.isEmpty()) {
                     epgJob?.cancel()
                     _epgProgramMap.value = emptyMap()
@@ -861,8 +887,11 @@ class HomeViewModel @Inject constructor(
                     channelOrdering.observeSettings(liveChannelOrderScope(provider, category), providerId)
                         .flatMapLatest { snapshot ->
                         if (snapshot.effectiveMode != LiveChannelOrderMode.PROVIDER) {
-                            combine(channelRepository.getChannelsByCategory(providerId, category.id), queryFlow, _channelBrowseLimit, _channelSearchLimit) { channels, query, browseLimit, searchLimit ->
-                                val sorted = snapshot.apply(channels)
+                            // Sort once per (channels, snapshot); paging and typing reuse the result.
+                            val sortedFlow = channelRepository.getChannelsByCategory(providerId, category.id)
+                                .map { channels -> channelSorter(snapshot, channels) }
+                                .flowOn(computeDispatcher)
+                            combine(sortedFlow, queryFlow, _channelBrowseLimit, _channelSearchLimit) { sorted, query, browseLimit, searchLimit ->
                                 val trimmed = query.trim()
                                 when {
                                     trimmed.isBlank() -> LoadedChannelList(
@@ -882,7 +911,7 @@ class HomeViewModel @Inject constructor(
                                         )
                                     }
                                 }
-                            }
+                            }.flowOn(computeDispatcher)
                         } else {
                             // "Has more" comes from the raw SQL row count, not from the rows left
                             // after the repository hid decorative, hidden, or locked channels.
@@ -1357,57 +1386,75 @@ class HomeViewModel @Inject constructor(
     private fun isActivePreviewSession(version: Long, channelId: Long): Boolean =
         version == previewSessionVersion && _previewUiState.value.previewChannelId == channelId
 
+    private fun currentProgramAt(programs: List<Program>, now: Long): Program? =
+        programs.firstOrNull { it.startTime <= now && it.endTime > now }
+
     private fun fetchEpgForChannels(channels: List<Channel>) {
         epgJob?.cancel()
-        val lookupKeys = channels.mapNotNull(Channel::guideLookupKey).distinct()
+        val lookupKeys = channels.mapNotNull(Channel::guideLookupKey).distinct().toSet()
 
         epgJob = viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val mergedProgramMap = buildMap {
-                channels.groupBy { it.providerId }.forEach { (providerId, providerChannels) ->
-                    val freshProgramMap = epgRepository.getResolvedProgramsForChannels(
-                        providerId = providerId,
-                        channelIds = providerChannels.map { it.id },
-                        startTime = now - (60L * 60L * 1000L),
-                        endTime = now + (2L * 60L * 60L * 1000L)
-                    ).mapValues { (_, programs) ->
-                        programs.firstOrNull { it.startTime <= now && it.endTime > now }
-                            ?: programs.firstOrNull()
-                    }.mapNotNull { (lookupKey, program) ->
-                        program?.let { lookupKey to it }
-                    }.toMap()
-                    putAll(freshProgramMap)
-                    putAll(
-                        fetchXtreamNowPlayingFallback(
-                            providerId = providerId,
-                            channels = providerChannels,
-                            existingPrograms = freshProgramMap
-                        )
-                    )
-                }
-            }
-
-            val channelEpgIds = lookupKeys.toSet()
-            _epgProgramMap.update { existing ->
-                buildMap {
-                    putAll(existing)
-                    channelEpgIds.forEach { epgId ->
-                        if (mergedProgramMap.containsKey(epgId)) {
-                            put(epgId, mergedProgramMap.getValue(epgId))
-                        } else {
-                            remove(epgId)
+            while (true) {
+                val fetchedAt = clock()
+                val window = loadEpgWindow(channels, fetchedAt)
+                // Re-select "now" from the fetched window as programmes end, without a new fetch.
+                while (true) {
+                    val now = clock()
+                    val current = window.mapValues { (_, programs) -> currentProgramAt(programs, now) }
+                        .mapNotNull { (key, program) -> program?.let { key to it } }.toMap()
+                    _epgProgramMap.update { existing ->
+                        buildMap {
+                            putAll(existing)
+                            lookupKeys.forEach { key ->
+                                val program = current[key]
+                                if (program != null) put(key, program) else remove(key)
+                            }
                         }
                     }
+                    if (!epgRolloverEnabled) return@launch
+                    val refetchAt = fetchedAt + EPG_WINDOW_REFETCH_MS
+                    if (now >= refetchAt) break
+                    // Next programme boundary (a current one ending or a later one starting).
+                    val nextBoundary = window.values.asSequence().flatten()
+                        .flatMap { sequenceOf(it.startTime, it.endTime) }
+                        .filter { it > now }.minOrNull() ?: refetchAt
+                    val wait = (minOf(nextBoundary, refetchAt) - now).coerceAtLeast(EPG_MIN_ROLLOVER_DELAY_MS)
+                    delay(wait)
                 }
             }
         }
     }
 
+    private suspend fun loadEpgWindow(channels: List<Channel>, now: Long): Map<String, List<Program>> =
+        buildMap {
+            channels.groupBy { it.providerId }.forEach { (providerId, providerChannels) ->
+                val fresh = epgRepository.getResolvedProgramsForChannels(
+                    providerId = providerId,
+                    channelIds = providerChannels.map { it.id },
+                    startTime = now - EPG_WINDOW_BEHIND_MS,
+                    endTime = now + EPG_WINDOW_AHEAD_MS
+                )
+                putAll(fresh)
+                val freshCurrent = fresh.mapNotNull { (key, programs) ->
+                    currentProgramAt(programs, now)?.let { key to it }
+                }.toMap()
+                putAll(
+                    fetchXtreamNowPlayingFallback(
+                        providerId = providerId,
+                        channels = providerChannels,
+                        existingPrograms = freshCurrent,
+                        now = now
+                    )
+                )
+            }
+        }
+
     private suspend fun fetchXtreamNowPlayingFallback(
         providerId: Long,
         channels: List<Channel>,
-        existingPrograms: Map<String, Program>
-    ): Map<String, Program> {
+        existingPrograms: Map<String, Program>,
+        now: Long
+    ): Map<String, List<Program>> {
         val providerType = providerRepository.getProvider(providerId)?.type
         if (
             providerType != com.streamvault.domain.model.ProviderType.XTREAM_CODES &&
@@ -1429,13 +1476,12 @@ class HomeViewModel @Inject constructor(
             sessionEmptyKeys = sessionEmptyGuideKeys,
             persistedEmptyAt = persistedEmptyGuideKeys[providerId].orEmpty(),
             existingProgramsByChannel = existingPrograms.mapValues { (_, program) -> listOf(program) },
-            now = System.currentTimeMillis()
+            now = now
         ).take(10)
         if (fallbackChannels.isEmpty()) {
             return emptyMap()
         }
 
-        val now = System.currentTimeMillis()
         val programsByRequest = providerRepository.getProgramsForLiveStreams(
             providerId = providerId,
             requests = fallbackChannels.map { channel ->
@@ -1463,9 +1509,7 @@ class HomeViewModel @Inject constructor(
                     clearEmptyGuideKeys(providerId, setOf(cacheKey.lookupKey))
                 }
             }
-            val currentProgram = programs.firstOrNull { it.startTime <= now && it.endTime > now }
-                ?: programs.firstOrNull()
-            currentProgram?.let { cacheKey.lookupKey to it }
+            programs.takeIf { it.isNotEmpty() }?.let { cacheKey.lookupKey to it }
         }.toMap()
     }
 

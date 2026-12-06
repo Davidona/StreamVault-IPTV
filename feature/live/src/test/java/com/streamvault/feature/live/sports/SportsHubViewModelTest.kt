@@ -103,6 +103,7 @@ class SportsHubViewModelTest {
     private lateinit var repositoryScope: CoroutineScope
     private var modelCount = 0
     private val subscriptions = AtomicInteger()
+    private val activeChannelCollectors = AtomicInteger()
     private val programmeReads = AtomicInteger()
     private val lastQueryStart = AtomicLong()
     private val channel = Channel(
@@ -124,7 +125,12 @@ class SportsHubViewModelTest {
         whenever(combined.getProfiles()).thenReturn(flowOf(emptyList()))
         whenever(channels.getChannels(7L)).thenReturn(flow {
             subscriptions.incrementAndGet()
-            emitAll(channelRows)
+            activeChannelCollectors.incrementAndGet()
+            try {
+                emitAll(channelRows)
+            } finally {
+                activeChannelCollectors.decrementAndGet()
+            }
         })
         whenever(preferences.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(hiddenCategories)
         whenever(preferences.getHiddenChannelIds(7L)).thenReturn(flowOf(emptySet()))
@@ -208,6 +214,73 @@ class SportsHubViewModelTest {
         scheduler.advanceTimeBy(120_001L)
 
         assertThat(programmeReads.get()).isEqualTo(reads)
+    }
+
+    @Test
+    fun `channel catalog is only subscribed while observed plus a grace period`() = sportsTest {
+        val repository = createRepository()
+        val first = createModel(repository)
+        await { !first.uiState.value.isLoading }
+        assertThat(activeChannelCollectors.get()).isEqualTo(1)
+        store.clear()
+
+        scheduler.advanceTimeBy(10_000L)
+        scheduler.runCurrent()
+        assertThat(activeChannelCollectors.get()).isEqualTo(1)
+
+        scheduler.advanceTimeBy(20_000L)
+        scheduler.runCurrent()
+        assertThat(activeChannelCollectors.get()).isEqualTo(0)
+
+        val reads = programmeReads.get()
+        channelRows.value = listOf(channel.copy(name = "Renamed while inactive"))
+        scheduler.advanceTimeBy(5_000L)
+        scheduler.runCurrent()
+        assertThat(programmeReads.get()).isEqualTo(reads)
+        assertThat(subscriptions.get()).isEqualTo(1)
+
+        val second = createModel(repository)
+        await { activeChannelCollectors.get() == 1 && !second.uiState.value.isLoading }
+        assertThat(subscriptions.get()).isEqualTo(2)
+    }
+
+    @Test
+    fun `channel changes while no screen observes keep retained events without a spinner`() = sportsTest {
+        val repository = createRepository()
+        val first = createModel(repository)
+        await { !first.uiState.value.isLoading }
+        store.clear()
+        scheduler.runCurrent()
+        val reads = programmeReads.get()
+
+        channelRows.value = listOf(channel.copy(name = "Renamed while inactive"))
+        scheduler.advanceTimeBy(2_000L)
+        scheduler.runCurrent()
+
+        assertThat(repository.uiState.value.events).hasSize(1)
+        assertThat(repository.uiState.value.isLoading).isFalse()
+        assertThat(programmeReads.get()).isEqualTo(reads)
+    }
+
+    @Test
+    fun `returning observer keeps retained events while a changed catalog refreshes`() = sportsTest {
+        val repository = createRepository()
+        val first = createModel(repository)
+        await { !first.uiState.value.isLoading }
+        store.clear()
+        scheduler.advanceTimeBy(30_000L)
+        scheduler.runCurrent()
+        assertThat(activeChannelCollectors.get()).isEqualTo(0)
+        channelRows.value = listOf(channel.copy(name = "Renamed while inactive"))
+        val gate = CompletableDeferred<Map<String, List<Program>>>()
+        whenever(epg.getResolvedProgramsForChannels(any(), any(), any(), any())).doSuspendableAnswer { gate.await() }
+
+        val second = createModel(repository)
+        await { subscriptions.get() == 2 && activeChannelCollectors.get() == 1 }
+
+        assertThat(second.uiState.value.events).hasSize(1)
+        assertThat(second.uiState.value.isLoading).isFalse()
+        gate.complete(emptyMap())
     }
 
     @Test

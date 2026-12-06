@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Toate canalele încărcate</string>
     <string name="epg_view_scheduled_only_on">Numai programat</string>
     <string name="epg_watch_archive">Joacă Catch-up</string>
+    <string name="epg_archive_rejected">Redarea ulterioară nu mai este disponibilă pentru această emisiune.</string>
     <string name="epg_watch_live">Urmărește în direct</string>
     <string name="guide_shell_subtitle">Ghidați filtrele, densitatea programului și detaliile concentrate ale programului într-o singură suprafață de la distanță.</string>
     <string name="nav_epg">Ghid</string>

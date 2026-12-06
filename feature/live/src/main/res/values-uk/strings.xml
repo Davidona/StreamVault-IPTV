@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Усі завантажені канали</string>
     <string name="epg_view_scheduled_only_on">Лише заплановані</string>
     <string name="epg_watch_archive">Відтворити наздогін</string>
+    <string name="epg_archive_rejected">Перегляд цієї передачі в архіві більше недоступний.</string>
     <string name="epg_watch_live">Дивитися наживо</string>
     <string name="guide_shell_subtitle">Фільтри гіда, щільність розкладу та зосереджені деталі програми в одному екрані для керування з пульта.</string>
     <string name="nav_epg">Гід</string>

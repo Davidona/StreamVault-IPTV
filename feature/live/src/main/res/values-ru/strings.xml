@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Все загруженные каналы</string>
     <string name="epg_view_scheduled_only_on">Только с расписанием</string>
     <string name="epg_watch_archive">Воспроизвести архив</string>
+    <string name="epg_archive_rejected">Просмотр этой передачи в архиве больше недоступен.</string>
     <string name="epg_watch_live">Смотреть в прямом эфире</string>
     <string name="guide_shell_subtitle">Фильтры гида, плотность расписания и подробности программы в одном интерфейсе для пульта.</string>
     <string name="nav_epg">Гид</string>

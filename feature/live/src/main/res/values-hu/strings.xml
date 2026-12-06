@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Minden betöltött csatorna</string>
     <string name="epg_view_scheduled_only_on">Csak ütemezett</string>
     <string name="epg_watch_archive">Catch-up lejátszása</string>
+    <string name="epg_archive_rejected">Ehhez a műsorhoz már nem érhető el a visszanézés.</string>
     <string name="epg_watch_live">Nézd élőben</string>
     <string name="guide_shell_subtitle">Útmutatók, műsorsűrűség és fókuszált műsorrészletek egyetlen, távirányító-központú felületen.</string>
     <string name="nav_epg">Műsorújság</string>

@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">所有已加载频道</string>
     <string name="epg_view_scheduled_only_on">仅已排期</string>
     <string name="epg_watch_archive">播放回看</string>
+    <string name="epg_archive_rejected">此节目已无法回看。</string>
     <string name="epg_watch_live">观看直播</string>
     <string name="guide_shell_subtitle">指南筛选、节目密度和专注的节目详情，尽在一个以遥控器为先的界面。</string>
     <string name="nav_epg">节目指南</string>

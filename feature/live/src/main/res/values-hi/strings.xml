@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">सभी लोड किए गए चैनल</string>
     <string name="epg_view_scheduled_only_on">केवल शेड्यूल किया गया</string>
     <string name="epg_watch_archive">कैच-अप चलाएँ</string>
+    <string name="epg_archive_rejected">इस कार्यक्रम के लिए कैच-अप अब उपलब्ध नहीं है।</string>
     <string name="epg_watch_live">लाइव देखें</string>
     <string name="guide_shell_subtitle">एक रिमोट-प्रथम सतह में गाइड फ़िल्टर, शेड्यूल घनत्व और केंद्रित कार्यक्रम विवरण।</string>
     <string name="nav_epg">गाइड</string>

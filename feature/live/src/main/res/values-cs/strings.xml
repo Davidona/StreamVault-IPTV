@@ -238,6 +238,7 @@
     <string name="epg_view_scheduled_only_off">Všechny načtené kanály</string>
     <string name="epg_view_scheduled_only_on">Pouze naplánováno</string>
     <string name="epg_watch_archive">Zahrajte si Catch-up</string>
+    <string name="epg_archive_rejected">Zpětné přehrávání už pro tento pořad není dostupné.</string>
     <string name="epg_watch_live">Sledovat živě</string>
     <string name="guide_shell_subtitle">Navigujte filtry, plánujte hustotu a zaměřené detaily programu na jednom vzdáleném povrchu.</string>
     <string name="nav_epg">Průvodce</string>

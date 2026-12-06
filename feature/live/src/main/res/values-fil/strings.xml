@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Lahat ng na-load na channel</string>
     <string name="epg_view_scheduled_only_on">Naka-schedule lang</string>
     <string name="epg_watch_archive">I-play ang Catch-up</string>
+    <string name="epg_archive_rejected">Hindi na available ang catch-up para sa programang ito.</string>
     <string name="epg_watch_live">Manood ng Live</string>
     <string name="guide_shell_subtitle">Mga filter ng gabay, density ng iskedyul, at nakatuong detalye ng programa sa isang surface na inuuna ang remote.</string>
     <string name="nav_epg">Gabay</string>

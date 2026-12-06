@@ -244,7 +244,6 @@ private data class GuideBaseComputation(
 
 private data class GuideSelectionRequest(
     val requestedCategoryId: Long,
-    val anchorTime: Long,
     val favoritesOnly: Boolean,
     val parentalControlLevel: Int,
     val unlockedCategoryIds: Set<Long>,
@@ -294,6 +293,7 @@ class EpgViewModel @Inject constructor(
     private val livePreviewHandoffManager: LivePreviewHandoffPort,
     application: Application,
     private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
+    private val clock: GuideClock = GuideClock(),
 ) : ViewModel() {
 
     private val appContext = application
@@ -312,12 +312,23 @@ class EpgViewModel @Inject constructor(
         const val PRIME_TIME_HOUR = 20
         const val NO_ACTIVE_PROVIDER = "NO_ACTIVE_PROVIDER"
 
+        /** A following guide re-anchors to now once now passes the middle of its window. */
+        const val FOLLOW_NOW_REANCHOR_MS = (LOOKAHEAD_MS - LOOKBACK_MS) / 2
+
         /**
          * Returns the saved guide anchor only when the window it opens still shows the current
          * time (the anchor is at most [LOOKAHEAD_MS] old and at most [LOOKBACK_MS] ahead).
          * Older or far-future anchors, such as "Tomorrow" chosen days ago, return null so the
          * guide opens on "now".
          */
+        /**
+         * A restored anchor (saved, or carried back from the player) cannot say whether it came from
+         * "now" or from a user jump. One in the recent past, no further back than the re-anchor point,
+         * is what a following guide leaves behind, so it keeps following; anything else stays put.
+         */
+        fun isFollowingNowAnchor(anchorMs: Long, nowMs: Long): Boolean =
+            anchorMs in (nowMs - FOLLOW_NOW_REANCHOR_MS)..nowMs
+
         fun restorableGuideAnchor(savedAnchorMs: Long?, nowMs: Long): Long? {
             val saved = savedAnchorMs?.takeIf { it > 0L } ?: return null
             return saved.takeIf { it in (nowMs - LOOKAHEAD_MS)..(nowMs + LOOKBACK_MS) }
@@ -328,7 +339,12 @@ class EpgViewModel @Inject constructor(
     val uiState: StateFlow<EpgUiState> = _uiState.asStateFlow()
 
     private val selectedCategoryId = MutableStateFlow(ChannelRepository.ALL_CHANNELS_ID)
-    private val guideAnchorTime = MutableStateFlow(System.currentTimeMillis())
+    private val guideAnchorTime = MutableStateFlow(clock.nowMs())
+    // True while the window tracks the clock (open, Jump to now, anchor restored to now); any
+    // user-chosen time stops it. Read by the ticker thread, hence volatile.
+    @Volatile private var followingNow = true
+    // Rows the grid last reported on screen; a time shift reloads programmes around them first.
+    @Volatile private var lastVisibleChannelIds: List<Long> = emptyList()
     private val showScheduledOnly = MutableStateFlow(false)
     private val selectedChannelMode = MutableStateFlow(GuideChannelMode.ALL)
     private val selectedDensity = MutableStateFlow(GuideDensity.COMPACT)
@@ -369,10 +385,22 @@ class EpgViewModel @Inject constructor(
         observeGuideBase()
         observeGuidePresentation()
         observeReminderDeliveryIssues()
+        observeFollowNow()
         viewModelScope.launch {
             livePreviewHandoffManager.reverseHandoffOrigin.collect { origin ->
                 if (origin == LivePreviewOrigin.GUIDE) {
                     resumePreviewFromHandoff()
+                }
+            }
+        }
+    }
+
+    private fun observeFollowNow() {
+        viewModelScope.launch(clock.tickContext) {
+            while (true) {
+                clock.awaitTick()
+                if (followingNow && clock.nowMs() > guideAnchorTime.value + FOLLOW_NOW_REANCHOR_MS) {
+                    jumpToNow()
                 }
             }
         }
@@ -411,6 +439,7 @@ class EpgViewModel @Inject constructor(
 
     fun updateProgramSearchQuery(query: String) {
         programSearchQuery.value = query
+        if (query.isNotBlank()) loadAllPendingGapPages()
     }
 
     fun clearProgramSearch() {
@@ -684,12 +713,18 @@ class EpgViewModel @Inject constructor(
      * pages already loaded or in flight are skipped.
      */
     fun ensureProgrammesForRange(first: Int, last: Int) {
+        baseGuideSnapshot.value?.visibleChannels?.let { visible ->
+            if (last >= first && first in visible.indices) {
+                lastVisibleChannelIds = visible.subList(first, minOf(visible.size, last + 1)).map(Channel::id)
+            }
+        }
         if (pendingGapPages.isEmpty() || last < first) return
         ensureGapPages((first / MAX_CHANNELS..last / MAX_CHANNELS).toSet())
     }
 
     /** Grid entry point: the ids of the rows currently on screen. */
     fun ensureProgrammesForChannels(channelIds: List<Long>) {
+        if (channelIds.isNotEmpty()) lastVisibleChannelIds = channelIds
         if (pendingGapPages.isEmpty() || channelIds.isEmpty()) return
         val snapshot = baseGuideSnapshot.value ?: return
         val wanted = channelIds.toHashSet()
@@ -1065,7 +1100,7 @@ class EpgViewModel @Inject constructor(
     }
 
     fun jumpToNow() {
-        updateGuideAnchorTime(System.currentTimeMillis())
+        updateGuideAnchorTime(clock.nowMs(), followNow = true)
     }
 
     fun jumpForwardHalfHour() {
@@ -1093,7 +1128,7 @@ class EpgViewModel @Inject constructor(
     }
 
     fun jumpToTomorrow() {
-        updateGuideAnchorTime(shiftGuideAnchorByDays(System.currentTimeMillis(), 1))
+        updateGuideAnchorTime(shiftGuideAnchorByDays(clock.nowMs(), 1))
     }
 
     fun jumpToPrimeTime() {
@@ -1115,6 +1150,7 @@ class EpgViewModel @Inject constructor(
     fun toggleScheduledOnly() {
         val enabled = !showScheduledOnly.value
         showScheduledOnly.value = enabled
+        if (enabled) loadAllPendingGapPages()
         viewModelScope.launch {
             preferencesRepository.setGuideScheduledOnly(enabled)
         }
@@ -1122,6 +1158,7 @@ class EpgViewModel @Inject constructor(
 
     fun selectChannelMode(mode: GuideChannelMode) {
         selectedChannelMode.value = mode
+        if (mode != GuideChannelMode.ALL) loadAllPendingGapPages()
         viewModelScope.launch {
             preferencesRepository.setGuideChannelMode(mode.name)
         }
@@ -1154,7 +1191,16 @@ class EpgViewModel @Inject constructor(
         }
         anchorTime?.takeIf { it > 0L }?.let { requested ->
             navigationAnchorApplied = true
-            guideAnchorTime.value = requested
+            // A route anchor can be hours old (back from the player after a long session); apply
+            // the same staleness rule as the saved anchor and fall back to following now.
+            val usable = restorableGuideAnchor(requested, clock.nowMs())
+            if (usable != null) {
+                followingNow = isFollowingNowAnchor(usable, clock.nowMs())
+                guideAnchorTime.value = usable
+            } else {
+                followingNow = true
+                guideAnchorTime.value = clock.nowMs()
+            }
         }
         favoritesOnly?.let { requested ->
             navigationFavoritesApplied = true
@@ -1238,7 +1284,6 @@ class EpgViewModel @Inject constructor(
                 ) { (selection, parentalControlLevel), unlockedCategoryIds ->
                     GuideSelectionRequest(
                         requestedCategoryId = selection.requestedCategoryId,
-                        anchorTime = selection.anchorTime,
                         favoritesOnly = selection.favoritesOnly,
                         parentalControlLevel = parentalControlLevel,
                         unlockedCategoryIds = unlockedCategoryIds,
@@ -1269,10 +1314,10 @@ class EpgViewModel @Inject constructor(
                     hiddenCategoryIds = categoryData.hiddenCategoryIds,
                     resolvedCategoryId = resolvedCategoryId,
                     parentalControlLevel = selection.parentalControlLevel,
-                    anchorTime = selection.anchorTime,
+                    anchorTime = guideAnchorTime.value,
                     favoritesOnly = selection.favoritesOnly,
-                    windowStart = selection.anchorTime - LOOKBACK_MS,
-                    windowEnd = selection.anchorTime + LOOKAHEAD_MS,
+                    windowStart = guideAnchorTime.value - LOOKBACK_MS,
+                    windowEnd = guideAnchorTime.value + LOOKAHEAD_MS,
                     guideSourcePolicy = provider.guideSourcePolicy
                 )
             }.collectLatest { request ->
@@ -1305,27 +1350,22 @@ class EpgViewModel @Inject constructor(
                         favoriteChannelIds = favoriteIds
                     )
                 }.distinctUntilChanged().collectLatest { channelSelection ->
-                    val visibleChannelLimit = retainedGuideChannelLimit(provider.id, request.resolvedCategoryId)
-                    val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
-                    val guideResult = loadGuidePrograms(
-                        providerId = provider.id,
-                        channels = visibleChannels,
-                        windowStart = request.windowStart,
-                        windowEnd = request.windowEnd
-                    )
-                    publishGuideSnapshot(
+                    publishGuideWindows(
                         providerId = provider.id,
                         providerName = provider.name,
                         providerSourceLabel = providerSourceLabel,
                         providerArchiveSummary = providerArchiveSummary,
                         categories = categories,
-                        request = request,
-                        channelSelection = channelSelection,
-                        guideResult = guideResult,
-                        visibleChannelLimit = visibleChannelLimit
-                    )
-                    baseGuideSnapshot.value?.let(::enrichGuideSnapshot)
-                    finalizeStartupCategory(request.resolvedCategoryId)
+                        baseRequest = request,
+                        channelSelection = channelSelection
+                    ) { channels, windowStart, windowEnd ->
+                        loadGuidePrograms(
+                            providerId = provider.id,
+                            channels = channels,
+                            windowStart = windowStart,
+                            windowEnd = windowEnd
+                        )
+                    }
                 }
             }
     }
@@ -1374,10 +1414,10 @@ class EpgViewModel @Inject constructor(
                     hiddenCategoryIds = emptySet(),
                     resolvedCategoryId = resolvedCategoryId,
                     parentalControlLevel = data.selection.second,
-                    anchorTime = data.selection.first.anchorTime,
+                    anchorTime = guideAnchorTime.value,
                     favoritesOnly = data.selection.first.favoritesOnly,
-                    windowStart = data.selection.first.anchorTime - LOOKBACK_MS,
-                    windowEnd = data.selection.first.anchorTime + LOOKAHEAD_MS
+                    windowStart = guideAnchorTime.value - LOOKBACK_MS,
+                    windowEnd = guideAnchorTime.value + LOOKAHEAD_MS
                 ),
                 providerIds = data.providerIds
             )
@@ -1419,26 +1459,21 @@ class EpgViewModel @Inject constructor(
                     favoriteChannelIds = favoriteIds
                 )
             }.collectLatest { channelSelection ->
-                val visibleChannelLimit = retainedGuideChannelLimit(0L, request.resolvedCategoryId)
-                val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
-                val guideResult = loadCombinedGuidePrograms(
-                    channels = visibleChannels,
-                    windowStart = request.windowStart,
-                    windowEnd = request.windowEnd
-                )
-                publishGuideSnapshot(
+                publishGuideWindows(
                     providerId = 0L,
                     providerName = profileName,
                     providerSourceLabel = combinedSourceLabel,
                     providerArchiveSummary = combinedArchiveSummary,
                     categories = categories,
-                    request = request,
-                    channelSelection = channelSelection,
-                    guideResult = guideResult,
-                    visibleChannelLimit = visibleChannelLimit
-                )
-                baseGuideSnapshot.value?.let(::enrichGuideSnapshot)
-                finalizeStartupCategory(request.resolvedCategoryId)
+                    baseRequest = request,
+                    channelSelection = channelSelection
+                ) { channels, windowStart, windowEnd ->
+                    loadCombinedGuidePrograms(
+                        channels = channels,
+                        windowStart = windowStart,
+                        windowEnd = windowEnd
+                    )
+                }
             }
         }
     }
@@ -1500,13 +1535,13 @@ class EpgViewModel @Inject constructor(
         combine(
             selectedCategoryId,
             startupCategoryId,
-            guideAnchorTime,
             showFavoritesOnly,
             refreshNonce
-        ) { requestedCategoryId, startupSelectionId, anchorTime, favoritesOnly, _ ->
+        ) { requestedCategoryId, startupSelectionId, favoritesOnly, _ ->
+            // The anchor is deliberately not part of the selection: a time shift must not restart
+            // the channel queries (see publishGuideWindows).
             GuideSelectionSeed(
                 requestedCategoryId = startupSelectionId ?: requestedCategoryId,
-                anchorTime = anchorTime,
                 favoritesOnly = favoritesOnly,
                 isStartupSelection = startupSelectionId != null
             )
@@ -1516,6 +1551,110 @@ class EpgViewModel @Inject constructor(
         guideSelectionSeedFlow().combine(preferencesRepository.parentalControlLevel) { selection, parentalControlLevel ->
             selection to parentalControlLevel
         }
+
+    /**
+     * Publishes the guide for one channel selection, then follows the guide anchor. A time shift
+     * only re-runs programme loading here; the channel selection (and its repository queries) stays
+     * collected. After the first window of a selection, a shift reloads programmes only for pages
+     * around the rows on screen and leaves the rest as pending gap pages that
+     * [ensureProgrammesForChannels] fills as rows scroll into view. With a search or filter active
+     * every retained page is loaded, because hidden rows could never trigger their own load.
+     */
+    private suspend fun publishGuideWindows(
+        providerId: Long,
+        providerName: String,
+        providerSourceLabel: String,
+        providerArchiveSummary: String,
+        categories: List<Category>,
+        baseRequest: GuideBaseRequest,
+        channelSelection: GuideChannelSelection,
+        loadPrograms: suspend (List<Channel>, Long, Long) -> GuideProgramsResult
+    ) {
+        var firstWindow = true
+        guideAnchorTime.collectLatest { anchor ->
+            val windowShift = !firstWindow
+            firstWindow = false
+            val request = baseRequest.copy(
+                anchorTime = anchor,
+                windowStart = anchor - LOOKBACK_MS,
+                windowEnd = anchor + LOOKAHEAD_MS
+            )
+            _uiState.update {
+                it.copy(
+                    guideAnchorTime = request.anchorTime,
+                    guideWindowStart = request.windowStart,
+                    guideWindowEnd = request.windowEnd,
+                    isRefreshing = if (windowShift) it.channels.isNotEmpty() else it.isRefreshing
+                )
+            }
+            val visibleChannelLimit = retainedGuideChannelLimit(providerId, request.resolvedCategoryId)
+            val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
+            val loadPages = if (windowShift &&
+                visibleChannels.size > MAX_CHANNELS &&
+                !isGuideFilterActive() &&
+                programSearchQuery.value.isBlank()
+            ) {
+                priorityGuidePages(visibleChannels)
+            } else {
+                null
+            }
+            val loadChannels = loadPages?.flatMap { page ->
+                visibleChannels.subList(page * MAX_CHANNELS, minOf(visibleChannels.size, (page + 1) * MAX_CHANNELS))
+            } ?: visibleChannels
+            val guideResult = loadPrograms(loadChannels, request.windowStart, request.windowEnd)
+            publishGuideSnapshot(
+                providerId = providerId,
+                providerName = providerName,
+                providerSourceLabel = providerSourceLabel,
+                providerArchiveSummary = providerArchiveSummary,
+                categories = categories,
+                request = request,
+                channelSelection = channelSelection,
+                guideResult = guideResult,
+                visibleChannelLimit = visibleChannelLimit,
+                programChannels = loadChannels
+            )
+            // Pending pages belong to the previous window; this publish replaces them.
+            pendingGapPages.clear()
+            inFlightGapPages.clear()
+            gapPagesOwner = null
+            if (loadPages != null) {
+                val totalPages = (visibleChannels.size + MAX_CHANNELS - 1) / MAX_CHANNELS
+                val skipped = (0 until totalPages).filter { it !in loadPages }
+                if (skipped.isNotEmpty()) {
+                    gapPagesOwner = channelSelection.channels
+                    pendingGapPages.addAll(skipped)
+                }
+            }
+            baseGuideSnapshot.value?.let { enrichGuideSnapshot(it, loadChannels.takeIf { loadPages != null }) }
+            finalizeStartupCategory(request.resolvedCategoryId)
+        }
+    }
+
+    /** Pages of [visibleChannels] on screen (page 0 before the grid reports) plus one page either side. */
+    private fun priorityGuidePages(visibleChannels: List<Channel>): Set<Int> {
+        val totalPages = (visibleChannels.size + MAX_CHANNELS - 1) / MAX_CHANNELS
+        val onScreen = lastVisibleChannelIds.toHashSet()
+        val seedPages = if (onScreen.isEmpty()) {
+            setOf(0)
+        } else {
+            visibleChannels.withIndex()
+                .filter { it.value.id in onScreen }
+                .map { it.index / MAX_CHANNELS }
+                .toSet()
+                .ifEmpty { setOf(0) }
+        }
+        return seedPages
+            .flatMap { listOf(it - 1, it, it + 1) }
+            .filter { it in 0 until totalPages }
+            .toSortedSet()
+    }
+
+    /** Loads every page a window shift left pending, for when a search or filter needs all rows. */
+    private fun loadAllPendingGapPages() {
+        if (pendingGapPages.isEmpty()) return
+        ensureGapPages(pendingGapPages.toSet())
+    }
 
     /**
      * Rows to publish for a guide snapshot. A republish for the same provider and category
@@ -1538,9 +1677,12 @@ class EpgViewModel @Inject constructor(
         request: GuideBaseRequest,
         channelSelection: GuideChannelSelection,
         guideResult: GuideProgramsResult,
-        visibleChannelLimit: Int = MAX_CHANNELS
+        visibleChannelLimit: Int = MAX_CHANNELS,
+        // Rows whose programmes were requested for this window; stats ignore the lazily filled rest.
+        programChannels: List<Channel>? = null
     ) {
         val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
+        val statChannels = programChannels ?: visibleChannels
         val computedNow = System.currentTimeMillis()
         // Room/preferences can emit again while on-demand enrichment is still running.
         // Keep usable schedules for this exact window instead of flashing empty rows.
@@ -1565,7 +1707,7 @@ class EpgViewModel @Inject constructor(
             if (programs.isEmpty()) null else key to programs
         }.toMap()
         val programsByChannel = retainedPrograms + guideResult.programsByChannel.filterValues { it.isNotEmpty() }
-        val computedChannelsWithSchedule = visibleChannels.count { channel ->
+        val computedChannelsWithSchedule = statChannels.count { channel ->
             channel.guideLookupKey()
                 ?.let { lookupKey -> programsByChannel[lookupKey].orEmpty().isNotEmpty() }
                 ?: false
@@ -1586,10 +1728,10 @@ class EpgViewModel @Inject constructor(
             allChannels = channelSelection.channels,
             visibleChannels = visibleChannels,
             baseProgramsByChannel = programsByChannel,
-            failedScheduleCount = countMissingLiveGuideEntries(visibleChannels, programsByChannel),
+            failedScheduleCount = countMissingLiveGuideEntries(statChannels, programsByChannel),
             lastUpdatedAt = computedNow,
             baseChannelsWithSchedule = computedChannelsWithSchedule,
-            baseGuideStale = visibleChannels.isNotEmpty() && (computedChannelsWithSchedule == 0 || !computedHasUpcomingData),
+            baseGuideStale = statChannels.isNotEmpty() && (computedChannelsWithSchedule == 0 || !computedHasUpcomingData),
             guideAnchorTime = request.anchorTime,
             guideWindowStart = request.windowStart,
             guideWindowEnd = request.windowEnd,
@@ -1750,13 +1892,16 @@ class EpgViewModel @Inject constructor(
             val scheduledOnly = preferencesRepository.guideScheduledOnly.first()
             val restoredAnchor = restorableGuideAnchor(
                 savedAnchorMs = preferencesRepository.guideAnchorTime.first(),
-                nowMs = System.currentTimeMillis()
+                nowMs = clock.nowMs()
             )
             // Checked after the last suspension: navigation arguments may have arrived meanwhile.
             if (!navigationCategoryApplied) startupCategoryId.value = defaultCategoryId
             if (!navigationFavoritesApplied) showFavoritesOnly.value = favoritesOnly
             showScheduledOnly.value = scheduledOnly
-            if (!navigationAnchorApplied) restoredAnchor?.let { guideAnchorTime.value = it }
+            if (!navigationAnchorApplied) restoredAnchor?.let {
+                followingNow = isFollowingNowAnchor(it, clock.nowMs())
+                guideAnchorTime.value = it
+            }
         }
     }
 
@@ -1786,7 +1931,8 @@ class EpgViewModel @Inject constructor(
         )
     }
 
-    private fun updateGuideAnchorTime(anchorTimeMs: Long) {
+    private fun updateGuideAnchorTime(anchorTimeMs: Long, followNow: Boolean = false) {
+        followingNow = followNow
         guideAnchorTime.value = anchorTimeMs
         viewModelScope.launch {
             preferencesRepository.setGuideAnchorTime(anchorTimeMs)
@@ -2554,7 +2700,6 @@ private data class GuidePresentationState(
 
 private data class GuideSelectionSeed(
     val requestedCategoryId: Long,
-    val anchorTime: Long,
     val favoritesOnly: Boolean,
     val isStartupSelection: Boolean
 )

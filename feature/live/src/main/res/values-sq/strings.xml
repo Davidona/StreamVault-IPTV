@@ -239,6 +239,7 @@
     <string name="epg_view_scheduled_only_off">Të gjitha kanalet e ngarkuara</string>
     <string name="epg_view_scheduled_only_on">Vetëm me program</string>
     <string name="epg_watch_archive">Shiko me vonesë</string>
+    <string name="epg_archive_rejected">Shikimi me vonesë nuk është më i disponueshëm për këtë program.</string>
     <string name="epg_watch_live">Shiko drejtpërdrejt</string>
     <string name="guide_shell_subtitle">Filtra guide, dendësi programi dhe detaje të fokusuara të programit në një ndërfaqe të vetme për telekomandën.</string>
     <string name="nav_epg">Guida</string>
