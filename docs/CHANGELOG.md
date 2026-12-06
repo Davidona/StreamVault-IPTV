@@ -142,6 +142,15 @@ All notable product changes are recorded in this document.
 - Typing the first one or two letters in search is faster on devices with several large providers.
 - Fixed moving an M3U item to a different type, or onto an existing episode, deleting that item's watch progress and favorites.
 - Fixed some actions showing an error message when you left the screen before they finished.
+- Fixed a live channel whose picture froze for good staying frozen. The player now reconnects once, and if that fails it shows the error with a retry button.
+- The play and pause buttons on remotes, Bluetooth headsets, HDMI-CEC and Google Assistant now follow the same rules as the on-screen controls. They no longer start playback behind the "playback quality" notice, and pausing live TV from them keeps your place.
+- Playback now pauses when headphones are unplugged or a Bluetooth headset disconnects, instead of switching to the speaker.
+- Fixed playback starting by itself after a notification sound, while you had it paused or while the "playback quality" notice was showing. Opening a paused stream no longer stops music playing in another app.
+- Forced subtitles, such as translations of foreign-language dialogue, now show when you have not chosen a subtitle language. Closed captions now show on live channels when captions are turned on in the system settings. Choosing "Off" still turns all subtitles off.
+- Fixed paused live TV losing its rewind range, or recording into one ever-growing file, when the TV corrected its clock.
+- Fixed a live channel stopping with a "not found" error after a short server hiccup. The player now retries a few times first. Cloudflare errors 520 to 524 are retried too.
+- Fixed a rare problem where live channels stopped recovering from stalls for the rest of the session.
+- Rewinding and returning from paused live TV now plays the recorded part as a local file, so it is no longer treated as a live stream by stall recovery.
 
 ## [1.2.8] Quick-fix
 

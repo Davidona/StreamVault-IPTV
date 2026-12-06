@@ -38,7 +38,9 @@ enum class PlaybackContentKind {
     UNKNOWN,
     LIVE,
     ON_DEMAND,
-    CATCH_UP
+    CATCH_UP,
+    /** A local/loopback timeshift snapshot of a live channel: finite and seekable, with no provider connection. */
+    TIMESHIFT_LOCAL
 }
 
 enum class PlaybackTransportMode {

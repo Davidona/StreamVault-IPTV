@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
 import com.streamvault.player.R
@@ -168,11 +169,23 @@ internal fun buildDashSnapshotPlaylist(
     appendLine("#EXT-X-ENDLIST")
 }
 
-internal class DefaultLiveTimeshiftManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class DefaultLiveTimeshiftManager internal constructor(
+    private val context: Context,
     appOkHttpClient: OkHttpClient,
-    private val livePlaybackByteTap: LivePlaybackByteTap
+    private val livePlaybackByteTap: LivePlaybackByteTap,
+    /**
+     * Monotonic clock for chunk duration, rotation, window trimming and throttling. Wall-clock changes (NTP sync,
+     * DVB TDT) must never affect them. Injectable for tests.
+     */
+    private val monotonicClockMs: () -> Long
 ) : LiveTimeshiftManager, ComponentCallbacks2 {
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        appOkHttpClient: OkHttpClient,
+        livePlaybackByteTap: LivePlaybackByteTap
+    ) : this(context, appOkHttpClient, livePlaybackByteTap, { SystemClock.elapsedRealtime() })
+
     // Rewind capture downloads live media; keep it out of the app's HTTP disk cache.
     private val okHttpClient: OkHttpClient = appOkHttpClient.newBuilder().cache(null).build()
     private val unsafeOkHttpClient: OkHttpClient by lazy {
@@ -526,7 +539,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
         @Volatile var capturedTotalMs: Long = 0L
         val effectiveDepthMs: Long = config.effectiveDepthMs(backend)
         protected val sequence = AtomicLong(0L)
-        protected val stateStartMs = System.currentTimeMillis()
+        protected val stateStartMs = monotonicClockMs()
         private val activeCall = AtomicReference<okhttp3.Call?>()
         protected val references = TimeshiftFileReferences()
 
@@ -680,6 +693,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             return ignoredRange.length - remaining
         }
 
+        // Wall-clock on purpose: bufferStartMs/bufferEndMs are displayed as clock times, not used for durations.
         protected fun updateWindow(windowDurationMs: Long, message: String? = null) {
             val now = System.currentTimeMillis()
             _state.value = _state.value.copy(
@@ -710,8 +724,8 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
          */
         protected fun <T : TimeshiftWindowItem> pruneForFreeDisk(window: TimeshiftRollingWindow<T>) {
             if (backend != LiveTimeshiftBackend.DISK) return
-            val now = System.currentTimeMillis()
-            if (now - lastFreeSpaceCheckMs < FREE_SPACE_CHECK_INTERVAL_MS) return
+            val now = monotonicClockMs()
+            if (lastFreeSpaceCheckMs != 0L && now - lastFreeSpaceCheckMs < FREE_SPACE_CHECK_INTERVAL_MS) return
             lastFreeSpaceCheckMs = now
             var freeSpace = runCatching { usableTimeshiftDiskBytes() }.getOrDefault(Long.MAX_VALUE)
             while (freeSpace < MIN_FREE_DISK_BYTES) {
@@ -792,7 +806,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                     if (packets.isNotEmpty()) {
                         val active = current ?: createChunk().also { current = it }
                         active.write(packets, packets.size)
-                        if (System.currentTimeMillis() - active.startedAtMs >= PROGRESSIVE_CHUNK_MS) {
+                        if (monotonicClockMs() - active.startedAtMs >= PROGRESSIVE_CHUNK_MS) {
                             finalizeChunk(active)
                             current = null
                         }
@@ -839,7 +853,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
                                     }
                                     val packets = continuity.process(buffer, read)
                                     if (packets.isNotEmpty()) current.write(packets, packets.size)
-                                    if (System.currentTimeMillis() - current.startedAtMs >= PROGRESSIVE_CHUNK_MS) {
+                                    if (monotonicClockMs() - current.startedAtMs >= PROGRESSIVE_CHUNK_MS) {
                                         finalizeChunk(current)
                                         current = createChunk()
                                     }
@@ -900,7 +914,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             }
             return ActiveProgressiveChunk(
                 id = id,
-                startedAtMs = System.currentTimeMillis(),
+                startedAtMs = monotonicClockMs(),
                 file = targetFile
             )
         }
@@ -909,7 +923,7 @@ internal class DefaultLiveTimeshiftManager @Inject constructor(
             val output = active.output ?: return  // never written — nothing to finalize
             output.flush()
             output.close()
-            val endedAtMs = System.currentTimeMillis()
+            val endedAtMs = monotonicClockMs()
             val chunk = ProgressiveChunk(
                 id = active.id,
                 durationMs = (endedAtMs - active.startedAtMs).coerceAtLeast(1L),

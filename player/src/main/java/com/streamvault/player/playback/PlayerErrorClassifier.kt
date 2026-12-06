@@ -58,7 +58,7 @@ object PlayerErrorClassifier {
             httpCode == 404 -> PlaybackErrorCategory.HTTP_NOT_FOUND
             httpCode == 509 -> PlaybackErrorCategory.PROVIDER_LIMIT
             httpCode == 204 -> PlaybackErrorCategory.EMPTY_RESPONSE
-            httpCode in setOf(408, 429, 500, 502, 503, 504) -> PlaybackErrorCategory.HTTP_SERVER
+            httpCode in setOf(408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524) -> PlaybackErrorCategory.HTTP_SERVER
             chain.any { it is SSLHandshakeException || it is SSLException } ||
                 chain.any { it.message?.contains("certificate", ignoreCase = true) == true } ->
                 PlaybackErrorCategory.SSL
@@ -96,7 +96,7 @@ object PlayerErrorClassifier {
     }
 
     private fun parseHttpStatus(message: String?): Int? {
-        return Regex("""\b(204|401|403|404|408|429|456|500|502|503|504|509)\b""").find(message.orEmpty())
+        return Regex("""\b(204|401|403|404|408|429|456|500|502|503|504|509|520|521|522|523|524)\b""").find(message.orEmpty())
             ?.groupValues
             ?.getOrNull(1)
             ?.toIntOrNull()
@@ -110,7 +110,7 @@ object PlayerErrorClassifier {
     }
 
     private val explicitHttpStatusPattern = Regex(
-        """(?i)\b(?:HTTP(?:/\d(?:\.\d)?)?|response code:?|status(?: code)?:?)\s*(204|401|403|404|408|429|456|500|502|503|504|509)\b"""
+        """(?i)\b(?:HTTP(?:/\d(?:\.\d)?)?|response code:?|status(?: code)?:?)\s*(204|401|403|404|408|429|456|500|502|503|504|509|520|521|522|523|524)\b"""
     )
 
     private val networkErrors = setOf(

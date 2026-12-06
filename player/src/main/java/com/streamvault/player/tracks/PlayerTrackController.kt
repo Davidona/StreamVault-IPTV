@@ -69,6 +69,8 @@ class PlayerTrackController(
     private var consentedVideoQualityIssues: Set<com.streamvault.domain.settings.VideoQualityIssue> = emptySet()
     private var vodTrackPreferences: VodTrackPreferences? = null
     private var pendingExternalSubtitleAutoSelect: SubtitleTrackSource? = null
+    /** The user chose "Off" this session; survives the per-stream reset of [vodTrackPreferences] (live channel zaps). */
+    private var sessionSubtitleOff: Boolean = false
     private var pinnedSubtitleLanguages: List<String> = emptyList()
 
     fun resetSelections(preserveVideoSelection: Boolean = false) {
@@ -96,7 +98,13 @@ class PlayerTrackController(
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false)
             .setPreferredAudioLanguage(preferredAudioLanguageTag)
-            .applyPreferredTextTrackPolicy(resolvePreferredTextTrackPolicy(vodTrackPreferences))
+            .applyPreferredTextTrackPolicy(
+                resolvePreferredTextTrackPolicy(
+                    vodTrackPreferences ?: sessionOffPreferences(),
+                    context.areSystemCaptionsEnabled()
+                ),
+                context
+            )
             .setViewportSizeToPhysicalDisplaySize(true)
             .apply { applyVideoQualityLimit(qualityPolicy) }
             .build()
@@ -118,6 +126,9 @@ class PlayerTrackController(
         if (updated != player.trackSelectionParameters) player.trackSelectionParameters = updated
     }
 
+    private fun sessionOffPreferences(): VodTrackPreferences? =
+        if (sessionSubtitleOff) VodTrackPreferences(subtitle = VodTrackPreference(disabled = true)) else null
+
     fun setVodTrackPreferences(player: ExoPlayer?, preferences: VodTrackPreferences?) {
         vodTrackPreferences = preferences
         player?.let(::applyVodTrackPreferences)
@@ -127,7 +138,10 @@ class PlayerTrackController(
         val preferences = vodTrackPreferences ?: return
         val builder = player.trackSelectionParameters
             .buildUpon()
-            .applyPreferredTextTrackPolicy(resolvePreferredTextTrackPolicy(preferences))
+            .applyPreferredTextTrackPolicy(
+                resolvePreferredTextTrackPolicy(preferences, context.areSystemCaptionsEnabled()),
+                context
+            )
 
         preferences.audio?.let { preference ->
             val selected = resolvePreferredPlayerTrack(preference, _availableAudioTracks.value)
@@ -556,6 +570,7 @@ class PlayerTrackController(
 
     fun selectSubtitleTrack(player: ExoPlayer, trackId: String?) {
         if (trackId == null) {
+            sessionSubtitleOff = true
             vodTrackPreferences = (vodTrackPreferences ?: VodTrackPreferences()).copy(
                 subtitle = VodTrackPreference(disabled = true)
             )
@@ -567,6 +582,7 @@ class PlayerTrackController(
             return
         }
         val override = findOverride(player.currentTracks, C.TRACK_TYPE_TEXT, trackId) ?: return
+        sessionSubtitleOff = false
         val selectedTrack = _availableSubtitleTracks.value.firstOrNull { it.id == trackId }
         val currentPreferences = vodTrackPreferences ?: VodTrackPreferences()
         val preservedDownloadId = currentPreferences.subtitle

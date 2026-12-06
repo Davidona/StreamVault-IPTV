@@ -51,6 +51,14 @@ class PlayerErrorClassifierEdgeCasesTest {
     // ---- explicit HTTP statuses ----
 
     @Test
+    fun `cloudflare 520 to 524 are retryable server errors`() {
+        for (status in 520..524) {
+            assertThat(classify(invalidResponse(status))).isEqualTo(PlaybackErrorCategory.HTTP_SERVER)
+            assertThat(classify(IOException("HTTP $status"))).isEqualTo(PlaybackErrorCategory.HTTP_SERVER)
+        }
+    }
+
+    @Test
     fun `response code exceptions map by their numeric code`() {
         assertThat(classify(invalidResponse(403))).isEqualTo(PlaybackErrorCategory.HTTP_AUTH)
         assertThat(classify(invalidResponse(429))).isEqualTo(PlaybackErrorCategory.HTTP_SERVER)

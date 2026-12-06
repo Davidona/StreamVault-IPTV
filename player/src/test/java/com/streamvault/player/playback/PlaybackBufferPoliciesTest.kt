@@ -276,7 +276,7 @@ class PlaybackBufferPoliciesTest {
     ): PlaybackBufferPolicy {
         val live = when (kind) {
             PlaybackContentKind.LIVE -> true
-            PlaybackContentKind.ON_DEMAND, PlaybackContentKind.CATCH_UP -> false
+            PlaybackContentKind.ON_DEMAND, PlaybackContentKind.CATCH_UP, PlaybackContentKind.TIMESHIFT_LOCAL -> false
             PlaybackContentKind.UNKNOWN -> resolvedType in setOf(
                 ResolvedStreamType.HLS,
                 ResolvedStreamType.SMOOTH_STREAMING,
