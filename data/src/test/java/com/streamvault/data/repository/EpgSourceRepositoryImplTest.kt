@@ -169,6 +169,10 @@ class EpgSourceRepositoryImplTest {
         whenever(epgHttpClientBuilder.cache(anyOrNull())).thenReturn(epgHttpClientBuilder)
         whenever(epgHttpClientBuilder.build()).thenReturn(okHttpClient)
         runBlocking {
+            whenever(epgProgrammeDao.getChannelIdsForSource(any())).thenReturn(emptyList())
+            whenever(epgChannelDao.getChannelIdsForSource(any())).thenReturn(emptyList())
+            whenever(epgProgrammeDao.deleteBySourceChunk(any(), any())).thenReturn(0)
+            whenever(epgChannelDao.deleteBySourceChunk(any(), any())).thenReturn(0)
         }
         repository = EpgSourceRepositoryImpl(
             context = context,
@@ -220,9 +224,13 @@ class EpgSourceRepositoryImplTest {
 
         repository.deleteSource(10L)
 
-        verify(epgProgrammeDao).deleteBySource(10L)
-        verify(epgChannelDao).deleteBySource(10L)
+        verify(epgProgrammeDao).deleteBySourceChunk(eq(10L), any())
+        verify(epgChannelDao).deleteBySourceChunk(eq(10L), any())
         verify(epgSourceDao).delete(10L)
+        // The staging rows of an interrupted refresh go with the source.
+        verify(epgProgrammeDao).deleteBySourceChunk(eq(-10L), any())
+        verify(epgChannelDao).deleteBySourceChunk(eq(-10L), any())
+        verify(epgSourceDao).delete(-10L)
         verify(resolutionEngine).resolveForProvider(4L, setOf(401L))
         verify(resolutionEngine).resolveForProvider(5L, setOf(501L))
     }
@@ -456,6 +464,7 @@ class EpgSourceRepositoryImplTest {
         whenever(contentResolver.openInputStream(Uri.parse(source.url))).thenReturn(ByteArrayInputStream("<tv/>".toByteArray()))
         whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
+        whenever(epgProgrammeDao.getChannelIdsForSource(-10L)).thenReturn(listOf("ch1"))
         doAnswer { invocation ->
             val onProgramme = invocation.getArgument<suspend (com.streamvault.data.parser.XmltvProgramme) -> Unit>(3)
             runBlocking {
@@ -477,8 +486,8 @@ class EpgSourceRepositoryImplTest {
 
         assertThat(result is Result.Success).isTrue()
         verify(epgProgrammeDao).insertAll(argThat { size == 3 })
-        verify(epgProgrammeDao).moveToSource(-10L, 10L)
-        verify(epgChannelDao).moveToSource(-10L, 10L)
+        verify(epgProgrammeDao).moveChannelsToSource(-10L, 10L, listOf("ch1"))
+        verify(epgChannelDao).moveChannelsToSource(-10L, 10L, listOf("ch1"))
         verify(epgSourceDao).updateRefreshSuccess(eq(10L), any())
         verify(epgSourceDao).updateRefreshError(eq(10L), eq("EPG programmes exceeded safety limit"), any())
     }
@@ -509,8 +518,8 @@ class EpgSourceRepositoryImplTest {
         verify(epgSourceDao, times(2)).delete(-10L)
         verify(epgProgrammeDao, never()).deleteBySource(10L)
         verify(epgChannelDao, never()).deleteBySource(10L)
-        verify(epgProgrammeDao, never()).moveToSource(any(), any())
-        verify(epgChannelDao, never()).moveToSource(any(), any())
+        verify(epgProgrammeDao, never()).moveChannelsToSource(any(), any(), any())
+        verify(epgChannelDao, never()).moveChannelsToSource(any(), any(), any())
         verify(epgSourceDao).updateRefreshError(eq(10L), eq("EPG programmes exceeded safety limit"), any())
     }
 
@@ -591,8 +600,8 @@ class EpgSourceRepositoryImplTest {
             verify(epgChannelDao).insertAll(any())
             verify(epgProgrammeDao).insertAll(any())
         }
-        verify(epgChannelDao).moveToSource(-10L, 10L)
-        verify(epgProgrammeDao).moveToSource(-10L, 10L)
+        verify(epgProgrammeDao).getChannelIdsForSource(-10L)
+        verify(epgChannelDao).getChannelIdsForSource(-10L)
         verify(epgSourceDao, times(2)).delete(-10L)
         verify(epgSourceDao).updateRefreshSuccess(eq(10L), any())
     }
@@ -785,8 +794,8 @@ class EpgSourceRepositoryImplTest {
         assertThat(result is Result.Error).isTrue()
         verify(epgProgrammeDao, never()).deleteBySource(10L)
         verify(epgChannelDao, never()).deleteBySource(10L)
-        verify(epgProgrammeDao, never()).moveToSource(any(), any())
-        verify(epgChannelDao, never()).moveToSource(any(), any())
+        verify(epgProgrammeDao, never()).moveChannelsToSource(any(), any(), any())
+        verify(epgChannelDao, never()).moveChannelsToSource(any(), any(), any())
         verify(epgProgrammeDao, times(2)).deleteBySource(-10L)
         verify(epgSourceDao, never()).updateRefreshSuccess(any(), any())
         verify(epgSourceDao, never()).updateConditionalHeaders(any(), anyOrNull(), anyOrNull())

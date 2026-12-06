@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.streamvault.domain.util.KeyedMutexRegistry
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.FilterInputStream
@@ -133,6 +134,10 @@ class EpgSourceRepositoryImpl @Inject constructor(
         private const val CHANNEL_BATCH_SIZE = 2_000
         private const val PROGRAMME_BATCH_SIZE = 5_000
         private const val MAX_SYNTHESIZED_CHANNELS = 100_000
+        private const val SWAP_CHANNEL_CHUNK = 100
+        private const val SWAP_CHUNKS_PER_TRANSACTION = 3
+        private const val SWAP_DELETE_CHUNK_ROWS = 5_000
+        private const val ORPHAN_SOURCE_GRACE_MS = 10L * 60L * 1000L
         private const val MIN_REFRESH_INTERVAL_MS = 5L * 60L * 1000L // 5 minutes
         internal const val EMPTY_SOURCE_ERROR = "No programmes in guide; kept previous data"
         internal const val INTERRUPTED_DOWNLOAD_ERROR = "Guide download was interrupted by the server"
@@ -241,12 +246,99 @@ class EpgSourceRepositoryImpl @Inject constructor(
 
     override suspend fun deleteSource(id: Long) {
         val affectedProviderIds = providerEpgSourceDao.getProviderIdsForSourceSync(id)
-        // Cascade: delete channels + programmes for this source, then the source itself
-        epgProgrammeDao.deleteBySource(id)
-        epgChannelDao.deleteBySource(id)
-        epgSourceDao.delete(id)
+        // Delete channels + programmes in bounded statements, then the source row itself. The
+        // staging rows (-id) of an interrupted refresh go with it so they cannot leak.
+        deleteSourceRows(id)
+        deleteSourceRows(-id)
         sourceRefreshMutexes.forget(id)
         resolveAffectedProviders(affectedProviderIds)
+    }
+
+    /**
+     * Removes PLAYLIST-origin sources that no provider references any more, and staging rows
+     * (negative ids) left behind by a refresh that died. Each source is cleaned under its refresh
+     * lock, so a refresh that is running right now is never disturbed (it holds the lock for the
+     * whole download/parse/swap). Fresh sources get a grace period: `addSource` and
+     * `assignSourceToProvider` are two steps and must not be separated by this cleanup.
+     */
+    override suspend fun cleanupOrphanedSources(): Int {
+        var removed = 0
+        val createdBefore = System.currentTimeMillis() - ORPHAN_SOURCE_GRACE_MS
+        for (id in epgSourceDao.getUnreferencedPlaylistSourceIds(createdBefore)) {
+            // A source that is refreshing right now is skipped, not waited for; the next pass gets it.
+            val deleted = sourceRefreshMutexes.tryWithLock(id) {
+                // Re-check under the lock: an assignment may have appeared meanwhile.
+                if (epgSourceDao.countUnreferencedPlaylistSource(id, createdBefore) > 0) {
+                    deleteSourceRows(id)
+                    deleteSourceRows(-id)
+                    true
+                } else {
+                    false
+                }
+            }
+            if (deleted == true) removed++
+            sourceRefreshMutexes.forget(id)
+        }
+        for (stagingId in epgSourceDao.getStagingSourceIds()) {
+            // A live refresh holds this lock for its whole run, so holding it here means any staging
+            // row still present is a crash leftover; a held lock means "in use": skip it.
+            val deleted = sourceRefreshMutexes.tryWithLock(-stagingId) {
+                deleteSourceRows(stagingId)
+                true
+            }
+            if (deleted == true) removed++
+        }
+        return removed
+    }
+
+    /** Deletes every channel and programme of [sourceId] in bounded statements, then the source row. */
+    private suspend fun deleteSourceRows(sourceId: Long) {
+        while (epgProgrammeDao.deleteBySourceChunk(sourceId, SWAP_DELETE_CHUNK_ROWS) >= SWAP_DELETE_CHUNK_ROWS) {
+            yield()
+        }
+        while (epgChannelDao.deleteBySourceChunk(sourceId, SWAP_DELETE_CHUNK_ROWS) >= SWAP_DELETE_CHUNK_ROWS) {
+            yield()
+        }
+        epgSourceDao.delete(sourceId)
+    }
+
+    /**
+     * Publishes a fully staged guide (rows under [stagingId]) as [sourceId]. Parsing already wrote
+     * the staging rows in short batches, so this only moves rows, one short transaction per group
+     * of channels: each deletes those channels' live rows and moves their staged rows, so a reader
+     * sees every channel either fully old or fully new, never empty. If the process dies part way,
+     * the unswapped channels keep their old guide, the swapped ones have the new one, and whatever
+     * is left under [stagingId] is removed by [cleanupOrphanedSources]. Channels the new feed no
+     * longer lists are removed last.
+     */
+    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long) {
+        val stagedIds = LinkedHashSet<String>().apply {
+            addAll(epgProgrammeDao.getChannelIdsForSource(stagingId))
+            addAll(epgChannelDao.getChannelIdsForSource(stagingId))
+        }
+        val previousIds = LinkedHashSet<String>().apply {
+            addAll(epgProgrammeDao.getChannelIdsForSource(sourceId))
+            addAll(epgChannelDao.getChannelIdsForSource(sourceId))
+        }
+        stagedIds.chunked(SWAP_CHANNEL_CHUNK).chunked(SWAP_CHUNKS_PER_TRANSACTION).forEach { group ->
+            transactionRunner.inTransaction {
+                group.forEach { ids ->
+                    epgProgrammeDao.deleteForChannels(sourceId, ids)
+                    epgChannelDao.deleteForChannels(sourceId, ids)
+                    epgProgrammeDao.moveChannelsToSource(stagingId, sourceId, ids)
+                    epgChannelDao.moveChannelsToSource(stagingId, sourceId, ids)
+                }
+            }
+            yield()
+        }
+        previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
+            transactionRunner.inTransaction {
+                epgProgrammeDao.deleteForChannels(sourceId, ids)
+                epgChannelDao.deleteForChannels(sourceId, ids)
+            }
+            yield()
+        }
+        epgSourceDao.delete(stagingId)
     }
 
     override suspend fun setSourceEnabled(id: Long, enabled: Boolean) {
@@ -544,14 +636,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
                     return@withLock Result.error("Failed to refresh EPG source: $EMPTY_SOURCE_ERROR")
                 }
 
-                // Atomically swap staging data into the real source ID
-                transactionRunner.inTransaction {
-                    epgChannelDao.deleteBySource(sourceId)
-                    epgProgrammeDao.deleteBySource(sourceId)
-                    epgChannelDao.moveToSource(stagingId, sourceId)
-                    epgProgrammeDao.moveToSource(stagingId, sourceId)
-                    epgSourceDao.delete(stagingId)
-                }
+                // Publish the staged guide in short per-channel-chunk transactions (DB-07).
+                swapStagedSource(stagingId, sourceId)
 
                 epgSourceDao.updateRefreshSuccess(sourceId, System.currentTimeMillis())
                 programmeLimitHit?.let { limit ->

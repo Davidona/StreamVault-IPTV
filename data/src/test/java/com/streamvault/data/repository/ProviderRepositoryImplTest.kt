@@ -186,6 +186,10 @@ class ProviderRepositoryImplTest {
     init {
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
         kotlinx.coroutines.runBlocking {
+            whenever(programDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(channelDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(movieDao.deleteByProviderChunk(any(), any())).thenReturn(0)
+            whenever(seriesDao.deleteByProviderChunk(any(), any())).thenReturn(0)
             whenever(providerDao.getAllSync()).thenReturn(emptyList())
             whenever(preferencesRepository.setLastActiveProviderId(any())).thenReturn(Unit)
             whenever(preferencesRepository.setActiveLiveSource(anyOrNull())).thenReturn(Unit)
@@ -435,7 +439,7 @@ class ProviderRepositoryImplTest {
             ProviderDeletionCleanupWorker.SYNC_RUNTIME,
             ProviderDeletionCleanupWorker.LIVE_USAGE
         ).inOrder()
-        verify(programDao).deleteByProvider(7L)
+        verify(programDao).deleteByProviderChunk(eq(7L), any())
         verify(providerDao).delete(7L)
         verify(providerDeletionCleanupEnqueuer, org.mockito.kotlin.atLeastOnce()).enqueue()
         verify(recordingAlarmScheduler, never()).cancel(any())
@@ -464,8 +468,8 @@ class ProviderRepositoryImplTest {
         whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
         doAnswer {
             events += "programs:delete"
-            Unit
-        }.whenever(programDao).deleteByProvider(7L)
+            0
+        }.whenever(programDao).deleteByProviderChunk(eq(7L), any())
         doAnswer {
             events += "provider:delete"
             Unit
@@ -481,10 +485,75 @@ class ProviderRepositoryImplTest {
         assertThat(events).containsExactly(
             "transaction:start",
             "programs:delete",
+            "transaction:end",
+            "transaction:start",
+            "transaction:end",
+            "transaction:start",
+            "transaction:end",
+            "transaction:start",
+            "transaction:end",
+            "transaction:start",
             "provider:delete",
             "transaction:end",
             "cleanup:enqueue"
         ).inOrder()
+    }
+
+    @Test
+    fun `deleteProvider removes large tables in chunked transactions and deletes the provider row last`() = runTest {
+        val events = mutableListOf<String>()
+        var open = 0
+        val maxChunk = 5_000
+        val trackedTransactionRunner = object : DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T {
+                open++
+                events += "tx"
+                return try { block() } finally { open-- }
+            }
+            override suspend fun checkpointWal() { events += "checkpoint" }
+        }
+        val trackedRepository = createRepository(transactionRunner = trackedTransactionRunner)
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programDao.countByProvider(7L)).thenReturn(maxChunk * 2 + 10)
+        val remaining = intArrayOf(maxChunk * 2 + 10)
+        doAnswer {
+            assertThat(open).isEqualTo(1)
+            val deleted = minOf(remaining[0], maxChunk)
+            remaining[0] -= deleted
+            events += "programs:$deleted"
+            deleted
+        }.whenever(programDao).deleteByProviderChunk(eq(7L), any())
+        doAnswer { events += "provider:delete"; Unit }.whenever(providerDao).delete(7L)
+        val fractions = mutableListOf<Float>()
+
+        val result = trackedRepository.deleteProvider(7L) { fractions.add(it.fraction!!); Unit }
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(events.filter { it.startsWith("programs:") })
+            .containsExactly("programs:5000", "programs:5000", "programs:10").inOrder()
+        assertThat(events.count { it == "tx" }).isAtLeast(4)
+        assertThat(events.indexOf("provider:delete")).isGreaterThan(events.lastIndexOf("programs:10"))
+        assertThat(events.last()).isEqualTo("checkpoint")
+        assertThat(fractions.toSet().size).isGreaterThan(3)
+    }
+
+    @Test
+    fun `addProvider propagates cancellation instead of returning an error result`() = runTest {
+        val cancellingRunner = object : DatabaseTransactionRunner {
+            override suspend fun <T> inTransaction(block: suspend () -> T): T =
+                throw kotlinx.coroutines.CancellationException("cancelled")
+        }
+        val cancellingRepository = createRepository(transactionRunner = cancellingRunner)
+
+        try {
+            cancellingRepository.addProvider(
+                Provider(id = 0, name = "P", type = ProviderType.M3U, serverUrl = "https://x/y.m3u", m3uUrl = "https://x/y.m3u")
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated
+        }
     }
 
     @Test
@@ -501,7 +570,7 @@ class ProviderRepositoryImplTest {
         val result = repository.deleteProvider(7L)
 
         assertThat(result.isSuccess).isTrue()
-        verify(programDao).deleteByProvider(7L)
+        verify(programDao).deleteByProviderChunk(eq(7L), any())
         verify(providerDao).delete(7L)
         assertThat(cleanupAttempted).isTrue()
         verify(recordingAlarmScheduler, never()).cancel(any())

@@ -15,6 +15,17 @@ data class SearchHitEntity(
 
 @Dao
 abstract class SearchDao {
+    companion object {
+        /** SQLite treats a negative LIMIT as "no limit". */
+        const val UNBOUNDED_FTS_CANDIDATES = -1
+
+        /**
+         * FTS4 cannot filter by provider, so a 1-2 character prefix matches every row of every provider.
+         * Short queries cap the raw FTS candidate set (before provider filtering and ranking) at this size.
+         */
+        const val SHORT_QUERY_FTS_CANDIDATE_CAP = 5000
+    }
+
     @Query(
         """
         SELECT * FROM (
@@ -28,9 +39,8 @@ abstract class SearchDao {
                        ELSE 2
                    END AS match_rank
             FROM channels c
-            JOIN channels_fts ON c.id = channels_fts.rowid
             WHERE c.provider_id = :providerId
-              AND channels_fts MATCH :ftsQuery
+              AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
             ORDER BY match_rank ASC, c.name ASC, c.id ASC
             LIMIT :limitPerSection
         )
@@ -46,9 +56,8 @@ abstract class SearchDao {
                        ELSE 2
                    END AS match_rank
             FROM movies m
-            JOIN movies_fts ON m.id = movies_fts.rowid
             WHERE m.provider_id = :providerId
-              AND movies_fts MATCH :ftsQuery
+              AND m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
             ORDER BY match_rank ASC, m.name ASC, m.id ASC
             LIMIT :vodLimitPerSection
         )
@@ -64,9 +73,8 @@ abstract class SearchDao {
                        ELSE 2
                    END AS match_rank
             FROM series s
-            JOIN series_fts ON s.id = series_fts.rowid
             WHERE s.provider_id = :providerId
-              AND series_fts MATCH :ftsQuery
+              AND s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
             ORDER BY match_rank ASC, s.name ASC, s.id ASC
             LIMIT :vodLimitPerSection
         )
@@ -79,7 +87,8 @@ abstract class SearchDao {
         rawQuery: String,
         prefixLike: String,
         limitPerSection: Int,
-        vodLimitPerSection: Int = limitPerSection
+        vodLimitPerSection: Int = limitPerSection,
+        ftsCandidateCap: Int = SearchDao.UNBOUNDED_FTS_CANDIDATES
     ): Flow<List<SearchHitEntity>>
 
     @Query(
@@ -94,9 +103,8 @@ abstract class SearchDao {
                    ELSE 2
                END AS match_rank
         FROM channels c
-        JOIN channels_fts ON c.id = channels_fts.rowid
         WHERE c.provider_id = :providerId
-          AND channels_fts MATCH :ftsQuery
+          AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
         ORDER BY match_rank ASC, c.name ASC, c.id ASC
         LIMIT :limitPerSection
         """
@@ -106,7 +114,8 @@ abstract class SearchDao {
         ftsQuery: String,
         rawQuery: String,
         prefixLike: String,
-        limitPerSection: Int
+        limitPerSection: Int,
+        ftsCandidateCap: Int = SearchDao.UNBOUNDED_FTS_CANDIDATES
     ): Flow<List<SearchHitEntity>>
 
     @Query(
@@ -121,9 +130,8 @@ abstract class SearchDao {
                    ELSE 2
                END AS match_rank
         FROM movies m
-        JOIN movies_fts ON m.id = movies_fts.rowid
         WHERE m.provider_id = :providerId
-          AND movies_fts MATCH :ftsQuery
+          AND m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
         ORDER BY match_rank ASC, m.name ASC, m.id ASC
         LIMIT :limitPerSection
         """
@@ -133,7 +141,8 @@ abstract class SearchDao {
         ftsQuery: String,
         rawQuery: String,
         prefixLike: String,
-        limitPerSection: Int
+        limitPerSection: Int,
+        ftsCandidateCap: Int = SearchDao.UNBOUNDED_FTS_CANDIDATES
     ): Flow<List<SearchHitEntity>>
 
     @Query(
@@ -148,9 +157,8 @@ abstract class SearchDao {
                    ELSE 2
                END AS match_rank
         FROM series s
-        JOIN series_fts ON s.id = series_fts.rowid
         WHERE s.provider_id = :providerId
-          AND series_fts MATCH :ftsQuery
+          AND s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
         ORDER BY match_rank ASC, s.name ASC, s.id ASC
         LIMIT :limitPerSection
         """
@@ -160,6 +168,7 @@ abstract class SearchDao {
         ftsQuery: String,
         rawQuery: String,
         prefixLike: String,
-        limitPerSection: Int
+        limitPerSection: Int,
+        ftsCandidateCap: Int = SearchDao.UNBOUNDED_FTS_CANDIDATES
     ): Flow<List<SearchHitEntity>>
 }

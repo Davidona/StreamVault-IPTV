@@ -29,6 +29,29 @@ class KeyedMutexRegistry<K> {
         }
     }
 
+    /** Runs [block] only if [key] is not locked right now; returns null without waiting otherwise. */
+    suspend fun <T : Any> tryWithLock(key: K, block: suspend () -> T): T? {
+        val entry = registryMutex.withLock {
+            entries.getOrPut(key) { Entry() }.also { it.users++ }
+        }
+        return try {
+            if (!entry.mutex.tryLock()) {
+                null
+            } else {
+                try {
+                    block()
+                } finally {
+                    entry.mutex.unlock()
+                }
+            }
+        } finally {
+            registryMutex.withLock {
+                entry.users--
+                if (entry.users == 0 && !entry.mutex.isLocked) entries.remove(key, entry)
+            }
+        }
+    }
+
     suspend fun forget(key: K) {
         registryMutex.withLock {
             entries[key]?.takeIf { it.users == 0 && !it.mutex.isLocked }?.let { entries.remove(key, it) }

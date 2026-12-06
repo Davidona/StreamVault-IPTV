@@ -524,7 +524,7 @@ class SeriesRepositoryImpl @Inject constructor(
             }.map { list ->
                 list.map { it.toDomain() }
                     .rankSearchResults(query) { it.name }
-            }.combine(favoriteDao.getAllByType(providerId, ContentType.SERIES.name)) { series, favorites ->
+            }.combine(favoriteDao.getGlobalByType(providerId, ContentType.SERIES.name)) { series, favorites ->
                 val favoriteIds = favorites.map { it.contentId }.toSet()
                 series.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
             }.combine(seriesPresentationSettingsFlow) { series, settings ->

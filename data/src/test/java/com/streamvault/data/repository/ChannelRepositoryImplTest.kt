@@ -790,6 +790,7 @@ class ChannelRepositoryImplTest {
         whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.PROVIDER))
         whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -816,6 +817,7 @@ class ChannelRepositoryImplTest {
         )
         whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 

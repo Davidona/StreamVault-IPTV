@@ -87,6 +87,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -147,6 +148,7 @@ class ProviderRepositoryImpl @Inject constructor(
         const val BACKGROUND_EPG_START_DELAY_MS = 15_000L
         // Row-equivalent weights for non-row delete steps so the progress bar still moves
         // meaningfully on providers with tiny (or empty) catalogs.
+        const val PROVIDER_DELETE_CHUNK_ROWS = 5_000
         const val ALARM_STEP_WEIGHT = 5
         const val PROVIDER_ROW_STEP_WEIGHT = 200
         const val FINALIZE_STEP_WEIGHT = 200
@@ -194,6 +196,8 @@ class ProviderRepositoryImpl @Inject constructor(
             insertedId
         }
         Result.success(id)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error("Failed to add provider: ${e.message}", e)
     }
@@ -246,6 +250,8 @@ class ProviderRepositoryImpl @Inject constructor(
             syncManager.cancelStalkerIndexSync(provider.id)
         }
         Result.success(Unit)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error("Failed to update provider: ${e.message}", e)
     }
@@ -284,6 +290,8 @@ class ProviderRepositoryImpl @Inject constructor(
             }
             syncManager.scheduleStalkerIndexSync(providerId, force = false)
             Result.success(Unit)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             Result.error("Failed to queue the complete Stalker search index", error)
         }
@@ -348,6 +356,16 @@ class ProviderRepositoryImpl @Inject constructor(
         return committed
     }
 
+    /** Runs [deleteChunk] in its own short transaction until a chunk comes back smaller than a full chunk. */
+    private suspend fun deleteInChunks(deleteChunk: suspend () -> Int, onChunk: (Int) -> Unit) {
+        while (true) {
+            val deleted = transactionRunner.inTransaction { deleteChunk() }
+            if (deleted > 0) onChunk(deleted)
+            if (deleted < PROVIDER_DELETE_CHUNK_ROWS) return
+            yield()
+        }
+    }
+
     override suspend fun deleteProvider(
         id: Long,
         onProgress: ((ProviderDeleteProgress) -> Unit)?
@@ -382,6 +400,36 @@ class ProviderRepositoryImpl @Inject constructor(
         }
 
         reportProgress("Preparing to remove provider...", ProviderDeleteStep.PREPARING)
+        // Large child tables go first, in bounded chunks with one short transaction each, so the
+        // single Room writer is never held for the whole delete and the progress bar moves. The
+        // providers row (and the cleanup tombstones) go last: if the process dies part-way the
+        // provider is still listed and running delete again finishes the job.
+        // ProgramEntity has no provider FK, so it always needs explicit cleanup.
+        if (programCount > 0) reportProgress("Removing $programCount guide entries...", ProviderDeleteStep.REMOVING_GUIDE_ENTRIES, programCount)
+        deleteInChunks({ programDao.deleteByProviderChunk(id, PROVIDER_DELETE_CHUNK_ROWS) }) {
+            completedWeight += it
+            reportProgress("Removing $programCount guide entries...", ProviderDeleteStep.REMOVING_GUIDE_ENTRIES, programCount)
+        }
+
+        if (channelCount > 0) reportProgress("Removing $channelCount channels...", ProviderDeleteStep.REMOVING_CHANNELS, channelCount)
+        deleteInChunks({ channelDao.deleteByProviderChunk(id, PROVIDER_DELETE_CHUNK_ROWS) }) {
+            completedWeight += it
+            reportProgress("Removing $channelCount channels...", ProviderDeleteStep.REMOVING_CHANNELS, channelCount)
+        }
+
+        if (movieCount > 0) reportProgress("Removing $movieCount movies...", ProviderDeleteStep.REMOVING_MOVIES, movieCount)
+        deleteInChunks({ movieDao.deleteByProviderChunk(id, PROVIDER_DELETE_CHUNK_ROWS) }) {
+            completedWeight += it
+            reportProgress("Removing $movieCount movies...", ProviderDeleteStep.REMOVING_MOVIES, movieCount)
+        }
+
+        if (seriesCount > 0) reportProgress("Removing $seriesCount series...", ProviderDeleteStep.REMOVING_SERIES, seriesCount)
+        deleteInChunks({ seriesDao.deleteByProviderChunk(id, PROVIDER_DELETE_CHUNK_ROWS) }) {
+            completedWeight += it
+            reportProgress("Removing $seriesCount series...", ProviderDeleteStep.REMOVING_SERIES, seriesCount)
+        }
+
+        reportProgress("Removing provider record...", ProviderDeleteStep.REMOVING_PROVIDER_RECORD)
         transactionRunner.inTransaction {
             // Re-read alarm identities under the same Room transaction that removes
             // their rows. This closes the window where a newly committed alarm could
@@ -394,27 +442,16 @@ class ProviderRepositoryImpl @Inject constructor(
                     ProviderDeletionCleanupEntity(id = 0, providerId = id, action = ProviderDeletionCleanupWorker.SYNC_RUNTIME) +
                     ProviderDeletionCleanupEntity(id = 0, providerId = id, action = ProviderDeletionCleanupWorker.LIVE_USAGE)
             )
-            // ProgramEntity still has no provider FK, so it requires explicit cleanup.
-            if (programCount > 0) reportProgress("Removing $programCount guide entries...", ProviderDeleteStep.REMOVING_GUIDE_ENTRIES, programCount)
-            programDao.deleteByProvider(id)
-            completedWeight += programCount
-
-            if (channelCount > 0) reportProgress("Removing $channelCount channels...", ProviderDeleteStep.REMOVING_CHANNELS, channelCount)
-            channelDao.deleteByProvider(id)
-            completedWeight += channelCount
-
-            if (movieCount > 0) reportProgress("Removing $movieCount movies...", ProviderDeleteStep.REMOVING_MOVIES, movieCount)
-            movieDao.deleteByProvider(id)
-            completedWeight += movieCount
-
-            if (seriesCount > 0) reportProgress("Removing $seriesCount series...", ProviderDeleteStep.REMOVING_SERIES, seriesCount)
-            seriesDao.deleteByProvider(id)
-            completedWeight += seriesCount
-
-            reportProgress("Removing provider record...", ProviderDeleteStep.REMOVING_PROVIDER_RECORD)
             providerDao.delete(id)
             completedWeight += PROVIDER_ROW_STEP_WEIGHT
             pendingCleanupActions = providerDeletionCleanupDao.countByProvider(id)
+        }
+        try {
+            transactionRunner.checkpointWal()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            logger.warning("WAL checkpoint after provider delete failed: ${e::class.java.simpleName}")
         }
         try {
             if (preferencesRepository.activeLiveSource.first() == ActiveLiveSource.ProviderSource(id)) {
@@ -474,6 +511,8 @@ class ProviderRepositoryImpl @Inject constructor(
             activateProviderState(id)
             syncManager.scheduleAutomaticSyncCheck()
             Result.success(Unit)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             Result.error("Failed to set active provider: ${e.message}", e)
         }
@@ -729,6 +768,8 @@ class ProviderRepositoryImpl @Inject constructor(
             is Result.Error -> Result.error(authResult.message, authResult.exception)
             is Result.Loading -> Result.error("Unexpected loading state")
         }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error("Failed to add Xtream provider: ${e.message}", e)
     }
@@ -822,6 +863,8 @@ class ProviderRepositoryImpl @Inject constructor(
             syncFailurePrefix = "Playlist saved, but initial sync failed. The provider was saved and can be retried from Settings",
             pendingEdit = onboardingTarget.pendingEdit
         )
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error("Failed to add M3U provider: ${e.message}", e)
     }
@@ -898,6 +941,8 @@ class ProviderRepositoryImpl @Inject constructor(
                 syncFailurePrefix = "Jellyfin provider saved, but initial sync failed. The provider was saved and can be retried from Settings",
                 pendingEdit = onboardingTarget.pendingEdit
             )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             Result.error("Failed to add Jellyfin provider: ${e.message}", e)
         }
@@ -937,6 +982,8 @@ class ProviderRepositoryImpl @Inject constructor(
                 syncFailurePrefix = "Jellyfin provider saved, but initial sync failed. The provider was saved and can be retried from Settings",
                 pendingEdit = onboardingTarget.pendingEdit
             )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             Result.error("Failed to add Jellyfin provider: ${e.message}", e)
         }

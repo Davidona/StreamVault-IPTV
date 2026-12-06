@@ -129,6 +129,19 @@ All notable product changes are recorded in this document.
 - Fixed disconnecting a Stremio account stopping Stremio sync for good until the app was restarted.
 - Large playlist, catalog and guide downloads are no longer copied into the app's cache, which saves storage on TV boxes.
 - Opening Xtream movie and series details is faster, because the categories are no longer downloaded again each time.
+- The guide, channel lists and search no longer reload every time an unrelated setting is saved, which made screens flicker or stall during a sync.
+- Deleting a large provider no longer freezes the app while it runs. The progress bar now moves steadily, and the space is given back afterwards.
+- Refreshing a large external TV guide no longer blocks saving watch progress and favorites while the new guide is switched in.
+- Fixed watch progress no longer being saved for anything after a provider was deleted while its content was playing.
+- Removed TV guides that a playlist no longer uses, and data left behind by an interrupted guide refresh, which could take up a lot of storage.
+- Deleting old guide programmes during daily maintenance no longer blocks the app for long periods.
+- Fixed cleanup after deleting a provider getting stuck on one item and never finishing, which could leave recording alarms for content that no longer exists.
+- Fixed search results showing the same movie or series twice, or skipping some, when many titles have the same name. The same applies to channels with the same number.
+- Fixed search results showing a filled heart for items that are only in a custom group, not in Favorites.
+- Channel lists open faster on providers with many channels, and the guide imports faster and uses less storage.
+- Typing the first one or two letters in search is faster on devices with several large providers.
+- Fixed moving an M3U item to a different type, or onto an existing episode, deleting that item's watch progress and favorites.
+- Fixed some actions showing an error message when you left the screen before they finished.
 
 ## [1.2.8] Quick-fix
 

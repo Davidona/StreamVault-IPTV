@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.rethrowIfCancellation
 import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
@@ -117,6 +118,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         }
         Result.success(getProfile(profileId)!!)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to create combined profile: ${e.message}", e)
     }
     }
@@ -131,6 +133,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         profileDao.rename(current.id, normalizedName, System.currentTimeMillis())
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to update combined profile: ${e.message}", e)
     }
     }
@@ -144,6 +147,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         }
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to delete combined profile: ${e.message}", e)
     }
     }
@@ -171,6 +175,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         profileDao.touch(profile.id, System.currentTimeMillis())
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to update combined profile: ${e.message}", e)
     }
     }
@@ -182,6 +187,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         profileDao.touch(profile.id, System.currentTimeMillis())
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to update combined profile: ${e.message}", e)
     }
     }
@@ -194,6 +200,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         profileDao.touch(profile.id, System.currentTimeMillis())
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to update combined profile: ${e.message}", e)
     }
     }
@@ -219,6 +226,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         profileDao.touch(profile.id, System.currentTimeMillis())
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to reorder combined profile: ${e.message}", e)
     }
     }
@@ -245,6 +253,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         preferencesRepository.setActiveLiveSource(source)
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to switch live source: ${e.message}", e)
     }
 

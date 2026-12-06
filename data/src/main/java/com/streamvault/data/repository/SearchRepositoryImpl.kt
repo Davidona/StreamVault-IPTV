@@ -12,6 +12,7 @@ import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
 import com.streamvault.data.util.buildPresentedMovies
 import com.streamvault.data.util.buildPresentedSeries
 import com.streamvault.data.util.observeVodPresentationSettings
+import com.streamvault.data.util.ftsCandidateCap
 import com.streamvault.data.util.toFtsPrefixQuery
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
@@ -372,18 +373,19 @@ class SearchRepositoryImpl @Inject constructor(
         includeSeries: Boolean,
         maxResultsPerSection: Int,
         vodCandidateLimit: Int
-    ): Flow<List<SearchHitEntity>> =
-        when {
+    ): Flow<List<SearchHitEntity>> {
+        val cap = ftsQuery.ftsCandidateCap()
+        return when {
             includeLive && includeMovies && includeSeries ->
-                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, vodCandidateLimit)
+                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, vodCandidateLimit, ftsCandidateCap = cap)
             includeLive && !includeMovies && !includeSeries ->
-                searchDao.searchLive(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection)
+                searchDao.searchLive(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, ftsCandidateCap = cap)
             !includeLive && includeMovies && !includeSeries ->
-                searchDao.searchMovies(providerId, ftsQuery, rawQuery, prefixLike, vodCandidateLimit)
+                searchDao.searchMovies(providerId, ftsQuery, rawQuery, prefixLike, vodCandidateLimit, ftsCandidateCap = cap)
             !includeLive && !includeMovies && includeSeries ->
-                searchDao.searchSeries(providerId, ftsQuery, rawQuery, prefixLike, vodCandidateLimit)
+                searchDao.searchSeries(providerId, ftsQuery, rawQuery, prefixLike, vodCandidateLimit, ftsCandidateCap = cap)
             includeLive || includeMovies || includeSeries ->
-                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, vodCandidateLimit)
+                searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, vodCandidateLimit, ftsCandidateCap = cap)
                     .map { hits ->
                         hits.filter { hit ->
                             (includeLive && hit.contentType == LIVE_TYPE) ||
@@ -393,6 +395,7 @@ class SearchRepositoryImpl @Inject constructor(
                     }
             else -> flowOf(emptyList())
         }
+    }
 
     private fun hydrateHits(
         hits: List<SearchHitEntity>,

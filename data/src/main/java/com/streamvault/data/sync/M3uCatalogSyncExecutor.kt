@@ -9,6 +9,7 @@ import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
+import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -264,6 +265,15 @@ internal class M3uCatalogSyncExecutor(
                     warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_REMOVE_FAILED, sanitizeThrowableMessage(e))
                 }
             }
+        // Unassigned PLAYLIST sources that nobody references any more are dead weight (their
+        // channels and programmes would otherwise live forever); best-effort, maintenance retries.
+        try {
+            epgSourceRepository.cleanupOrphanedSources()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("M3uCatalogSync", "Orphaned playlist EPG source cleanup failed", e)
+        }
         if (skipProviderGuide) return
         stats.header.tvgUrls.forEachIndexed { priority, url ->
             try {

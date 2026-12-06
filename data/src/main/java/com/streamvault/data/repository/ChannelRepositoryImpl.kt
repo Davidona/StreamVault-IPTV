@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.rethrowIfCancellation
 import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.tracing.Trace
@@ -237,7 +238,7 @@ class ChannelRepositoryImpl @Inject constructor(
         }.flowOn(Dispatchers.Default)
 
     override fun searchChannels(providerId: Long, query: String): Flow<List<Channel>> {
-        val favoritesFlow = favoriteDao.getAllByType(providerId, ContentType.LIVE.name)
+        val favoritesFlow = favoriteDao.getGlobalByType(providerId, ContentType.LIVE.name)
         return searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, GLOBAL_SEARCH_LIMIT)
             .let { flow -> observeChannels(flow, providerId) }
             .map { channels ->
@@ -319,6 +320,7 @@ class ChannelRepositoryImpl @Inject constructor(
             )
         } ?: Result.error("No stream URL available for channel: ${channel.name}")
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error(e.message ?: "Failed to resolve stream URL for channel: ${channel.name}", e)
     }
 
@@ -369,6 +371,7 @@ class ChannelRepositoryImpl @Inject constructor(
         channelDao.incrementErrorCount(channelId)
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to increment channel error count", e)
     }
 
@@ -376,6 +379,7 @@ class ChannelRepositoryImpl @Inject constructor(
         channelDao.resetErrorCount(channelId)
         Result.success(Unit)
     } catch (e: Exception) {
+        e.rethrowIfCancellation()
         Result.error("Failed to reset channel error count", e)
     }
 

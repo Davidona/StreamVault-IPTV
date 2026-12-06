@@ -736,6 +736,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
@@ -782,6 +783,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
@@ -813,6 +815,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1365,6 +1368,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1378,6 +1382,7 @@ class SeriesRepositoryImplTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(seriesDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1403,6 +1408,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1422,6 +1428,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository().browseSeries(
             LibraryBrowseQuery(
@@ -1471,6 +1478,7 @@ class SeriesRepositoryImplTest {
         whenever(seriesDao.getByIds(listOf(17L, 18L))).thenReturn(flowOf(versions))
         whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.SERIES)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository(
@@ -1523,6 +1531,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository(
             duplicateHandlingMode = VodDuplicateHandlingMode.SMART,

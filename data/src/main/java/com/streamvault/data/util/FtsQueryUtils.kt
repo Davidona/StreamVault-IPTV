@@ -54,3 +54,22 @@ private fun isCjkCodePoint(codePoint: Int): Boolean {
         script == Character.UnicodeScript.KATAKANA ||
         script == Character.UnicodeScript.HANGUL
 }
+
+/**
+ * Candidate cap for the raw FTS match of a query built by [toFtsPrefixQuery]. FTS4 cannot filter by
+ * provider, so a lone token shorter than 3 characters ("tv*", "th*") collects most of every provider's
+ * catalog. Those queries cap
+ * the FTS candidate set before the provider join and ranking; longer queries stay unbounded.
+ */
+internal fun String.ftsCandidateCap(): Int {
+    // Only a single short token is capped: that is the "first letters typed" case that matches most of
+    // every catalog. Several tokens ("9-1-1", "vitamin c") are ANDed and already narrow, and capping them
+    // in rowid order could drop the active provider's matches entirely.
+    val tokens = split(' ').map { it.trimEnd('*') }.filter { it.isNotEmpty() }
+    val single = tokens.singleOrNull()
+    return if (single != null && single.codePointCount(0, single.length) < 3) {
+        com.streamvault.data.local.dao.SearchDao.SHORT_QUERY_FTS_CANDIDATE_CAP
+    } else {
+        com.streamvault.data.local.dao.SearchDao.UNBOUNDED_FTS_CANDIDATES
+    }
+}

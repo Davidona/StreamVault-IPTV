@@ -384,18 +384,30 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         val snapshot = pendingResumeUpdates.toMap()
         if (snapshot.isEmpty()) return
 
-        // One transaction for the coalesced set avoids a Room transaction per content
-        // item when a lifecycle boundary flushes several recently played items.
-        transactionRunner.inTransaction {
-            snapshot.values.forEach { history ->
-                dao.insertOrUpdate(history.toEntity())
-                syncDenormalizedProgress(history.contentId, history.contentType, history.providerId)
+        // One transaction per item: a single bad row (for example a provider that was deleted
+        // while its content was playing, which violates the providers FK) must not roll back or
+        // block every other pending resume position.
+        var firstFailure: Throwable? = null
+        snapshot.forEach { (key, history) ->
+            try {
+                transactionRunner.inTransaction {
+                    dao.insertOrUpdate(history.toEntity())
+                    syncDenormalizedProgress(history.contentId, history.contentType, history.providerId)
+                }
+                pendingResumeUpdates.remove(key, history)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (constraint: android.database.sqlite.SQLiteConstraintException) {
+                // The row can never be written (its provider is gone): drop it instead of retrying forever.
+                Log.w(TAG, "Dropping unsaveable resume position for provider ${key.providerId}", constraint)
+                pendingResumeUpdates.remove(key, history)
+            } catch (error: Throwable) {
+                // Keep the item pending for the next flush and carry on with the others.
+                if (firstFailure == null) firstFailure = error
             }
         }
-        snapshot.forEach { (key, history) ->
-            pendingResumeUpdates.remove(key, history)
-        }
         publishPendingResumeUpdates()
+        firstFailure?.let { throw it }
     }
 
     private fun clearPendingResumeUpdateLocked(key: PlaybackKey) {

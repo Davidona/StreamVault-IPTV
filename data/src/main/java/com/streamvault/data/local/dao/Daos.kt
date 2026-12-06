@@ -151,7 +151,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         """
     )
     abstract fun getByProvider(providerId: Long): Flow<List<ChannelBrowseEntity>>
@@ -171,7 +171,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.error_count = 0
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         """
     )
     abstract fun getByProviderWithoutErrors(providerId: Long): Flow<List<ChannelBrowseEntity>>
@@ -191,7 +191,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.error_count = 0
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -212,7 +212,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -233,13 +233,13 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.category_id = :categoryId
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit
         """
     )
     abstract fun getByCategoryBrowsePage(providerId: Long, categoryId: Long, limit: Int): Flow<List<ChannelBrowseEntity>>
 
-    @Query("SELECT * FROM channels WHERE provider_id = :providerId ORDER BY number ASC LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId ORDER BY number ASC, id ASC LIMIT :limit OFFSET :offset")
     abstract fun getByProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<ChannelEntity>>
 
     @Query(
@@ -257,7 +257,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.category_id = :categoryId
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         """
     )
     abstract fun getByCategory(providerId: Long, categoryId: Long): Flow<List<ChannelBrowseEntity>>
@@ -277,7 +277,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.category_id = :categoryId AND c.error_count = 0
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         """
     )
     abstract fun getByCategoryWithoutErrors(providerId: Long, categoryId: Long): Flow<List<ChannelBrowseEntity>>
@@ -297,7 +297,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.category_id = :categoryId AND c.error_count = 0
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -390,7 +390,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.error_count = 0
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -411,7 +411,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.category_id = :categoryId
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -432,13 +432,13 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.category_id = :categoryId AND c.error_count = 0
-        ORDER BY c.number ASC
+        ORDER BY c.number ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
     abstract suspend fun getByCategoryWithoutErrorsBrowsePageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<ChannelBrowseEntity>
 
-    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY number ASC LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY number ASC, id ASC LIMIT :limit OFFSET :offset")
     abstract fun getByCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<ChannelEntity>>
 
     @Query(
@@ -458,7 +458,7 @@ abstract class ChannelDao {
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
           AND channels_fts MATCH :query
-        ORDER BY c.name ASC
+        ORDER BY c.name ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -484,7 +484,7 @@ abstract class ChannelDao {
               OR LOWER(COALESCE(c.group_title, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(c.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY c.name ASC
+        ORDER BY c.name ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -508,7 +508,7 @@ abstract class ChannelDao {
         WHERE c.provider_id = :providerId
           AND c.category_id = :categoryId
           AND channels_fts MATCH :query
-        ORDER BY c.name ASC
+        ORDER BY c.name ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -535,7 +535,7 @@ abstract class ChannelDao {
               OR LOWER(COALESCE(c.group_title, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(c.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY c.name ASC
+        ORDER BY c.name ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -612,6 +612,10 @@ abstract class ChannelDao {
 
     @Query("DELETE FROM channels WHERE provider_id = :providerId")
     abstract suspend fun deleteByProvider(providerId: Long)
+
+    /** Deletes at most [limit] rows of [providerId]; callers loop so no single statement is huge. */
+    @Query("DELETE FROM channels WHERE id IN (SELECT id FROM channels WHERE provider_id = :providerId LIMIT :limit)")
+    abstract suspend fun deleteByProviderChunk(providerId: Long, limit: Int): Int
 
     @Query("DELETE FROM channels WHERE id IN (:ids)")
     abstract suspend fun deleteByIds(ids: List<Long>)
@@ -1220,7 +1224,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = movies.id
           )
-        ORDER BY movies.name ASC
+        ORDER BY movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1257,7 +1261,7 @@ interface MovieDao : UserContentBindingQueries {
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
                 )
           )
-        ORDER BY movies.name ASC
+        ORDER BY movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1294,7 +1298,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
           )
-        ORDER BY movies.name ASC
+        ORDER BY movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1396,7 +1400,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = movies.id
           )
-        ORDER BY movies.name ASC
+        ORDER BY movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1435,7 +1439,7 @@ interface MovieDao : UserContentBindingQueries {
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
                 )
           )
-        ORDER BY movies.name ASC
+        ORDER BY movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1474,7 +1478,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
           )
-        ORDER BY movies.name ASC
+        ORDER BY movies.name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1779,7 +1783,8 @@ interface MovieDao : UserContentBindingQueries {
             WHEN LOWER(m.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          m.name ASC
+          m.name ASC,
+          m.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1807,7 +1812,8 @@ interface MovieDao : UserContentBindingQueries {
             WHEN LOWER(m.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          m.name ASC
+          m.name ASC,
+          m.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1828,7 +1834,7 @@ interface MovieDao : UserContentBindingQueries {
         JOIN movies_fts ON m.id = movies_fts.rowid
         WHERE m.provider_id = :providerId
           AND movies_fts MATCH :query
-        ORDER BY m.name ASC
+        ORDER BY m.name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -1844,7 +1850,7 @@ interface MovieDao : UserContentBindingQueries {
               OR LOWER(COALESCE(m.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(m.year, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY m.name ASC
+        ORDER BY m.name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -1857,7 +1863,7 @@ interface MovieDao : UserContentBindingQueries {
         WHERE m.provider_id = :providerId
           AND m.category_id = :categoryId
           AND movies_fts MATCH :query
-        ORDER BY m.name ASC
+        ORDER BY m.name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -1874,7 +1880,7 @@ interface MovieDao : UserContentBindingQueries {
               OR LOWER(COALESCE(m.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(m.year, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY m.name ASC
+        ORDER BY m.name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -2013,6 +2019,10 @@ interface MovieDao : UserContentBindingQueries {
 
     @Query("DELETE FROM movies WHERE provider_id = :providerId")
     suspend fun deleteByProvider(providerId: Long)
+
+    /** Deletes at most [limit] rows of [providerId]; callers loop so no single statement is huge. */
+    @Query("DELETE FROM movies WHERE id IN (SELECT id FROM movies WHERE provider_id = :providerId LIMIT :limit)")
+    suspend fun deleteByProviderChunk(providerId: Long, limit: Int): Int
 
     @Query("DELETE FROM movies WHERE provider_id = :providerId AND category_id = :categoryId")
     suspend fun deleteByProviderAndCategory(providerId: Long, categoryId: Long)
@@ -2195,7 +2205,7 @@ interface SeriesDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = series.id
           )
-        ORDER BY series.name ASC
+        ORDER BY series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2241,7 +2251,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
                 )
           )
-        ORDER BY series.name ASC
+        ORDER BY series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2300,7 +2310,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
               )
           )
-        ORDER BY series.name ASC
+        ORDER BY series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2468,7 +2478,7 @@ interface SeriesDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = series.id
           )
-        ORDER BY series.name ASC
+        ORDER BY series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2516,7 +2526,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
                 )
           )
-        ORDER BY series.name ASC
+        ORDER BY series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2577,7 +2587,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
               )
           )
-        ORDER BY series.name ASC
+        ORDER BY series.name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2874,7 +2884,8 @@ interface SeriesDao : UserContentBindingQueries {
             WHEN LOWER(s.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          s.name ASC
+          s.name ASC,
+          s.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2902,7 +2913,8 @@ interface SeriesDao : UserContentBindingQueries {
             WHEN LOWER(s.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          s.name ASC
+          s.name ASC,
+          s.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2923,7 +2935,7 @@ interface SeriesDao : UserContentBindingQueries {
         JOIN series_fts ON s.id = series_fts.rowid
         WHERE s.provider_id = :providerId
           AND series_fts MATCH :query
-        ORDER BY s.name ASC
+        ORDER BY s.name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -2938,7 +2950,7 @@ interface SeriesDao : UserContentBindingQueries {
               OR LOWER(COALESCE(s.genre, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(s.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY s.name ASC
+        ORDER BY s.name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -2951,7 +2963,7 @@ interface SeriesDao : UserContentBindingQueries {
         WHERE s.provider_id = :providerId
           AND s.category_id = :categoryId
           AND series_fts MATCH :query
-        ORDER BY s.name ASC
+        ORDER BY s.name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -2967,7 +2979,7 @@ interface SeriesDao : UserContentBindingQueries {
               OR LOWER(COALESCE(s.genre, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(s.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY s.name ASC
+        ORDER BY s.name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -3049,6 +3061,10 @@ interface SeriesDao : UserContentBindingQueries {
 
     @Query("DELETE FROM series WHERE provider_id = :providerId")
     suspend fun deleteByProvider(providerId: Long)
+
+    /** Deletes at most [limit] rows of [providerId]; callers loop so no single statement is huge. */
+    @Query("DELETE FROM series WHERE id IN (SELECT id FROM series WHERE provider_id = :providerId LIMIT :limit)")
+    suspend fun deleteByProviderChunk(providerId: Long, limit: Int): Int
 
     @Query("DELETE FROM series WHERE provider_id = :providerId AND category_id = :categoryId")
     suspend fun deleteByProviderAndCategory(providerId: Long, categoryId: Long)
@@ -3692,6 +3708,17 @@ interface ProgramDao {
     @Query("DELETE FROM programs WHERE end_time < :beforeTime")
     suspend fun deleteOld(beforeTime: Long): Int
 
+    /** Ids of every provider row; retention walks them one at a time to use the (provider_id, end_time, ...) index. */
+    @Query("SELECT id FROM providers")
+    suspend fun getAllProviderIds(): List<Long>
+
+    /** Deletes at most [limit] expired rows of [providerId]; callers loop until it returns less than [limit]. */
+    @Query(
+        "DELETE FROM programs WHERE id IN (" +
+            "SELECT id FROM programs WHERE provider_id = :providerId AND end_time < :beforeTime LIMIT :limit)"
+    )
+    suspend fun deleteOldForProviderChunk(providerId: Long, beforeTime: Long, limit: Int): Int
+
     @Query("DELETE FROM programs WHERE provider_id = :providerId")
     suspend fun deleteByProvider(providerId: Long)
 
@@ -3797,6 +3824,12 @@ abstract class FavoriteDao {
 
     @Query("DELETE FROM favorites WHERE provider_id = :providerId AND content_id = :contentId AND content_type = :contentType AND (:groupId IS NULL AND group_id IS NULL OR group_id = :groupId)")
     abstract suspend fun delete(providerId: Long, contentId: Long, contentType: String, groupId: Long?)
+
+    @Query("SELECT COUNT(*) FROM favorites WHERE provider_id = :providerId AND content_id = :contentId AND content_type = :contentType")
+    abstract suspend fun countByContent(providerId: Long, contentId: Long, contentType: String): Int
+
+    @Query("SELECT COUNT(*) FROM favorites WHERE provider_id = :providerId AND content_id = :contentId AND content_type = :contentType AND group_key = 0")
+    abstract suspend fun countGlobalByContent(providerId: Long, contentId: Long, contentType: String): Int
 
     @Query("DELETE FROM favorites WHERE provider_id = :providerId AND content_id = :contentId AND content_type = :contentType")
     abstract suspend fun deleteByContent(providerId: Long, contentId: Long, contentType: String)
@@ -4322,6 +4355,29 @@ interface EpgSourceDao {
     @Query("DELETE FROM epg_sources WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Ids of every source row, including negative staging ids. */
+    @Query("SELECT id FROM epg_sources")
+    suspend fun getAllIdsIncludingStaging(): List<Long>
+
+    /** Leftover staging sources (negative ids) from a refresh that never finished. */
+    @Query("SELECT id FROM epg_sources WHERE id < 0")
+    suspend fun getStagingSourceIds(): List<Long>
+
+    /** PLAYLIST-origin sources created before [createdBefore] that no provider is assigned to. */
+    @Query("""
+        SELECT id FROM epg_sources
+        WHERE id > 0 AND origin = 'PLAYLIST' AND created_at < :createdBefore
+          AND id NOT IN (SELECT epg_source_id FROM provider_epg_sources)
+    """)
+    suspend fun getUnreferencedPlaylistSourceIds(createdBefore: Long): List<Long>
+
+    @Query("""
+        SELECT COUNT(*) FROM epg_sources
+        WHERE id = :id AND origin = 'PLAYLIST' AND created_at < :createdBefore
+          AND id NOT IN (SELECT epg_source_id FROM provider_epg_sources)
+    """)
+    suspend fun countUnreferencedPlaylistSource(id: Long, createdBefore: Long): Int
+
     @Query("UPDATE epg_sources SET enabled = :enabled, updated_at = :now WHERE id = :id")
     suspend fun setEnabled(id: Long, enabled: Boolean, now: Long = System.currentTimeMillis())
 
@@ -4435,6 +4491,23 @@ interface EpgChannelDao {
 
     @Query("UPDATE epg_channels SET epg_source_id = :newSourceId WHERE epg_source_id = :oldSourceId")
     suspend fun moveToSource(oldSourceId: Long, newSourceId: Long)
+
+    @Query("SELECT xmltv_channel_id FROM epg_channels WHERE epg_source_id = :sourceId")
+    suspend fun getChannelIdsForSource(sourceId: Long): List<String>
+
+    @Query("DELETE FROM epg_channels WHERE epg_source_id = :sourceId AND xmltv_channel_id IN (:channelIds)")
+    suspend fun deleteForChannels(sourceId: Long, channelIds: List<String>): Int
+
+    /** Moves the staged rows of [channelIds] from [oldSourceId] to [newSourceId]. */
+    @Query(
+        "UPDATE epg_channels SET epg_source_id = :newSourceId " +
+            "WHERE epg_source_id = :oldSourceId AND xmltv_channel_id IN (:channelIds)"
+    )
+    suspend fun moveChannelsToSource(oldSourceId: Long, newSourceId: Long, channelIds: List<String>): Int
+
+    /** Deletes at most [limit] rows of [sourceId]; callers loop so no single statement is huge. */
+    @Query("DELETE FROM epg_channels WHERE id IN (SELECT id FROM epg_channels WHERE epg_source_id = :sourceId LIMIT :limit)")
+    suspend fun deleteBySourceChunk(sourceId: Long, limit: Int): Int
 }
 
 @Dao
@@ -4528,6 +4601,30 @@ interface EpgProgrammeDao {
 
     @Query("DELETE FROM epg_programmes WHERE end_time < :beforeTime")
     suspend fun deleteOld(beforeTime: Long): Int
+
+    /** Deletes at most [limit] expired rows of [sourceId]; callers loop until it returns less than [limit]. */
+    @Query(
+        "DELETE FROM epg_programmes WHERE id IN (" +
+            "SELECT id FROM epg_programmes WHERE epg_source_id = :sourceId AND end_time < :beforeTime LIMIT :limit)"
+    )
+    suspend fun deleteOldForSourceChunk(sourceId: Long, beforeTime: Long, limit: Int): Int
+
+    /** Deletes at most [limit] rows of [sourceId]; callers loop so no single statement is huge. */
+    @Query("DELETE FROM epg_programmes WHERE id IN (SELECT id FROM epg_programmes WHERE epg_source_id = :sourceId LIMIT :limit)")
+    suspend fun deleteBySourceChunk(sourceId: Long, limit: Int): Int
+
+    @Query("SELECT DISTINCT xmltv_channel_id FROM epg_programmes WHERE epg_source_id = :sourceId")
+    suspend fun getChannelIdsForSource(sourceId: Long): List<String>
+
+    @Query("DELETE FROM epg_programmes WHERE epg_source_id = :sourceId AND xmltv_channel_id IN (:channelIds)")
+    suspend fun deleteForChannels(sourceId: Long, channelIds: List<String>): Int
+
+    /** Moves the staged rows of [channelIds] from [oldSourceId] to [newSourceId]. */
+    @Query(
+        "UPDATE epg_programmes SET epg_source_id = :newSourceId " +
+            "WHERE epg_source_id = :oldSourceId AND xmltv_channel_id IN (:channelIds)"
+    )
+    suspend fun moveChannelsToSource(oldSourceId: Long, newSourceId: Long, channelIds: List<String>): Int
 
     @Query("SELECT COUNT(*) FROM epg_programmes WHERE epg_source_id = :sourceId")
     suspend fun countBySource(sourceId: Long): Int

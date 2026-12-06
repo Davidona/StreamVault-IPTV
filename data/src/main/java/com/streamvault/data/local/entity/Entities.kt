@@ -210,11 +210,11 @@ data class BackupRestoreCheckpointEntity(
         onDelete = ForeignKey.CASCADE
     )],
     indices = [
-        Index(value = ["provider_id"]),
-        Index(value = ["provider_id", "category_id"]),
         Index(value = ["provider_id", "stream_id"], unique = true),
         Index(value = ["logical_group_id"]),
-        Index(value = ["provider_id", "category_id", "logical_group_id"])
+        Index(value = ["provider_id", "category_id", "logical_group_id"]),
+        Index(value = ["provider_id", "number", "id"]),
+        Index(value = ["provider_id", "category_id", "number", "id"])
     ]
 )
 data class ChannelEntity(
@@ -798,12 +798,9 @@ data class CategoryImportStageEntity(
 @Entity(
     tableName = "programs",
     indices = [
-        Index(value = ["provider_id"]),
-        Index(value = ["provider_id", "channel_id"]),
         Index(value = ["provider_id", "end_time", "channel_id"]),
         Index(value = ["provider_id", "start_time", "end_time"]),
         Index(value = ["start_time"]),
-        Index(value = ["provider_id", "channel_id", "start_time"]),
         Index(value = ["provider_id", "channel_id", "start_time", "end_time"], unique = true)
     ]
 )
@@ -1281,9 +1278,8 @@ data class EpgChannelEntity(
         onDelete = ForeignKey.CASCADE
     )],
     indices = [
-        Index(value = ["epg_source_id", "xmltv_channel_id", "start_time"]),
         Index(value = ["epg_source_id", "xmltv_channel_id", "start_time", "end_time"], unique = true),
-        Index(value = ["epg_source_id"]),
+        Index(value = ["epg_source_id", "end_time"]),
         Index(value = ["start_time"])
     ]
 )

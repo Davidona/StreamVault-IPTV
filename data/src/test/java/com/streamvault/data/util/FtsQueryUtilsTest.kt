@@ -52,4 +52,16 @@ class FtsQueryUtilsTest {
         assertThat("Spider-Man".containsCjk()).isFalse()
         assertThat("L'Équipe".containsCjk()).isFalse()
     }
+
+    @Test
+    fun `ftsCandidateCap bounds only a single token shorter than three characters`() {
+        val cap = com.streamvault.data.local.dao.SearchDao.SHORT_QUERY_FTS_CANDIDATE_CAP
+        val unbounded = com.streamvault.data.local.dao.SearchDao.UNBOUNDED_FTS_CANDIDATES
+        assertThat("tv".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(cap)
+        assertThat("9-1-1".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(unbounded)
+        assertThat("th".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(cap)
+        assertThat("Vitamin C".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(unbounded)
+        assertThat("abc".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(unbounded)
+        assertThat("star wars".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(unbounded)
+    }
 }

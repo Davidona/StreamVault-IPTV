@@ -192,6 +192,67 @@ class ProviderDeletionCleanupWorkerTest {
     }
 
     @Test
+    fun `queue moves past a permanently failing row`() = runTest {
+        val dao = FakeCleanupDao(
+            listOf(
+                cleanup(1, ProviderDeletionCleanupWorker.RECORDING_ALARM, "bad"),
+                cleanup(2, ProviderDeletionCleanupWorker.REMINDER_ALARM, "42"),
+                cleanup(3, ProviderDeletionCleanupWorker.SYNC_RUNTIME)
+            )
+        )
+        val actions = mutableListOf<String>()
+
+        val outcome = drainProviderDeletionCleanup(
+            dao,
+            cancelRecordingAlarm = { error("always fails") },
+            cancelReminderAlarm = { actions += "reminder:$it" },
+            cleanupSyncRuntime = { actions += "sync:$it" }
+        )
+
+        assertThat(outcome).isEqualTo(ProviderDeletionDrainOutcome.RETRY)
+        assertThat(actions).containsExactly("reminder:42", "sync:7").inOrder()
+        assertThat(dao.items.map { it.id }).containsExactly(1L)
+        assertThat(dao.items.single().attemptCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `row is dropped after the maximum number of attempts`() = runTest {
+        val dao = FakeCleanupDao(
+            listOf(cleanup(1, ProviderDeletionCleanupWorker.RECORDING_ALARM, "bad"))
+        )
+        var calls = 0
+        repeat(MAX_CLEANUP_ATTEMPTS - 1) {
+            assertThat(
+                drainProviderDeletionCleanup(dao, { calls++; error("always fails") }, {}, {})
+            ).isEqualTo(ProviderDeletionDrainOutcome.RETRY)
+        }
+        assertThat(dao.items).hasSize(1)
+
+        val last = drainProviderDeletionCleanup(dao, { calls++; error("always fails") }, {}, {})
+
+        assertThat(last).isEqualTo(ProviderDeletionDrainOutcome.COMPLETE)
+        assertThat(dao.items).isEmpty()
+        assertThat(calls).isEqualTo(MAX_CLEANUP_ATTEMPTS)
+    }
+
+    @Test
+    fun `unknown action is dropped without blocking the queue`() = runTest {
+        val dao = FakeCleanupDao(
+            listOf(
+                cleanup(1, "NO_SUCH_ACTION"),
+                cleanup(2, ProviderDeletionCleanupWorker.SYNC_RUNTIME)
+            )
+        )
+        var synced = 0
+
+        val outcome = drainProviderDeletionCleanup(dao, {}, {}, { synced++ })
+
+        assertThat(outcome).isEqualTo(ProviderDeletionDrainOutcome.COMPLETE)
+        assertThat(synced).isEqualTo(1)
+        assertThat(dao.items).isEmpty()
+    }
+
+    @Test
     fun `new deletion appends reconciliation behind running work`() {
         assertThat(PROVIDER_DELETION_EXISTING_WORK_POLICY)
             .isEqualTo(ExistingWorkPolicy.APPEND_OR_REPLACE)
@@ -235,6 +296,14 @@ class ProviderDeletionCleanupWorkerTest {
             return items.take(limit)
         }
 
+        override suspend fun getBatchAfter(lastId: Long, limit: Int): List<ProviderDeletionCleanupEntity> {
+            if (failNextRead) {
+                failNextRead = false
+                error("database unavailable")
+            }
+            return items.filter { it.id > lastId }.sortedBy { it.id }.take(limit)
+        }
+
         override suspend fun countByProvider(providerId: Long): Int =
             items.count { it.providerId == providerId }
 
@@ -253,6 +322,8 @@ class ProviderDeletionCleanupWorkerTest {
         override suspend fun recordFailure(id: Long, error: String) {
             if (failRecordFailure) throw IllegalStateException("diagnostic write failed")
             failureAttempts += id
+            val index = items.indexOfFirst { it.id == id }
+            if (index >= 0) items[index] = items[index].copy(attemptCount = items[index].attemptCount + 1)
         }
     }
 }

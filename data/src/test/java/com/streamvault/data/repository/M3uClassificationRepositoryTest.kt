@@ -238,6 +238,113 @@ class M3uClassificationRepositoryTest {
         assertThat(episodes.map { it.seriesId }).containsExactly(target.id)
     }
 
+    @Test
+    fun `reclassifying onto an episode keeps its history and favorites when the source has none`() = runTest {
+        insertLiveCategory()
+        val assignment = M3uSeriesAssignment("Show", seasonNumber = 1, episodeNumber = 2)
+        val firstId = database.channelDao().insert(channel(700L, "Show S01E02"))
+        repository.classifyChannel(PROVIDER_ID, firstId, M3uClassificationTarget.SERIES, assignment)
+        val episode = database.episodeDao().getByProviderSync(PROVIDER_ID).single { it.episodeId == 700L }
+        val groupId = database.virtualGroupDao().insert(
+            VirtualGroupEntity(providerId = PROVIDER_ID, name = "Eps", contentType = ContentType.SERIES_EPISODE)
+        )
+        database.favoriteDao().insert(
+            FavoriteEntity(providerId = PROVIDER_ID, contentId = episode.id, contentType = ContentType.SERIES_EPISODE)
+        )
+        database.favoriteDao().insert(
+            FavoriteEntity(
+                providerId = PROVIDER_ID,
+                contentId = episode.id,
+                contentType = ContentType.SERIES_EPISODE,
+                groupId = groupId
+            )
+        )
+        database.playbackHistoryDao().insertOrUpdate(
+            PlaybackHistoryEntity(
+                contentId = episode.id,
+                contentType = ContentType.SERIES_EPISODE,
+                providerId = PROVIDER_ID,
+                title = "Show S01E02",
+                resumePositionMs = 30_000L,
+                totalDurationMs = 60_000L,
+                lastWatchedAt = 5_000L,
+                watchCount = 3
+            )
+        )
+
+        val secondId = database.channelDao().insert(channel(700L, "Show S01E02"))
+        assertThat(repository.classifyChannel(PROVIDER_ID, secondId, M3uClassificationTarget.SERIES, assignment).isSuccess)
+            .isTrue()
+
+        val history = checkNotNull(
+            database.playbackHistoryDao().get(episode.id, ContentType.SERIES_EPISODE.name, PROVIDER_ID)
+        )
+        assertThat(history.resumePositionMs).isEqualTo(30_000L)
+        assertThat(history.watchCount).isEqualTo(3)
+        assertThat(database.favoriteDao().get(PROVIDER_ID, episode.id, ContentType.SERIES_EPISODE.name, null)).isNotNull()
+        assertThat(database.favoriteDao().get(PROVIDER_ID, episode.id, ContentType.SERIES_EPISODE.name, groupId)).isNotNull()
+    }
+
+    @Test
+    fun `reclassifying merges history with the latest watch and highest count and keeps target group membership`() = runTest {
+        insertLiveCategory()
+        val assignment = M3uSeriesAssignment("Show", seasonNumber = 1, episodeNumber = 3)
+        val firstId = database.channelDao().insert(channel(710L, "Show S01E03"))
+        repository.classifyChannel(PROVIDER_ID, firstId, M3uClassificationTarget.SERIES, assignment)
+        val episode = database.episodeDao().getByProviderSync(PROVIDER_ID).single { it.episodeId == 710L }
+        val groupId = database.virtualGroupDao().insert(
+            VirtualGroupEntity(providerId = PROVIDER_ID, name = "Eps", contentType = ContentType.SERIES_EPISODE)
+        )
+        database.favoriteDao().insert(
+            FavoriteEntity(
+                providerId = PROVIDER_ID,
+                contentId = episode.id,
+                contentType = ContentType.SERIES_EPISODE,
+                groupId = groupId
+            )
+        )
+        database.playbackHistoryDao().insertOrUpdate(
+            PlaybackHistoryEntity(
+                contentId = episode.id,
+                contentType = ContentType.SERIES_EPISODE,
+                providerId = PROVIDER_ID,
+                title = "Show S01E03",
+                resumePositionMs = 10_000L,
+                totalDurationMs = 60_000L,
+                lastWatchedAt = 1_000L,
+                watchCount = 7
+            )
+        )
+
+        val secondId = database.channelDao().insert(channel(710L, "Show S01E03"))
+        database.playbackHistoryDao().insertOrUpdate(
+            PlaybackHistoryEntity(
+                contentId = secondId,
+                contentType = ContentType.LIVE,
+                providerId = PROVIDER_ID,
+                title = "Show S01E03",
+                resumePositionMs = 45_000L,
+                totalDurationMs = 60_000L,
+                lastWatchedAt = 9_000L,
+                watchCount = 2
+            )
+        )
+        database.favoriteDao().insert(
+            FavoriteEntity(providerId = PROVIDER_ID, contentId = secondId, contentType = ContentType.LIVE)
+        )
+        assertThat(repository.classifyChannel(PROVIDER_ID, secondId, M3uClassificationTarget.SERIES, assignment).isSuccess)
+            .isTrue()
+
+        val history = checkNotNull(
+            database.playbackHistoryDao().get(episode.id, ContentType.SERIES_EPISODE.name, PROVIDER_ID)
+        )
+        assertThat(history.lastWatchedAt).isEqualTo(9_000L)
+        assertThat(history.watchCount).isEqualTo(7)
+        assertThat(history.resumePositionMs).isEqualTo(45_000L)
+        assertThat(database.favoriteDao().get(PROVIDER_ID, episode.id, ContentType.SERIES_EPISODE.name, groupId)).isNotNull()
+        assertThat(database.favoriteDao().get(PROVIDER_ID, episode.id, ContentType.SERIES_EPISODE.name, null)).isNotNull()
+    }
+
     private suspend fun insertLiveCategory() {
         database.categoryDao().insertAll(
             listOf(

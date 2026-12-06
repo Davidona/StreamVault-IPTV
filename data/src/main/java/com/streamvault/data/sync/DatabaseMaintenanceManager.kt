@@ -10,6 +10,10 @@ import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProgramReminderDao
 import com.streamvault.data.local.dao.SearchHistoryDao
 import com.streamvault.data.local.dao.UserContentBindingDao
+import com.streamvault.data.local.dao.EpgSourceDao
+import com.streamvault.domain.repository.EpgSourceRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.yield
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,6 +38,8 @@ class DatabaseMaintenanceManager @Inject constructor(
     private val userContentBindingDao: UserContentBindingDao,
     private val programReminderDao: ProgramReminderDao,
     private val searchHistoryDao: SearchHistoryDao,
+    private val epgSourceDao: EpgSourceDao,
+    private val epgSourceRepository: EpgSourceRepository,
     private val providerWorkLocks: ProviderWorkLockRegistry
 ) {
 
@@ -52,8 +58,17 @@ class DatabaseMaintenanceManager @Inject constructor(
         val oldProgramThreshold = now - programRetentionMillis()
         searchHistoryDao.pruneOlderThan(now - SEARCH_HISTORY_RETENTION_MILLIS)
         val deletedExpiredReminders = programReminderDao.deleteExpired(now - PROGRAM_REMINDER_RETENTION_MILLIS)
-        val deletedPrograms = programDao.deleteOld(oldProgramThreshold)
-        val deletedExternalProgrammes = epgProgrammeDao.deleteOld(oldProgramThreshold)
+        // Provider deletion cascades away provider_epg_sources rows, which can orphan playlist
+        // guides; crashed refreshes leave staging rows. Both are reclaimed here.
+        try {
+            epgSourceRepository.cleanupOrphanedSources()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Orphaned EPG source cleanup failed", e)
+        }
+        val deletedPrograms = deleteExpiredPrograms(oldProgramThreshold)
+        val deletedExternalProgrammes = deleteExpiredExternalProgrammes(oldProgramThreshold)
         val deletedOrphanEpisodes = episodeDao.deleteOrphans()
         // Orphaned user rows get a grace period instead of a next-day purge: a later sync may
         // re-add the item and the binder re-points them (docs/review/PLAN-stable-content-identity.md §4).
@@ -82,6 +97,34 @@ class DatabaseMaintenanceManager @Inject constructor(
             statsAfterVacuum = statsAfterVacuum,
             tableStats = tableStats
         )
+    }
+
+    /** Per-provider chunked retention delete: each statement is bounded and uses (provider_id, end_time, ...). */
+    private suspend fun deleteExpiredPrograms(beforeTime: Long): Int {
+        var total = 0
+        for (providerId in programDao.getAllProviderIds()) {
+            while (true) {
+                val deleted = programDao.deleteOldForProviderChunk(providerId, beforeTime, RETENTION_DELETE_CHUNK_ROWS)
+                total += deleted
+                if (deleted < RETENTION_DELETE_CHUNK_ROWS) break
+                yield()
+            }
+        }
+        return total
+    }
+
+    /** Per-source chunked retention delete over epg_programmes (epg_source_id, end_time). */
+    private suspend fun deleteExpiredExternalProgrammes(beforeTime: Long): Int {
+        var total = 0
+        for (sourceId in epgSourceDao.getAllIdsIncludingStaging()) {
+            while (true) {
+                val deleted = epgProgrammeDao.deleteOldForSourceChunk(sourceId, beforeTime, RETENTION_DELETE_CHUNK_ROWS)
+                total += deleted
+                if (deleted < RETENTION_DELETE_CHUNK_ROWS) break
+                yield()
+            }
+        }
+        return total
     }
 
     sealed interface MaintenanceRunResult {
@@ -228,6 +271,7 @@ class DatabaseMaintenanceManager @Inject constructor(
 
     companion object {
         private const val TAG = "DbMaintenance"
+        internal const val RETENTION_DELETE_CHUNK_ROWS = 5_000
         private const val PROGRAM_REMINDER_RETENTION_MILLIS = MILLIS_PER_DAY
         private const val SEARCH_HISTORY_RETENTION_MILLIS = 90L * MILLIS_PER_DAY
         private const val MIN_RECLAIMABLE_BYTES = 32L * 1024 * 1024

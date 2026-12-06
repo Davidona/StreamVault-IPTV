@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
@@ -179,7 +180,7 @@ class VodRepositoryImpl @Inject constructor(
             is CapabilityResolution.Restricted -> return Result.error(resolution.reason)
         }
 
-        return when (val remote = runCatching { provider.searchVodPage(normalizedQuery, page) }.getOrElse {
+        return when (val remote = runSuspendCatching { provider.searchVodPage(normalizedQuery, page) }.getOrElse {
             Result.error(it.message ?: "VOD search failed", it)
         }) {
             is Result.Success -> {

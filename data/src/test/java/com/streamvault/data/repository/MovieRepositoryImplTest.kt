@@ -221,6 +221,7 @@ class MovieRepositoryImplTest {
         whenever(movieDao.getTopRatedPreview(7L, 48)).thenReturn(flowOf(listOf(recommendedMovie, unrelatedMovie, watchedMovie)))
         whenever(movieDao.getFreshPreview(7L, 48)).thenReturn(flowOf(listOf(recommendedMovie, unrelatedMovie, watchedMovie)))
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getRecentlyWatchedByProvider(eq(7L), eq(24))).thenReturn(
             flowOf(
                 listOf(
@@ -318,6 +319,7 @@ class MovieRepositoryImplTest {
         whenever(movieDao.getFreshPreviewExcludingHiddenCategories(7L, listOf(10L), 48))
             .thenReturn(flowOf(listOf(visible)))
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getRecentlyWatchedByProvider(eq(7L), eq(24))).thenReturn(flowOf(emptyList()))
 
         val result = createRepository().getRecommendations(7L, limit = 5).first()
@@ -868,6 +870,7 @@ class MovieRepositoryImplTest {
         }
         whenever(movieDao.getFreshByCategoryCursorPage(7L, 42L, 40)).thenReturn(emptyList())
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         createRepository().requestCategoryHydration(
             7L,
@@ -1027,6 +1030,7 @@ class MovieRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1040,6 +1044,7 @@ class MovieRepositoryImplTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(movieDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1047,6 +1052,26 @@ class MovieRepositoryImplTest {
 
         assertThat(result).isEmpty()
         verify(movieDao, never()).searchFallback(eq(7L), any(), any())
+    }
+
+    @Test
+    fun `searchMovies marks only global favorites, not custom-group-only rows`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.search(eq(7L), any(), any())).thenReturn(
+            flowOf(listOf(
+                movieEntity(id = 103L, name = "Matrix", genre = "Action", categoryId = 42L, rating = 9.0f),
+                movieEntity(id = 104L, name = "Matrix Reloaded", genre = "Action", categoryId = 42L, rating = 8.0f)
+            ))
+        )
+        val groupOnly = FavoriteEntity(providerId = 7L, contentId = 103L, contentType = ContentType.MOVIE, groupId = 9L)
+        val global = FavoriteEntity(providerId = 7L, contentId = 104L, contentType = ContentType.MOVIE, groupId = null)
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(listOf(groupOnly, global)))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(listOf(global)))
+
+        val result = createRepository().searchMovies(7L, "matrix").first()
+
+        assertThat(result.first { it.id == 103L }.isFavorite).isFalse()
+        assertThat(result.first { it.id == 104L }.isFavorite).isTrue()
     }
 
     @Test
@@ -1066,6 +1091,7 @@ class MovieRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1178,6 +1204,7 @@ class MovieRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository().browseMovies(
             LibraryBrowseQuery(
@@ -1209,6 +1236,7 @@ class MovieRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
@@ -1259,6 +1287,7 @@ class MovieRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
@@ -1295,6 +1324,7 @@ class MovieRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(
             flowOf(
                 listOf(
@@ -1337,6 +1367,7 @@ class MovieRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1371,6 +1402,7 @@ class MovieRepositoryImplTest {
         whenever(movieDao.getByIds(listOf(101L, 102L))).thenReturn(flowOf(versions))
         whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.MOVIE)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository(
             duplicateHandlingMode = VodDuplicateHandlingMode.SMART,

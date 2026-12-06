@@ -587,7 +587,7 @@ class MovieRepositoryImpl @Inject constructor(
             }.map { list ->
                 list.map { it.toDomain() }
                     .rankSearchResults(query) { it.name }
-            }.combine(favoriteDao.getAllByType(providerId, ContentType.MOVIE.name)) { movies, favorites ->
+            }.combine(favoriteDao.getGlobalByType(providerId, ContentType.MOVIE.name)) { movies, favorites ->
                 val favoriteIds = favorites.map { it.contentId }.toSet()
                 movies.map { if (it.id in favoriteIds) it.copy(isFavorite = true) else it }
             }.combine(moviePresentationSettingsFlow) { movies, settings ->

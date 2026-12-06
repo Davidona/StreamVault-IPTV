@@ -105,4 +105,10 @@ interface EpgSourceRepository {
         channelIds: List<Long>? = null,
         limit: Int = 250
     ): Map<Long, List<Program>> = emptyMap()
+
+    /**
+     * Deletes PLAYLIST-origin sources no provider references any more and leftover staging rows of
+     * interrupted refreshes. Returns the number of sources removed.
+     */
+    suspend fun cleanupOrphanedSources(): Int = 0
 }

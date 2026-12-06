@@ -44,6 +44,8 @@ class DatabaseMaintenanceManagerTest {
             userContentBindingDao = db.userContentBindingDao(),
             programReminderDao = db.programReminderDao(),
             searchHistoryDao = db.searchHistoryDao(),
+            epgSourceDao = db.epgSourceDao(),
+            epgSourceRepository = org.mockito.kotlin.mock<com.streamvault.domain.repository.EpgSourceRepository>(),
             providerWorkLocks = ProviderWorkLockRegistry()
         )
     }
@@ -52,6 +54,56 @@ class DatabaseMaintenanceManagerTest {
     fun tearDown() {
         db.close()
     }
+
+    @Test
+    fun `retention deletes only expired rows per provider and per source`() = runBlocking<Unit> {
+        val other = PROVIDER + 1
+        db.providerDao().insert(ProviderEntity(id = other, name = "Other", type = ProviderType.XTREAM_CODES))
+        val expired = 1L
+        val alive = now + DAY
+        listOf(PROVIDER, other).forEach { p ->
+            db.programDao().insertAll(
+                (0 until 7).map { programEntity(p, "c$it", end = expired) } +
+                    (0 until 3).map { programEntity(p, "k$it", end = alive) }
+            )
+        }
+        val s1 = db.epgSourceDao().insert(com.streamvault.data.local.entity.EpgSourceEntity(name = "s1", url = "http://s1"))
+        val s2 = db.epgSourceDao().insert(com.streamvault.data.local.entity.EpgSourceEntity(name = "s2", url = "http://s2"))
+        listOf(s1, s2).forEach { s ->
+            db.epgProgrammeDao().insertAll(
+                (0 until 6).map { epgProgramme(s, "c$it", end = expired) } +
+                    (0 until 2).map { epgProgramme(s, "k$it", end = alive) }
+            )
+        }
+
+        val report = completedReport()
+
+        assertThat(report.deletedPrograms).isEqualTo(14)
+        assertThat(report.deletedExternalProgrammes).isEqualTo(12)
+        assertThat(db.programDao().countByProvider(PROVIDER)).isEqualTo(3)
+        assertThat(db.programDao().countByProvider(other)).isEqualTo(3)
+        assertThat(db.epgProgrammeDao().countBySource(s1)).isEqualTo(2)
+        assertThat(db.epgProgrammeDao().countBySource(s2)).isEqualTo(2)
+    }
+
+    @Test
+    fun `chunk delete statements loop until nothing expired is left`() = runBlocking<Unit> {
+        db.programDao().insertAll((0 until 5).map { programEntity(PROVIDER, "c$it", end = 1L) } + programEntity(PROVIDER, "keep", end = now))
+        var total = 0
+        while (true) {
+            val deleted = db.programDao().deleteOldForProviderChunk(PROVIDER, now - 1, 2)
+            total += deleted
+            if (deleted < 2) break
+        }
+        assertThat(total).isEqualTo(5)
+        assertThat(db.programDao().countByProvider(PROVIDER)).isEqualTo(1)
+    }
+
+    private fun programEntity(provider: Long, channel: String, end: Long) =
+        com.streamvault.data.local.entity.ProgramEntity(providerId = provider, channelId = channel, title = "t", startTime = end - 1, endTime = end)
+
+    private fun epgProgramme(source: Long, channel: String, end: Long) =
+        com.streamvault.data.local.entity.EpgProgrammeEntity(epgSourceId = source, xmltvChannelId = channel, title = "t", startTime = end - 1, endTime = end)
 
     @Test
     fun `orphan missing for less than 30 days is kept`() = runBlocking<Unit> {
