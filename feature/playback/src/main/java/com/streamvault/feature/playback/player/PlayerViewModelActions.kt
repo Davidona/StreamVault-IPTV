@@ -24,20 +24,26 @@ import com.streamvault.feature.playback.cast.toCastUnsupportedMessageRes
 import kotlinx.coroutines.launch
 
 fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
-    viewModelScope.launch {
+    // Only the latest zap's load may run: older ones are cancelled so they cannot finish later.
+    val requested = castContentIdentity()
+    playerCastCoordinator.launchLoad(viewModelScope) {
         castPlaybackReportMode = CastPlaybackReportMode.NONE
-        val request = when (val result = buildCastRequestResult()) {
+        val result = buildCastRequestResult()
+        if (requested != castContentIdentity()) return@launchLoad
+        val request = when (result) {
             is PlayerCastRequestResult.Success -> result.request
             is PlayerCastRequestResult.Failure -> {
                 showPlayerNotice(
                     message = result.message,
                     recoveryType = PlayerRecoveryType.SOURCE
                 )
-                return@launch
+                return@launchLoad
             }
         }
 
-        when (playerCastCoordinator.startCasting(request)) {
+        val startResult = playerCastCoordinator.startCasting(request)
+        if (requested != castContentIdentity()) return@launchLoad
+        when (startResult) {
             CastStartResult.STARTED -> {
                 castPlaybackReportMode = CastPlaybackReportMode.SUCCESS_AND_FAILURE
                 showPlayerNotice(
@@ -70,6 +76,21 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
     }
 }
 
+/** Identifies what is being cast, to detect a zap or content switch during a suspended load. */
+private fun PlayerViewModel.castContentIdentity(): CastContentIdentity = CastContentIdentity(
+    contentType = currentContentType,
+    contentId = currentContentId,
+    channelId = currentChannelFlow.value?.id,
+    streamUrl = currentStreamUrl
+)
+
+internal data class CastContentIdentity(
+    val contentType: ContentType,
+    val contentId: Long,
+    val channelId: Long?,
+    val streamUrl: String
+)
+
 internal fun PlayerViewModel.observeCastPlaybackEvents() {
     viewModelScope.launch {
         playerCastCoordinator.playbackEvents.collect { event ->
@@ -91,15 +112,21 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
             } else if (state == CastConnectionState.DISCONNECTED || state == CastConnectionState.UNAVAILABLE) {
                 // CONNECTING (suspended or resuming) is still the same session, so it is ignored.
                 val resumeHere = castSessionWasActive && castingFromThisPlayer
+                // Always consume so a stale position cannot leak into a later session.
+                val remotePositionMs = playerCastCoordinator.consumeRemotePositionMs()
                 castSessionWasActive = false
                 castingFromThisPlayer = false
-                if (resumeHere) resumeLocalPlaybackAfterCast()
+                if (resumeHere) resumeLocalPlaybackAfterCast(remotePositionMs)
             }
         }
     }
 }
 
-internal fun PlayerViewModel.resumeLocalPlaybackAfterCast() {
+internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long? = null) {
+    // Keep receiver progress as the resume point even if this screen is no longer showing.
+    if (remotePositionMs != null && currentContentType != ContentType.LIVE) {
+        persistRemoteCastProgress(remotePositionMs)
+    }
     // Never start audio for a player screen that is not on screen.
     if (!isLiveUsageScreenActive || !isAppInForeground) return
     if (currentStreamUrl.isBlank()) return
@@ -107,10 +134,24 @@ internal fun PlayerViewModel.resumeLocalPlaybackAfterCast() {
         playerEngine.playbackState.value != com.streamvault.player.PlaybackState.IDLE &&
         playerEngine.playbackState.value != com.streamvault.player.PlaybackState.ERROR
     if (engineHasMedia) {
+        if (remotePositionMs != null && currentContentType != ContentType.LIVE) {
+            // Progress made on the receiver: continue from it.
+            playerEngine.seekTo(remotePositionMs)
+        }
         playerEngine.play()
     } else {
         // Zaps made while casting only updated the receiver: start the current channel here.
         retryStream(currentStreamUrl, currentChannelFlow.value?.epgChannelId)
+    }
+}
+
+private fun PlayerViewModel.persistRemoteCastProgress(positionMs: Long) {
+    val durationMs = playerEngine.duration.value
+    if (durationMs <= 0L || currentStremioPlaybackReference != null) return
+    val history = buildPlaybackHistorySnapshot(positionMs, durationMs) ?: return
+    viewModelScope.launch {
+        val result = playbackHistoryCoordinator.updateResumePosition(history)
+        if (result.isSuccess) playbackHistoryCoordinator.updateWatchNextProgress(history)
     }
 }
 

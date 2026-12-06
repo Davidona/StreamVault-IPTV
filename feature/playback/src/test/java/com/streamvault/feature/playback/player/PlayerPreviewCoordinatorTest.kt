@@ -140,6 +140,31 @@ class PlayerPreviewCoordinatorTest {
         verify(previewEngine).release()
     }
 
+    @Test
+    fun `cancellation while reading preferences is rethrown and never switches engines`() = runTest(testDispatcher) {
+        whenever(preferencesCoordinator.playerMediaSessionEnabled)
+            .thenReturn(kotlinx.coroutines.flow.flow { throw kotlinx.coroutines.CancellationException("cancelled") })
+        val coordinator = coordinator()
+
+        val result = runCatching { adopt(coordinator, channel(id = 15L, providerId = 3L), PreviewHandoffSource.GUIDE) }
+
+        assertThat(result.exceptionOrNull()).isInstanceOf(kotlinx.coroutines.CancellationException::class.java)
+        assertThat(engineCoordinator.currentEngine).isSameInstanceAs(engineCoordinator.mainEngine)
+        assertThat(coordinator.consumeAdoptedHandoffSource()).isNull()
+    }
+
+    @Test
+    fun `preference failure returns false without switching engines`() = runTest(testDispatcher) {
+        whenever(preferencesCoordinator.playerMediaSessionEnabled)
+            .thenReturn(kotlinx.coroutines.flow.flow { throw IllegalStateException("boom") })
+        val coordinator = coordinator()
+
+        val adopted = adopt(coordinator, channel(id = 16L, providerId = 3L), PreviewHandoffSource.GUIDE)
+
+        assertThat(adopted).isFalse()
+        assertThat(engineCoordinator.currentEngine).isSameInstanceAs(engineCoordinator.mainEngine)
+    }
+
     private fun channel(id: Long, providerId: Long): Channel = Channel(
         id = id,
         name = "Preview $id",

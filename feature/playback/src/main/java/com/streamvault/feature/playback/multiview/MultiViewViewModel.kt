@@ -52,7 +52,8 @@ class MultiViewViewModel @Inject constructor(
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val providerRepository: ProviderRepository,
     private val parentalControlManager: ParentalControlManager,
-    private val unlockParentalCategory: UnlockParentalCategory
+    private val unlockParentalCategory: UnlockParentalCategory,
+    private val hardwareDecoderCapacity: HardwareDecoderCapacity
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MultiViewUiState())
@@ -62,6 +63,8 @@ class MultiViewViewModel @Inject constructor(
     private var telemetryJob: kotlinx.coroutines.Job? = null
     private var pinnedAudioSlotIndex: Int? = null
     private val detectedTier: DevicePerformanceTier by lazy { detectDeviceTier() }
+    /** Concurrent hardware decoders the device supports; computed once. */
+    private val decoderSlotCap: Int by lazy { hardwareDecoderCapacity.maxConcurrentDecoders() }
     private val powerManager: PowerManager? by lazy { context.getSystemService(Context.POWER_SERVICE) as? PowerManager }
     private var thermalStatus: MultiViewThermalStatus = readThermalStatus()
     private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
@@ -834,7 +837,7 @@ class MultiViewViewModel @Inject constructor(
         mode: MultiViewPerformanceMode,
         tier: DevicePerformanceTier
     ): MultiViewPerformancePolicyUiModel {
-        val (maxSlots, startupDelayMs) = when (mode) {
+        val (tierMaxSlots, startupDelayMs) = when (mode) {
             MultiViewPerformanceMode.AUTO -> when (tier) {
                 DevicePerformanceTier.LOW -> 2 to 550L
                 DevicePerformanceTier.MID -> 4 to 350L
@@ -856,6 +859,7 @@ class MultiViewViewModel @Inject constructor(
                 DevicePerformanceTier.HIGH -> 4 to 160L
             }
         }
+        val maxSlots = tierMaxSlots.coerceAtMost(decoderSlotCap).coerceAtLeast(1)
         return MultiViewPerformancePolicyUiModel(
             tier = tier,
             mode = mode,

@@ -744,11 +744,11 @@ fun PlayerScreen(
                 }
                 when (decision.action) {
                     PlayerInputAction.PlayNext -> {
-                        viewModel.playNext()
+                        viewModel.stepLiveChannelFromKey(1, event.nativeKeyEvent.repeatCount > 0)
                         true
                     }
                     PlayerInputAction.PlayPrevious -> {
-                        viewModel.playPrevious()
+                        viewModel.stepLiveChannelFromKey(-1, event.nativeKeyEvent.repeatCount > 0)
                         true
                     }
                     else -> false
@@ -860,11 +860,11 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.PlayNext -> {
-                        viewModel.playNext()
+                        viewModel.stepLiveChannelFromKey(1, event.nativeKeyEvent.repeatCount > 0)
                         true
                     }
                     PlayerInputAction.PlayPrevious -> {
-                        viewModel.playPrevious()
+                        viewModel.stepLiveChannelFromKey(-1, event.nativeKeyEvent.repeatCount > 0)
                         true
                     }
                     PlayerInputAction.ZapToLastChannel -> {

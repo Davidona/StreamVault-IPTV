@@ -181,6 +181,40 @@ class PlayerRecoveryExecutionCoordinatorTest {
     }
 
     @Test
+    fun `exhausted live recovery after playback was ready does not revert to previous channel`() = runTest {
+        val port = RecordingRecoveryPort().apply { fallbackResult = true }
+        val request = request(PlayerError.SourceError("Stream resource not found (HTTP 404)."))
+            .copy(
+                contentType = ContentType.LIVE,
+                channel = Channel(id = 1L, name = "Live channel"),
+                livePlaybackReady = true
+            )
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.fallbackCalls).isEqualTo(0)
+        assertThat(port.exhaustedCalls).isEqualTo(1)
+    }
+
+    @Test
+    fun `exhausted live recovery right after a zap reverts to previous channel`() = runTest {
+        val port = RecordingRecoveryPort().apply { fallbackResult = true }
+        val request = request(PlayerError.SourceError("Stream resource not found (HTTP 404)."))
+            .copy(
+                contentType = ContentType.LIVE,
+                channel = Channel(id = 1L, name = "Live channel"),
+                livePlaybackReady = false
+            )
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.fallbackCalls).isEqualTo(1)
+        assertThat(port.exhaustedCalls).isEqualTo(0)
+    }
+
+    @Test
     fun episodeSoftwareRetryPrecedesVariant() = runTest {
         val port = RecordingRecoveryPort().apply { episodeFallbackResult = EpisodeFallbackResult.Recovered }
         val coordinator = PlayerRecoveryExecutionCoordinator()
@@ -353,7 +387,12 @@ class PlayerRecoveryExecutionCoordinatorTest {
 
         override fun logRepositoryFailure(operation: String, result: Result<Unit>) = Unit
 
-        override fun fallbackToPreviousChannel(reason: String): Boolean = false
+        var fallbackResult = false
+        var fallbackCalls = 0
+        override fun fallbackToPreviousChannel(reason: String): Boolean {
+            fallbackCalls++
+            return fallbackResult
+        }
 
         override fun hasLastChannel(): Boolean = false
     }

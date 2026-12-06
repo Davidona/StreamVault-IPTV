@@ -11,12 +11,32 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val EPG_REFRESH_INTERVAL_MS = 30_000L
+private const val REMOTE_EMPTY_BACKOFF_BASE_MS = 10 * 60_000L
+private const val REMOTE_EMPTY_BACKOFF_MAX_MS = 60 * 60_000L
+private const val REMOTE_REFRESH_LEAD_MS = 60_000L
+private const val REMOTE_CACHE_MAX_ENTRIES = 64
 
 /** Owns the refresh and fallback lifecycle for the player guide timeline. */
-class PlayerEpgCoordinator @Inject constructor(
+class PlayerEpgCoordinator internal constructor(
     private val epgRepository: EpgRepository,
-    private val providerRepository: ProviderRepository
+    private val providerRepository: ProviderRepository,
+    private val clock: () -> Long
 ) {
+    @Inject
+    constructor(
+        epgRepository: EpgRepository,
+        providerRepository: ProviderRepository
+    ) : this(epgRepository, providerRepository, System::currentTimeMillis)
+
+    /** Provider-native result cache; empty [programs] is a negative cache entry. */
+    private class RemoteEntry(
+        val programs: List<Program>,
+        val nextFetchAt: Long,
+        val consecutiveEmpty: Int
+    )
+
+    private val remoteCache = mutableMapOf<EpgRequestKey, RemoteEntry>()
+
     private data class RequestIdentity(
         val sessionId: Long,
         val requestKey: EpgRequestKey
@@ -38,7 +58,7 @@ class PlayerEpgCoordinator @Inject constructor(
         activeRequest = requestIdentity
         refreshJob = scope?.launch {
             while (true) {
-                val now = System.currentTimeMillis()
+                val now = clock()
                 val programs = resolvePrograms(requestKey, now)
                 if (activeRequest != requestIdentity) return@launch
                 if (programs.isEmpty()) {
@@ -76,7 +96,11 @@ class PlayerEpgCoordinator @Inject constructor(
         if (localPrograms.isNotEmpty()) return localPrograms
         if (requestKey.streamId <= 0L) return emptyList()
 
-        return when (
+        val cached = remoteCache[requestKey]
+        if (cached != null && now < cached.nextFetchAt) return cached.programs
+
+        val previousEmpty = cached?.consecutiveEmpty ?: 0
+        val fetched = when (
             val result = providerRepository.getProgramsForLiveStream(
                 providerId = requestKey.providerId,
                 streamId = requestKey.streamId,
@@ -87,5 +111,24 @@ class PlayerEpgCoordinator @Inject constructor(
             is Result.Success -> result.data.sortedBy { it.startTime }
             else -> emptyList()
         }
+        if (remoteCache.size >= REMOTE_CACHE_MAX_ENTRIES && requestKey !in remoteCache) remoteCache.clear()
+        remoteCache[requestKey] = if (fetched.isEmpty()) {
+            val empties = previousEmpty + 1
+            val backoff = (REMOTE_EMPTY_BACKOFF_BASE_MS shl (empties - 1).coerceAtMost(10))
+                .coerceAtMost(REMOTE_EMPTY_BACKOFF_MAX_MS)
+            RemoteEntry(emptyList(), now + backoff, empties)
+        } else {
+            RemoteEntry(fetched, nextRemoteRefreshAt(fetched, now), 0)
+        }
+        return fetched
+    }
+
+    /** Refresh remotely only near the end of the current programme (or when the next one starts). */
+    private fun nextRemoteRefreshAt(programs: List<Program>, now: Long): Long {
+        val current = programs.firstOrNull { it.startTime <= now && now < it.endTime }
+        val target = current?.endTime?.minus(REMOTE_REFRESH_LEAD_MS)
+            ?: programs.firstOrNull { it.startTime > now }?.startTime
+            ?: (now + REMOTE_EMPTY_BACKOFF_BASE_MS)
+        return target.coerceAtLeast(now + EPG_REFRESH_INTERVAL_MS)
     }
 }

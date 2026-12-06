@@ -118,6 +118,9 @@ internal fun PlayerViewModel.startIdleStandbyTimerJob(minutes: Int) {
     idleStandbyTimerJob?.cancel()
     idleStandbyTimerJob = viewModelScope.launch {
         while (true) {
+            // Timers survive leaving the player (PLAYBACK-13), but no activity can be seen while
+            // the screen is away and nothing plays: hold the idle countdown until it is back.
+            if (!isLiveUsageScreenActive) notifyUserActivity()
             val remainingMs = updateSleepTimerState(idleMinutes = minutes).idleRemainingMs
             if (remainingMs <= 0L) {
                 expirePlaybackTimer()
@@ -154,5 +157,11 @@ internal fun PlayerViewModel.expirePlaybackTimer() {
     stopPlaybackTimerEndsAtMs = 0L
     idleStandbyTimerEndsAtMs = 0L
     _sleepTimerUiState.value = SleepTimerUiState()
+    if (!isLiveUsageScreenActive) {
+        // Ran out while the player screen was away: playback is already paused there, and closing
+        // the player the moment the user comes back to it would be wrong.
+        sleepTimerExitEmitted = false
+        return
+    }
     _sleepTimerExitEvent.value += 1
 }

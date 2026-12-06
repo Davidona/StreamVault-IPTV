@@ -151,6 +151,18 @@ All notable product changes are recorded in this document.
 - Fixed a live channel stopping with a "not found" error after a short server hiccup. The player now retries a few times first. Cloudflare errors 520 to 524 are retried too.
 - Fixed a rare problem where live channels stopped recovering from stalls for the rest of the session.
 - Rewinding and returning from paused live TV now plays the recorded part as a local file, so it is no longer treated as a live stream by stall recovery.
+- Fixed returning to the player during a catch-up replay (after opening Settings or MultiView) switching to live TV. The replay now continues where you left it.
+- Your sleep and idle timers now keep running when you leave the player and come back, instead of being reset. A timer that runs out while you are away no longer closes the player when you return.
+- Opening MultiView now fully stops the main player, so the tiles no longer fail with "max connections" or decoder errors on accounts and devices with tight limits.
+- A channel that fails long after you switched to it, or with "Auto-Return on Bad Channel" turned off, now shows the error with Retry instead of jumping back to the previous channel.
+- Holding CH+ or CH- now moves through the channel banner and tunes only the channel you stop on, instead of opening every channel on the way.
+- Fixed a rare black screen when switching channels right after opening a channel full screen from the Home preview.
+- CH+ and CH- now keep working after the playing channel is removed from the list (for example unfavorited), and the "channel not found" message shows only once.
+- Fixed fast channel switching while casting sometimes leaving the TV on a different channel than the one shown on the phone.
+- Movies and episodes watched on a Cast device now continue from where you stopped on the TV, and Continue Watching shows that position.
+- Live channels in raw MPEG-TS format are no longer sent to the Cast device, which cannot play them. The app shows that the stream cannot be cast and keeps playing locally.
+- Channels without guide data no longer ask the provider for the guide every 30 seconds while they play.
+- MultiView now limits the number of tiles to what the device's video decoders can play at once.
 
 ## [1.2.8] Quick-fix
 

@@ -9,8 +9,12 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
+import com.streamvault.player.PlaybackState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Opens the system "Alarms & reminders" page for this app. TV builds often lack that page, so
@@ -189,6 +193,8 @@ internal fun PlayerViewModel.prepareCurrentItem(
     )
 }
 
+private const val CATCH_UP_REENTRY_SEEK_TIMEOUT_MS = 20_000L
+
 /**
  * The player screen re-entered composition for a route this ViewModel already prepared. Its
  * disposal stopped the session, so restart the item on screen (not the route's original one)
@@ -199,11 +205,24 @@ internal fun PlayerViewModel.resumeCurrentItemAfterReentry() {
     if (currentContentType == ContentType.LIVE && channel != null) {
         val archiveProgram = playerPlaybackContextCoordinator.selectedCatchUpProgram
             ?.takeIf { isCatchUpPlayback.value }
+        val resumePositionMs = playerPlaybackContextCoordinator.consumeCatchUpResumePosition()
         prepareCurrentItem(
             streamUrl = channel.streamUrl.ifBlank { currentStreamUrl },
             epgChannelId = channel.epgChannelId,
             archiveProgram = archiveProgram
         )
+        if (archiveProgram != null && resumePositionMs > 0L) {
+            playbackSessionScope()?.launch {
+                // A paused (not stopped) engine can still report READY for the old media: wait for
+                // the re-prepare to leave READY, then for the archive stream to become READY.
+                val ready = withTimeoutOrNull(CATCH_UP_REENTRY_SEEK_TIMEOUT_MS) {
+                    playerEngine.playbackState
+                        .dropWhile { it == PlaybackState.READY }
+                        .first { it == PlaybackState.READY }
+                }
+                if (ready != null) playerEngine.seekTo(resumePositionMs)
+            }
+        }
         return
     }
     prepareCurrentItem(

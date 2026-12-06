@@ -297,7 +297,8 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 "recovery-no-switch type=$recoveryType hasLastChannel=${port.hasLastChannel()}"
             )
 
-            if (port.fallbackToPreviousChannel("Recovery path exhausted for ${recoveryType.name.lowercase()}")) {
+            // Only revert right after a zap; once live playback was ready, show the normal error state.
+            if (!request.livePlaybackReady && port.fallbackToPreviousChannel("Recovery path exhausted for ${recoveryType.name.lowercase()}")) {
                 port.appendRecoveryAction("Returned to last channel")
                 port.showPlayerNotice(
                     message = port.localize(UiMessage.of(R.string.player_recovery_returned_last_channel)),

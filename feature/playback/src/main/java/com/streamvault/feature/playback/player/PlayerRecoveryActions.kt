@@ -81,6 +81,7 @@ internal suspend fun PlayerViewModel.isXtreamPlaybackSession(): Boolean {
 }
 
 internal fun PlayerViewModel.fallbackToPreviousChannel(reason: String): Boolean {
+    if (!zapAutoRevertEnabled) return false
     // Never switch channel behind the Home screen.
     if (!isAppInForeground) return false
     if (!hasLastChannel()) return false

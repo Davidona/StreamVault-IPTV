@@ -321,14 +321,22 @@ fun PlayerViewModel.onAppForegrounded() {
 fun PlayerViewModel.onPlayerScreenDisposed(): Job? {
     reportLiveUsage(stop = true)
     isLiveUsageScreenActive = false
+    // A held CH+/CH- must not commit its zap after the screen is gone.
+    cancelPendingKeyRepeatZap()
     val progressFlush = queueForcedProgressFlush()
     episodeSourceState.reset(prepareRequestVersion)
     clearPreloadWindow()
-    playerPlaybackContextCoordinator.clearSelectedCatchUpProgram()
+    if (terminalPlaybackCleanupStarted) {
+        playerPlaybackContextCoordinator.clearSelectedCatchUpProgram()
+        clearPlaybackTimers()
+    } else {
+        // Same-route re-entry keeps the replay and the user's sleep/idle timers; only terminal
+        // cleanup (ViewModel cleared) discards them.
+        rememberCatchUpPositionForReentry()
+    }
     playerEngine.stopLiveTimeshift()
     stopLiveTranslationSession()
     liveOverlayAutoHidePaused = false
-    clearPlaybackTimers()
     // The screen is gone, even when navigation kept the ViewModelStore alive. Cancel any
     // in-flight preparation before it can finish and start playback in the background, and
     // pause the engine in case it was already playing. Terminal cleanup owns the engine and
@@ -358,11 +366,23 @@ fun PlayerViewModel.handOffPlaybackToMultiView(): Job? {
     val progressFlush = queueForcedProgressFlush()
     episodeSourceState.reset(prepareRequestVersion)
     clearPreloadWindow()
-    playerPlaybackContextCoordinator.clearSelectedCatchUpProgram()
+    // Keep the selected replay: returning from MultiView re-enters this route and must resume it.
+    rememberCatchUpPositionForReentry()
     playerEngine.stopLiveTimeshift()
     stopLiveTranslationSession()
     playerPreviewCoordinator.clear(playerEngine)
+    // Release the decoder and provider connection while MultiView tiles open. Invalidate the
+    // session first so the stop cannot be treated as a failure; re-entry re-prepares through
+    // resumeCurrentItemAfterReentry.
+    playbackSessionCoordinator.invalidate()
+    playerEngine.stop()
     return progressFlush
+}
+
+private fun PlayerViewModel.rememberCatchUpPositionForReentry() {
+    if (isCatchUpPlayback.value) {
+        playerPlaybackContextCoordinator.rememberCatchUpResumePosition(playerEngine.currentPosition.value)
+    }
 }
 
 internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine) {

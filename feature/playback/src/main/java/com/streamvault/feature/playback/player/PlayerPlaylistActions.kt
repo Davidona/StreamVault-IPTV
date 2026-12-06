@@ -210,6 +210,8 @@ internal fun PlayerViewModel.loadPlaylist(
             if (overlayCategoryBrowse == null) {
                 currentChannelFlowList.value = displayedChannels
             }
+            // Remember where the playing channel was so CH+/CH- keep working if it leaves the list.
+            if (currentChannelIndex != -1) channelAnchorIndex = currentChannelIndex
             val targetId = if (currentContentId != -1L) currentContentId else initialChannelId
             if (targetId != -1L) {
                 currentChannelIndex = channelList.indexOfFirst { it.id == targetId }
@@ -219,11 +221,16 @@ internal fun PlayerViewModel.loadPlaylist(
             }
 
             if (currentChannelIndex != -1) {
+                channelAnchorIndex = currentChannelIndex
+                channelNotFoundNoticeChannelId = -1L
                 currentChannelFlow.value = channelList[currentChannelIndex].sanitizedForPlayer()
                 refreshCurrentChannelRecording()
                 val channel = channelList[currentChannelIndex]
                 displayChannelNumberFlow.value = resolveChannelNumber(channel, currentChannelIndex)
-            } else if (displayedChannels.isNotEmpty() && currentContentId != -1L) {
+            } else if (displayedChannels.isNotEmpty() && currentContentId != -1L &&
+                channelNotFoundNoticeChannelId != currentContentId
+            ) {
+                channelNotFoundNoticeChannelId = currentContentId
                 showPlayerNotice(
                     message = appContext.getString(R.string.player_channel_not_found),
                     recoveryType = PlayerRecoveryType.SOURCE,

@@ -439,6 +439,12 @@ class PlayerViewModel @Inject constructor(
     }
 
     internal var currentChannelIndex = -1
+    /** Last valid zapping index; CH+/CH- step from it when the playing channel left the list. */
+    internal var channelAnchorIndex = -1
+    /** Channel id the "channel not found" notice was last shown for (once per channel). */
+    internal var channelNotFoundNoticeChannelId = -1L
+    /** Collapses CH+/CH- key auto-repeat into a single zap. */
+    internal val zapRepeatDebouncer = ZapRepeatDebouncer()
     /** The last watched live channel, kept by identity (id and provider), never by list index. */
     internal var previousChannel: com.streamvault.domain.model.Channel? = null
     internal var currentCategoryId: Long = -1

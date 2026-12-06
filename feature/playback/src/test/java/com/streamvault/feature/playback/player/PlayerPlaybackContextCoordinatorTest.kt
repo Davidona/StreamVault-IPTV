@@ -48,4 +48,48 @@ class PlayerPlaybackContextCoordinatorTest {
 
         assertThat(coordinator.selectedCatchUpProgram).isNull()
     }
+
+    private fun program() = Program(
+        id = 7L,
+        channelId = "channel-1",
+        title = "Selected replay",
+        startTime = 1_000L,
+        endTime = 2_000L
+    )
+
+    @Test
+    fun `catch-up resume position survives until consumed once`() {
+        val coordinator = PlayerPlaybackContextCoordinator()
+        coordinator.storeSelectedCatchUpProgram(program())
+
+        coordinator.rememberCatchUpResumePosition(45_000L)
+
+        assertThat(coordinator.consumeCatchUpResumePosition()).isEqualTo(45_000L)
+        assertThat(coordinator.consumeCatchUpResumePosition()).isEqualTo(0L)
+    }
+
+    @Test
+    fun `stopped engine position of zero does not overwrite remembered replay position`() {
+        val coordinator = PlayerPlaybackContextCoordinator()
+        coordinator.storeSelectedCatchUpProgram(program())
+        coordinator.rememberCatchUpResumePosition(45_000L)
+
+        coordinator.rememberCatchUpResumePosition(0L)
+
+        assertThat(coordinator.catchUpResumePositionMs).isEqualTo(45_000L)
+    }
+
+    @Test
+    fun `resume position is ignored without a selected replay and cleared with it`() {
+        val coordinator = PlayerPlaybackContextCoordinator()
+        coordinator.rememberCatchUpResumePosition(10_000L)
+        assertThat(coordinator.catchUpResumePositionMs).isEqualTo(0L)
+
+        coordinator.storeSelectedCatchUpProgram(program())
+        coordinator.rememberCatchUpResumePosition(10_000L)
+        coordinator.clearSelectedCatchUpProgram()
+
+        assertThat(coordinator.selectedCatchUpProgram).isNull()
+        assertThat(coordinator.catchUpResumePositionMs).isEqualTo(0L)
+    }
 }

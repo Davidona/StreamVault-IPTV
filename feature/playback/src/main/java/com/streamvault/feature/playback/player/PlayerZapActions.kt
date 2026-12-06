@@ -9,6 +9,8 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.cast.CastConnectionState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -187,15 +189,119 @@ private fun PlayerViewModel.stepLiveChannel(direction: Int) {
     if (index != -1) changeChannel(index)
 }
 
+/**
+ * CH+/CH- from a remote key. A first press zaps immediately. Auto-repeat events (the key is held)
+ * only move a pending target and refresh the banner; the zap is committed once the key has been
+ * quiet for [ZAP_REPEAT_DEBOUNCE_MS], so a hold results in one zap to the final channel.
+ */
+fun PlayerViewModel.stepLiveChannelFromKey(direction: Int, isRepeat: Boolean) {
+    if (!isRepeat && !zapRepeatDebouncer.hasPending) {
+        stepLiveChannel(direction)
+        return
+    }
+    clearNumericChannelInput()
+    if (channelList.isEmpty()) return
+    val step = if (invertLiveZapDirection) -direction else direction
+    zapRepeatDebouncer.onStep(
+        scope = viewModelScope,
+        baseIndex = currentChannelIndex,
+        nextIndex = { from -> nextZappableChannelIndexFrom(from, step) },
+        outgoing = currentChannelFlow.value,
+        onPreview = { index ->
+            val channel = channelList.getOrNull(index) ?: return@onStep
+            currentChannelFlow.value = channel
+            displayChannelNumberFlow.value = resolveChannelNumber(channel, index)
+            clearEpgState()
+            openChannelInfoOverlay()
+        },
+        onCommit = { index ->
+            // Playback never left the outgoing channel during the hold: show it again before the
+            // zap, so a deferred zap (connection check) or a vanished target leaves a true banner.
+            restoreBannerToPlayingChannel(zapRepeatDebouncer.outgoingChannel)
+            if (index in channelList.indices) changeChannel(index)
+        }
+    )
+}
+
+/** Drops a pending CH+/CH- hold (the screen is leaving) and puts the playing channel back on the banner. */
+internal fun PlayerViewModel.cancelPendingKeyRepeatZap() {
+    if (!zapRepeatDebouncer.hasPending) return
+    val outgoing = zapRepeatDebouncer.outgoingChannel
+    zapRepeatDebouncer.cancel()
+    restoreBannerToPlayingChannel(outgoing)
+}
+
+private fun PlayerViewModel.restoreBannerToPlayingChannel(playing: Channel?) {
+    playing ?: return
+    currentChannelFlow.value = playing
+    val index = channelList.indexOfFirst { it.id == playing.id }
+    if (index != -1) displayChannelNumberFlow.value = resolveChannelNumber(playing, index)
+}
+
 /** CH+/CH- skip parentally locked channels; picking one explicitly asks for the PIN instead. */
 internal fun PlayerViewModel.nextZappableChannelIndex(direction: Int): Int {
-    if (wrappedChannelIndex(direction) == -1) return -1
+    if (wrappedChannelIndex(direction) != -1) {
+        return nextZappableChannelIndexFrom(currentChannelIndex, direction)
+    }
+    // The playing channel left the zapping list: keep stepping from where it used to be.
+    val anchored = computeAnchoredCurrentIndex(channelAnchorIndex, channelList.size, direction)
+    if (anchored == -1) return -1
+    return nextZappableChannelIndexFrom(anchored, direction)
+}
+
+internal fun PlayerViewModel.nextZappableChannelIndexFrom(fromIndex: Int, direction: Int): Int {
+    if (fromIndex !in channelList.indices) return -1
     val channels = channelList
     return nextUnlockedChannelIndex(
-        currentIndex = currentChannelIndex,
+        currentIndex = fromIndex,
         channelCount = channels.size,
         direction = direction
     ) { index -> isChannelParentalLocked(channels[index]) }
+}
+
+const val ZAP_REPEAT_DEBOUNCE_MS = 350L
+
+/** Collapses CH+/CH- key auto-repeat into one zap; the delay is injectable for tests. */
+internal class ZapRepeatDebouncer(private val debounceMs: Long = ZAP_REPEAT_DEBOUNCE_MS) {
+    private var job: Job? = null
+    private var pendingIndex = -1
+
+    /** The channel playing before the held key started; becomes "previous" when the zap commits. */
+    var outgoingChannel: Channel? = null
+        private set
+
+    val hasPending: Boolean get() = pendingIndex != -1
+
+    fun onStep(
+        scope: CoroutineScope,
+        baseIndex: Int,
+        nextIndex: (Int) -> Int,
+        outgoing: Channel?,
+        onPreview: (Int) -> Unit,
+        onCommit: (Int) -> Unit
+    ) {
+        val next = nextIndex(if (pendingIndex != -1) pendingIndex else baseIndex)
+        if (next == -1) return
+        if (pendingIndex == -1) outgoingChannel = outgoing
+        pendingIndex = next
+        onPreview(next)
+        job?.cancel()
+        job = scope.launch {
+            delay(debounceMs)
+            val target = pendingIndex
+            pendingIndex = -1
+            job = null
+            if (target != -1) onCommit(target)
+            outgoingChannel = null
+        }
+    }
+
+    fun cancel() {
+        job?.cancel()
+        job = null
+        pendingIndex = -1
+        outgoingChannel = null
+    }
 }
 
 /**
@@ -413,7 +519,10 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
     }
     clearNumericChannelInput()
     endOverlayCategoryBrowse()
-    val outgoingChannel = currentChannelFlow.value ?: channelList.getOrNull(currentChannelIndex)
+    val outgoingChannel = zapRepeatDebouncer.outgoingChannel
+        ?: currentChannelFlow.value ?: channelList.getOrNull(currentChannelIndex)
+    // Any other zap supersedes a pending key-repeat zap.
+    zapRepeatDebouncer.cancel()
     if (outgoingChannel != null && outgoingChannel.id != channelList[index].id) {
         previousChannel = outgoingChannel
     }

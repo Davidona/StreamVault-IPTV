@@ -296,7 +296,10 @@ class MultiViewViewModelTest {
         playbackHistoryRepository = history,
         providerRepository = providers,
         parentalControlManager = parentalControl,
-        unlockParentalCategory = unlockParentalCategory
+        unlockParentalCategory = unlockParentalCategory,
+        hardwareDecoderCapacity = object : HardwareDecoderCapacity {
+            override fun maxConcurrentDecoders() = Int.MAX_VALUE
+        }
     )
 
     private fun channel(id: Long) = Channel(
