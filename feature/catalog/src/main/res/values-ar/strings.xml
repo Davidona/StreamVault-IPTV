@@ -172,7 +172,7 @@
   <string name="home_error_load_failed">فشل تحميل القنوات. يُرجى التحقق من الاتصال والمحاولة مرة أخرى.</string>
   <string name="home_last_group">آخر مجموعة</string>
   <string name="home_locked_short">مقفل</string>
-  <string name="label_episode">E%1$d</string>
+  <string name="label_episode">الحلقة %1$d</string>
   <string name="label_episode_full">الحلقة %1$d</string>
   <string name="label_no_schedule">لا توجد معلومات عن الجدول</string>
   <string name="label_reordering">إعادة ترتيب %1$s</string>
@@ -192,7 +192,6 @@
   <string name="library_load_more">تحميل المزيد (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d عناصر في هذا العرض المحفوظ</string>
   <string name="library_saved_active_title">المجموعة المحفوظة</string>
-  <string name="library_saved_items_count">%1$d عناصر</string>
   <string name="library_saved_manage_action">إدارة</string>
   <string name="library_saved_manage_hint">اضغط مطولًا على مجموعة محفوظة لعرض الخيارات</string>
   <string name="library_saved_primary_hint">العودة إلى المكتبة الكاملة</string>
@@ -282,7 +281,6 @@
   <string name="search_command_subtitle">ابدأ بعنوان أو كلمة مفتاحية أو اسم قناة أو مسلسل. تبقى النتائج مجمعة لتصفح سريع بالريموت.</string>
   <string name="search_error_subtitle">تعذّر تحميل بعض النتائج. حاول مجدداً.</string>
   <string name="search_error_title">البحث غير متاح</string>
-  <string name="search_hint">بحث...</string>
   <string name="search_incorrect_pin">رمز PIN غير صحيح</string>
   <string name="search_live_tv">البث المباشر</string>
   <string name="search_loading_subtitle">فحص التلفزيون المباشر المفهرس والأفلام والمسلسلات.</string>
@@ -292,10 +290,8 @@
   <string name="search_no_provider_title">لا يوجد مزود نشط</string>
   <string name="search_no_results">لم يتم العثور على نتائج لـ \'%1$s\'</string>
   <string name="search_no_results_title">لا توجد نتائج مطابقة</string>
-  <string name="search_ready_title">ابحث في المكتبة</string>
   <string name="search_recent_title">عمليات البحث الأخيرة</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d نتيجة</string>
   <string name="search_screen_subtitle">اعثر على القنوات والأفلام والمسلسلات دون مغادرة تجربة التلفاز.</string>
   <string name="search_series">المسلسلات</string>
   <string name="search_title">بحث</string>
@@ -318,7 +314,6 @@
   <string name="series_plot_fallback">لا تتوفر حبكة</string>
   <string name="series_reorder_subtitle">استخدم جهاز التحكم لتحريك الملصقات، ثم احفظ ترتيب الرف لهذه المجموعة.</string>
   <string name="series_search_placeholder">ابحث عن المسلسلات...</string>
-  <string name="series_seasons">المواسم</string>
   <string name="series_unwatched_badge">تبقّى %1$d لإنهاء المشاهدة</string>
   <string name="settings_add_provider">إضافة مزوّد</string>
   <string name="settings_cancel">إلغاء</string>
@@ -464,4 +459,9 @@
   <string name="vod_version_audio">صوت %1$s</string>
   <string name="vod_version_subtitles">ترجمة %1$s</string>
   <string name="vod_version_number">النسخة %1$d</string>
+  <string name="library_saved_items_count">%1$d عناصر</string>
+  <string name="search_hint">بحث...</string>
+  <string name="search_ready_title">ابحث في المكتبة</string>
+  <string name="search_results_title">%1$d نتيجة</string>
+  <string name="series_seasons">المواسم</string>
 </resources>
