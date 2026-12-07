@@ -9,7 +9,6 @@
     <string name="nav_series">Серије</string>
     <string name="nav_epg">Водич</string>
     <string name="nav_settings">Подешавања</string>
-    <string name="nav_close_app">Затвори апликацију</string>
 
 
     <string name="welcome_enter_app">Уђи у апликацију</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">Замените провајдера, освежите метаподатке или додајте нови извор.</string>
 
 
-    <string name="hidden_categories_dialog_title">Сакривене категорије</string>
-    <string name="hidden_categories_dialog_subtitle">Изаберите оне које желите да вратите.</string>
-    <string name="hidden_categories_dialog_unhide_all">Откриј све</string>
-    <string name="hidden_categories_dialog_close">Затвори</string>
     <string name="home_recent_channels">Недавни</string>
     <string name="home_last_channel">Последњи канал</string>
     <string name="home_last_channel_label">Последњи: %1$s</string>
@@ -53,22 +48,10 @@
 
 
 
-    <string name="category_options_set_default">Постави као подразумевану групу</string>
     <string name="category_options_rename">Преименуј групу</string>
-    <string name="category_options_unlock">Откључај групу</string>
-    <string name="category_options_lock">Закључај групу</string>
-    <string name="category_options_delete">Избриши групу</string>
     <string name="category_options_cancel">Откажи</string>
-    <string name="category_options_reorder">Промени редослед ставки</string>
-    <string name="category_options_hide">Сакриј категорију</string>
-    <string name="category_options_hide_from_live_tv">Сакриј из ТВ уживо</string>
-    <string name="category_options_clear_recent">Обриши све недавне</string>
-    <string name="category_options_pin">Закачи категорију</string>
-    <string name="category_options_unpin">Откачи категорију</string>
-    <string name="m3u_organize_items">Уреди M3U ставке</string>
     <string name="m3u_move_to_movies">Премести у филмове</string>
     <string name="m3u_move_to_series">Премести у серије</string>
-    <string name="m3u_move_back_to_live">Врати у ТВ уживо</string>
     <string name="m3u_series_name">Назив серије</string>
     <string name="m3u_episode_number">Број епизоде</string>
     <string name="m3u_season_number">Број сезоне</string>
@@ -76,29 +59,15 @@
     <string name="m3u_classification_saved">M3U класификација је сачувана</string>
     <string name="m3u_category_rule_subtitle">Изаберите подразумевано за ову M3U групу. Појединачни канали и даље могу да се промене.</string>
     <string name="m3u_keep_live">Задржи као ТВ уживо</string>
-    <string name="m3u_series_review_title">Уреди серије у %1$s</string>
-    <string name="m3u_series_review_subtitle">Прегледајте аутоматске предлоге или доделите сваку ставку серији, сезони и епизоди.</string>
-    <string name="m3u_episode_unresolved">Број епизоде није одређен — остаће означен за исправку.</string>
 
-    <string name="add_group_manage_title">Управљање: %1$s</string>
-    <string name="add_group_close_cd">Затвори</string>
     <string name="add_group_name_hint">Назив групе</string>
     <string name="add_group_cancel">Откажи</string>
-    <string name="add_group_create">Направи</string>
     <string name="add_group_rename">Преименуј</string>
-    <string name="add_group_remove_favorites">Уклони из омиљених</string>
-    <string name="add_group_add_favorites">Додај у омиљене</string>
-    <string name="channel_options_remove_from_recent">Уклони из недавних</string>
     <string name="add_group_reorder_title">Промени редослед</string>
     <string name="add_group_move_up">Помери горе</string>
     <string name="add_group_move_down">Помери доле</string>
-    <string name="add_group_custom_groups_title">Прилагођене групе</string>
-    <string name="add_group_remove_btn">Уклони</string>
-    <string name="add_group_add_btn">Додај</string>
-    <string name="add_group_create_new_btn">Направи нову групу</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Сакриј овај канал</string>
     <string name="hidden_channels_dialog_title">Сакривени канали</string>
     <string name="hidden_channels_dialog_subtitle">Изаберите оне које желите да вратите.</string>
     <string name="hidden_channels_dialog_unhide_all">Откриј све</string>
@@ -273,8 +242,6 @@
     <string name="player_live_timeshift_failed">Локално враћање уживо није доступно за овај стрим.</string>
 
 
-    <string name="multiview_add_to_split">Додај на подељени екран</string>
-    <string name="multiview_queued">На подељеном екрану</string>
 
 
     <string name="settings_privacy_subtitle">Управљајте историјом гледања и режимом без трага.</string>
@@ -396,4 +363,47 @@
     <string name="tv_input_setup_choose_source_title">Izaberite izvor</string>
     <string name="tv_input_setup_source_current">Trenutni</string>
     <string name="tv_input_setup_done">Gotovo</string>
+    <string name="exit_press_back_again">Притисните назад поново да бисте изашли</string>
+
+
+    <string name="hidden_categories_dialog_title">Сакривене категорије</string>
+    <string name="hidden_categories_dialog_subtitle">Изаберите оне које желите да вратите.</string>
+    <string name="hidden_categories_dialog_unhide_all">Откриј све</string>
+    <string name="hidden_categories_dialog_close">Затвори</string>
+
+
+
+    <string name="category_options_set_default">Постави као подразумевану групу</string>
+    <string name="category_options_unlock">Откључај групу</string>
+    <string name="category_options_lock">Закључај групу</string>
+    <string name="category_options_delete">Избриши групу</string>
+    <string name="category_options_reorder">Промени редослед ставки</string>
+    <string name="category_options_hide">Сакриј категорију</string>
+    <string name="category_options_hide_from_live_tv">Сакриј из ТВ уживо</string>
+    <string name="category_options_clear_recent">Обриши све недавне</string>
+    <string name="category_options_pin">Закачи категорију</string>
+    <string name="category_options_unpin">Откачи категорију</string>
+    <string name="m3u_organize_items">Уреди M3U ставке</string>
+    <string name="m3u_move_back_to_live">Врати у ТВ уживо</string>
+    <string name="m3u_series_review_title">Уреди серије у %1$s</string>
+    <string name="m3u_series_review_subtitle">Прегледајте аутоматске предлоге или доделите сваку ставку серији, сезони и епизоди.</string>
+    <string name="m3u_episode_unresolved">Број епизоде није одређен — остаће означен за исправку.</string>
+
+    <string name="add_group_manage_title">Управљање: %1$s</string>
+    <string name="add_group_close_cd">Затвори</string>
+    <string name="add_group_create">Направи</string>
+    <string name="add_group_remove_favorites">Уклони из омиљених</string>
+    <string name="add_group_add_favorites">Додај у омиљене</string>
+    <string name="channel_options_remove_from_recent">Уклони из недавних</string>
+    <string name="add_group_custom_groups_title">Прилагођене групе</string>
+    <string name="add_group_remove_btn">Уклони</string>
+    <string name="add_group_add_btn">Додај</string>
+    <string name="add_group_create_new_btn">Направи нову групу</string>
+
+    <!-- M4 hide individual channels -->
+    <string name="channel_action_hide">Сакриј овај канал</string>
+
+
+    <string name="multiview_add_to_split">Додај на подељени екран</string>
+    <string name="multiview_queued">На подељеном екрану</string>
 </resources>

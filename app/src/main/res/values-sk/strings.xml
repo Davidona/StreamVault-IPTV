@@ -9,7 +9,6 @@
     <string name="nav_series">Seriály</string>
     <string name="nav_epg">Sprievodca</string>
     <string name="nav_settings">Nastavenia</string>
-    <string name="nav_close_app">Zavrieť aplikáciu</string>
 
 
     <string name="welcome_enter_app">Vstúpiť do aplikácie</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">Vymeňte poskytovateľa, obnovte metadáta alebo pridajte nový zdroj.</string>
 
 
-    <string name="hidden_categories_dialog_title">Skryté kategórie</string>
-    <string name="hidden_categories_dialog_subtitle">Vyberte tie, ktoré chcete obnoviť.</string>
-    <string name="hidden_categories_dialog_unhide_all">Zobraziť všetky</string>
-    <string name="hidden_categories_dialog_close">Zavrieť</string>
     <string name="home_recent_channels">Nedávne</string>
     <string name="home_last_channel">Posledný kanál</string>
     <string name="home_last_channel_label">Posledný: %1$s</string>
@@ -53,22 +48,10 @@
 
 
 
-    <string name="category_options_set_default">Nastaviť ako predvolenú skupinu</string>
     <string name="category_options_rename">Premenovať skupinu</string>
-    <string name="category_options_unlock">Odomknúť skupinu</string>
-    <string name="category_options_lock">Zamknúť skupinu</string>
-    <string name="category_options_delete">Odstrániť skupinu</string>
     <string name="category_options_cancel">Zrušiť</string>
-    <string name="category_options_reorder">Preusporiadať položky</string>
-    <string name="category_options_hide">Skryť kategóriu</string>
-    <string name="category_options_hide_from_live_tv">Skryť zo Živej TV</string>
-    <string name="category_options_clear_recent">Vymazať všetky nedávne</string>
-    <string name="category_options_pin">Pripnúť kategóriu</string>
-    <string name="category_options_unpin">Odopnúť kategóriu</string>
-    <string name="m3u_organize_items">Usporiadať položky M3U</string>
     <string name="m3u_move_to_movies">Presunúť do filmov</string>
     <string name="m3u_move_to_series">Presunúť do seriálov</string>
-    <string name="m3u_move_back_to_live">Presunúť späť do Živej TV</string>
     <string name="m3u_series_name">Názov seriálu</string>
     <string name="m3u_episode_number">Číslo epizódy</string>
     <string name="m3u_season_number">Číslo série</string>
@@ -76,29 +59,15 @@
     <string name="m3u_classification_saved">Klasifikácia M3U uložená</string>
     <string name="m3u_category_rule_subtitle">Vyberte predvolenú možnosť pre túto skupinu M3U. Jednotlivé kanály sa dajú stále prepísať.</string>
     <string name="m3u_keep_live">Ponechať ako živú TV</string>
-    <string name="m3u_series_review_title">Usporiadať seriály v %1$s</string>
-    <string name="m3u_series_review_subtitle">Skontrolujte automatické návrhy alebo priraďte každú položku k seriálu, sérii a epizóde.</string>
-    <string name="m3u_episode_unresolved">Číslo epizódy nebolo rozpoznané — zostane označené na opravu.</string>
 
-    <string name="add_group_manage_title">Spravovať: %1$s</string>
-    <string name="add_group_close_cd">Zavrieť</string>
     <string name="add_group_name_hint">Názov skupiny</string>
     <string name="add_group_cancel">Zrušiť</string>
-    <string name="add_group_create">Vytvoriť</string>
     <string name="add_group_rename">Premenovať</string>
-    <string name="add_group_remove_favorites">Odstrániť z obľúbených</string>
-    <string name="add_group_add_favorites">Pridať do obľúbených</string>
-    <string name="channel_options_remove_from_recent">Odstrániť z nedávnych</string>
     <string name="add_group_reorder_title">Zmeniť poradie</string>
     <string name="add_group_move_up">Posunúť nahor</string>
     <string name="add_group_move_down">Posunúť nadol</string>
-    <string name="add_group_custom_groups_title">Vlastné skupiny</string>
-    <string name="add_group_remove_btn">Odstrániť</string>
-    <string name="add_group_add_btn">Pridať</string>
-    <string name="add_group_create_new_btn">Vytvoriť novú skupinu</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Skryť tento kanál</string>
     <string name="hidden_channels_dialog_title">Skryté kanály</string>
     <string name="hidden_channels_dialog_subtitle">Vyberte tie, ktoré chcete obnoviť.</string>
     <string name="hidden_channels_dialog_unhide_all">Zobraziť všetky</string>
@@ -273,8 +242,6 @@
     <string name="player_live_timeshift_failed">Lokálne pretáčanie živého vysielania nie je pre tento stream dostupné.</string>
 
 
-    <string name="multiview_add_to_split">Pridať na rozdelenú obrazovku</string>
-    <string name="multiview_queued">Na rozdelenej obrazovke</string>
 
 
     <string name="settings_privacy_subtitle">Spravujte históriu sledovania a režim inkognito.</string>
@@ -396,4 +363,47 @@
     <string name="tv_input_setup_choose_source_title">Vyberte zdroj</string>
     <string name="tv_input_setup_source_current">Aktuálny</string>
     <string name="tv_input_setup_done">Hotovo</string>
+    <string name="exit_press_back_again">Opätovným stlačením tlačidla Späť aplikáciu ukončíte</string>
+
+
+    <string name="hidden_categories_dialog_title">Skryté kategórie</string>
+    <string name="hidden_categories_dialog_subtitle">Vyberte tie, ktoré chcete obnoviť.</string>
+    <string name="hidden_categories_dialog_unhide_all">Zobraziť všetky</string>
+    <string name="hidden_categories_dialog_close">Zavrieť</string>
+
+
+
+    <string name="category_options_set_default">Nastaviť ako predvolenú skupinu</string>
+    <string name="category_options_unlock">Odomknúť skupinu</string>
+    <string name="category_options_lock">Zamknúť skupinu</string>
+    <string name="category_options_delete">Odstrániť skupinu</string>
+    <string name="category_options_reorder">Preusporiadať položky</string>
+    <string name="category_options_hide">Skryť kategóriu</string>
+    <string name="category_options_hide_from_live_tv">Skryť zo Živej TV</string>
+    <string name="category_options_clear_recent">Vymazať všetky nedávne</string>
+    <string name="category_options_pin">Pripnúť kategóriu</string>
+    <string name="category_options_unpin">Odopnúť kategóriu</string>
+    <string name="m3u_organize_items">Usporiadať položky M3U</string>
+    <string name="m3u_move_back_to_live">Presunúť späť do Živej TV</string>
+    <string name="m3u_series_review_title">Usporiadať seriály v %1$s</string>
+    <string name="m3u_series_review_subtitle">Skontrolujte automatické návrhy alebo priraďte každú položku k seriálu, sérii a epizóde.</string>
+    <string name="m3u_episode_unresolved">Číslo epizódy nebolo rozpoznané — zostane označené na opravu.</string>
+
+    <string name="add_group_manage_title">Spravovať: %1$s</string>
+    <string name="add_group_close_cd">Zavrieť</string>
+    <string name="add_group_create">Vytvoriť</string>
+    <string name="add_group_remove_favorites">Odstrániť z obľúbených</string>
+    <string name="add_group_add_favorites">Pridať do obľúbených</string>
+    <string name="channel_options_remove_from_recent">Odstrániť z nedávnych</string>
+    <string name="add_group_custom_groups_title">Vlastné skupiny</string>
+    <string name="add_group_remove_btn">Odstrániť</string>
+    <string name="add_group_add_btn">Pridať</string>
+    <string name="add_group_create_new_btn">Vytvoriť novú skupinu</string>
+
+    <!-- M4 hide individual channels -->
+    <string name="channel_action_hide">Skryť tento kanál</string>
+
+
+    <string name="multiview_add_to_split">Pridať na rozdelenú obrazovku</string>
+    <string name="multiview_queued">Na rozdelenej obrazovke</string>
 </resources>

@@ -9,7 +9,6 @@
     <string name="nav_series">Serialet</string>
     <string name="nav_epg">Guida</string>
     <string name="nav_settings">Cilësimet</string>
-    <string name="nav_close_app">Mbyll aplikacionin</string>
 
 
     <string name="welcome_enter_app">Hyr në aplikacion</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">Ndërro ofruesit, rifresko metadatat ose shto një burim të ri.</string>
 
 
-    <string name="hidden_categories_dialog_title">Kategoritë e fshehura</string>
-    <string name="hidden_categories_dialog_subtitle">Zgjidh ato që do të rikthesh.</string>
-    <string name="hidden_categories_dialog_unhide_all">Shfaq të gjitha</string>
-    <string name="hidden_categories_dialog_close">Mbyll</string>
     <string name="home_recent_channels">Të fundit</string>
     <string name="home_last_channel">Kanali i fundit</string>
     <string name="home_last_channel_label">I fundit: %1$s</string>
@@ -53,22 +48,10 @@
 
 
 
-    <string name="category_options_set_default">Cakto si grup të parazgjedhur</string>
     <string name="category_options_rename">Riemërto grupin</string>
-    <string name="category_options_unlock">Zhblloko grupin</string>
-    <string name="category_options_lock">Kyç grupin</string>
-    <string name="category_options_delete">Fshi grupin</string>
     <string name="category_options_cancel">Anulo</string>
-    <string name="category_options_reorder">Rirendit elementet</string>
-    <string name="category_options_hide">Fshih kategorinë</string>
-    <string name="category_options_hide_from_live_tv">Fshih nga Live TV</string>
-    <string name="category_options_clear_recent">Pastro të gjitha të fundit</string>
-    <string name="category_options_pin">Fikso kategorinë</string>
-    <string name="category_options_unpin">Hiq fiksimin e kategorisë</string>
-    <string name="m3u_organize_items">Organizo elementet M3U</string>
     <string name="m3u_move_to_movies">Zhvendos te Filmat</string>
     <string name="m3u_move_to_series">Zhvendos te Serialet</string>
-    <string name="m3u_move_back_to_live">Kthe te Live TV</string>
     <string name="m3u_series_name">Emri i serialit</string>
     <string name="m3u_episode_number">Numri i episodit</string>
     <string name="m3u_season_number">Numri i sezonit</string>
@@ -76,29 +59,15 @@
     <string name="m3u_classification_saved">Klasifikimi M3U u ruajt</string>
     <string name="m3u_category_rule_subtitle">Zgjidh një vlerë të parazgjedhur për këtë grup M3U. Kanaleve individuale mund t\'u caktohet ende një vlerë tjetër.</string>
     <string name="m3u_keep_live">Mbaje si Live TV</string>
-    <string name="m3u_series_review_title">Organizo serialet në %1$s</string>
-    <string name="m3u_series_review_subtitle">Shqyrto sugjerimet automatike ose cakto çdo zë në një serial, sezon dhe episod.</string>
-    <string name="m3u_episode_unresolved">Numri i episodit nuk u përcaktua — do të mbetet i shënuar për korrigjim.</string>
 
-    <string name="add_group_manage_title">Menaxho: %1$s</string>
-    <string name="add_group_close_cd">Mbyll</string>
     <string name="add_group_name_hint">Emri i grupit</string>
     <string name="add_group_cancel">Anulo</string>
-    <string name="add_group_create">Krijo</string>
     <string name="add_group_rename">Riemërto</string>
-    <string name="add_group_remove_favorites">Hiq nga të preferuarat</string>
-    <string name="add_group_add_favorites">Shto te të preferuarat</string>
-    <string name="channel_options_remove_from_recent">Hiq nga të fundit</string>
     <string name="add_group_reorder_title">Rirendit</string>
     <string name="add_group_move_up">Lëviz lart</string>
     <string name="add_group_move_down">Lëviz poshtë</string>
-    <string name="add_group_custom_groups_title">Grupe të personalizuara</string>
-    <string name="add_group_remove_btn">Hiq</string>
-    <string name="add_group_add_btn">Shto</string>
-    <string name="add_group_create_new_btn">Krijo grup të ri</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Fshih këtë kanal</string>
     <string name="hidden_channels_dialog_title">Kanalet e fshehura</string>
     <string name="hidden_channels_dialog_subtitle">Zgjidh ato që do të rikthesh.</string>
     <string name="hidden_channels_dialog_unhide_all">Shfaq të gjitha</string>
@@ -273,8 +242,6 @@
     <string name="player_live_timeshift_failed">Kthimi prapa live lokal nuk disponohet për këtë transmetim.</string>
 
 
-    <string name="multiview_add_to_split">Shto në ekran të ndarë</string>
-    <string name="multiview_queued">Në ekran të ndarë</string>
 
 
     <string name="settings_privacy_subtitle">Menaxho historikun e shikimit dhe modalitetin e fshehtë.</string>
@@ -396,4 +363,47 @@
     <string name="tv_input_setup_choose_source_title">Zgjidh një burim</string>
     <string name="tv_input_setup_source_current">Aktual</string>
     <string name="tv_input_setup_done">U krye</string>
+    <string name="exit_press_back_again">Shtypni përsëri prapa për të dalë</string>
+
+
+    <string name="hidden_categories_dialog_title">Kategoritë e fshehura</string>
+    <string name="hidden_categories_dialog_subtitle">Zgjidh ato që do të rikthesh.</string>
+    <string name="hidden_categories_dialog_unhide_all">Shfaq të gjitha</string>
+    <string name="hidden_categories_dialog_close">Mbyll</string>
+
+
+
+    <string name="category_options_set_default">Cakto si grup të parazgjedhur</string>
+    <string name="category_options_unlock">Zhblloko grupin</string>
+    <string name="category_options_lock">Kyç grupin</string>
+    <string name="category_options_delete">Fshi grupin</string>
+    <string name="category_options_reorder">Rirendit elementet</string>
+    <string name="category_options_hide">Fshih kategorinë</string>
+    <string name="category_options_hide_from_live_tv">Fshih nga Live TV</string>
+    <string name="category_options_clear_recent">Pastro të gjitha të fundit</string>
+    <string name="category_options_pin">Fikso kategorinë</string>
+    <string name="category_options_unpin">Hiq fiksimin e kategorisë</string>
+    <string name="m3u_organize_items">Organizo elementet M3U</string>
+    <string name="m3u_move_back_to_live">Kthe te Live TV</string>
+    <string name="m3u_series_review_title">Organizo serialet në %1$s</string>
+    <string name="m3u_series_review_subtitle">Shqyrto sugjerimet automatike ose cakto çdo zë në një serial, sezon dhe episod.</string>
+    <string name="m3u_episode_unresolved">Numri i episodit nuk u përcaktua — do të mbetet i shënuar për korrigjim.</string>
+
+    <string name="add_group_manage_title">Menaxho: %1$s</string>
+    <string name="add_group_close_cd">Mbyll</string>
+    <string name="add_group_create">Krijo</string>
+    <string name="add_group_remove_favorites">Hiq nga të preferuarat</string>
+    <string name="add_group_add_favorites">Shto te të preferuarat</string>
+    <string name="channel_options_remove_from_recent">Hiq nga të fundit</string>
+    <string name="add_group_custom_groups_title">Grupe të personalizuara</string>
+    <string name="add_group_remove_btn">Hiq</string>
+    <string name="add_group_add_btn">Shto</string>
+    <string name="add_group_create_new_btn">Krijo grup të ri</string>
+
+    <!-- M4 hide individual channels -->
+    <string name="channel_action_hide">Fshih këtë kanal</string>
+
+
+    <string name="multiview_add_to_split">Shto në ekran të ndarë</string>
+    <string name="multiview_queued">Në ekran të ndarë</string>
 </resources>

@@ -9,7 +9,6 @@
     <string name="nav_series">Siri</string>
     <string name="nav_epg">Panduan</string>
     <string name="nav_settings">Tetapan</string>
-    <string name="nav_close_app">Tutup apl</string>
 
 
     <string name="welcome_enter_app">Masuk Apl</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">Tukar penyedia, muat semula metadata atau tambah sumber baharu.</string>
 
 
-    <string name="hidden_categories_dialog_title">Kategori tersembunyi</string>
-    <string name="hidden_categories_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
-    <string name="hidden_categories_dialog_unhide_all">Nyahsembunyi semua</string>
-    <string name="hidden_categories_dialog_close">Tutup</string>
     <string name="home_recent_channels">Terkini</string>
     <string name="home_last_channel">Saluran Terakhir</string>
     <string name="home_last_channel_label">Terakhir: %1$s</string>
@@ -53,22 +48,10 @@
 
 
 
-    <string name="category_options_set_default">Tetapkan sebagai Kumpulan Lalai</string>
     <string name="category_options_rename">Namakan Semula Kumpulan</string>
-    <string name="category_options_unlock">Buka Kunci Kumpulan</string>
-    <string name="category_options_lock">Kunci Kumpulan</string>
-    <string name="category_options_delete">Padam Kumpulan</string>
     <string name="category_options_cancel">Batal</string>
-    <string name="category_options_reorder">Susun Semula Item</string>
-    <string name="category_options_hide">Sembunyikan Kategori</string>
-    <string name="category_options_hide_from_live_tv">Sembunyikan daripada TV Langsung</string>
-    <string name="category_options_clear_recent">Kosongkan Semua Terkini</string>
-    <string name="category_options_pin">Sematkan Kategori</string>
-    <string name="category_options_unpin">Nyahsemat Kategori</string>
-    <string name="m3u_organize_items">Susun Item M3U</string>
     <string name="m3u_move_to_movies">Pindah ke Filem</string>
     <string name="m3u_move_to_series">Pindah ke Siri</string>
-    <string name="m3u_move_back_to_live">Pindah kembali ke TV Langsung</string>
     <string name="m3u_series_name">Nama siri</string>
     <string name="m3u_episode_number">Nombor episod</string>
     <string name="m3u_season_number">Nombor musim</string>
@@ -76,29 +59,15 @@
     <string name="m3u_classification_saved">Klasifikasi M3U disimpan</string>
     <string name="m3u_category_rule_subtitle">Pilih tetapan lalai untuk kumpulan M3U ini. Saluran individu masih boleh ditindih.</string>
     <string name="m3u_keep_live">Kekalkan sebagai TV Langsung</string>
-    <string name="m3u_series_review_title">Susun siri dalam %1$s</string>
-    <string name="m3u_series_review_subtitle">Semak cadangan automatik atau tetapkan setiap entri kepada siri, musim dan episod.</string>
-    <string name="m3u_episode_unresolved">Nombor episod tidak dapat ditentukan — ia akan kekal ditandakan untuk pembetulan.</string>
 
-    <string name="add_group_manage_title">Urus: %1$s</string>
-    <string name="add_group_close_cd">Tutup</string>
     <string name="add_group_name_hint">Nama Kumpulan</string>
     <string name="add_group_cancel">Batal</string>
-    <string name="add_group_create">Cipta</string>
     <string name="add_group_rename">Namakan Semula</string>
-    <string name="add_group_remove_favorites">Alih keluar daripada Kegemaran</string>
-    <string name="add_group_add_favorites">Tambah ke Kegemaran</string>
-    <string name="channel_options_remove_from_recent">Alih keluar daripada Terkini</string>
     <string name="add_group_reorder_title">Susun Semula</string>
     <string name="add_group_move_up">Alih ke Atas</string>
     <string name="add_group_move_down">Alih ke Bawah</string>
-    <string name="add_group_custom_groups_title">Kumpulan Tersuai</string>
-    <string name="add_group_remove_btn">Buang</string>
-    <string name="add_group_add_btn">Tambah</string>
-    <string name="add_group_create_new_btn">Cipta Kumpulan Baharu</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Sembunyikan saluran ini</string>
     <string name="hidden_channels_dialog_title">Saluran tersembunyi</string>
     <string name="hidden_channels_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
     <string name="hidden_channels_dialog_unhide_all">Nyahsembunyi semua</string>
@@ -273,8 +242,6 @@
     <string name="player_live_timeshift_failed">Gulung semula langsung setempat tidak tersedia untuk strim ini.</string>
 
 
-    <string name="multiview_add_to_split">Tambah ke Skrin Berpecah</string>
-    <string name="multiview_queued">Dalam Skrin Berpecah</string>
 
 
     <string name="settings_privacy_subtitle">Urus sejarah tontonan dan mod inkognito.</string>
@@ -397,4 +364,47 @@
     <string name="tv_input_setup_choose_source_title">Pilih sumber</string>
     <string name="tv_input_setup_source_current">Semasa</string>
     <string name="tv_input_setup_done">Selesai</string>
+    <string name="exit_press_back_again">Tekan kembali sekali lagi untuk keluar</string>
+
+
+    <string name="hidden_categories_dialog_title">Kategori tersembunyi</string>
+    <string name="hidden_categories_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
+    <string name="hidden_categories_dialog_unhide_all">Nyahsembunyi semua</string>
+    <string name="hidden_categories_dialog_close">Tutup</string>
+
+
+
+    <string name="category_options_set_default">Tetapkan sebagai Kumpulan Lalai</string>
+    <string name="category_options_unlock">Buka Kunci Kumpulan</string>
+    <string name="category_options_lock">Kunci Kumpulan</string>
+    <string name="category_options_delete">Padam Kumpulan</string>
+    <string name="category_options_reorder">Susun Semula Item</string>
+    <string name="category_options_hide">Sembunyikan Kategori</string>
+    <string name="category_options_hide_from_live_tv">Sembunyikan daripada TV Langsung</string>
+    <string name="category_options_clear_recent">Kosongkan Semua Terkini</string>
+    <string name="category_options_pin">Sematkan Kategori</string>
+    <string name="category_options_unpin">Nyahsemat Kategori</string>
+    <string name="m3u_organize_items">Susun Item M3U</string>
+    <string name="m3u_move_back_to_live">Pindah kembali ke TV Langsung</string>
+    <string name="m3u_series_review_title">Susun siri dalam %1$s</string>
+    <string name="m3u_series_review_subtitle">Semak cadangan automatik atau tetapkan setiap entri kepada siri, musim dan episod.</string>
+    <string name="m3u_episode_unresolved">Nombor episod tidak dapat ditentukan — ia akan kekal ditandakan untuk pembetulan.</string>
+
+    <string name="add_group_manage_title">Urus: %1$s</string>
+    <string name="add_group_close_cd">Tutup</string>
+    <string name="add_group_create">Cipta</string>
+    <string name="add_group_remove_favorites">Alih keluar daripada Kegemaran</string>
+    <string name="add_group_add_favorites">Tambah ke Kegemaran</string>
+    <string name="channel_options_remove_from_recent">Alih keluar daripada Terkini</string>
+    <string name="add_group_custom_groups_title">Kumpulan Tersuai</string>
+    <string name="add_group_remove_btn">Buang</string>
+    <string name="add_group_add_btn">Tambah</string>
+    <string name="add_group_create_new_btn">Cipta Kumpulan Baharu</string>
+
+    <!-- M4 hide individual channels -->
+    <string name="channel_action_hide">Sembunyikan saluran ini</string>
+
+
+    <string name="multiview_add_to_split">Tambah ke Skrin Berpecah</string>
+    <string name="multiview_queued">Dalam Skrin Berpecah</string>
 </resources>
