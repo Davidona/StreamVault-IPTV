@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.provider.pairing.ProviderQrPairingManager
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
+import com.streamvault.domain.provider.ProviderSetupCancelledException
 import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupRestoreOutcome
 import com.streamvault.domain.manager.DriveAuthState
@@ -45,6 +46,7 @@ import com.streamvault.feature.provider.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -330,19 +332,6 @@ class ProviderSetupViewModel @Inject constructor(
             }
     }
 
-    private suspend fun applyPendingDriveCredentials() {
-        val pending = _uiState.value.pendingDriveCredentials.orEmpty()
-        if (pending.isEmpty()) return
-        pending.forEach { cred ->
-            providerRepository.updateProviderPassword(
-                serverUrl = cred.serverUrl,
-                username = cred.username,
-                cleartextPassword = cred.password,
-            )
-        }
-        _uiState.update { it.copy(pendingDriveCredentials = null) }
-    }
-
     fun loadProvider(id: Long) {
         viewModelScope.launch {
             val provider = providerRepository.getProvider(id)
@@ -552,7 +541,7 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     fun cancelStalkerSetup() {
-        stalkerSetupJob?.cancel()
+        stalkerSetupJob?.cancel(ProviderSetupCancelledException())
         stalkerSetupJob = null
         pendingStalkerCommand = null
         _uiState.update {
@@ -582,13 +571,16 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update {
                 it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting))
             }
-            when (val result = validateAndAddProvider.loginStalker(
+            val setupResult = validateAndAddProvider.loginStalker(
                 command,
                 onProgress = { progress ->
                     val text = ProviderSetupProgressMessages.format(appContext, progress)
                     _uiState.update { it.copy(syncProgress = text) }
                 }
-            )) {
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     pendingStalkerCommand = null
                     _uiState.update {
@@ -686,7 +678,7 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.loginXtream(
+            val setupResult = validateAndAddProvider.loginXtream(
                 XtreamProviderSetupCommand(
                     serverUrl = serverUrl,
                     username = username,
@@ -705,7 +697,10 @@ class ProviderSetupViewModel @Inject constructor(
                     val text = ProviderSetupProgressMessages.format(appContext, progress)
                     _uiState.update { it.copy(syncProgress = text) }
                 }
-            )) {
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -786,7 +781,7 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_validating)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.addM3u(
+            val setupResult = validateAndAddProvider.addM3u(
                 M3uProviderSetupCommand(
                     url = url,
                     name = name,
@@ -802,7 +797,10 @@ class ProviderSetupViewModel @Inject constructor(
                     val text = ProviderSetupProgressMessages.format(appContext, progress)
                     _uiState.update { it.copy(syncProgress = text) }
                 }
-            )) {
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     // Only prompt to attach to the active combined profile for newly created
                     // providers; edits should never re-trigger the attach dialog because the
@@ -909,7 +907,7 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.loginJellyfin(
+            val setupResult = validateAndAddProvider.loginJellyfin(
                 JellyfinProviderSetupCommand(
                     serverUrl = serverUrl,
                     username = username,
@@ -921,7 +919,10 @@ class ProviderSetupViewModel @Inject constructor(
                     val text = ProviderSetupProgressMessages.format(appContext, progress)
                     _uiState.update { it.copy(syncProgress = text) }
                 }
-            )) {
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -998,7 +999,7 @@ class ProviderSetupViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, validationError = null, syncProgress = appContext.getString(R.string.setup_connecting)) }
             val existingId = if (_uiState.value.isEditing) _uiState.value.existingProviderId else null
 
-            when (val result = validateAndAddProvider.loginJellyfinQuickConnect(
+            val setupResult = validateAndAddProvider.loginJellyfinQuickConnect(
                 JellyfinQuickConnectProviderSetupCommand(
                     serverUrl = serverUrl,
                     name = name,
@@ -1013,7 +1014,10 @@ class ProviderSetupViewModel @Inject constructor(
                     val text = ProviderSetupProgressMessages.format(appContext, progress)
                     _uiState.update { it.copy(syncProgress = text) }
                 }
-            )) {
+            )
+            // A user Cancel (or a replaced submit) must not surface as a setup error.
+            ensureActive()
+            when (val result = setupResult) {
                 is ValidateAndAddProviderResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -1076,7 +1080,8 @@ class ProviderSetupViewModel @Inject constructor(
      * Jellyfin password, Jellyfin Quick Connect or Stalker) and closes the progress dialog.
      */
     fun cancelProviderSetup() {
-        providerSetupJob?.cancel()
+        // The explicit cause lets the repository discard a brand-new, never-activated provider row.
+        providerSetupJob?.cancel(ProviderSetupCancelledException())
         providerSetupJob = null
         if (jellyfinQuickConnectJob != null || _uiState.value.jellyfinQuickConnectCode.isNotBlank()) {
             cancelJellyfinQuickConnect()
@@ -1085,7 +1090,7 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     fun cancelJellyfinQuickConnect() {
-        jellyfinQuickConnectJob?.cancel()
+        jellyfinQuickConnectJob?.cancel(ProviderSetupCancelledException())
         jellyfinQuickConnectJob = null
         _uiState.update {
             it.copy(
@@ -1232,7 +1237,12 @@ class ProviderSetupViewModel @Inject constructor(
                 return@update state.copy(error = appContext.getString(R.string.setup_import_select_section))
             }
             capturedUri = state.pendingBackupUri
-            capturedPlan = plan.copy(parentalVerified = parentalVerified)
+            // Drive credentials are applied inside the import whenever the providers were committed,
+            // including a PARTIAL outcome.
+            capturedPlan = plan.copy(
+                parentalVerified = parentalVerified,
+                providerCredentials = state.pendingDriveCredentials.orEmpty()
+            )
             state.copy(
                 isImportingBackup = true,
                 syncProgress = null,
@@ -1249,9 +1259,6 @@ class ProviderSetupViewModel @Inject constructor(
             // whose references resolve after the provider syncs, so Drive passwords must be applied.
             val completed = outcome == BackupRestoreOutcome.COMPLETE ||
                 outcome == BackupRestoreOutcome.WAITING_FOR_SYNC
-            if (completed) {
-                applyPendingDriveCredentials()
-            }
             val hasProviders = if (completed) {
                 providerRepository.getProviders().first().isNotEmpty()
             } else {
@@ -1264,6 +1271,9 @@ class ProviderSetupViewModel @Inject constructor(
                     backupPreview = if (completed) null else state.backupPreview,
                     pendingBackupUri = if (completed) null else state.pendingBackupUri,
                     backupImportPlan = if (completed) BackupImportPlan() else state.backupImportPlan,
+                    // Cleartext passwords are dropped once the restore finished; kept after a partial
+                    // outcome only so a retry can apply them again.
+                    pendingDriveCredentials = if (completed) null else state.pendingDriveCredentials,
                     backupImportSuccess = hasProviders,
                     error = if (result is ImportBackupResult.Error) {
                         appContext.getString(R.string.setup_import_failed, BackupImportMessages.issue(appContext, result.issue))

@@ -646,6 +646,69 @@ class ProviderRepositoryImplTest {
         verify(syncManager).scheduleProviderSyncResume(9L)
     }
 
+    private suspend fun stubNewM3uCancelledDuringSync(cause: kotlinx.coroutines.CancellationException) {
+        whenever(credentialCrypto.encryptIfNeeded("")).thenReturn("")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        // deleteProvider reads alarm ids before removing rows; unstubbed suspend lists come back null.
+        whenever(recordingRunDao.getIdsByProvider(9L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(9L)).thenReturn(emptyList())
+        whenever(providerDao.getById(9L)).thenReturn(
+            ProviderEntity(
+                id = 9L,
+                name = "Playlist",
+                type = ProviderType.M3U,
+                serverUrl = "https://example.com/list.m3u",
+                m3uUrl = "https://example.com/list.m3u",
+                isActive = false,
+                status = ProviderStatus.PARTIAL
+            )
+        )
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(false), eq(true)))
+            .thenAnswer { throw cause }
+    }
+
+    @Test
+    fun `validateM3u rethrows cancellation and discards the new inactive row on explicit user cancel`() = runTest {
+        stubNewM3uCancelledDuringSync(com.streamvault.domain.provider.ProviderSetupCancelledException())
+
+        try {
+            repository.validateM3u(
+                url = "https://example.com/list.m3u",
+                name = "Playlist",
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+                m3uVodClassificationEnabled = false,
+                onProgress = {},
+                id = null
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated, not converted into an error result
+        }
+
+        verify(providerDao).delete(9L)
+    }
+
+    @Test
+    fun `validateM3u rethrows incidental cancellation and keeps the saved row for resume`() = runTest {
+        stubNewM3uCancelledDuringSync(kotlinx.coroutines.CancellationException("screen closed"))
+
+        try {
+            repository.validateM3u(
+                url = "https://example.com/list.m3u",
+                name = "Playlist",
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+                m3uVodClassificationEnabled = false,
+                onProgress = {},
+                id = null
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated
+        }
+
+        verify(providerDao, never()).delete(any())
+    }
+
     @Test
     fun `validateM3u persists new provider inactive until onboarding succeeds`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("")).thenReturn("")

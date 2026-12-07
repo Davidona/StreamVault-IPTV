@@ -70,6 +70,7 @@ import com.streamvault.domain.repository.LiveStreamProgramRequest
 import com.streamvault.domain.repository.ProviderDeleteOutcome
 import com.streamvault.domain.provider.ProviderInputError
 import com.streamvault.domain.provider.ProviderInputIssue
+import com.streamvault.domain.provider.ProviderSetupCancelledException
 import com.streamvault.domain.provider.ProviderSetupProgress
 import com.streamvault.domain.provider.ProviderSetupStep
 import com.streamvault.domain.repository.ProviderDeleteProgress
@@ -305,6 +306,8 @@ class ProviderRepositoryImpl @Inject constructor(
                     serverUrl = provider.serverUrl,
                     username = provider.username,
                     password = provider.password,
+                    providerType = provider.type,
+                    stalkerMacAddress = provider.stalkerMacAddress.takeIf { it.isNotBlank() },
                 )
             }
             .filter { it.username.isNotBlank() && it.password.isNotBlank() }
@@ -1569,6 +1572,24 @@ class ProviderRepositoryImpl @Inject constructor(
                     pendingEdit.revision,
                     System.currentTimeMillis()
                 )
+            }
+        }
+        // An explicit user Cancel on a brand-new provider discards the half-onboarded row, which
+        // never became active. Incidental cancellation (screen teardown) keeps it for a retry,
+        // and an edit never reaches here with a null pendingEdit.
+        if (target.pendingEdit == null && ProviderSetupCancelledException.isCausedBy(error)) {
+            withContext(NonCancellable) {
+                try {
+                    val row = providerDao.getById(target.providerData.id)
+                    if (row != null && !row.isActive) {
+                        val outcome = deleteProvider(target.providerData.id)
+                        if (!outcome.isSuccess) {
+                            logger.warning("Discarding cancelled provider setup did not complete")
+                        }
+                    }
+                } catch (e: Exception) {
+                    logger.warning("Discarding cancelled provider setup failed: ${e::class.java.simpleName}")
+                }
             }
         }
         throw error

@@ -430,32 +430,4 @@ class SettingsDriveBackupActions(
         is Result.Loading -> appContext.getString(R.string.settings_drive_reason_loading)
         is Result.Success -> appContext.getString(R.string.settings_drive_reason_unknown)
     }
-
-    /**
-     * Applies the credentials downloaded by [pullBackup] to the providers that
-     * were just restored by the SAF import dialog. Match key is
-     * `(serverUrl, username)` so the row ids reshuffled by import don't matter.
-     * Re-encrypts via [CredentialCrypto] before writing to the local DB.
-     *
-     * Call this from the ViewModel **after** the import confirm succeeds.
-     */
-    fun applyPendingCredentials(scope: CoroutineScope) {
-        scope.launch {
-            val pending = uiState.value.pendingDriveCredentials.orEmpty()
-            if (pending.isEmpty()) return@launch
-            var applied = 0
-            pending.forEach { cred ->
-                if (providerRepository.updateProviderPassword(
-                        serverUrl = cred.serverUrl,
-                        username = cred.username,
-                        cleartextPassword = cred.password,
-                    )
-                ) {
-                    applied++
-                }
-            }
-            Log.d("DriveSync", "applyPendingCredentials: $applied / ${pending.size} matched")
-            uiState.update { it.copy(pendingDriveCredentials = null) }
-        }
-    }
 }

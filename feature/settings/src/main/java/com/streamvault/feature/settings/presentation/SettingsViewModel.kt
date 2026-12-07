@@ -1564,9 +1564,8 @@ class SettingsViewModel @Inject constructor(
     fun backupImportRequiresPin(): Boolean = backupActions.importRequiresPin()
 
     fun confirmBackupImport(pin: String? = null, onPinRejected: (() -> Unit)? = null) {
-        backupActions.confirmBackupImport(viewModelScope, pin, onPinRejected) {
-            driveBackupActions.applyPendingCredentials(viewModelScope)
-        }
+        // Drive credentials are applied inside the import itself (BackupImportPlan.providerCredentials).
+        backupActions.confirmBackupImport(viewModelScope, pin, onPinRejected)
     }
 
     fun toggleRestoreSyncProvider(index: Int) = backupActions.toggleRestoreProvider(index)

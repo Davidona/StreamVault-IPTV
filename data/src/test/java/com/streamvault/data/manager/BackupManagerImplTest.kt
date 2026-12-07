@@ -105,6 +105,8 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlin.system.measureTimeMillis
@@ -5092,6 +5094,8 @@ class BackupManagerImplTest {
         storedProviders: List<Provider> = emptyList(),
         categoryDao: CategoryDao? = null,
         liveChannelOrderRepository: LiveChannelOrderRepository? = null,
+        applicationScope: kotlinx.coroutines.CoroutineScope? = null,
+        providerSnapshotDao: ProviderSnapshotDao = acceptingSnapshotDao(),
     ): BackupManagerImpl {
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(null))
         whenever(preferencesRepository.hideStremioAddons).thenReturn(flowOf(false))
@@ -5129,7 +5133,7 @@ class BackupManagerImplTest {
                 detectionVersion: Int
             ) = Unit
             },
-            providerSnapshotDao = acceptingSnapshotDao(),
+            providerSnapshotDao = providerSnapshotDao,
             providerConfigurationCodec = ProviderConfigurationCodec(Gson(), credentialCrypto),
             backupRestoreCheckpointDao = checkpointDao,
             backupRestoreLedgerDao = restoreLedgerDao,
@@ -5139,7 +5143,8 @@ class BackupManagerImplTest {
             epgSourceDao = epgSourceDao,
             combinedM3uProfileDao = combinedM3uProfileDao,
             combinedM3uProfileMemberDao = combinedM3uProfileMemberDao,
-            liveChannelOrderRepository = liveChannelOrderRepository
+            liveChannelOrderRepository = liveChannelOrderRepository,
+            applicationScope = applicationScope
         )
     }
 
@@ -5175,5 +5180,262 @@ class BackupManagerImplTest {
             whenever(dao.getConfig(any())).thenReturn(null)
             whenever(dao.commitConfiguration(any())).thenReturn(true)
         }
+    }
+
+    @Test
+    fun `re-importing a PARTIAL restore reopens it so the room section runs again`() = runBlocking {
+        val (ledgerDao, result) = importV14FavoriteWithPriorAttempt(checkpointState = "PARTIAL", ledgerJobStatus = null)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val jobId = requireNotNull((result as Result.Success).data.restoreJobId)
+        verify(ledgerDao).resetJobForNewAttempt(eq(jobId), any())
+        Unit
+    }
+
+    private fun preferenceCheckpointDao(state: String, snapshot: Map<String, String>): BackupRestoreCheckpointDao {
+        val checkpointDao: BackupRestoreCheckpointDao = mock()
+        runBlocking {
+            whenever(checkpointDao.get(any())).thenReturn(
+                BackupRestoreCheckpointEntity(
+                    restoreKey = "snapshot",
+                    roomComplete = true,
+                    state = state,
+                    preferenceSnapshotJson = Gson().toJson(snapshot),
+                    createdAt = 1L,
+                    updatedAt = 1L
+                )
+            )
+        }
+        return checkpointDao
+    }
+
+    private suspend fun importPreferencesWithCheckpoint(
+        state: String,
+        snapshot: Map<String, String>,
+        preferences: PreferencesRepository
+    ): BackupRestoreCheckpointDao {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        whenever(resolver.openInputStream(Uri.parse("content://stale-snapshot"))).thenReturn(
+            ByteArrayInputStream(Gson().toJson(BackupData(preferences = mapOf("movieFeaturedMode" to "RANDOM"))).toByteArray())
+        )
+        val checkpointDao = preferenceCheckpointDao(state, snapshot)
+        backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao,
+            checkpointDao = checkpointDao
+        ).importConfig("content://stale-snapshot", preferencesOnlyPlan())
+        return checkpointDao
+    }
+
+    @Test
+    fun `retrying a finished partial restore does not roll back to the stale preference snapshot`() = runBlocking {
+        val preferences: PreferencesRepository = mock()
+        val checkpointDao = importPreferencesWithCheckpoint(
+            state = "PARTIAL",
+            snapshot = mapOf("seriesFeaturedMode" to "UP_NEXT"),
+            preferences = preferences
+        )
+
+        verify(preferences, never()).setVodFeaturedMode(series = true, mode = "UP_NEXT")
+        verify(checkpointDao, org.mockito.kotlin.atLeastOnce()).setPreferenceSnapshot(any(), eq(null), any())
+        Unit
+    }
+
+    @Test
+    fun `resuming a crashed running restore still restores its preference snapshot`() = runBlocking {
+        val preferences: PreferencesRepository = mock()
+        importPreferencesWithCheckpoint(
+            state = "RUNNING",
+            snapshot = mapOf("seriesFeaturedMode" to "UP_NEXT"),
+            preferences = preferences
+        )
+
+        verify(preferences).setVodFeaturedMode(series = true, mode = "UP_NEXT")
+        Unit
+    }
+
+    @Test
+    fun `cancelling a preference import rolls the settings back and rethrows cancellation`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val preferences: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        whenever(resolver.openInputStream(Uri.parse("content://cancel-prefs"))).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(BackupData(preferences = mapOf("movieFeaturedMode" to "RANDOM", "guideFavoritesOnly" to "true"))).toByteArray()
+            )
+        )
+        doThrow(CancellationException("screen closed")).whenever(preferences).setGuideFavoritesOnly(true)
+
+        assertThrows(CancellationException::class.java) {
+            runBlocking {
+                backupManagerForValidation(
+                    context = context,
+                    preferencesRepository = preferences,
+                    providerDao = providerDao,
+                    checkpointDao = preferenceCheckpointDao("RUNNING", mapOf("movieFeaturedMode" to ""))
+                ).importConfig("content://cancel-prefs", preferencesOnlyPlan())
+            }
+        }
+
+        // Rolled back to "unset" even though the surrounding coroutine was cancelled.
+        verify(preferences, org.mockito.kotlin.atLeastOnce()).clearVodFeaturedMode(series = false)
+    }
+
+    @Test
+    fun `import keeps running in the application scope when the caller is cancelled`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val preferences: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenAnswer {
+            started.complete(Unit)
+            runBlocking { gate.await() }
+            emptyList<ProviderEntity>()
+        }
+        whenever(resolver.openInputStream(Uri.parse("content://detached"))).thenReturn(
+            ByteArrayInputStream(Gson().toJson(BackupData(preferences = mapOf("parentalControlLevel" to "4"))).toByteArray())
+        )
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+        val manager = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao,
+            applicationScope = scope
+        )
+
+        val caller = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { manager.importConfig("content://detached", preferencesOnlyPlan()) }
+        started.await()
+        caller.cancelAndJoin()
+        gate.complete(Unit)
+        scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() }
+
+        verify(preferences).setParentalControlLevel(4)
+        Unit
+    }
+
+    @Test
+    fun `inspect turns an out of memory error into a normal error result`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(resolver.openInputStream(Uri.parse("content://oom"))).thenReturn(
+            object : java.io.InputStream() {
+                override fun read(): Int = throw OutOfMemoryError("test")
+                override fun read(b: ByteArray, off: Int, len: Int): Int = throw OutOfMemoryError("test")
+            }
+        )
+
+        val result = backupManagerForValidation(context = context).inspectBackup("content://oom")
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `nested unknown enum in a portable favorite is skipped instead of crashing the restore`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val provider = BackupProviderReference(
+            serverUrl = "https://example.com/",
+            username = "user",
+            providerType = ProviderType.XTREAM_CODES
+        )
+        val backup = BackupData(
+            version = 14,
+            portableFavorites = listOf(
+                PortableFavoriteBackup(PortableContentReference(provider, ContentType.LIVE, "42", name = "News"))
+            )
+        )
+        val json = Gson().toJson(backup).replace("\"contentType\":\"LIVE\"", "\"contentType\":\"HOLOGRAM\"")
+        assertThat(json).contains("HOLOGRAM")
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(resolver.openInputStream(Uri.parse("content://nested-enum"))).thenReturn(ByteArrayInputStream(json.toByteArray()))
+        val providerDao: ProviderDao = mock()
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        val ledgerDao: BackupRestoreLedgerDao = mock()
+
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            restoreLedgerDao = ledgerDao
+        ).importConfig(
+            "content://nested-enum",
+            BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(ledgerDao, never()).insertLedger(any(), any())
+        Unit
+    }
+
+    @Test
+    fun `bundled credentials are applied on a partial outcome with type and MAC aware matching`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val preferences: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        val credentialCrypto: CredentialCrypto = mock()
+        val snapshotDao = acceptingSnapshotDao()
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenReturn("enc")
+        val xtream = Provider(id = 1L, name = "X", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.com", username = "alice")
+        val stalker = Provider(
+            id = 2L, name = "S", type = ProviderType.STALKER_PORTAL, serverUrl = "https://example.com",
+            username = "alice", stalkerMacAddress = "00:1A:79:00:00:01"
+        )
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenReturn(
+            listOf(
+                ProviderEntity(id = 1L, name = "X", type = ProviderType.XTREAM_CODES, serverUrl = xtream.serverUrl, username = "alice"),
+                ProviderEntity(id = 2L, name = "S", type = ProviderType.STALKER_PORTAL, serverUrl = stalker.serverUrl, username = "alice")
+            )
+        )
+        whenever(resolver.openInputStream(Uri.parse("content://creds"))).thenReturn(
+            ByteArrayInputStream(Gson().toJson(BackupData(preferences = mapOf("parentalControlLevel" to "4"))).toByteArray())
+        )
+        // A failing preference section makes the overall outcome PARTIAL.
+        doThrow(IllegalStateException("DataStore unavailable")).whenever(preferences).setParentalControlLevel(4)
+        val credentials = listOf(
+            com.streamvault.domain.manager.ProviderCredentials("https://example.com", "alice", "xtream-pw", ProviderType.XTREAM_CODES),
+            com.streamvault.domain.manager.ProviderCredentials("https://example.com", "alice", "stalker-pw", ProviderType.STALKER_PORTAL, "00:1a:79:00:00:01"),
+            com.streamvault.domain.manager.ProviderCredentials("https://nowhere.example", "bob", "lost", ProviderType.XTREAM_CODES)
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao,
+            credentialCrypto = credentialCrypto,
+            storedProviders = listOf(xtream, stalker),
+            providerSnapshotDao = snapshotDao
+        ).importConfig(
+            "content://creds",
+            preferencesOnlyPlan().copy(importProviders = true, providerCredentials = credentials)
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val import = (result as Result.Success).data
+        assertThat(import.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
+        assertThat(import.unmatchedCredentialCount).isEqualTo(1)
+        val committed = argumentCaptor<com.streamvault.data.local.entity.ProviderConfigEntity>()
+        verify(snapshotDao, org.mockito.kotlin.times(2)).commitConfiguration(committed.capture())
+        assertThat(committed.allValues.map { it.providerId }).containsExactly(1L, 2L)
+        Unit
     }
 }

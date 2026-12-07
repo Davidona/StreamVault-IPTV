@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -39,7 +40,11 @@ class AddonsViewModel @Inject constructor(
     val phoneAddState = phoneAddSession.state
 
     fun startPhoneAdd() {
-        if (contentAccess.canAccessContentNow()) viewModelScope.launch { phoneAddSession.start(PhoneAddKind.STREMIO) }
+        viewModelScope.launch {
+            // Await the persisted preference instead of failing when it has not loaded yet.
+            val loaded = contentAccess.state.first { it.hidden != null }
+            if (loaded.canAccessContent) phoneAddSession.start(PhoneAddKind.STREMIO)
+        }
     }
 
     fun stopPhoneAdd() = phoneAddSession.stop(PhoneAddKind.STREMIO)

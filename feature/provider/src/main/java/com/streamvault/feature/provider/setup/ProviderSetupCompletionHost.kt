@@ -44,12 +44,12 @@ internal fun ProviderSetupCompletionLayer(
             val selectedLocal = selectedM3uUrl.takeIf { it.startsWith("file://") }
             // Saved providers not loaded yet (null): skip cleanup rather than delete referenced files.
             if (knownLocalM3uUrls != null) {
-                val protectedUris = buildSet {
-                    knownLocalM3uUrls.forEach { knownUri ->
-                        if (knownUri != previousLocal || previousLocal == selectedLocal) add(knownUri)
-                    }
-                    selectedLocal?.let(::add)
-                }
+                val protectedUris = protectedLocalM3uUris(
+                    knownLocalM3uUrls = knownLocalM3uUrls,
+                    previousLocal = previousLocal,
+                    selectedLocal = selectedLocal,
+                    committed = uiState.onboardingCompletion == ProviderSetupViewModel.OnboardingCompletion.READY
+                )
                 cleanupImportedFiles(filesDir, protectedUris, 20)
             }
             lifecycle.awaitResumedForProviderSetup()

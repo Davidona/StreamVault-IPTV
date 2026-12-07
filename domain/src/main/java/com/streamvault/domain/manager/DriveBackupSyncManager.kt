@@ -101,7 +101,13 @@ data class ProviderCredentials(
     val username: String,
     val password: String,
     val providerType: com.streamvault.domain.model.ProviderType? = null,
-)
+    /** Narrows the match for Stalker portals, where several MACs can share one portal URL and username. */
+    val stalkerMacAddress: String? = null,
+) {
+    // The default data-class toString would print the cleartext password into logs.
+    override fun toString(): String =
+        "ProviderCredentials(serverUrl=$serverUrl, username=$username, providerType=$providerType, password=<redacted>)"
+}
 
 /** Public Sign-In state for the UI. */
 sealed class DriveAuthState {
@@ -111,6 +117,13 @@ sealed class DriveAuthState {
     data object Pending : DriveAuthState()
     /** Active account. `email` may be null on platforms where the API hides it. */
     data class SignedIn(val account: DriveAccount) : DriveAuthState()
+    /**
+     * The cached account can no longer produce a Drive token (access revoked,
+     * consent required, or permanent auth failure). The user must sign in again.
+     * [recoveryIntent] is the platform consent intent when the failure is
+     * recoverable; it is opaque (`Any?`) for platform independence and may be null.
+     */
+    data class NeedsConsent(val recoveryIntent: Any? = null) : DriveAuthState()
 }
 
 data class DriveAccount(

@@ -782,10 +782,9 @@ class ProviderSetupViewModelTest {
     }
 
     @Test
-    fun `waiting for sync drive restore applies pending credentials before navigating home`() = runTest {
+    fun `waiting for sync drive restore hands pending credentials to the import and drops them`() = runTest {
         val restored = Provider(id = 9L, name = "Restored", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.com")
         whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(restored)))
-        whenever(providerRepository.updateProviderPassword(any(), any(), any())).thenReturn(true)
         whenever(importBackup.confirm(any())).thenReturn(
             ImportBackupResult.Success(
                 BackupImportResult(
@@ -807,7 +806,10 @@ class ProviderSetupViewModelTest {
         viewModel.confirmBackupImport()
         advanceUntilIdle()
 
-        verify(providerRepository).updateProviderPassword("https://example.com", "alice", "secret")
+        val command = org.mockito.kotlin.argumentCaptor<com.streamvault.domain.usecase.ImportBackupCommand>()
+        verify(importBackup).confirm(command.capture())
+        assertThat(command.firstValue.plan.providerCredentials).isEqualTo(credentials)
+        verify(providerRepository, never()).updateProviderPassword(any(), any(), any())
         assertThat(viewModel.uiState.value.pendingDriveCredentials).isNull()
         assertThat(viewModel.uiState.value.backupImportSuccess).isTrue()
         assertThat(viewModel.uiState.value.error).isNull()
@@ -839,6 +841,10 @@ class ProviderSetupViewModelTest {
         viewModel.confirmBackupImport()
         advanceUntilIdle()
 
+        // Credentials still travel with the plan on a PARTIAL attempt (the import applies them).
+        val partialCommand = org.mockito.kotlin.argumentCaptor<com.streamvault.domain.usecase.ImportBackupCommand>()
+        verify(importBackup).confirm(partialCommand.capture())
+        assertThat(partialCommand.firstValue.plan.providerCredentials).isEqualTo(credentials)
         verify(providerRepository, never()).updateProviderPassword(any(), any(), any())
         assertThat(viewModel.uiState.value.backupImportSuccess).isFalse()
         assertThat(viewModel.uiState.value.pendingDriveCredentials).isEqualTo(credentials)
@@ -898,6 +904,42 @@ class ProviderSetupViewModelTest {
         assertThat(viewModel.uiState.value.loginSuccess).isFalse()
         assertThat(viewModel.uiState.value.onboardingCompletion)
             .isEqualTo(ProviderSetupViewModel.OnboardingCompletion.NONE)
+    }
+
+    @Test
+    fun `cancel provider setup posts no error and cancels with the explicit user cause`() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val blocked = CompletableDeferred<ValidateAndAddProviderResult>()
+        var observedCancellation: Throwable? = null
+        whenever(validateAndAddProvider.loginXtream(any(), any())).doSuspendableAnswer {
+            started.complete(Unit)
+            try {
+                blocked.await()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                observedCancellation = e
+                throw e
+            }
+        }
+        val viewModel = newViewModel()
+
+        viewModel.loginXtream("http://10.255.255.1:8080", "alice", "secret", "Slow", "", "")
+        runCurrent()
+        assertThat(started.isCompleted).isTrue()
+
+        viewModel.cancelProviderSetup()
+        // A repository that swallowed the cancellation would hand back an error result here.
+        blocked.complete(
+            ValidateAndAddProviderResult.Error("Failed to add Xtream provider: StandaloneCoroutine was cancelled")
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.error).isNull()
+        assertThat(viewModel.uiState.value.validationError).isNull()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(observedCancellation).isNotNull()
+        assertThat(
+            com.streamvault.domain.provider.ProviderSetupCancelledException.isCausedBy(observedCancellation!!)
+        ).isTrue()
     }
 
     private fun importViewModel(plan: BackupImportPlan = BackupImportPlan()): ProviderSetupViewModel {

@@ -1657,6 +1657,27 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    /** Replaces every VOD track preference of [providerId] with [entries] in one DataStore edit. */
+    suspend fun replaceVodTrackPreferencesForProvider(
+        providerId: Long,
+        entries: Map<VodTrackPreferenceScope, VodTrackPreferences>
+    ) {
+        if (providerId <= 0L) return
+        context.dataStore.edit { values ->
+            val updated = decodeVodTrackPreferenceEntries(
+                values[PreferencesKeys.PLAYER_VOD_TRACK_PREFERENCES]
+            ).filterKeys { key -> key.substringBefore('|').toLongOrNull() != providerId }.toMutableMap()
+            entries.forEach { (scope, preferences) ->
+                if (scope.providerId == providerId && scope.contentId > 0L) updated[scope.storageKey()] = preferences
+            }
+            if (updated.isEmpty()) {
+                values.remove(PreferencesKeys.PLAYER_VOD_TRACK_PREFERENCES)
+            } else {
+                values[PreferencesKeys.PLAYER_VOD_TRACK_PREFERENCES] = encodeVodTrackPreferenceEntries(updated)
+            }
+        }
+    }
+
     suspend fun clearVodTrackPreferencesForProvider(providerId: Long) {
         if (providerId <= 0L) return
         context.dataStore.edit { values ->
@@ -3117,6 +3138,21 @@ class PreferencesRepository @Inject constructor(
                 ?.mapNotNull { token -> token.toLongOrNull() }
                 .orEmpty()
         }.distinctUntilChanged()
+    }
+
+    /** Replaces all three multi-view presets in one DataStore edit. */
+    suspend fun replaceMultiViewPresets(presets: List<List<Long>>) {
+        val keys = listOf(
+            PreferencesKeys.MULTIVIEW_PRESET_1,
+            PreferencesKeys.MULTIVIEW_PRESET_2,
+            PreferencesKeys.MULTIVIEW_PRESET_3
+        )
+        context.dataStore.edit { preferences ->
+            keys.forEachIndexed { index, key ->
+                val channelIds = presets.getOrNull(index).orEmpty()
+                if (channelIds.isEmpty()) preferences.remove(key) else preferences[key] = channelIds.joinToString(",")
+            }
+        }
     }
 
     override suspend fun setMultiViewPreset(presetIndex: Int, channelIds: List<Long>) {

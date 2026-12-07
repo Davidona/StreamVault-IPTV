@@ -218,7 +218,7 @@ public fun LazyListScope.settingsDriveBackupSection(
             modifier = Modifier.fillMaxWidth()
         ) {
             when (val auth = uiState.driveAuthState) {
-                is DriveAuthState.SignedOut, is DriveAuthState.Pending -> {
+                is DriveAuthState.SignedOut, is DriveAuthState.Pending, is DriveAuthState.NeedsConsent -> {
                     BackupActionCard(
                         icon = "↻",
                         title = stringResource(R.string.settings_drive_signin),

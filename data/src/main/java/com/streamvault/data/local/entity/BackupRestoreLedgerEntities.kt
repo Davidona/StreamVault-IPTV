@@ -72,5 +72,8 @@ data class BackupRestoreItemEntity(
         const val STATUS_UNRESOLVED = "UNRESOLVED"
         const val STATUS_FAILED_RETRYABLE = "FAILED_RETRYABLE"
         const val STATUS_DISMISSED = "DISMISSED"
+
+        /** Terminal: retry cap reached or dropped by a Replace deadline. Status is plain text, no migration. */
+        const val STATUS_ABANDONED = "ABANDONED"
     }
 }

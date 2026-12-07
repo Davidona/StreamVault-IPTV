@@ -102,6 +102,32 @@ class AddonsViewModelTest {
     }
 
     @Test
+    fun `phone add waits for the access preference to load`() = runTest(dispatcher) {
+        val started = mutableListOf<com.streamvault.domain.phone.PhoneAddKind>()
+        val access = FakeStremioContentAccess(StremioVisibilityState(hidden = null))
+        val viewModel = AddonsViewModel(
+            FakeStremioAddonRepository(),
+            FakeStremioPlaybackHistoryRepository(),
+            access,
+            object : com.streamvault.domain.phone.PhoneAddSession {
+                override val state = MutableStateFlow(com.streamvault.domain.phone.PhoneAddState())
+                override suspend fun start(kind: com.streamvault.domain.phone.PhoneAddKind) { started += kind }
+                override fun stop(kind: com.streamvault.domain.phone.PhoneAddKind) = Unit
+            },
+            mock()
+        )
+        advanceUntilIdle()
+
+        viewModel.startPhoneAdd()
+        advanceUntilIdle()
+        assertThat(started).isEmpty()
+
+        access.setState(StremioVisibilityState(hidden = false))
+        advanceUntilIdle()
+        assertThat(started).containsExactly(com.streamvault.domain.phone.PhoneAddKind.STREMIO)
+    }
+
+    @Test
     fun `install failure keeps the dialog and shows the error`() = runTest(dispatcher) {
         val repository = FakeStremioAddonRepository()
         repository.installResult = Result.error("Addon request failed with HTTP 500")

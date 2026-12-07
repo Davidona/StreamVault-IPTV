@@ -34,6 +34,7 @@ class BackupRestoreStatusStoreImpl @Inject constructor(
                             pendingCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_PENDING },
                             unresolvedCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_UNRESOLVED },
                             failedCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_FAILED_RETRYABLE },
+                            abandonedCount = providerItems.count { it.status == BackupRestoreItemEntity.STATUS_ABANDONED },
                             items = providerItems.map { item ->
                                 BackupRestoreItemStatus(
                                     id = item.id,

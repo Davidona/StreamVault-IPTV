@@ -174,6 +174,18 @@ All notable product changes are recorded in this document.
 - Live TV categories with a custom channel order no longer re-sort the whole category on every page, search keystroke and sync update.
 - The Sports screen no longer keeps every channel list loaded and re-filtered in the background after you leave it, and channel updates during a sync no longer replace the events you were looking at with a loading spinner.
 - "Play Catch-up" in the Guide now tells you when the programme is no longer available instead of doing nothing, and the channel preview keeps playing.
+- Cancelling while a new provider is connecting or syncing no longer shows an error afterwards, and the half-added provider is removed instead of being left in Settings.
+- Editing a playlist-file (M3U file) provider no longer deletes the old file before the new one is saved, so a rejected edit keeps a working playlist.
+- Restoring a large backup uses much less memory, so it no longer crashes low-memory TVs, and an out-of-memory problem is reported as a normal error.
+- Google Drive: when access is revoked or expires, the app now refreshes it once and, if that fails, shows the Drive sign-in option again instead of still saying "signed in". A Drive rate limit no longer signs you out.
+- Leaving Settings during a backup import or export no longer stops it halfway with mixed old and new settings, and a cancelled or failed export to a USB or cloud folder no longer leaves a broken backup file behind.
+- Items waiting to be restored after a sync (for example a favorite the provider removed) are now given up on after 10 tries or 14 days instead of being retried forever, and a Replace restore then goes ahead with what could be matched.
+- A Replace restore of hidden channels, preferred stream versions, audio and subtitle choices or Multi-View presets no longer loses your existing values if writing the new ones fails.
+- Restoring a backup made by a newer version no longer stops halfway on an unknown value; those entries are skipped.
+- Retrying a backup import that ended partly finished no longer undoes settings you changed since the first try.
+- Re-importing a backup after a partly finished restore now restores the providers again instead of reporting them as imported while skipping them.
+- Provider passwords from a Google Drive backup are now restored even when the restore only partly finishes, and are matched by provider type and MAC address so the right account gets the right password.
+- The Stremio directory and "Add from phone" no longer stay empty or do nothing when opened right after the app starts.
 
 ## [1.2.8] Quick-fix
 

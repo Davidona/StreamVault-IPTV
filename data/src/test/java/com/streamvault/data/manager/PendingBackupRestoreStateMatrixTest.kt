@@ -89,7 +89,7 @@ class PendingBackupRestoreStateMatrixTest(private val section: String, private v
             section = section, contentType = "LIVE", stableReferenceKey = "stable",
             referenceJson = gson.toJson(reference),
             payloadJson = if (state == "malformed") "{" else gson.toJson(payload),
-            createdAt = 1, updatedAt = 1
+            createdAt = System.currentTimeMillis(), updatedAt = 1
         )
         whenever(providers.getById(77)).thenReturn(ProviderEntity(id = 77, name = provider.name, type = provider.type))
         whenever(providers.getAllSync()).thenReturn(listOf(ProviderEntity(id = 77, name = provider.name, type = provider.type)))

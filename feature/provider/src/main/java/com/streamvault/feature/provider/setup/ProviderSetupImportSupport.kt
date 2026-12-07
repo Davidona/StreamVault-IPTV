@@ -27,6 +27,25 @@ internal fun cleanupOldImportedM3uFiles(
     }
 }
 
+/**
+ * Local M3U files that must survive cleanup after setup completes. The previously saved file is
+ * released only once the replacement is committed ([committed], i.e. READY). While a staged edit
+ * is still pending or failed the committed provider row keeps pointing at it, and a rejected edit
+ * would otherwise be left without its file. Stale files are collected later by the age-based
+ * cleanup once no provider references them.
+ */
+internal fun protectedLocalM3uUris(
+    knownLocalM3uUrls: Set<String>,
+    previousLocal: String?,
+    selectedLocal: String?,
+    committed: Boolean
+): Set<String> = buildSet {
+    knownLocalM3uUrls.forEach { knownUri ->
+        if (!committed || knownUri != previousLocal || previousLocal == selectedLocal) add(knownUri)
+    }
+    selectedLocal?.let(::add)
+}
+
 internal suspend fun cleanupOldImportedM3uFilesAsync(
     filesDir: java.io.File,
     protectedFileUris: Set<String>,

@@ -2,7 +2,13 @@ package com.streamvault.data.manager
 
 import android.content.Context
 import android.util.Log
+import android.accounts.Account
+import android.util.JsonReader
+import android.util.JsonToken
+import android.util.JsonWriter
+import com.google.android.gms.auth.GoogleAuthException
 import com.google.android.gms.auth.GoogleAuthUtil
+import com.google.android.gms.auth.UserRecoverableAuthException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -24,8 +30,10 @@ import com.streamvault.domain.manager.DriveSignInRequest
 import com.streamvault.domain.manager.DriveSyncError
 import com.streamvault.domain.manager.DriveSyncStatus
 import com.streamvault.domain.manager.ProviderCredentials
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -95,6 +103,7 @@ class GoogleDriveBackupSyncManager private constructor(
     private val fixedAccessToken: String?,
     private val authClientFactory: () -> GoogleSignInClient,
     private val cachedAccountProvider: () -> GoogleSignInAccount?,
+    private val tokenClient: DriveTokenClient,
     @Suppress("UNUSED_PARAMETER") constructorMarker: Unit,
 ) : DriveBackupSyncManager {
 
@@ -112,6 +121,7 @@ class GoogleDriveBackupSyncManager private constructor(
         fixedAccessToken = null,
         authClientFactory = { buildDefaultGoogleDriveClient(context) },
         cachedAccountProvider = { GoogleSignIn.getLastSignedInAccount(context) },
+        tokenClient = GoogleAuthTokenClient(context),
         constructorMarker = Unit,
     )
 
@@ -120,9 +130,10 @@ class GoogleDriveBackupSyncManager private constructor(
         backupManager: BackupManager,
         httpClient: OkHttpClient,
         driveApiBaseUrl: String,
-        fixedAccessToken: String,
+        fixedAccessToken: String?,
         authClientFactory: (() -> GoogleSignInClient)? = null,
         cachedAccountProvider: (() -> GoogleSignInAccount?)? = null,
+        tokenClient: DriveTokenClient? = null,
     ) : this(
         context = context,
         backupManager = backupManager,
@@ -131,6 +142,7 @@ class GoogleDriveBackupSyncManager private constructor(
         fixedAccessToken = fixedAccessToken,
         authClientFactory = authClientFactory ?: { buildDefaultGoogleDriveClient(context) },
         cachedAccountProvider = cachedAccountProvider ?: { GoogleSignIn.getLastSignedInAccount(context) },
+        tokenClient = tokenClient ?: GoogleAuthTokenClient(context),
         constructorMarker = Unit,
     )
 
@@ -252,6 +264,11 @@ class GoogleDriveBackupSyncManager private constructor(
     override suspend fun pushBackup(
         credentials: List<ProviderCredentials>,
         plan: BackupExportPlan,
+    ): Result<DriveSyncStatus> = withAuthRetry { pushBackupAttempt(credentials, plan) }
+
+    private suspend fun pushBackupAttempt(
+        credentials: List<ProviderCredentials>,
+        plan: BackupExportPlan,
     ): Result<DriveSyncStatus> = withContext(Dispatchers.IO) {
         operationMutex.withLock {
             val accessTokenResult = accessTokenResult()
@@ -272,17 +289,21 @@ class GoogleDriveBackupSyncManager private constructor(
                 }
 
                 val bundleBuilt = try {
-                    // Keep the exported backup text unchanged. Re-parsing it into a
-                    // JSONObject and serializing it again can alter escaping/order and
-                    // breaks exact-byte checksum compatibility for older releases.
-                    val backupJson = tempFile.readText(Charsets.UTF_8)
-                    JSONObject(backupJson)
-                    val bundle = JSONObject()
-                        .put("format", DRIVE_BUNDLE_FORMAT)
-                        .put("backupJson", backupJson)
-                        .put("credentials", (if (plan.exportProviders) credentials else emptyList()).toJsonArray())
-                    bundleFile.writeText(bundle.toString(), Charsets.UTF_8)
+                    // Stream the bundle to disk instead of building a JSONObject:
+                    // the exported backup text is written verbatim as one JSON
+                    // string (no re-parse, no second full-size copy) so its
+                    // checksum bytes stay identical for older releases.
+                    writeDriveBundle(
+                        bundleFile = bundleFile,
+                        backupFile = tempFile,
+                        credentials = if (plan.exportProviders) credentials else emptyList(),
+                    )
                     bundleFile.length() > 0L && bundleFile.length() <= MAX_DRIVE_FILE_BYTES
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (oom: OutOfMemoryError) {
+                    Log.e("DriveSync", "pushBackup: out of memory building bundle", oom)
+                    false
                 } catch (t: Throwable) {
                     Log.e("DriveSync", "pushBackup: failed to build bundle", t)
                     false
@@ -322,7 +343,10 @@ class GoogleDriveBackupSyncManager private constructor(
         }
     }
 
-    override suspend fun listBackups(): Result<List<DriveBackupSnapshot>> = withContext(Dispatchers.IO) {
+    override suspend fun listBackups(): Result<List<DriveBackupSnapshot>> =
+        withAuthRetry { listBackupsAttempt() }
+
+    private suspend fun listBackupsAttempt(): Result<List<DriveBackupSnapshot>> = withContext(Dispatchers.IO) {
         operationMutex.withLock {
             val accessTokenResult = accessTokenResult()
             if (accessTokenResult is Result.Error) return@withContext accessTokenResult
@@ -335,7 +359,10 @@ class GoogleDriveBackupSyncManager private constructor(
         }
     }
 
-    override suspend fun deleteBackup(snapshotId: String): Result<Unit> = withContext(Dispatchers.IO) {
+    override suspend fun deleteBackup(snapshotId: String): Result<Unit> =
+        withAuthRetry { deleteBackupAttempt(snapshotId) }
+
+    private suspend fun deleteBackupAttempt(snapshotId: String): Result<Unit> = withContext(Dispatchers.IO) {
         operationMutex.withLock {
             val accessTokenResult = accessTokenResult()
             if (accessTokenResult is Result.Error) return@withContext accessTokenResult
@@ -369,7 +396,10 @@ class GoogleDriveBackupSyncManager private constructor(
         }
     }
 
-    override suspend fun pullBackup(snapshotId: String?): Result<DriveBackupArtifact> = withContext(Dispatchers.IO) {
+    override suspend fun pullBackup(snapshotId: String?): Result<DriveBackupArtifact> =
+        withAuthRetry { pullBackupAttempt(snapshotId) }
+
+    private suspend fun pullBackupAttempt(snapshotId: String?): Result<DriveBackupArtifact> = withContext(Dispatchers.IO) {
         operationMutex.withLock {
         Log.d("DriveSync", "pullBackup: start")
         val accessTokenResult = accessTokenResult()
@@ -428,31 +458,22 @@ class GoogleDriveBackupSyncManager private constructor(
             credentials = null
         } else {
             try {
-                val bundle = JSONObject(downloadTarget.readText(Charsets.UTF_8))
-                val format = bundle.optString("format")
-                val backupJson = when (format) {
-                    DRIVE_BUNDLE_FORMAT -> bundle.optString("backupJson", "")
-                    LEGACY_DRIVE_BUNDLE_FORMAT -> bundle.optJSONObject("backup")?.toString().orEmpty()
-                    else -> throw IllegalArgumentException("Unsupported Drive backup bundle format")
-                }
-                if (backupJson.isBlank()) {
-                    throw IllegalArgumentException("Drive backup bundle is missing backup")
-                }
-                // Validate that the preserved text is one JSON object, but write
-                // the original text rather than JSONObject.toString() so the
-                // backup checksum sees the bytes that were exported.
-                JSONObject(backupJson)
-                val credentialsArray = bundle.optJSONArray("credentials")
-                    ?: throw IllegalArgumentException("Drive backup bundle is missing credentials")
-                if (backupJson.toByteArray(Charsets.UTF_8).size.toLong() > MAX_BACKUP_BYTES) {
-                    throw DrivePayloadTooLargeException()
-                }
-                target.writeBytes(backupJson.toByteArray(Charsets.UTF_8))
-                credentials = credentialsArray.toProviderCredentials()
+                // Single streaming pass over the downloaded bundle: no whole-file
+                // String, no JSONObject tree, no validation-only re-parse.
+                credentials = parseDriveBundle(downloadTarget, target)
             } catch (tooLarge: DrivePayloadTooLargeException) {
                 target.delete()
                 downloadTarget.delete()
                 return@withContext driveError(DriveSyncError.PAYLOAD_TOO_LARGE, tooLarge)
+            } catch (e: CancellationException) {
+                target.delete()
+                downloadTarget.delete()
+                throw e
+            } catch (oom: OutOfMemoryError) {
+                Log.e("DriveSync", "pullBackup: out of memory parsing bundle", oom)
+                target.delete()
+                downloadTarget.delete()
+                return@withContext driveError(DriveSyncError.IMPORT_FAILED, oom)
             } catch (t: Throwable) {
                 Log.e("DriveSync", "pullBackup: bundle parse error", t)
                 target.delete()
@@ -484,6 +505,10 @@ class GoogleDriveBackupSyncManager private constructor(
 
     override suspend fun pushCredentials(
         credentials: List<ProviderCredentials>,
+    ): Result<Unit> = withAuthRetry { pushCredentialsAttempt(credentials) }
+
+    private suspend fun pushCredentialsAttempt(
+        credentials: List<ProviderCredentials>,
     ): Result<Unit> = withContext(Dispatchers.IO) {
         operationMutex.withLock {
         Log.d("DriveSync", "pushCredentials: start (count=${credentials.size})")
@@ -513,7 +538,10 @@ class GoogleDriveBackupSyncManager private constructor(
         }
     }
 
-    override suspend fun pullCredentials(): Result<List<ProviderCredentials>> = withContext(Dispatchers.IO) {
+    override suspend fun pullCredentials(): Result<List<ProviderCredentials>> =
+        withAuthRetry { pullCredentialsAttempt() }
+
+    private suspend fun pullCredentialsAttempt(): Result<List<ProviderCredentials>> = withContext(Dispatchers.IO) {
         operationMutex.withLock {
         Log.d("DriveSync", "pullCredentials: start")
         val accessTokenResult = accessTokenResult()
@@ -575,24 +603,99 @@ class GoogleDriveBackupSyncManager private constructor(
         return cached
     }
 
+    /** Last token handed out, so a 401 can evict exactly that token from the GMS cache. */
+    @Volatile
+    private var lastIssuedToken: String? = null
+
+    private sealed interface TokenOutcome {
+        data class Token(val value: String) : TokenOutcome
+        data class Recoverable(val intent: Any?, val cause: Throwable) : TokenOutcome
+        data class Permanent(val cause: Throwable) : TokenOutcome
+        data class Failed(val cause: Throwable) : TokenOutcome
+    }
+
     /**
      * Synchronous OAuth2 token retrieval. Must be called off the main thread.
      * The token is never logged.
      */
-    private fun fetchAccessToken(account: GoogleSignInAccount): String? = try {
-        val androidAccount = account.account ?: return null
-        GoogleAuthUtil.getToken(context, androidAccount, "oauth2:$SCOPE_APP_DATA")
-    } catch (t: Throwable) {
-        null
+    private fun fetchAccessToken(account: GoogleSignInAccount): TokenOutcome {
+        val androidAccount = account.account
+            ?: return TokenOutcome.Permanent(IllegalStateException("Signed-in account has no Android account"))
+        return try {
+            TokenOutcome.Token(tokenClient.getToken(androidAccount, "oauth2:$SCOPE_APP_DATA"))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: UserRecoverableAuthException) {
+            TokenOutcome.Recoverable(e.intent, e)
+        } catch (e: GoogleAuthException) {
+            TokenOutcome.Permanent(e)
+        } catch (e: IOException) {
+            TokenOutcome.Failed(e)
+        } catch (e: RuntimeException) {
+            TokenOutcome.Failed(e)
+        }
     }
 
     private fun accessTokenResult(): Result<String> {
         fixedAccessToken?.let { return Result.Success(it) }
         val account = requireSignedInAccount()
             ?: return driveError(DriveSyncError.NOT_SIGNED_IN)
-        val token = fetchAccessToken(account)
-            ?: return driveError(DriveSyncError.AUTH_FAILED)
-        return Result.Success(token)
+        return when (val outcome = fetchAccessToken(account)) {
+            is TokenOutcome.Token -> {
+                lastIssuedToken = outcome.value
+                Result.Success(outcome.value)
+            }
+            is TokenOutcome.Recoverable -> {
+                _authState.value = DriveAuthState.NeedsConsent(outcome.intent)
+                driveError(DriveSyncError.AUTH_FAILED, outcome.cause)
+            }
+            is TokenOutcome.Permanent -> {
+                _authState.value = DriveAuthState.NeedsConsent(null)
+                driveError(DriveSyncError.AUTH_FAILED, outcome.cause)
+            }
+            is TokenOutcome.Failed -> driveError(
+                if (outcome.cause is IOException) DriveSyncError.NETWORK else DriveSyncError.AUTH_FAILED,
+                outcome.cause,
+            )
+        }
+    }
+
+    private fun clearCachedToken() {
+        val token = lastIssuedToken ?: return
+        lastIssuedToken = null
+        try {
+            tokenClient.clearToken(token)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("DriveSync", "clearToken failed", e)
+        }
+    }
+
+    private fun Result<*>.httpStatus(): Int? =
+        ((this as? Result.Error)?.exception as? DriveHttpException)?.statusCode
+
+    private fun Result<*>.isPermanentAuthFailure(): Boolean =
+        ((this as? Result.Error)?.exception as? DriveHttpException)?.isAuthFailure == true
+
+    /**
+     * Runs a Drive operation. On HTTP 401 the cached token is evicted and the
+     * operation retried once with a freshly minted token. A 401 that survives
+     * the retry, or a 403 (scope/consent no longer granted), is a permanent
+     * auth failure: [authState] moves to [DriveAuthState.NeedsConsent] so the
+     * UI stops claiming Drive is connected.
+     */
+    private suspend fun <T> withAuthRetry(block: suspend () -> Result<T>): Result<T> {
+        var result = block()
+        if (fixedAccessToken == null && result.httpStatus() == 401) {
+            clearCachedToken()
+            result = block()
+        }
+        if (fixedAccessToken == null && result.isPermanentAuthFailure()) {
+            clearCachedToken()
+            _authState.value = DriveAuthState.NeedsConsent(null)
+        }
+        return result
     }
 
     private fun driveError(code: String, exception: Throwable? = null): Result.Error {
@@ -601,8 +704,7 @@ class GoogleDriveBackupSyncManager private constructor(
     }
 
     private fun driveHttpError(exception: IOException): Result.Error {
-        val statusCode = (exception as? DriveHttpException)?.statusCode
-        val code = if (statusCode == 401 || statusCode == 403) {
+        val code = if ((exception as? DriveHttpException)?.isAuthFailure == true) {
             DriveSyncError.AUTH_FAILED
         } else {
             DriveSyncError.NETWORK
@@ -623,7 +725,7 @@ class GoogleDriveBackupSyncManager private constructor(
             .build()
         httpClient.newCall(request).useCancellableResponse { response ->
             if (!response.isSuccessful) {
-                throw DriveHttpException(response.code, "Drive file lookup failed")
+                throw driveHttpException(response, "Drive file lookup failed")
             }
             val body = response.body?.string().orEmpty()
             val files = JSONObject(body).optJSONArray("files")
@@ -667,7 +769,7 @@ class GoogleDriveBackupSyncManager private constructor(
 
         httpClient.newCall(request).useCancellableResponse { response ->
             if (!response.isSuccessful) {
-                throw DriveHttpException(response.code, "Drive upload failed")
+                throw driveHttpException(response, "Drive upload failed")
             }
             return true
         }
@@ -696,7 +798,7 @@ class GoogleDriveBackupSyncManager private constructor(
             .build()
         httpClient.newCall(request).useCancellableResponse { response ->
             if (!response.isSuccessful) {
-                throw DriveHttpException(response.code, "Drive backup list failed")
+                throw driveHttpException(response, "Drive backup list failed")
             }
             val body = response.body?.string().orEmpty()
             val files = JSONObject(body).optJSONArray("files")
@@ -748,7 +850,7 @@ class GoogleDriveBackupSyncManager private constructor(
             .build()
         httpClient.newCall(request).useCancellableResponse { response ->
             if (!response.isSuccessful) {
-                throw DriveHttpException(response.code, "Drive backup retention delete failed")
+                throw driveHttpException(response, "Drive backup retention delete failed")
             }
         }
     }
@@ -788,7 +890,7 @@ class GoogleDriveBackupSyncManager private constructor(
             .build()
         httpClient.newCall(request).useCancellableResponse { response ->
             if (!response.isSuccessful) {
-                throw DriveHttpException(response.code, "Drive download failed")
+                throw driveHttpException(response, "Drive download failed")
             }
             val body = response.body ?: return false
             if (body.contentLength() > maxBytes) {
@@ -853,10 +955,233 @@ private fun RemoteBackupFile.toSnapshot(): DriveBackupSnapshot = DriveBackupSnap
     isBundle = isBundle,
 )
 
+/** Seam over the static [GoogleAuthUtil] token API so auth failures are testable. */
+internal interface DriveTokenClient {
+    @Throws(IOException::class, GoogleAuthException::class)
+    fun getToken(account: Account, scope: String): String
+    fun clearToken(token: String)
+}
+
+private class GoogleAuthTokenClient(private val context: Context) : DriveTokenClient {
+    override fun getToken(account: Account, scope: String): String =
+        GoogleAuthUtil.getToken(context, account, scope)
+
+    override fun clearToken(token: String) {
+        GoogleAuthUtil.clearToken(context, token)
+    }
+}
+
+private const val DRIVE_BUNDLE_FORMAT_V2 = "streamvault-drive-bundle-v2"
+private const val DRIVE_BUNDLE_FORMAT_V1 = "streamvault-drive-bundle-v1"
+private const val BUNDLE_MAX_BACKUP_BYTES = 16L * 1024L * 1024L
+
+/**
+ * Cheap shape check (first and last non-blank characters) replacing the old
+ * validation-only JSONObject parse; the real parse happens once, downstream.
+ */
+private fun requireJsonObjectShape(text: String) {
+    val first = text.indexOfFirst { !it.isWhitespace() }
+    val last = text.indexOfLast { !it.isWhitespace() }
+    if (first < 0 || text[first] != '{' || text[last] != '}') {
+        throw IllegalArgumentException("Drive backup is not a JSON object")
+    }
+}
+
+private fun writeDriveBundle(
+    bundleFile: File,
+    backupFile: File,
+    credentials: List<ProviderCredentials>,
+) {
+    val backupJson = backupFile.readText(Charsets.UTF_8)
+    requireJsonObjectShape(backupJson)
+    JsonWriter(bundleFile.bufferedWriter(Charsets.UTF_8)).use { writer ->
+        writer.beginObject()
+        writer.name("format").value(DRIVE_BUNDLE_FORMAT_V2)
+        writer.name("backupJson").value(backupJson)
+        writer.name("credentials").beginArray()
+        credentials.forEach { credential ->
+            writer.beginObject()
+            writer.name("serverUrl").value(credential.serverUrl)
+            writer.name("username").value(credential.username)
+            writer.name("password").value(credential.password)
+            credential.providerType?.let { writer.name("providerType").value(it.name) }
+            credential.stalkerMacAddress?.takeIf { it.isNotBlank() }?.let { writer.name("stalkerMacAddress").value(it) }
+            writer.endObject()
+        }
+        writer.endArray()
+        writer.endObject()
+    }
+}
+
+/**
+ * Parses a downloaded Drive bundle in one streaming pass, writing the embedded
+ * backup text to [backupTarget] and returning the credentials.
+ */
+private fun parseDriveBundle(bundleFile: File, backupTarget: File): List<ProviderCredentials> {
+    var format: String? = null
+    var backupWritten = false
+    var credentials: List<ProviderCredentials>? = null
+    JsonReader(bundleFile.bufferedReader(Charsets.UTF_8)).use { reader ->
+        reader.beginObject()
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "format" -> format = reader.nextString()
+                "backupJson" -> {
+                    if (reader.peek() == JsonToken.NULL) {
+                        reader.nextNull()
+                    } else {
+                        val text = reader.nextString()
+                        if (text.isNotBlank()) {
+                            requireJsonObjectShape(text)
+                            backupTarget.writeText(text, Charsets.UTF_8)
+                            backupWritten = true
+                        }
+                    }
+                }
+                "backup" -> {
+                    if (reader.peek() == JsonToken.BEGIN_OBJECT) {
+                        backupTarget.bufferedWriter(Charsets.UTF_8).use { sink ->
+                            val writer = JsonWriter(sink)
+                            copyJsonValue(reader, writer)
+                            writer.flush()
+                        }
+                        backupWritten = true
+                    } else {
+                        reader.skipValue()
+                    }
+                }
+                "credentials" -> credentials = readCredentials(reader)
+                else -> reader.skipValue()
+            }
+        }
+        reader.endObject()
+    }
+    val resolvedFormat = format
+    if (resolvedFormat != DRIVE_BUNDLE_FORMAT_V2 && resolvedFormat != DRIVE_BUNDLE_FORMAT_V1) {
+        throw IllegalArgumentException("Unsupported Drive backup bundle format")
+    }
+    if (!backupWritten) {
+        throw IllegalArgumentException("Drive backup bundle is missing backup")
+    }
+    if (backupTarget.length() > BUNDLE_MAX_BACKUP_BYTES) {
+        throw DrivePayloadTooLargeException()
+    }
+    return credentials ?: throw IllegalArgumentException("Drive backup bundle is missing credentials")
+}
+
+private fun readCredentials(reader: JsonReader): List<ProviderCredentials> {
+    val result = ArrayList<ProviderCredentials>()
+    reader.beginArray()
+    while (reader.hasNext()) {
+        if (result.size >= MAX_CREDENTIAL_COUNT) {
+            throw IllegalArgumentException("Too many provider credentials in Drive backup")
+        }
+        var serverUrl: String? = null
+        var username: String? = null
+        var password: String? = null
+        var providerType: ProviderType? = null
+        var stalkerMacAddress: String? = null
+        reader.beginObject()
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "serverUrl" -> serverUrl = reader.nextString()
+                "username" -> username = reader.nextString()
+                "password" -> password = reader.nextString()
+                // Older bundles have neither field; an unknown type from a newer build is ignored.
+                "providerType" -> providerType = reader.nextString().toProviderTypeOrNull()
+                "stalkerMacAddress" -> stalkerMacAddress = reader.nextString().takeIf { it.isNotBlank() }
+                else -> reader.skipValue()
+            }
+        }
+        reader.endObject()
+        result += ProviderCredentials(
+            serverUrl = serverUrl ?: throw IllegalArgumentException("Missing serverUrl"),
+            username = username ?: throw IllegalArgumentException("Missing username"),
+            password = password ?: throw IllegalArgumentException("Missing password"),
+            providerType = providerType,
+            stalkerMacAddress = stalkerMacAddress,
+        )
+    }
+    reader.endArray()
+    return result
+}
+
+private fun copyJsonValue(reader: JsonReader, writer: JsonWriter) {
+    when (reader.peek()) {
+        JsonToken.BEGIN_OBJECT -> {
+            reader.beginObject()
+            writer.beginObject()
+            while (reader.hasNext()) {
+                writer.name(reader.nextName())
+                copyJsonValue(reader, writer)
+            }
+            reader.endObject()
+            writer.endObject()
+        }
+        JsonToken.BEGIN_ARRAY -> {
+            reader.beginArray()
+            writer.beginArray()
+            while (reader.hasNext()) copyJsonValue(reader, writer)
+            reader.endArray()
+            writer.endArray()
+        }
+        JsonToken.STRING -> writer.value(reader.nextString())
+        JsonToken.NUMBER -> writer.value(reader.nextString().let { raw ->
+            raw.toLongOrNull() ?: raw.toDouble()
+        } as Number)
+        JsonToken.BOOLEAN -> writer.value(reader.nextBoolean())
+        JsonToken.NULL -> {
+            reader.nextNull()
+            writer.nullValue()
+        }
+        else -> reader.skipValue()
+    }
+}
+
 private class DriveHttpException(
     val statusCode: Int,
     message: String,
-) : IOException("$message: HTTP $statusCode")
+    /** Drive's `error.errors[0].reason`, when the error body carried one. */
+    val reason: String? = null,
+) : IOException("$message: HTTP $statusCode") {
+    /**
+     * 401, or a 403 that is not a rate or storage limit. Drive also answers 403 for
+     * `rateLimitExceeded`, `userRateLimitExceeded`, `dailyLimitExceeded` and
+     * `storageQuotaExceeded`; those are temporary or storage problems, and signing in
+     * again would not fix them.
+     */
+    val isAuthFailure: Boolean
+        get() = statusCode == 401 || (statusCode == 403 && reason !in NON_AUTH_403_REASONS)
+}
+
+private val NON_AUTH_403_REASONS = setOf(
+    "rateLimitExceeded",
+    "userRateLimitExceeded",
+    "dailyLimitExceeded",
+    "quotaExceeded",
+    "storageQuotaExceeded",
+)
+
+/** Builds a [DriveHttpException] carrying Drive's error reason, reading at most 8 KiB of the body. */
+private fun driveHttpException(response: okhttp3.Response, message: String): DriveHttpException {
+    val reason = try {
+        parseDriveErrorReason(response.peekBody(8 * 1024L).string())
+    } catch (_: Exception) {
+        null
+    }
+    return DriveHttpException(response.code, message, reason)
+}
+
+internal fun parseDriveErrorReason(body: String): String? = try {
+    val error = JSONObject(body).optJSONObject("error")
+    error?.optJSONArray("errors")?.optJSONObject(0)?.optString("reason")?.takeIf { it.isNotBlank() }
+        ?: error?.optJSONArray("details")?.optJSONObject(0)?.optString("reason")?.takeIf { it.isNotBlank() }
+} catch (_: Exception) {
+    null
+}
+
+private fun String.toProviderTypeOrNull(): ProviderType? =
+    ProviderType.entries.firstOrNull { it.name == this }
 
 private class DrivePayloadTooLargeException : IOException("Drive payload exceeds the maximum supported size")
 private const val MAX_CREDENTIAL_COUNT = 10_000
@@ -868,6 +1193,8 @@ private fun List<ProviderCredentials>.toJsonArray(): JSONArray = JSONArray().app
                 put("serverUrl", credential.serverUrl)
                 put("username", credential.username)
                 put("password", credential.password)
+                credential.providerType?.let { put("providerType", it.name) }
+                credential.stalkerMacAddress?.takeIf { it.isNotBlank() }?.let { put("stalkerMacAddress", it) }
             },
         )
     }
@@ -883,6 +1210,8 @@ private fun JSONArray.toProviderCredentials(): List<ProviderCredentials> {
             serverUrl = objectValue.getString("serverUrl"),
             username = objectValue.getString("username"),
             password = objectValue.getString("password"),
+            providerType = objectValue.optString("providerType").toProviderTypeOrNull(),
+            stalkerMacAddress = objectValue.optString("stalkerMacAddress").takeIf { it.isNotBlank() },
         )
     }
 }

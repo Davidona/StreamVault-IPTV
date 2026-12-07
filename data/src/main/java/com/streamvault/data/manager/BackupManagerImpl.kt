@@ -5,6 +5,7 @@ import com.streamvault.domain.model.Channel
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import com.streamvault.data.R
 import com.google.gson.Gson
 import com.google.gson.JsonElement
@@ -189,6 +190,9 @@ import com.streamvault.domain.repository.CategoryRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
@@ -254,7 +258,10 @@ class BackupManagerImpl @Inject constructor(
     private val stremioPlaybackHistoryDao: StremioPlaybackHistoryDao? = null,
     private val sportsProviderStore: SportsProviderStore? = null,
     private val liveChannelOrderRepository: LiveChannelOrderRepository? = null,
-    private val legacyCombinedIdentityMigrator: com.streamvault.data.repository.LegacyCombinedIdentityMigrator? = null
+    private val legacyCombinedIdentityMigrator: com.streamvault.data.repository.LegacyCombinedIdentityMigrator? = null,
+    // Backup export/import must outlive the screen that started it (SET-11). When absent (unit
+    // tests) the work simply runs in the caller's coroutine.
+    private val applicationScope: CoroutineScope? = null
 ) : BackupManager {
 
     internal suspend fun automaticSyncPreferenceBackup(providerEntities: List<ProviderEntity>): Map<String, String> {
@@ -422,10 +429,34 @@ class BackupManagerImpl @Inject constructor(
     private val backupOperationMutex = Mutex()
 
     override suspend fun exportConfig(uriString: String, plan: BackupExportPlan): Result<Unit> =
-        backupOperationMutex.withLock { exportConfigLocked(uriString, plan) }
+        runDetachedFromCaller { backupOperationMutex.withLock { exportConfigLocked(uriString, plan) } }
+
+    /**
+     * Runs [block] in the application scope so that leaving the screen (clearing its ViewModel)
+     * cannot abort a restore or export halfway through. The mutex is taken inside [block] so a
+     * cancelled caller can never release it while the detached work is still running.
+     */
+    private suspend fun <T> runDetachedFromCaller(block: suspend () -> T): T {
+        val scope = applicationScope ?: return block()
+        return scope.async { block() }.await()
+    }
+
+    private fun deleteBackupTarget(uriString: String) {
+        if (uriString.isFileUriString()) {
+            runCatching { uriString.toFileUriTarget()?.delete() }
+        } else {
+            // Best effort: a failed SAF export must not leave a truncated file behind.
+            try {
+                DocumentsContract.deleteDocument(context.contentResolver, Uri.parse(uriString))
+            } catch (_: Exception) {
+                // Not every provider supports deletion; nothing more can be done.
+            }
+        }
+    }
 
     private suspend fun exportConfigLocked(uriString: String, plan: BackupExportPlan): Result<Unit> = withContext(Dispatchers.IO) {
         require(plan.hasSections)
+        var outputOpened = false
         try {
             legacyCombinedIdentityMigrator?.migrate()
             val needsProviders = plan.exportPreferences || plan.exportProviders || plan.exportSavedLibrary ||
@@ -994,6 +1025,7 @@ class BackupManagerImpl @Inject constructor(
             // its own importer must reject.
             val outputStream = openBackupOutputStream(uriString)
                 ?: return@withContext com.streamvault.domain.model.Result.error("Failed to open output stream")
+            outputOpened = true
             try {
                 BoundedOutputStream(outputStream, MAX_BACKUP_BYTES).use { boundedOutput ->
                     OutputStreamWriter(boundedOutput, Charsets.UTF_8).use { writer ->
@@ -1001,7 +1033,7 @@ class BackupManagerImpl @Inject constructor(
                     }
                 }
             } catch (tooLarge: BackupOutputTooLargeException) {
-                deleteFileUriTarget(uriString)
+                deleteBackupTarget(uriString)
                 return@withContext com.streamvault.domain.model.Result.error(
                     "Backup exceeds the maximum supported size of $MAX_BACKUP_BYTES bytes",
                     tooLarge
@@ -1009,8 +1041,18 @@ class BackupManagerImpl @Inject constructor(
             }
 
             com.streamvault.domain.model.Result.success(Unit)
+        } catch (cancelled: CancellationException) {
+            if (outputOpened) withContext(NonCancellable) { deleteBackupTarget(uriString) }
+            throw cancelled
         } catch (e: Exception) {
+            if (outputOpened) deleteBackupTarget(uriString)
             com.streamvault.domain.model.Result.error("Failed to export backup: ${e.message}", e)
+        } catch (oom: OutOfMemoryError) {
+            if (outputOpened) deleteBackupTarget(uriString)
+            com.streamvault.domain.model.Result.error(
+                BackupImportIssue.FAILED.englishMessage,
+                BackupImportException(BackupImportIssue.FAILED, cause = oom)
+            )
         }
     }
 
@@ -1247,6 +1289,8 @@ class BackupManagerImpl @Inject constructor(
             throw cancelled
         } catch (e: Exception) {
             Result.error("Failed to inspect backup: ${e.message}", e)
+        } catch (oom: OutOfMemoryError) {
+            Result.error(BackupImportIssue.FAILED.englishMessage, BackupImportException(BackupImportIssue.FAILED, cause = oom))
         }
     }
 
@@ -1254,7 +1298,7 @@ class BackupManagerImpl @Inject constructor(
         uriString: String,
         plan: BackupImportPlan
     ): com.streamvault.domain.model.Result<BackupImportResult> =
-        backupOperationMutex.withLock { importConfigLocked(uriString, plan) }
+        runDetachedFromCaller { backupOperationMutex.withLock { importConfigLocked(uriString, plan) } }
 
     private suspend fun importConfigLocked(
         uriString: String,
@@ -1281,7 +1325,10 @@ class BackupManagerImpl @Inject constructor(
             var checkpoint = loadOrCreateCheckpoint(restoreKey)
             // The ledger never moves the checkpoint past WAITING_FOR_SYNC, so a restore whose
             // deferred items were all applied (or dismissed) later is also a finished attempt.
-            val previousAttemptFinished = checkpoint.state == RESTORE_STATE_COMPLETE || (
+            // A PARTIAL attempt is also finished (SET-24): re-importing explicitly must redo the Room
+            // section instead of skipping it and still reporting it as imported.
+            val previousAttemptFinished = checkpoint.state == RESTORE_STATE_COMPLETE ||
+                checkpoint.state == RESTORE_STATE_PARTIAL || (
                 checkpoint.state == RESTORE_STATE_WAITING_FOR_SYNC &&
                     backupRestoreLedgerDao?.getJob(restoreKey)?.status == RESTORE_STATE_COMPLETE
                 )
@@ -1295,6 +1342,18 @@ class BackupManagerImpl @Inject constructor(
                 // in between safe: the checkpoint is still finished and the next import repeats this.
                 backupRestoreLedgerDao?.resetJobForNewAttempt(restoreKey, System.currentTimeMillis())
                 checkpoint = checkpoint.reopenForExplicitReplay()
+            }
+            // SET-14: the pre-import preference snapshot is only valid while an attempt is still
+            // running, i.e. the previous process died mid-way. Once an attempt reached any terminal
+            // state its snapshot is stale: restoring it would revert settings the user changed since.
+            val priorAttemptCrashed = !previousAttemptFinished && checkpoint.state == RESTORE_STATE_RUNNING
+            if (!priorAttemptCrashed && (checkpoint.state != RESTORE_STATE_RUNNING || checkpoint.preferenceSnapshotJson != null)) {
+                checkpoint = checkpoint.copy(
+                    state = RESTORE_STATE_RUNNING,
+                    preferenceSnapshotJson = null,
+                    lastError = null,
+                    updatedAt = System.currentTimeMillis()
+                ).persist(clearPreferenceSnapshot = true)
             }
 
             var storedProviders = loadStoredProviders()
@@ -1317,6 +1376,9 @@ class BackupManagerImpl @Inject constructor(
                         plan = plan,
                         initialStoredProviders = storedProviders
                     )
+                } catch (cancelled: CancellationException) {
+                    // The Room section is transactional, so nothing was committed; the checkpoint stays RUNNING.
+                    throw cancelled
                 } catch (error: Exception) {
                     checkpoint = checkpoint.copy(
                         state = RESTORE_STATE_FAILED_BEFORE_COMMIT,
@@ -1346,6 +1408,22 @@ class BackupManagerImpl @Inject constructor(
                 skippedSections += skippedRoomSections(backupData, plan)
             }
 
+            // SET-15: bundled (Drive) credentials are applied as soon as the providers exist, even if a
+            // later section fails and the overall outcome ends up PARTIAL.
+            var unmatchedCredentialCount = 0
+            if (plan.importProviders && plan.providerCredentials.isNotEmpty()) {
+                try {
+                    val applied = applyBundledCredentials(plan.providerCredentials)
+                    unmatchedCredentialCount = applied.unmatched
+                    storedProviders = loadStoredProviders()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    unmatchedCredentialCount = plan.providerCredentials.size
+                    failedSections += BackupSections.failure(BackupSection.PROVIDERS, BackupFailureReason.RESTORE_FAILED, error.message)
+                }
+            }
+
             if (backupData.sportsProviders != null) {
                 if (plan.importProviders) {
                     try {
@@ -1356,6 +1434,8 @@ class BackupManagerImpl @Inject constructor(
                         )
                         importedSections += BackupSection.PROVIDERS.english
                         skippedSections.remove(BackupSection.PROVIDERS.english)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
                     } catch (_: Exception) {
                         restoreSportsSourceReferences = false
                         failedSections += BackupSection.PROVIDERS.english
@@ -1373,12 +1453,14 @@ class BackupManagerImpl @Inject constructor(
                     preferences == null && portablePreferences == null -> skippedSections += BackupSection.PREFERENCES.english
                     checkpoint.preferencesComplete -> importedSections += BackupSection.PREFERENCES.english
                     else -> try {
+                        // Only a crashed attempt may have left DataStore half-written; restore its
+                        // durable pre-import snapshot first. A finished attempt took no such risk.
+                        val snapshotToRestore = checkpoint.preferenceSnapshotJson.takeIf { priorAttemptCrashed }
                         checkpoint = checkpoint.ensurePreferenceSnapshot()
-                        checkpoint.preferenceSnapshotJson?.let { snapshotJson ->
-                            val snapshot = gson.fromJson<Map<String, String>>(snapshotJson, MAP_STRING_STRING_TYPE)
-                            // An incomplete checkpoint may be the result of process death between
-                            // DataStore writes. Restore the durable pre-import snapshot first.
-                            restoreCheckpointPreferenceSnapshot(snapshot)
+                        snapshotToRestore?.let { snapshotJson ->
+                            restoreCheckpointPreferenceSnapshot(
+                                gson.fromJson<Map<String, String>>(snapshotJson, MAP_STRING_STRING_TYPE)
+                            )
                         }
                         preferences?.let {
                             restorePreferences(
@@ -1428,6 +1510,10 @@ class BackupManagerImpl @Inject constructor(
                                 (backupData.multiViewPresets != null || backupData.portableMultiViewPresets != null)
                         ))
                         importedSections += BackupSection.PREFERENCES.english
+                    } catch (cancelled: CancellationException) {
+                        // Never leave half-written preferences behind; the rollback itself is non-cancellable.
+                        runCatchingPreferenceRollback(checkpoint)
+                        throw cancelled
                     } catch (error: Exception) {
                         val suffix = if (checkpoint.preferenceSnapshotJson == null) {
                             "; no rollback snapshot was available"
@@ -1473,6 +1559,9 @@ class BackupManagerImpl @Inject constructor(
                             failedSections += BackupSections.failure(BackupSection.SPLIT_SCREEN_PRESETS, BackupFailureReason.UNRESOLVED, portableUnresolved.size)
                         }
                         importedSections += BackupSection.SPLIT_SCREEN_PRESETS.english
+                    } catch (cancelled: CancellationException) {
+                        runCatchingPresetRollback(checkpoint)
+                        throw cancelled
                     } catch (error: Exception) {
                         val suffix = if (checkpoint.preferenceSnapshotJson == null) {
                             "; no rollback snapshot was available"
@@ -1502,6 +1591,8 @@ class BackupManagerImpl @Inject constructor(
                             conflictStrategy = plan.conflictStrategy,
                             recordingManager = recordingManager
                         )
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
                     } catch (error: Exception) {
                         failedSections += BackupSections.failure(BackupSection.RECORDING_SCHEDULES, BackupFailureReason.RESTORE_FAILED, error.message)
                         null
@@ -1545,6 +1636,8 @@ class BackupManagerImpl @Inject constructor(
                         is Result.Error -> failedSections.add(BackupSections.failure(BackupSection.RECORDING_STORAGE_SETTINGS, BackupFailureReason.RESTORE_FAILED, result.message))
                         Result.Loading -> failedSections.add(BackupSections.failure(BackupSection.RECORDING_STORAGE_SETTINGS, BackupFailureReason.NOT_COMPLETED))
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (error: Exception) {
                     failedSections.add(BackupSections.failure(BackupSection.RECORDING_STORAGE_SETTINGS, BackupFailureReason.RESTORE_FAILED, error.message))
                 }
@@ -1596,7 +1689,8 @@ class BackupManagerImpl @Inject constructor(
                     restoreJobId = queuedRestore?.jobId,
                     pendingCount = queuedRestore?.pendingCount ?: 0,
                     unresolvedCount = queuedRestore?.unresolvedCount ?: 0,
-                    affectedProviders = queuedRestore?.affectedProviders.orEmpty()
+                    affectedProviders = queuedRestore?.affectedProviders.orEmpty(),
+                    unmatchedCredentialCount = unmatchedCredentialCount
                 )
             )
         } catch (cancelled: CancellationException) {
@@ -1604,6 +1698,9 @@ class BackupManagerImpl @Inject constructor(
         } catch (e: Exception) {
             android.util.Log.e("BackupManager", "Backup import failed", e)
             com.streamvault.domain.model.Result.error("Failed to import backup: ${e.message}", e)
+        } catch (oom: OutOfMemoryError) {
+            android.util.Log.e("BackupManager", "Backup import ran out of memory")
+            com.streamvault.domain.model.Result.error(BackupImportIssue.FAILED.englishMessage, BackupImportException(BackupImportIssue.FAILED, cause = oom))
         }
     }
 
@@ -1674,30 +1771,35 @@ class BackupManagerImpl @Inject constructor(
         return copy(preferenceSnapshotJson = snapshot, updatedAt = System.currentTimeMillis())
     }
 
+    // Rollbacks run non-cancellable: they are most needed exactly when the caller was cancelled.
     private suspend fun runCatchingPreferenceRollback(
         checkpoint: BackupRestoreCheckpointEntity
-    ): Exception? = try {
-        checkpoint.preferenceSnapshotJson?.let { snapshotJson ->
-            restoreCheckpointPreferenceSnapshot(
-                gson.fromJson<Map<String, String>>(snapshotJson, MAP_STRING_STRING_TYPE)
-            )
+    ): Exception? = withContext(NonCancellable) {
+        try {
+            checkpoint.preferenceSnapshotJson?.let { snapshotJson ->
+                restoreCheckpointPreferenceSnapshot(
+                    gson.fromJson<Map<String, String>>(snapshotJson, MAP_STRING_STRING_TYPE)
+                )
+            }
+            null
+        } catch (error: Exception) {
+            error
         }
-        null
-    } catch (error: Exception) {
-        error
     }
 
     private suspend fun runCatchingPresetRollback(
         checkpoint: BackupRestoreCheckpointEntity
-    ): Exception? = try {
-        checkpoint.preferenceSnapshotJson?.let { snapshotJson ->
-            restoreCheckpointMultiViewPresets(
-                gson.fromJson<Map<String, String>>(snapshotJson, MAP_STRING_STRING_TYPE)
-            )
+    ): Exception? = withContext(NonCancellable) {
+        try {
+            checkpoint.preferenceSnapshotJson?.let { snapshotJson ->
+                restoreCheckpointMultiViewPresets(
+                    gson.fromJson<Map<String, String>>(snapshotJson, MAP_STRING_STRING_TYPE)
+                )
+            }
+            null
+        } catch (error: Exception) {
+            error
         }
-        null
-    } catch (error: Exception) {
-        error
     }
 
     private fun buildRestoreKey(backupData: BackupData, plan: BackupImportPlan): String {
@@ -1732,24 +1834,46 @@ class BackupManagerImpl @Inject constructor(
             backupData.portablePlaybackHistory != null ||
             backupData.stremioPlaybackHistory != null
 
-    private data class ParsedBackup(
+    private class ParsedBackup(
         val data: BackupData,
-        val rawJson: ByteArray,
-    )
+        rawJson: ByteArray?,
+        val rawLength: Int,
+    ) {
+        var rawJson: ByteArray? = rawJson
+            private set
+
+        /** Drops the (up to 16 MiB) raw buffer as soon as the checksum has been verified. */
+        fun releaseRaw() {
+            rawJson = null
+        }
+    }
+
+    private class ExposedByteArrayOutputStream(initialSize: Int) : ByteArrayOutputStream(initialSize) {
+        fun buffer(): ByteArray = buf
+        fun length(): Int = count
+    }
 
     private fun verifyChecksum(parsedBackup: ParsedBackup): Boolean {
         val backupData = parsedBackup.data
         val storedChecksum = backupData.checksum ?: return true // no checksum = legacy backup, skip verification
         val dataWithoutChecksum = backupData.copy(checksum = null)
 
-        return if (storedChecksum.startsWith(SHA256_PREFIX)) {
-            // Prefer the exact exported bytes. Release builds previously let R8 rename
-            // reflected DTO fields, so parsing and serializing the object again could
-            // change its wire representation even though the file itself was intact.
-            buildRawSha256Checksum(parsedBackup.rawJson) == storedChecksum ||
-                buildSha256Checksum(dataWithoutChecksum) == storedChecksum
-        } else {
-            verifyLegacyCrc32Checksum(dataWithoutChecksum, storedChecksum)
+        return try {
+            if (storedChecksum.startsWith(SHA256_PREFIX)) {
+                // Prefer the exact exported bytes. Release builds previously let R8 rename
+                // reflected DTO fields, so parsing and serializing the object again could
+                // change its wire representation even though the file itself was intact.
+                val raw = parsedBackup.rawJson
+                val rawMatches = raw != null &&
+                    buildRawSha256Checksum(raw, parsedBackup.rawLength) == storedChecksum
+                parsedBackup.releaseRaw()
+                rawMatches || buildSha256Checksum(dataWithoutChecksum) == storedChecksum
+            } else {
+                parsedBackup.releaseRaw()
+                verifyLegacyCrc32Checksum(dataWithoutChecksum, storedChecksum)
+            }
+        } finally {
+            parsedBackup.releaseRaw()
         }
     }
 
@@ -1761,17 +1885,36 @@ class BackupManagerImpl @Inject constructor(
         return SHA256_PREFIX + digest.digest().joinToString(separator = "") { "%02x".format(it) }
     }
 
-    private fun buildRawSha256Checksum(rawJson: ByteArray): String? {
-        val json = rawJson.toString(Charsets.UTF_8)
-        val match = RAW_CHECKSUM_FIELD_PATTERN.find(json) ?: return null
-        var prefix = json.substring(0, match.range.first)
-        val suffix = json.substring(match.range.last + 1)
-        if (!match.value.endsWith(",") && prefix.endsWith(',')) {
-            prefix = prefix.dropLast(1)
+    /**
+     * Hash of the exported bytes with the top-level checksum field removed, computed without
+     * building a second full-size copy of the document: the digest is fed the bytes before and
+     * after the field directly. The field is written right after "version", so it is located by
+     * scanning only the head of the file as ISO-8859-1 (one char per byte, so char offsets are
+     * byte offsets and the ASCII pattern cannot match inside a multi-byte sequence).
+     */
+    private fun buildRawSha256Checksum(rawJson: ByteArray, length: Int = rawJson.size): String? {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val headLength = minOf(length, RAW_CHECKSUM_HEAD_BYTES)
+        val head = String(rawJson, 0, headLength, Charsets.ISO_8859_1)
+        val headMatch = RAW_CHECKSUM_FIELD_PATTERN.find(head)
+            ?.takeIf { headLength == length || it.range.last < headLength - 2 }
+        if (headMatch != null) {
+            val start = headMatch.range.first
+            val end = headMatch.range.last + 1
+            val dropComma = !headMatch.value.endsWith(",") && start > 0 && rawJson[start - 1] == ','.code.toByte()
+            digest.update(rawJson, 0, if (dropComma) start - 1 else start)
+            digest.update(rawJson, end, length - end)
+        } else {
+            if (headLength == length) return null
+            // The field is not within the head (unusual layout): decode the whole document once.
+            val json = String(rawJson, 0, length, Charsets.UTF_8)
+            val match = RAW_CHECKSUM_FIELD_PATTERN.find(json) ?: return null
+            var prefixEnd = match.range.first
+            if (!match.value.endsWith(",") && prefixEnd > 0 && json[prefixEnd - 1] == ',') prefixEnd--
+            digest.update(json.substring(0, prefixEnd).toByteArray(Charsets.UTF_8))
+            digest.update(json.substring(match.range.last + 1).toByteArray(Charsets.UTF_8))
         }
-        val payload = (prefix + suffix).toByteArray(Charsets.UTF_8)
-        val digest = MessageDigest.getInstance("SHA-256").digest(payload)
-        return SHA256_PREFIX + digest.joinToString(separator = "") { "%02x".format(it) }
+        return SHA256_PREFIX + digest.digest().joinToString(separator = "") { "%02x".format(it) }
     }
 
     private fun verifyLegacyCrc32Checksum(backupData: BackupData, checksum: String): Boolean {
@@ -1939,10 +2082,12 @@ class BackupManagerImpl @Inject constructor(
     }
 
     private fun readBackupData(uriString: String): ParsedBackup? {
-        val rawJson = openBackupInputStream(uriString)?.use(::readBoundedBytes) ?: return null
+        val rawBuffer = openBackupInputStream(uriString)?.use(::readBoundedBytes) ?: return null
+        val rawJson = rawBuffer.buffer()
+        val rawLength = rawBuffer.length()
         val data = try {
             AdmissionCheckingReader(
-                InputStreamReader(ByteArrayInputStream(rawJson), Charsets.UTF_8),
+                InputStreamReader(ByteArrayInputStream(rawJson, 0, rawLength), Charsets.UTF_8),
                 MAX_JSON_DEPTH,
                 MAX_FIELD_CHARS
             ).use { admissionReader ->
@@ -1967,11 +2112,11 @@ class BackupManagerImpl @Inject constructor(
             }
             throw error
         }
-        return ParsedBackup(data = data, rawJson = rawJson)
+        return ParsedBackup(data = data, rawJson = rawJson, rawLength = rawLength)
     }
 
-    private fun readBoundedBytes(input: java.io.InputStream): ByteArray {
-        val output = ByteArrayOutputStream()
+    private fun readBoundedBytes(input: java.io.InputStream): ExposedByteArrayOutputStream {
+        val output = ExposedByteArrayOutputStream(DEFAULT_BUFFER_SIZE * 4)
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var total = 0L
         while (true) {
@@ -1986,7 +2131,7 @@ class BackupManagerImpl @Inject constructor(
             }
             output.write(buffer, 0, read)
         }
-        return output.toByteArray()
+        return output
     }
 
     private fun readBackupData(reader: JsonReader): BackupData {
@@ -3559,7 +3704,7 @@ class BackupManagerImpl @Inject constructor(
             error("Durable backup restore storage is unavailable")
         }
         val now = System.currentTimeMillis()
-        val items = pendingPayloads.map { (section, payload) ->
+        val items = pendingPayloads.mapNotNull { (section, payload) ->
             val reference = when (payload) {
                 is PortableFavoriteBackup -> payload.content
                 is PortableCustomGroupBackup -> null
@@ -3585,7 +3730,7 @@ class BackupManagerImpl @Inject constructor(
                 is PortableCategoryReference -> payload.provider
                 is ScheduledRecordingBackup -> payload.channel?.provider
                 is ReplaceScopePayload -> payload.provider
-                else -> checkNotNull(contentReference).provider
+                else -> (contentReference ?: return@mapNotNull null).provider
             }
             val providerKey = providerReference?.stableIdentityKey() ?: GLOBAL_RESTORE_PROVIDER_KEY
             val stableKey = when (payload) {
@@ -3603,8 +3748,11 @@ class BackupManagerImpl @Inject constructor(
                 is ScheduledRecordingBackup -> "$providerKey|recording:${payload.recurringRuleId ?: "${payload.scheduledStartMs}:${payload.channel?.remoteContentId}"}"
                 is ReplaceScopePayload -> "$providerKey|scope:${payload.targetSection}:${payload.contentType?.name.orEmpty()}"
                 // Episode ids are only unique within their series, so the parent is part of the key.
-                else -> "$providerKey|${contentReference!!.contentType.name}:${contentReference.remoteContentId}" +
-                    contentReference.parentRemoteContentId?.takeIf(String::isNotBlank)?.let { "|parent:$it" }.orEmpty()
+                else -> {
+                    val ref = contentReference ?: return@mapNotNull null
+                    "$providerKey|${ref.contentType.name}:${ref.remoteContentId}" +
+                        ref.parentRemoteContentId?.takeIf(String::isNotBlank)?.let { "|parent:$it" }.orEmpty()
+                }
             }
             BackupRestoreItemEntity(
                 jobId = restoreKey,
@@ -4167,7 +4315,9 @@ class BackupManagerImpl @Inject constructor(
             val credentials = providerCredentials.orEmpty().firstOrNull { credential ->
                 normalizeProviderServerUrl(credential.serverUrl) == normalizeProviderServerUrl(provider.serverUrl) &&
                     credential.username.trim() == provider.username.trim() &&
-                    (credential.providerType == null || credential.providerType == provider.type)
+                    (credential.providerType == null || credential.providerType == provider.type) &&
+                    (credential.stalkerMacAddress.isNullOrBlank() ||
+                        credential.stalkerMacAddress.equals(provider.stalkerMacAddress, ignoreCase = true))
             }
             if (credentials == null || provider.password.isNotBlank()) {
                 provider
@@ -4176,12 +4326,6 @@ class BackupManagerImpl @Inject constructor(
             }
         }
         return copy(providers = hydratedProviders)
-    }
-
-    private fun deleteFileUriTarget(uriString: String) {
-        if (uriString.isFileUriString()) {
-            uriString.toFileUriTarget()?.delete()
-        }
     }
 
     // An explicitly empty section is intentional; an absent section was not exported.
@@ -6919,6 +7063,57 @@ class BackupManagerImpl @Inject constructor(
         val unresolvedReferences: List<String>
     )
 
+    private class BundledCredentialResult(val applied: Int, val unmatched: Int)
+
+    /**
+     * Writes bundled passwords into the stored providers. A credential matches on normalized server
+     * URL + username and, when present, provider type and Stalker MAC. When the credential carries
+     * neither, every provider with the same server and user receives it (same account) instead of
+     * an arbitrary first duplicate.
+     */
+    private suspend fun applyBundledCredentials(credentials: List<ProviderCredentials>): BundledCredentialResult {
+        val stored = loadStoredProviders()
+        var applied = 0
+        var unmatched = 0
+        credentials.forEach { credential ->
+            if (credential.password.isBlank()) return@forEach
+            val targets = stored.filter { provider ->
+                provider.type != ProviderType.M3U &&
+                    normalizeProviderServerUrl(provider.serverUrl) == normalizeProviderServerUrl(credential.serverUrl) &&
+                    provider.username.trim() == credential.username.trim() &&
+                    (credential.providerType == null || credential.providerType == provider.type) &&
+                    (credential.stalkerMacAddress.isNullOrBlank() ||
+                        credential.stalkerMacAddress.equals(provider.stalkerMacAddress, ignoreCase = true))
+            }
+            var committedAny = false
+            targets.forEach { provider ->
+                if (persistProviderPassword(provider, credential.password)) committedAny = true
+            }
+            if (committedAny) applied++ else unmatched++
+        }
+        return BundledCredentialResult(applied, unmatched)
+    }
+
+    private suspend fun persistProviderPassword(provider: Provider, password: String): Boolean {
+        val snapshotDao = providerSnapshotDao ?: return false
+        val configurationCodec = providerConfigurationCodec ?: return false
+        val configuration = provider.copy(password = password).toTypedConfiguration()
+        val nextGeneration = (snapshotDao.getConfig(provider.id)?.configurationGeneration ?: 0L) + 1L
+        return snapshotDao.commitConfiguration(
+            ProviderConfigEntity(
+                providerId = provider.id,
+                type = configuration.type,
+                schemaVersion = configuration.schemaVersion,
+                configurationGeneration = nextGeneration,
+                identityKey = configurationCodec.identityKey(configuration),
+                encryptedConfigJson = configurationCodec.encode(configuration),
+                guideSourcePolicy = configuration.guidePolicy(),
+                channelLogoSourcePolicy = configuration.logoPolicy(),
+                updatedAt = System.currentTimeMillis()
+            )
+        )
+    }
+
     private suspend fun loadStoredProviders(): List<Provider> = providerDao.getAllSync().mapNotNull { entity ->
         providerSnapshotRepository?.getSnapshot(entity.id)?.toLegacyProvider()
     }
@@ -7684,6 +7879,7 @@ private fun Provider.toBackupCredentials(): ProviderCredentials? {
         username = username,
         password = password,
         providerType = type,
+        stalkerMacAddress = stalkerMacAddress.takeIf { it.isNotBlank() },
     )
 }
 
@@ -7712,6 +7908,7 @@ private fun Iterable<Provider>.findMatchingProvider(
 }
 
 private const val SHA256_PREFIX = "sha256:"
+private const val RAW_CHECKSUM_HEAD_BYTES = 64 * 1024
 private val RAW_CHECKSUM_FIELD_PATTERN = Regex("\\\"checksum\\\"\\s*:\\s*\\\"[^\\\"]*\\\"\\s*,?")
 
     private fun com.streamvault.domain.model.ProviderConfiguration.toBackupSnapshot(
@@ -7958,19 +8155,59 @@ private val PLAYBACK_QUALITY_PREFERENCE_ENTITY_LIST_TYPE: Type =
  * Gson stores unknown enum constants as null even in non-null Kotlin fields. Detect an
  * enum field that is null although the JSON carried a value for it.
  */
-internal fun hasUnknownEnumValue(item: Any, element: JsonElement): Boolean {
-    if (!element.isJsonObject) return false
+internal fun hasUnknownEnumValue(item: Any, element: JsonElement): Boolean =
+    hasUnknownEnumValue(item, element, 0)
+
+private const val MAX_ENUM_CHECK_DEPTH = 24
+
+// Nested objects and collections are walked too: an unknown constant deep inside (for example a
+// new ContentType in a favorite's content reference) is also read as null by Gson (SET-13).
+private fun hasUnknownEnumValue(item: Any?, element: JsonElement?, depth: Int): Boolean {
+    if (item == null || element == null || element.isJsonNull || depth > MAX_ENUM_CHECK_DEPTH) return false
+    when (item) {
+        is Collection<*> -> {
+            if (!element.isJsonArray) return false
+            val array = element.asJsonArray
+            val iterator = item.iterator()
+            for (index in 0 until array.size()) {
+                if (!iterator.hasNext()) break
+                val value = iterator.next()
+                val child = array[index]
+                if (child.isJsonNull) continue
+                if (value == null || hasUnknownEnumValue(value, child, depth + 1)) return true
+            }
+            return false
+        }
+        is Map<*, *> -> {
+            if (!element.isJsonObject) return false
+            val json = element.asJsonObject
+            for ((key, value) in item) {
+                val child = json.get(key?.toString() ?: continue)
+                if (child == null || child.isJsonNull) continue
+                if (value == null || hasUnknownEnumValue(value, child, depth + 1)) return true
+            }
+            return false
+        }
+        is Enum<*>, is CharSequence, is Number, is Boolean -> return false
+    }
+    if (!element.isJsonObject || !item.javaClass.name.startsWith("com.streamvault.")) return false
     val json = element.asJsonObject
     var cls: Class<*>? = item.javaClass
     while (cls != null && cls != Any::class.java) {
         for (field in cls.declaredFields) {
-            if (!field.type.isEnum || java.lang.reflect.Modifier.isStatic(field.modifiers)) continue
+            val modifiers = field.modifiers
+            if (java.lang.reflect.Modifier.isStatic(modifiers) || java.lang.reflect.Modifier.isTransient(modifiers)) continue
             val name = field.getAnnotation(com.google.gson.annotations.SerializedName::class.java)?.value
                 ?: field.name
             val raw = json.get(name)
             if (raw == null || raw.isJsonNull) continue
             field.isAccessible = true
-            if (field.get(item) == null) return true
+            val value = field.get(item)
+            if (field.type.isEnum) {
+                if (value == null) return true
+            } else if (hasUnknownEnumValue(value, raw, depth + 1)) {
+                return true
+            }
         }
         cls = cls.superclass
     }

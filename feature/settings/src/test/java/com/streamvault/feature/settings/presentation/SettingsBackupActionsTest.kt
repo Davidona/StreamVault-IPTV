@@ -236,6 +236,46 @@ class SettingsBackupActionsTest {
         assertThat(onSuccessCalled).isFalse()
     }
 
+    private fun driveCredentials() = listOf(
+        com.streamvault.domain.manager.ProviderCredentials(serverUrl = "https://example.com", username = "alice", password = "secret")
+    )
+
+    @Test
+    fun partialImport_passesDriveCredentialsInPlanAndKeepsThemForRetry() = runTest(StandardTestDispatcher()) {
+        val credentials = driveCredentials()
+        val uiState = MutableStateFlow(
+            SettingsUiState(pendingBackupUri = "content://backup", pendingDriveCredentials = credentials)
+        )
+        val actions = SettingsBackupActions(exportBackup, importBackup, uiState, appContext = fakeSettingsContext())
+        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(
+            ImportBackupResult.Success(BackupImportResult(outcome = BackupRestoreOutcome.PARTIAL, failedSections = listOf("Preferences: x")))
+        )
+
+        actions.confirmBackupImport(this)
+        advanceUntilIdle()
+
+        val command = org.mockito.kotlin.argumentCaptor<com.streamvault.domain.usecase.ImportBackupCommand>()
+        org.mockito.kotlin.verify(importBackup).confirm(command.capture())
+        assertThat(command.firstValue.plan.providerCredentials).isEqualTo(credentials)
+        assertThat(uiState.value.pendingDriveCredentials).isEqualTo(credentials)
+    }
+
+    @Test
+    fun completeImport_dropsDriveCredentialsFromUiState() = runTest(StandardTestDispatcher()) {
+        val uiState = MutableStateFlow(
+            SettingsUiState(pendingBackupUri = "content://backup", pendingDriveCredentials = driveCredentials())
+        )
+        val actions = SettingsBackupActions(exportBackup, importBackup, uiState, appContext = fakeSettingsContext())
+        whenever(importBackup.confirm(org.mockito.kotlin.any())).thenReturn(
+            ImportBackupResult.Success(BackupImportResult(outcome = BackupRestoreOutcome.COMPLETE))
+        )
+
+        actions.confirmBackupImport(this)
+        advanceUntilIdle()
+
+        assertThat(uiState.value.pendingDriveCredentials).isNull()
+    }
+
     @Test
     fun completeImport_clearsSourceAndRunsFollowUp() = runTest(StandardTestDispatcher()) {
         val uiState = MutableStateFlow(

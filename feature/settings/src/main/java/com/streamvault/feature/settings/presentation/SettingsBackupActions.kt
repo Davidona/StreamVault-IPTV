@@ -204,7 +204,12 @@ class SettingsBackupActions(
                 return@update state.copy(userMessage = appContext.getString(R.string.settings_msg_import_select_section))
             }
             capturedUri = state.pendingBackupUri
-            capturedPlan = plan.copy(parentalVerified = parentalVerified)
+            // Drive credentials travel with the plan and are applied inside the import whenever the
+            // providers were committed, even when the overall outcome is PARTIAL.
+            capturedPlan = plan.copy(
+                parentalVerified = parentalVerified,
+                providerCredentials = state.pendingDriveCredentials.orEmpty()
+            )
             offerProviderSync = plan.importProviders && (state.backupPreview?.providerCount ?: 0) > 0
             state.copy(isImportingBackup = true)
         }
@@ -242,6 +247,9 @@ class SettingsBackupActions(
                     backupPreview = if (completed) null else state.backupPreview,
                     pendingBackupUri = if (completed) null else state.pendingBackupUri,
                     backupImportPlan = if (completed) BackupImportPlan() else state.backupImportPlan,
+                    // Cleartext passwords are dropped as soon as the restore finished; they are kept
+                    // after a partial/failed outcome only so a retry can apply them again.
+                    pendingDriveCredentials = if (completed) null else state.pendingDriveCredentials,
                     pendingRestoreJobId = importResult?.restoreJobId,
                     pendingRestoreProviders = syncableProviders,
                     selectedRestoreProviderIndices = emptySet()

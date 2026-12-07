@@ -554,7 +554,14 @@ data class BackupImportPlan(
      * so it is neither serialized into restore keys nor persisted: a resumed restore fails safe.
      */
     @Transient
-    val parentalVerified: Boolean = false
+    val parentalVerified: Boolean = false,
+    /**
+     * Cleartext provider credentials that travelled next to the backup (Google Drive bundle).
+     * They are applied inside the import whenever the Providers section was committed, whatever
+     * the overall outcome. Transient so they are never serialized into restore keys or persisted.
+     */
+    @Transient
+    val providerCredentials: List<ProviderCredentials> = emptyList()
 )
 
 data class BackupExportPlan(
@@ -630,7 +637,9 @@ data class BackupImportResult(
     val restoreJobId: String? = null,
     val pendingCount: Int = 0,
     val unresolvedCount: Int = 0,
-    val affectedProviders: List<BackupProviderReference> = emptyList()
+    val affectedProviders: List<BackupProviderReference> = emptyList(),
+    /** Bundled credentials that matched no restored provider (their passwords were not applied). */
+    val unmatchedCredentialCount: Int = 0
 )
 
 interface BackupManager {
@@ -660,6 +669,8 @@ data class BackupRestoreProviderStatus(
     val pendingCount: Int = 0,
     val unresolvedCount: Int = 0,
     val failedCount: Int = 0,
+    /** Items given up on after the retry cap or a Replace deadline; they are not retried. */
+    val abandonedCount: Int = 0,
     val items: List<BackupRestoreItemStatus> = emptyList()
 )
 
