@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +22,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.VisualTransformation
+import com.streamvault.core.ui.design.AppPalette
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 
@@ -35,12 +42,18 @@ fun TvOutlinedTextField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
+    readOnly: Boolean = false,
     singleLine: Boolean = false,
     minLines: Int = 1,
     maxLines: Int = Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    supportingText: @Composable (() -> Unit)? = null,
+    textStyle: TextStyle = LocalTextStyle.current,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    isError: Boolean = false,
     colors: @Composable (containerFocused: Boolean) -> TextFieldColors,
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -91,11 +104,16 @@ fun TvOutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             label = label,
+            placeholder = placeholder,
+            supportingText = supportingText,
             singleLine = singleLine,
             minLines = minLines,
             maxLines = maxLines,
             enabled = enabled,
-            readOnly = isTelevisionDevice && !acceptsInput,
+            isError = isError,
+            textStyle = textStyle,
+            visualTransformation = visualTransformation,
+            readOnly = readOnly || (isTelevisionDevice && !acceptsInput),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             modifier = Modifier
@@ -119,4 +137,33 @@ fun TvOutlinedTextField(
             colors = colors(hasContainerFocus || hasInputFocus),
         )
     }
+}
+
+/**
+ * Colors for [TvOutlinedTextField] that follow the shared input rules: the fills are the ones the search inputs use
+ * (rest fill holds 3:1 against the canvas and the dialog panels, raw controlContainer sits at 1.3 to 1.7:1 in every
+ * theme; the focused fill is the tint-free selected container, used only while the user is typing); there is no
+ * stroke at rest (rule 14); and the focus ring is drawn on the container too, because before Center opens the
+ * keyboard the container is what holds D-pad focus and the field itself is not focused yet.
+ */
+@Composable
+fun tvOutlinedFieldColors(containerFocused: Boolean, palette: AppPalette = BrowseColors.current): TextFieldColors {
+    val rest = remember(palette) { inputFieldColors(palette, focused = false) }
+    val focused = remember(palette) { inputFieldColors(palette, focused = true) }
+    return OutlinedTextFieldDefaults.colors(
+        focusedTextColor = focused.text,
+        unfocusedTextColor = rest.text,
+        disabledTextColor = rest.placeholder,
+        focusedLabelColor = focused.placeholder,
+        unfocusedLabelColor = rest.placeholder,
+        focusedContainerColor = focused.container,
+        unfocusedContainerColor = rest.container,
+        disabledContainerColor = rest.container,
+        errorContainerColor = rest.container,
+        focusedBorderColor = palette.focus,
+        unfocusedBorderColor = if (containerFocused) palette.focus else Color.Transparent,
+        disabledBorderColor = Color.Transparent,
+        errorBorderColor = palette.live,
+        cursorColor = focused.cursor,
+    )
 }
