@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Toistoa ei voitu aloittaa. Kokeile toista suoratoistoa.</string>
     <string name="player_track_closed_captions">Suljetut tekstitykset</string>
     <string name="player_track_closed_captions_numbered">Suljetut tekstitykset %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (ulkoinen)</string>
     <string name="player_error_timeout">Yhteys aikakatkaistiin.</string>
     <string name="player_error_server_not_found">Palvelinta ei löytynyt. Tarkista verkkoyhteytesi.</string>
     <string name="player_error_connect_failed">Palvelimeen ei saatu yhteyttä.</string>
