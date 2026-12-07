@@ -20,6 +20,7 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import com.streamvault.domain.model.DrmInfo
@@ -27,6 +28,8 @@ import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.PlaybackBufferMode
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.VodHttpProtocolMode
+import com.streamvault.player.buildExternalSubtitleMediaSource
+import com.streamvault.player.buildSidecarSubtitleConfiguration
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import java.util.UUID
@@ -74,7 +77,7 @@ class PlayerMediaSourceFactory(
         preload: Boolean = false,
         handoffGate: PreloadHandoffGate? = null
     ): Pair<PlayerTimeoutProfile, MediaSource> {
-        val (timeoutProfile, mediaSourceFactory) = createMediaSourceFactory(
+        val factories = createFactories(
             streamInfo = streamInfo,
             resolvedStreamType = resolvedStreamType,
             retryPolicy = retryPolicy,
@@ -83,15 +86,46 @@ class PlayerMediaSourceFactory(
             handoffGate = handoffGate
         )
         val mediaItem = mediaItemFor(streamInfo, resolvedStreamType)
-        val mediaSource = mediaSourceFactory.createMediaSource(mediaItem)
+        val mediaSource = withSidecarSubtitles(
+            main = factories.mediaSourceFactory.createMediaSource(mediaItem),
+            streamInfo = streamInfo,
+            dataSourceFactory = factories.dataSourceFactory
+        )
 
         Log.i(
             TAG,
-            "media-source streamType=$resolvedStreamType timeout=$timeoutProfile source=${mediaSource::class.java.simpleName} " +
+            "media-source streamType=$resolvedStreamType timeout=${factories.timeoutProfile} source=${mediaSource::class.java.simpleName} " +
                 "requestedLiveTargetFloorMs=${liveTargetOffsetMsFor(streamInfo, resolvedStreamType)} " +
+                "sidecarSubtitles=${streamInfo.sidecarSubtitles.size} " +
                 "target=${PlaybackLogSanitizer.sanitizeUrl(streamInfo.requestHeadersOrigin ?: streamInfo.url)}"
         )
-        return timeoutProfile to mediaSource
+        return factories.timeoutProfile to mediaSource
+    }
+
+    /**
+     * Sidecar files are side-loaded here, with the stream's own data source, because the
+     * progressive factories ignore MediaItem subtitle configurations and the shared external
+     * subtitle path has no request headers. Being part of `create` also keeps them when the user
+     * later adds an online or device subtitle, which rebuilds the source through this method.
+     */
+    private fun withSidecarSubtitles(
+        main: MediaSource,
+        streamInfo: StreamInfo,
+        dataSourceFactory: DataSource.Factory
+    ): MediaSource {
+        if (streamInfo.sidecarSubtitles.isEmpty()) return main
+        val subtitleSources = streamInfo.sidecarSubtitles.mapIndexedNotNull { index, subtitle ->
+            runCatching {
+                buildExternalSubtitleMediaSource(
+                    dataSourceFactory = dataSourceFactory,
+                    configuration = buildSidecarSubtitleConfiguration(subtitle, index)
+                )
+            }.onFailure { error ->
+                Log.w(TAG, "sidecar subtitle $index skipped: ${error.message}")
+            }.getOrNull()
+        }
+        if (subtitleSources.isEmpty()) return main
+        return MergingMediaSource(main, *subtitleSources.toTypedArray())
     }
 
     fun createMediaSourceFactory(
@@ -102,6 +136,24 @@ class PlayerMediaSourceFactory(
         preload: Boolean = false,
         handoffGate: PreloadHandoffGate? = null
     ): Pair<PlayerTimeoutProfile, MediaSource.Factory> {
+        val factories = createFactories(streamInfo, resolvedStreamType, retryPolicy, vodHttpProtocolMode, preload, handoffGate)
+        return factories.timeoutProfile to factories.mediaSourceFactory
+    }
+
+    private class Factories(
+        val timeoutProfile: PlayerTimeoutProfile,
+        val mediaSourceFactory: MediaSource.Factory,
+        val dataSourceFactory: DataSource.Factory
+    )
+
+    private fun createFactories(
+        streamInfo: StreamInfo,
+        resolvedStreamType: ResolvedStreamType,
+        retryPolicy: PlayerRetryPolicy,
+        vodHttpProtocolMode: VodHttpProtocolMode,
+        preload: Boolean,
+        handoffGate: PreloadHandoffGate?
+    ): Factories {
         val (timeoutProfile, upstreamDataSourceFactory) = dataSourceFactoryProvider.createFactory(
             streamInfo = streamInfo,
             resolvedStreamType = resolvedStreamType,
@@ -164,7 +216,7 @@ class PlayerMediaSourceFactory(
                 is SsMediaSource.Factory -> mediaSourceFactory.setDrmSessionManagerProvider(provider)
             }
         }
-        return timeoutProfile to mediaSourceFactory
+        return Factories(timeoutProfile, mediaSourceFactory, dataSourceFactory)
     }
 
     internal fun liveTargetOffsetMsFor(

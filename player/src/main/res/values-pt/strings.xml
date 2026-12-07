@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Não foi possível iniciar a reprodução. Experimente outra transmissão.</string>
     <string name="player_track_closed_captions">Legendas ocultas</string>
     <string name="player_track_closed_captions_numbered">Legendas ocultas %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externas)</string>
     <string name="player_error_timeout">A ligação expirou.</string>
     <string name="player_error_server_not_found">Servidor não encontrado. Verifique a sua ligação de rede.</string>
     <string name="player_error_connect_failed">Não foi possível ligar ao servidor.</string>

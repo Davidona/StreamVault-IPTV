@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Impossibile avviare la riproduzione. Prova un altro flusso.</string>
     <string name="player_track_closed_captions">Sottotitoli per non udenti</string>
     <string name="player_track_closed_captions_numbered">Sottotitoli per non udenti %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (esterni)</string>
     <string name="player_error_timeout">Connessione scaduta.</string>
     <string name="player_error_server_not_found">Server non trovato. Controlla la connessione di rete.</string>
     <string name="player_error_connect_failed">Impossibile connettersi al server.</string>
