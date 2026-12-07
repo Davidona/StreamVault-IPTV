@@ -123,7 +123,6 @@ public fun SettingsNavigationRail(
                 parentTitle = stringResource(R.string.settings_back_to_app),
                 onBack = onBack,
                 onSearch = onSearch,
-                onExit = onExit,
                 searchModifier = searchModifier,
             )
             LazyColumn(
