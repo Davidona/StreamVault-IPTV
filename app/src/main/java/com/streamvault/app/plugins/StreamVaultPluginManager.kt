@@ -578,7 +578,7 @@ class StreamVaultPluginManager @Inject constructor(
         }
         val plugin = preparedPlaybackOwners.remove(outputUrl) ?: return
         playbackCleanupScope.launch {
-            runCatching {
+            runPluginCatching {
                 withPluginPlaybackDeadline(PLAYBACK_HANDLER_TIMEOUT_MILLIS) {
                     messengerClient.send(
                         packageName = plugin.packageName,

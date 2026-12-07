@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.sports
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.os.SystemClock
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ActiveLiveSource
@@ -446,7 +447,7 @@ internal class SportsHubRepository @Inject constructor(
         lastRequestedLocalDate = localDate(now)
         _uiState.update { it.copy(isLoading = it.isLoading || it.hasError, hasError = false) }
         try {
-            val configuredProviders = runCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
+            val configuredProviders = runSuspendCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
             val eventProviders = sportsProviderEventSourceRouter.eligibleProviders(
                 configuredProviders,
                 inputs.eventSourcePreference,
@@ -734,7 +735,7 @@ internal class SportsHubRepository @Inject constructor(
 
     suspend fun loadStandings(event: SportsEvent): LoadedSportsStandings? {
         val preference = sportsStandingsSourceSettings.standingsSourcePreference.first()
-        val configs = runCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
+        val configs = runSuspendCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
         val sourcedLeague = event.provenance.league
         val providerSource = sourcedLeague?.source as? SportsSourceRef.Provider
         val league = sourcedLeague?.value ?: event.league?.let(::ProviderLeague)

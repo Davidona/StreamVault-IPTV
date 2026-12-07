@@ -31,6 +31,7 @@ import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
 import com.streamvault.data.util.VodPresentationSettings
 import com.streamvault.data.util.containsCjk
+import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
 import com.streamvault.data.util.findMovieGroups
 import com.streamvault.data.util.observeVodPresentationSettings
@@ -481,7 +482,7 @@ class MovieRepositoryImpl @Inject constructor(
     override fun browseMovies(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> {
         return flow {
             val normalizedSearch = query.searchQuery.trim()
-            val requiresCompleteCategory = normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH ||
+            val requiresCompleteCategory = (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) ||
                 query.filterBy.type != LibraryFilterType.ALL ||
                 query.sortBy != LibrarySortBy.LIBRARY ||
                 preferencesRepository.vodDuplicateHandlingMode.first() != VodDuplicateHandlingMode.SHOW_ALL
@@ -491,7 +492,7 @@ class MovieRepositoryImpl @Inject constructor(
             } else if (requiresCompleteCategory) {
                 query.categoryId?.let { requestCategoryHydration(query.providerId, it, VodCategoryHydrationRequest.COMPLETE) }
             }
-            query.categoryId?.takeIf { normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH }?.let {
+            query.categoryId?.takeIf { (normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH && !normalizedSearch.containsCjk()) }?.let {
                 val provider = loadCompatibilityProvider(query.providerId)
                 if (provider?.type == ProviderType.XTREAM_CODES) {
                     ensureXtreamCategoryLoaded(
@@ -568,7 +569,7 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     override fun searchMovies(providerId: Long, query: String): Flow<List<Movie>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH }?.toFtsPrefixQuery().let { ftsQuery ->
+        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
             if (ftsQuery.isNullOrBlank()) {
             flowOf(emptyList())
             } else combine(
@@ -670,6 +671,8 @@ class MovieRepositoryImpl @Inject constructor(
                 ),
                 current = movieEntity.toDomain()
             )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             if (provider.type == ProviderType.XTREAM_CODES) {
                 xtreamContentIndexDao.markDetailHydrationError(
@@ -759,6 +762,8 @@ class MovieRepositoryImpl @Inject constructor(
                 ).withM3uPlaybackMetadata(persistedMovie?.playbackMetadataJson)
             )
         } ?: Result.error("No stream URL available for movie: ${movie.name}")
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error(e.message ?: "Failed to resolve stream URL for movie: ${movie.name}", e)
     }
@@ -951,7 +956,7 @@ class MovieRepositoryImpl @Inject constructor(
         val normalizedSearch = query.searchQuery.trim()
         val fetchLimit = browseFetchLimit(query)
         val fastFlow: Flow<List<Movie>>? = when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> {
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> {
                 val ftsQuery = normalizedSearch.toFtsPrefixQuery() ?: return flowOf(emptyList())
                 query.categoryId?.let { categoryId ->
                     combine(
@@ -1196,7 +1201,7 @@ class MovieRepositoryImpl @Inject constructor(
     private fun movieBrowseTotalCount(query: LibraryBrowseQuery): Flow<Int> {
         val normalizedSearch = query.searchQuery.trim()
         return when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> movieBrowseSource(query).map { it.size }
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> movieBrowseSource(query).map { it.size }
             normalizedSearch.isBlank() &&
                 query.filterBy.type == LibraryFilterType.FAVORITES &&
                 query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
@@ -1251,11 +1256,11 @@ class MovieRepositoryImpl @Inject constructor(
     private suspend fun fetchMovieBrowseResult(query: LibraryBrowseQuery): PagedResult<Movie> {
         val normalizedSearch = query.searchQuery.trim()
         val presentationSettings = moviePresentationSettingsFlow.first()
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH && supportsFastMovieSearchBrowse(query)) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) && supportsFastMovieSearchBrowse(query)) {
             return fetchFastMovieSearchBrowseResult(query, normalizedSearch, presentationSettings)
         }
 
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk())) {
             val searchResults = movieBrowseSource(query).first()
             val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.MOVIE.name)
                 .first()
@@ -1729,6 +1734,11 @@ class MovieRepositoryImpl @Inject constructor(
         fallback: () -> Flow<List<MovieBrowseEntity>>,
         rawQuery: String
     ): Flow<List<MovieBrowseEntity>> = flow {
+        if (rawQuery.requiresNormalizedSearch()) {
+            // FTS cannot unify Arabic/Greek/Cyrillic spelling variants; use the normalized scan directly.
+            emitAll(fallback())
+            return@flow
+        }
         try {
             source.collect { ftsRows ->
                 if (ftsRows.isEmpty() && rawQuery.containsCjk()) {

@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.local.dao.SQL_IN_CHUNK_SIZE
 import android.content.Context
 import android.util.Log
 import com.streamvault.data.local.dao.CategoryDao
@@ -674,7 +675,9 @@ internal class XtreamCatalogSyncExecutor(
         ) {
             val totalChannels = channelDao.countByProvider(provider.id)
             if (totalChannels == 0) null else {
-                channelDao.countByProviderAndCategories(provider.id, hiddenLiveCategoryIds.toList()).toFloat() /
+                hiddenLiveCategoryIds.toList().chunked(SQL_IN_CHUNK_SIZE).sumOf { chunk ->
+                    channelDao.countByProviderAndCategories(provider.id, chunk)
+                }.toFloat() /
                     totalChannels.toFloat()
             }
         } else {

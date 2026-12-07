@@ -1,5 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.domain.util.SearchQueryRules
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -137,7 +139,7 @@ class MoviesViewModel @Inject constructor(
         .map { it.trim() }
         .distinctUntilChanged()
         .debounce { query ->
-            if (query.isBlank() || query.length < MIN_SEARCH_QUERY_LENGTH) 0L else 300L
+            if (!SearchQueryRules.isSearchable(query, MIN_SEARCH_QUERY_LENGTH)) 0L else 300L
         }
     // One shared subscription per provider for categories + counts + library size. The browse, count and
     // selection pipelines all derive from it so a running sync re-runs the GROUP BY once, not three times.
@@ -213,7 +215,7 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            runCatching { traktAccount.load() }
+            runSuspendCatching { traktAccount.load() }
             traktAccount.state
                 .map { state -> state.username.takeIf { state.connected } }
                 .distinctUntilChanged()
@@ -398,7 +400,7 @@ class MoviesViewModel @Inject constructor(
                                     )
                                 }
                             }
-                        } else if (params.query.length < MIN_SEARCH_QUERY_LENGTH) {
+                        } else if (!SearchQueryRules.isSearchable(params.query, MIN_SEARCH_QUERY_LENGTH)) {
                             flow {
                                 emit(PreviewLoadResult(
                                     buildSearchCatalog(
@@ -1364,6 +1366,8 @@ class MoviesViewModel @Inject constructor(
                     favoriteRepository = favoriteRepository,
                     itemId = Movie::id
                 )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
             }
         }
@@ -1454,7 +1458,7 @@ class MoviesViewModel @Inject constructor(
         if (request.selectedCategory == null) {
             return SelectedMovieCategorySnapshot()
         }
-        val effectiveQuery = request.query.takeIf { it.trim().length >= MIN_SEARCH_QUERY_LENGTH }.orEmpty()
+        val effectiveQuery = request.query.takeIf { SearchQueryRules.isSearchable(it, MIN_SEARCH_QUERY_LENGTH) }.orEmpty()
 
         val globalFavoriteIds = request.allFavorites
             .asSequence()

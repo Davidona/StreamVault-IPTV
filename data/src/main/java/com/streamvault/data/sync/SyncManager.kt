@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.local.dao.chunkedQuery
 import com.streamvault.data.BuildConfig
 
 import android.content.Context
@@ -2387,7 +2388,7 @@ class SyncManager @Inject constructor(
         var accepted = emptyList<SeriesEntity>()
         transactionRunner.inTransaction {
             providerWorkflowCommitFence.assertCanCommit(providerId)
-            val existing = seriesDao.getBySeriesIds(providerId, incoming.map { it.seriesId })
+            val existing = chunkedQuery(incoming.map { it.seriesId }) { seriesDao.getBySeriesIds(providerId, it) }
                 .associateBy { it.seriesId }
             accepted = incoming.mapNotNull { summary ->
                 val current = existing[summary.seriesId]
@@ -2413,7 +2414,7 @@ class SyncManager @Inject constructor(
                 val bindingFloor: UserContentBindingFloor? =
                     seriesDao.captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
                 seriesDao.insertAll(accepted)
-                val persisted = seriesDao.getBySeriesIds(providerId, accepted.map { it.seriesId })
+                val persisted = chunkedQuery(accepted.map { it.seriesId }) { seriesDao.getBySeriesIds(providerId, it) }
                     .associateBy { it.seriesId }
                 xtreamContentIndexDao.upsertAll(
                     accepted.map { item ->

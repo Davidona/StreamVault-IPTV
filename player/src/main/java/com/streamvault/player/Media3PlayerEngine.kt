@@ -51,6 +51,7 @@ import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSession
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.util.LivePlaybackStreamKind
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.settings.PlaybackConnectionType
 import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.model.VideoFormat
@@ -2952,7 +2953,7 @@ class Media3PlayerEngine @Inject constructor(
             "$selectedVideoDecoderName|$videoMime|$bucket"
         if (!knownBadRefreshDebounce.shouldRefresh(refreshKey, SystemClock.elapsedRealtime())) return
         scope.launch(Dispatchers.IO) {
-            val records = runCatching {
+            val records = runSuspendCatching {
                 playbackCompatibilityRepository.getKnownBadRecords(
                     deviceFingerprint = Build.FINGERPRINT.orEmpty(),
                     streamType = currentResolvedStreamType.name,
@@ -3279,7 +3280,7 @@ class Media3PlayerEngine @Inject constructor(
     private fun recordCompatibilityFailure(failureType: String) {
         val key = currentCompatibilityKey() ?: return
         scope.launch(Dispatchers.IO) {
-            runCatching {
+            runSuspendCatching {
                 playbackCompatibilityRepository.recordFailure(key, failureType)
             }.onFailure { throwable ->
                 Log.w(TAG, "compatibility-history failure record skipped: ${throwable.sanitizedSummary()}")
@@ -3290,7 +3291,7 @@ class Media3PlayerEngine @Inject constructor(
     private fun recordCompatibilitySuccess() {
         val key = currentCompatibilityKey() ?: return
         scope.launch(Dispatchers.IO) {
-            runCatching {
+            runSuspendCatching {
                 playbackCompatibilityRepository.recordSuccess(key)
             }.onFailure { throwable ->
                 Log.w(TAG, "compatibility-history success record skipped: ${throwable.sanitizedSummary()}")

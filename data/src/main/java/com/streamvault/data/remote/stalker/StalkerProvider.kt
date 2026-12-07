@@ -406,7 +406,7 @@ internal companion object {
                         stalkerStrictFingerprintRequired = profile.strictFingerprintRequired,
                         stalkerRecipeFallbackUsed = profile.fallbackRecipeUsed,
                         stalkerRecipeRediscoveryAttempts = if (profile.rediscoveryAttempted) 1 else 0,
-                        maxConnections = profile.maxConnections ?: 1,
+                        maxConnections = profile.maxConnections?.takeIf { it > 0 } ?: 1,
                         expirationDate = profile.expirationDate,
                         apiVersion = "Stalker/MAG Portal",
                         catalogLayout = catalogLayout,

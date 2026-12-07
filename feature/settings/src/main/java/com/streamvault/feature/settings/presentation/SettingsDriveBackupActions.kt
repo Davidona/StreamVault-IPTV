@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.util.runSuspendCatching
 import androidx.activity.result.ActivityResultLauncher
 import android.content.Context
 import android.content.Intent
@@ -183,7 +184,7 @@ class SettingsDriveBackupActions(
             if (!started) return@launch
             // Read credentials before starting the export so the Drive manager
             // can commit one matching backup+credentials bundle atomically.
-            val credentials = runCatching {
+            val credentials = runSuspendCatching {
                 if (plan.exportProviders) providerRepository.getAllProviderCredentials() else emptyList()
             }.getOrElse { error ->
                 uiState.update {

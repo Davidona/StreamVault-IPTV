@@ -34,6 +34,7 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import com.streamvault.data.util.runSuspendCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -208,6 +209,8 @@ class GoogleDriveBackupSyncManager private constructor(
                 Log.e("DriveSync", "completeSignIn: ApiException statusCode=${apiError.statusCode} message=${apiError.message}", apiError)
                 _authState.value = DriveAuthState.SignedOut
                 Result.Error(DriveSyncError.AUTH_FAILED, apiError)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (t: Throwable) {
                 Log.e("DriveSync", "completeSignIn: Throwable", t)
                 _authState.value = DriveAuthState.SignedOut
@@ -219,7 +222,7 @@ class GoogleDriveBackupSyncManager private constructor(
         operationMutex.withLock {
             try {
                 val client = buildClient()
-                val revokeFailure = runCatching {
+                val revokeFailure = runSuspendCatching {
                     if (cachedAccountProvider() != null) {
                         client.revokeAccess().awaitTask()
                     }
@@ -231,6 +234,8 @@ class GoogleDriveBackupSyncManager private constructor(
                 } else {
                     Result.Success(Unit)
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (t: Throwable) {
                 _authState.value = DriveAuthState.SignedOut
                 driveError(DriveSyncError.AUTH_FAILED, t)
@@ -383,7 +388,7 @@ class GoogleDriveBackupSyncManager private constructor(
                     // credentials are not left behind after user cleanup.
                     val legacyCredentialsId = findRemoteFileId(token, CREDENTIALS_FILE_NAME)
                     if (legacyCredentialsId != null) {
-                        runCatching { deleteRemoteFile(token, legacyCredentialsId) }
+                        runSuspendCatching { deleteRemoteFile(token, legacyCredentialsId) }
                             .onFailure { error ->
                                 Log.w("DriveSync", "legacy credentials cleanup failed", error)
                             }
@@ -830,7 +835,7 @@ class GoogleDriveBackupSyncManager private constructor(
             val timestamped = listRemoteBackups(authToken)
                 .filter { it.isBundle && it.name.startsWith(BUNDLE_FILE_PREFIX) }
             timestamped.drop(MAX_REMOTE_BACKUPS).forEach { remote ->
-                runCatching { deleteRemoteFile(authToken, remote.id) }
+                runSuspendCatching { deleteRemoteFile(authToken, remote.id) }
                     .onFailure { error ->
                         Log.w("DriveSync", "retention cleanup failed for ${remote.id}", error)
                     }

@@ -1,5 +1,6 @@
 package com.streamvault.app.tv
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -158,7 +159,7 @@ class LauncherRecommendationsManager @Inject constructor(
                 return@withLock
             }
 
-            runCatching {
+            runSuspendCatching {
                 val specs = buildChannelSpecs(provider)
                 val existingChannels = loadExistingChannels()
                 val activeKeys = specs.mapTo(mutableSetOf()) { it.key }

@@ -3320,8 +3320,8 @@ class OkHttpStalkerApiService @Inject constructor(
                 ?: payload?.findString("account")
                 ?: payload?.findString("login"),
             maxConnections = payload?.findString("max_online")
-                ?.toIntOrNull()
-                ?: payload?.findString("max_connections")?.toIntOrNull(),
+                ?.toIntOrNull()?.takeIf { it > 0 }
+                ?: payload?.findString("max_connections")?.toIntOrNull()?.takeIf { it > 0 },
             expirationDate = payload?.findString("expire_billing_date")
                 ?.let { parseExpirationDate(it, timezone.toPortalZoneId()) }
                 ?: payload?.findString("end_date")?.let { parseExpirationDate(it, timezone.toPortalZoneId()) },

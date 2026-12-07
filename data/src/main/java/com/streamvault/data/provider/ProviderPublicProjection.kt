@@ -75,7 +75,7 @@ internal class DefaultProviderPublicProjection(
             status = identity.status,
             lastSyncedAt = identity.lastSyncedAt,
             createdAt = identity.createdAt,
-            maxConnections = accountRuntime.maxConnections,
+            maxConnections = accountRuntime.maxConnections.coerceAtLeast(1),
             expirationDate = accountRuntime.expirationDate,
             apiVersion = accountRuntime.apiVersion,
             serverTimezone = accountRuntime.serverTimezone,

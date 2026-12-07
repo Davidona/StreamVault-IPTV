@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.util.runSuspendCatching
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.manager.ScheduledRecordingConflict
 import com.streamvault.domain.model.Channel
@@ -78,14 +79,14 @@ internal fun PlayerViewModel.switchToLiveChannelNow(channel: Channel) {
 private suspend fun PlayerViewModel.channelNameFor(channelId: Long): String {
     channelList.firstOrNull { it.id == channelId }?.let { return it.name }
     currentChannelFlow.value?.takeIf { it.id == channelId }?.let { return it.name }
-    return runCatching { playerChannelCoordinator.getChannel(channelId)?.name }.getOrNull()
+    return runSuspendCatching { playerChannelCoordinator.getChannel(channelId)?.name }.getOrNull()
         ?: appContext.getString(R.string.player_conn_other_channel)
 }
 
 /** Resolves a channel by id from the zapping list, falling back to the repository. */
 private suspend fun PlayerViewModel.channelById(channelId: Long): Channel? =
     channelList.firstOrNull { it.id == channelId }
-        ?: runCatching { playerChannelCoordinator.getChannel(channelId) }.getOrNull()
+        ?: runSuspendCatching { playerChannelCoordinator.getChannel(channelId) }.getOrNull()
 
 /**
  * A manual recording failed because another channel's playback holds the only connection: ask

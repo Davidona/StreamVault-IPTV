@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.manager.ConnectionCheck
 import com.streamvault.domain.manager.ConnectionChange
 import com.streamvault.domain.manager.RecordingManager
@@ -55,6 +56,6 @@ class PlayerRecordingCoordinator @Inject constructor(
     /** Android 15+ background allowance projection for a just scheduled or started recording. */
     internal suspend fun mayExceedBackgroundTimeAllowance(result: Result<RecordingItem>): Boolean {
         val item = (result as? Result.Success)?.data ?: return false
-        return runCatching { recordingManager.mayExceedBackgroundTimeAllowance(item.id) }.getOrDefault(false)
+        return runSuspendCatching { recordingManager.mayExceedBackgroundTimeAllowance(item.id) }.getOrDefault(false)
     }
 }

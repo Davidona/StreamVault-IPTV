@@ -5,6 +5,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -138,23 +139,37 @@ class GetContinueWatchingTest {
     }
 
     @Test
-    fun rethrows_non_io_upstream_failures() = runTest {
-        val expected = IllegalStateException("database broken")
-        val useCase = GetContinueWatching(
-            playbackHistoryRepository = FakePlaybackHistoryRepository(
-                historyFlow = flow { throw expected }
+    fun degrades_on_database_style_runtime_failures() = runTest {
+        class FakeSQLiteException(message: String) : RuntimeException(message)
+        listOf<Throwable>(
+            FakeSQLiteException("disk full"),
+            IllegalStateException("Room cannot verify the data integrity")
+        ).forEach { failure ->
+            val useCase = GetContinueWatching(
+                playbackHistoryRepository = FakePlaybackHistoryRepository(historyFlow = flow { throw failure })
             )
-        )
 
-        val thrown = try {
-            useCase(providerId = 1L).first()
-            null
-        } catch (error: IllegalStateException) {
-            error
+            assertThat(useCase(providerId = 1L).first()).isEqualTo(ContinueWatchingResult.Degraded)
         }
+    }
 
-        assertThat(thrown).isNotNull()
-        assertThat(thrown?.message).isEqualTo(expected.message)
+    @Test
+    fun rethrows_errors_and_cancellation() = runTest {
+        listOf<Throwable>(OutOfMemoryError("oom"), NoClassDefFoundError("x"), CancellationException("cancelled"))
+            .forEach { failure ->
+                val useCase = GetContinueWatching(
+                    playbackHistoryRepository = FakePlaybackHistoryRepository(historyFlow = flow { throw failure })
+                )
+
+                val thrown = try {
+                    useCase(providerId = 1L).first()
+                    null
+                } catch (error: Throwable) {
+                    error
+                }
+
+                assertThat(thrown).isInstanceOf(failure::class.java)
+            }
     }
 
     private suspend fun Flow<ContinueWatchingResult>.collectOnce(): List<PlaybackHistory> =

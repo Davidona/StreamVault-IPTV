@@ -176,10 +176,12 @@ class XtreamProvider(
             ),
             requestProfile
         )
+        var rejected = 0
         Result.success(
             streams.mapNotNull { stream ->
                 runCatching { stream.toChannel(adultCategoryIds, includePlaybackVariants = true) }
                     .onFailure {
+                        rejected++
                         Log.w(
                             TAG,
                             "Skipping malformed live item ${stream.streamId}: " +
@@ -187,6 +189,10 @@ class XtreamProvider(
                         )
                     }
                     .getOrNull()
+            }.also {
+                if (rejected > 0) {
+                    Log.w(TAG, "Xtream live mapping rejected $rejected malformed items for provider $providerId.")
+                }
             }
         )
     } catch (e: CancellationException) {
@@ -658,9 +664,11 @@ class XtreamProvider(
 
     suspend fun mapLiveStreamsResponse(streams: List<XtreamStream>): List<Channel> {
         val adultCategoryIds = loadAdultCategoryIds(ContentType.LIVE)
+        var rejected = 0
         return streams.mapNotNull { stream ->
             runCatching { stream.toChannel(adultCategoryIds, includePlaybackVariants = false) }
                 .onFailure {
+                    rejected++
                     Log.w(
                         TAG,
                         "Skipping malformed live item ${stream.streamId}: " +
@@ -668,14 +676,20 @@ class XtreamProvider(
                     )
                 }
                 .getOrNull()
+        }.also {
+            if (rejected > 0) {
+                Log.w(TAG, "Xtream live mapping rejected $rejected malformed items for provider $providerId.")
+            }
         }
     }
 
     suspend fun mapLiveStreamsSequence(streams: Sequence<XtreamStream>): Sequence<Channel> {
         val adultCategoryIds = loadAdultCategoryIds(ContentType.LIVE)
-        return streams.mapNotNull { stream ->
+        var rejected = 0
+        val mapped = streams.mapNotNull { stream ->
             runCatching { stream.toChannel(adultCategoryIds, includePlaybackVariants = false) }
                 .onFailure {
+                    rejected++
                     Log.w(
                         TAG,
                         "Skipping malformed live item ${stream.streamId}: " +
@@ -684,13 +698,16 @@ class XtreamProvider(
                 }
                 .getOrNull()
         }
+        return logRejectedLiveCountOnCompletion(mapped) { rejected }
     }
 
     suspend fun mapLiveStreamRowsSequence(rows: Sequence<XtreamLiveStreamRow>): Sequence<Channel> {
         val adultCategoryIds = loadAdultCategoryIds(ContentType.LIVE)
-        return rows.mapNotNull { row ->
+        var rejected = 0
+        val mapped = rows.mapNotNull { row ->
             runCatching { row.toChannel(adultCategoryIds) }
                 .onFailure {
+                    rejected++
                     Log.w(
                         TAG,
                         "Skipping malformed live row ${row.streamId}: " +
@@ -698,6 +715,18 @@ class XtreamProvider(
                     )
                 }
                 .getOrNull()
+        }
+        return logRejectedLiveCountOnCompletion(mapped) { rejected }
+    }
+
+    private fun logRejectedLiveCountOnCompletion(
+        mapped: Sequence<Channel>,
+        rejectedCount: () -> Int
+    ): Sequence<Channel> = sequence {
+        yieldAll(mapped)
+        val rejected = rejectedCount()
+        if (rejected > 0) {
+            Log.w(TAG, "Xtream live mapping rejected $rejected malformed items for provider $providerId.")
         }
     }
 
@@ -952,9 +981,9 @@ class XtreamProvider(
             categoryId = category.id,
             categoryName = category.name,
             epgChannelId = sanitizedEpgChannelId,
-            number = num,
+            number = num.coerceAtLeast(0),
             catchUpSupported = tvArchive == 1,
-            catchUpDays = tvArchiveDuration ?: 0,
+            catchUpDays = (tvArchiveDuration ?: 0).coerceAtLeast(0),
             providerId = providerId,
             streamUrl = streamUrl,
             isAdult = resolveAdultFlag(

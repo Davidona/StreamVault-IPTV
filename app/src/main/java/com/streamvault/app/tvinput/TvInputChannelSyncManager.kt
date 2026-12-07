@@ -1,5 +1,6 @@
 package com.streamvault.app.tvinput
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.ComponentName
 import android.content.ContentProviderOperation
 import android.content.ContentUris
@@ -80,12 +81,12 @@ class TvInputChannelSyncManager @Inject constructor(
      */
     suspend fun refreshTvInputCatalogResult(onlyIfSetUp: Boolean = false): Result<Unit> = withContext(Dispatchers.IO) {
         syncMutex.withLock {
-            runCatching {
+            runSuspendCatching {
                 if (!context.isTelevisionDevice()) {
-                    return@runCatching
+                    return@runSuspendCatching
                 }
                 if (onlyIfSetUp && !isTvInputSetUp()) {
-                    return@runCatching
+                    return@runSuspendCatching
                 }
                 val provider = resolveTvInputProvider(
                     activeProvider = providerRepository.getActiveProvider().first(),
@@ -95,7 +96,7 @@ class TvInputChannelSyncManager @Inject constructor(
                 if (provider == null) {
                     deleteManagedChannels()
                     markTvInputSetUp(onlyIfSetUp)
-                    return@runCatching
+                    return@runSuspendCatching
                 }
 
                 // Channels are streamed page by page (never the whole catalogue at once) and

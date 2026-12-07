@@ -1,5 +1,6 @@
 package com.streamvault.feature.stremio.presentation
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -524,7 +525,7 @@ class StremioItemDetailViewModel @Inject constructor(
 
         _state.update { it.copy(isEnqueueingDownload = true, downloadMessage = null) }
         viewModelScope.launch {
-            val result = runCatching { downloadManager.enqueueDownload(request) }
+            val result = runSuspendCatching { downloadManager.enqueueDownload(request) }
                 .getOrElse { Result.error(context.getString(R.string.stremio_error_generic), it) }
             val message = when (result) {
                 is Result.Success -> {

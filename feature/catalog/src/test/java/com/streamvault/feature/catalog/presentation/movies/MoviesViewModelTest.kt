@@ -182,4 +182,27 @@ class MoviesViewModelTest {
             viewModel.viewModelScope.cancel()
         }
     }
+
+    @Test
+    fun `a cancelled load never writes error state`() = runTest(scheduler) {
+        stubCommon()
+        var favoriteSubscriptions = 0
+        whenever(favoriteRepository.getAllFavorites(any<Long>(), any<ContentType>())).thenAnswer {
+            if (favoriteSubscriptions++ == 0) {
+                flow<List<com.streamvault.domain.model.Favorite>> {
+                    throw kotlinx.coroutines.CancellationException("caller left the screen")
+                }
+            } else flowOf(emptyList<com.streamvault.domain.model.Favorite>())
+        }
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+            assertThat(viewModel.uiState.value.errorMessage).isNull()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
 }

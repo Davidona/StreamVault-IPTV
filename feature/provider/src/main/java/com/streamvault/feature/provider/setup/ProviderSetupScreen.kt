@@ -216,6 +216,8 @@ fun ProviderSetupScreen(
                         fileImportError = null
                     }
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { fileImportError = resolveFileImportError(context, e) }
             }

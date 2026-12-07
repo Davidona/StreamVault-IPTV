@@ -116,6 +116,16 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         ) { history -> history.providerId in providerIds }
     }
 
+    override fun getContinueWatchingCandidates(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistory>> {
+        if (providerIds.isEmpty() || limit <= 0) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        return mergedRecentHistory(
+            persisted = dao.getContinueWatchingCandidates(providerIds, limit).map { list -> list.map { it.toDomain() } },
+            limit = limit
+        ) { history -> history.providerId in providerIds && history.contentType != ContentType.LIVE }
+    }
+
     override fun getUnwatchedCount(providerId: Long, seriesId: Long): Flow<Int> {
         return episodeDao.getUnwatchedCount(
             providerId = providerId,

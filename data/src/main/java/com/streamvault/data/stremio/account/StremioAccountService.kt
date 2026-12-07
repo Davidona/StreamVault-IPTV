@@ -2,6 +2,7 @@ package com.streamvault.data.stremio.account
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.domain.model.stremio.*
 import com.streamvault.domain.repository.StremioAddonRepository
 import com.streamvault.domain.repository.StremioPlaybackHistoryRepository
@@ -116,7 +117,7 @@ class StremioAccountService(
             // Local downloads/history remain available; no old baseline is reused by a new account.
             val token=session.text("authKey")
             store.clear(); session=JsonObject(); publish()
-            if (token!=null) runCatching { api.call("logout",jsonObject("type" to "Logout","authKey" to token)) }
+            if (token!=null) runSuspendCatching { api.call("logout",jsonObject("type" to "Logout","authKey" to token)) }
         }
     }
 

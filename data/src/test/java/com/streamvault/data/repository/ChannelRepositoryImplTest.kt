@@ -675,6 +675,41 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `getChannelsByIds with 2000 favorites chunks both id and logical group queries to 900 or fewer`() = runTest {
+        val ids = (1L..2000L).toList()
+        val idChunks = mutableListOf<List<Long>>()
+        val groupChunks = mutableListOf<List<String>>()
+        fun entity(id: Long) = ChannelBrowseEntity(
+            id = id,
+            streamId = id,
+            name = "Channel $id",
+            streamUrl = "https://stream/$id",
+            number = id.toInt(),
+            providerId = 1L,
+            logicalGroupId = "group-$id"
+        )
+        whenever(channelDao.getByIds(any())).thenAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val chunk = invocation.arguments[0] as List<Long>
+            idChunks += chunk
+            flowOf(chunk.map(::entity))
+        }
+        whenever(channelDao.getByLogicalGroupIds(any())).thenAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            val chunk = invocation.arguments[0] as List<String>
+            groupChunks += chunk
+            flowOf(chunk.map { entity(it.removePrefix("group-").toLong()) })
+        }
+
+        val result = createRepository().getChannelsByIds(ids).first()
+
+        assertThat(idChunks.map { it.size }).containsExactly(900, 900, 200).inOrder()
+        assertThat(groupChunks.map { it.size }).containsExactly(900, 900, 200).inOrder()
+        assertThat(idChunks.flatten()).containsExactlyElementsIn(ids)
+        assertThat(result.map { it.id }).containsExactlyElementsIn(ids).inOrder()
+    }
+
+    @Test
     fun `getChannelsByIds with empty ids does not query`() = runTest {
         val result = createRepository().getChannelsByIds(emptyList()).first()
 

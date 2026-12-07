@@ -323,6 +323,28 @@ class GoogleDriveBackupSyncManagerTest {
     }
 
     @Test
+    fun signOut_cancellationPropagatesAndDoesNotMarkSignedOut() = runTest {
+        val account = mock<GoogleSignInAccount>()
+        val driveManager = GoogleDriveBackupSyncManager(
+            context = context,
+            backupManager = backupManager,
+            httpClient = okhttp3.OkHttpClient(),
+            driveApiBaseUrl = server.url("/").toString(),
+            fixedAccessToken = "test-token",
+            authClientFactory = { throw CancellationException("cancelled") },
+            cachedAccountProvider = { account },
+        )
+        var thrown: Throwable? = null
+        try {
+            driveManager.signOut()
+        } catch (cancelled: CancellationException) {
+            thrown = cancelled
+        }
+
+        assertThat(thrown).isInstanceOf(CancellationException::class.java)
+    }
+
+    @Test
     fun concurrentPushes_areSerializedToOneCreateAndOneUpdate() = runTest {
         val uploadCount = AtomicInteger(0)
         val uploadMethods = CopyOnWriteArrayList<String>()

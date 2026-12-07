@@ -197,6 +197,15 @@ All notable product changes are recorded in this document.
 - Installing or updating any app no longer makes StreamVault wait on plugin checks, which could cause an "app not responding" error.
 - Starting and stopping torrent playback no longer freezes the screen, and a slow first start can be retried.
 - Downloads now pause when Android or you stop the download service (for example from the active apps list), instead of continuing in the background.
+- Stalker portals that report unlimited connections (max_online 0) can now be added; setup no longer fails.
+- Xtream channels with a negative channel number or catch-up length are no longer silently missing from the channel list.
+- Leaving a screen or cancelling an operation while it is loading no longer shows a false error, and a cancelled Google Drive sign-in or sign-out no longer signs you out.
+- Search now matches Arabic spelling variants (أحمد and احمد, ة and ه, with or without vowel marks), Russian ё and е, and Greek final sigma, and a single Chinese, Japanese or Korean character is now a valid search.
+- On Android 7 to 10, syncing a movie or series category with more than about 1,000 titles, and several other large lookups, no longer fail with a database error.
+- Search results now refresh by themselves when background indexing finishes, and a slow search keeps waiting instead of reporting a failure.
+- The Home screen's Continue Watching and recommendation rows show a degraded state instead of crashing when the database is busy or full.
+- Continue Watching uses a single database query, so the Home screen does less work while you watch.
+- Guide (XMLTV) imports are faster on TV boxes, because the parser can now be compiled by Android instead of running interpreted.
 
 ## [1.2.8] Quick-fix
 

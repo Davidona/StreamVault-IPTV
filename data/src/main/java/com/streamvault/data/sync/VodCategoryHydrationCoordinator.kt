@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.local.dao.chunkedQuery
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.MovieCategoryHydrationDao
@@ -393,10 +394,9 @@ internal class VodCategoryHydrationCoordinator(
                             }
                             // Check inside the same transaction as the write so a concurrent
                             // native-Series refresh can never be replaced by derived VOD data.
-                            val existingSeries = seriesDao.getBySeriesIds(
-                                providerId,
-                                incomingSeries.map { it.seriesId }
-                            ).associateBy { it.seriesId }
+                            val existingSeries = chunkedQuery(incomingSeries.map { it.seriesId }) { chunk ->
+                                seriesDao.getBySeriesIds(providerId, chunk)
+                            }.associateBy { it.seriesId }
                             val derivedSeries = incomingSeries.filter { incoming ->
                                 existingSeries[incoming.seriesId]?.catalogOrigin != SeriesCatalogOrigin.NATIVE
                             }

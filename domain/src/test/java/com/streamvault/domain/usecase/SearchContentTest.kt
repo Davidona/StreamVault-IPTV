@@ -10,10 +10,15 @@ import com.streamvault.domain.repository.SearchRepository
 import com.streamvault.domain.repository.SearchRepositoryResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -104,11 +109,25 @@ class SearchContentTest {
     }
 
     @Test
-    fun rethrows_non_io_upstream_failures() = runTest {
-        val expected = IllegalStateException("channel search failed")
+    fun degradesOnNonCancellationUpstreamFailures() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(
-                channelFlow = flow { throw expected }
+                channelFlow = flow { throw IllegalStateException("channel search failed") }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val result = useCase(providerId = 99L, query = "star").first()
+
+        assertThat(result.searchFailed).isTrue()
+        assertThat(result.isPartialResult).isTrue()
+    }
+
+    @Test
+    fun rethrowsErrorsFromUpstream() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                channelFlow = flow { throw OutOfMemoryError("boom") }
             ),
             providerSyncStateReader = FakeProviderSyncStateReader()
         )
@@ -116,16 +135,15 @@ class SearchContentTest {
         val thrown = try {
             useCase(providerId = 99L, query = "star").first()
             null
-        } catch (error: IllegalStateException) {
+        } catch (error: Error) {
             error
         }
 
         assertThat(thrown).isNotNull()
-        assertThat(thrown?.message).isEqualTo(expected.message)
     }
 
     @Test
-    fun marksSearchPartialWhenRepositoryDoesNotEmitWithinBudget() = runTest {
+    fun timeoutShowsPartialStateInsteadOfFailureThenDeliversRealResult() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(
                 searchContentFlow = flow {
@@ -136,20 +154,70 @@ class SearchContentTest {
             providerSyncStateReader = FakeProviderSyncStateReader()
         )
 
-        val result = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).first()
+        val emissions = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).toList()
 
-        assertThat(result.movies).isEmpty()
-        assertThat(result.isPartialResult).isTrue()
-        assertThat(result.searchFailed).isTrue()
+        val pending = emissions.first()
+        assertThat(pending.movies).isEmpty()
+        assertThat(pending.isPartialResult).isTrue()
+        assertThat(pending.searchFailed).isFalse()
+        val final = emissions.last()
+        assertThat(final.movies).hasSize(1)
+        assertThat(final.searchFailed).isFalse()
+    }
+
+    @Test
+    fun singleIdeographicCharacterQueryIsSearched() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "猫"))),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        assertThat(useCase(providerId = 99L, query = "猫").first().movies).hasSize(1)
+        assertThat(useCase(providerId = 99L, query = "ね").first().movies).hasSize(1)
+        assertThat(useCase(providerId = 99L, query = "한").first().movies).hasSize(1)
+        assertThat(useCase(providerId = 99L, query = "a").first().movies).isEmpty()
+    }
+
+    @Test
+    fun reRunsSearchWhenBackgroundIndexingFinishes() = runTest {
+        val indexing = MutableStateFlow(true)
+        val repository = FakeSearchRepository(
+            searchContentProvider = { call ->
+                if (call == 1) SearchRepositoryResult()
+                else SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Indexed Movie")))
+            }
+        )
+        val useCase = SearchContent(
+            searchRepository = repository,
+            providerSyncStateReader = FakeProviderSyncStateReader(indexingFlow = indexing)
+        )
+
+        val results = mutableListOf<SearchContentResult>()
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) {
+            useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).toList(results)
+        }
+        advanceUntilIdle()
+        assertThat(repository.searchCalls).isEqualTo(1)
+        assertThat(results.last().movies).isEmpty()
+
+        indexing.value = false
+        advanceUntilIdle()
+
+        assertThat(repository.searchCalls).isEqualTo(2)
+        assertThat(results.last().movies).hasSize(1)
+        assertThat(results.last().isPartialResult).isFalse()
+        job.cancel()
     }
 }
 
 private class FakeProviderSyncStateReader(
     private val state: SyncState = SyncState.Idle,
-    private val backgroundIndexingActive: Boolean = false
+    private val backgroundIndexingActive: Boolean = false,
+    private val indexingFlow: Flow<Boolean>? = null
 ) : ProviderSyncStateReader {
     override fun currentSyncState(providerId: Long): SyncState = state
-    override fun observeBackgroundIndexingActive(providerId: Long): Flow<Boolean> = flowOf(backgroundIndexingActive)
+    override fun observeBackgroundIndexingActive(providerId: Long): Flow<Boolean> =
+        indexingFlow ?: flowOf(backgroundIndexingActive)
 }
 
 private class FakeSearchRepository(
@@ -159,8 +227,12 @@ private class FakeSearchRepository(
     private val channelFlow: Flow<List<Channel>>? = null,
     private val movieFlow: Flow<List<Movie>>? = null,
     private val seriesFlow: Flow<List<Series>>? = null,
-    private val searchContentFlow: Flow<SearchRepositoryResult>? = null
+    private val searchContentFlow: Flow<SearchRepositoryResult>? = null,
+    private val searchContentProvider: ((Int) -> SearchRepositoryResult)? = null
 ) : SearchRepository {
+    var searchCalls = 0
+        private set
+
     override fun searchContent(
         providerId: Long,
         query: String,
@@ -169,6 +241,8 @@ private class FakeSearchRepository(
         includeSeries: Boolean,
         maxResultsPerSection: Int
     ): Flow<SearchRepositoryResult> {
+        searchCalls++
+        searchContentProvider?.let { provider -> return flowOf(provider(searchCalls)) }
         searchContentFlow?.let { return it }
         channelFlow?.let { if (includeLive) return it.map { channels -> SearchRepositoryResult(channels = channels) } }
         movieFlow?.let { if (includeMovies) return it.map { movies -> SearchRepositoryResult(movies = movies) } }

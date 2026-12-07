@@ -2036,9 +2036,6 @@ interface MovieDao : UserContentBindingQueries {
     @Query("DELETE FROM movies WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("DELETE FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND stream_id NOT IN (:remoteIds)")
-    suspend fun deleteMissingByCategory(providerId: Long, categoryId: Long, remoteIds: List<Long>)
-
     @Query("""
         UPDATE movies 
         SET watch_progress = (
@@ -2086,7 +2083,8 @@ interface MovieDao : UserContentBindingQueries {
     suspend fun replaceCategory(providerId: Long, categoryId: Long, movies: List<MovieEntity>) {
         // Rows this write inserts get ids above the floor; only they are fallback candidates.
         val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
-        val existingByRemoteId = getIdMappingsByCategory(providerId, categoryId).associate { it.remoteId to it.id }
+        val existingMappings = getIdMappingsByCategory(providerId, categoryId)
+        val existingByRemoteId = existingMappings.associate { it.remoteId to it.id }
         val remapped = movies
             .distinctBy { it.streamId }
             .map { entity -> entity.copy(id = existingByRemoteId[entity.streamId] ?: 0L) }
@@ -2095,7 +2093,12 @@ interface MovieDao : UserContentBindingQueries {
             deleteByProviderAndCategory(providerId, categoryId)
         } else {
             insertAll(remapped)
-            deleteMissingByCategory(providerId, categoryId, remapped.map { it.streamId })
+            // A NOT IN (:remoteIds) delete would exceed SQLite's 999-variable limit for large
+            // categories, so delete the stale ids (already loaded above) in bounded chunks.
+            val keptRemoteIds = remapped.mapTo(HashSet()) { it.streamId }
+            // Use every mapping (not the map) so duplicate rows sharing a stale remote id are all deleted.
+            val staleIds = existingMappings.filter { it.remoteId !in keptRemoteIds }.map { it.id }
+            chunkedExecute(staleIds) { deleteByIds(it) }
         }
         bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.MOVIE_TYPES, System.currentTimeMillis(), bindingFloor)
 
@@ -3092,21 +3095,12 @@ interface SeriesDao : UserContentBindingQueries {
         bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor)
     }
 
-    @Query(
-        """
-        DELETE FROM series
-        WHERE provider_id = :providerId
-          AND category_id = :categoryId
-          AND COALESCE(NULLIF(provider_series_id, ''), CAST(series_id AS TEXT)) NOT IN (:remoteIds)
-        """
-    )
-    suspend fun deleteMissingByCategory(providerId: Long, categoryId: Long, remoteIds: List<String>)
-
     @Transaction
     suspend fun replaceCategory(providerId: Long, categoryId: Long, series: List<SeriesEntity>) {
         // Rows this write inserts get ids above the floor; only they are fallback candidates.
         val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
-        val existingByRemoteId = getIdMappingsByCategory(providerId, categoryId).associate { it.remoteId to it.id }
+        val existingMappings = getIdMappingsByCategory(providerId, categoryId)
+        val existingByRemoteId = existingMappings.associate { it.remoteId to it.id }
         fun SeriesEntity.remoteKey(): String = providerSeriesId?.takeIf { it.isNotBlank() } ?: seriesId.toString()
         val remapped = series
             .distinctBy { it.remoteKey() }
@@ -3116,7 +3110,11 @@ interface SeriesDao : UserContentBindingQueries {
             deleteByProviderAndCategory(providerId, categoryId)
         } else {
             insertAll(remapped)
-            deleteMissingByCategory(providerId, categoryId, remapped.map { it.remoteKey() })
+            // See MovieDao.replaceCategory: avoid an unbounded NOT IN list.
+            val keptRemoteIds = remapped.mapTo(HashSet()) { it.remoteKey() }
+            // Use every mapping (not the map) so duplicate rows sharing a stale remote id are all deleted.
+            val staleIds = existingMappings.filter { it.remoteId !in keptRemoteIds }.map { it.id }
+            chunkedExecute(staleIds) { deleteByIds(it) }
         }
         bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor)
     }
@@ -4009,6 +4007,11 @@ interface PlaybackHistoryDao {
 
     @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
+
+    // Continue-watching prefilter: no LIVE rows and nothing clearly finished (>= 96%, slightly looser
+    // than the 95% completion rule so the exact check stays in the use case).
+    @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND content_type != 'LIVE' AND NOT (content_type IN ('MOVIE', 'SERIES_EPISODE') AND resume_position_ms > 0 AND total_duration_ms > 0 AND resume_position_ms * 100 >= total_duration_ms * 96) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit")
+    fun getContinueWatchingCandidates(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistoryLiteEntity>>
 
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId ORDER BY last_watched_at DESC")
     fun getByProvider(providerId: Long): Flow<List<PlaybackHistoryLiteEntity>>

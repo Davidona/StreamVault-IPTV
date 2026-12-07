@@ -747,6 +747,29 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun authenticate_clamps_non_positive_max_connections_to_one() = runTest {
+        listOf(0, -3).forEach { reported ->
+            val api = FakeStalkerApiService(
+                profile = StalkerProviderProfile(accountName = "Room", maxConnections = reported)
+            )
+            val provider = StalkerProvider(
+                providerId = 7,
+                api = api,
+                portalUrl = "https://portal.example.com/c/",
+                macAddress = "00:1A:79:12:34:56",
+                deviceProfile = "MAG250",
+                timezone = "UTC",
+                locale = "en"
+            )
+
+            val result = provider.authenticate()
+
+            assertThat(result).isInstanceOf(Result.Success::class.java)
+            assertThat((result as Result.Success).data.maxConnections).isEqualTo(1)
+        }
+    }
+
+    @Test
     fun authenticate_leaves_optional_identity_fields_empty_when_not_configured() = runTest {
         val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
         val provider = StalkerProvider(

@@ -47,6 +47,22 @@ private fun String.isCjk(): Boolean = isCjkCodePoint(codePointAt(0))
  */
 internal fun String.containsCjk(): Boolean = codePoints().anyMatch(::isCjkCodePoint)
 
+/**
+ * True when the query is written in a script whose variants SQLite's `unicode61` index cannot unify but
+ * `SearchTextNormalizer` can: Arabic (harakat, alef/hamza forms, ى/ي, ة/ه), Greek (final sigma, tonos) and
+ * Cyrillic (ё/е). FTS only matches the exact stored spelling there, so "احمد" would miss "أحمد" rows.
+ * Such queries skip FTS and use the normalized keyset scan (no schema migration is needed).
+ */
+internal fun String.requiresNormalizedSearch(): Boolean = codePoints().anyMatch { codePoint ->
+    when (Character.UnicodeScript.of(codePoint)) {
+        Character.UnicodeScript.ARABIC,
+        Character.UnicodeScript.GREEK,
+        Character.UnicodeScript.CYRILLIC,
+        Character.UnicodeScript.HEBREW -> true
+        else -> false
+    }
+}
+
 private fun isCjkCodePoint(codePoint: Int): Boolean {
     val script = Character.UnicodeScript.of(codePoint)
     return script == Character.UnicodeScript.HAN ||

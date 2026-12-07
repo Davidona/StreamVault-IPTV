@@ -6,6 +6,7 @@ import android.util.Log
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.phone.PhoneAddKind
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.phone.PhoneAddSession
 import com.streamvault.domain.phone.PhoneAddState
 import com.streamvault.domain.repository.EpgSourceRepository
@@ -195,6 +196,8 @@ class PhoneAddSessionImpl @Inject constructor(
                     mutex.withLock { if (server === socket) mutableState.value = mutableState.value.copy(busy = false) }
                     respond(client, 400, form(strings, sessionKind, secret, error = true))
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 Log.w("PhoneAddSession", "Phone request failed", error)
             }
@@ -227,7 +230,7 @@ class PhoneAddSessionImpl @Inject constructor(
                         val assignments = epg.getAssignmentsForProvider(providerId).first()
                         val priority = (assignments.maxOfOrNull { it.priority } ?: 0) + 1
                         if (epg.assignSourceToProvider(providerId, added.id, priority) is Result.Success) {
-                            scope.launch { runCatching { epg.refreshSource(added.id) } }
+                            scope.launch { runSuspendCatching { epg.refreshSource(added.id) } }
                             true
                         } else {
                             epg.deleteSource(added.id)

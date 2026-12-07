@@ -99,6 +99,8 @@ class GitHubReleaseChecker @Inject constructor(
             }
         } catch (error: IOException) {
             Result.error(context.getString(R.string.update_check_network_error), error)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             Result.error(context.getString(R.string.update_check_failed), error)
         }

@@ -559,6 +559,32 @@ class OkHttpStalkerApiServiceTest {
     }
 
     @Test
+    fun authenticate_treats_non_positive_max_online_as_unreported() = runTest {
+        listOf("0", "-3").forEach { reported ->
+            val service = OkHttpStalkerApiService(
+                okHttpClient = fakeClient(
+                    "handshake" to """{"js":{"token":"token-123"}}""",
+                    "get_profile" to """{"js":{"name":"Living Room","status":"1","max_online":"$reported"}}"""
+                ),
+                json = Json { ignoreUnknownKeys = true }
+            )
+
+            val result = service.authenticate(
+                buildStalkerDeviceProfile(
+                    portalUrl = "https://portal.example.com/c",
+                    macAddress = "00:1A:79:12:34:56",
+                    deviceProfile = "MAG250",
+                    timezone = "UTC",
+                    locale = "en"
+                )
+            )
+
+            assertThat(result).isInstanceOf(Result.Success::class.java)
+            assertThat((result as Result.Success).data.second.maxConnections).isNull()
+        }
+    }
+
+    @Test
     fun authenticate_rejects_token_when_getProfile_returns_authorization_failed() = runTest {
         val service = OkHttpStalkerApiService(
             okHttpClient = fakeClient(

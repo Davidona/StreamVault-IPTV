@@ -6,10 +6,9 @@ import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.domain.util.shouldRethrowDomainFlowFailure
 import javax.inject.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.util.logging.Level
@@ -54,13 +53,10 @@ class GetContinueWatching @Inject constructor(
             return flowOf(ContinueWatchingResult.Items(emptyList()))
         }
 
-        return continueWatchingWindow(
-            providerIds = normalizedProviderIds,
-            limit = limit,
-            scope = scope,
-            requireResumePosition = requireResumePosition,
-            fetchLimit = limit.coerceAtLeast(1)
-        )
+        return playbackHistoryRepository
+            .getContinueWatchingCandidates(normalizedProviderIds, candidateWindow(limit))
+            .map { rows -> rows.toContinueWatching(limit, scope, requireResumePosition) }
+            .distinctUntilChanged()
             .map<List<PlaybackHistory>, ContinueWatchingResult> { items -> ContinueWatchingResult.Items(items) }
             .catch { error ->
                 if (error.shouldRethrowDomainFlowFailure()) {
@@ -72,39 +68,12 @@ class GetContinueWatching @Inject constructor(
     }
 
     /**
-     * History mixes live zapping and finished titles with resumable ones, and the repository
-     * applies its LIMIT before this filter. Widen the window until [limit] eligible rows are
-     * found, the history is exhausted, or [MAX_HISTORY_WINDOW] rows have been scanned.
+     * The repository already drops LIVE and clearly finished rows in SQL, so one bounded live query
+     * is enough; the window only needs headroom for scope filtering and series de-duplication.
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun continueWatchingWindow(
-        providerIds: Set<Long>,
-        limit: Int,
-        scope: ContinueWatchingScope,
-        requireResumePosition: Boolean,
-        fetchLimit: Int
-    ): Flow<List<PlaybackHistory>> = recentHistory(providerIds, fetchLimit).flatMapLatest { rows ->
-        val items = rows.toContinueWatching(limit, scope, requireResumePosition)
-        if (items.size >= limit || rows.size < fetchLimit || fetchLimit >= MAX_HISTORY_WINDOW) {
-            flowOf(items)
-        } else {
-            continueWatchingWindow(
-                providerIds = providerIds,
-                limit = limit,
-                scope = scope,
-                requireResumePosition = requireResumePosition,
-                fetchLimit = (fetchLimit.toLong() * HISTORY_WINDOW_GROWTH)
-                    .coerceAtMost(MAX_HISTORY_WINDOW.toLong()).toInt()
-            )
-        }
-    }
-
-    private fun recentHistory(providerIds: Set<Long>, fetchLimit: Int): Flow<List<PlaybackHistory>> =
-        if (providerIds.size == 1) {
-            playbackHistoryRepository.getRecentlyWatchedByProvider(providerIds.first(), fetchLimit)
-        } else {
-            playbackHistoryRepository.getRecentlyWatchedByProviders(providerIds, fetchLimit)
-        }
+    private fun candidateWindow(limit: Int): Int =
+        (limit.coerceAtLeast(1).toLong() * CANDIDATE_WINDOW_FACTOR)
+            .coerceIn(MIN_CANDIDATE_WINDOW.toLong(), MAX_CANDIDATE_WINDOW.toLong()).toInt()
 
     private fun List<PlaybackHistory>.toContinueWatching(
         limit: Int,
@@ -149,7 +118,8 @@ class GetContinueWatching @Inject constructor(
     }
 
     private companion object {
-        const val HISTORY_WINDOW_GROWTH = 4
-        const val MAX_HISTORY_WINDOW = 2_000
+        const val CANDIDATE_WINDOW_FACTOR = 8
+        const val MIN_CANDIDATE_WINDOW = 200
+        const val MAX_CANDIDATE_WINDOW = 2_000
     }
 }

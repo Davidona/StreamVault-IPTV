@@ -14,47 +14,69 @@ import org.junit.Test
 class GetContinueWatchingWindowTest {
 
     @Test
-    fun `window widens fourfold until enough eligible rows are found`() = runTest {
-        val zaps = liveRows(count = 30, startAt = 1_000L)
-        val movie = movie(contentId = 5L, lastWatchedAt = 10L)
-        val repository = RecordingRepository(zaps + movie)
+    fun `single bounded candidate query finds resumable rows under many live zaps`() = runTest {
+        val repository = RecordingRepository(liveRows(count = 3_000, startAt = 10_000L) + movie(contentId = 5L, lastWatchedAt = 10L))
 
         val result = GetContinueWatching(repository)(providerId = 1L, limit = 2).items()
 
         assertThat(result.map { it.contentId }).containsExactly(5L)
-        assertThat(repository.requestedLimits).containsExactly(2, 8, 32).inOrder()
+        assertThat(repository.requestedLimits).hasSize(1)
+        assertThat(repository.requestedLimits.single()).isAtMost(2_000)
     }
 
     @Test
-    fun `window stops once the history is exhausted`() = runTest {
-        val repository = RecordingRepository(listOf(movie(contentId = 1L, lastWatchedAt = 5L)))
+    fun `result matches legacy window filtering on mixed history`() = runTest {
+        val mixed = liveRows(count = 500, startAt = 50_000L) +
+            (1L..6L).map { movie(contentId = it, lastWatchedAt = 40_000L - it, resume = 118_000L) } +
+            (20L..40L).map {
+                movie(contentId = it, lastWatchedAt = 30_000L - it).copy(
+                    contentType = if (it % 2L == 0L) ContentType.SERIES_EPISODE else ContentType.MOVIE,
+                    seriesId = if (it % 2L == 0L) it % 3L + 1L else null
+                )
+            } +
+            movie(contentId = 99L, lastWatchedAt = 1L, resume = 30_000L)
+        val repository = RecordingRepository(mixed)
 
-        val result = GetContinueWatching(repository)(providerId = 1L, limit = 10).items()
+        val result = GetContinueWatching(repository)(providerId = 1L, limit = 5).items()
 
-        assertThat(result).hasSize(1)
-        assertThat(repository.requestedLimits).containsExactly(10)
+        assertThat(result).isEqualTo(legacyResult(mixed, limit = 5))
+        assertThat(result).isNotEmpty()
+    }
+
+    // The previous implementation: widen the raw window until enough eligible rows are found.
+    private fun legacyResult(history: List<PlaybackHistory>, limit: Int): List<PlaybackHistory> {
+        var fetch = limit
+        while (true) {
+            val rows = history.take(fetch)
+            val items = rows.asSequence()
+                .filter { it.contentType != ContentType.LIVE }
+                .filterNot {
+                    (it.contentType == ContentType.MOVIE || it.contentType == ContentType.SERIES_EPISODE) &&
+                        com.streamvault.domain.util.isPlaybackComplete(it.resumePositionMs, it.totalDurationMs)
+                }
+                .distinctBy {
+                    when (it.contentType) {
+                        ContentType.SERIES, ContentType.SERIES_EPISODE -> "series:${it.seriesId?.takeIf { id -> id > 0L } ?: it.contentId}"
+                        else -> "${it.contentType}:${it.contentId}"
+                    }
+                }
+                .take(limit).toList()
+            if (items.size >= limit || rows.size < fetch) return items
+            fetch *= 4
+        }
     }
 
     @Test
-    fun `window is capped and never asks for more than the maximum`() = runTest {
-        val repository = RecordingRepository(liveRows(count = 3_000, startAt = 10_000L))
+    fun `completed movies are skipped`() = runTest {
+        val finished = (1L..6L).map {
+            movie(contentId = it, lastWatchedAt = 1_000L - it, resume = 118_000L)
+        }
+        val open = movie(contentId = 99L, lastWatchedAt = 1L, resume = 30_000L)
+        val repository = RecordingRepository(finished + open)
 
-        val result = GetContinueWatching(repository)(providerId = 1L, limit = 24).items()
+        val result = GetContinueWatching(repository)(providerId = 1L, limit = 1).items()
 
-        assertThat(result).isEmpty()
-        assertThat(repository.requestedLimits.max()).isEqualTo(2_000)
-        assertThat(repository.requestedLimits.last()).isEqualTo(2_000)
-        assertThat(repository.requestedLimits).isInOrder()
-    }
-
-    @Test
-    fun `eligible row beyond the cap is not found`() = runTest {
-        val rows = liveRows(count = 2_500, startAt = 10_000L) + movie(contentId = 9L, lastWatchedAt = 1L)
-        val repository = RecordingRepository(rows)
-
-        val result = GetContinueWatching(repository)(providerId = 1L, limit = 3).items()
-
-        assertThat(result).isEmpty()
+        assertThat(result.map { it.contentId }).containsExactly(99L)
     }
 
     @Test
@@ -74,20 +96,7 @@ class GetContinueWatchingWindowTest {
         val result = GetContinueWatching(repository)(providerId = 1L, limit = 0).items()
 
         assertThat(result).isEmpty()
-        assertThat(repository.requestedLimits).containsExactly(1)
-    }
-
-    @Test
-    fun `completed movies are skipped and the window keeps widening`() = runTest {
-        val finished = (1L..6L).map {
-            movie(contentId = it, lastWatchedAt = 1_000L - it, resume = 118_000L)
-        }
-        val open = movie(contentId = 99L, lastWatchedAt = 1L, resume = 30_000L)
-        val repository = RecordingRepository(finished + open)
-
-        val result = GetContinueWatching(repository)(providerId = 1L, limit = 1).items()
-
-        assertThat(result.map { it.contentId }).containsExactly(99L)
+        assertThat(repository.requestedLimits).hasSize(1)
     }
 
     private suspend fun Flow<ContinueWatchingResult>.items(): List<PlaybackHistory> {
@@ -130,6 +139,10 @@ class GetContinueWatchingWindowTest {
         override fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistory>> {
             requestedLimits += limit
             return flowOf(history.filter { it.providerId in providerIds }.take(limit))
+        }
+        override fun getContinueWatchingCandidates(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistory>> {
+            requestedLimits += limit
+            return flowOf(history.filter { it.providerId in providerIds && it.contentType != ContentType.LIVE }.take(limit))
         }
         override fun getUnwatchedCount(providerId: Long, seriesId: Long): Flow<Int> = flowOf(0)
         override suspend fun getPlaybackHistory(

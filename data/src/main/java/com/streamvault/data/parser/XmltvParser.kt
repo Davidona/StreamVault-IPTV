@@ -447,41 +447,13 @@ class XmltvParser {
         val parser = newPullParser(inputStream)
         val parsingZoneId = resolveParsingZoneId(timezoneId)
         val dateIssues = DateIssueTracker()
-
-        var eventType = parser.eventType
-        // Channel state
-        var inChannel = false
-        var channelId: String? = null
-        val channelDisplayNames = ArrayList<String>(2)
-        var channelIconUrl: String? = null
-        var channelTag: String? = null
-        // Programme state
-        var inProgramme = false
-        var currentChannelId: String? = null
-        var currentTitle: String? = null
-        var currentDescription: String? = null
-        var currentStart: Long = 0
-        var currentEnd: Long = 0
-        var currentStopMissing = false
-        var currentLang: String = ""
-        // Multi-language feeds: keep the first title/description unless a later one matches the device language.
-        var pendingTitleLang = ""
-        var pendingDescLang = ""
-        var titleLangPreferred = false
-        var descLangPreferred = false
-        var currentEpisodeSystem: String? = null
-        var pendingEpisodeSystem: String? = null
-        var currentImageUrl: String? = null
-        val currentCategories = mutableListOf<String>()
-        var currentSubtitle: String? = null
-        var currentEpisodeNum: String? = null
-        var currentRating: String? = null
-        var inRating = false
-        var currentTag: String? = null
-        var channelCount = 0
+        val reader = XmltvElementReader(
+            parser = parser,
+            limits = limits,
+            keepProgramme = keepProgramme,
+            parseDate = { value -> parseDate(value, parsingZoneId, dateIssues) }
+        )
         var programmeCount = 0
-        // Valid programmes seen before channel filtering; bounded by maxRawProgrammes only.
-        var rawProgrammeCount = 0
         val stopInference = StopInference<XmltvProgramme>(
             channelOf = { it.channelId },
             startOf = { it.startTime },
@@ -495,194 +467,16 @@ class XmltvParser {
             }
         )
 
+        var eventType = parser.eventType
         try {
             while (eventType != XmlPullParser.END_DOCUMENT) {
-                when (eventType) {
-                    XmlPullParser.START_TAG -> {
-                        if (parser.depth > limits.maxXmlDepth) {
-                            throw XmltvLimitExceeded(XmltvLimitKind.XML_DEPTH, limits.maxXmlDepth.toLong())
-                        }
-                        for (index in 0 until parser.attributeCount) {
-                            requireXmltvField(parser.getAttributeValue(index), limits)
-                        }
-                        when (parser.name) {
-                            "channel" -> {
-                                inChannel = true
-                                // Ids are matched against playlist tvg-ids, so strip stray whitespace.
-                                channelId = parser.getAttributeValue(null, "id")?.trim()?.takeIf(String::isNotEmpty)
-                                channelDisplayNames.clear()
-                                channelIconUrl = null
-                            }
-                            "display-name" -> {
-                                if (inChannel) channelTag = "display-name"
-                            }
-                            "icon" -> {
-                                if (inChannel) {
-                                    channelIconUrl = parser.getAttributeValue(null, "src")
-                                } else if (inProgramme) {
-                                    currentImageUrl = parser.getAttributeValue(null, "src")
-                                }
-                            }
-                            "programme" -> {
-                                inProgramme = true
-                                currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
-                                currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
-                                currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
-                                currentStopMissing = parser.getAttributeValue(null, "stop").isNullOrBlank()
-                                currentTitle = null
-                                currentDescription = null
-                                currentSubtitle = null
-                                currentEpisodeNum = null
-                                currentLang = ""
-                                pendingTitleLang = ""
-                                pendingDescLang = ""
-                                titleLangPreferred = false
-                                descLangPreferred = false
-                                currentEpisodeSystem = null
-                                pendingEpisodeSystem = null
-                                currentImageUrl = null
-                                currentCategories.clear()
-                                currentRating = null
-                                inRating = false
-                            }
-                            "title" -> {
-                                if (inProgramme) {
-                                    pendingTitleLang = parser.getAttributeValue(null, "lang") ?: ""
-                                    currentTag = "title"
-                                }
-                            }
-                            "sub-title" -> {
-                                if (inProgramme) currentTag = "sub-title"
-                            }
-                            "desc" -> {
-                                if (inProgramme) {
-                                    pendingDescLang = parser.getAttributeValue(null, "lang") ?: ""
-                                    currentTag = "desc"
-                                }
-                            }
-                            "episode-num" -> {
-                                if (inProgramme) {
-                                    pendingEpisodeSystem = parser.getAttributeValue(null, "system")?.trim()?.lowercase(Locale.ROOT)
-                                    currentTag = "episode-num"
-                                }
-                            }
-                            "category" -> {
-                                if (inProgramme) currentTag = "category"
-                            }
-                            "rating" -> {
-                                if (inProgramme) inRating = true
-                            }
-                            "value" -> {
-                                if (inProgramme && inRating) currentTag = "rating"
-                            }
-                        }
-                    }
-                    XmlPullParser.TEXT -> {
-                        requireXmltvField(parser.text, limits)
-                        if (inChannel) {
-                            when (channelTag) {
-                                "display-name" -> {
-                                    val name = parser.text?.trim()
-                                    if (!name.isNullOrEmpty() &&
-                                        channelDisplayNames.size < XmltvChannel.MAX_DISPLAY_NAMES &&
-                                        name !in channelDisplayNames
-                                    ) {
-                                        channelDisplayNames += name
-                                    }
-                                }
-                            }
-                            channelTag = null
-                        }
-                        if (inProgramme) {
-                            when (currentTag) {
-                                "title" -> if (currentTitle == null || (!titleLangPreferred && isPreferredLang(pendingTitleLang))) {
-                                    currentTitle = parser.text
-                                    currentLang = pendingTitleLang
-                                    titleLangPreferred = isPreferredLang(pendingTitleLang)
-                                }
-                                "sub-title" -> currentSubtitle = parser.text?.trim()?.takeIf { it.isNotEmpty() }
-                                "desc" -> if (currentDescription == null || (!descLangPreferred && isPreferredLang(pendingDescLang))) {
-                                    currentDescription = parser.text
-                                    descLangPreferred = isPreferredLang(pendingDescLang)
-                                }
-                                "episode-num" -> parser.text?.trim()?.takeIf { it.isNotEmpty() }?.let { value ->
-                                    // Keep the first value, but prefer a human-readable system over raw xmltv_ns ("0.4.").
-                                    if (currentEpisodeNum == null ||
-                                        (currentEpisodeSystem == "xmltv_ns" && pendingEpisodeSystem != "xmltv_ns")
-                                    ) {
-                                        currentEpisodeNum = value
-                                        currentEpisodeSystem = pendingEpisodeSystem
-                                    }
-                                }
-                                "category" -> parser.text?.trim()?.takeIf { it.isNotEmpty() }?.let { category ->
-                                    if (currentCategories.size >= limits.maxCategoriesPerProgramme) {
-                                        throw XmltvLimitExceeded(
-                                            XmltvLimitKind.CATEGORIES_PER_PROGRAMME,
-                                            limits.maxCategoriesPerProgramme.toLong()
-                                        )
-                                    }
-                                    currentCategories.add(category)
-                                }
-                                "rating" -> currentRating = parser.text?.trim()?.takeIf { it.isNotEmpty() }
-                            }
-                            currentTag = null
-                        }
-                    }
-                    XmlPullParser.END_TAG -> {
-                        if (parser.name == "channel" && inChannel) {
-                            if (channelId != null) {
-                                if (channelCount >= limits.maxChannels) {
-                                    throw XmltvLimitExceeded(XmltvLimitKind.CHANNELS, limits.maxChannels.toLong())
-                                }
-                                onChannel(
-                                    XmltvChannel(
-                                        id = channelId!!,
-                                        // A channel without <display-name> is still matchable by id.
-                                        displayName = XmltvChannel.chooseDisplayName(channelDisplayNames) ?: channelId!!,
-                                        iconUrl = channelIconUrl,
-                                        displayNames = channelDisplayNames.toList()
-                                    )
-                                )
-                                channelCount++
-                            }
-                            inChannel = false
-                        }
-                        if (parser.name == "rating") {
-                            inRating = false
-                        }
-                        if (parser.name == "programme" && inProgramme) {
-                            if (isValidProgramme(currentChannelId, currentTitle, currentStart, currentEnd, currentStopMissing)) {
-                                rawProgrammeCount++
-                                if (rawProgrammeCount > limits.maxRawProgrammes) {
-                                    throw XmltvLimitExceeded(XmltvLimitKind.PROGRAMMES, limits.maxRawProgrammes.toLong())
-                                }
-                            }
-                            if (isValidProgramme(currentChannelId, currentTitle, currentStart, currentEnd, currentStopMissing) &&
-                                (keepProgramme == null || keepProgramme(currentChannelId!!))
-                            ) {
-                                val genre = currentCategories.distinct().joinToString(" / ").takeIf { it.isNotBlank() }
-                                requireXmltvField(genre, limits)
-                                stopInference.accept(
-                                    XmltvProgramme(
-                                        channelId = currentChannelId!!,
-                                        title = currentTitle!!,
-                                        subtitle = currentSubtitle,
-                                        description = currentDescription ?: "",
-                                        startTime = currentStart,
-                                        endTime = currentEnd,
-                                        lang = currentLang,
-                                        rating = currentRating,
-                                        imageUrl = currentImageUrl,
-                                        genre = genre,
-                                        category = currentCategories.firstOrNull(),
-                                        episodeInfo = currentEpisodeNum
-                                    ),
-                                    hasStop = !currentStopMissing
-                                )
-                            }
-                            inProgramme = false
-                        }
-                    }
+                reader.onEvent(eventType)
+                reader.takeChannel()?.let { channel ->
+                    onChannel(channel)
+                    reader.channelCount++
+                }
+                reader.takeProgramme()?.let { programme ->
+                    stopInference.accept(programme, hasStop = reader.completedProgrammeHasStop)
                 }
                 eventType = parser.next()
             }
@@ -690,7 +484,7 @@ class XmltvParser {
         } catch (e: Exception) {
             logger.log(
                 Level.WARNING,
-                "XMLTV streaming parse failed after $channelCount channel(s) and $programmeCount programme(s)",
+                "XMLTV streaming parse failed after ${reader.channelCount} channel(s) and $programmeCount programme(s)",
                 e
             )
             throw e

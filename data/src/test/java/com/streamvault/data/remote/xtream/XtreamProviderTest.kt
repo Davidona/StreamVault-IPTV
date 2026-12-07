@@ -330,6 +330,30 @@ class XtreamProviderTest {
     }
 
     @Test
+    fun `live mapping clamps negative num and archive duration instead of dropping the channel`() = runBlocking {
+        val provider = XtreamProvider(
+            providerId = 42,
+            api = FakeXtreamApiService(),
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass"
+        )
+        val stream = XtreamStream(name = "Neg", streamId = 5, num = -1, tvArchive = 1, tvArchiveDuration = -1)
+        val row = com.streamvault.data.remote.dto.XtreamLiveStreamRow(
+            name = "Neg", streamId = 5, num = -1, tvArchive = 1, tvArchiveDuration = -1
+        )
+
+        val fromList = provider.mapLiveStreamsResponse(listOf(stream)).single()
+        val fromSequence = provider.mapLiveStreamsSequence(sequenceOf(stream)).toList().single()
+        val fromRows = provider.mapLiveStreamRowsSequence(sequenceOf(row)).toList().single()
+
+        listOf(fromList, fromSequence, fromRows).forEach {
+            assertThat(it.number).isEqualTo(0)
+            assertThat(it.catchUpDays).isEqualTo(0)
+        }
+    }
+
+    @Test
     fun `mapLiveStreamRowsSequence matches legacy sync core fields without playback variants`() = runBlocking {
         val provider = XtreamProvider(
             providerId = 42,

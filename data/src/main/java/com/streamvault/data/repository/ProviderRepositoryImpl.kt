@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.local.dao.chunkedQuery
 import com.streamvault.domain.model.Provider as StableProvider
 
 import android.content.Context
@@ -88,6 +89,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CancellationException
+import com.streamvault.data.util.runSuspendCatching
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -1940,7 +1942,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 if (disposition == ProviderWorkflowDisposition.SUCCEEDED &&
                     syncManager.currentSyncState(providerId) !is SyncState.Partial
                 ) {
-                    runCatching { reconcileLiveChannelOrders(providerId) }
+                    runSuspendCatching { reconcileLiveChannelOrders(providerId) }
                         .onFailure { error ->
                             logger.warning("Live ordering refresh reconciliation failed for provider $providerId: ${error::class.java.simpleName}")
                         }
@@ -2522,11 +2524,9 @@ class ProviderRepositoryImpl @Inject constructor(
         if (programs.isEmpty()) return
         val programsByChannel = programs.groupBy { it.channelId }
         transactionRunner.inTransaction {
-            val covered = programDao.getChannelIdsWithProgramsEndingAfter(
-                providerId,
-                programsByChannel.keys.toList(),
-                System.currentTimeMillis()
-            ).toHashSet()
+            val covered = chunkedQuery(programsByChannel.keys.toList()) { chunk ->
+                programDao.getChannelIdsWithProgramsEndingAfter(providerId, chunk, System.currentTimeMillis())
+            }.toHashSet()
             programsByChannel.forEach { (channelId, channelPrograms) ->
                 if (channelId in covered) return@forEach
                 programDao.deleteForChannel(providerId, channelId)

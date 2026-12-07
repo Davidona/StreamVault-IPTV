@@ -5,6 +5,7 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Result
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 interface PlaybackHistoryRepository {
     /** Nonblocking actual-playing-time sample; persistence and privacy checks belong to the repository. */
@@ -20,6 +21,15 @@ interface PlaybackHistoryRepository {
     }
     fun getRecentlyWatchedByProvider(providerId: Long, limit: Int = 100): Flow<List<PlaybackHistory>>
     fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int = 100): Flow<List<PlaybackHistory>>
+    /**
+     * Newest-first history rows that can still be continue-watching candidates: never LIVE and
+     * not clearly finished. Exact completion, scope and de-duplication are applied by the caller.
+     * One bounded query, so callers do not need to widen a window over live zapping history.
+     */
+    fun getContinueWatchingCandidates(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistory>> =
+        getRecentlyWatchedByProviders(providerIds, limit).map { rows ->
+            rows.filter { it.contentType != ContentType.LIVE }
+        }
     fun getUnwatchedCount(providerId: Long, seriesId: Long): Flow<Int>
     /** Exact provider/series match, including progress waiting to be flushed. */
     suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistory? = null

@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.epg
 
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.live.presentation.model.guideLookupKey
 import androidx.lifecycle.ViewModel
@@ -1020,7 +1021,7 @@ class EpgViewModel @Inject constructor(
 
     /** Warns on Android 15+ when the recording is projected to exceed the background allowance. */
     private suspend fun scheduledRecordingMessage(recordingId: String, title: String?): String {
-        val mayStopEarly = runCatching { recordingManager.mayExceedBackgroundTimeAllowance(recordingId) }
+        val mayStopEarly = runSuspendCatching { recordingManager.mayExceedBackgroundTimeAllowance(recordingId) }
             .getOrDefault(false)
         return appContext.getString(
             if (mayStopEarly) R.string.epg_recording_scheduled_time_limit_notice else R.string.epg_recording_scheduled_notice,
@@ -2156,7 +2157,7 @@ class EpgViewModel @Inject constructor(
                 )
             }
             .toSet()
-        val resolvedPrograms: Map<String, List<Program>> = runCatching {
+        val resolvedPrograms: Map<String, List<Program>> = runSuspendCatching {
             epgRepository.getResolvedProgramsForChannels(providerId, channelIds, windowStart, windowEnd)
         }.getOrElse { emptyMap() }
             .filterKeys { it !in sentinelLookupKeys }
@@ -2170,7 +2171,7 @@ class EpgViewModel @Inject constructor(
             val fallbackProviderKeys = unresolvedChannels
                 .flatMap { channel -> channel.providerProgramLookupKeys() }
                 .distinct()
-            runCatching {
+            runSuspendCatching {
                 if (fallbackProviderKeys.isEmpty()) {
                     emptyMap()
                 } else {

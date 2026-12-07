@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.playback.api.PlaybackStreamPreparer
 import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
@@ -252,7 +253,7 @@ class PlayerPreparationCoordinator @Inject constructor(
     }
 
     private suspend fun probePlaybackUrl(streamInfo: StreamInfo): PlaybackProbeFailure? {
-        return runCatching {
+        return runSuspendCatching {
             withContext(Dispatchers.IO) {
                 val request = HttpRequest.Builder()
                     .url(streamInfo.url)

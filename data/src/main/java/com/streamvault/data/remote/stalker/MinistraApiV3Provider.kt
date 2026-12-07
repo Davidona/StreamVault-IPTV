@@ -4,6 +4,8 @@ import com.streamvault.domain.model.StalkerCompatibilityRegistry
 
 import android.content.Context
 import com.streamvault.data.security.CredentialCrypto
+import com.streamvault.data.util.runSuspendCatching
+import kotlinx.coroutines.CancellationException
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
@@ -166,7 +168,7 @@ class MinistraApiV3Provider(
         val cached = memoryToken ?: tokenStore.read(providerId)
         if (!forceLogin && cached?.isUsable() == true) return cached.also { memoryToken = it }
         val renewed = if (!forceLogin && !cached?.refreshToken.isNullOrBlank()) {
-            runCatching { client.refresh(cached!!.refreshToken) }.getOrNull()
+            runSuspendCatching { client.refresh(cached!!.refreshToken) }.getOrNull()
         } else null
         val resolved = renewed ?: client.authenticate(credentials)
         if (!resolved.isUsable()) throw MinistraApiV3CompatibilityException("API-v3 returned an invalid or expired token.")
@@ -177,6 +179,8 @@ class MinistraApiV3Provider(
 
     private suspend fun <T> apiCall(message: String, block: suspend () -> T): Result<T> = try {
         Result.success(block())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (error: Exception) {
         Result.error(error.message ?: message, error)
     }

@@ -69,6 +69,8 @@ internal class PhoneOrderingServer(
             }
         } catch (e: CompanionRequestException) {
             runCatching { respond(client, e.statusCode, "application/json", "{}") }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             runCatching { respond(client, 500, "application/json", "{}") }
         }

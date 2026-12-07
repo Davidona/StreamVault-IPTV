@@ -1,6 +1,7 @@
 package com.streamvault.data.provider
 
 import android.util.Log
+import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.domain.model.Provider as StableProvider
 
 import com.google.gson.Gson
@@ -62,7 +63,7 @@ class RoomProviderSnapshotRepository internal constructor(
             storedConfig.encryptedConfigJson
         )
         if (decodedConfiguration.requiresReencryption) {
-            runCatching {
+            runSuspendCatching {
                 val replacement = codec.encodeForKeyMigration(decodedConfiguration.configuration)
                 if (replacement.usesPreferredKey &&
                     replacement.payload != storedConfig.encryptedConfigJson

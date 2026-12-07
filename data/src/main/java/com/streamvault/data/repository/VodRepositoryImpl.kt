@@ -2,6 +2,9 @@ package com.streamvault.data.repository
 
 import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.data.local.dao.CategoryDao
+import com.streamvault.data.local.dao.SQL_IN_CHUNK_SIZE
+import com.streamvault.data.local.dao.chunkedQuery
+import com.streamvault.data.local.dao.observeChunked
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.VodCatalogEntryDao
@@ -229,7 +232,7 @@ class VodRepositoryImpl @Inject constructor(
         val movies = items.filterIsInstance<VodCatalogItem.MovieItem>().map { it.movie }
         val persistedMovieIds = mutableMapOf<Long, Long>()
         if (movies.isNotEmpty()) {
-            val existing = movieDao.getByStreamIds(providerId, movies.map { it.streamId })
+            val existing = chunkedQuery(movies.map { it.streamId }) { movieDao.getByStreamIds(providerId, it) }
                 .associateBy { it.streamId }
             movieDao.upsertCategoryPage(
                 providerId,
@@ -243,7 +246,7 @@ class VodRepositoryImpl @Inject constructor(
                     )
                 }
             )
-            movieDao.getByStreamIds(providerId, movies.map { it.streamId })
+            chunkedQuery(movies.map { it.streamId }) { movieDao.getByStreamIds(providerId, it) }
                 .forEach { persistedMovieIds[it.streamId] = it.id }
         }
         val series = items.filterIsInstance<VodCatalogItem.SeriesItem>().map { it.series }
@@ -253,7 +256,7 @@ class VodRepositoryImpl @Inject constructor(
             series.map { item -> item.toEntity() }
         )
         if (series.isNotEmpty()) {
-            seriesDao.getBySeriesIds(providerId, series.map { it.seriesId })
+            chunkedQuery(series.map { it.seriesId }) { seriesDao.getBySeriesIds(providerId, it) }
                 .forEach { persistedSeriesIds[it.seriesId] = it.id }
         }
         return items.map { item ->
@@ -299,14 +302,10 @@ class VodRepositoryImpl @Inject constructor(
  * SQLite before Android 12 caps bound variables at 999, so a category with more items than that
  * cannot be observed with one `IN (...)` query. Split the ids and merge the chunk results.
  */
-internal const val MAX_SQL_IN_CLAUSE_IDS = 900
+internal const val MAX_SQL_IN_CLAUSE_IDS = SQL_IN_CHUNK_SIZE
 
 internal fun <K, T> observeInChunks(
     ids: List<K>,
+    comparator: Comparator<T>? = null,
     query: (List<K>) -> Flow<List<T>>
-): Flow<List<T>> {
-    if (ids.isEmpty()) return flowOf(emptyList())
-    return ids.chunked(MAX_SQL_IN_CLAUSE_IDS)
-        .map(query)
-        .reduce { merged, next -> combine(merged, next) { left, right -> left + right } }
-}
+): Flow<List<T>> = observeChunked(ids, comparator, query)

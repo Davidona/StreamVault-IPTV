@@ -64,4 +64,20 @@ class FtsQueryUtilsTest {
         assertThat("abc".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(unbounded)
         assertThat("star wars".toFtsPrefixQuery()!!.ftsCandidateCap()).isEqualTo(unbounded)
     }
+
+    @Test
+    fun `requiresNormalizedSearch flags scripts whose variants fts cannot unify`() {
+        assertThat("أحمد".requiresNormalizedSearch()).isTrue()
+        assertThat("елки".requiresNormalizedSearch()).isTrue()
+        assertThat("οδος".requiresNormalizedSearch()).isTrue()
+        assertThat("Spider-Man".requiresNormalizedSearch()).isFalse()
+        assertThat("L'Équipe".requiresNormalizedSearch()).isFalse()
+        assertThat("三国演义".requiresNormalizedSearch()).isFalse()
+    }
+
+    @Test
+    fun `single cjk character produces an fts query but single latin does not`() {
+        assertThat("猫".toFtsPrefixQuery()).isEqualTo("猫*")
+        assertThat("a".toFtsPrefixQuery()).isNull()
+    }
 }

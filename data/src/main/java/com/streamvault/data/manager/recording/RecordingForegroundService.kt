@@ -14,6 +14,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.streamvault.data.R
+import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.data.platform.DataSyncQuotaAcquireResult
 import com.streamvault.data.platform.DataSyncQuotaLease
 import com.streamvault.data.platform.DataSyncQuotaOwner
@@ -182,7 +183,7 @@ class RecordingForegroundService : Service() {
                     .asSequence()
                     .filter { it.status == RecordingStatus.RECORDING }
                     .forEach { recording ->
-                        runCatching {
+                        runSuspendCatching {
                             manager.stopRecordingForForegroundServiceTimeout(recording.id)
                         }.onFailure { error ->
                             Log.e(TAG, "Failed to stop recording ${recording.id} after service timeout", error)

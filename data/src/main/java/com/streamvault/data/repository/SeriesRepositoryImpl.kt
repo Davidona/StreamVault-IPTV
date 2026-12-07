@@ -21,6 +21,7 @@ import com.streamvault.data.sync.ContentCachePolicy
 import com.streamvault.data.sync.CatalogHydrationCommands
 import com.streamvault.data.util.VodPresentationSettings
 import com.streamvault.data.util.containsCjk
+import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.MAX_VOD_GROUP_MEMBERS
 import com.streamvault.data.util.findSeriesGroups
 import com.streamvault.data.util.observeVodPresentationSettings
@@ -412,7 +413,7 @@ class SeriesRepositoryImpl @Inject constructor(
     override fun browseSeries(query: LibraryBrowseQuery): Flow<PagedResult<Series>> {
         return flow {
             val normalizedSearch = query.searchQuery.trim()
-            val requiresCompleteCategory = normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH ||
+            val requiresCompleteCategory = (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) ||
                 query.filterBy.type != LibraryFilterType.ALL ||
                 query.sortBy != LibrarySortBy.LIBRARY ||
                 preferencesRepository.vodDuplicateHandlingMode.first() != VodDuplicateHandlingMode.SHOW_ALL
@@ -423,7 +424,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 query.categoryId?.let { requestCategoryHydration(query.providerId, it, VodCategoryHydrationRequest.COMPLETE) }
             }
             query.categoryId
-                ?.takeIf { normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH }
+                ?.takeIf { (normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH && !normalizedSearch.containsCjk()) }
                 ?.let {
                     val provider = loadCompatibilityProvider(query.providerId)
                     if (provider?.type == ProviderType.XTREAM_CODES) {
@@ -505,7 +506,7 @@ class SeriesRepositoryImpl @Inject constructor(
     }
 
     override fun searchSeries(providerId: Long, query: String): Flow<List<Series>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH }?.toFtsPrefixQuery().let { ftsQuery ->
+        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
             if (ftsQuery.isNullOrBlank()) {
             flowOf(emptyList())
             } else combine(
@@ -623,6 +624,8 @@ class SeriesRepositoryImpl @Inject constructor(
                 ),
                 current = buildSeriesWithPersistedEpisodes(seriesEntity)
             )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (e: Exception) {
             if (provider.type == ProviderType.XTREAM_CODES) {
                 xtreamContentIndexDao.markDetailHydrationError(
@@ -840,6 +843,8 @@ class SeriesRepositoryImpl @Inject constructor(
                 )
             )
         } ?: Result.error("No stream URL available for episode: ${episode.titleOrCode()}")
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
     } catch (e: Exception) {
         Result.error(e.message ?: "Failed to resolve stream URL for episode: ${episode.titleOrCode()}", e)
     }
@@ -959,7 +964,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val normalizedSearch = query.searchQuery.trim()
         val fetchLimit = browseFetchLimit(query)
         val fastFlow = when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> {
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> {
                 val ftsQuery = normalizedSearch.toFtsPrefixQuery() ?: return flowOf(emptyList())
                 query.categoryId?.let { categoryId ->
                     combine(
@@ -1172,7 +1177,7 @@ class SeriesRepositoryImpl @Inject constructor(
     private fun seriesBrowseTotalCount(query: LibraryBrowseQuery): Flow<Int> {
         val normalizedSearch = query.searchQuery.trim()
         return when {
-            normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH -> seriesBrowseSource(query).map { it.size }
+            (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> seriesBrowseSource(query).map { it.size }
             normalizedSearch.isBlank() &&
                 query.filterBy.type == LibraryFilterType.FAVORITES &&
                 query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE) -> {
@@ -1227,11 +1232,11 @@ class SeriesRepositoryImpl @Inject constructor(
     private suspend fun fetchSeriesBrowseResult(query: LibraryBrowseQuery): PagedResult<Series> {
         val normalizedSearch = query.searchQuery.trim()
         val presentationSettings = seriesPresentationSettingsFlow.first()
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH && supportsFastSeriesSearchBrowse(query)) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) && supportsFastSeriesSearchBrowse(query)) {
             return fetchFastSeriesSearchBrowseResult(query, normalizedSearch, presentationSettings)
         }
 
-        if (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH) {
+        if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk())) {
             val searchResults = seriesBrowseSource(query).first()
             val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.SERIES.name)
                 .first()
@@ -1741,6 +1746,11 @@ class SeriesRepositoryImpl @Inject constructor(
         fallback: () -> Flow<List<SeriesBrowseEntity>>,
         rawQuery: String
     ): Flow<List<SeriesBrowseEntity>> = flow {
+        if (rawQuery.requiresNormalizedSearch()) {
+            // FTS cannot unify Arabic/Greek/Cyrillic spelling variants; use the normalized scan directly.
+            emitAll(fallback())
+            return@flow
+        }
         try {
             source.collect { ftsRows ->
                 if (ftsRows.isEmpty() && rawQuery.containsCjk()) {

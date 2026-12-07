@@ -1,5 +1,7 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.util.containsCjk
+import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.rethrowIfCancellation
 import android.database.sqlite.SQLiteException
 import android.util.Log
@@ -482,7 +484,7 @@ class ChannelRepositoryImpl @Inject constructor(
         query: String,
         limit: Int
     ): Flow<List<ChannelBrowseEntity>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH }?.toFtsPrefixQuery().let { ftsQuery ->
+        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
             if (ftsQuery.isNullOrBlank()) {
                 flowOf(emptyList())
             } else if (categoryId == ChannelRepository.ALL_CHANNELS_ID) {
@@ -852,6 +854,11 @@ class ChannelRepositoryImpl @Inject constructor(
         fallback: () -> Flow<List<ChannelBrowseEntity>>,
         rawQuery: String
     ): Flow<List<ChannelBrowseEntity>> = flow {
+        if (rawQuery.requiresNormalizedSearch()) {
+            // FTS cannot unify Arabic/Greek/Cyrillic spelling variants; use the normalized scan directly.
+            emitAll(fallback())
+            return@flow
+        }
         try {
             source.collect { ftsRows ->
                 if (ftsRows.isEmpty()) {

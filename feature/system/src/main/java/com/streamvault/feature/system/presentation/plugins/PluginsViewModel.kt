@@ -1,5 +1,6 @@
 package com.streamvault.feature.system.presentation.plugins
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -77,8 +78,8 @@ class PluginsViewModel @Inject constructor(
     fun refreshPlugins() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, syncProgress = null) }
-            val result = runCatching { pluginManagement.discoverPlugins() }
-            val sources = runCatching { pluginManagement.providerSources() }
+            val result = runSuspendCatching { pluginManagement.discoverPlugins() }
+            val sources = runSuspendCatching { pluginManagement.providerSources() }
             _uiState.update { state ->
                 state.copy(
                     plugins = result.getOrDefault(emptyList()),
@@ -145,8 +146,8 @@ class PluginsViewModel @Inject constructor(
             val result = pluginManagement.setPluginEnabled(plugin, enabled) { progress ->
                 _uiState.update { it.copy(syncProgress = progress) }
             }
-            val refreshed = runCatching { pluginManagement.discoverPlugins() }.getOrDefault(_uiState.value.plugins)
-            val refreshedSources = runCatching { pluginManagement.providerSources() }
+            val refreshed = runSuspendCatching { pluginManagement.discoverPlugins() }.getOrDefault(_uiState.value.plugins)
+            val refreshedSources = runSuspendCatching { pluginManagement.providerSources() }
                 .getOrDefault(_uiState.value.providerSources)
             _uiState.update {
                 it.copy(

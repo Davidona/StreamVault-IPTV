@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import com.streamvault.feature.settings.R
 
@@ -431,9 +432,9 @@ internal class SettingsProviderActions(
                         )
                     }
                     onSuccess()
-                    runCatching { surfaceRefreshPort.refreshWatchNext() }
-                    runCatching { surfaceRefreshPort.refreshRecommendations() }
-                    runCatching { surfaceRefreshPort.refreshTvInputCatalog() }
+                    runSuspendCatching { surfaceRefreshPort.refreshWatchNext() }
+                    runSuspendCatching { surfaceRefreshPort.refreshRecommendations() }
+                    runSuspendCatching { surfaceRefreshPort.refreshTvInputCatalog() }
                 }
                 is Result.Error -> uiState.update {
                     it.copy(

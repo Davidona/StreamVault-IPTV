@@ -172,6 +172,8 @@ class DownloadRecoveryReceiver : BroadcastReceiver() {
                     // The worker re-runs recovery and hosts the queue itself when no host started.
                     DownloadRecoveryWorker.enqueue(appContext)
                 }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 Log.w(TAG, "Boot download recovery failed (${error.javaClass.simpleName})")
                 runCatching { DownloadRecoveryWorker.enqueue(appContext) }

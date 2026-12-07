@@ -182,6 +182,8 @@ class MovieDetailViewModel @Inject constructor(
                         it.copy(isLoading = true)
                     }
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(

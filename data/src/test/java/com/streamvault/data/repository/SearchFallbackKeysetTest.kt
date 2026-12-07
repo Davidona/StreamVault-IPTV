@@ -202,4 +202,26 @@ class SearchFallbackKeysetTest {
         const val PROVIDER_ID = 1L
         const val OTHER_PROVIDER_ID = 2L
     }
+
+    @Test
+    fun `channel fallback unifies arabic cyrillic and greek spelling variants`() = runTest {
+        database.channelDao().insertAll(
+            listOf(
+                ChannelEntity(streamId = 501, name = "أحمد TV", providerId = PROVIDER_ID),
+                ChannelEntity(streamId = 502, name = "قناة الجزيرة", providerId = PROVIDER_ID),
+                ChannelEntity(streamId = 503, name = "Ёлки", providerId = PROVIDER_ID),
+                ChannelEntity(streamId = 504, name = "ΟΔΟΣ", providerId = PROVIDER_ID)
+            )
+        )
+        val dao = database.channelDao()
+        suspend fun search(query: String) =
+            ChannelSearchFallback.search(dao, PROVIDER_ID, ChannelRepository.ALL_CHANNELS_ID, query, 10, pageSize = 7)
+                .map { it.name }
+
+        assertThat(search("احمد")).containsExactly("أحمد TV")
+        assertThat(search("الجزيره")).containsExactly("قناة الجزيرة")
+        assertThat(search("елки")).containsExactly("Ёлки")
+        assertThat(search("οδοσ")).containsExactly("ΟΔΟΣ")
+        assertThat(search("οδος")).containsExactly("ΟΔΟΣ")
+    }
 }

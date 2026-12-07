@@ -1,5 +1,6 @@
 package com.streamvault.feature.system.presentation.downloads
 
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -174,9 +175,9 @@ class DownloadsViewModel @Inject constructor(
             it.copy(showClearTorrentCacheConfirm = false, isClearingTorrentCache = true)
         }
         viewModelScope.launch {
-            val result = runCatching { torrentCacheManager.clearCache() }
+            val result = runSuspendCatching { torrentCacheManager.clearCache() }
                 .getOrElse { TorrentCacheClearResult.FAILED }
-            val status = runCatching { torrentCacheManager.getStatus() }.getOrNull()
+            val status = runSuspendCatching { torrentCacheManager.getStatus() }.getOrNull()
             val message = when (result) {
                 TorrentCacheClearResult.CLEARED -> application.getString(R.string.torrent_cache_cleared)
                 TorrentCacheClearResult.PLAYBACK_ACTIVE -> application.getString(R.string.torrent_cache_active)
@@ -194,7 +195,7 @@ class DownloadsViewModel @Inject constructor(
 
     fun refreshTorrentCacheStatus() {
         viewModelScope.launch {
-            runCatching { torrentCacheManager.getStatus() }.getOrNull()?.let { status ->
+            runSuspendCatching { torrentCacheManager.getStatus() }.getOrNull()?.let { status ->
                 _uiState.update { it.copy(torrentCacheStatus = status) }
             }
         }

@@ -13,6 +13,7 @@ import com.streamvault.data.util.buildPresentedMovies
 import com.streamvault.data.util.buildPresentedSeries
 import com.streamvault.data.util.observeVodPresentationSettings
 import com.streamvault.data.util.ftsCandidateCap
+import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.toFtsPrefixQuery
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
@@ -128,17 +129,24 @@ class SearchRepositoryImpl @Inject constructor(
     ): Flow<SearchRepositoryResult> {
         val startedAtNanos = System.nanoTime()
         val scopeLabel = searchScopeLabel(includeLive, includeMovies, includeSeries)
-        val localResults = searchHits(
-            providerId = providerId,
-            ftsQuery = ftsQuery,
-            rawQuery = normalizedQuery,
-            prefixLike = normalizedQuery.toSqlPrefixLikePattern(),
-            includeLive = includeLive,
-            includeMovies = includeMovies,
-            includeSeries = includeSeries,
-            maxResultsPerSection = maxResultsPerSection,
-            vodCandidateLimit = vodCandidateLimit
-        )
+        // Arabic/Greek/Cyrillic spelling variants (أحمد/احمد, ς/σ, ё/е) are not unified by the FTS tokenizer.
+        // An empty hit list sends the query to the section searches, which compare SearchTextNormalizer-folded text.
+        val hitsFlow = if (normalizedQuery.requiresNormalizedSearch()) {
+            flowOf(emptyList())
+        } else {
+            searchHits(
+                providerId = providerId,
+                ftsQuery = ftsQuery,
+                rawQuery = normalizedQuery,
+                prefixLike = normalizedQuery.toSqlPrefixLikePattern(),
+                includeLive = includeLive,
+                includeMovies = includeMovies,
+                includeSeries = includeSeries,
+                maxResultsPerSection = maxResultsPerSection,
+                vodCandidateLimit = vodCandidateLimit
+            )
+        }
+        val localResults = hitsFlow
             .map { hits: List<SearchHitEntity> ->
                 logFtsLookup(
                     providerId = providerId,
