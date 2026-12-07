@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Oynatma başlatılamadı. Başka bir yayın deneyin.</string>
     <string name="player_track_closed_captions">Kapalı altyazılar</string>
     <string name="player_track_closed_captions_numbered">Kapalı altyazılar %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (harici)</string>
     <string name="player_error_timeout">Bağlantı zaman aşımına uğradı.</string>
     <string name="player_error_server_not_found">Sunucu bulunamadı. Ağ bağlantınızı kontrol edin.</string>
     <string name="player_error_connect_failed">Sunucuya bağlanılamadı.</string>

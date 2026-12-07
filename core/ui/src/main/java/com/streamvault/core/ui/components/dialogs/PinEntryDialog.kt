@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,22 +29,23 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.BorderStroke
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.theme.ErrorColor
-import com.streamvault.core.ui.theme.FocusBorder
-import com.streamvault.core.ui.theme.Primary
-import com.streamvault.core.ui.theme.SurfaceElevated
 import kotlinx.coroutines.delay
 
 @Composable
@@ -87,8 +89,8 @@ fun PinEntryDialog(
             Box(
                 modifier = resolvedModifier
                     .onPreviewKeyEvent(blockOpenGesture)
-                    .background(SurfaceElevated, RoundedCornerShape(16.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                    .background(AppColors.SurfaceElevated, RoundedCornerShape(16.dp))
+                    .border(1.dp, AppColors.Divider, RoundedCornerShape(16.dp))
                     .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -96,7 +98,7 @@ fun PinEntryDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    Text(text = title, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                    Text(text = title, style = MaterialTheme.typography.titleLarge, color = AppColors.TextPrimary)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -105,8 +107,8 @@ fun PinEntryDialog(
                             val isFilled = index < pin.length
                             Box(
                                 modifier = Modifier.size(20.dp).clip(CircleShape)
-                                    .background(if (isFilled) Primary else Color.White.copy(alpha = 0.1f))
-                                    .border(1.dp, if (isFilled) Primary else Color.White.copy(alpha = 0.3f), CircleShape)
+                                    .background(if (isFilled) AppColors.Brand else AppColors.ControlContainer)
+                                    .border(1.dp, if (isFilled) AppColors.Brand else AppColors.TextSecondary, CircleShape)
                             )
                         }
                     }
@@ -119,27 +121,33 @@ fun PinEntryDialog(
                             } else if (pin.length < 4) pin += key
                         }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        keys.chunked(3).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                row.forEach { key ->
-                                    val isFirst = key == "1"
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        if (key.isEmpty()) {
-                                            Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
-                                        } else {
-                                            Button(
-                                                onClick = { handleKeyPress(key) },
-                                                modifier = Modifier.fillMaxWidth()
-                                                    .then(if (isFirst) Modifier.focusRequester(firstKeyFocusRequester) else Modifier)
-                                                    .mouseClickable(onClick = { handleKeyPress(key) }),
-                                                colors = ButtonDefaults.colors(
-                                                    containerColor = Color.White.copy(alpha = 0.08f),
-                                                    contentColor = Color.White,
-                                                    focusedContainerColor = Primary.copy(alpha = 0.35f),
-                                                    focusedContentColor = Color.White
-                                                )
-                                            ) { Text(text = key, style = MaterialTheme.typography.titleMedium) }
+                    // Numeric keypads keep 1-2-3 left to right in RTL locales, like a phone or ATM keypad.
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            keys.chunked(3).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    row.forEach { key ->
+                                        val isFirst = key == "1"
+                                        Box(modifier = Modifier.weight(1f)) {
+                                            if (key.isEmpty()) {
+                                                Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
+                                            } else {
+                                                Button(
+                                                    onClick = { handleKeyPress(key) },
+                                                    modifier = Modifier.fillMaxWidth()
+                                                        .then(if (isFirst) Modifier.focusRequester(firstKeyFocusRequester) else Modifier)
+                                                        .mouseClickable(onClick = { handleKeyPress(key) }),
+                                                    colors = ButtonDefaults.colors(
+                                                        containerColor = AppColors.ControlContainer,
+                                                        contentColor = AppColors.TextPrimary,
+                                                        // SurfaceAccent is darker than the rest fill in dark themes, which makes a focused key look sunken.
+                                                        focusedContainerColor = AppColors.ControlContainer,
+                                                        focusedContentColor = AppColors.TextPrimary
+                                                    ),
+                                                    border = focusRingBorder(),
+                                                    scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
+                                                ) { Text(text = key, style = MaterialTheme.typography.titleMedium) }
+                                            }
                                         }
                                     }
                                 }
@@ -149,16 +157,14 @@ fun PinEntryDialog(
                     val dismissHandler = { if (canInteract) onDismissRequest() }
                     Button(
                         onClick = dismissHandler,
-                        modifier = Modifier.mouseClickable(onClick = dismissHandler),
+                        modifier = Modifier.dialogFooter().mouseClickable(onClick = dismissHandler),
                         colors = ButtonDefaults.colors(
                             containerColor = Color.Transparent,
-                            contentColor = Color.White.copy(alpha = 0.7f),
-                            focusedContainerColor = Color.White.copy(alpha = 0.12f),
-                            focusedContentColor = Color.White
+                            contentColor = AppColors.TextSecondary,
+                            focusedContainerColor = AppColors.ControlContainer,
+                            focusedContentColor = AppColors.TextPrimary
                         ),
-                        border = ButtonDefaults.border(
-                            focusedBorder = Border(border = androidx.compose.foundation.BorderStroke(FocusSpec.BorderWidth, FocusBorder))
-                        ),
+                        border = focusRingBorder(),
                         scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
                     ) { Text(cancelLabel) }
                 }
@@ -178,3 +184,8 @@ fun PinEntryDialog(
         }
     }
 }
+
+@Composable
+private fun focusRingBorder() = ButtonDefaults.border(
+    focusedBorder = Border(border = BorderStroke(FocusSpec.BorderWidth, AppColors.Focus))
+)
