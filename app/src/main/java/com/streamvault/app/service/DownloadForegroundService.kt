@@ -48,6 +48,8 @@ class DownloadForegroundService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var observeJob: Job? = null
     private var currentDownloadId: String? = null
+    private var queueDrained = false
+    private var hostLossHandled = false
     private var dataSyncQuotaOwner: DataSyncQuotaOwner? = null
     private var dataSyncQuotaLease: DataSyncQuotaLease? = null
 
@@ -60,6 +62,8 @@ class DownloadForegroundService : Service() {
         val downloadId = intent?.getStringExtra(EXTRA_DOWNLOAD_ID)
         val startMode = resolveDownloadServiceStartMode(downloadId)
         currentDownloadId = downloadId
+        queueDrained = false
+        hostLossHandled = false
         beginPendingCommand()
 
         val foregroundStarted = runCatching {
@@ -100,7 +104,10 @@ class DownloadForegroundService : Service() {
                 val active = selectForegroundDownload(downloads)
                 currentDownloadId = active?.id
                 updateNotification(active)
-                if (active == null) stopSelf(startId)
+                if (active == null) {
+                    queueDrained = true
+                    stopSelf(startId)
+                }
             }
         }
 
@@ -109,6 +116,14 @@ class DownloadForegroundService : Service() {
 
     override fun onDestroy() {
         releaseDataSyncQuotaLease("service_destroyed")
+        if (!queueDrained && !hostLossHandled && observeJob != null) {
+            // Transfers run in the application scope; without this host they must not continue.
+            // START_STICKY / recovery brings the queue back, so ask for it to be re-queued.
+            val manager = entryPoint().downloadManager()
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                manager.pauseActiveForHostLoss(resumeWhenHostReturns = true)
+            }
+        }
         observeJob?.cancel()
         serviceScope.cancel()
         currentDownloadId = null
@@ -117,6 +132,7 @@ class DownloadForegroundService : Service() {
 
     override fun onTimeout(startId: Int, fgsType: Int) {
         val downloadId = currentDownloadId
+        hostLossHandled = true
         Log.e(TAG, "Foreground-service time allowance exhausted; pausing download $downloadId")
 
         // Android only gives the service a short grace period after this callback. Release the

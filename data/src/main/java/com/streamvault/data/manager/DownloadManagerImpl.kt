@@ -99,6 +99,8 @@ class DownloadManagerImpl @Inject constructor(
     /** "Pause downloads while playing" setting (default off). */
     @Volatile private var pauseDuringPlaybackEnabled = false
     private val playbackGateLock = Any()
+    /** The download host was stopped: no download may start until the host returns or the user acts. */
+    @Volatile private var hostSuspended = false
 
     init {
         applicationScope.launch(Dispatchers.IO) {
@@ -156,6 +158,7 @@ class DownloadManagerImpl @Inject constructor(
                 outputDisplayPath = null
             )
             downloadDao.insert(entity)
+            hostSuspended = false
             startNextQueued()
             entity.toDomain()
         }.fold(
@@ -166,6 +169,7 @@ class DownloadManagerImpl @Inject constructor(
 
     override suspend fun resumeDownload(id: String): Result<Unit> {
         return runSuspendCatching {
+            hostSuspended = false
             downloadDao.getByIdOnce(id)?.let { entity ->
                 if (entity.status == DownloadStatus.COMPLETED || entity.status == DownloadStatus.CANCELLED) {
                     return@let
@@ -289,7 +293,7 @@ class DownloadManagerImpl @Inject constructor(
             if (activeJobs.containsKey(id)) return
             val entity = downloadDao.getByIdOnce(id) ?: return
             if (entity.status == DownloadStatus.COMPLETED || entity.status == DownloadStatus.CANCELLED) return
-            if (playbackActive || activeJobs.isNotEmpty()) {
+            if (hostSuspended || playbackActive || activeJobs.isNotEmpty()) {
                 if (!keepPaused && entity.status != DownloadStatus.PAUSED) {
                     downloadDao.update(entity.copy(status = DownloadStatus.PENDING, failureReason = null))
                 }
@@ -315,7 +319,7 @@ class DownloadManagerImpl @Inject constructor(
         ensureInterruptedDownloadsRecovered()
         schedulerMutex.withLock {
             cleanupPendingLeftoverOutputsLocked()
-            if (playbackActive || activeJobs.isNotEmpty()) return
+            if (hostSuspended || playbackActive || activeJobs.isNotEmpty()) return
             val next = downloadDao.getQueuedOnce()
                 .firstOrNull {
                     !activeJobs.containsKey(it.id) &&
@@ -327,6 +331,7 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     override suspend fun recoverInterruptedDownloads(): Result<Int> = runSuspendCatching {
+        hostSuspended = false
         val recovered = ensureInterruptedDownloadsRecovered() + requeueOrphanedRetries()
         startNextQueued()
         recovered
@@ -446,6 +451,42 @@ class DownloadManagerImpl @Inject constructor(
     }.fold(
         onSuccess = { Result.success(Unit) },
         onFailure = { Result.error("Failed to pause download after foreground-service timeout", it) }
+    )
+
+    override suspend fun pauseActiveForHostLoss(resumeWhenHostReturns: Boolean): Result<Int> = runSuspendCatching {
+        // Set first so the cancelled jobs' own finally blocks do not start the next queued item.
+        hostSuspended = true
+        val ids = activeJobs.keys.toList()
+        ids.forEach { id ->
+            activeCalls.remove(id)?.cancel()
+            activeJobs.remove(id)?.let { job ->
+                job.cancel(HostLossCancellation())
+                job.join()
+            }
+        }
+        ids.forEach { id ->
+            val entity = downloadDao.getByIdOnce(id) ?: return@forEach
+            when {
+                // The job was cancelled before it recorded its own pause.
+                entity.status == DownloadStatus.DOWNLOADING -> downloadDao.update(
+                    entity.copy(
+                        status = if (resumeWhenHostReturns) DownloadStatus.PENDING else DownloadStatus.PAUSED,
+                        completedAt = null,
+                        failureReason = HOST_LOST_REASON,
+                        ownerId = null,
+                        heartbeatAt = null
+                    )
+                )
+                resumeWhenHostReturns && entity.status == DownloadStatus.PAUSED &&
+                    entity.failureReason == HOST_LOST_REASON -> downloadDao.update(
+                    entity.copy(status = DownloadStatus.PENDING)
+                )
+            }
+        }
+        ids.size
+    }.fold(
+        onSuccess = { Result.success(it) },
+        onFailure = { Result.error("Failed to pause downloads after the download host stopped", it) }
     )
 
     private suspend fun captureDownload(initial: DownloadEntity) {
@@ -620,6 +661,7 @@ class DownloadManagerImpl @Inject constructor(
                         DownloadCancellationKind.PLAYBACK_STARTED
                     cancelled is ForegroundServiceTimeoutCancellation ->
                         DownloadCancellationKind.FOREGROUND_SERVICE_TIMEOUT
+                    cancelled is HostLossCancellation -> DownloadCancellationKind.HOST_LOST
                     else -> DownloadCancellationKind.USER
                 }
                 val transition = transferStateMachine.cancellation(cancellationKind)
@@ -1076,6 +1118,7 @@ class DownloadManagerImpl @Inject constructor(
             "Interrupted after app process stopped; validated output queued to resume."
         const val INTERRUPTED_RESTART_REASON =
             "Interrupted output could not be validated; queued to restart safely."
+        const val HOST_LOST_REASON = "Download paused because the download service was stopped."
         const val FOREGROUND_SERVICE_TIMEOUT_REASON =
             "Download paused because Android exhausted the foreground-service time allowance."
     }
@@ -1085,6 +1128,8 @@ class DownloadManagerImpl @Inject constructor(
     private class RestartFromZeroException(cause: Throwable? = null) : Exception(cause)
 
     private class PlaybackStartedCancellation : CancellationException("Playback started")
+
+    private class HostLossCancellation : CancellationException("Download host stopped")
 
     private class ForegroundServiceTimeoutCancellation :
         CancellationException("Android exhausted the foreground-service time allowance")

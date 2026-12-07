@@ -800,7 +800,16 @@ class RecordingManagerImplTest {
 
         createManager().reconcileRecordingState()
 
+        // Part one holds data and recording continues, so it is a completed partial, not a failure.
         verify(recordingRunDao, atLeastOnce()).update(
+            argThat {
+                id == interrupted.id &&
+                    status == RecordingStatus.COMPLETED &&
+                    failureCategory == RecordingFailureCategory.NONE &&
+                    !failureReason.isNullOrBlank()
+            }
+        )
+        verify(recordingRunDao, never()).update(
             argThat { id == interrupted.id && status == RecordingStatus.FAILED }
         )
         verify(recordingRunDao, atLeastOnce()).insert(
@@ -853,12 +862,13 @@ class RecordingManagerImplTest {
     @Test
     fun `concurrent start commands for one run start a single capture`(): Unit = runBlocking {
         val output = File(tempRoot, "concurrent.ts").apply { createNewFile() }
-        val run = scheduledRun(id = "concurrent-start", status = RecordingStatus.RECORDING).copy(
+        val run = scheduledRun(id = "concurrent-start").copy(
             resolvedUrl = "https://example.com/live.ts",
             sourceType = RecordingSourceType.TS,
             outputDisplayPath = output.absolutePath
         )
         whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
         val captureStarted = CompletableDeferred<Unit>()
         whenever(tsEngine.capture(any(), any(), any(), any(), any(), anyOrNull())).doSuspendableAnswer {
             captureStarted.complete(Unit)
@@ -904,13 +914,14 @@ class RecordingManagerImplTest {
     @Test
     fun `capture that wrote no bytes is failed and its empty file removed instead of completed`() = runBlocking {
         val output = File(tempRoot, "zero-byte.ts").apply { createNewFile() }
-        val run = scheduledRun(id = "zero-byte", status = RecordingStatus.RECORDING).copy(
+        val run = scheduledRun(id = "zero-byte").copy(
             resolvedUrl = "https://example.com/live.ts",
             sourceType = RecordingSourceType.TS,
             outputDisplayPath = output.absolutePath,
             bytesWritten = 0L
         )
         whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
 
         createManager().promoteScheduledRecording(run.id)
 
@@ -923,6 +934,99 @@ class RecordingManagerImplTest {
         )
         verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.COMPLETED })
         assertThat(output.exists()).isFalse()
+    }
+
+    @Test
+    fun `two overlapping recordings on an M3U provider are allowed`(): Unit = runBlocking {
+        // M3U stores maxConnections = 1 only as a default; it must not cap recordings.
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val other = scheduledRun(id = "other-m3u").copy(channelId = 200L, status = RecordingStatus.RECORDING)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(other))
+
+        val result = createManager(snapshotDao = snapshotDaoWithLimit(1)).startManualRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+    }
+
+    @Test
+    fun `two overlapping recordings on an Xtream account with one connection are refused`(): Unit = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        val other = scheduledRun(id = "other-xtream").copy(channelId = 200L, status = RecordingStatus.RECORDING)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(other))
+
+        val result = createManager(snapshotDao = snapshotDaoWithLimit(1)).startManualRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `next recurring occurrence on an M3U provider is not skipped beside another recording`() {
+        runBlocking {
+            val (run, overlapping) = recurringRunWithOverlappingFilm("rule-m3u")
+            val sameProviderFilm = overlapping.copy(providerId = run.providerId)
+            whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+            whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(listOf(sameProviderFilm))
+            whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+
+            createManager(snapshotDao = snapshotDaoWithLimit(1)).promoteScheduledRecording(run.id)
+
+            verify(recordingRunDao).insert(argThat { status == RecordingStatus.SCHEDULED && recurringRuleId == "rule-m3u" })
+            verify(recordingRunDao, never()).insert(argThat { status == RecordingStatus.FAILED })
+        }
+    }
+
+    @Test
+    fun `promoteScheduledRecording fails the run when storage is not writable`(): Unit = runBlocking {
+        val run = scheduledRun(id = "unwritable")
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        whenever(recordingStorageDao.get()).thenReturn(
+            defaultStorage().copy(smbUrl = "smb://nas/recordings", isWritable = false)
+        )
+
+        val result = createManager().promoteScheduledRecording(run.id)
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        verify(recordingRunDao).update(
+            argThat {
+                id == run.id &&
+                    status == RecordingStatus.FAILED &&
+                    failureCategory == RecordingFailureCategory.STORAGE
+            }
+        )
+        verify(alarmScheduler).cancel(run.id)
+        verify(alarmScheduler, never()).scheduleStop(any(), any())
+    }
+
+    @Test
+    fun `START for a RECORDING run left by a previous process does not reopen its output`(): Unit = runBlocking {
+        val output = File(tempRoot, "partial.ts").apply { writeBytes(ByteArray(64)) }
+        val now = System.currentTimeMillis()
+        val run = scheduledRun(
+            id = "stale-start",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 10L * 60_000L,
+            endMs = now + 60L * 60_000L
+        ).copy(
+            resolvedUrl = "https://example.com/live.ts",
+            sourceType = RecordingSourceType.TS,
+            outputDisplayPath = output.absolutePath,
+            bytesWritten = 64L
+        )
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        val result = createManager().promoteScheduledRecording(run.id)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(tsEngine, never()).capture(any(), any(), any(), any(), any(), anyOrNull())
+        // Handled as an interrupted run: the part is kept and the rest continues in a new part.
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat { id == run.id && status == RecordingStatus.COMPLETED }
+        )
+        verify(recordingRunDao, atLeastOnce()).insert(argThat { id != run.id && outputDisplayPath == null })
+        assertThat(output.length()).isEqualTo(64L)
     }
 
     private fun recurringRunWithOverlappingFilm(ruleId: String): Pair<RecordingRunEntity, RecordingRunEntity> {

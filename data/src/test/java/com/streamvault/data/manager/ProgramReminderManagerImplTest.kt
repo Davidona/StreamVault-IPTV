@@ -42,8 +42,8 @@ class ProgramReminderManagerImplTest {
     init {
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(true)
         whenever(alarmScheduler.schedule(org.mockito.kotlin.any(), org.mockito.kotlin.any())).thenReturn(Result.success(Unit))
-        whenever(notifier.showReminder(org.mockito.kotlin.any())).thenReturn(ReminderNotificationResult.Accepted)
         runBlocking {
+            whenever(notifier.showReminder(org.mockito.kotlin.any())).thenReturn(ReminderNotificationResult.Accepted)
             whenever(dao.claimDelivery(org.mockito.kotlin.any(), org.mockito.kotlin.any(), org.mockito.kotlin.any()))
                 .thenReturn(1)
             whenever(dao.markDelivered(org.mockito.kotlin.any(), org.mockito.kotlin.any(), org.mockito.kotlin.any()))

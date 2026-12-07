@@ -54,6 +54,7 @@ class DownloadTransferJobService : JobService() {
         Log.e(TAG, "Unhandled download job failure (${error.javaClass.simpleName})")
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + exceptionHandler)
+    private val hostLossScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
     private var hostJob: Job? = null
     private var estimatedDownloadId: String? = null
 
@@ -105,10 +106,19 @@ class DownloadTransferJobService : JobService() {
         hostJob = null
         val reason = params.stopReason
         Log.w(TAG, "Download job stopped by the system (stopReason=$reason)")
-        // Transfers keep their durable state (DOWNLOADING rows are recovered with Range resume), so
-        // the job only needs to come back. Do not reschedule after the app or user cancelled it.
-        return reason != JobParameters.STOP_REASON_CANCELLED_BY_APP &&
+        // Do not reschedule after the app or user cancelled it.
+        val reschedule = reason != JobParameters.STOP_REASON_CANCELLED_BY_APP &&
             reason != JobParameters.STOP_REASON_USER
+        // Transfers run in the application scope, so they would otherwise keep going without a
+        // host. Pause them (partial output is kept); when the job comes back, onStartJob's
+        // recovery resumes the queue with Range.
+        val manager = EntryPointAccessors
+            .fromApplication(applicationContext, DownloadTransferJobEntryPoint::class.java)
+            .downloadManager()
+        hostLossScope.launch {
+            manager.pauseActiveForHostLoss(resumeWhenHostReturns = reschedule)
+        }
+        return reschedule
     }
 
     override fun onDestroy() {

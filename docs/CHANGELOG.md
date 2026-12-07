@@ -186,6 +186,17 @@ All notable product changes are recorded in this document.
 - Re-importing a backup after a partly finished restore now restores the providers again instead of reporting them as imported while skipping them.
 - Provider passwords from a Google Drive backup are now restored even when the restore only partly finishes, and are matched by provider type and MAC address so the right account gets the right password.
 - The Stremio directory and "Add from phone" no longer stay empty or do nothing when opened right after the app starts.
+- Fixed a possible crash when a recording's stop time arrives while the app is in the background.
+- Two overlapping recordings from the same M3U playlist are no longer refused because of the playlist's default connection limit.
+- A scheduled recording that cannot start because the storage is missing or not writable now shows as failed and notifies you, instead of staying "upcoming" and retrying.
+- Recordings now stop cleanly, keeping what was recorded, when free space runs low during recording, instead of failing when the disk is full.
+- A recording interrupted by an app restart is no longer overwritten from the start; it continues in a new part.
+- A recording that resumes after an interruption no longer shows a "Recording failed" notification, and the first part is kept as completed. Several failure notifications are now grouped together.
+- Fixed a possible crash when a programme reminder fires while the database is busy; the reminder is retried instead.
+- Tapping a programme reminder now opens that channel instead of only the app's home screen.
+- Installing or updating any app no longer makes StreamVault wait on plugin checks, which could cause an "app not responding" error.
+- Starting and stopping torrent playback no longer freezes the screen, and a slow first start can be retried.
+- Downloads now pause when Android or you stop the download service (for example from the active apps list), instead of continuing in the background.
 
 ## [1.2.8] Quick-fix
 

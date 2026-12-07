@@ -133,6 +133,9 @@ data class SeriesSearchCandidate(
 
 @Dao
 abstract class ChannelDao {
+    @Query("SELECT id FROM channels WHERE provider_id = :providerId AND epg_channel_id = :epgChannelId ORDER BY number ASC, id ASC LIMIT 1")
+    abstract suspend fun findIdByEpgChannelId(providerId: Long, epgChannelId: String): Long?
+
     @Query("SELECT id FROM channels WHERE provider_id = :providerId AND (is_adult = 1 OR is_user_protected = 1)")
     abstract fun observeProtectedIds(providerId: Long): Flow<List<Long>>
 
@@ -4640,6 +4643,9 @@ interface EpgProgrammeDao {
 
 @Dao
 abstract class ChannelEpgMappingDao {
+    @Query("SELECT provider_channel_id FROM channel_epg_mappings WHERE provider_id = :providerId AND xmltv_channel_id = :xmltvChannelId ORDER BY is_manual_override DESC, confidence DESC LIMIT 1")
+    abstract suspend fun findChannelIdByXmltvId(providerId: Long, xmltvChannelId: String): Long?
+
     @Query("SELECT * FROM channel_epg_mappings WHERE provider_id = :providerId")
     abstract suspend fun getForProvider(providerId: Long): List<ChannelEpgMappingEntity>
 

@@ -70,4 +70,17 @@ class ExternalItemLinkCodecTest {
             assertThat(handlers.map { it.activityInfo.name }).contains("com.streamvault.app.MainActivity")
         }
     }
+
+    @Test fun `program reminder content intent parses to the live channel and provider`() {
+        val intent = com.streamvault.data.manager.reminder.buildLiveChannelIntent(
+            context.packageName, providerId = 7L, channelId = 45L
+        )!!
+        assertThat(parser.parse(intent)).isEqualTo(
+            ExternalNavigationRequest.Item(
+                ExternalItemLink(ExternalItemType.LIVE, 45L, 7L, ExternalItemAction.PLAY)
+            )
+        )
+        val handlers = context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        assertThat(handlers.map { it.activityInfo.name }).contains("com.streamvault.app.MainActivity")
+    }
 }

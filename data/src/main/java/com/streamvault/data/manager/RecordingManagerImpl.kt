@@ -19,6 +19,9 @@ import com.streamvault.data.local.entity.RecordingScheduleEntity
 import com.streamvault.data.local.entity.RecordingStorageEntity
 import com.streamvault.data.manager.recording.CaptureProgress
 import com.streamvault.data.manager.recording.HlsLiveCaptureEngine
+import com.streamvault.data.manager.recording.InsufficientRecordingStorageException
+import com.streamvault.data.manager.recording.RecordingStorageMonitor
+import com.streamvault.data.manager.recording.availableBytesFor
 import com.streamvault.data.manager.recording.RecordingAlarmScheduler
 import com.streamvault.data.manager.recording.RecordingForegroundService
 import com.streamvault.data.manager.recording.RecordingOutputTarget
@@ -133,6 +136,8 @@ private const val WINDOW_ALREADY_ENDED_REASON = "The scheduled recording window 
 private const val PROVIDER_CONNECTION_LIMIT_MESSAGE = "Recording exceeds the provider connection limit for this account."
 private const val FAILURE_NOTIFICATION_CHANNEL_ID = "streamvault_recording_failure"
 private const val FAILURE_NOTIFICATION_ID_BASE = 5000
+private const val FAILURE_NOTIFICATION_SUMMARY_ID = 5001
+private const val FAILURE_NOTIFICATION_GROUP = "streamvault_recording_failures"
 private const val FOREGROUND_SERVICE_TIMEOUT_REASON = RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT
 private const val TIME_LIMIT_NOTIFICATION_ID_BASE = 5100
 private const val INTERRUPTED_RESUMED_REASON =
@@ -183,6 +188,11 @@ class RecordingManagerImpl @Inject constructor(
     private val activeJobsMutex = Mutex()
     private val foregroundServiceTimeoutRecordingIds = ConcurrentHashMap.newKeySet<String>()
     private val promotingRecordingIds = ConcurrentHashMap.newKeySet<String>()
+    /**
+     * Runs whose capture was started by this process. A RECORDING row outside this set was left by
+     * a previous process, and starting capture for it would reopen (truncate) the partial output.
+     */
+    private val runsStartedThisProcess = ConcurrentHashMap.newKeySet<String>()
     private val recordingMutex = Mutex()
     private val scheduledConflictEvents = MutableSharedFlow<ScheduledRecordingConflict>(extraBufferCapacity = 4)
     /** How long a due scheduled recording waits for the player's answer; tests shorten it. */
@@ -281,6 +291,7 @@ class RecordingManagerImpl @Inject constructor(
                 throw error
             }
 
+            runsStartedThisProcess.add(run.id)
             failureStage = "stop_alarm"
             scheduleStopAlarmOrFail(run.id, request.scheduledEndMs)
             failureStage = "service_start"
@@ -935,10 +946,19 @@ class RecordingManagerImpl @Inject constructor(
 
     private suspend fun promoteScheduledRecordingOrThrow(recordingId: String): Result<Unit> {
         resolveScheduledPlaybackConflict(recordingId)?.let { return it }
+        var interruptedRun: RecordingRunEntity? = null
         val runToStart = recordingMutex.withLock {
             val run = recordingRunDao.getById(recordingId) ?: return Result.error("Recording not found")
             when (run.status) {
-                RecordingStatus.RECORDING -> run
+                RecordingStatus.RECORDING -> {
+                    if (recordingId !in runsStartedThisProcess && !isActiveJob(recordingId)) {
+                        // A stale START for a recording a previous process left behind: never reopen its output.
+                        interruptedRun = run
+                        null
+                    } else {
+                        run
+                    }
+                }
                 RecordingStatus.SCHEDULED -> {
                     if (run.scheduledEndMs <= System.currentTimeMillis()) {
                         markRunFailed(run.id, WINDOW_ALREADY_ENDED_REASON, RecordingFailureCategory.UNKNOWN)
@@ -947,6 +967,8 @@ class RecordingManagerImpl @Inject constructor(
                     val source = resolveRecordableSource(run.providerId, run.channelId, run.streamUrl)
                     val storage = ensureStorageStateSync()
                     if (!storage.isWritable) {
+                        // Fail the run (and spawn the next occurrence) instead of leaving it SCHEDULED to refire.
+                        markRunFailed(run.id, "Recording storage is not writable.", RecordingFailureCategory.STORAGE)
                         return Result.error("Recording storage is not writable.")
                     }
                     val availableBytes = storage.availableBytes
@@ -988,6 +1010,7 @@ class RecordingManagerImpl @Inject constructor(
                         alarmStopAtMs = run.scheduledEndMs
                     )
                     recordingRunDao.update(updatedRun)
+                    runsStartedThisProcess.add(updatedRun.id)
                     when (val alarmResult = alarmScheduler.scheduleStop(updatedRun.id, updatedRun.scheduledEndMs)) {
                         is Result.Error -> {
                             markRunFailed(updatedRun.id, alarmResult.message, RecordingFailureCategory.UNKNOWN)
@@ -1006,6 +1029,10 @@ class RecordingManagerImpl @Inject constructor(
                 }
                 else -> return Result.error("Recording is no longer active.")
             }
+        }
+        if (runToStart == null) {
+            interruptedRun?.let { resumeOrFailInterruptedRun(it) }
+            return Result.success(Unit)
         }
         return startCaptureOrFail(runToStart)
     }
@@ -1049,6 +1076,7 @@ class RecordingManagerImpl @Inject constructor(
         }
         val maxVideoHeight = resolveMaxVideoHeightForCurrentNetwork()
         val progressThrottle = RecordingProgressThrottle()
+        val storageMonitor = RecordingStorageMonitor(probe = { availableBytesFor(target) })
         lateinit var activeCapture: ActiveCapture
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
@@ -1060,6 +1088,8 @@ class RecordingManagerImpl @Inject constructor(
                         scheduledEndMs = run.scheduledEndMs,
                         onProgress = { progress ->
                             if (progressThrottle.offer(progress)) updateRunProgress(run.id, progress)
+                            // Stop gracefully before the disk fills up; the part written so far is kept.
+                            storageMonitor.lowSpaceBytesOrNull()?.let { throw InsufficientRecordingStorageException(it) }
                         },
                         maxVideoHeight = maxVideoHeight
                     )
@@ -1071,6 +1101,9 @@ class RecordingManagerImpl @Inject constructor(
             } catch (cancelled: CancellationException) {
                 Log.i("RecordingManager", "Capture cancelled for ${run.id}")
                 throw cancelled
+            } catch (lowSpace: InsufficientRecordingStorageException) {
+                Log.w(TAG, "Recording stopped because storage is almost full")
+                markRunFailedGuarded(run.id, lowSpace.message.orEmpty(), RecordingFailureCategory.STORAGE)
             } catch (unsupported: UnsupportedRecordingException) {
                 markRunFailedGuarded(run.id, unsupported.message ?: "Recording format is unsupported.", unsupported.category)
             } catch (endedEarly: UnexpectedRecordingStreamEndException) {
@@ -1398,10 +1431,22 @@ class RecordingManagerImpl @Inject constructor(
             .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+            .setGroup(FAILURE_NOTIFICATION_GROUP)
+            .build()
+        // Several failures at once (for example after a long power-off) collapse under one summary.
+        val summary = androidx.core.app.NotificationCompat.Builder(context, FAILURE_NOTIFICATION_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_notify_error)
+            .setContentTitle(context.getString(com.streamvault.data.R.string.recording_failure_channel_name))
+            .setAutoCancel(true)
+            .setGroup(FAILURE_NOTIFICATION_GROUP)
+            .setGroupSummary(true)
+            .setOnlyAlertOnce(true)
+            .setGroupAlertBehavior(androidx.core.app.NotificationCompat.GROUP_ALERT_CHILDREN)
             .build()
         // Tag by recording id so two failing recordings on one channel do not replace each other.
         runCatching {
             notificationManager.notify(recordingId, FAILURE_NOTIFICATION_ID_BASE, notification)
+            notificationManager.notify(FAILURE_NOTIFICATION_SUMMARY_ID, summary)
         }.onFailure { error ->
             Log.w(TAG, "Unable to post recording failure notification (${error.javaClass.simpleName})")
         }
@@ -1508,11 +1553,7 @@ class RecordingManagerImpl @Inject constructor(
     private suspend fun resumeInterruptedRunLocked(run: RecordingRunEntity, now: Long) {
         // End the interrupted part first: a crash before the insert then loses only the resume,
         // never creates two continuations for one run.
-        markRunFailed(
-            recordingId = run.id,
-            reason = INTERRUPTED_RESUMED_REASON,
-            category = RecordingFailureCategory.UNKNOWN
-        )
+        completeInterruptedPart(run, now)
         val continuation = run.toContinuationRun(now)
         recordingRunDao.insert(continuation)
         when (val alarmResult = alarmScheduler.scheduleStart(continuation.id, continuation.scheduledStartMs)) {
@@ -1524,6 +1565,34 @@ class RecordingManagerImpl @Inject constructor(
             )
             else -> Unit
         }
+    }
+
+    /**
+     * Closes the interrupted part of a recording that continues in a new part. A part with data is a
+     * usable (shorter) recording, so it is COMPLETED with the diagnostic note, as for the
+     * foreground-service time limit, and no failure notification is posted because recording goes on.
+     */
+    private suspend fun completeInterruptedPart(run: RecordingRunEntity, now: Long) {
+        if (run.bytesWritten <= 0L) {
+            markRunFailed(
+                recordingId = run.id,
+                reason = INTERRUPTED_RESUMED_REASON,
+                category = RecordingFailureCategory.UNKNOWN,
+                notifyFailure = false
+            )
+            return
+        }
+        recordingRunDao.update(
+            run.copy(
+                status = RecordingStatus.COMPLETED,
+                failureCategory = RecordingFailureCategory.NONE,
+                failureReason = INTERRUPTED_RESUMED_REASON,
+                endedAtMs = now,
+                terminalAtMs = now,
+                updatedAt = now
+            )
+        )
+        alarmScheduler.cancel(run.id)
     }
 
     private fun RecordingRunEntity.toContinuationRun(nowMs: Long): RecordingRunEntity = copy(
@@ -1725,7 +1794,9 @@ class RecordingManagerImpl @Inject constructor(
         // Same capacity policy as validateRecordingWindow, so an occurrence the device can record
         // alongside other recordings is not skipped as a conflict.
         val maxSimultaneousRecordings = recordingStorageDao.get()?.maxSimultaneousRecordings ?: 2
-        val providerMaxConnections = providerSnapshotDao?.getRuntime(run.providerId)?.maxConnections ?: 1
+        val providerMaxConnections = providerDao.getById(run.providerId)?.let { provider ->
+            connectionLimitFor(provider.reportsConnectionLimit(), run.providerId)
+        }
 
         val nowMs = System.currentTimeMillis()
         for (occurrenceIndex in 1..lookAheadLimit) {
@@ -1843,8 +1914,12 @@ class RecordingManagerImpl @Inject constructor(
         }
         val provider = providerDao.getById(providerId)
             ?: return "Recording provider no longer exists."
-        val providerMaxConnections = providerSnapshotDao?.getRuntime(providerId)?.maxConnections ?: 1
-        if (overlapping.count { it.providerId == providerId } >= providerMaxConnections) {
+        // M3U playlists never report a limit (their stored value is just the default of 1), so the
+        // per-provider cap applies only to providers that do; maxSimultaneousRecordings bounds the total.
+        val providerMaxConnections = connectionLimitFor(provider.reportsConnectionLimit(), providerId)
+        if (providerMaxConnections != null &&
+            overlapping.count { it.providerId == providerId } >= providerMaxConnections
+        ) {
             return PROVIDER_CONNECTION_LIMIT_MESSAGE
         }
         if (startsNowChannelId != null) {

@@ -67,6 +67,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(project(":domain"))
+    implementation(project(":core:navigation"))
 
     // Room
     implementation(libs.room.runtime)

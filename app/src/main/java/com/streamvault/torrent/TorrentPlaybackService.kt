@@ -18,13 +18,14 @@ import androidx.core.content.ContextCompat
 import com.streamvault.app.R
 import com.streamvault.domain.model.TorrentCacheClearResult
 import com.streamvault.domain.model.TorrentCacheStatus
-import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /** Hosts the app's built-in torrent engine and its loopback-only playback endpoint. */
 class TorrentPlaybackService : Service() {
     @Volatile private var engine: TorrentEngine? = null
     @Volatile private var server: LocalRangeServer? = null
+    @Volatile private var destroyed = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val idleStop = Runnable {
         if (engine?.isIdle() == true) {
@@ -54,28 +55,41 @@ class TorrentPlaybackService : Service() {
         createNotificationChannel()
         startForegroundCompat(buildNotification(getString(R.string.home_loading)))
 
+        // Native library load, session start and orphan cleanup are slow; keep them off the main
+        // thread. The single engine thread also serializes create/close across service instances.
+        engineExecutor.execute { createEngine() }
+    }
+
+    private fun createEngine() {
         var createdEngine: TorrentEngine? = null
         var createdServer: LocalRangeServer? = null
         try {
             createdEngine = TorrentEngine(this, TorrentPreferences(this))
             createdServer = LocalRangeServer(createdEngine)
             createdEngine.setLoopbackBaseUrl(createdServer.baseUrl)
-            engine = createdEngine
-            server = createdServer
-            synchronized(serviceLock) {
-                instance = this
-                startupFuture?.complete(this)
-                startupFuture = null
+            val publish = synchronized(serviceLock) {
+                if (destroyed) {
+                    false
+                } else {
+                    engine = createdEngine
+                    server = createdServer
+                    instance = this
+                    true
+                }
             }
+            if (!publish) {
+                runCatching { createdServer.close() }
+                runCatching { createdEngine.close() }
+                startupGate.fail(IllegalStateException("Torrent service stopped during startup"))
+                return
+            }
+            startupGate.complete(this)
             mainHandler.postDelayed(refreshNotification, NOTIFICATION_REFRESH_MILLIS)
         } catch (error: Throwable) {
             runCatching { createdServer?.close() }
             runCatching { createdEngine?.close() }
-            synchronized(serviceLock) {
-                startupFuture?.completeExceptionally(error)
-                startupFuture = null
-            }
-            stopSelf()
+            startupGate.fail(error)
+            mainHandler.post { stopSelf() }
         }
     }
 
@@ -85,11 +99,22 @@ class TorrentPlaybackService : Service() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacksAndMessages(null)
-        synchronized(serviceLock) { if (instance === this) instance = null }
-        runCatching { server?.close() }
-        runCatching { engine?.close() }
-        server = null
-        engine = null
+        val closingServer: LocalRangeServer?
+        val closingEngine: TorrentEngine?
+        synchronized(serviceLock) {
+            destroyed = true
+            if (instance === this) instance = null
+            closingServer = server
+            closingEngine = engine
+            server = null
+            engine = null
+        }
+        // Stopping the libtorrent session can block on tracker announces; never do it on main.
+        // The single engine thread guarantees a later service start waits for this close.
+        engineExecutor.execute {
+            runCatching { closingServer?.close() }
+            runCatching { closingEngine?.close() }
+        }
         super.onDestroy()
     }
 
@@ -156,7 +181,10 @@ class TorrentPlaybackService : Service() {
         private val serviceLock = Any()
 
         @Volatile private var instance: TorrentPlaybackService? = null
-        private var startupFuture: CompletableFuture<TorrentPlaybackService>? = null
+        private val startupGate = StartupGate<TorrentPlaybackService>()
+        private val engineExecutor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "torrent-engine").apply { isDaemon = true }
+        }
 
         internal fun prepare(context: Context, magnet: String): PreparedTorrent {
             return prepareInternal(context, magnet, forDownload = false)
@@ -224,24 +252,20 @@ class TorrentPlaybackService : Service() {
 
         private fun ensureStarted(context: Context): TorrentPlaybackService {
             instance?.let { return it }
-            val appContext = context.applicationContext
-            val future: CompletableFuture<TorrentPlaybackService>
-            synchronized(serviceLock) {
-                instance?.let { return it }
-                future = startupFuture ?: CompletableFuture<TorrentPlaybackService>().also {
-                    startupFuture = it
-                    try {
-                        ContextCompat.startForegroundService(
-                            appContext,
-                            Intent(appContext, TorrentPlaybackService::class.java)
-                        )
-                    } catch (error: Throwable) {
-                        startupFuture = null
-                        it.completeExceptionally(error)
-                    }
-                }
+            check(TorrentAbiSupport.isSupported(Build.SUPPORTED_ABIS)) {
+                "Torrent playback is not supported on this device architecture"
             }
-            return future.get(STARTUP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            val appContext = context.applicationContext
+            return startupGate.await(
+                STARTUP_TIMEOUT_SECONDS,
+                TimeUnit.SECONDS,
+                ready = { instance }
+            ) {
+                ContextCompat.startForegroundService(
+                    appContext,
+                    Intent(appContext, TorrentPlaybackService::class.java)
+                )
+            }
         }
     }
 }
