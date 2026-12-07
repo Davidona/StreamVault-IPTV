@@ -54,7 +54,8 @@ class PlaybackResolverRegistry(
                     allowInvalidSsl = resolved.allowInvalidSsl,
                     proxyHost = resolved.proxyHost,
                     proxyPort = resolved.proxyPort,
-                    observations = resolved.observations
+                    observations = resolved.observations,
+                    sidecarSubtitles = resolved.sidecarSubtitles
                 )
             }
             is Result.Error -> {
