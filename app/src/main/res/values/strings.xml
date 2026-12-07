@@ -378,33 +378,17 @@
     <string name="category_options_unlock">Unlock Group</string>
     <string name="category_options_lock">Lock Group</string>
     <string name="category_options_delete">Delete Group</string>
-    <string name="category_options_reorder">Reorder Items</string>
     <string name="category_options_hide">Hide Category</string>
     <string name="category_options_hide_from_live_tv">Hide from Live TV</string>
     <string name="category_options_clear_recent">Clear All Recent</string>
     <string name="category_options_pin">Pin Category</string>
     <string name="category_options_unpin">Unpin Category</string>
     <string name="m3u_organize_items">Organize M3U Items</string>
-    <string name="m3u_move_back_to_live">Move back to Live TV</string>
     <string name="m3u_series_review_title">Organize series in %1$s</string>
     <string name="m3u_series_review_subtitle">Review the automatic suggestions or assign each entry to a series, season, and episode.</string>
     <string name="m3u_episode_unresolved">Episode number unresolved — it will remain flagged for correction.</string>
-
-    <string name="add_group_manage_title">Manage: %1$s</string>
     <string name="add_group_close_cd">Close</string>
-    <string name="add_group_create">Create</string>
-    <string name="add_group_remove_favorites">Remove from Favorites</string>
-    <string name="add_group_add_favorites">Add to Favorites</string>
-    <string name="channel_options_remove_from_recent">Remove from Recent</string>
-    <string name="add_group_custom_groups_title">Custom Groups</string>
-    <string name="add_group_remove_btn">Remove</string>
-    <string name="add_group_add_btn">Add</string>
-    <string name="add_group_create_new_btn">Create New Group</string>
-
-    <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Hide this channel</string>
 
     
     <string name="multiview_add_to_split">Add to Split Screen</string>
-    <string name="multiview_queued">In Split Screen</string>
 </resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Antal under fliserne og i gemte sektioner -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d gemt element</item>
+    <item quantity="other">%d gemte elementer</item>
+  </plurals>
+
+  <!-- Meddelelser og etiketter for det gemte bibliotek -->
+</resources>

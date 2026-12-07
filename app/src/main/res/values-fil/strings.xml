@@ -377,33 +377,17 @@
     <string name="category_options_unlock">I-unlock ang Grupo</string>
     <string name="category_options_lock">I-lock ang Grupo</string>
     <string name="category_options_delete">Burahin ang Grupo</string>
-    <string name="category_options_reorder">Isaayos ang mga Item</string>
     <string name="category_options_hide">Itago ang Kategorya</string>
     <string name="category_options_hide_from_live_tv">Itago sa Live TV</string>
     <string name="category_options_clear_recent">I-clear ang Lahat ng Kamakailan</string>
     <string name="category_options_pin">I-pin ang Kategorya</string>
     <string name="category_options_unpin">I-unpin ang Kategorya</string>
     <string name="m3u_organize_items">Isaayos ang mga M3U Item</string>
-    <string name="m3u_move_back_to_live">Ibalik sa Live TV</string>
     <string name="m3u_series_review_title">Isaayos ang serye sa %1$s</string>
     <string name="m3u_series_review_subtitle">Suriin ang mga awtomatikong suhestiyon o italaga ang bawat entry sa serye, season, at episode.</string>
     <string name="m3u_episode_unresolved">Hindi matukoy ang numero ng episode — mananatili itong naka-flag para sa pagwawasto.</string>
-
-    <string name="add_group_manage_title">Pamahalaan: %1$s</string>
     <string name="add_group_close_cd">Isara</string>
-    <string name="add_group_create">Gumawa</string>
-    <string name="add_group_remove_favorites">Alisin sa Favorites</string>
-    <string name="add_group_add_favorites">Idagdag sa Favorites</string>
-    <string name="channel_options_remove_from_recent">Alisin sa Kamakailan</string>
-    <string name="add_group_custom_groups_title">Mga Custom na Grupo</string>
-    <string name="add_group_remove_btn">Alisin</string>
-    <string name="add_group_add_btn">Idagdag</string>
-    <string name="add_group_create_new_btn">Gumawa ng Bagong Grupo</string>
-
-    <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Itago ang channel na ito</string>
 
 
     <string name="multiview_add_to_split">Idagdag sa Split Screen</string>
-    <string name="multiview_queued">Nasa Split Screen</string>
 </resources>

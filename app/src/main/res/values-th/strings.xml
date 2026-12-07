@@ -377,33 +377,17 @@
     <string name="category_options_unlock">ปลดล็อกกลุ่ม</string>
     <string name="category_options_lock">ล็อกกลุ่ม</string>
     <string name="category_options_delete">ลบกลุ่ม</string>
-    <string name="category_options_reorder">จัดลำดับรายการ</string>
     <string name="category_options_hide">ซ่อนหมวดหมู่</string>
     <string name="category_options_hide_from_live_tv">ซ่อนจากทีวีสด</string>
     <string name="category_options_clear_recent">ล้างรายการล่าสุดทั้งหมด</string>
     <string name="category_options_pin">ปักหมุดหมวดหมู่</string>
     <string name="category_options_unpin">เลิกปักหมุดหมวดหมู่</string>
     <string name="m3u_organize_items">จัดระเบียบรายการ M3U</string>
-    <string name="m3u_move_back_to_live">ย้ายกลับไปทีวีสด</string>
     <string name="m3u_series_review_title">จัดระเบียบซีรีส์ใน %1$s</string>
     <string name="m3u_series_review_subtitle">ตรวจสอบคำแนะนำอัตโนมัติ หรือกำหนดแต่ละรายการให้เป็นซีรีส์ ซีซัน และตอน</string>
     <string name="m3u_episode_unresolved">ไม่สามารถระบุหมายเลขตอนได้ — รายการนี้จะยังคงถูกทำเครื่องหมายให้แก้ไข</string>
-
-    <string name="add_group_manage_title">จัดการ: %1$s</string>
     <string name="add_group_close_cd">ปิด</string>
-    <string name="add_group_create">สร้าง</string>
-    <string name="add_group_remove_favorites">ลบออกจากรายการโปรด</string>
-    <string name="add_group_add_favorites">เพิ่มไปยังรายการโปรด</string>
-    <string name="channel_options_remove_from_recent">ลบออกจากรายการล่าสุด</string>
-    <string name="add_group_custom_groups_title">กลุ่มที่กำหนดเอง</string>
-    <string name="add_group_remove_btn">ลบออก</string>
-    <string name="add_group_add_btn">เพิ่ม</string>
-    <string name="add_group_create_new_btn">สร้างกลุ่มใหม่</string>
-
-    <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">ซ่อนช่องนี้</string>
 
 
     <string name="multiview_add_to_split">เพิ่มไปยังหน้าจอแยก</string>
-    <string name="multiview_queued">อยู่ในหน้าจอแยก</string>
 </resources>

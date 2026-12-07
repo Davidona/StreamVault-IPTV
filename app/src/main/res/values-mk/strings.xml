@@ -376,33 +376,17 @@
     <string name="category_options_unlock">Отклучи група</string>
     <string name="category_options_lock">Заклучи група</string>
     <string name="category_options_delete">Избриши група</string>
-    <string name="category_options_reorder">Прераспореди ставки</string>
     <string name="category_options_hide">Скриј категорија</string>
     <string name="category_options_hide_from_live_tv">Скриј од ТВ во живо</string>
     <string name="category_options_clear_recent">Исчисти ги сите неодамнешни</string>
     <string name="category_options_pin">Закачи категорија</string>
     <string name="category_options_unpin">Откачи категорија</string>
     <string name="m3u_organize_items">Организирај M3U ставки</string>
-    <string name="m3u_move_back_to_live">Врати во ТВ во живо</string>
     <string name="m3u_series_review_title">Организирај серии во %1$s</string>
     <string name="m3u_series_review_subtitle">Прегледај ги автоматските предлози или додели секој запис на серија, сезона и епизода.</string>
     <string name="m3u_episode_unresolved">Бројот на епизодата е неодреден — ќе остане означен за исправка.</string>
-
-    <string name="add_group_manage_title">Управување: %1$s</string>
     <string name="add_group_close_cd">Затвори</string>
-    <string name="add_group_create">Создај</string>
-    <string name="add_group_remove_favorites">Отстрани од Омилени</string>
-    <string name="add_group_add_favorites">Додај во Омилени</string>
-    <string name="channel_options_remove_from_recent">Отстрани од Неодамнешни</string>
-    <string name="add_group_custom_groups_title">Прилагодени групи</string>
-    <string name="add_group_remove_btn">Отстрани</string>
-    <string name="add_group_add_btn">Додај</string>
-    <string name="add_group_create_new_btn">Создај нова група</string>
-
-    <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Скриј го овој канал</string>
 
 
     <string name="multiview_add_to_split">Додај во поделен екран</string>
-    <string name="multiview_queued">Во поделен екран</string>
 </resources>

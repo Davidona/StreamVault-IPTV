@@ -50,11 +50,24 @@
   <string name="category_options_unlock">I-unlock ang Grupo</string>
   <string name="category_options_unpin">I-unpin ang Kategorya</string>
   <string name="category_pin">I-pin</string>
+  <string name="category_pinned">Naka-pin</string>
   <string name="category_see_all">Ipakita lahat</string>
   <string name="category_unpin">I-unpin</string>
   <string name="channel_action_hide">Itago ang channel na ito</string>
+  <string name="channel_menu_action_failed">Hindi na-update ang channel. Subukan muli.</string>
+  <string name="channel_menu_open">I-play ang channel</string>
   <string name="channel_options_remove_from_recent">Alisin sa Kamakailan</string>
+  <string name="continue_watching_mark_watched_failed">Hindi namarkahan bilang napanood. Subukan muli.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Markahan ang episode bilang napanood</string>
+  <string name="continue_watching_menu_mark_watched">Markahan bilang napanood</string>
+  <string name="continue_watching_menu_open_details">Buksan ang mga detalye</string>
+  <string name="continue_watching_menu_remove">Alisin sa Ipagpatuloy ang Panonood</string>
+  <string name="continue_watching_menu_resume">Ituloy</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Pelikula</string>
+  <string name="continue_watching_time_left_h">%1$dh ang natitira</string>
+  <string name="continue_watching_time_left_hm">%1$dh %2$dm ang natitira</string>
+  <string name="continue_watching_time_left_m">%1$dm ang natitira</string>
   <string name="continue_watching_title">Ipagpatuloy ang Panonood</string>
   <string name="dashboard_channels_format">%1$d channel</string>
   <string name="dashboard_continue_watching">Ipagpatuloy ang Panonood</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Mag-load pa (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d item sa saved view na ito</string>
   <string name="library_saved_active_title">Naka-save na Grupo</string>
-  <string name="library_saved_items_count">%1$d item</string>
   <string name="library_saved_manage_action">Pamahalaan</string>
   <string name="library_saved_manage_hint">Pindutin nang matagal ang naka-save na grupo para sa mga opsyon</string>
   <string name="library_saved_primary_hint">Bumalik sa buong library</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Magsimula sa title, keyword, pangalan ng channel, o serye. Nakagrupo ang mga resulta para sa mabilis na navigation gamit ang remote.</string>
   <string name="search_error_subtitle">Hindi na-load ang ilang resulta. Subukan muli.</string>
   <string name="search_error_title">Hindi available ang paghahanap</string>
-  <string name="search_hint">Maghanap...</string>
   <string name="search_incorrect_pin">Maling PIN</string>
   <string name="search_live_tv">Live TV</string>
   <string name="search_loading_subtitle">Sinusuri ang naka-index na live TV, pelikula, at serye.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Walang aktibong provider</string>
   <string name="search_no_results">Walang natagpuang resulta para sa \'%1$s\'</string>
   <string name="search_no_results_title">Walang tugma</string>
-  <string name="search_ready_title">Maghanap sa library</string>
   <string name="search_recent_title">Mga Kamakailang Paghahanap</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d resulta</string>
   <string name="search_screen_subtitle">Maghanap ng channel, pelikula, at serye nang hindi umaalis sa TV flow.</string>
   <string name="search_series">Mga Serye</string>
   <string name="search_title">Maghanap</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Walang available na plot</string>
   <string name="series_reorder_subtitle">Gamitin ang remote para ilipat ang mga poster, pagkatapos ay i-save ang shelf order para sa grupong ito.</string>
   <string name="series_search_placeholder">Maghanap ng serye...</string>
-  <string name="series_seasons">Mga Season</string>
   <string name="series_unwatched_badge">%1$d na lang para matapos</string>
   <string name="settings_add_provider">Magdagdag ng Provider</string>
   <string name="settings_cancel">Kanselahin</string>
@@ -438,4 +446,9 @@
   <string name="vod_version_audio">Audio sa %1$s</string>
   <string name="vod_version_subtitles">Mga subtitle sa %1$s</string>
   <string name="vod_version_number">Bersyon %1$d</string>
+  <string name="library_saved_items_count">%1$d item</string>
+  <string name="search_hint">Maghanap...</string>
+  <string name="search_ready_title">Maghanap sa library</string>
+  <string name="search_results_title">%1$d resulta</string>
+  <string name="series_seasons">Mga Season</string>
 </resources>

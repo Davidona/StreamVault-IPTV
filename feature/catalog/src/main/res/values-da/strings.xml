@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Lås gruppe op</string>
   <string name="category_options_unpin">Frigør kategori</string>
   <string name="category_pin">Fastgør</string>
-  <string name="category_see_all">Se alle →</string>
+  <string name="category_pinned">Fastgjort</string>
+  <string name="category_see_all">Se alle</string>
   <string name="category_unpin">Fjern fastgørelse</string>
   <string name="channel_action_hide">Skjul denne kanal</string>
+  <string name="channel_menu_action_failed">Kunne ikke opdatere kanalen. Prøv igen.</string>
+  <string name="channel_menu_open">Afspil kanal</string>
   <string name="channel_options_remove_from_recent">Fjern fra seneste</string>
+  <string name="continue_watching_mark_watched_failed">Kunne ikke markere som set. Prøv igen.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Markér afsnit som set</string>
+  <string name="continue_watching_menu_mark_watched">Markér som set</string>
+  <string name="continue_watching_menu_open_details">Åbn detaljer</string>
+  <string name="continue_watching_menu_remove">Fjern fra Fortsæt med at se</string>
+  <string name="continue_watching_menu_resume">Genoptag</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">%1$d t tilbage</string>
+  <string name="continue_watching_time_left_hm">%1$d t %2$d min tilbage</string>
+  <string name="continue_watching_time_left_m">%1$d min tilbage</string>
   <string name="continue_watching_title">Fortsæt med at se</string>
   <string name="dashboard_channels_format">%1$d kanaler</string>
   <string name="dashboard_continue_watching">Fortsæt med at se</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Indlæs flere (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elementer i denne gemte visning</string>
   <string name="library_saved_active_title">Gemt gruppe</string>
-  <string name="library_saved_items_count">%1$d varer</string>
   <string name="library_saved_manage_action">Administrer</string>
   <string name="library_saved_manage_hint">Hold en gemt gruppe for valgmuligheder</string>
   <string name="library_saved_primary_hint">Vend tilbage til det fulde bibliotek</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Start med en titel, et nøgleord, et kanalnavn eller en serie. Resultaterne forbliver grupperet for hurtig navigation med fjernbetjening.</string>
   <string name="search_error_subtitle">Nogle resultater kunne ikke indlæses. Prøv igen.</string>
   <string name="search_error_title">Søgning utilgængelig</string>
-  <string name="search_hint">Søg...</string>
   <string name="search_incorrect_pin">Forkert pinkode</string>
   <string name="search_live_tv">Live tv</string>
   <string name="search_loading_subtitle">Kontrollerer indekseret Live TV, film og serier.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Ingen aktiv udbyder</string>
   <string name="search_no_results">Ingen resultater fundet for \'%1$s\'</string>
   <string name="search_no_results_title">Ingen kampe</string>
-  <string name="search_ready_title">Søg i biblioteket</string>
   <string name="search_recent_title">Seneste søgninger</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d resultater</string>
   <string name="search_screen_subtitle">Find kanaler, film og serier uden at forlade TV-flowet.</string>
   <string name="search_series">Serie</string>
   <string name="search_title">Søg</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Ingen grund til rådighed</string>
   <string name="series_reorder_subtitle">Brug fjernbetjeningen til at flytte plakaterne, og gem derefter rækkefølgen for denne gruppe.</string>
   <string name="series_search_placeholder">Søg serier...</string>
-  <string name="series_seasons">Årstider</string>
   <string name="series_unwatched_badge">%1$d tilbage til slut</string>
   <string name="settings_add_provider">Tilføj udbyder</string>
   <string name="settings_cancel">Annuller</string>
@@ -452,4 +460,9 @@
   <string name="vod_version_audio">%1$s lyd</string>
   <string name="vod_version_subtitles">%1$s undertekster</string>
   <string name="vod_version_number">Version %1$d</string>
+  <string name="library_saved_items_count">%1$d varer</string>
+  <string name="search_hint">Søg...</string>
+  <string name="search_ready_title">Søg i biblioteket</string>
+  <string name="search_results_title">%1$d resultater</string>
+  <string name="series_seasons">Årstider</string>
 </resources>

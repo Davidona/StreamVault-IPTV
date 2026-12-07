@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Gruppe entsperren</string>
   <string name="category_options_unpin">Kategorie lösen</string>
   <string name="category_pin">Anheften</string>
-  <string name="category_see_all">Alle anzeigen →</string>
+  <string name="category_pinned">Angeheftet</string>
+  <string name="category_see_all">Alle anzeigen</string>
   <string name="category_unpin">Lösen</string>
   <string name="channel_action_hide">Diesen Kanal ausblenden</string>
+  <string name="channel_menu_action_failed">Der Sender konnte nicht aktualisiert werden. Versuchen Sie es erneut.</string>
+  <string name="channel_menu_open">Sender abspielen</string>
   <string name="channel_options_remove_from_recent">Aus Zuletzt gesehen entfernen</string>
+  <string name="continue_watching_mark_watched_failed">Der Eintrag konnte nicht als gesehen markiert werden. Versuchen Sie es erneut.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Folge als gesehen markieren</string>
+  <string name="continue_watching_menu_mark_watched">Als gesehen markieren</string>
+  <string name="continue_watching_menu_open_details">Details öffnen</string>
+  <string name="continue_watching_menu_remove">Aus „Schauen Sie weiter“ entfernen</string>
+  <string name="continue_watching_menu_resume">Fortsetzen</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">Noch %1$d Std.</string>
+  <string name="continue_watching_time_left_hm">Noch %1$d Std. %2$d Min.</string>
+  <string name="continue_watching_time_left_m">Noch %1$d Min.</string>
   <string name="continue_watching_title">Schauen Sie weiter</string>
   <string name="dashboard_channels_format">%1$d Kanäle</string>
   <string name="dashboard_continue_watching">Schauen Sie weiter</string>
@@ -90,7 +103,7 @@
   <string name="dashboard_recommended_movies">Empfohlene Filme</string>
   <string name="dashboard_resume_episode">Folge fortsetzen</string>
   <string name="dashboard_resume_episode_format">Fortsetzen S%1$d E%2$d</string>
-  <string name="dashboard_resume_live">Lebenslauf</string>
+  <string name="dashboard_resume_live">Fortsetzen</string>
   <string name="dashboard_resume_movie">Film fortsetzen</string>
   <string name="dashboard_resume_series">Serie fortsetzen</string>
   <string name="dashboard_resume_unavailable">Wiedergabeverlauf vorübergehend nicht verfügbar</string>
@@ -129,7 +142,7 @@
   <string name="favorites_content_type_episode_format">Folge S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Lebe</string>
   <string name="favorites_content_type_series">Serie</string>
-  <string name="favorites_continue_short">Lebenslauf</string>
+  <string name="favorites_continue_short">Fortsetzen</string>
   <string name="favorites_continue_subtitle">Holen Sie sich unvollendete Filme und Serien vom gespeicherten Hub ab.</string>
   <string name="favorites_continue_title">Schauen Sie weiter</string>
   <string name="favorites_empty_hint">Lange auf einen Kanal, Film oder eine Serie drücken, um deine gespeicherte Bibliothek aufzubauen</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Mehr laden (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d Elemente in dieser gespeicherten Ansicht</string>
   <string name="library_saved_active_title">Gespeicherte Gruppe</string>
-  <string name="library_saved_items_count">%1$d Artikel</string>
   <string name="library_saved_manage_action">Verwalten</string>
   <string name="library_saved_manage_hint">Halten Sie eine gespeicherte Gruppe für Optionen gedrückt</string>
   <string name="library_saved_primary_hint">Zur vollständigen Bibliothek zurückkehren</string>
@@ -235,7 +247,7 @@
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Abbrechen</string>
   <string name="pin_dialog_title">PIN eingeben</string>
-  <string name="player_resume">Lebenslauf</string>
+  <string name="player_resume">Fortsetzen</string>
   <string name="saved_group_delete_empty">Leere Gruppe löschen</string>
   <string name="saved_group_demote_home">Von Zuhause entfernen</string>
   <string name="saved_group_manage_count">%1$d Artikel</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Beginne mit einem Titel, Stichwort, Kanalnamen oder einer Serie. Ergebnisse bleiben für die schnelle Navigation mit der Fernbedienung gruppiert.</string>
   <string name="search_error_subtitle">Einige Ergebnisse konnten nicht geladen werden. Erneut versuchen.</string>
   <string name="search_error_title">Suche nicht verfügbar</string>
-  <string name="search_hint">Suchen...</string>
   <string name="search_incorrect_pin">Falsche PIN</string>
   <string name="search_live_tv">Live-TV</string>
   <string name="search_loading_subtitle">Indiziertes Live-TV, Filme und Serien werden geprüft.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Kein aktiver Anbieter</string>
   <string name="search_no_results">Keine Ergebnisse für \'%1$s\' gefunden</string>
   <string name="search_no_results_title">Keine Treffer</string>
-  <string name="search_ready_title">Durchsuchen Sie die Bibliothek</string>
   <string name="search_recent_title">Aktuelle Suchanfragen</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d Ergebnisse</string>
   <string name="search_screen_subtitle">Finden Sie Kanäle, Filme und Serien, ohne den Fernsehfluss zu verlassen.</string>
   <string name="search_series">Serie</string>
   <string name="search_title">Suchen</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Keine Handlung verfügbar</string>
   <string name="series_reorder_subtitle">Verwenden Sie die Fernbedienung, um Poster zu verschieben, und speichern Sie dann die Regalreihenfolge für diese Gruppe.</string>
   <string name="series_search_placeholder">Suchserie...</string>
-  <string name="series_seasons">Jahreszeiten</string>
   <string name="series_unwatched_badge">%1$d muss noch beendet werden</string>
   <string name="settings_add_provider">Anbieter hinzufügen</string>
   <string name="settings_cancel">Abbrechen</string>
@@ -452,4 +460,9 @@
   <string name="vod_version_audio">Ton auf %1$s</string>
   <string name="vod_version_subtitles">Untertitel auf %1$s</string>
   <string name="vod_version_number">Version %1$d</string>
+  <string name="library_saved_items_count">%1$d Artikel</string>
+  <string name="search_hint">Suchen...</string>
+  <string name="search_ready_title">Durchsuchen Sie die Bibliothek</string>
+  <string name="search_results_title">%1$d Ergebnisse</string>
+  <string name="series_seasons">Jahreszeiten</string>
 </resources>

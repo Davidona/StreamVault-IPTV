@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Бројеви испод плочица и у сачуваним одељцима -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d сачувана ставка</item>
+    <item quantity="few">%d сачуване ставке</item>
+    <item quantity="other">%d сачуваних ставки</item>
+  </plurals>
+
+  <!-- Поруке и ознаке сачуване библиотеке -->
+</resources>

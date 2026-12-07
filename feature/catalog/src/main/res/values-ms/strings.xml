@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Buka Kunci Kumpulan</string>
   <string name="category_options_unpin">Nyahsemat Kategori</string>
   <string name="category_pin">Sematkan</string>
+  <string name="category_pinned">Disematkan</string>
   <string name="category_see_all">Lihat semua</string>
   <string name="category_unpin">Nyahsemat</string>
   <string name="channel_action_hide">Sembunyikan saluran ini</string>
+  <string name="channel_menu_action_failed">Tidak dapat mengemas kini saluran. Cuba lagi.</string>
+  <string name="channel_menu_open">Mainkan saluran</string>
   <string name="channel_options_remove_from_recent">Alih keluar daripada Terkini</string>
+  <string name="continue_watching_mark_watched_failed">Tidak dapat menandakan sebagai sudah ditonton. Cuba lagi.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Tandakan episod sebagai sudah ditonton</string>
+  <string name="continue_watching_menu_mark_watched">Tandakan sebagai sudah ditonton</string>
+  <string name="continue_watching_menu_open_details">Buka butiran</string>
+  <string name="continue_watching_menu_remove">Alih keluar daripada Sambung Tontonan</string>
+  <string name="continue_watching_menu_resume">Sambung</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Filem</string>
+  <string name="continue_watching_time_left_h">%1$d j lagi</string>
+  <string name="continue_watching_time_left_hm">%1$d j %2$d min lagi</string>
+  <string name="continue_watching_time_left_m">%1$d min lagi</string>
   <string name="continue_watching_title">Sambung Tontonan</string>
   <string name="dashboard_channels_format">%1$d saluran</string>
   <string name="dashboard_continue_watching">Sambung Tontonan</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Muat lebih banyak (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d item dalam paparan tersimpan ini</string>
   <string name="library_saved_active_title">Kumpulan Tersimpan</string>
-  <string name="library_saved_items_count">%1$d item</string>
   <string name="library_saved_manage_action">Urus</string>
   <string name="library_saved_manage_hint">Tahan kumpulan tersimpan untuk pilihan</string>
   <string name="library_saved_primary_hint">Kembali ke pustaka penuh</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Mulakan dengan tajuk, kata kunci, nama saluran atau siri. Keputusan kekal dikumpulkan untuk navigasi alat kawalan jauh yang pantas.</string>
   <string name="search_error_subtitle">Sesetengah keputusan tidak dapat dimuatkan. Cuba lagi.</string>
   <string name="search_error_title">Carian tidak tersedia</string>
-  <string name="search_hint">Cari...</string>
   <string name="search_incorrect_pin">PIN salah</string>
   <string name="search_live_tv">TV Langsung</string>
   <string name="search_loading_subtitle">Menyemak TV langsung, filem dan siri yang diindeks.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Tiada penyedia aktif</string>
   <string name="search_no_results">Tiada keputusan ditemui untuk \'%1$s\'</string>
   <string name="search_no_results_title">Tiada padanan</string>
-  <string name="search_ready_title">Cari dalam pustaka</string>
   <string name="search_recent_title">Carian Terkini</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d keputusan</string>
   <string name="search_screen_subtitle">Cari saluran, filem dan siri tanpa meninggalkan aliran TV.</string>
   <string name="search_series">Siri</string>
   <string name="search_title">Cari</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Tiada plot tersedia</string>
   <string name="series_reorder_subtitle">Gunakan alat kawalan jauh untuk mengalih poster, kemudian simpan susunan rak untuk kumpulan ini.</string>
   <string name="series_search_placeholder">Cari siri...</string>
-  <string name="series_seasons">Musim</string>
   <string name="series_unwatched_badge">%1$d lagi untuk diselesaikan</string>
   <string name="settings_add_provider">Tambah Penyedia</string>
   <string name="settings_cancel">Batal</string>
@@ -438,4 +446,9 @@
   <string name="vod_version_audio">Audio %1$s</string>
   <string name="vod_version_subtitles">Sari kata %1$s</string>
   <string name="vod_version_number">Versi %1$d</string>
+  <string name="library_saved_items_count">%1$d item</string>
+  <string name="search_hint">Cari...</string>
+  <string name="search_ready_title">Cari dalam pustaka</string>
+  <string name="search_results_title">%1$d keputusan</string>
+  <string name="series_seasons">Musim</string>
 </resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Счётчики под плитками и в сохранённых разделах -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d сохранённый элемент</item>
+    <item quantity="few">%d сохранённых элемента</item>
+    <item quantity="many">%d сохранённых элементов</item>
+    <item quantity="other">%d сохранённого элемента</item>
+  </plurals>
+
+  <!-- Сообщения и подписи сохранённой библиотеки -->
+</resources>

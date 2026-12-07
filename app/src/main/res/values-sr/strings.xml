@@ -377,33 +377,17 @@
     <string name="category_options_unlock">Откључај групу</string>
     <string name="category_options_lock">Закључај групу</string>
     <string name="category_options_delete">Избриши групу</string>
-    <string name="category_options_reorder">Промени редослед ставки</string>
     <string name="category_options_hide">Сакриј категорију</string>
     <string name="category_options_hide_from_live_tv">Сакриј из ТВ уживо</string>
     <string name="category_options_clear_recent">Обриши све недавне</string>
     <string name="category_options_pin">Закачи категорију</string>
     <string name="category_options_unpin">Откачи категорију</string>
     <string name="m3u_organize_items">Уреди M3U ставке</string>
-    <string name="m3u_move_back_to_live">Врати у ТВ уживо</string>
     <string name="m3u_series_review_title">Уреди серије у %1$s</string>
     <string name="m3u_series_review_subtitle">Прегледајте аутоматске предлоге или доделите сваку ставку серији, сезони и епизоди.</string>
     <string name="m3u_episode_unresolved">Број епизоде није одређен — остаће означен за исправку.</string>
-
-    <string name="add_group_manage_title">Управљање: %1$s</string>
     <string name="add_group_close_cd">Затвори</string>
-    <string name="add_group_create">Направи</string>
-    <string name="add_group_remove_favorites">Уклони из омиљених</string>
-    <string name="add_group_add_favorites">Додај у омиљене</string>
-    <string name="channel_options_remove_from_recent">Уклони из недавних</string>
-    <string name="add_group_custom_groups_title">Прилагођене групе</string>
-    <string name="add_group_remove_btn">Уклони</string>
-    <string name="add_group_add_btn">Додај</string>
-    <string name="add_group_create_new_btn">Направи нову групу</string>
-
-    <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Сакриј овај канал</string>
 
 
     <string name="multiview_add_to_split">Додај на подељени екран</string>
-    <string name="multiview_queued">На подељеном екрану</string>
 </resources>

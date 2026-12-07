@@ -377,33 +377,17 @@
     <string name="category_options_unlock">समूह अनलॉक करें</string>
     <string name="category_options_lock">समूह लॉक करें</string>
     <string name="category_options_delete">समूह हटाएँ</string>
-    <string name="category_options_reorder">आइटम का क्रम बदलें</string>
     <string name="category_options_hide">श्रेणी छिपाएँ</string>
     <string name="category_options_hide_from_live_tv">लाइव TV से छिपाएँ</string>
     <string name="category_options_clear_recent">सभी हाल के साफ़ करें</string>
     <string name="category_options_pin">श्रेणी पिन करें</string>
     <string name="category_options_unpin">श्रेणी अनपिन करें</string>
     <string name="m3u_organize_items">M3U आइटम व्यवस्थित करें</string>
-    <string name="m3u_move_back_to_live">लाइव TV पर वापस ले जाएँ</string>
     <string name="m3u_series_review_title">%1$s में सीरीज़ व्यवस्थित करें</string>
     <string name="m3u_series_review_subtitle">स्वचालित सुझावों की समीक्षा करें या प्रत्येक प्रविष्टि को सीरीज़, सीज़न और एपिसोड में असाइन करें।</string>
     <string name="m3u_episode_unresolved">एपिसोड नंबर अनिर्धारित — यह सुधार के लिए चिह्नित रहेगा।</string>
-
-    <string name="add_group_manage_title">प्रबंधित करें: %1$s</string>
     <string name="add_group_close_cd">बंद करें</string>
-    <string name="add_group_create">बनाएँ</string>
-    <string name="add_group_remove_favorites">पसंदीदा से हटाएँ</string>
-    <string name="add_group_add_favorites">पसंदीदा में जोड़ें</string>
-    <string name="channel_options_remove_from_recent">हाल से हटाएँ</string>
-    <string name="add_group_custom_groups_title">कस्टम समूह</string>
-    <string name="add_group_remove_btn">हटाएँ</string>
-    <string name="add_group_add_btn">जोड़ें</string>
-    <string name="add_group_create_new_btn">नया समूह बनाएँ</string>
-
-    <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">यह चैनल छिपाएँ</string>
 
 
     <string name="multiview_add_to_split">स्प्लिट स्क्रीन में जोड़ें</string>
-    <string name="multiview_queued">स्प्लिट स्क्रीन में</string>
 </resources>

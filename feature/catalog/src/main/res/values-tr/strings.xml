@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Grubun Kilidini Aç</string>
   <string name="category_options_unpin">Kategorinin Sabitlemesini Kaldır</string>
   <string name="category_pin">Sabitle</string>
+  <string name="category_pinned">Sabitlendi</string>
   <string name="category_see_all">Tümünü Gör</string>
   <string name="category_unpin">Sabitlemeyi kaldır</string>
   <string name="channel_action_hide">Bu kanalı gizle</string>
+  <string name="channel_menu_action_failed">Kanal güncellenemedi. Tekrar deneyin.</string>
+  <string name="channel_menu_open">Kanalı oynat</string>
   <string name="channel_options_remove_from_recent">Son İzlenenlerden Kaldır</string>
+  <string name="continue_watching_mark_watched_failed">Öğe izlendi olarak işaretlenemedi. Tekrar deneyin.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Bölümü izlendi olarak işaretle</string>
+  <string name="continue_watching_menu_mark_watched">İzlendi olarak işaretle</string>
+  <string name="continue_watching_menu_open_details">Ayrıntıları aç</string>
+  <string name="continue_watching_menu_remove">İzlemeye Devam Et\'ten kaldır</string>
+  <string name="continue_watching_menu_resume">Devam et</string>
   <string name="continue_watching_season_episode">S%1$d B%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">%1$d sa kaldı</string>
+  <string name="continue_watching_time_left_hm">%1$d sa %2$d dk kaldı</string>
+  <string name="continue_watching_time_left_m">%1$d dk kaldı</string>
   <string name="continue_watching_title">İzlemeye Devam Et</string>
   <string name="dashboard_channels_format">%1$d kanallar</string>
   <string name="dashboard_continue_watching">İzlemeye Devam Et</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Daha fazla yükle (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">Bu kayıtlı görünümde %1$d öğe</string>
   <string name="library_saved_active_title">Kayıtlı Grup</string>
-  <string name="library_saved_items_count">%1$d öğe</string>
   <string name="library_saved_manage_action">Yönet</string>
   <string name="library_saved_manage_hint">Seçenekler için kayıtlı bir grubu tutun</string>
   <string name="library_saved_primary_hint">Tam kütüphaneye dönün</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Bir başlık, anahtar kelime, kanal adı veya dizi ile başlayın. Sonuçlar hızlı uzaktan kumanda gezinmesi için gruplandırılmış kalır.</string>
   <string name="search_error_subtitle">Bazı sonuçlar yüklenemedi. Tekrar deneyin.</string>
   <string name="search_error_title">Arama kullanılamıyor</string>
-  <string name="search_hint">Ara...</string>
   <string name="search_incorrect_pin">Yanlış PIN</string>
   <string name="search_live_tv">Canlı TV</string>
   <string name="search_loading_subtitle">İndekslenmiş canlı TV, filmler ve diziler kontrol ediliyor.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Etkin sağlayıcı yok</string>
   <string name="search_no_results">\'%1$s\' için sonuç bulunamadı</string>
   <string name="search_no_results_title">Eşleşme yok</string>
-  <string name="search_ready_title">Kitaplığı ara</string>
   <string name="search_recent_title">Son Aramalar</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d sonuçlar</string>
   <string name="search_screen_subtitle">TV akışından çıkmadan kanalları, filmleri ve dizileri bulun.</string>
   <string name="search_series">Serisi</string>
   <string name="search_title">Ara</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Mevcut arsa yok</string>
   <string name="series_reorder_subtitle">Posteri taşımak için kumandayı kullanın, ardından bu grup için raf sırasını kaydedin.</string>
   <string name="series_search_placeholder">Dizi ara...</string>
-  <string name="series_seasons">Mevsimler</string>
   <string name="series_unwatched_badge">%1$d bitirmeye kaldı</string>
   <string name="settings_add_provider">Sağlayıcı Ekle</string>
   <string name="settings_cancel">İptal</string>
@@ -452,4 +460,9 @@
   <string name="vod_version_audio">%1$s ses</string>
   <string name="vod_version_subtitles">%1$s altyazı</string>
   <string name="vod_version_number">Sürüm %1$d</string>
+  <string name="library_saved_items_count">%1$d öğe</string>
+  <string name="search_hint">Ara...</string>
+  <string name="search_ready_title">Kitaplığı ara</string>
+  <string name="search_results_title">%1$d sonuçlar</string>
+  <string name="series_seasons">Mevsimler</string>
 </resources>

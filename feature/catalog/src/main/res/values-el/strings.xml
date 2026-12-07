@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Ξεκλείδωμα ομάδας</string>
   <string name="category_options_unpin">Ξεκαρφίτσωμα κατηγορίας</string>
   <string name="category_pin">Καρφίτσωμα</string>
+  <string name="category_pinned">Καρφιτσωμένο</string>
   <string name="category_see_all">Προβολή όλων</string>
   <string name="category_unpin">Ξεκαρφίτσωμα</string>
   <string name="channel_action_hide">Απόκρυψη αυτού του καναλιού</string>
+  <string name="channel_menu_action_failed">Δεν ήταν δυνατή η ενημέρωση του καναλιού. Δοκιμάστε ξανά.</string>
+  <string name="channel_menu_open">Αναπαραγωγή καναλιού</string>
   <string name="channel_options_remove_from_recent">Αφαίρεση από Πρόσφατα</string>
+  <string name="continue_watching_mark_watched_failed">Δεν ήταν δυνατή η σήμανση ως προβεβλημένου. Δοκιμάστε ξανά.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Σήμανση επεισοδίου ως προβεβλημένου</string>
+  <string name="continue_watching_menu_mark_watched">Σήμανση ως προβεβλημένο</string>
+  <string name="continue_watching_menu_open_details">Άνοιγμα λεπτομερειών</string>
+  <string name="continue_watching_menu_remove">Κατάργηση από τη Συνέχεια παρακολούθησης</string>
+  <string name="continue_watching_menu_resume">Συνέχεια</string>
   <string name="continue_watching_season_episode">Σ%1$d Ε%2$d</string>
+  <string name="continue_watching_kind_movie">Ταινία</string>
+  <string name="continue_watching_time_left_h">Απομένουν %1$d ώ.</string>
+  <string name="continue_watching_time_left_hm">Απομένουν %1$d ώ. %2$d λ.</string>
+  <string name="continue_watching_time_left_m">Απομένουν %1$d λ.</string>
   <string name="continue_watching_title">Συνέχεια παρακολούθησης</string>
   <string name="dashboard_channels_format">%1$d κανάλια</string>
   <string name="dashboard_continue_watching">Συνέχιση παρακολούθησης</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Φόρτωση περισσότερων (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d στοιχεία σε αυτή την αποθηκευμένη προβολή</string>
   <string name="library_saved_active_title">Αποθηκευμένη ομάδα</string>
-  <string name="library_saved_items_count">%1$d στοιχεία</string>
   <string name="library_saved_manage_action">Διαχείριση</string>
   <string name="library_saved_manage_hint">Κρατήστε πατημένη μια αποθηκευμένη ομάδα για επιλογές</string>
   <string name="library_saved_primary_hint">Επιστροφή στην πλήρη βιβλιοθήκη</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Ξεκινήστε με τίτλο, λέξη-κλειδί, όνομα καναλιού ή σειρά. Τα αποτελέσματα παραμένουν ομαδοποιημένα για γρήγορη πλοήγηση με το τηλεχειριστήριο.</string>
   <string name="search_error_subtitle">Ορισμένα αποτελέσματα δεν φορτώθηκαν. Δοκιμάστε ξανά.</string>
   <string name="search_error_title">Αναζήτηση μη διαθέσιμη</string>
-  <string name="search_hint">Αναζήτηση...</string>
   <string name="search_incorrect_pin">Λάθος PIN</string>
   <string name="search_live_tv">Ζωντανή TV</string>
   <string name="search_loading_subtitle">Έλεγχος ευρετηρίου Live TV, ταινιών και σειρών.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Δεν υπάρχει ενεργός πάροχος</string>
   <string name="search_no_results">Δεν βρέθηκαν αποτελέσματα για \'%1$s\'</string>
   <string name="search_no_results_title">Δεν υπάρχουν αντιστοιχίες</string>
-  <string name="search_ready_title">Αναζήτηση στη βιβλιοθήκη</string>
   <string name="search_recent_title">Πρόσφατες αναζητήσεις</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d αποτελέσματα</string>
   <string name="search_screen_subtitle">Βρείτε κανάλια, ταινίες και σειρές χωρίς να φύγετε από τη ροή του TV.</string>
   <string name="search_series">Σειρές</string>
   <string name="search_title">Αναζήτηση</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Δεν υπάρχει διαθέσιμη πλοκή</string>
   <string name="series_reorder_subtitle">Χρησιμοποιήστε το τηλεχειριστήριο για να μετακινήσετε τις αφίσες και μετά αποθηκεύστε τη σειρά του ραφιού για αυτή την ομάδα.</string>
   <string name="series_search_placeholder">Αναζήτηση σειρών...</string>
-  <string name="series_seasons">Σεζόν</string>
   <string name="series_unwatched_badge">Απομένουν %1$d για να ολοκληρωθεί</string>
   <string name="settings_add_provider">Προσθήκη παρόχου</string>
   <string name="settings_cancel">Ακύρωση</string>
@@ -452,4 +460,9 @@
   <string name="vod_version_audio">Ήχος στα %1$s</string>
   <string name="vod_version_subtitles">Υπότιτλοι στα %1$s</string>
   <string name="vod_version_number">Έκδοση %1$d</string>
+  <string name="library_saved_items_count">%1$d στοιχεία</string>
+  <string name="search_hint">Αναζήτηση...</string>
+  <string name="search_ready_title">Αναζήτηση στη βιβλιοθήκη</string>
+  <string name="search_results_title">%1$d αποτελέσματα</string>
+  <string name="series_seasons">Σεζόν</string>
 </resources>

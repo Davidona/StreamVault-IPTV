@@ -377,33 +377,17 @@
     <string name="category_options_unlock">Zhblloko grupin</string>
     <string name="category_options_lock">Kyç grupin</string>
     <string name="category_options_delete">Fshi grupin</string>
-    <string name="category_options_reorder">Rirendit elementet</string>
     <string name="category_options_hide">Fshih kategorinë</string>
     <string name="category_options_hide_from_live_tv">Fshih nga Live TV</string>
     <string name="category_options_clear_recent">Pastro të gjitha të fundit</string>
     <string name="category_options_pin">Fikso kategorinë</string>
     <string name="category_options_unpin">Hiq fiksimin e kategorisë</string>
     <string name="m3u_organize_items">Organizo elementet M3U</string>
-    <string name="m3u_move_back_to_live">Kthe te Live TV</string>
     <string name="m3u_series_review_title">Organizo serialet në %1$s</string>
     <string name="m3u_series_review_subtitle">Shqyrto sugjerimet automatike ose cakto çdo zë në një serial, sezon dhe episod.</string>
     <string name="m3u_episode_unresolved">Numri i episodit nuk u përcaktua — do të mbetet i shënuar për korrigjim.</string>
-
-    <string name="add_group_manage_title">Menaxho: %1$s</string>
     <string name="add_group_close_cd">Mbyll</string>
-    <string name="add_group_create">Krijo</string>
-    <string name="add_group_remove_favorites">Hiq nga të preferuarat</string>
-    <string name="add_group_add_favorites">Shto te të preferuarat</string>
-    <string name="channel_options_remove_from_recent">Hiq nga të fundit</string>
-    <string name="add_group_custom_groups_title">Grupe të personalizuara</string>
-    <string name="add_group_remove_btn">Hiq</string>
-    <string name="add_group_add_btn">Shto</string>
-    <string name="add_group_create_new_btn">Krijo grup të ri</string>
-
-    <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Fshih këtë kanal</string>
 
 
     <string name="multiview_add_to_split">Shto në ekran të ndarë</string>
-    <string name="multiview_queued">Në ekran të ndarë</string>
 </resources>

@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Отключи група</string>
   <string name="category_options_unpin">Откачи категория</string>
   <string name="category_pin">Закачи</string>
+  <string name="category_pinned">Закачено</string>
   <string name="category_see_all">Виж всички</string>
   <string name="category_unpin">Откачи</string>
   <string name="channel_action_hide">Скрий този канал</string>
+  <string name="channel_menu_action_failed">Каналът не можа да бъде обновен. Опитайте отново.</string>
+  <string name="channel_menu_open">Пусни канала</string>
   <string name="channel_options_remove_from_recent">Премахни от скорошни</string>
+  <string name="continue_watching_mark_watched_failed">Елементът не можа да бъде маркиран като гледан. Опитайте отново.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Маркирай епизода като гледан</string>
+  <string name="continue_watching_menu_mark_watched">Маркирай като гледано</string>
+  <string name="continue_watching_menu_open_details">Отвори подробностите</string>
+  <string name="continue_watching_menu_remove">Премахни от „Продължи гледането“</string>
+  <string name="continue_watching_menu_resume">Продължи</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Филм</string>
+  <string name="continue_watching_time_left_h">Остава %1$d ч</string>
+  <string name="continue_watching_time_left_hm">Остават %1$d ч %2$d мин</string>
+  <string name="continue_watching_time_left_m">Остават %1$d мин</string>
   <string name="continue_watching_title">Продължи гледането</string>
   <string name="dashboard_channels_format">%1$d канала</string>
   <string name="dashboard_continue_watching">Продължи гледането</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Зареди още (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d елемента в този запазен изглед</string>
   <string name="library_saved_active_title">Запазена група</string>
-  <string name="library_saved_items_count">%1$d елемента</string>
   <string name="library_saved_manage_action">Управление</string>
   <string name="library_saved_manage_hint">Задръжте запазена група за опции</string>
   <string name="library_saved_primary_hint">Върнете се към цялата библиотека</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Започнете със заглавие, ключова дума, име на канал или сериал. Резултатите остават групирани за бърза навигация с дистанционното.</string>
   <string name="search_error_subtitle">Някои резултати не можаха да се заредят. Опитайте отново.</string>
   <string name="search_error_title">Търсенето е недостъпно</string>
-  <string name="search_hint">Търсене...</string>
   <string name="search_incorrect_pin">Неправилен PIN</string>
   <string name="search_live_tv">ТВ на живо</string>
   <string name="search_loading_subtitle">Проверка на индексираните ТВ на живо, филми и сериали.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Няма активен доставчик</string>
   <string name="search_no_results">Няма намерени резултати за \'%1$s\'</string>
   <string name="search_no_results_title">Няма съвпадения</string>
-  <string name="search_ready_title">Търсете в библиотеката</string>
   <string name="search_recent_title">Скорошни търсения</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d резултата</string>
   <string name="search_screen_subtitle">Намерете канали, филми и сериали, без да напускате телевизионния режим.</string>
   <string name="search_series">Сериали</string>
   <string name="search_title">Търсене</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Няма налично описание</string>
   <string name="series_reorder_subtitle">Използвайте дистанционното, за да местите постерите, след което запазете реда на рафта за тази група.</string>
   <string name="series_search_placeholder">Търсене на сериали...</string>
-  <string name="series_seasons">Сезони</string>
   <string name="series_unwatched_badge">Остават %1$d за довършване</string>
   <string name="settings_add_provider">Добави доставчик</string>
   <string name="settings_cancel">Отказ</string>
@@ -438,4 +446,9 @@
   <string name="vod_version_audio">Аудио на %1$s</string>
   <string name="vod_version_subtitles">Субтитри на %1$s</string>
   <string name="vod_version_number">Версия %1$d</string>
+  <string name="library_saved_items_count">%1$d елемента</string>
+  <string name="search_hint">Търсене...</string>
+  <string name="search_ready_title">Търсете в библиотеката</string>
+  <string name="search_results_title">%1$d резултата</string>
+  <string name="series_seasons">Сезони</string>
 </resources>

@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Csoport feloldása</string>
   <string name="category_options_unpin">Kategória rögzítésének feloldása</string>
   <string name="category_pin">Rögzítés</string>
-  <string name="category_see_all">Lásd Összes →</string>
+  <string name="category_pinned">Kitűzve</string>
+  <string name="category_see_all">Lásd Összes</string>
   <string name="category_unpin">Rögzítés feloldása</string>
   <string name="channel_action_hide">Csatorna elrejtése</string>
+  <string name="channel_menu_action_failed">Nem sikerült frissíteni a csatornát. Próbálja újra.</string>
+  <string name="channel_menu_open">Csatorna lejátszása</string>
   <string name="channel_options_remove_from_recent">Eltávolítás a legutóbbiakból</string>
+  <string name="continue_watching_mark_watched_failed">Nem sikerült megtekintettként megjelölni. Próbálja újra.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Epizód megjelölése megtekintettként</string>
+  <string name="continue_watching_menu_mark_watched">Megjelölés megtekintettként</string>
+  <string name="continue_watching_menu_open_details">Részletek megnyitása</string>
+  <string name="continue_watching_menu_remove">Eltávolítás a Folytassa a nézést listából</string>
+  <string name="continue_watching_menu_resume">Folytatás</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">%1$d óra van hátra</string>
+  <string name="continue_watching_time_left_hm">%1$d óra %2$d perc van hátra</string>
+  <string name="continue_watching_time_left_m">%1$d perc van hátra</string>
   <string name="continue_watching_title">Folytassa a nézést</string>
   <string name="dashboard_channels_format">%1$d csatorna</string>
   <string name="dashboard_continue_watching">Folytassa a nézést</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">További betöltése (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elem ebben a mentett nézetben</string>
   <string name="library_saved_active_title">Mentett csoport</string>
-  <string name="library_saved_items_count">%1$d elem</string>
   <string name="library_saved_manage_action">Kezelése</string>
   <string name="library_saved_manage_hint">Tartsa lenyomva a mentett csoportot az opciókhoz</string>
   <string name="library_saved_primary_hint">Vissza a teljes könyvtárhoz</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Kezdje címmel, kulcsszóval, csatornanévvel vagy sorozattal. Az eredmények csoportokban maradnak a gyors távirányítós navigációhoz.</string>
   <string name="search_error_subtitle">Egyes eredmények nem tölthetők be. Próbálja újra.</string>
   <string name="search_error_title">Keresés nem elérhető</string>
-  <string name="search_hint">Keresés...</string>
   <string name="search_incorrect_pin">Hibás PIN</string>
   <string name="search_live_tv">Élő TV</string>
   <string name="search_loading_subtitle">Indexelt élő TV, filmek és sorozatok ellenőrzése.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Nincs aktív szolgáltató</string>
   <string name="search_no_results">Nincs találat erre: \'%1$s\'</string>
   <string name="search_no_results_title">Nincs egyezés</string>
-  <string name="search_ready_title">Keressen a könyvtárban</string>
   <string name="search_recent_title">Legutóbbi keresések</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d eredmények</string>
   <string name="search_screen_subtitle">Találjon csatornákat, filmeket és sorozatokat anélkül, hogy elhagyná a TV-folyamatot.</string>
   <string name="search_series">sorozat</string>
   <string name="search_title">Keresés</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Nincs elérhető telek</string>
   <string name="series_reorder_subtitle">A távirányítóval mozgassa a posztereket, majd mentse a csoport polcrendjét.</string>
   <string name="series_search_placeholder">Sorozat keresése...</string>
-  <string name="series_seasons">Évszakok</string>
   <string name="series_unwatched_badge">%1$d van hátra a befejezésig</string>
   <string name="settings_add_provider">Szolgáltató hozzáadása</string>
   <string name="settings_cancel">Mégse</string>
@@ -452,4 +460,9 @@
   <string name="vod_version_audio">%1$s hang</string>
   <string name="vod_version_subtitles">%1$s felirat</string>
   <string name="vod_version_number">%1$d. verzió</string>
+  <string name="library_saved_items_count">%1$d elem</string>
+  <string name="search_hint">Keresés...</string>
+  <string name="search_ready_title">Keressen a könyvtárban</string>
+  <string name="search_results_title">%1$d eredmények</string>
+  <string name="series_seasons">Évszakok</string>
 </resources>

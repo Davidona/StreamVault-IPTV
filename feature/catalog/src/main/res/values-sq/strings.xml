@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Zhblloko grupin</string>
   <string name="category_options_unpin">Hiq fiksimin e kategorisë</string>
   <string name="category_pin">Fikso</string>
+  <string name="category_pinned">I fiksuar</string>
   <string name="category_see_all">Shiko të gjitha</string>
   <string name="category_unpin">Hiq fiksimin</string>
   <string name="channel_action_hide">Fshih këtë kanal</string>
+  <string name="channel_menu_action_failed">Kanali nuk u përditësua dot. Provo përsëri.</string>
+  <string name="channel_menu_open">Luaj kanalin</string>
   <string name="channel_options_remove_from_recent">Hiq nga të fundit</string>
+  <string name="continue_watching_mark_watched_failed">Nuk u shënua dot si i parë. Provo përsëri.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Shëno episodin si të parë</string>
+  <string name="continue_watching_menu_mark_watched">Shëno si të parë</string>
+  <string name="continue_watching_menu_open_details">Hap detajet</string>
+  <string name="continue_watching_menu_remove">Hiq nga Vazhdo shikimin</string>
+  <string name="continue_watching_menu_resume">Vazhdo</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">Edhe %1$d orë</string>
+  <string name="continue_watching_time_left_hm">Edhe %1$d orë %2$d min</string>
+  <string name="continue_watching_time_left_m">Edhe %1$d min</string>
   <string name="continue_watching_title">Vazhdo shikimin</string>
   <string name="dashboard_channels_format">%1$d kanale</string>
   <string name="dashboard_continue_watching">Vazhdo shikimin</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Ngarko më shumë (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elemente në këtë pamje të ruajtur</string>
   <string name="library_saved_active_title">Grup i ruajtur</string>
-  <string name="library_saved_items_count">%1$d elemente</string>
   <string name="library_saved_manage_action">Menaxho</string>
   <string name="library_saved_manage_hint">Mban shtypur një grup të ruajtur për opsionet</string>
   <string name="library_saved_primary_hint">Kthehu te biblioteka e plotë</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Fillo me një titull, fjalë kyçe, emër kanali ose serial. Rezultatet mbeten të grupuara për navigim të shpejtë me telekomandë.</string>
   <string name="search_error_subtitle">Disa rezultate nuk mund të ngarkoheshin. Provo përsëri.</string>
   <string name="search_error_title">Kërkimi i padisponueshëm</string>
-  <string name="search_hint">Kërko...</string>
   <string name="search_incorrect_pin">PIN i pasaktë</string>
   <string name="search_live_tv">Live TV</string>
   <string name="search_loading_subtitle">Po kontrollohen Live TV, filmat dhe serialet e indeksuara.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Nuk ka ofrues aktiv</string>
   <string name="search_no_results">Nuk u gjet asnjë rezultat për \'%1$s\'</string>
   <string name="search_no_results_title">Nuk ka përputhje</string>
-  <string name="search_ready_title">Kërko në bibliotekë</string>
   <string name="search_recent_title">Kërkimet e fundit</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d rezultate</string>
   <string name="search_screen_subtitle">Gjej kanale, filma dhe seriale pa dalë nga rrjedha e TV-së.</string>
   <string name="search_series">Serialet</string>
   <string name="search_title">Kërko</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Nuk ka përshkrim</string>
   <string name="series_reorder_subtitle">Përdor telekomandën për të lëvizur posterat, pastaj ruaj renditjen e raftit për këtë grup.</string>
   <string name="series_search_placeholder">Kërko seriale...</string>
-  <string name="series_seasons">Sezonet</string>
   <string name="series_unwatched_badge">%1$d të mbetura për të përfunduar</string>
   <string name="settings_add_provider">Shto ofrues</string>
   <string name="settings_cancel">Anulo</string>
@@ -438,4 +446,9 @@
   <string name="vod_version_audio">Audio në %1$s</string>
   <string name="vod_version_subtitles">Titra në %1$s</string>
   <string name="vod_version_number">Versioni %1$d</string>
+  <string name="library_saved_items_count">%1$d elemente</string>
+  <string name="search_hint">Kërko...</string>
+  <string name="search_ready_title">Kërko në bibliotekë</string>
+  <string name="search_results_title">%1$d rezultate</string>
+  <string name="series_seasons">Sezonet</string>
 </resources>

@@ -50,11 +50,24 @@
   <string name="category_options_unlock">باز کردن قفل گروه</string>
   <string name="category_options_unpin">برداشتن سنجاق دسته‌بندی</string>
   <string name="category_pin">سنجاق</string>
+  <string name="category_pinned">سنجاق‌شده</string>
   <string name="category_see_all">مشاهده همه</string>
   <string name="category_unpin">برداشتن سنجاق</string>
   <string name="channel_action_hide">پنهان کردن این کانال</string>
+  <string name="channel_menu_action_failed">به‌روزرسانی کانال انجام نشد. دوباره تلاش کنید.</string>
+  <string name="channel_menu_open">پخش کانال</string>
   <string name="channel_options_remove_from_recent">حذف از موارد اخیر</string>
+  <string name="continue_watching_mark_watched_failed">علامت‌گذاری به‌عنوان دیده‌شده انجام نشد. دوباره تلاش کنید.</string>
+  <string name="continue_watching_menu_mark_episode_watched">علامت‌گذاری قسمت به‌عنوان دیده‌شده</string>
+  <string name="continue_watching_menu_mark_watched">علامت‌گذاری به‌عنوان دیده‌شده</string>
+  <string name="continue_watching_menu_open_details">باز کردن جزئیات</string>
+  <string name="continue_watching_menu_remove">حذف از ادامه تماشا</string>
+  <string name="continue_watching_menu_resume">ادامه</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">فیلم</string>
+  <string name="continue_watching_time_left_h">%1$d ساعت مانده</string>
+  <string name="continue_watching_time_left_hm">%1$d ساعت و %2$d دقیقه مانده</string>
+  <string name="continue_watching_time_left_m">%1$d دقیقه مانده</string>
   <string name="continue_watching_title">ادامه تماشا</string>
   <string name="dashboard_channels_format">%1$d کانال</string>
   <string name="dashboard_continue_watching">ادامه تماشا</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">بارگذاری بیشتر (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d مورد در این نمای ذخیره‌شده</string>
   <string name="library_saved_active_title">گروه ذخیره‌شده</string>
-  <string name="library_saved_items_count">%1$d مورد</string>
   <string name="library_saved_manage_action">مدیریت</string>
   <string name="library_saved_manage_hint">برای گزینه‌ها، یک گروه ذخیره‌شده را نگه دارید</string>
   <string name="library_saved_primary_hint">بازگشت به کتابخانه کامل</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">با یک عنوان، کلیدواژه، نام کانال یا سریال شروع کنید. نتایج برای پیمایش سریع با کنترل از راه دور گروه‌بندی‌شده می‌مانند.</string>
   <string name="search_error_subtitle">برخی نتایج بارگذاری نشدند. دوباره تلاش کنید.</string>
   <string name="search_error_title">جست‌وجو در دسترس نیست</string>
-  <string name="search_hint">جست‌وجو...</string>
   <string name="search_incorrect_pin">PIN نادرست</string>
   <string name="search_live_tv">تلویزیون زنده</string>
   <string name="search_loading_subtitle">بررسی تلویزیون زنده، فیلم‌ها و سریال‌های ایندکس‌شده.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">سرویس‌دهنده فعالی وجود ندارد</string>
   <string name="search_no_results">نتیجه‌ای برای «%1$s» یافت نشد</string>
   <string name="search_no_results_title">تطابقی یافت نشد</string>
-  <string name="search_ready_title">جست‌وجو در کتابخانه</string>
   <string name="search_recent_title">جست‌وجوهای اخیر</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d نتیجه</string>
   <string name="search_screen_subtitle">کانال‌ها، فیلم‌ها و سریال‌ها را بدون ترک جریان تلویزیون پیدا کنید.</string>
   <string name="search_series">سریال‌ها</string>
   <string name="search_title">جست‌وجو</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">خلاصه‌ای موجود نیست</string>
   <string name="series_reorder_subtitle">با کنترل از راه دور پوسترها را جابه‌جا کنید، سپس ترتیب قفسه را برای این گروه ذخیره کنید.</string>
   <string name="series_search_placeholder">جست‌وجوی سریال‌ها...</string>
-  <string name="series_seasons">فصل‌ها</string>
   <string name="series_unwatched_badge">%1$d باقی‌مانده تا پایان</string>
   <string name="settings_add_provider">افزودن سرویس‌دهنده</string>
   <string name="settings_cancel">انصراف</string>
@@ -438,4 +446,9 @@
   <string name="vod_version_audio">صدای %1$s</string>
   <string name="vod_version_subtitles">زیرنویس %1$s</string>
   <string name="vod_version_number">نسخهٔ %1$d</string>
+  <string name="library_saved_items_count">%1$d مورد</string>
+  <string name="search_hint">جست‌وجو...</string>
+  <string name="search_ready_title">جست‌وجو در کتابخانه</string>
+  <string name="search_results_title">%1$d نتیجه</string>
+  <string name="series_seasons">فصل‌ها</string>
 </resources>

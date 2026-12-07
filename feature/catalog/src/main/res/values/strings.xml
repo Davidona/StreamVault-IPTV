@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Unlock Group</string>
   <string name="category_options_unpin">Unpin Category</string>
   <string name="category_pin">Pin</string>
+  <string name="category_pinned">Pinned</string>
   <string name="category_see_all">See all</string>
   <string name="category_unpin">Unpin</string>
   <string name="channel_action_hide">Hide this channel</string>
+  <string name="channel_menu_action_failed">Couldn\'t update this channel. Try again.</string>
+  <string name="channel_menu_open">Play channel</string>
   <string name="channel_options_remove_from_recent">Remove from Recent</string>
+  <string name="continue_watching_mark_watched_failed">Couldn\'t mark this item as watched. Try again.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Mark episode as watched</string>
+  <string name="continue_watching_menu_mark_watched">Mark as watched</string>
+  <string name="continue_watching_menu_open_details">Open details</string>
+  <string name="continue_watching_menu_remove">Remove from Continue Watching</string>
+  <string name="continue_watching_menu_resume">Resume</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Movie</string>
+  <string name="continue_watching_time_left_h">%1$dh left</string>
+  <string name="continue_watching_time_left_hm">%1$dh %2$dm left</string>
+  <string name="continue_watching_time_left_m">%1$dm left</string>
   <string name="continue_watching_title">Continue Watching</string>
   <string name="dashboard_channels_format">%1$d channels</string>
   <string name="dashboard_continue_watching">Continue Watching</string>
@@ -230,7 +243,6 @@
   <string name="library_load_more">Load more (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d items in this saved view</string>
   <string name="library_saved_active_title">Saved Group</string>
-  <string name="library_saved_items_count">%1$d items</string>
   <string name="library_saved_manage_action">Manage</string>
   <string name="library_saved_manage_hint">Hold a saved group for options</string>
   <string name="library_saved_primary_hint">Return to the full library</string>
@@ -320,7 +332,6 @@
   <string name="search_command_subtitle">Start with a title, keyword, channel name, or series. Results stay grouped for fast remote navigation.</string>
   <string name="search_error_subtitle">Some results could not be loaded. Try again.</string>
   <string name="search_error_title">Search unavailable</string>
-  <string name="search_hint">Search...</string>
   <string name="search_incorrect_pin">Incorrect PIN</string>
   <string name="search_live_tv">Live TV</string>
   <string name="search_loading_subtitle">Checking indexed live TV, movies, and series.</string>
@@ -330,10 +341,8 @@
   <string name="search_no_provider_title">No active provider</string>
   <string name="search_no_results">No results found for \'%1$s\'</string>
   <string name="search_no_results_title">No matches</string>
-  <string name="search_ready_title">Search the library</string>
   <string name="search_recent_title">Recent Searches</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d results</string>
   <string name="search_screen_subtitle">Find channels, movies, and series without leaving the TV flow.</string>
   <string name="search_series">Series</string>
   <string name="search_title">Search</string>
@@ -356,7 +365,6 @@
   <string name="series_plot_fallback">No plot available</string>
   <string name="series_reorder_subtitle">Use the remote to move posters, then save the shelf order for this group.</string>
   <string name="series_search_placeholder">Search series...</string>
-  <string name="series_seasons">Seasons</string>
   <string name="series_unwatched_badge">%1$d left to finish</string>
   <string name="settings_add_provider">Add Provider</string>
   <string name="settings_cancel">Cancel</string>
@@ -487,4 +495,9 @@
   <string name="vod_version_audio">%1$s audio</string>
   <string name="vod_version_subtitles">%1$s subtitles</string>
   <string name="vod_version_number">Version %1$d</string>
+  <string name="library_saved_items_count">%1$d items</string>
+  <string name="search_hint">Search...</string>
+  <string name="search_ready_title">Search the library</string>
+  <string name="search_results_title">%1$d results</string>
+  <string name="series_seasons">Seasons</string>
 </resources>

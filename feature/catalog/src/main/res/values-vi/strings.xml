@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Mở khóa nhóm</string>
   <string name="category_options_unpin">Bỏ ghim danh mục</string>
   <string name="category_pin">Ghim</string>
-  <string name="category_see_all">Xem Tất Cả →</string>
+  <string name="category_pinned">Đã ghim</string>
+  <string name="category_see_all">Xem Tất Cả</string>
   <string name="category_unpin">Bỏ ghim</string>
   <string name="channel_action_hide">Ẩn kênh này</string>
+  <string name="channel_menu_action_failed">Không thể cập nhật kênh. Hãy thử lại.</string>
+  <string name="channel_menu_open">Phát kênh</string>
   <string name="channel_options_remove_from_recent">Xóa khỏi Gần Đây</string>
+  <string name="continue_watching_mark_watched_failed">Không thể đánh dấu là đã xem. Hãy thử lại.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Đánh dấu tập là đã xem</string>
+  <string name="continue_watching_menu_mark_watched">Đánh dấu là đã xem</string>
+  <string name="continue_watching_menu_open_details">Mở chi tiết</string>
+  <string name="continue_watching_menu_remove">Xóa khỏi Tiếp tục xem</string>
+  <string name="continue_watching_menu_resume">Tiếp tục</string>
   <string name="continue_watching_season_episode">M%1$d T%2$d</string>
+  <string name="continue_watching_kind_movie">Phim</string>
+  <string name="continue_watching_time_left_h">Còn %1$d giờ</string>
+  <string name="continue_watching_time_left_hm">Còn %1$d giờ %2$d phút</string>
+  <string name="continue_watching_time_left_m">Còn %1$d phút</string>
   <string name="continue_watching_title">Tiếp tục xem</string>
   <string name="dashboard_channels_format">%1$d kênh</string>
   <string name="dashboard_continue_watching">Tiếp tục xem</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Tải thêm (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d mục trong chế độ xem đã lưu này</string>
   <string name="library_saved_active_title">Nhóm đã lưu</string>
-  <string name="library_saved_items_count">%1$d mục</string>
   <string name="library_saved_manage_action">Quản lý</string>
   <string name="library_saved_manage_hint">Nhấn giữ một nhóm đã lưu để xem tùy chọn</string>
   <string name="library_saved_primary_hint">Quay lại toàn bộ thư viện</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Bắt đầu bằng tiêu đề, từ khóa, tên kênh hoặc series. Kết quả được nhóm lại để điều hướng nhanh bằng remote.</string>
   <string name="search_error_subtitle">Một số kết quả không thể tải. Thử lại.</string>
   <string name="search_error_title">Tìm kiếm không khả dụng</string>
-  <string name="search_hint">Tìm kiếm...</string>
   <string name="search_incorrect_pin">PIN không đúng</string>
   <string name="search_live_tv">TV trực tiếp</string>
   <string name="search_loading_subtitle">Kiểm tra TV trực tiếp, phim và series đã lập chỉ mục.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Chưa có nhà cung cấp đang hoạt động</string>
   <string name="search_no_results">Không tìm thấy kết quả cho \'%1$s\'</string>
   <string name="search_no_results_title">Không có kết quả phù hợp</string>
-  <string name="search_ready_title">Tìm kiếm thư viện</string>
   <string name="search_recent_title">Tìm kiếm gần đây</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d kết quả</string>
   <string name="search_screen_subtitle">Tìm kênh, phim và series mà không rời khỏi luồng TV.</string>
   <string name="search_series">loạt</string>
   <string name="search_title">Tìm kiếm</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Không có nội dung tóm tắt</string>
   <string name="series_reorder_subtitle">Dùng điều khiển để di chuyển poster, rồi lưu thứ tự kệ cho nhóm này.</string>
   <string name="series_search_placeholder">Tìm series...</string>
-  <string name="series_seasons">Mùa</string>
   <string name="series_unwatched_badge">Còn %1$d để xem hết</string>
   <string name="settings_add_provider">Thêm nhà cung cấp</string>
   <string name="settings_cancel">Hủy</string>
@@ -449,4 +457,9 @@
   <string name="vod_version_audio">Âm thanh tiếng %1$s</string>
   <string name="vod_version_subtitles">Phụ đề tiếng %1$s</string>
   <string name="vod_version_number">Phiên bản %1$d</string>
+  <string name="library_saved_items_count">%1$d mục</string>
+  <string name="search_hint">Tìm kiếm...</string>
+  <string name="search_ready_title">Tìm kiếm thư viện</string>
+  <string name="search_results_title">%1$d kết quả</string>
+  <string name="series_seasons">Mùa</string>
 </resources>

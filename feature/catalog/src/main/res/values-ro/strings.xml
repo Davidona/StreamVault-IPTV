@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Deblocați grupul</string>
   <string name="category_options_unpin">Anulează fixarea categoriei</string>
   <string name="category_pin">Fixați</string>
-  <string name="category_see_all">Vezi toate →</string>
+  <string name="category_pinned">Fixat</string>
+  <string name="category_see_all">Vezi toate</string>
   <string name="category_unpin">Anulați fixarea</string>
   <string name="channel_action_hide">Ascundeți acest canal</string>
+  <string name="channel_menu_action_failed">Nu s-a putut actualiza canalul. Încearcă din nou.</string>
+  <string name="channel_menu_open">Redă canalul</string>
   <string name="channel_options_remove_from_recent">Elimină din Recent</string>
+  <string name="continue_watching_mark_watched_failed">Nu s-a putut marca drept vizionat. Încearcă din nou.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Marchează episodul ca vizionat</string>
+  <string name="continue_watching_menu_mark_watched">Marchează ca vizionat</string>
+  <string name="continue_watching_menu_open_details">Deschide detaliile</string>
+  <string name="continue_watching_menu_remove">Elimină din Continuați vizionarea</string>
+  <string name="continue_watching_menu_resume">Reluare</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">Au rămas %1$d h</string>
+  <string name="continue_watching_time_left_hm">Au rămas %1$d h %2$d min</string>
+  <string name="continue_watching_time_left_m">Au rămas %1$d min</string>
   <string name="continue_watching_title">Continuați vizionarea</string>
   <string name="dashboard_channels_format">%1$d canale</string>
   <string name="dashboard_continue_watching">Continuați vizionarea</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Încarcă mai multe (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elemente în această vizualizare salvată</string>
   <string name="library_saved_active_title">Grup salvat</string>
-  <string name="library_saved_items_count">%1$d articole</string>
   <string name="library_saved_manage_action">Gestionează</string>
   <string name="library_saved_manage_hint">Ține apăsat pe un grup salvat pentru opțiuni</string>
   <string name="library_saved_primary_hint">Reveniți la biblioteca completă</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Începe cu un titlu, cuvânt-cheie, nume de canal sau serie. Rezultatele rămân grupate pentru navigare rapidă cu telecomanda.</string>
   <string name="search_error_subtitle">Unele rezultate nu au putut fi încărcate. Încearcă din nou.</string>
   <string name="search_error_title">Căutare indisponibilă</string>
-  <string name="search_hint">Cauta...</string>
   <string name="search_incorrect_pin">PIN incorect</string>
   <string name="search_live_tv">TV în direct</string>
   <string name="search_loading_subtitle">Se verifică Live TV, filme și seriale indexate.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Niciun furnizor activ</string>
   <string name="search_no_results">Nu s-au găsit rezultate pentru \'%1$s\'</string>
   <string name="search_no_results_title">Fără meciuri</string>
-  <string name="search_ready_title">Caută în bibliotecă</string>
   <string name="search_recent_title">Căutări recente</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d rezultate</string>
   <string name="search_screen_subtitle">Găsiți canale, filme și seriale fără a părăsi fluxul TV.</string>
   <string name="search_series">Seria</string>
   <string name="search_title">Caută</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Nicio parcelă disponibilă</string>
   <string name="series_reorder_subtitle">Folosiți telecomanda pentru a muta postere, apoi salvați ordinea de raft pentru acest grup.</string>
   <string name="series_search_placeholder">Căutați seriale...</string>
-  <string name="series_seasons">anotimpuri</string>
   <string name="series_unwatched_badge">%1$d au mai rămas pentru a termina</string>
   <string name="settings_add_provider">Adăugați furnizorul</string>
   <string name="settings_cancel">Anulează</string>
@@ -455,4 +463,9 @@
   <string name="vod_version_audio">Audio în %1$s</string>
   <string name="vod_version_subtitles">Subtitrări în %1$s</string>
   <string name="vod_version_number">Versiunea %1$d</string>
+  <string name="library_saved_items_count">%1$d articole</string>
+  <string name="search_hint">Cauta...</string>
+  <string name="search_ready_title">Caută în bibliotecă</string>
+  <string name="search_results_title">%1$d rezultate</string>
+  <string name="series_seasons">anotimpuri</string>
 </resources>

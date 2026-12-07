@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Otključaj grupu</string>
   <string name="category_options_unpin">Otkači kategoriju</string>
   <string name="category_pin">Prikvači</string>
+  <string name="category_pinned">Prikvačeno</string>
   <string name="category_see_all">Prikaži sve</string>
   <string name="category_unpin">Otkači</string>
   <string name="channel_action_hide">Sakrij ovaj kanal</string>
+  <string name="channel_menu_action_failed">Nije moguće ažurirati kanal. Pokušajte ponovno.</string>
+  <string name="channel_menu_open">Reproduciraj kanal</string>
   <string name="channel_options_remove_from_recent">Ukloni iz nedavnih</string>
+  <string name="continue_watching_mark_watched_failed">Nije moguće označiti kao gledano. Pokušajte ponovno.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Označi epizodu kao gledanu</string>
+  <string name="continue_watching_menu_mark_watched">Označi kao gledano</string>
+  <string name="continue_watching_menu_open_details">Otvori pojedinosti</string>
+  <string name="continue_watching_menu_remove">Ukloni iz Nastavi gledati</string>
+  <string name="continue_watching_menu_resume">Nastavi</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">Preostalo %1$d h</string>
+  <string name="continue_watching_time_left_hm">Preostalo %1$d h %2$d min</string>
+  <string name="continue_watching_time_left_m">Preostalo %1$d min</string>
   <string name="continue_watching_title">Nastavi gledati</string>
   <string name="dashboard_channels_format">%1$d kanala</string>
   <string name="dashboard_continue_watching">Nastavi gledati</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Učitaj još (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d stavki u ovom spremljenom prikazu</string>
   <string name="library_saved_active_title">Spremljena grupa</string>
-  <string name="library_saved_items_count">%1$d stavki</string>
   <string name="library_saved_manage_action">Upravljaj</string>
   <string name="library_saved_manage_hint">Zadržite spremljenu grupu za opcije</string>
   <string name="library_saved_primary_hint">Vratite se na cijelu biblioteku</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Započnite naslovom, ključnom riječi, nazivom kanala ili serijom. Rezultati ostaju grupirani za brzu navigaciju daljinskim upravljačem.</string>
   <string name="search_error_subtitle">Neke rezultate nije bilo moguće učitati. Pokušajte ponovno.</string>
   <string name="search_error_title">Pretraga nije dostupna</string>
-  <string name="search_hint">Pretraži...</string>
   <string name="search_incorrect_pin">Netočan PIN</string>
   <string name="search_live_tv">TV uživo</string>
   <string name="search_loading_subtitle">Provjeravamo indeksirane kanale uživo, filmove i serije.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Nema aktivnog pružatelja</string>
   <string name="search_no_results">Nema rezultata za \'%1$s\'</string>
   <string name="search_no_results_title">Nema podudaranja</string>
-  <string name="search_ready_title">Pretražite biblioteku</string>
   <string name="search_recent_title">Nedavne pretrage</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d rezultata</string>
   <string name="search_screen_subtitle">Pronađite kanale, filmove i serije bez napuštanja TV sučelja.</string>
   <string name="search_series">Serije</string>
   <string name="search_title">Pretraga</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Nema dostupnog opisa</string>
   <string name="series_reorder_subtitle">Daljinskim upravljačem premjestite postere, zatim spremite redoslijed police za ovu grupu.</string>
   <string name="series_search_placeholder">Pretraži serije...</string>
-  <string name="series_seasons">Sezone</string>
   <string name="series_unwatched_badge">Još %1$d do kraja</string>
   <string name="settings_add_provider">Dodaj pružatelja</string>
   <string name="settings_cancel">Odustani</string>
@@ -441,4 +449,9 @@
   <string name="vod_version_audio">Zvuk na jeziku %1$s</string>
   <string name="vod_version_subtitles">Titlovi na jeziku %1$s</string>
   <string name="vod_version_number">Verzija %1$d</string>
+  <string name="library_saved_items_count">%1$d stavki</string>
+  <string name="search_hint">Pretraži...</string>
+  <string name="search_ready_title">Pretražite biblioteku</string>
+  <string name="search_results_title">%1$d rezultata</string>
+  <string name="series_seasons">Sezone</string>
 </resources>
