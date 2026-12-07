@@ -710,7 +710,8 @@ class MovieRepositoryImpl @Inject constructor(
                     streamType = StreamType.fromContainerExtension(ext),
                     containerExtension = ext,
                     expirationTime = resolvedStream.expirationTime,
-                    playbackContentKind = PlaybackContentKind.ON_DEMAND
+                    playbackContentKind = PlaybackContentKind.ON_DEMAND,
+                    sidecarSubtitles = resolvedStream.sidecarSubtitles
                 ).withM3uPlaybackMetadata(persistedMovie?.playbackMetadataJson)
             )
         } ?: Result.error("No stream URL available for movie: ${movie.name}")

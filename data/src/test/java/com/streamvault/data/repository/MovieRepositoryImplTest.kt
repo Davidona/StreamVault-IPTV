@@ -41,6 +41,7 @@ import com.streamvault.data.remote.dto.XtreamStream
 import com.streamvault.data.remote.stalker.StalkerApiService
 import com.streamvault.data.remote.stalker.delegateSortedPagingToBasicStubs
 import com.streamvault.data.remote.xtream.XtreamApiService
+import com.streamvault.data.remote.xtream.ResolvedStreamUrl
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.security.CredentialDecryptionException
@@ -56,6 +57,7 @@ import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodDuplicateConfidence
 import com.streamvault.domain.model.VodDuplicateHandlingMode
@@ -1350,6 +1352,23 @@ class MovieRepositoryImplTest {
         assertThat(result.items.single().selectedVariantId).isEqualTo(102L)
         verify(movieDao, never()).getFreshCursorPage(7L, 40)
         verify(movieDao, never()).getByProviderPage(any(), any(), any())
+    }
+
+    @Test
+    fun `movie stream info carries the resolved sidecar subtitles`() = runTest {
+        val subtitle = SidecarSubtitle(
+                url = "https://media.test/Videos/a/a/Subtitles/0/Stream.srt",
+                mimeType = "application/x-subrip",
+                language = "ara"
+            )
+        whenever(
+            xtreamStreamUrlResolver.resolveAndCommitMetadata(any(), anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull(), any())
+        ).thenReturn(ResolvedStreamUrl(url = "https://media.test/Videos/a/stream?static=true", sidecarSubtitles = listOf(subtitle)))
+        val movie = movieRecord(id = 10L, name = "Film", genre = "Drama", categoryId = 3L, rating = 7f).toDomain()
+
+        val result = createRepository().getStreamInfo(movie)
+
+        assertThat((result as Result.Success).data.sidecarSubtitles).containsExactly(subtitle)
     }
 
     private fun createRepository(

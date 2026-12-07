@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 data class AppSpacing(
+    val xxs: Dp = 4.dp,
     val xs: Dp = 8.dp,
     val sm: Dp = 12.dp,
     val md: Dp = 16.dp,
@@ -23,5 +24,11 @@ data class AppSpacing(
     val safeBottom: Dp = 32.dp,
     val safeHoriz: Dp = 56.dp
 )
+
+/**
+ * Horizontal padding the screen shell puts around every screen's content. Rows of focusable items pass it as their
+ * edge gutter so cards slide off the screen edge instead of being cut at this padding.
+ */
+val AppSpacing.shellHorizontalInset: Dp get() = md
 
 val LocalAppSpacing = staticCompositionLocalOf { AppSpacing() }

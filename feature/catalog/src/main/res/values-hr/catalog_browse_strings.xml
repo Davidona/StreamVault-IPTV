@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Brojači ispod pločica i u spremljenim odjeljcima -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d spremljena stavka</item>
+    <item quantity="few">%d spremljene stavke</item>
+    <item quantity="other">%d spremljenih stavki</item>
+  </plurals>
+
+  <!-- Poruke i oznake spremljene biblioteke -->
+</resources>

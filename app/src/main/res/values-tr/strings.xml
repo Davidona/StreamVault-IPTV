@@ -10,7 +10,6 @@
     <string name="nav_epg">Rehber</string>
     <string name="nav_settings">Ayarlar</string>
     <string name="nav_extensions">Eklentiler</string>
-    <string name="nav_close_app">Uygulamayı kapat</string>
 
 
     <string name="welcome_enter_app">Uygulamaya Gir</string>
@@ -22,10 +21,6 @@
     <string name="welcome_manage_hint">Sağlayıcı değiştirin, meta verileri yenileyin veya yeni bir kaynak ekleyin.</string>
 
 
-    <string name="hidden_categories_dialog_title">Gizli kategoriler</string>
-    <string name="hidden_categories_dialog_subtitle">Geri yüklemek istediklerinizi seçin.</string>
-    <string name="hidden_categories_dialog_unhide_all">Tümünü Göster</string>
-    <string name="hidden_categories_dialog_close">Kapat</string>
     <string name="home_recent_channels">Son Kanallar</string>
     <string name="home_last_channel">Son Kanal</string>
     <string name="home_last_channel_label">Son: %1$s</string>
@@ -54,22 +49,10 @@
 
 
 
-    <string name="category_options_set_default">Varsayılan Yap</string>
     <string name="category_options_rename">Grubu Yeniden Adlandır</string>
-    <string name="category_options_unlock">Grubun Kilidini Aç</string>
-    <string name="category_options_lock">Grubu Kilitle</string>
-    <string name="category_options_delete">Grubu Sil</string>
     <string name="category_options_cancel">İptal</string>
-    <string name="category_options_reorder">Öğeleri Yeniden Sırala</string>
-    <string name="category_options_hide">Kategoriyi Gizle</string>
-    <string name="category_options_hide_from_live_tv">Canlı TV\'den Gizle</string>
-    <string name="category_options_clear_recent">Geçmişi Temizle</string>
-    <string name="category_options_pin">Kategoriyi Sabitle</string>
-    <string name="category_options_unpin">Sabitlemeyi Kaldır</string>
-    <string name="m3u_organize_items">M3U Öğelerini Düzenle</string>
     <string name="m3u_move_to_movies">Filmlere Taşı</string>
     <string name="m3u_move_to_series">Dizilere Taşı</string>
-    <string name="m3u_move_back_to_live">Canlı TV\'ye Geri Taşı</string>
     <string name="m3u_series_name">Dizi adı</string>
     <string name="m3u_episode_number">Bölüm numarası</string>
     <string name="m3u_season_number">Sezon numarası</string>
@@ -77,29 +60,15 @@
     <string name="m3u_classification_saved">M3U sınıflandırması kaydedildi</string>
     <string name="m3u_category_rule_subtitle">Bu M3U grubu için bir varsayılan seçin. Tekil kanallar yine de özel olarak değiştirilebilir.</string>
     <string name="m3u_keep_live">Canlı TV Olarak Tut</string>
-    <string name="m3u_series_review_title">%1$s içindeki dizileri düzenle</string>
-    <string name="m3u_series_review_subtitle">Otomatik önerileri inceleyin veya her öğeyi bir dizi, sezon ve bölüme atayın.</string>
-    <string name="m3u_episode_unresolved">Bölüm numarası çözümlenemedi — düzeltilmesi için işaretli kalacak.</string>
 
-    <string name="add_group_manage_title">Yönet: %1$s</string>
-    <string name="add_group_close_cd">Kapat</string>
     <string name="add_group_name_hint">Grup Adı</string>
     <string name="add_group_cancel">İptal</string>
-    <string name="add_group_create">Oluştur</string>
     <string name="add_group_rename">Yeniden Adlandır</string>
-    <string name="add_group_remove_favorites">Favorilerden Çıkar</string>
-    <string name="add_group_add_favorites">Favorilere Ekle</string>
-    <string name="channel_options_remove_from_recent">Geçmişten Çıkar</string>
     <string name="add_group_reorder_title">Yeniden Sırala</string>
     <string name="add_group_move_up">Yukarı Taşı</string>
     <string name="add_group_move_down">Aşağı Taşı</string>
-    <string name="add_group_custom_groups_title">Özel Gruplar</string>
-    <string name="add_group_remove_btn">Kaldır</string>
-    <string name="add_group_add_btn">Ekle</string>
-    <string name="add_group_create_new_btn">Yeni Grup Oluştur</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Bu kanalı gizle</string>
     <string name="hidden_channels_dialog_title">Gizli kanallar</string>
     <string name="hidden_channels_dialog_subtitle">Geri yüklemek istediklerinizi seçin.</string>
     <string name="hidden_channels_dialog_unhide_all">Tümünü Göster</string>
@@ -274,8 +243,6 @@
     <string name="player_live_timeshift_failed">Bu yayın için yerel canlı geri sarma kullanılamıyor.</string>
 
 
-    <string name="multiview_add_to_split">Çoklu Ekrana Ekle</string>
-    <string name="multiview_queued">Çoklu Ekranda</string>
 
 
     <string name="settings_privacy_subtitle">İzleme geçmişini ve gizli modu yönetin.</string>
@@ -396,4 +363,31 @@
     <string name="tv_input_setup_choose_source_title">Bir kaynak seçin</string>
     <string name="tv_input_setup_source_current">Geçerli</string>
     <string name="tv_input_setup_done">Bitti</string>
+    <string name="exit_press_back_again">Çıkmak için tekrar geri tuşuna basın</string>
+
+
+    <string name="hidden_categories_dialog_title">Gizli kategoriler</string>
+    <string name="hidden_categories_dialog_subtitle">Geri yüklemek istediklerinizi seçin.</string>
+    <string name="hidden_categories_dialog_unhide_all">Tümünü Göster</string>
+    <string name="hidden_categories_dialog_close">Kapat</string>
+
+
+
+    <string name="category_options_set_default">Varsayılan Yap</string>
+    <string name="category_options_unlock">Grubun Kilidini Aç</string>
+    <string name="category_options_lock">Grubu Kilitle</string>
+    <string name="category_options_delete">Grubu Sil</string>
+    <string name="category_options_hide">Kategoriyi Gizle</string>
+    <string name="category_options_hide_from_live_tv">Canlı TV\'den Gizle</string>
+    <string name="category_options_clear_recent">Geçmişi Temizle</string>
+    <string name="category_options_pin">Kategoriyi Sabitle</string>
+    <string name="category_options_unpin">Sabitlemeyi Kaldır</string>
+    <string name="m3u_organize_items">M3U Öğelerini Düzenle</string>
+    <string name="m3u_series_review_title">%1$s içindeki dizileri düzenle</string>
+    <string name="m3u_series_review_subtitle">Otomatik önerileri inceleyin veya her öğeyi bir dizi, sezon ve bölüme atayın.</string>
+    <string name="m3u_episode_unresolved">Bölüm numarası çözümlenemedi — düzeltilmesi için işaretli kalacak.</string>
+    <string name="add_group_close_cd">Kapat</string>
+
+
+    <string name="multiview_add_to_split">Çoklu Ekrana Ekle</string>
 </resources>

@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Desbloquear grupo</string>
   <string name="category_options_unpin">Desafixar categoria</string>
   <string name="category_pin">Fixar</string>
-  <string name="category_see_all">Ver tudo →</string>
+  <string name="category_pinned">Fixado</string>
+  <string name="category_see_all">Ver tudo</string>
   <string name="category_unpin">Desafixar</string>
   <string name="channel_action_hide">Ocultar este canal</string>
+  <string name="channel_menu_action_failed">Não foi possível atualizar o canal. Tente novamente.</string>
+  <string name="channel_menu_open">Reproduzir canal</string>
   <string name="channel_options_remove_from_recent">Remover dos recentes</string>
+  <string name="continue_watching_mark_watched_failed">Não foi possível marcar como assistido. Tente novamente.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Marcar episódio como assistido</string>
+  <string name="continue_watching_menu_mark_watched">Marcar como assistido</string>
+  <string name="continue_watching_menu_open_details">Abrir detalhes</string>
+  <string name="continue_watching_menu_remove">Remover de Continuar assistindo</string>
+  <string name="continue_watching_menu_resume">Retomar</string>
   <string name="continue_watching_season_episode">T%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Filme</string>
+  <string name="continue_watching_time_left_h">Faltam %1$d h</string>
+  <string name="continue_watching_time_left_hm">Faltam %1$d h %2$d min</string>
+  <string name="continue_watching_time_left_m">Faltam %1$d min</string>
   <string name="continue_watching_title">Continuar assistindo</string>
   <string name="dashboard_channels_format">%1$d canais</string>
   <string name="dashboard_continue_watching">Continuar assistindo</string>
@@ -90,7 +103,7 @@
   <string name="dashboard_recommended_movies">Filmes recomendados</string>
   <string name="dashboard_resume_episode">Retomar episódio</string>
   <string name="dashboard_resume_episode_format">Currículo S%1$d E%2$d</string>
-  <string name="dashboard_resume_live">Currículo</string>
+  <string name="dashboard_resume_live">Continuar</string>
   <string name="dashboard_resume_movie">Retomar filme</string>
   <string name="dashboard_resume_series">Retomar série</string>
   <string name="dashboard_resume_unavailable">Histórico de exibição temporariamente indisponível</string>
@@ -129,7 +142,7 @@
   <string name="favorites_content_type_episode_format">Episódio S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Ao vivo</string>
   <string name="favorites_content_type_series">Série</string>
-  <string name="favorites_continue_short">Currículo</string>
+  <string name="favorites_continue_short">Continuar</string>
   <string name="favorites_continue_subtitle">Pegue filmes e séries inacabados no hub salvo.</string>
   <string name="favorites_continue_title">Continuar assistindo</string>
   <string name="favorites_empty_hint">Mantenha pressionado qualquer canal, filme ou série para criar sua biblioteca salva</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">Carregar mais (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d itens nesta visualização salva</string>
   <string name="library_saved_active_title">Grupo salvo</string>
-  <string name="library_saved_items_count">%1$d itens</string>
   <string name="library_saved_manage_action">Gerenciar</string>
   <string name="library_saved_manage_hint">Mantenha um grupo salvo para opções</string>
   <string name="library_saved_primary_hint">Voltar para a biblioteca completa</string>
@@ -235,7 +247,7 @@
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Cancelar</string>
   <string name="pin_dialog_title">Insira o PIN</string>
-  <string name="player_resume">Currículo</string>
+  <string name="player_resume">Continuar</string>
   <string name="saved_group_delete_empty">Excluir grupo vazio</string>
   <string name="saved_group_demote_home">Remover de casa</string>
   <string name="saved_group_manage_count">%1$d itens</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">Comece com um título, palavra-chave, nome de canal ou série. Os resultados permanecem agrupados para navegação remota rápida.</string>
   <string name="search_error_subtitle">Alguns resultados não puderam ser carregados. Tente novamente.</string>
   <string name="search_error_title">Pesquisa indisponível</string>
-  <string name="search_hint">Pesquisar...</string>
   <string name="search_incorrect_pin">PIN incorreto</string>
   <string name="search_live_tv">TV ao vivo</string>
   <string name="search_loading_subtitle">Verificando TV ao vivo, filmes e séries indexados.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">Nenhum provedor ativo</string>
   <string name="search_no_results">Nenhum resultado encontrado para \'%1$s\'</string>
   <string name="search_no_results_title">Nenhuma correspondência</string>
-  <string name="search_ready_title">Pesquise na biblioteca</string>
   <string name="search_recent_title">Pesquisas recentes</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d resultados</string>
   <string name="search_screen_subtitle">Encontre canais, filmes e séries sem sair do fluxo da TV.</string>
   <string name="search_series">Série</string>
   <string name="search_title">Pesquisar</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">Nenhum enredo disponível</string>
   <string name="series_reorder_subtitle">Use o controle remoto para mover os pôsteres e salvar a ordem da prateleira deste grupo.</string>
   <string name="series_search_placeholder">Pesquisar série...</string>
-  <string name="series_seasons">Temporadas</string>
   <string name="series_unwatched_badge">%1$d falta terminar</string>
   <string name="settings_add_provider">Adicionar provedor</string>
   <string name="settings_cancel">Cancelar</string>
@@ -455,4 +463,9 @@
   <string name="vod_version_audio">Áudio em %1$s</string>
   <string name="vod_version_subtitles">Legendas em %1$s</string>
   <string name="vod_version_number">Versão %1$d</string>
+  <string name="library_saved_items_count">%1$d itens</string>
+  <string name="search_hint">Pesquisar...</string>
+  <string name="search_ready_title">Pesquise na biblioteca</string>
+  <string name="search_results_title">%1$d resultados</string>
+  <string name="series_seasons">Temporadas</string>
 </resources>

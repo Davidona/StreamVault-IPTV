@@ -16,6 +16,7 @@ enum class SubtitleTrackSource { PROVIDER, ONLINE, DEVICE, STREMIO }
 internal const val ONLINE_SUBTITLE_TRACK_ID = "streamvault-online-subtitle"
 internal const val DEVICE_SUBTITLE_TRACK_ID = "streamvault-device-subtitle"
 internal const val STREMIO_SUBTITLE_TRACK_ID = "streamvault-stremio-subtitle"
+internal const val SIDECAR_SUBTITLE_TRACK_ID_PREFIX = "streamvault-sidecar-subtitle-"
 
 enum class TrackType {
     AUDIO,

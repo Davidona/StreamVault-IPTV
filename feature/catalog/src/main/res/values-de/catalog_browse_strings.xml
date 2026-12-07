@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Anzahlen unter den Kacheln und in gespeicherten Bereichen -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d gespeichertes Element</item>
+    <item quantity="other">%d gespeicherte Elemente</item>
+  </plurals>
+
+  <!-- Meldungen und Bezeichnungen der gespeicherten Bibliothek -->
+</resources>

@@ -9,7 +9,6 @@
     <string name="nav_series">سریال‌ها</string>
     <string name="nav_epg">راهنما</string>
     <string name="nav_settings">تنظیمات</string>
-    <string name="nav_close_app">بستن برنامه</string>
 
 
     <string name="welcome_enter_app">ورود به برنامه</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">ارائه‌دهنده را عوض کنید، فراداده را تازه کنید یا منبع جدیدی اضافه کنید.</string>
 
 
-    <string name="hidden_categories_dialog_title">دسته‌های پنهان</string>
-    <string name="hidden_categories_dialog_subtitle">مواردی را که می‌خواهید بازگردانید انتخاب کنید.</string>
-    <string name="hidden_categories_dialog_unhide_all">نمایش همه</string>
-    <string name="hidden_categories_dialog_close">بستن</string>
     <string name="home_recent_channels">اخیر</string>
     <string name="home_last_channel">آخرین کانال</string>
     <string name="home_last_channel_label">آخرین: %1$s</string>
@@ -53,22 +48,10 @@
 
 
 
-    <string name="category_options_set_default">تعیین به‌عنوان گروه پیش‌فرض</string>
     <string name="category_options_rename">تغییر نام گروه</string>
-    <string name="category_options_unlock">باز کردن قفل گروه</string>
-    <string name="category_options_lock">قفل کردن گروه</string>
-    <string name="category_options_delete">حذف گروه</string>
     <string name="category_options_cancel">لغو</string>
-    <string name="category_options_reorder">تغییر ترتیب موارد</string>
-    <string name="category_options_hide">پنهان کردن دسته</string>
-    <string name="category_options_hide_from_live_tv">پنهان از پخش زنده</string>
-    <string name="category_options_clear_recent">پاک کردن همه موارد اخیر</string>
-    <string name="category_options_pin">سنجاق کردن دسته</string>
-    <string name="category_options_unpin">برداشتن سنجاق دسته</string>
-    <string name="m3u_organize_items">سازمان‌دهی موارد M3U</string>
     <string name="m3u_move_to_movies">انتقال به فیلم‌ها</string>
     <string name="m3u_move_to_series">انتقال به سریال‌ها</string>
-    <string name="m3u_move_back_to_live">بازگشت به پخش زنده</string>
     <string name="m3u_series_name">نام سریال</string>
     <string name="m3u_episode_number">شماره قسمت</string>
     <string name="m3u_season_number">شماره فصل</string>
@@ -76,29 +59,15 @@
     <string name="m3u_classification_saved">دسته‌بندی M3U ذخیره شد</string>
     <string name="m3u_category_rule_subtitle">برای این گروه M3U یک پیش‌فرض انتخاب کنید. کانال‌های تکی همچنان قابل بازنویسی هستند.</string>
     <string name="m3u_keep_live">نگه داشتن به‌عنوان پخش زنده</string>
-    <string name="m3u_series_review_title">سازمان‌دهی سریال‌ها در %1$s</string>
-    <string name="m3u_series_review_subtitle">پیشنهادهای خودکار را بررسی کنید یا هر مورد را به یک سریال، فصل و قسمت اختصاص دهید.</string>
-    <string name="m3u_episode_unresolved">شماره قسمت مشخص نشد — برای اصلاح علامت‌گذاری‌شده باقی می‌ماند.</string>
 
-    <string name="add_group_manage_title">مدیریت: %1$s</string>
-    <string name="add_group_close_cd">بستن</string>
     <string name="add_group_name_hint">نام گروه</string>
     <string name="add_group_cancel">لغو</string>
-    <string name="add_group_create">ایجاد</string>
     <string name="add_group_rename">تغییر نام</string>
-    <string name="add_group_remove_favorites">حذف از علاقه‌مندی‌ها</string>
-    <string name="add_group_add_favorites">افزودن به علاقه‌مندی‌ها</string>
-    <string name="channel_options_remove_from_recent">حذف از موارد اخیر</string>
     <string name="add_group_reorder_title">تغییر ترتیب</string>
     <string name="add_group_move_up">انتقال به بالا</string>
     <string name="add_group_move_down">انتقال به پایین</string>
-    <string name="add_group_custom_groups_title">گروه‌های سفارشی</string>
-    <string name="add_group_remove_btn">حذف</string>
-    <string name="add_group_add_btn">افزودن</string>
-    <string name="add_group_create_new_btn">ایجاد گروه جدید</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">پنهان کردن این کانال</string>
     <string name="hidden_channels_dialog_title">کانال‌های پنهان</string>
     <string name="hidden_channels_dialog_subtitle">مواردی را که می‌خواهید بازگردانید انتخاب کنید.</string>
     <string name="hidden_channels_dialog_unhide_all">نمایش همه</string>
@@ -274,8 +243,6 @@
     <string name="player_live_timeshift_failed">عقب‌بردن پخش زنده محلی برای این جریان در دسترس نیست.</string>
 
 
-    <string name="multiview_add_to_split">افزودن به صفحه تقسیم‌شده</string>
-    <string name="multiview_queued">در صفحه تقسیم‌شده</string>
 
 
     <string name="settings_privacy_subtitle">مدیریت تاریخچه تماشا و حالت ناشناس.</string>
@@ -399,4 +366,31 @@
     <string name="tv_input_setup_choose_source_title">یک منبع انتخاب کنید</string>
     <string name="tv_input_setup_source_current">فعلی</string>
     <string name="tv_input_setup_done">تمام</string>
+    <string name="exit_press_back_again">برای خروج، دوباره بازگشت را فشار دهید</string>
+
+
+    <string name="hidden_categories_dialog_title">دسته‌های پنهان</string>
+    <string name="hidden_categories_dialog_subtitle">مواردی را که می‌خواهید بازگردانید انتخاب کنید.</string>
+    <string name="hidden_categories_dialog_unhide_all">نمایش همه</string>
+    <string name="hidden_categories_dialog_close">بستن</string>
+
+
+
+    <string name="category_options_set_default">تعیین به‌عنوان گروه پیش‌فرض</string>
+    <string name="category_options_unlock">باز کردن قفل گروه</string>
+    <string name="category_options_lock">قفل کردن گروه</string>
+    <string name="category_options_delete">حذف گروه</string>
+    <string name="category_options_hide">پنهان کردن دسته</string>
+    <string name="category_options_hide_from_live_tv">پنهان از پخش زنده</string>
+    <string name="category_options_clear_recent">پاک کردن همه موارد اخیر</string>
+    <string name="category_options_pin">سنجاق کردن دسته</string>
+    <string name="category_options_unpin">برداشتن سنجاق دسته</string>
+    <string name="m3u_organize_items">سازمان‌دهی موارد M3U</string>
+    <string name="m3u_series_review_title">سازمان‌دهی سریال‌ها در %1$s</string>
+    <string name="m3u_series_review_subtitle">پیشنهادهای خودکار را بررسی کنید یا هر مورد را به یک سریال، فصل و قسمت اختصاص دهید.</string>
+    <string name="m3u_episode_unresolved">شماره قسمت مشخص نشد — برای اصلاح علامت‌گذاری‌شده باقی می‌ماند.</string>
+    <string name="add_group_close_cd">بستن</string>
+
+
+    <string name="multiview_add_to_split">افزودن به صفحه تقسیم‌شده</string>
 </resources>

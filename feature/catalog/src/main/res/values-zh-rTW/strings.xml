@@ -50,11 +50,24 @@
   <string name="category_options_unlock">解鎖群組</string>
   <string name="category_options_unpin">取消釘選類別</string>
   <string name="category_pin">釘選</string>
+  <string name="category_pinned">已釘選</string>
   <string name="category_see_all">查看全部</string>
   <string name="category_unpin">取消釘選</string>
   <string name="channel_action_hide">隱藏此頻道</string>
+  <string name="channel_menu_action_failed">無法更新此頻道。請重試。</string>
+  <string name="channel_menu_open">播放頻道</string>
   <string name="channel_options_remove_from_recent">從最近記錄中移除</string>
+  <string name="continue_watching_mark_watched_failed">無法標示為已觀看。請重試。</string>
+  <string name="continue_watching_menu_mark_episode_watched">將此集標示為已觀看</string>
+  <string name="continue_watching_menu_mark_watched">標示為已觀看</string>
+  <string name="continue_watching_menu_open_details">開啟詳細資料</string>
+  <string name="continue_watching_menu_remove">從「繼續觀看」中移除</string>
+  <string name="continue_watching_menu_resume">繼續</string>
   <string name="continue_watching_season_episode">第 %1$d 季 第 %2$d 集</string>
+  <string name="continue_watching_kind_movie">電影</string>
+  <string name="continue_watching_time_left_h">還剩%1$d小時</string>
+  <string name="continue_watching_time_left_hm">還剩%1$d小時%2$d分鐘</string>
+  <string name="continue_watching_time_left_m">還剩%1$d分鐘</string>
   <string name="continue_watching_title">繼續觀看</string>
   <string name="dashboard_channels_format">%1$d 個頻道</string>
   <string name="dashboard_continue_watching">繼續觀看</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">載入更多 (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">此已儲存檢視中有 %1$d 個項目</string>
   <string name="library_saved_active_title">已儲存群組</string>
-  <string name="library_saved_items_count">%1$d 個項目</string>
   <string name="library_saved_manage_action">管理</string>
   <string name="library_saved_manage_hint">長按已儲存群組以查看選項</string>
   <string name="library_saved_primary_hint">返回完整媒體庫</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">輸入標題、關鍵字、頻道名稱或影集即可開始。結果會分組顯示，方便使用遙控器快速瀏覽。</string>
   <string name="search_error_subtitle">部分結果無法載入。請再試一次。</string>
   <string name="search_error_title">搜尋無法使用</string>
-  <string name="search_hint">搜尋...</string>
   <string name="search_incorrect_pin">PIN 碼錯誤</string>
   <string name="search_live_tv">直播電視</string>
   <string name="search_loading_subtitle">正在檢查已建立索引的直播電視、電影和影集。</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">沒有啟用的供應商</string>
   <string name="search_no_results">找不到與「%1$s」相關的結果</string>
   <string name="search_no_results_title">沒有符合的結果</string>
-  <string name="search_ready_title">搜尋媒體庫</string>
   <string name="search_recent_title">最近搜尋</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d 個結果</string>
   <string name="search_screen_subtitle">不必離開電視操作流程，即可尋找頻道、電影和影集。</string>
   <string name="search_series">影集</string>
   <string name="search_title">搜尋</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">暫無劇情簡介</string>
   <string name="series_reorder_subtitle">使用遙控器移動海報，然後儲存此群組的專區順序。</string>
   <string name="series_search_placeholder">搜尋影集...</string>
-  <string name="series_seasons">季</string>
   <string name="series_unwatched_badge">還剩 %1$d 集未看完</string>
   <string name="settings_add_provider">新增供應商</string>
   <string name="settings_cancel">取消</string>
@@ -435,4 +443,9 @@
   <string name="vod_version_audio">%1$s音軌</string>
   <string name="vod_version_subtitles">%1$s字幕</string>
   <string name="vod_version_number">版本 %1$d</string>
+  <string name="library_saved_items_count">%1$d 個項目</string>
+  <string name="search_hint">搜尋...</string>
+  <string name="search_ready_title">搜尋媒體庫</string>
+  <string name="search_results_title">%1$d 個結果</string>
+  <string name="series_seasons">季</string>
 </resources>

@@ -50,11 +50,24 @@
   <string name="category_options_unlock">בטל את נעילת הקבוצה</string>
   <string name="category_options_unpin">בטל הצמדה של קטגוריה</string>
   <string name="category_pin">הצמד</string>
+  <string name="category_pinned">מוצמד</string>
   <string name="category_see_all">ראה הכל</string>
   <string name="category_unpin">בטל הצמדה</string>
   <string name="channel_action_hide">הסתר ערוץ זה</string>
+  <string name="channel_menu_action_failed">לא ניתן היה לעדכן את הערוץ. נסו שוב.</string>
+  <string name="channel_menu_open">הפעל ערוץ</string>
   <string name="channel_options_remove_from_recent">הסר מהאחרונים</string>
+  <string name="continue_watching_mark_watched_failed">לא ניתן היה לסמן כנצפה. נסו שוב.</string>
+  <string name="continue_watching_menu_mark_episode_watched">סמן פרק כנצפה</string>
+  <string name="continue_watching_menu_mark_watched">סמן כנצפה</string>
+  <string name="continue_watching_menu_open_details">פתיחת פרטים</string>
+  <string name="continue_watching_menu_remove">הסר מ״המשך לצפות״</string>
+  <string name="continue_watching_menu_resume">המשך</string>
   <string name="continue_watching_season_episode">עונה %1$d פרק %2$d</string>
+  <string name="continue_watching_kind_movie">סרט</string>
+  <string name="continue_watching_time_left_h">נותרו %1$d שע׳</string>
+  <string name="continue_watching_time_left_hm">נותרו %1$d שע׳ %2$d דק׳</string>
+  <string name="continue_watching_time_left_m">נותרו %1$d דק׳</string>
   <string name="continue_watching_title">המשך לצפות</string>
   <string name="dashboard_channels_format">%1$d ערוצים</string>
   <string name="dashboard_continue_watching">המשך לצפות</string>
@@ -90,7 +103,7 @@
   <string name="dashboard_recommended_movies">סרטים מומלצים</string>
   <string name="dashboard_resume_episode">המשך פרק</string>
   <string name="dashboard_resume_episode_format">קורות חיים S%1$d E%2$d</string>
-  <string name="dashboard_resume_live">קורות חיים</string>
+  <string name="dashboard_resume_live">המשך</string>
   <string name="dashboard_resume_movie">סרט קורות חיים</string>
   <string name="dashboard_resume_series">סדרת קורות חיים</string>
   <string name="dashboard_resume_unavailable">היסטוריית צפייה אינה זמינה זמנית</string>
@@ -129,7 +142,7 @@
   <string name="favorites_content_type_episode_format">פרק S%1$d E%2$d</string>
   <string name="favorites_content_type_live">חי</string>
   <string name="favorites_content_type_series">סדרה</string>
-  <string name="favorites_continue_short">קורות חיים</string>
+  <string name="favorites_continue_short">המשך</string>
   <string name="favorites_continue_subtitle">אסוף סרטים וסדרות לא גמורים מהמרכז השמור.</string>
   <string name="favorites_continue_title">המשך לצפות</string>
   <string name="favorites_empty_hint">לחץ לחיצה ארוכה על כל ערוץ, סרט או סדרה כדי לבנות את הספרייה השמורה שלך</string>
@@ -192,7 +205,6 @@
   <string name="library_load_more">טען עוד (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d פריטים בתצוגה השמורה הזו</string>
   <string name="library_saved_active_title">קבוצה שמורה</string>
-  <string name="library_saved_items_count">%1$d פריטים</string>
   <string name="library_saved_manage_action">נהל</string>
   <string name="library_saved_manage_hint">החזק קבוצה שמורה לאפשרויות</string>
   <string name="library_saved_primary_hint">חזור לספרייה המלאה</string>
@@ -235,7 +247,7 @@
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">בטל</string>
   <string name="pin_dialog_title">הזן PIN</string>
-  <string name="player_resume">קורות חיים</string>
+  <string name="player_resume">המשך</string>
   <string name="saved_group_delete_empty">מחק קבוצה ריקה</string>
   <string name="saved_group_demote_home">הסר מהבית</string>
   <string name="saved_group_manage_count">%1$d פריטים</string>
@@ -282,7 +294,6 @@
   <string name="search_command_subtitle">התחל עם כותרת, מילת מפתח, שם ערוץ או סדרה. התוצאות נשארות מקובצות לניווט מרחוק מהיר.</string>
   <string name="search_error_subtitle">חלק מהתוצאות לא ניתן לטעון. נסה שוב.</string>
   <string name="search_error_title">חיפוש אינו זמין</string>
-  <string name="search_hint">חפש...</string>
   <string name="search_incorrect_pin">PIN שגוי</string>
   <string name="search_live_tv">טלוויזיה בשידור חי</string>
   <string name="search_loading_subtitle">בודק Live TV, סרטים וסדרות שנוספו לאינדקס.</string>
@@ -292,10 +303,8 @@
   <string name="search_no_provider_title">אין ספק פעיל</string>
   <string name="search_no_results">לא נמצאו תוצאות עבור \'%1$s\'</string>
   <string name="search_no_results_title">אין התאמות</string>
-  <string name="search_ready_title">חפש בספרייה</string>
   <string name="search_recent_title">חיפושים אחרונים</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d תוצאות</string>
   <string name="search_screen_subtitle">מצא ערוצים, סרטים וסדרות מבלי לעזוב את זרימת הטלוויזיה.</string>
   <string name="search_series">סדרה</string>
   <string name="search_title">חפש</string>
@@ -318,7 +327,6 @@
   <string name="series_plot_fallback">אין מגרש זמין</string>
   <string name="series_reorder_subtitle">השתמש בשלט כדי להעביר פוסטרים, ולאחר מכן שמור את סדר המדף עבור הקבוצה הזו.</string>
   <string name="series_search_placeholder">סדרת חיפוש...</string>
-  <string name="series_seasons">עונות</string>
   <string name="series_unwatched_badge">%1$d נותרו לסיום</string>
   <string name="settings_add_provider">הוסף ספק</string>
   <string name="settings_cancel">בטל</string>
@@ -455,4 +463,9 @@
   <string name="vod_version_audio">שמע ב%1$s</string>
   <string name="vod_version_subtitles">כתוביות ב%1$s</string>
   <string name="vod_version_number">גרסה %1$d</string>
+  <string name="library_saved_items_count">%1$d פריטים</string>
+  <string name="search_hint">חפש...</string>
+  <string name="search_ready_title">חפש בספרייה</string>
+  <string name="search_results_title">%1$d תוצאות</string>
+  <string name="series_seasons">עונות</string>
 </resources>
