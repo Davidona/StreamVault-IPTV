@@ -40,7 +40,7 @@ class VodSelectedCategoryFocusTest {
         val ready = mutableStateOf(true)
         rule.setContent {
             StreamVaultTheme {
-                VodSelectedCategoryFocus("Saved", ready.value, requester)
+                VodSelectedCategoryFocus(VodCategoryKey("Saved"), ready.value, requester)
                 SearchInput(query.value, { query.value = it }, "Search", focusRequester = requester)
             }
         }
@@ -67,7 +67,7 @@ class VodSelectedCategoryFocusTest {
         val ready = mutableStateOf(false)
         rule.setContent {
             StreamVaultTheme {
-                VodSelectedCategoryFocus(category.value, ready.value, requester)
+                VodSelectedCategoryFocus(VodCategoryKey(category.value), ready.value, requester)
                 Column {
                     SearchInput("news", {}, "Search", focusRequester = requester)
                     Box(Modifier.size(50.dp).testTag("other").focusRequester(otherRequester).focusable())
