@@ -8,7 +8,7 @@ import com.streamvault.app.live.rememberAppLiveMultiViewPlannerContent
 import com.streamvault.app.live.toAppPlayerNavigationRequest
 import com.streamvault.app.ui.components.shell.AppNavigationChrome
 import com.streamvault.app.ui.components.shell.AppScreenScaffold
-import com.streamvault.app.ui.components.dialogs.AddToGroupDialog
+import com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.domain.playback.isArchivePlayable
