@@ -66,4 +66,20 @@ class PlaybackSessionCoordinatorTest {
         assertThat(coordinator.currentId).isEqualTo(0L)
         assertThat(coordinator.isCurrent(session.id)).isFalse()
     }
+
+    @Test
+    fun `uncaught session exception is routed to the handler`() = runTest {
+        val errors = mutableListOf<Throwable>()
+        val coordinator = PlaybackSessionCoordinator(this) { errors += it }
+        val session = coordinator.begin()
+
+        coordinator.launch(session.id) { throw IllegalStateException("boom") }
+        advanceUntilIdle()
+
+        assertThat(errors).hasSize(1)
+        assertThat(errors.single()).hasMessageThat().isEqualTo("boom")
+        assertThat(coordinator.isCurrent(session.id)).isTrue()
+
+        coordinator.invalidate()
+    }
 }

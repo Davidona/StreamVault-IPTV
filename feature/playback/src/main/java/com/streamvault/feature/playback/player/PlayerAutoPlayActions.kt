@@ -10,6 +10,42 @@ import kotlinx.coroutines.launch
 private const val AUTO_PLAY_MIN_WATCHED_MS = 5_000L
 private const val AUTO_PLAY_COUNTDOWN_SECONDS = 10
 
+/**
+ * Accumulates real elapsed playing time for the current playback session, so seeking to the end
+ * or an item that ends immediately is not mistaken for a watched episode.
+ */
+internal class PlaybackWatchTimeTracker(
+    private val elapsedRealtimeMs: () -> Long = android.os.SystemClock::elapsedRealtime
+) {
+    private var accumulatedMs = 0L
+    private var playingSinceMs: Long? = null
+
+    @Synchronized
+    fun onPlayingChanged(isPlaying: Boolean) {
+        val since = playingSinceMs
+        if (isPlaying) {
+            if (since == null) playingSinceMs = elapsedRealtimeMs()
+        } else if (since != null) {
+            accumulatedMs += (elapsedRealtimeMs() - since).coerceAtLeast(0L)
+            playingSinceMs = null
+        }
+    }
+
+    @Synchronized
+    fun watchedMs(): Long {
+        val since = playingSinceMs ?: return accumulatedMs
+        return accumulatedMs + (elapsedRealtimeMs() - since).coerceAtLeast(0L)
+    }
+
+    @Synchronized
+    fun reset() {
+        accumulatedMs = 0L
+        playingSinceMs = null
+    }
+}
+
+internal fun hasWatchedEnoughForAutoPlay(watchedMs: Long): Boolean = watchedMs >= AUTO_PLAY_MIN_WATCHED_MS
+
 internal data class DeferredAutoPlay(val episode: Episode, val requestVersion: Long)
 
 /**
@@ -66,9 +102,7 @@ internal fun PlayerViewModel.handlePlaybackEnded() {
             } catch (_: Exception) {}
         }
         if (currentContentType == ContentType.SERIES_EPISODE) {
-            val position = playerEngine.currentPosition.value
-            val duration = playerEngine.duration.value
-            if (position > AUTO_PLAY_MIN_WATCHED_MS || duration > 0L) {
+            if (hasWatchedEnoughForAutoPlay(watchTimeTracker.watchedMs())) {
                 val next = nextEpisode.value
                 if (next != null && autoPlayNextEpisodeEnabled && !creditsAutoPlayTriggeredForSession) {
                     startAutoPlayCountdown(next)

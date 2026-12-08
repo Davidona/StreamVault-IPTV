@@ -244,6 +244,18 @@ All notable product changes are recorded in this document.
 - Adding an external subtitle during live TV no longer reconnects the stream, and a subtitle that cannot be loaded is dropped instead of stopping playback.
 - A full disk during timeshift recording now closes and removes the unfinished chunk file instead of leaving it open.
 - Pressing Play after playback stopped with an error now starts the stream again instead of doing nothing.
+- Pressing channel up or down when the list has only one channel (or only one that is not locked) no longer restarts the stream and empties the rewind buffer.
+- Pressing channel up several times while the app checks whether a recording needs the connection now moves on through the list instead of aiming at the same channel each time.
+- When a channel fails and the app would switch back to the previous one, it now checks first whether that would stop a running recording; if it would, it stays put and shows a notice instead.
+- MultiView no longer ignores device heat when memory is also low, so tiles are throttled correctly on a hot box.
+- MultiView on 1-2 GB TV boxes no longer counts as "low memory" all the time, so tiles that were paused for load can come back.
+- Changing the MultiView performance mode now restarts the tiles with the new setting instead of sometimes using the old one.
+- Next-episode autoplay now waits until you have actually watched at least 5 seconds, so seeking to the end or an episode that ends at once no longer starts the next one.
+- An unexpected error while getting a stream link no longer crashes the app; the player shows a translated "couldn't get a playable stream" message.
+- Catch-up is no longer offered for programs that have not started yet or are older than the channel's archive.
+- The low-bandwidth warning on live TV now appears after 30 seconds of slow network, however often the player reports its stats.
+- The player's program list now goes back as many days as the channel's catch-up archive (up to 14 days) instead of only 24 hours.
+- Episode titles in the player and on Cast ("Show - S1E2"), and the message for portals that need a different playback path, are now translated.
 
 ## [1.2.8] Quick-fix
 

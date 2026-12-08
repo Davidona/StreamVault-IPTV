@@ -289,7 +289,9 @@ internal data class EpgRequestKey(
     val providerId: Long,
     val internalChannelId: Long,
     val epgChannelId: String?,
-    val streamId: Long
+    val streamId: Long,
+    /** Channel catch-up window in days; widens the history range loaded for the guide. */
+    val catchUpDays: Int = 0
 )
 
 internal data class AudioVideoOffsetSnapshot(
@@ -356,3 +358,12 @@ internal fun Channel.sanitizedForPlayer(): Channel {
 
 internal fun List<Channel>?.sanitizedChannelsForPlayer(): List<Channel> =
     this.orEmpty().map(Channel::sanitizedForPlayer)
+
+internal const val LOW_BANDWIDTH_DURATION_MS = 30_000L
+
+/** True once bandwidth has been continuously low since [sinceMs], independent of stats emission rate. */
+internal fun isLowBandwidthSustained(
+    sinceMs: Long,
+    nowMs: Long,
+    thresholdMs: Long = LOW_BANDWIDTH_DURATION_MS
+): Boolean = nowMs - sinceMs >= thresholdMs

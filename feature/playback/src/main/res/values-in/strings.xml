@@ -21,4 +21,9 @@
     <string name="player_conn_sched_keep">Terus tonton %1$s</string>
     <string name="player_conn_sched_countdown">Beralih dalam %1$d dtk</string>
     <string name="player_conn_other_channel">saluran lain</string>
+    <string name="player_auto_revert_blocked_recording">Tidak dapat kembali ke saluran sebelumnya karena sebuah rekaman sedang menggunakan koneksi Anda.</string>
+    <string name="player_stream_resolution_failed">Tidak dapat memperoleh stream yang dapat diputar untuk item ini. Coba lagi.</string>
+    <string name="player_portal_playback_path_unsupported">Portal ini memerlukan jalur pemutaran yang berbeda dari perintah default.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

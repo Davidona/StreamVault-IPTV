@@ -58,7 +58,7 @@ class PlayerPreloadWindowCoordinator @Inject constructor(
                 internalContentId = episode.id,
                 providerId = providerId,
                 contentType = ContentType.SERIES_EPISODE,
-                currentTitle = buildEpisodePlaybackTitle(episode),
+                currentTitle = playerContentResolver.episodePlaybackTitle(episode),
                 currentSeries = series,
                 currentEpisode = episode
             )

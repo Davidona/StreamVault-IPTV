@@ -21,4 +21,9 @@
     <string name="player_conn_sched_keep">ดู %1$s ต่อ</string>
     <string name="player_conn_sched_countdown">สลับใน %1$d วินาที</string>
     <string name="player_conn_other_channel">ช่องอื่น</string>
+    <string name="player_auto_revert_blocked_recording">ไม่สามารถกลับไปยังช่องก่อนหน้าได้ เนื่องจากมีการบันทึกที่ใช้การเชื่อมต่อของคุณอยู่</string>
+    <string name="player_stream_resolution_failed">ไม่สามารถรับสตรีมที่เล่นได้สำหรับรายการนี้ ลองอีกครั้ง</string>
+    <string name="player_portal_playback_path_unsupported">พอร์ทัลนี้ต้องใช้เส้นทางการเล่นที่ต่างจากคำสั่งเริ่มต้น</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

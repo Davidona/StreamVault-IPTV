@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">Vazhdo të shohësh %1$s</string>
     <string name="player_conn_sched_countdown">Kalim pas %1$d s</string>
     <string name="player_conn_other_channel">një kanal tjetër</string>
+    <string name="player_auto_revert_blocked_recording">Nuk u kthye dot te kanali i mëparshëm sepse një regjistrim po e përdor lidhjen tuaj.</string>
+    <string name="player_stream_resolution_failed">Nuk u mor dot një transmetim që mund të luhet për këtë element. Provo përsëri.</string>
+    <string name="player_portal_playback_path_unsupported">Ky portal kërkon një rrugë luajtjeje ndryshe nga komanda e parazgjedhur.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

@@ -8,6 +8,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlaybackState
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -28,15 +29,69 @@ internal fun PlayerViewModel.deferZapForConnectionCheck(target: Channel, commit:
     if (currentContentType != ContentType.LIVE || isCatchUpPlayback()) return false
     val playing = currentChannelFlow.value ?: return false
     if (playing.id == target.id) return false
-    val targetProviderId = zappedChannelProviderId(currentProviderId, target)
-    val recordingMayConflict = recordingItems.value.any {
-        it.status == RecordingStatus.RECORDING && it.providerId == targetProviderId && it.channelId != target.id
-    }
-    if (!recordingMayConflict) return false
+    if (!recordingMayConflict(target)) return false
 
+    val targetProviderId = zappedChannelProviderId(currentProviderId, target)
     val playingProviderId = currentProviderId
     zapConnectionCheckJob?.cancel()
-    zapConnectionCheckJob = viewModelScope.launch {
+    zapPendingTargetChannelId = target.id
+    val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+        try {
+            val prompt = connectionPromptController.evaluateZap(
+                playingProviderId = playingProviderId,
+                playingChannelId = playing.id,
+                playingChannelName = playing.name,
+                target = target,
+                targetProviderId = targetProviderId
+            )
+            if (prompt == null) {
+                commitSwitchBypassingGate(commit)
+            } else {
+                connectionPromptController.showZapConflict(
+                    prompt = prompt,
+                    onStopFailed = {
+                        showPlayerNotice(message = appContext.getString(R.string.player_recording_failed_notice))
+                    },
+                    commit = { commitSwitchBypassingGate(commit) }
+                )
+            }
+        } finally {
+            // Only the newest check owns the pending target; a superseded job must not clear it.
+            if (zapConnectionCheckJob === coroutineContext[kotlinx.coroutines.Job]) {
+                zapPendingTargetChannelId = null
+            }
+        }
+    }
+    zapConnectionCheckJob = job
+    job.start()
+    return true
+}
+
+private fun PlayerViewModel.recordingMayConflict(target: Channel): Boolean {
+    val targetProviderId = zappedChannelProviderId(currentProviderId, target)
+    return recordingItems.value.any {
+        it.status == RecordingStatus.RECORDING && it.providerId == targetProviderId && it.channelId != target.id
+    }
+}
+
+/**
+ * Connection gate for an automatic revert to the previous channel. No dialog is shown for an action
+ * the viewer did not trigger: when the revert would stop a recording it is dropped and a notice is
+ * shown instead. Returns true when the revert was taken over (committed or refused asynchronously),
+ * false when it can proceed synchronously.
+ */
+internal fun PlayerViewModel.deferAutoRevertForConnectionCheck(target: Channel, commit: () -> Unit): Boolean {
+    if (zapGateBypass) return false
+    if (currentContentType != ContentType.LIVE || isCatchUpPlayback()) return false
+    val playing = currentChannelFlow.value ?: return false
+    if (playing.id == target.id) return false
+    if (!recordingMayConflict(target)) return false
+
+    val targetProviderId = zappedChannelProviderId(currentProviderId, target)
+    val playingProviderId = currentProviderId
+    zapConnectionCheckJob?.cancel()
+    zapPendingTargetChannelId = null
+    val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
         val prompt = connectionPromptController.evaluateZap(
             playingProviderId = playingProviderId,
             playingChannelId = playing.id,
@@ -47,15 +102,11 @@ internal fun PlayerViewModel.deferZapForConnectionCheck(target: Channel, commit:
         if (prompt == null) {
             commitSwitchBypassingGate(commit)
         } else {
-            connectionPromptController.showZapConflict(
-                prompt = prompt,
-                onStopFailed = {
-                    showPlayerNotice(message = appContext.getString(R.string.player_recording_failed_notice))
-                },
-                commit = { commitSwitchBypassingGate(commit) }
-            )
+            showPlayerNotice(message = appContext.getString(R.string.player_auto_revert_blocked_recording))
         }
     }
+    zapConnectionCheckJob = job
+    job.start()
     return true
 }
 

@@ -115,11 +115,12 @@ class PlayerViewModel @Inject constructor(
     /** True while a zap the viewer already approved is being committed, so it is not gated again. */
     internal var zapGateBypass = false
     internal var zapConnectionCheckJob: Job? = null
+    /** Channel a pending connection check will tune to; CH+/CH- step from it, not the playing channel. */
+    internal var zapPendingTargetChannelId: Long? = null
     companion object {
         private const val MIN_WATCHED_FOR_AUTO_PLAY_MS = 5_000L
         private const val AUTO_PLAY_COUNTDOWN_SECONDS = 10
         private const val LOW_BANDWIDTH_THRESHOLD_BPS = 500_000L
-        private const val LOW_BANDWIDTH_DURATION_SECONDS = 30
         internal val PLAYBACK_TIMER_PRESETS_MINUTES = setOf(0, 15, 30, 45, 60, 90, 120)
         internal val PLAYBACK_SPEED_OPTIONS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
         internal const val TIMER_TICK_MS = 1_000L
@@ -525,6 +526,7 @@ class PlayerViewModel @Inject constructor(
     internal var autoPlayCountdownJob: Job? = null
     internal var lastTriggeredCreditsChapterStartMs: Long? = null
     internal var creditsAutoPlayTriggeredForSession: Boolean = false
+    internal val watchTimeTracker = PlaybackWatchTimeTracker()
     internal var zapAutoRevertEnabled: Boolean = true
     internal var invertLiveZapDirection: Boolean = false
     internal var autoPlayNextEpisodeEnabled: Boolean = true
@@ -718,7 +720,8 @@ class PlayerViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            activePlayerEngineFlow.flatMapLatest { it.isPlaying }.collect {
+            activePlayerEngineFlow.flatMapLatest { it.isPlaying }.collect { playing ->
+                watchTimeTracker.onPlayingChanged(playing)
                 reportLiveUsage()
                 reportWebhookPlayback()
             }
@@ -1060,7 +1063,7 @@ class PlayerViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
-            var consecutiveLowBandwidthSeconds = 0
+            var lowBandwidthSinceMs: Long? = null
             var noticeShown = false
             activePlayerEngineFlow.flatMapLatest { it.playerStats }.collect { stats ->
                 _playerDiagnostics.update {
@@ -1084,18 +1087,19 @@ class PlayerViewModel @Inject constructor(
                     )
                 }
                 if (!playerEngine.isPlaying.value || currentContentType != ContentType.LIVE) {
-                    consecutiveLowBandwidthSeconds = 0
+                    lowBandwidthSinceMs = null
                     noticeShown = false
                     return@collect
                 }
                 val bps = stats.bandwidthEstimate
                 if (bps in 1 until LOW_BANDWIDTH_THRESHOLD_BPS) {
-                    consecutiveLowBandwidthSeconds++
+                    if (lowBandwidthSinceMs == null) lowBandwidthSinceMs = SystemClock.elapsedRealtime()
                 } else {
-                    consecutiveLowBandwidthSeconds = 0
+                    lowBandwidthSinceMs = null
                     noticeShown = false
                 }
-                if (consecutiveLowBandwidthSeconds >= LOW_BANDWIDTH_DURATION_SECONDS && !noticeShown) {
+                val lowSince = lowBandwidthSinceMs
+                if (lowSince != null && isLowBandwidthSustained(lowSince, SystemClock.elapsedRealtime()) && !noticeShown) {
                     noticeShown = true
                     showPlayerNotice(
                         message = appContext.getString(R.string.player_network_speed_low),
@@ -1263,6 +1267,8 @@ class PlayerViewModel @Inject constructor(
         episodeSourceState.reset(sessionId)
         lastTriggeredCreditsChapterStartMs = null
         creditsAutoPlayTriggeredForSession = false
+        watchTimeTracker.reset()
+        watchTimeTracker.onPlayingChanged(playerEngine.isPlaying.value)
         _skipChapter.value = null
         playerRecoveryCoordinator.beginSession(sessionId)
         playerRecoveryExecutionCoordinator.cancel()
@@ -1460,7 +1466,8 @@ class PlayerViewModel @Inject constructor(
                     seasonNumber = seasonNumber,
                     episodeNumber = episodeNumber,
                     currentContentType = currentContentType,
-                    currentArtworkUrl = currentArtworkUrl
+                    currentArtworkUrl = currentArtworkUrl,
+                    episodeTitle = playerContentResolver::episodePlaybackTitle
                 )
                 _currentSeries.value = series
                 _currentEpisode.value = resolution.resolvedEpisode

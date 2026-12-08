@@ -93,6 +93,15 @@ internal fun PlayerViewModel.fallbackToPreviousChannel(reason: String): Boolean 
     if (isChannelParentalLocked(fallbackChannel)) return false
     android.util.Log.w("PlayerVM", "Falling back to previous channel: $reason")
     val savedPrevious = previousChannel
+    val fallbackChannelId = fallbackChannel.id
+    val deferred = deferAutoRevertForConnectionCheck(fallbackChannel) {
+        val savedBeforeRevert = previousChannel
+        channelList.indexOfFirst { it.id == fallbackChannelId }.takeIf { it != -1 }?.let { index ->
+            changeChannel(index, isAutoFallback = true)
+            previousChannel = savedBeforeRevert
+        }
+    }
+    if (deferred) return true
     changeChannel(fallbackIndex, isAutoFallback = true)
     previousChannel = savedPrevious
     return true

@@ -30,4 +30,9 @@
     <string name="player_conn_sched_keep">Продолжить смотреть %1$s</string>
     <string name="player_conn_sched_countdown">Переключение через %1$d с</string>
     <string name="player_conn_other_channel">другой канал</string>
+    <string name="player_auto_revert_blocked_recording">Не удалось вернуться на предыдущий канал, потому что запись использует ваше подключение.</string>
+    <string name="player_stream_resolution_failed">Не удалось получить воспроизводимый поток для этого элемента. Попробуйте ещё раз.</string>
+    <string name="player_portal_playback_path_unsupported">Этому порталу требуется иной путь воспроизведения, чем команда по умолчанию.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

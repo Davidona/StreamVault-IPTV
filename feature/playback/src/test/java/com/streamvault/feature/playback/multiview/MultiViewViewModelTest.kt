@@ -286,6 +286,25 @@ class MultiViewViewModelTest {
             .isEqualTo(MultiViewPinResult.Incorrect)
     }
 
+    @Test
+    fun setPerformanceMode_appliesNewPolicyBeforeRestartingTilesOnce() {
+        whenever(preferences.multiViewPerformanceMode).thenReturn(flowOf(MultiViewPerformanceMode.CONSERVATIVE.name))
+        manager.setSlots(listOf(channel(1), channel(2), null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason).isNotNull()
+
+        viewModel.setPerformanceMode(MultiViewPerformanceMode.MAXIMUM)
+        dispatcher.scheduler.advanceTimeBy(2_000)
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(viewModel.uiState.value.performancePolicy.mode).isEqualTo(MultiViewPerformanceMode.MAXIMUM)
+        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason).isNull()
+        clear(viewModel)
+    }
+
     private fun createViewModel() = MultiViewViewModel(
         context = context,
         multiViewManager = manager,

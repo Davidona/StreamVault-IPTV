@@ -30,4 +30,9 @@
     <string name="player_conn_sched_keep">המשך לצפות ב-%1$s</string>
     <string name="player_conn_sched_countdown">מעבר בעוד %1$d שנ׳</string>
     <string name="player_conn_other_channel">ערוץ אחר</string>
+    <string name="player_auto_revert_blocked_recording">לא ניתן היה לחזור לערוץ הקודם מפני שהקלטה משתמשת בחיבור שלך.</string>
+    <string name="player_stream_resolution_failed">לא ניתן היה לקבל שידור שניתן להפעיל עבור פריט זה. נסו שוב.</string>
+    <string name="player_portal_playback_path_unsupported">פורטל זה דורש נתיב הפעלה שונה מפקודת ברירת המחדל.</string>
+    <string name="player_episode_title_format">%1$s - עונה %2$d פרק %3$d</string>
+    <string name="player_episode_code_format">עונה %1$d פרק %2$d</string>
 </resources>

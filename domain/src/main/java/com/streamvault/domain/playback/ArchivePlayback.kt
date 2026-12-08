@@ -96,11 +96,15 @@ fun Channel.isArchivePlayable(
     if (program.startTime <= 0L || program.endTime <= program.startTime) return false
     val capability = archivePlaybackCapability()
     if (!capability.canBuildReplayCandidate) return false
+    // Time and window checks come first: providers may flag whole channels as tv_archive, which
+    // must not make future or out-of-window programs replayable. A program in progress
+    // (startTime <= now) stays eligible so restart of the current program works.
+    if (program.startTime > now) return false
+    val windowDays = capability.windowDays?.takeIf { it > 0 }
+    if (windowDays != null && program.startTime < now - (windowDays.toLong() * MILLIS_PER_DAY)) return false
     if (program.hasArchive) return true
     if (!catchUpSupported || program.endTime > now) return false
-    val windowDays = capability.windowDays?.takeIf { it > 0 }
-        ?: return capability.mechanism == ArchiveReplayMechanism.XTREAM_STREAM_ID ||
-            capability.mechanism == ArchiveReplayMechanism.M3U_TEMPLATE
-    val catchUpWindowStart = now - (windowDays.toLong() * MILLIS_PER_DAY)
-    return program.startTime >= catchUpWindowStart
+    return windowDays != null ||
+        capability.mechanism == ArchiveReplayMechanism.XTREAM_STREAM_ID ||
+        capability.mechanism == ArchiveReplayMechanism.M3U_TEMPLATE
 }

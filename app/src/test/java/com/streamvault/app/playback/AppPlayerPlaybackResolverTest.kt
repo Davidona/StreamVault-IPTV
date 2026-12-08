@@ -67,4 +67,33 @@ class AppPlayerPlaybackResolverTest {
         assertThat(error.message).isEqualTo("stalker unavailable")
         assertThat(error.exception).isInstanceOf(PlayerPlaybackResolutionFailure::class.java)
     }
+
+    @Test
+    fun `maps unexpected exceptions to a resolution failure and logs them`() = runTest {
+        whenever(delegate.resolveAndCommitMetadata("logical", null, null, null, null, false))
+            .thenAnswer { throw IllegalStateException("unexpected") }
+        val logged = mutableListOf<Throwable>()
+
+        val result = AppPlayerPlaybackResolver(delegate) { _, error -> logged += error }
+            .resolveAndCommitMetadata("logical")
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        val error = result as Result.Error
+        assertThat(error.message).isEqualTo("Unexpected playback resolution failure: IllegalStateException")
+        assertThat(error.exception).isInstanceOf(PlayerPlaybackResolutionFailure::class.java)
+        assertThat((error.exception as PlayerPlaybackResolutionFailure).isUnexpected).isTrue()
+        assertThat(logged).hasSize(1)
+    }
+
+    @Test
+    fun `rethrows cancellation instead of mapping it`() = runTest {
+        whenever(delegate.resolveAndCommitMetadata("logical", null, null, null, null, false))
+            .thenAnswer { throw kotlinx.coroutines.CancellationException("cancelled") }
+
+        val thrown = runCatching {
+            AppPlayerPlaybackResolver(delegate) { _, _ -> }.resolveAndCommitMetadata("logical")
+        }.exceptionOrNull()
+
+        assertThat(thrown).isInstanceOf(kotlinx.coroutines.CancellationException::class.java)
+    }
 }

@@ -1,7 +1,9 @@
 package com.streamvault.feature.playback.player
 
+import android.content.Context
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Series
+import com.streamvault.feature.playback.R
 
 internal fun resolveEpisode(
     series: Series,
@@ -72,6 +74,7 @@ internal fun Episode.matchesPlaybackEpisode(
             episodeNumber == requestedEpisodeNumber)
 }
 
-internal fun buildEpisodePlaybackTitle(episode: Episode): String =
-    episode.title.takeIf { it.isNotBlank() }?.let { "$it - S${episode.seasonNumber}E${episode.episodeNumber}" }
-        ?: "S${episode.seasonNumber}E${episode.episodeNumber}"
+internal fun buildEpisodePlaybackTitle(context: Context, episode: Episode): String =
+    episode.title.takeIf { it.isNotBlank() }?.let {
+        context.getString(R.string.player_episode_title_format, it, episode.seasonNumber, episode.episodeNumber)
+    } ?: context.getString(R.string.player_episode_code_format, episode.seasonNumber, episode.episodeNumber)

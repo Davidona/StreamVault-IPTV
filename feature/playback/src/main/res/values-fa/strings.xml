@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">ادامهٔ تماشای %1$s</string>
     <string name="player_conn_sched_countdown">تغییر کانال تا %1$d ث</string>
     <string name="player_conn_other_channel">کانال دیگر</string>
+    <string name="player_auto_revert_blocked_recording">بازگشت به کانال قبلی ممکن نبود، زیرا یک ضبط از اتصال شما استفاده می‌کند.</string>
+    <string name="player_stream_resolution_failed">دریافت جریان قابل پخش برای این مورد ممکن نشد. دوباره امتحان کنید.</string>
+    <string name="player_portal_playback_path_unsupported">این پورتال به مسیر پخشی متفاوت از فرمان پیش‌فرض نیاز دارد.</string>
+    <string name="player_episode_title_format">%1$s - فصل %2$d قسمت %3$d</string>
+    <string name="player_episode_code_format">فصل %1$d قسمت %2$d</string>
 </resources>

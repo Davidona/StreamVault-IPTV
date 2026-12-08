@@ -33,4 +33,9 @@
     <string name="player_conn_sched_keep">%1$s izlemeye devam et</string>
     <string name="player_conn_sched_countdown">%1$d sn sonra geçilecek</string>
     <string name="player_conn_other_channel">başka bir kanal</string>
+    <string name="player_auto_revert_blocked_recording">Önceki kanala dönülemedi çünkü bir kayıt bağlantınızı kullanıyor.</string>
+    <string name="player_stream_resolution_failed">Bu öğe için oynatılabilir bir yayın alınamadı. Tekrar deneyin.</string>
+    <string name="player_portal_playback_path_unsupported">Bu portal, varsayılan komuttan farklı bir oynatma yolu gerektiriyor.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

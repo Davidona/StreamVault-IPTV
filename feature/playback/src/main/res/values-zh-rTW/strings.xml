@@ -21,4 +21,9 @@
     <string name="player_conn_sched_keep">繼續觀看 %1$s</string>
     <string name="player_conn_sched_countdown">%1$d 秒後切換</string>
     <string name="player_conn_other_channel">另一個頻道</string>
+    <string name="player_auto_revert_blocked_recording">無法返回上一個頻道，因為錄製正在使用您的連線。</string>
+    <string name="player_stream_resolution_failed">無法取得此項目的可播放串流。請再試一次。</string>
+    <string name="player_portal_playback_path_unsupported">此入口網站需要與預設指令不同的播放路徑。</string>
+    <string name="player_episode_title_format">%1$s - 第%2$d季第%3$d集</string>
+    <string name="player_episode_code_format">第%1$d季第%2$d集</string>
 </resources>

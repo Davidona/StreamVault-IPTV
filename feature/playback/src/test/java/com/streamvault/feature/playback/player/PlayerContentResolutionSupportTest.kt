@@ -89,7 +89,9 @@ class PlayerContentResolutionSupportTest {
             channelRepository = mock<ChannelRepository>(),
             movieRepository = mock<MovieRepository>(),
             seriesRepository = seriesRepository,
-            playerPlaybackResolver = mock<PlayerPlaybackResolver>()
+            playerPlaybackResolver = mock<PlayerPlaybackResolver>(),
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
         )
 
         assertThat(result.streamInfo?.url).isEqualTo(expected.url)
@@ -119,7 +121,9 @@ class PlayerContentResolutionSupportTest {
             channelRepository = mock<ChannelRepository>(),
             movieRepository = mock<MovieRepository>(),
             seriesRepository = seriesRepository,
-            playerPlaybackResolver = mock<PlayerPlaybackResolver>()
+            playerPlaybackResolver = mock<PlayerPlaybackResolver>(),
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
         )
 
         assertThat(result.streamInfo?.url).isEqualTo(expected.url)
@@ -154,7 +158,9 @@ class PlayerContentResolutionSupportTest {
             channelRepository = mock<ChannelRepository>(),
             movieRepository = mock<MovieRepository>(),
             seriesRepository = mock<SeriesRepository>(),
-            playerPlaybackResolver = resolver
+            playerPlaybackResolver = resolver,
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
         )
 
         assertThat(result.streamInfo?.playbackContentKind).isEqualTo(PlaybackContentKind.ON_DEMAND)
@@ -186,10 +192,88 @@ class PlayerContentResolutionSupportTest {
             channelRepository = mock<ChannelRepository>(),
             movieRepository = mock<MovieRepository>(),
             seriesRepository = mock<SeriesRepository>(),
-            playerPlaybackResolver = resolver
+            playerPlaybackResolver = resolver,
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
         )
 
         assertThat(result.streamInfo?.playbackContentKind).isEqualTo(PlaybackContentKind.LIVE)
+    }
+
+    @Test
+    fun `internal logical url failure uses supplied unsupported path message`() = runBlocking {
+        val url = "stalker://7/live/cmd"
+        val resolver: PlayerPlaybackResolver = mock()
+        whenever(resolver.isInternalStreamUrl(url)).thenReturn(true)
+        whenever(
+            resolver.resolveAndCommitMetadata(
+                url = url,
+                fallbackProviderId = null,
+                fallbackStreamId = null,
+                fallbackContentType = ContentType.LIVE,
+                fallbackContainerExtension = null,
+                preferStableUrl = false
+            )
+        ).thenReturn(Result.success(null))
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = url,
+            internalContentId = 0L,
+            providerId = 0L,
+            contentType = ContentType.LIVE,
+            currentTitle = "Live Channel",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = mock<SeriesRepository>(),
+            playerPlaybackResolver = resolver,
+            unsupportedPlaybackPathMessage = { "localized-unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
+        )
+
+        assertThat(result.streamInfo).isNull()
+        assertThat(result.failureMessage).isEqualTo("localized-unsupported")
+    }
+
+    @Test
+    fun `unexpected resolution failure shows the localized message, not the exception text`() = runBlocking {
+        val url = "http://provider.example/live/1.ts"
+        val resolver: PlayerPlaybackResolver = mock()
+        whenever(
+            resolver.resolveAndCommitMetadata(
+                url = url,
+                fallbackProviderId = null,
+                fallbackStreamId = null,
+                fallbackContentType = ContentType.LIVE,
+                fallbackContainerExtension = null,
+                preferStableUrl = false
+            )
+        ).thenReturn(
+            Result.error(
+                "Unexpected playback resolution failure: IOException",
+                PlayerPlaybackResolutionFailure("Unexpected playback resolution failure: IOException", isUnexpected = true)
+            )
+        )
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = url,
+            internalContentId = 0L,
+            providerId = 0L,
+            contentType = ContentType.LIVE,
+            currentTitle = "Live Channel",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = mock<SeriesRepository>(),
+            playerPlaybackResolver = resolver,
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "localized-unexpected" }
+        )
+
+        assertThat(result.streamInfo).isNull()
+        assertThat(result.failureMessage).isEqualTo("localized-unexpected")
     }
 
     @Test
@@ -222,7 +306,9 @@ class PlayerContentResolutionSupportTest {
             channelRepository = mock<ChannelRepository>(),
             movieRepository = mock<MovieRepository>(),
             seriesRepository = mock<SeriesRepository>(),
-            playerPlaybackResolver = resolver
+            playerPlaybackResolver = resolver,
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
         )
 
         assertThat(result.streamInfo).isNull()

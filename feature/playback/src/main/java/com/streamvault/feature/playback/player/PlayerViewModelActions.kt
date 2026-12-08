@@ -453,9 +453,14 @@ private suspend fun PlayerViewModel.buildSeriesCastRequestResult(): PlayerCastRe
     val episode = currentEpisode.value
     val series = currentSeries.value
     val castTitle = if (series != null && episode != null) {
-        "${series.name} - S${episode.seasonNumber}E${episode.episodeNumber}"
+        appContext.getString(
+            R.string.player_episode_title_format,
+            series.name,
+            episode.seasonNumber,
+            episode.episodeNumber
+        )
     } else {
-        currentTitle.ifBlank { episode?.let(::buildEpisodePlaybackTitle).orEmpty() }
+        currentTitle.ifBlank { episode?.let { buildEpisodePlaybackTitle(appContext, it) }.orEmpty() }
     }
     return toPlayerCastRequestResult(
         playerCastCoordinator.buildFromStreamInfo(

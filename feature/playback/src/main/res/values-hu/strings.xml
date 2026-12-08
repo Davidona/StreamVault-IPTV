@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">Tovább nézem: %1$s</string>
     <string name="player_conn_sched_countdown">Váltás %1$d mp múlva</string>
     <string name="player_conn_other_channel">másik csatorna</string>
+    <string name="player_auto_revert_blocked_recording">Nem sikerült visszatérni az előző csatornához, mert egy felvétel használja a kapcsolatot.</string>
+    <string name="player_stream_resolution_failed">Nem sikerült lejátszható streamet lekérni ehhez az elemhez. Próbálja újra.</string>
+    <string name="player_portal_playback_path_unsupported">Ez a portál az alapértelmezett parancstól eltérő lejátszási útvonalat igényel.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

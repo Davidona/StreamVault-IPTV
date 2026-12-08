@@ -30,4 +30,9 @@
     <string name="player_conn_sched_keep">Oglądaj dalej %1$s</string>
     <string name="player_conn_sched_countdown">Przełączenie za %1$d s</string>
     <string name="player_conn_other_channel">inny kanał</string>
+    <string name="player_auto_revert_blocked_recording">Nie udało się wrócić do poprzedniego kanału, ponieważ nagrywanie korzysta z Twojego połączenia.</string>
+    <string name="player_stream_resolution_failed">Nie udało się uzyskać odtwarzalnego strumienia dla tej pozycji. Spróbuj ponownie.</string>
+    <string name="player_portal_playback_path_unsupported">Ten portal wymaga innej ścieżki odtwarzania niż polecenie domyślne.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

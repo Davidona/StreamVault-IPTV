@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">Continuer à regarder %1$s</string>
     <string name="player_conn_sched_countdown">Changement dans %1$d s</string>
     <string name="player_conn_other_channel">une autre chaîne</string>
+    <string name="player_auto_revert_blocked_recording">Impossible de revenir à la chaîne précédente, car un enregistrement utilise votre connexion.</string>
+    <string name="player_stream_resolution_failed">Impossible d\'obtenir un flux lisible pour cet élément. Réessayez.</string>
+    <string name="player_portal_playback_path_unsupported">Ce portail nécessite un chemin de lecture différent de la commande par défaut.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

@@ -12,6 +12,8 @@ internal fun PlayerViewModel.fetchEpg(
     }
 
     val requestVersion = prepareRequestVersion
+    val channel = currentChannelFlow.value
+        ?.takeIf { it.catchUpSupported && it.id > 0L && it.id == internalChannelId }
     epgCoordinator.request(
         scope = playbackSessionScope(requestVersion),
         sessionId = requestVersion,
@@ -19,7 +21,8 @@ internal fun PlayerViewModel.fetchEpg(
             providerId = providerId,
             internalChannelId = internalChannelId,
             epgChannelId = epgChannelId,
-            streamId = streamId
+            streamId = streamId,
+            catchUpDays = channel?.catchUpDays ?: 0
         ),
         onPrograms = ::applyProgramTimeline,
         onClear = ::clearEpgState

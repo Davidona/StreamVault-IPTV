@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">Fortsätt titta på %1$s</string>
     <string name="player_conn_sched_countdown">Byter om %1$d s</string>
     <string name="player_conn_other_channel">en annan kanal</string>
+    <string name="player_auto_revert_blocked_recording">Det gick inte att återgå till föregående kanal eftersom en inspelning använder din anslutning.</string>
+    <string name="player_stream_resolution_failed">Det gick inte att hämta en spelbar ström för det här objektet. Försök igen.</string>
+    <string name="player_portal_playback_path_unsupported">Den här portalen kräver en annan uppspelningsväg än standardkommandot.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

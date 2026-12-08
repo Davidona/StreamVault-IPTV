@@ -15,6 +15,13 @@ private const val REMOTE_EMPTY_BACKOFF_BASE_MS = 10 * 60_000L
 private const val REMOTE_EMPTY_BACKOFF_MAX_MS = 60 * 60_000L
 private const val REMOTE_REFRESH_LEAD_MS = 60_000L
 private const val REMOTE_CACHE_MAX_ENTRIES = 64
+private const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
+private const val EPG_MIN_HISTORY_DAYS = 1
+private const val EPG_MAX_HISTORY_DAYS = 14
+
+/** History window for the guide: at least 1 day, up to the channel catch-up days, capped at 14. */
+internal fun epgHistoryDays(catchUpDays: Int): Int =
+    catchUpDays.coerceIn(EPG_MIN_HISTORY_DAYS, EPG_MAX_HISTORY_DAYS)
 
 /** Owns the refresh and fallback lifecycle for the player guide timeline. */
 class PlayerEpgCoordinator internal constructor(
@@ -90,7 +97,7 @@ class PlayerEpgCoordinator internal constructor(
             internalChannelId = requestKey.internalChannelId,
             epgChannelId = requestKey.epgChannelId,
             streamId = requestKey.streamId,
-            startTime = now - (24 * 60 * 60 * 1000L),
+            startTime = now - (epgHistoryDays(requestKey.catchUpDays) * MILLIS_PER_DAY),
             endTime = now + (6 * 60 * 60 * 1000L)
         )
         if (localPrograms.isNotEmpty()) return localPrograms

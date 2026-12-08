@@ -27,4 +27,9 @@
     <string name="player_conn_sched_keep">Continuă să te uiți la %1$s</string>
     <string name="player_conn_sched_countdown">Comutare în %1$d s</string>
     <string name="player_conn_other_channel">alt canal</string>
+    <string name="player_auto_revert_blocked_recording">Nu s-a putut reveni la canalul anterior deoarece o înregistrare folosește conexiunea dvs.</string>
+    <string name="player_stream_resolution_failed">Nu s-a putut obține un flux redabil pentru acest element. Încercați din nou.</string>
+    <string name="player_portal_playback_path_unsupported">Acest portal necesită o altă cale de redare decât comanda implicită.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

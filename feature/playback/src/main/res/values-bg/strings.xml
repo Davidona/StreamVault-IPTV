@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">Продължи да гледаш %1$s</string>
     <string name="player_conn_sched_countdown">Превключване след %1$d с</string>
     <string name="player_conn_other_channel">друг канал</string>
+    <string name="player_auto_revert_blocked_recording">Не може да се върне към предишния канал, защото запис използва връзката ви.</string>
+    <string name="player_stream_resolution_failed">Не може да се получи възпроизвеждаем поток за този елемент. Опитайте отново.</string>
+    <string name="player_portal_playback_path_unsupported">Този портал изисква различен път за възпроизвеждане от командата по подразбиране.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

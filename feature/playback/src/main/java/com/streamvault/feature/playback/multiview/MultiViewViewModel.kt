@@ -113,16 +113,9 @@ class MultiViewViewModel @Inject constructor(
                     ?.let { saved -> MultiViewPerformanceMode.entries.firstOrNull { it.name == saved } }
                     ?: MultiViewPerformanceMode.AUTO
                 val policy = resolvePolicy(mode, detectedTier)
-                val modeChanged = lastPerformanceMode != null && lastPerformanceMode != mode
-                lastPerformanceMode = mode
-                runtimeActiveSlotLimit = if (modeChanged &&
-                    thermalStatus != MultiViewThermalStatus.SEVERE &&
-                    thermalStatus != MultiViewThermalStatus.CRITICAL
-                ) {
-                    policy.maxActiveSlots
-                } else {
-                    runtimeActiveSlotLimit.coerceAtLeast(1).coerceAtMost(policy.maxActiveSlots)
-                }
+                // A mode already applied synchronously by setPerformanceMode() is not "changed"
+                // here, so the tiles are restarted once, not twice.
+                val modeChanged = applyPerformanceModeLocally(mode, policy)
                 _uiState.value = _uiState.value.copy(
                     centerTwoSlotLayout = presets.third,
                     presets = presetList.mapIndexed { index, ids ->
@@ -147,6 +140,7 @@ class MultiViewViewModel @Inject constructor(
                         )
                     )
                 )
+                if (modeChanged) restartPlaybackIfActive()
             }
         }
 
@@ -565,8 +559,35 @@ class MultiViewViewModel @Inject constructor(
     fun setPerformanceMode(mode: MultiViewPerformanceMode) {
         viewModelScope.launch {
             preferencesRepository.setMultiViewPerformanceMode(mode.name)
-            restartPlaybackIfActive()
+            // Apply the new policy now so the restart below does not run with the old one; the
+            // preference collector then sees no change and does not restart a second time.
+            val policy = resolvePolicy(mode, detectedTier)
+            if (applyPerformanceModeLocally(mode, policy)) {
+                _uiState.value = _uiState.value.copy(
+                    performancePolicy = policy,
+                    telemetry = _uiState.value.telemetry.copy(activeSlotLimit = runtimeActiveSlotLimit)
+                )
+                restartPlaybackIfActive()
+            }
         }
+    }
+
+    /** Records [mode] and recomputes the runtime slot limit. Returns true when the mode changed. */
+    private fun applyPerformanceModeLocally(
+        mode: MultiViewPerformanceMode,
+        policy: MultiViewPerformancePolicyUiModel
+    ): Boolean {
+        val modeChanged = lastPerformanceMode != null && lastPerformanceMode != mode
+        lastPerformanceMode = mode
+        runtimeActiveSlotLimit = if (modeChanged &&
+            thermalStatus != MultiViewThermalStatus.SEVERE &&
+            thermalStatus != MultiViewThermalStatus.CRITICAL
+        ) {
+            policy.maxActiveSlots
+        } else {
+            runtimeActiveSlotLimit.coerceAtLeast(1).coerceAtMost(policy.maxActiveSlots)
+        }
+        return modeChanged
     }
 
     fun loadPreset(presetIndex: Int) {
@@ -864,8 +885,7 @@ class MultiViewViewModel @Inject constructor(
             tier = tier,
             mode = mode,
             maxActiveSlots = maxSlots,
-            startupDelayMs = startupDelayMs,
-            summary = "Runs up to $maxSlots active slot(s) on ${tier.name.lowercase()} tier with ${startupDelayMs}ms startup staggering."
+            startupDelayMs = startupDelayMs
         )
     }
 
@@ -895,7 +915,8 @@ class MultiViewViewModel @Inject constructor(
     private fun evaluateTelemetry() {
         val policy = _uiState.value.performancePolicy
         val engines = playerEngines.toMap()
-        val lowMemory = isLowMemoryDeviceState()
+        val memoryPressure = readMemoryPressure()
+        val lowMemory = memoryPressure == MultiViewMemoryPressure.LOW
         var bufferingSlots = 0
         var errorSlots = 0
         var totalDroppedFrames = 0
@@ -921,16 +942,13 @@ class MultiViewViewModel @Inject constructor(
             MultiViewThermalStatus.CRITICAL -> 6
             else -> 0
         }
-        val loadScore = (bufferingSlots * 3) +
-            (errorSlots * 4) +
-            when {
-                droppedFramesDelta >= 24 -> 3
-                droppedFramesDelta >= 10 -> 2
-                droppedFramesDelta > 0 -> 1
-                else -> 0
-            } +
-            if (lowMemory) 2 else 0 +
-            thermalPenalty
+        val loadScore = multiViewLoadScore(
+            bufferingSlots = bufferingSlots,
+            errorSlots = errorSlots,
+            droppedFramesDelta = droppedFramesDelta,
+            memoryPressure = memoryPressure,
+            thermalPenalty = thermalPenalty
+        )
 
         val underStress = thermalStatus == MultiViewThermalStatus.SEVERE ||
             thermalStatus == MultiViewThermalStatus.CRITICAL ||
@@ -1030,11 +1048,16 @@ class MultiViewViewModel @Inject constructor(
             runtimeActiveSlotLimit < policy.maxActiveSlots
     }
 
-    private fun isLowMemoryDeviceState(): Boolean {
+    private fun readMemoryPressure(): MultiViewMemoryPressure {
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager?.getMemoryInfo(memoryInfo)
-        return memoryInfo.lowMemory || memoryInfo.availMem < 220L * 1024L * 1024L
+        return classifyMultiViewMemoryPressure(
+            systemLowMemory = memoryInfo.lowMemory,
+            availMemBytes = memoryInfo.availMem,
+            totalMemBytes = memoryInfo.totalMem,
+            systemThresholdBytes = memoryInfo.threshold
+        )
     }
 
     private fun readThermalStatus(): MultiViewThermalStatus {
@@ -1135,6 +1158,46 @@ internal fun multiViewPinRejection(hasPin: Boolean, lockoutRemainingMs: Long): M
     if (!hasPin) return MultiViewPinResult.NotSet
     val minutes = parentalPinLockoutMinutes(lockoutRemainingMs)
     return if (minutes > 0) MultiViewPinResult.LockedOut(minutes) else MultiViewPinResult.Incorrect
+}
+
+internal enum class MultiViewMemoryPressure { NONE, MILD, LOW }
+
+/**
+ * Low memory follows the system's own signal (the flag, or availMem under the system threshold).
+ * Free memory under 10% of total RAM is only a MILD signal: it adds a point of load but still
+ * allows throttled tiles to recover, so 1-2 GB boxes do not read as low memory forever.
+ */
+internal fun classifyMultiViewMemoryPressure(
+    systemLowMemory: Boolean,
+    availMemBytes: Long,
+    totalMemBytes: Long,
+    systemThresholdBytes: Long
+): MultiViewMemoryPressure = when {
+    systemLowMemory -> MultiViewMemoryPressure.LOW
+    systemThresholdBytes > 0L && availMemBytes < systemThresholdBytes -> MultiViewMemoryPressure.LOW
+    totalMemBytes > 0L && availMemBytes < totalMemBytes / 10L -> MultiViewMemoryPressure.MILD
+    else -> MultiViewMemoryPressure.NONE
+}
+
+internal fun multiViewLoadScore(
+    bufferingSlots: Int,
+    errorSlots: Int,
+    droppedFramesDelta: Int,
+    memoryPressure: MultiViewMemoryPressure,
+    thermalPenalty: Int
+): Int {
+    val droppedPenalty = when {
+        droppedFramesDelta >= 24 -> 3
+        droppedFramesDelta >= 10 -> 2
+        droppedFramesDelta > 0 -> 1
+        else -> 0
+    }
+    val memoryPenalty = when (memoryPressure) {
+        MultiViewMemoryPressure.LOW -> 2
+        MultiViewMemoryPressure.MILD -> 1
+        MultiViewMemoryPressure.NONE -> 0
+    }
+    return (bufferingSlots * 3) + (errorSlots * 4) + droppedPenalty + memoryPenalty + thermalPenalty
 }
 
 internal sealed interface MultiViewSlotAdmission {

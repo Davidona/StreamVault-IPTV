@@ -185,8 +185,34 @@ private fun PlayerViewModel.stepLiveChannel(direction: Int) {
     clearNumericChannelInput()
     if (channelList.isEmpty()) return
     val step = if (invertLiveZapDirection) -direction else direction
-    val index = nextZappableChannelIndex(step)
-    if (index != -1) changeChannel(index)
+    // While a recording-conflict check is pending the playing channel has not changed yet, so step
+    // from the pending target; otherwise every press would recompute the same next channel.
+    val pendingId = zapPendingTargetChannelId
+    val pendingIndex = if (pendingId != null) channelList.indexOfFirst { it.id == pendingId } else -1
+    val index = if (pendingIndex != -1) {
+        nextZappableChannelIndexFrom(pendingIndex, step)
+    } else {
+        nextZappableChannelIndex(step)
+    }
+    if (index == -1) return
+    if (isNoOpLiveStep(index, currentChannelIndex)) {
+        // Stepping back onto the playing channel abandons a pending zap away from it.
+        if (pendingIndex != -1) clearPendingZapConnectionCheck(cancelJob = true)
+        return
+    }
+    changeChannel(index)
+}
+
+/**
+ * A single-channel list (or one where every other channel is locked) resolves CH+/CH- to the
+ * playing channel; re-tuning it would restart the stream and drop the timeshift buffer.
+ */
+internal fun isNoOpLiveStep(targetIndex: Int, currentIndex: Int): Boolean = targetIndex == currentIndex
+
+internal fun PlayerViewModel.clearPendingZapConnectionCheck(cancelJob: Boolean) {
+    if (cancelJob) zapConnectionCheckJob?.cancel()
+    zapConnectionCheckJob = null
+    zapPendingTargetChannelId = null
 }
 
 /**

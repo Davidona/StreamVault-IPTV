@@ -292,4 +292,31 @@ class PlayerEpgCoordinatorRemoteCacheTest {
         remoteCalls(provider, 2)
         coordinator.cancel()
     }
+
+    @Test
+    fun `epg history days follows catch-up days within bounds`() {
+        assertThat(epgHistoryDays(0)).isEqualTo(1)
+        assertThat(epgHistoryDays(-3)).isEqualTo(1)
+        assertThat(epgHistoryDays(3)).isEqualTo(3)
+        assertThat(epgHistoryDays(365)).isEqualTo(14)
+    }
+
+    @Test
+    fun `local guide query reaches back catch-up days`() = runTest {
+        val (epg, provider, _) = fixture(Result.Success(emptyList()))
+        val now = 100L * 24 * 60 * 60 * 1000L
+        val coordinator = PlayerEpgCoordinator(epg, provider) { now }
+        coordinator.request(this, 1L, EpgRequestKey(7L, 42L, "epg-1", 99L, catchUpDays = 5), { _, _ -> }, {})
+        runCurrent()
+        coordinator.cancel()
+
+        org.mockito.kotlin.verify(epg).getResolvedProgramsForPlaybackChannel(
+            providerId = eq(7L),
+            internalChannelId = eq(42L),
+            epgChannelId = eq("epg-1"),
+            streamId = eq(99L),
+            startTime = eq(now - 5L * 24 * 60 * 60 * 1000L),
+            endTime = eq(now + 6L * 60 * 60 * 1000L)
+        )
+    }
 }

@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">Ituloy ang panonood ng %1$s</string>
     <string name="player_conn_sched_countdown">Lilipat sa loob ng %1$d s</string>
     <string name="player_conn_other_channel">ibang channel</string>
+    <string name="player_auto_revert_blocked_recording">Hindi nakabalik sa nakaraang channel dahil may recording na gumagamit ng iyong koneksyon.</string>
+    <string name="player_stream_resolution_failed">Hindi makakuha ng stream na mape-play para sa item na ito. Subukang muli.</string>
+    <string name="player_portal_playback_path_unsupported">Ang portal na ito ay nangangailangan ng ibang playback path kaysa sa default na command.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

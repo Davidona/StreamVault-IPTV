@@ -27,4 +27,9 @@
     <string name="player_conn_sched_keep">Настави да гледаш %1$s</string>
     <string name="player_conn_sched_countdown">Пребацивање за %1$d с</string>
     <string name="player_conn_other_channel">други канал</string>
+    <string name="player_auto_revert_blocked_recording">Повратак на претходни канал није успео јер снимање користи вашу везу.</string>
+    <string name="player_stream_resolution_failed">Није могуће добити ток за репродукцију за ову ставку. Покушајте поново.</string>
+    <string name="player_portal_playback_path_unsupported">Овај портал захтева другачију путању репродукције од подразумеване команде.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

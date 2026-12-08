@@ -24,4 +24,9 @@
     <string name="player_conn_sched_keep">%1$s देखते रहें</string>
     <string name="player_conn_sched_countdown">%1$d सेकंड में बदलाव</string>
     <string name="player_conn_other_channel">दूसरा चैनल</string>
+    <string name="player_auto_revert_blocked_recording">पिछले चैनल पर वापस नहीं लौट सके, क्योंकि एक रिकॉर्डिंग आपके कनेक्शन का उपयोग कर रही है।</string>
+    <string name="player_stream_resolution_failed">इस आइटम के लिए चलाने योग्य स्ट्रीम नहीं मिल सकी। फिर से कोशिश करें।</string>
+    <string name="player_portal_playback_path_unsupported">इस पोर्टल को डिफ़ॉल्ट कमांड से अलग प्लेबैक पथ की आवश्यकता है।</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

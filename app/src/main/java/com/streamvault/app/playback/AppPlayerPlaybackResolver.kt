@@ -10,12 +10,21 @@ import com.streamvault.domain.provider.PlayerCredentialFailure
 import com.streamvault.domain.provider.PlayerPlaybackResolutionFailure
 import com.streamvault.domain.provider.PlayerPlaybackResolver
 import com.streamvault.domain.provider.ResolvedPlayback
+import com.streamvault.domain.util.rethrowIfCancellation
+import android.util.Log
 import javax.inject.Inject
 
 /** App-owned adapter between data provider resolution and the player domain contract. */
-class AppPlayerPlaybackResolver @Inject constructor(
-    private val delegate: ProviderPlaybackResolver
+class AppPlayerPlaybackResolver internal constructor(
+    private val delegate: ProviderPlaybackResolver,
+    private val logError: (String, Throwable) -> Unit
 ) : PlayerPlaybackResolver {
+    @Inject
+    constructor(delegate: ProviderPlaybackResolver) : this(
+        delegate,
+        { message, error -> Log.e("AppPlayerPlaybackResolver", message, error) }
+    )
+
     override fun isInternalStreamUrl(url: String?): Boolean = delegate.isInternalStreamUrl(url)
 
     override suspend fun resolveAndCommitMetadata(
@@ -44,6 +53,11 @@ class AppPlayerPlaybackResolver @Inject constructor(
     } catch (error: StalkerPlaybackResolutionException) {
         val message = error.message ?: "We couldn't resolve a playable Stalker stream for this item."
         Result.error(message, PlayerPlaybackResolutionFailure(message, error))
+    } catch (error: Exception) {
+        error.rethrowIfCancellation()
+        logError("Unexpected playback resolution failure", error)
+        val message = "Unexpected playback resolution failure: ${error.javaClass.simpleName}"
+        Result.error(message, PlayerPlaybackResolutionFailure(message, error, isUnexpected = true))
     }
 }
 

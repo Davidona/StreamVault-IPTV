@@ -37,4 +37,9 @@
     <string name="player_episode_label">Episode %1$d</string>
     <string name="player_vod_ends_at">Ends at %1$s</string>
     <string name="vod_subtitle_appearance">Subtitle appearance</string>
+    <string name="player_auto_revert_blocked_recording">Couldn\'t return to the previous channel because a recording is using your connection.</string>
+    <string name="player_stream_resolution_failed">Couldn\'t get a playable stream for this item. Try again.</string>
+    <string name="player_portal_playback_path_unsupported">This portal requires a different playback path than the default command.</string>
+    <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
+    <string name="player_episode_code_format">S%1$dE%2$d</string>
 </resources>

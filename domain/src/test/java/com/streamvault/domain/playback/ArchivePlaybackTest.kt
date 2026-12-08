@@ -94,6 +94,52 @@ class ArchivePlaybackTest {
     }
 
     @Test
+    fun `provider archive flag does not allow future programs`() {
+        val now = 1_000_000L
+        val channel = Channel(
+            id = 42L, name = "News", providerId = 7L,
+            streamUrl = "xtream://7/live/42", streamId = 42L
+        )
+        val program = Program(
+            channelId = "news", title = "Later",
+            startTime = now + 60_000L, endTime = now + 120_000L, hasArchive = true
+        )
+
+        assertThat(channel.isArchivePlayable(program, now)).isFalse()
+    }
+
+    @Test
+    fun `provider archive flag does not bypass the catch-up window`() {
+        val now = 5 * 86_400_000L
+        val channel = Channel(
+            id = 42L, name = "News", providerId = 7L, catchUpSupported = true, catchUpDays = 2,
+            streamUrl = "xtream://7/live/42", streamId = 42L
+        )
+        val program = Program(
+            channelId = "news", title = "Old",
+            startTime = now - (4 * 86_400_000L), endTime = now - (4 * 86_400_000L) + 60_000L,
+            hasArchive = true
+        )
+
+        assertThat(channel.isArchivePlayable(program, now)).isFalse()
+    }
+
+    @Test
+    fun `provider archive flag keeps in-progress program restartable`() {
+        val now = 5 * 86_400_000L
+        val channel = Channel(
+            id = 42L, name = "News", providerId = 7L, catchUpSupported = true, catchUpDays = 2,
+            streamUrl = "xtream://7/live/42", streamId = 42L
+        )
+        val program = Program(
+            channelId = "news", title = "Now",
+            startTime = now - 60_000L, endTime = now + 60_000L, hasArchive = true
+        )
+
+        assertThat(channel.isArchivePlayable(program, now)).isTrue()
+    }
+
+    @Test
     fun `provider archive flag is not playable without replay metadata`() {
         val channel = Channel(
             id = 42L,
