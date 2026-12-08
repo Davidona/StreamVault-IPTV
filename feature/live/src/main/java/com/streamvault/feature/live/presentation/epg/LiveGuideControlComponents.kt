@@ -40,7 +40,8 @@ import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.feature.live.presentation.components.LiveSelectionChip
 import com.streamvault.feature.live.presentation.components.LiveSelectionChipRow
 import java.text.SimpleDateFormat
-import java.time.LocalDate
+import com.streamvault.feature.live.presentation.time.rememberSystemZoneId
+import com.streamvault.feature.live.presentation.time.rememberTodayDate
 import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
@@ -302,12 +303,12 @@ fun LiveGuideFavoritesRow(
 
 @Composable
 private fun dayRelativeLabel(dayStart: Long, labels: LiveGuideDayLabels): String {
-    val zoneId = remember { ZoneId.systemDefault() }
-    val today = remember { LocalDate.now(zoneId) }
+    val zoneId = rememberSystemZoneId()
+    val today = rememberTodayDate(zoneId)
     return when (dayRelativeOffset(dayStart, today, zoneId)) {
         -1L -> labels.yesterday
         0L -> labels.today
         1L -> labels.tomorrow
-        else -> remember { SimpleDateFormat("EEE", Locale.getDefault()) }.format(Date(dayStart))
+        else -> remember(zoneId) { SimpleDateFormat("EEE", Locale.getDefault()).apply { timeZone = java.util.TimeZone.getTimeZone(zoneId) } }.format(Date(dayStart))
     }
 }

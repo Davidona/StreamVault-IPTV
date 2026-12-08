@@ -43,3 +43,22 @@ fun resolveLiveGuideFocus(
         program = resolvedProgram
     )
 }
+
+/**
+ * Header selection for the in-player guide overlay. Falls back to the playing channel (then the
+ * first channel) when nothing is focused or the focused channel left the list, and only keeps
+ * [focusedProgram] while the resolved channel is still the channel it was focused on.
+ */
+fun resolveOverlayHeaderFocus(
+    channels: List<Channel>,
+    focusedChannel: Channel?,
+    focusedProgram: Program?,
+    currentPlayerChannelId: Long
+): LiveGuideFocusSelection {
+    val stillListed = focusedChannel?.let { current -> channels.firstOrNull { it.id == current.id } }
+    val channel = stillListed
+        ?: channels.firstOrNull { it.id == currentPlayerChannelId }
+        ?: channels.firstOrNull()
+    val program = focusedProgram.takeIf { stillListed != null }
+    return LiveGuideFocusSelection(channel = channel, program = program)
+}

@@ -980,9 +980,9 @@ class HomeViewModel @Inject constructor(
                     val currentQuery = _uiState.value.channelSearchQuery.trim()
                     val isSearch = currentQuery.length >= MIN_CHANNEL_SEARCH_QUERY_LENGTH
                     val currentLimit = if (isSearch) _channelSearchLimit.value else _channelBrowseLimit.value
-                    // Paged sources report "has more" from the unfiltered row count. Other
-                    // sources keep the size-vs-limit rule.
-                    val hasMore = loaded.hasMore ?: (displayedChannels.size >= currentLimit)
+                    // Paged sources report "has more" from the unfiltered row count. Non-paged
+                    // sources (combined, virtual) return every row and never have a next page.
+                    val hasMore = resolveHasMoreChannels(loaded.hasMore)
                     _localChannels.value = displayedChannels
                     _uiState.update {
                         if (it.isChannelReorderMode) it else it.copy(
@@ -2610,6 +2610,13 @@ private data class LoadedChannelList(
     val pageQuery: String? = null,
     val pageLimit: Int = 0
 )
+
+/**
+ * Non-paged sources ([pagedHasMore] null) ignore the browse/search limits and already hold every
+ * row, so they report no further page; comparing their size to a limit no flow reads would stay
+ * true forever once they hold that many rows.
+ */
+internal fun resolveHasMoreChannels(pagedHasMore: Boolean?): Boolean = pagedHasMore ?: false
 
 private data class CategorySelectionContext(
     val categories: List<Category>,

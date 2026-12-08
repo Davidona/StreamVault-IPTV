@@ -52,6 +52,7 @@ import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
 import java.time.Instant
+import com.streamvault.feature.live.presentation.time.rememberSystemZoneId
 import java.time.ZoneId
 import kotlin.math.max
 
@@ -320,7 +321,7 @@ fun LiveGuideProgramItem(
 
     val appTimeFormat = LocalLiveTimeFormat.current
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormatter() }
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = rememberSystemZoneId()
     val startStr = remember(program.startTime, format, zone) {
         format.format(Instant.ofEpochMilli(program.startTime).atZone(zone))
     }

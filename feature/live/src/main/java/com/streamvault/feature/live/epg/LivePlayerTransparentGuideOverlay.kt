@@ -43,14 +43,15 @@ import com.streamvault.feature.live.presentation.epg.LiveGuideMessageState
 import com.streamvault.feature.live.presentation.epg.LiveGuideGrid
 import com.streamvault.feature.live.presentation.epg.LiveGuideGridLabels
 import com.streamvault.feature.live.presentation.epg.currentLiveGuideNow
+import com.streamvault.feature.live.presentation.epg.resolveOverlayHeaderFocus
+import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
+import com.streamvault.feature.live.presentation.time.createLiveDateTimeFormat
 import com.streamvault.feature.live.epg.isGuideCategoryLocked
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.VirtualCategoryIds
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun PlayerTransparentGuideOverlay(
@@ -68,10 +69,18 @@ fun PlayerTransparentGuideOverlay(
     onVisibleChannelsChanged: (List<Long>) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var focusedChannel by remember(uiState.channels, currentPlayerChannelId) {
-        mutableStateOf(uiState.channels.firstOrNull { it.id == currentPlayerChannelId } ?: uiState.channels.firstOrNull())
-    }
-    var focusedProgram by remember { mutableStateOf<Program?>(null) }
+    // Keyed only on the playing channel: paging or refresh emits new channel lists and must not
+    // reset the header focus. The effective selection is re-resolved against the current list.
+    var focusedChannelRaw by remember(currentPlayerChannelId) { mutableStateOf<Channel?>(null) }
+    var focusedProgramRaw by remember(currentPlayerChannelId) { mutableStateOf<Program?>(null) }
+    val headerFocus = resolveOverlayHeaderFocus(
+        channels = uiState.channels,
+        focusedChannel = focusedChannelRaw,
+        focusedProgram = focusedProgramRaw,
+        currentPlayerChannelId = currentPlayerChannelId
+    )
+    val focusedChannel = headerFocus.channel
+    val focusedProgram = headerFocus.program
     var selectedProgram by remember { mutableStateOf<Pair<Channel, Program>?>(null) }
     var showCategoryPicker by remember { mutableStateOf(false) }
     var showSearchOverlay by remember { mutableStateOf(false) }
@@ -80,7 +89,8 @@ fun PlayerTransparentGuideOverlay(
 
     LiveGuideNowProvider {
         val now = currentLiveGuideNow()
-        val headerDateFormat = remember { SimpleDateFormat("EEE, MMM d, h:mm a", Locale.getDefault()) }
+        val appTimeFormat = LocalLiveTimeFormat.current
+        val headerDateFormat = remember(appTimeFormat) { appTimeFormat.createLiveDateTimeFormat() }
         val headerTitle = focusedProgram?.title ?: focusedChannel?.name ?: stringResource(R.string.epg_title)
         val favoritesLabel = stringResource(R.string.epg_favorites_filter_favorites)
         val selectedPickerCategoryId = if (uiState.showFavoritesOnly) {
@@ -250,12 +260,12 @@ fun PlayerTransparentGuideOverlay(
                                 selectedProgram = channel to program
                             },
                             onChannelFocused = { channel, program, _ ->
-                                focusedChannel = channel
-                                focusedProgram = program
+                                focusedChannelRaw = channel
+                                focusedProgramRaw = program
                             },
                             onProgramFocused = { channel, program, _ ->
-                                focusedChannel = channel
-                                focusedProgram = program
+                                focusedChannelRaw = channel
+                                focusedProgramRaw = program
                             },
                             onRequestMoreChannels = onRequestMoreChannels,
                             onRequestChannelWindow = onRequestChannelWindow,

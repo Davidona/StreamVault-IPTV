@@ -482,16 +482,20 @@ internal class SportsHubRepository @Inject constructor(
                 }
                 // A week of guide data can be large. Show API events while that local scan
                 // continues; the final resolver will join them to actual guide broadcasts.
+                val publishOrder = SportsPublishOrder()
                 val provisionalPublisher = launch {
                     val early = providerTask.await()
-                    if (early.events.isNotEmpty()) {
+                    if (early.events.isNotEmpty() && !publishOrder.isProvisionalSuperseded()) {
                         val resolved = sportsProviderEventResolver.resolve(
                             epgEvents = emptyList(), providerEvents = sourcedEvents(early),
                             selection = SportsEventSourceSelection(eventInstanceId = early.instanceId),
                             now = Instant.ofEpochMilli(now),
                         )
                         withContext(Dispatchers.Main.immediate) {
-                            publishEvents(resolved.mapNotNull { it.toSportsHubEvent() }, range, now, window)
+                            publishEvents(
+                                resolved.mapNotNull { it.toSportsHubEvent() }, range, now, window,
+                                isSuperseded = publishOrder::isProvisionalSuperseded,
+                            )
                         }
                     }
                 }
@@ -513,6 +517,8 @@ internal class SportsHubRepository @Inject constructor(
                 availableChannelEntries = entries
                 // The guide is usable immediately, even when a remote API is slow.
                 if (!providerTask.isCompleted && (assembled.isNotEmpty() || eventProviders.isEmpty())) {
+                    // Marked before the first suspension so a slower API-only publish cannot land on top.
+                    publishOrder.markAssembledStarted()
                     withContext(Dispatchers.Main.immediate) { publishEvents(assembled, range, now, window) }
                 }
                 val providerEventLoad = providerTask.await()
@@ -668,8 +674,10 @@ internal class SportsHubRepository @Inject constructor(
         now: Long,
         window: SportsTimeWindow,
         complete: Boolean = false,
+        isSuperseded: () -> Boolean = { false },
     ) {
         if (!complete && !progressiveLoad) return
+        if (isSuperseded()) return
         val previous = _uiState.value.events.associateBy(SportsEvent::id)
         val currentEvents = events.filter { event ->
             programMatchesRange(event.startTime, event.endTime, range, now, window)
@@ -688,6 +696,8 @@ internal class SportsHubRepository @Inject constructor(
                 nowMillis = now,
             ).copy(providerAttributions = sportsProviderEventSourceRouter.attributions(retained.provenance))
         }
+        // The picks lookup above suspends; a newer, richer publish may have started meanwhile.
+        if (isSuperseded()) return
         val currentState = _uiState.value
         val selectedLeague = currentState.selectedLeagueFilter?.takeIf { league ->
             presentedEvents.any { event -> event.leagueFilterKey == league && event.matches(currentState.selectedSportFilter) }

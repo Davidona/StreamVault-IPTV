@@ -16,22 +16,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
+import com.streamvault.feature.live.presentation.time.rememberSystemZoneId
 import java.time.Instant
 import java.time.ZoneId
 
 const val LIVE_GUIDE_MARKER_STEP_MS = 30 * 60 * 1000L
 
+/** True when a marker label starting at [markerOffset] ends inside the timeline. */
+fun liveGuideMarkerLabelFits(markerOffset: Dp, labelWidth: Dp, totalTimelineWidth: Dp): Boolean =
+    markerOffset + labelWidth <= totalTimelineWidth
+
 /**
- * First marker at or before [windowStart], aligned to the step in local time (not UTC), so
+ * First step-aligned instant at or before [windowStart], aligned to the step in local time (not UTC), so
  * zones with a :15/:45 offset (for example Asia/Kathmandu) still get markers on local :00/:30.
  */
 fun liveGuideFirstMarker(
@@ -51,13 +58,12 @@ fun liveGuideTimelineMarkers(
 ): List<Long> {
     val firstMarker = liveGuideFirstMarker(windowStart, markerStepMs, zoneId)
     return buildList {
-        var marker = firstMarker
+        // Markers before windowStart would be clamped to x=0 and mislabel the 13:07 position as 13:00,
+        // and a label at windowEnd would sit at zero width past the timeline, so neither is emitted.
+        var marker = if (firstMarker < windowStart) firstMarker + markerStepMs else firstMarker
         while (marker <= windowEnd) {
             add(marker)
             marker += markerStepMs
-        }
-        if (lastOrNull() != windowEnd) {
-            add(windowEnd)
         }
     }
 }
@@ -76,12 +82,15 @@ fun LiveGuideTimelineHeader(
     val now = currentLiveGuideNow()
     val appTimeFormat = LocalLiveTimeFormat.current
     val hourFormat = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormatter() }
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = rememberSystemZoneId()
     val totalDuration = (windowEnd - windowStart).coerceAtLeast(1L)
     val clampedNow = now.coerceIn(windowStart, windowEnd)
     val elapsedRatio = ((clampedNow - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
-    val hourMarkers = remember(windowStart, windowEnd, markerStepMs) {
-        liveGuideTimelineMarkers(windowStart, windowEnd, markerStepMs)
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = MaterialTheme.typography.labelSmall
+    val hourMarkers = remember(windowStart, windowEnd, markerStepMs, zone) {
+        liveGuideTimelineMarkers(windowStart, windowEnd, markerStepMs, zone)
     }
 
     Row(
@@ -113,20 +122,32 @@ fun LiveGuideTimelineHeader(
                         hourMarkers.forEach { marker ->
                             val markerRatio = ((marker - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
                             val markerOffset = totalTimelineWidth * markerRatio
+                            val label = hourFormat.format(Instant.ofEpochMilli(marker).atZone(zone))
+                            val labelSize = textMeasurer.measure(label, style = labelStyle, maxLines = 1).size
+                            val labelWidth = with(density) { labelSize.width.toDp() }
+                            val labelHeight = with(density) { labelSize.height.toDp() }
                             Column(
                                 modifier = Modifier.padding(start = markerOffset),
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text(
-                                    text = hourFormat.format(Instant.ofEpochMilli(marker).atZone(zone)),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = OnSurfaceDim
-                                )
+                                // A label that would run past the end of the timeline is clipped, so only
+                                // its tick is drawn.
+                                if (liveGuideMarkerLabelFits(markerOffset, labelWidth, totalTimelineWidth)) {
+                                    Text(
+                                        text = label,
+                                        style = labelStyle,
+                                        color = OnSurfaceDim,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.height(labelHeight))
+                                }
                                 Box(
                                     modifier = Modifier
                                         .width(1.dp)
                                         .height(8.dp)
-                                        .background(Color.White.copy(alpha = 0.16f))
+                                        .background(BrowseColors.Divider)
                                 )
                             }
                         }

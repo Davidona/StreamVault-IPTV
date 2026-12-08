@@ -6,8 +6,11 @@ import java.util.Locale
 /** Parses the event-shaped parts of an EPG programme without assuming team sports. */
 internal object SportsEventParser {
     private val matchupPattern = Regex(
-        """(?i)(.+?)\s+(?:vs\.?|versus|v\.?|@|at|x)\s+(.+)$""",
+        """(?i)(.+?)\s+(vs\.?|versus|v\.?|@|at|x)\s+(.+)$""",
     )
+    // "at" and "x" are also ordinary words ("Live at the Masters"), so they only separate
+    // competitors when both sides are teams the alias registry knows.
+    private val weakSeparators = setOf("at", "x")
     private val hyphenMatchupPattern = Regex("\\s+[–—-]\\s+")
     private val compactHyphenMatchupPattern = Regex("(?<=\\S)-(?=\\S)")
     private val etapaSuffixPattern = Regex("\\s+etapa\\s*\\d+\\s*$", RegexOption.IGNORE_CASE)
@@ -95,12 +98,17 @@ internal object SportsEventParser {
         val explicitMatch = matchupPattern.find(title)
         if (explicitMatch != null) {
             val first = cleanCompetitorName(explicitMatch.groupValues[1].substringAfterLast(':').trim())
-            val second = cleanCompetitorName(explicitMatch.groupValues[2])
-            if (broadcastTimePattern.containsMatchIn(first) || broadcastTimePattern.containsMatchIn(second)) {
-                return null
-            }
-            return first.takeIf(String::isNotBlank)?.let { cleanedFirst ->
-                second.takeIf(String::isNotBlank)?.let { cleanedSecond -> cleanedFirst to cleanedSecond }
+            val second = cleanCompetitorName(explicitMatch.groupValues[3])
+            val isWeakSeparator = explicitMatch.groupValues[2].lowercase(Locale.ROOT) in weakSeparators
+            val separatorAccepted = !isWeakSeparator ||
+                (SportsAliasRegistry.isKnownTeam(first) && SportsAliasRegistry.isKnownTeam(second))
+            if (separatorAccepted) {
+                if (broadcastTimePattern.containsMatchIn(first) || broadcastTimePattern.containsMatchIn(second)) {
+                    return null
+                }
+                return first.takeIf(String::isNotBlank)?.let { cleanedFirst ->
+                    second.takeIf(String::isNotBlank)?.let { cleanedSecond -> cleanedFirst to cleanedSecond }
+                }
             }
         }
 

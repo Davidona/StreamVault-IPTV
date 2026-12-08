@@ -256,6 +256,14 @@ All notable product changes are recorded in this document.
 - The low-bandwidth warning on live TV now appears after 30 seconds of slow network, however often the player reports its stats.
 - The player's program list now goes back as many days as the channel's catch-up archive (up to 14 days) instead of only 24 hours.
 - Episode titles in the player and on Cast ("Show - S1E2"), and the message for portals that need a different playback path, are now translated.
+- The TV Guide time ruler no longer shows an earlier time squeezed against the left edge or a cut-off label at the right edge; a label that would not fit is left out and its tick mark stays.
+- The TV Guide tick marks now use the theme's divider color, so they show in the light theme.
+- The TV Guide, its day labels and "today" now follow a change of time zone, date or clock while the app is open.
+- The in-player transparent guide overlay (built but not yet shown in the app) now keeps the channel you moved to in its header while more of the list loads, and its date follows your 12/24-hour setting.
+- Live TV lists that combine several sources no longer keep asking for more channels once they hold 200 or more.
+- Sports: a slower early result can no longer overwrite the fuller event list that already matched the TV guide.
+- Sports: titles such as "Live at the Apollo" or "Mix x Match" are no longer read as a match between two teams; " at " and " x " count only between known team names.
+- Sorting movies and series A-Z is faster on large libraries, because each title's sort key is built once instead of on every comparison.
 
 ## [1.2.8] Quick-fix
 
