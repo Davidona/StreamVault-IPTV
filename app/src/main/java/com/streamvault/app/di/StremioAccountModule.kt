@@ -18,12 +18,12 @@ import okhttp3.OkHttpClient
 @InstallIn(SingletonComponent::class)
 object StremioAccountModule {
     @Provides @Singleton
-    fun streamingService(@ApplicationContext context: Context, crypto: CredentialCrypto): com.streamvault.domain.model.stremio.StremioStreamingService =
-        StremioStreamingServiceImpl(EncryptedStremioAccountStore(context, crypto, "stremio_streaming_service"))
+    fun streamingService(@ApplicationContext context: Context, crypto: CredentialCrypto, client: OkHttpClient): com.streamvault.domain.model.stremio.StremioStreamingService =
+        StremioStreamingServiceImpl(EncryptedStremioAccountStore(context, crypto, "stremio_streaming_service"), client)
     @Provides @Singleton
-    fun account(@ApplicationContext context: Context,crypto: CredentialCrypto,
+    fun account(@ApplicationContext context: Context,crypto: CredentialCrypto,client: OkHttpClient,
         addons: StremioAddonRepository,histories: StremioPlaybackHistoryRepository,
         privacy: com.streamvault.domain.repository.PlaybackHistoryRepository): StremioAccount =
-        StremioAccountService(StremioAccountApi(OkHttpClient()),EncryptedStremioAccountStore(context,crypto),addons,histories,
+        StremioAccountService(StremioAccountApi(client),EncryptedStremioAccountStore(context,crypto),addons,histories,
             allowed={ !privacy.isIncognitoModeEnabled() })
 }

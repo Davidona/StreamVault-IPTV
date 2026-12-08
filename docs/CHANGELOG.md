@@ -221,6 +221,20 @@ All notable product changes are recorded in this document.
 - A damaged live channel order file or live watch-time record no longer breaks channel ordering or recently-watched tracking; it is repaired automatically.
 - Deleting a guide source while it refreshes, creating a combined playlist profile, and saving providers, groups, series and recording schedules are now safe against interruptions and can no longer delete related data by accident.
 - Guide time-shift buttons and text fields in Settings no longer show an outline until focused, so the focused control stands out.
+- Xtream panels that answer "null" or "false" for an empty movie, series or channel category, or for a channel with no guide, now sync instead of failing the movie and series import.
+- Xtream series whose episodes are sent as one list per season now start at Season 1 instead of Season 0.
+- Xtream account status is read regardless of capitals, so panels that send "active" show the account as active.
+- An Xtream account expiry date given as text is read in the panel's own timezone, and "0" no longer shows as an expiry in 1970.
+- The Xtream guide is no longer requested for stream 0 when a channel has no numeric id.
+- A custom provider header with a character that is not allowed (such as a curly quote) no longer makes every request fail; setup already rejects it, and headers saved before that check are now ignored.
+- Stalker channels whose portal answers with a short text message (such as "Geo blocked") or JSON with a byte-order mark now show the portal's message instead of a player error.
+- Stalker channel switching on an unreachable portal fails after one try instead of three, so the error or the next stream variant comes much sooner.
+- Jellyfin libraries containing items without an id no longer repeat or fail later pages of the sync.
+- Jellyfin dates with a timezone offset are now read correctly, so "Recently added" order and series update times are right.
+- Jellyfin posters load with less work per image while scrolling.
+- Subtitle downloads from OpenSubtitles are capped at 10 MB, so a wrong or huge file can no longer fill storage.
+- One malformed item in a Stremio add-on catalog, meta or stream list no longer makes the whole list fail; the bad item is skipped and fields like genres or cast are read even when sent in another shape.
+- Stremio account errors in an unexpected format are now reported as account errors, and waiting for link approval keeps working. Stremio account and streaming-server requests share the app's network connection pool.
 
 ## [1.2.8] Quick-fix
 

@@ -228,6 +228,48 @@ class JellyfinProviderTest {
             .isEqualTo("https://demo.example/Videos/movie-1/stream?static=true&MediaSourceId=a1b2c3")
     }
 
+    @Test
+    fun `cursor follows raw row count when id-less rows are dropped`() = runTest {
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val body = when (chain.request().url.queryParameter("StartIndex")) {
+                "0" -> """{"TotalRecordCount":3,"Items":[{"Id":"movie-1"},{"Name":"no id"}]}"""
+                "2" -> """{"TotalRecordCount":3,"Items":[{"Id":"movie-3"}]}"""
+                else -> error("Unexpected continuation")
+            }
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body(body.toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        val provider = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" })
+
+        val first = provider.fetchMoviesPage(account(), 0) as Result.Success
+        assertThat(first.data.items).hasSize(1)
+        assertThat(first.data.nextStartIndex).isEqualTo(2)
+        val second = provider.fetchMoviesPage(account(), first.data.nextStartIndex) as Result.Success
+        assertThat(second.data.items.single().name).isEmpty()
+    }
+
+    @Test
+    fun `page of only id-less rows is not an invalid pagination response`() = runTest {
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body("""{"TotalRecordCount":1,"Items":[{"Name":"no id"}]}""".toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        val provider = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" })
+
+        val page = provider.fetchMoviesPage(account(), 0) as Result.Success
+        assertThat(page.data.items).isEmpty()
+        assertThat(page.data.nextStartIndex).isEqualTo(1)
+    }
+
+    @Test
+    fun `date parsing accepts offsets and returns null for garbage`() {
+        assertThat(parseJellyfinDateMillisOrNull("2024-01-02T03:04:05Z")).isEqualTo(1704164645000L)
+        assertThat(parseJellyfinDateMillisOrNull("2024-01-02T04:04:05+01:00")).isEqualTo(1704164645000L)
+        assertThat(parseJellyfinDateMillisOrNull("2024-01-02T03:04:05")).isEqualTo(1704164645000L)
+        assertThat(parseJellyfinDateMillisOrNull("not a date")).isNull()
+        assertThat(parseJellyfinDateMillisOrNull("")).isNull()
+    }
+
     private fun account() = Provider(
         name = "Jellyfin",
         type = ProviderType.JELLYFIN,

@@ -178,7 +178,7 @@ class JellyfinProvider @Inject constructor(
                 throw JellyfinCatalogLimitException("Jellyfin series exceeds $MAX_EPISODES_PER_SERIES episodes")
             }
             expectedTotal = expectedTotal ?: page.totalRecordCount
-            if (page.totalRecordCount != expectedTotal || page.items.isEmpty() && startIndex < expectedTotal) {
+            if (page.totalRecordCount != expectedTotal || page.rawCount == 0 && startIndex < expectedTotal) {
                 throw JellyfinPaginationException("Jellyfin episode catalog changed or ended early")
             }
             page.items.map { item -> buildEpisodeEntity(item, provider, seriesLocalId) }.forEach { episode ->
@@ -400,12 +400,15 @@ class JellyfinProvider @Inject constructor(
             var total: Int? = null
             var returnedStartIndex: Int? = null
             val items = ArrayList<JellyfinItemDto>(PAGE_SIZE)
+            // Rows the server returned, including id-less ones that are dropped from [items].
+            // The paging cursor must follow the server's row count, not the accepted count.
+            var rawRows = 0
             reader.use {
                 it.beginObject()
                 while (it.hasNext()) when (it.nextName()) {
                     "TotalRecordCount" -> total = it.nextInt()
                     "StartIndex" -> returnedStartIndex = it.nextInt()
-                    "Items" -> { it.beginArray(); while (it.hasNext()) { if (items.size >= PAGE_SIZE) throw JellyfinPaginationException("Jellyfin ignored requested page limit $PAGE_SIZE"); gson.fromJson<JellyfinItemDto>(it, JellyfinItemDto::class.java)?.also(::validateCatalogItem)?.takeIf { dto -> !dto.id.isNullOrBlank() }?.let(items::add) }; it.endArray() }
+                    "Items" -> { it.beginArray(); while (it.hasNext()) { if (rawRows >= PAGE_SIZE) throw JellyfinPaginationException("Jellyfin ignored requested page limit $PAGE_SIZE"); rawRows++; gson.fromJson<JellyfinItemDto>(it, JellyfinItemDto::class.java)?.also(::validateCatalogItem)?.takeIf { dto -> !dto.id.isNullOrBlank() }?.let(items::add) }; it.endArray() }
                     else -> it.skipValue()
                 }
                 it.endObject()
@@ -415,10 +418,10 @@ class JellyfinProvider @Inject constructor(
                 count < 0 ||
                 startIndex > count ||
                 returnedStartIndex?.let { it != startIndex } == true ||
-                items.size > count - startIndex ||
-                items.isEmpty() && startIndex < count
+                rawRows > count - startIndex ||
+                rawRows == 0 && startIndex < count
             ) throw JellyfinPaginationException("Invalid Jellyfin pagination response")
-            return JellyfinPage(startIndex, count, items)
+            return JellyfinPage(startIndex, count, items, rawRows)
         }
     }
 
@@ -501,8 +504,7 @@ class JellyfinProvider @Inject constructor(
         val h = total / 3600; val m = (total % 3600) / 60; val s = total % 60
         return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
     }
-    private fun parseJellyfinDateMillis(value: String): Long =
-        runCatching { java.time.Instant.parse(value).toEpochMilli() }.getOrDefault(0L)
+    private fun parseJellyfinDateMillis(value: String): Long? = parseJellyfinDateMillisOrNull(value)
 }
 
 private data class JellyfinAuthenticateRequestDto(
@@ -520,10 +522,16 @@ private data class JellyfinItemsResponseDto(
     @SerializedName("Items") val items: List<JellyfinItemDto>? = emptyList()
 )
 
-data class JellyfinPage<T>(val startIndex: Int, val totalRecordCount: Int, val items: List<T>) {
-    val nextStartIndex: Int get() = startIndex + items.size
+data class JellyfinPage<T>(
+    val startIndex: Int,
+    val totalRecordCount: Int,
+    val items: List<T>,
+    /** Rows the server returned for this page; may exceed [items] when id-less rows were dropped. */
+    val rawCount: Int = items.size
+) {
+    val nextStartIndex: Int get() = startIndex + rawCount
     fun <R> map(transform: (T) -> R): JellyfinPage<R> =
-        JellyfinPage(startIndex, totalRecordCount, items.map(transform))
+        JellyfinPage(startIndex, totalRecordCount, items.map(transform), rawCount)
 }
 
 /** A non-success Jellyfin response. Typed so setup can tell bad credentials from a busy or failing server. */
@@ -589,3 +597,15 @@ private data class JellyfinQuickConnectStatusResponseDto(@SerializedName("Authen
 private data class JellyfinQuickConnectAuthenticateRequestDto(@SerializedName("Secret") val secret: String)
 
 data class JellyfinQuickConnectAuthenticationResult(val accessToken: String, val userId: String, val userName: String)
+
+/** Parses an ISO-8601 instant, with or without a `Z`; returns null when unparsable so callers can fall back. */
+internal fun parseJellyfinDateMillisOrNull(value: String): Long? {
+    val text = value.trim()
+    if (text.isEmpty()) return null
+    runCatching { return java.time.Instant.parse(text).toEpochMilli() }
+    runCatching { return java.time.OffsetDateTime.parse(text).toInstant().toEpochMilli() }
+    runCatching {
+        return java.time.LocalDateTime.parse(text).toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
+    }
+    return null
+}

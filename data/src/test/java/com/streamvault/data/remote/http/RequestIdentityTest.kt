@@ -66,4 +66,33 @@ class RequestIdentityTest {
             "Accept-Language", "en-US"
         )
     }
+
+    @Test
+    fun `parseProviderHttpHeaders drops invalid names and non-ascii values`() {
+        val headers = parseProviderHttpHeaders(
+            "Referer: https://portal.example.test | X-Smart: it’s | Bad Name: x | Accept-Language: en-US"
+        )
+
+        assertThat(headers).containsExactly(
+            "Referer", "https://portal.example.test",
+            "Accept-Language", "en-US"
+        )
+    }
+
+    @Test
+    fun `withRequestProfile ignores invalid headers instead of throwing`() {
+        val request = Request.Builder()
+            .url("https://example.test/player_api.php")
+            .build()
+            .withRequestProfile(
+                HttpRequestProfile(
+                    userAgent = "Agent’/1.0",
+                    headers = mapOf("Referer" to "bad’value", "Bad Name" to "x", "Accept" to "*/*")
+                )
+            )
+
+        assertThat(request.header("Referer")).isNull()
+        assertThat(request.header(USER_AGENT_HEADER)).isNull()
+        assertThat(request.header("Accept")).isEqualTo("*/*")
+    }
 }

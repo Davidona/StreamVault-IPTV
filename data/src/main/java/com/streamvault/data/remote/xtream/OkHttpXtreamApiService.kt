@@ -116,22 +116,22 @@ class OkHttpXtreamApiService(
     override suspend fun getLiveCategories(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile)
+    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile, emptyBody = "[]")
 
     override suspend fun getLiveStreams(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile)
+    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile, emptyBody = "[]")
 
     override suspend fun getVodCategories(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile)
+    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile, emptyBody = "[]")
 
     override suspend fun getVodStreams(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile)
+    ): List<XtreamStream> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile, emptyBody = "[]")
 
     override suspend fun streamVodStreams(
         endpoint: String,
@@ -181,12 +181,12 @@ class OkHttpXtreamApiService(
     override suspend fun getSeriesCategories(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile)
+    ): List<XtreamCategory> = get(endpoint, requestProfile = requestProfile, emptyBody = "[]")
 
     override suspend fun getSeriesList(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): List<XtreamSeriesItem> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile)
+    ): List<XtreamSeriesItem> = get(endpoint, RequestProfile.HEAVY_CATALOG, requestProfile, emptyBody = "[]")
 
     override suspend fun streamSeriesList(
         endpoint: String,
@@ -209,17 +209,18 @@ class OkHttpXtreamApiService(
     override suspend fun getShortEpg(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile)
+    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile, emptyBody = "{}")
 
     override suspend fun getFullEpg(
         endpoint: String,
         requestProfile: HttpRequestProfile
-    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile)
+    ): XtreamEpgResponse = get(endpoint, requestProfile = requestProfile, emptyBody = "{}")
 
     private suspend inline fun <reified T> get(
         endpoint: String,
         profile: RequestProfile = RequestProfile.STANDARD,
-        requestProfile: HttpRequestProfile = HttpRequestProfile()
+        requestProfile: HttpRequestProfile = HttpRequestProfile(),
+        emptyBody: String? = null
     ): T = withContext(Dispatchers.IO) {
         val descriptor = describeEndpoint(endpoint)
         val effectiveProfile = requestProfileFor(descriptor, profile)
@@ -256,7 +257,8 @@ class OkHttpXtreamApiService(
                     body = body,
                     descriptor = descriptor,
                     contentType = response.header("Content-Type"),
-                    maxBytes = responseBudgetFor(descriptor)
+                    maxBytes = responseBudgetFor(descriptor),
+                    emptyBody = emptyBody
                 )
             }
         } catch (e: XtreamApiException) {
@@ -476,7 +478,8 @@ class OkHttpXtreamApiService(
         body: ResponseBody,
         descriptor: EndpointDescriptor,
         contentType: String?,
-        maxBytes: Long?
+        maxBytes: Long?,
+        emptyBody: String? = null
     ): T {
         val effectiveMaxBytes = maxBytes?.plus(RESPONSE_BUDGET_HEADROOM_BYTES)
         val announcedLength = body.contentLength()
@@ -505,6 +508,10 @@ class OkHttpXtreamApiService(
                 throw XtreamParsingException("Empty response body from ${descriptor.hint}")
             }
             val preview = previewBytes.toString(charset)
+            if (emptyBody != null && isEmptyLiteralBody(preview)) {
+                // Older panels answer "no data" with a bare null/false for list and EPG endpoints.
+                return json.decodeFromString<T>(emptyBody)
+            }
             inspectResponseShape(
                 body = preview,
                 contentType = contentType,
@@ -565,6 +572,9 @@ class OkHttpXtreamApiService(
                 throw XtreamParsingException("Empty response body from ${descriptor.hint}")
             }
             val preview = previewBytes.toString(charset)
+            // Older panels answer an empty catalog with a bare null/false; the shape check below
+            // would reject it as non-JSON before the JSON null branch is reached.
+            if (isEmptyLiteralBody(preview)) return 0
             inspectResponseShape(
                 body = preview,
                 contentType = contentType,
@@ -684,6 +694,11 @@ class OkHttpXtreamApiService(
                 )
             }
         }
+    }
+
+    private fun isEmptyLiteralBody(body: String): Boolean {
+        val trimmed = body.removePrefix("﻿").trim()
+        return trimmed == "null" || trimmed == "false"
     }
 
     private fun inspectResponseShape(

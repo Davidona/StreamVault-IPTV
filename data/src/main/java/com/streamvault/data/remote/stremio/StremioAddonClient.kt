@@ -127,7 +127,7 @@ class StremioAddonClient @Inject constructor(
         val location = StremioAddonUrl.parse(addonUrl) ?: return Result.error(INVALID_URL_MESSAGE)
         return fetch(location.endpointUrl(StremioAddonUrl.resourcePath("addon_catalog", catalog.type, catalog.id)),
             StremioDirectoryResponseDto.serializer()) { dto ->
-            dto.addons.mapNotNull { entry ->
+            dto.addons.orEmpty().mapNotNull { entry ->
                 if (entry.transportName != "http") return@mapNotNull null
                 val url = entry.transportUrl?.let(StremioAddonUrl::parse)?.manifestUrl ?: return@mapNotNull null
                 val manifest = entry.manifest?.toDomain() ?: return@mapNotNull null

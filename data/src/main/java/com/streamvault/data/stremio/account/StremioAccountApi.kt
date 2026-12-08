@@ -61,7 +61,10 @@ class StremioAccountApi(
             val envelope = try { JsonParser.parseString(bytes.toString(Charsets.UTF_8)).asJsonObject }
                 catch (_: Exception) { throw StremioAccountApiException() }
             if (envelope.has("error")) {
-                val code = envelope.getAsJsonObject("error").get("code")?.asInt
+                // "error" may be a string/array and "code" non-numeric on a misbehaving server; never let that escape untyped.
+                val code = envelope.get("error")?.takeIf { it.isJsonObject }?.asJsonObject?.get("code")
+                    ?.takeIf { it.isJsonPrimitive }
+                    ?.let { runCatching { it.asInt }.getOrNull() }
                 if (pendingLink && code == 101) return@withContext com.google.gson.JsonNull.INSTANCE
                 throw StremioAccountApiException(code == 101 || (code == 1 && authenticated))
             }

@@ -11,12 +11,12 @@ internal data class StremioManifestDto(
     val description: String? = null,
     val logo: String? = null,
     val background: String? = null,
-    val types: List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val types: List<String>? = null,
     val resources: List<JsonElement>? = null,
-    val catalogs: List<StremioCatalogDto>? = null,
-    val idPrefixes: List<String>? = null,
+    @Serializable(with = StremioCatalogListSerializer::class) val catalogs: List<StremioCatalogDto>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val idPrefixes: List<String>? = null,
     val behaviorHints: StremioManifestBehaviorHintsDto? = null,
-    val addonCatalogs: List<StremioCatalogDto>? = null
+    @Serializable(with = StremioCatalogListSerializer::class) val addonCatalogs: List<StremioCatalogDto>? = null
 )
 
 @Serializable
@@ -31,17 +31,17 @@ internal data class StremioCatalogDto(
     val type: String? = null,
     val id: String? = null,
     val name: String? = null,
-    val genres: List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val genres: List<String>? = null,
     val extra: JsonElement? = null,
-    val extraSupported: List<String>? = null,
-    val extraRequired: List<String>? = null
+    @Serializable(with = StremioLenientStringListSerializer::class) val extraSupported: List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val extraRequired: List<String>? = null
 )
 
 @Serializable
 internal data class StremioCatalogResponseDto(
-    val metas: List<StremioMetaPreviewDto>? = null,
+    @Serializable(with = StremioMetaPreviewListSerializer::class) val metas: List<StremioMetaPreviewDto>? = null,
     val hasMore: Boolean? = null,
-    val metasDetailed: List<StremioMetaDto>? = null
+    @Serializable(with = StremioMetaListSerializer::class) val metasDetailed: List<StremioMetaDto>? = null
 )
 
 @Serializable
@@ -56,7 +56,7 @@ internal data class StremioMetaPreviewDto(
     val description: String? = null,
     val releaseInfo: String? = null,
     val imdbRating: String? = null,
-    val genres: List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val genres: List<String>? = null,
     val runtime: String? = null
 )
 
@@ -77,12 +77,12 @@ internal data class StremioMetaDto(
     val description: String? = null,
     val releaseInfo: String? = null,
     val imdbRating: String? = null,
-    val genres: List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val genres: List<String>? = null,
     val runtime: String? = null,
-    val cast: List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val cast: List<String>? = null,
     val director: JsonElement? = null,
-    val links: List<StremioMetaLinkDto>? = null,
-    val videos: List<StremioVideoDto>? = null,
+    @Serializable(with = StremioMetaLinkListSerializer::class) val links: List<StremioMetaLinkDto>? = null,
+    @Serializable(with = StremioVideoListSerializer::class) val videos: List<StremioVideoDto>? = null,
     val behaviorHints: StremioMetaBehaviorHintsDto? = null
 )
 
@@ -104,14 +104,14 @@ internal data class StremioVideoDto(
     val released: String? = null,
     val thumbnail: String? = null,
     val overview: String? = null,
-    val streams: List<StremioStreamDto>? = null,
+    @Serializable(with = StremioStreamListSerializer::class) val streams: List<StremioStreamDto>? = null,
     val startTime: String? = null,
     val endTime: String? = null
 )
 
 @Serializable
 internal data class StremioStreamResponseDto(
-    val streams: List<StremioStreamDto>? = null
+    @Serializable(with = StremioStreamListSerializer::class) val streams: List<StremioStreamDto>? = null
 )
 
 @Serializable
@@ -130,13 +130,13 @@ internal data class StremioStreamDto(
     val tgzUrls: kotlinx.serialization.json.JsonElement? = null,
     val fileMustInclude:kotlinx.serialization.json.JsonElement? = null,
     val nzbUrl:String? = null,
-    val nzbUrls:List<String>? = null,
-    val servers:List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val nzbUrls:List<String>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val servers:List<String>? = null,
     val externalUrl: String? = null,
     val androidTvUrl: String? = null,
     val playerFrameUrl: String? = null,
-    val sources: List<String>? = null,
-    val subtitles: List<StremioSubtitleDto>? = null,
+    @Serializable(with = StremioLenientStringListSerializer::class) val sources: List<String>? = null,
+    @Serializable(with = StremioSubtitleListSerializer::class) val subtitles: List<StremioSubtitleDto>? = null,
     val behaviorHints: StremioStreamBehaviorHintsDto? = null
 )
 
@@ -158,7 +158,7 @@ internal data class StremioProxyHeadersDto(
 
 @Serializable
 internal data class StremioSubtitleResponseDto(
-    val subtitles: List<StremioSubtitleDto>? = null
+    @Serializable(with = StremioSubtitleListSerializer::class) val subtitles: List<StremioSubtitleDto>? = null
 )
 
 @Serializable
@@ -170,7 +170,7 @@ internal data class StremioSubtitleDto(
 )
 
 @Serializable
-internal data class StremioDirectoryResponseDto(val addons: List<StremioDirectoryEntryDto> = emptyList())
+internal data class StremioDirectoryResponseDto(@Serializable(with = StremioDirectoryEntryListSerializer::class) val addons: List<StremioDirectoryEntryDto>? = null)
 @Serializable
 internal data class StremioDirectoryEntryDto(
     val transportName: String? = null,

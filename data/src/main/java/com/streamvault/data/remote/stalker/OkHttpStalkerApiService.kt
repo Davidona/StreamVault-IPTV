@@ -1322,7 +1322,7 @@ class OkHttpStalkerApiService @Inject constructor(
         seriesNumber: Int?,
         archiveStartSeconds: Long?,
         archiveEndSeconds: Long?
-    ): Result<String> = runApiCall("Failed to resolve playback link") {
+    ): Result<String> = runApiCall("Failed to resolve playback link", maxAttempts = 1) {
         val type = when (kind) {
             StalkerStreamKind.LIVE,
             StalkerStreamKind.ARCHIVE -> "itv"
@@ -2926,30 +2926,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun Response.isDirectMediaResponse(): Boolean {
         val prefix = runCatching { peekBody(CREATE_LINK_SNIFF_BYTES).bytes() }.getOrDefault(byteArrayOf())
-        val firstNonWhitespace = prefix.firstOrNull { byte ->
-            byte.toInt().toChar() !in setOf(' ', '\t', '\r', '\n')
-        }?.toInt()?.and(0xff)
-        // Incorrect application/octet-stream headers are common. JSON, XML, and HTML
-        // envelopes must still go through the semantic parser.
-        if (firstNonWhitespace in setOf('{'.code, '['.code, '<'.code)) return false
-
-        val mime = header("Content-Type").orEmpty().substringBefore(';').trim().lowercase(Locale.ROOT)
-        if (mime.startsWith("video/") || mime.startsWith("audio/") || mime in setOf(
-                "application/octet-stream",
-                "application/vnd.apple.mpegurl",
-                "application/x-mpegurl"
-            )
-        ) return true
-
-        fun startsWith(vararg expected: Int): Boolean = expected.indices.all { index ->
-            prefix.getOrNull(index)?.toInt()?.and(0xff) == expected[index]
-        }
-        val mpegProgramStream = startsWith(0x00, 0x00, 0x01, 0xba)
-        val matroska = startsWith(0x1a, 0x45, 0xdf, 0xa3)
-        val mp4 = prefix.size >= 8 && prefix.copyOfRange(4, 8).contentEquals("ftyp".toByteArray())
-        val transportStream = prefix.firstOrNull()?.toInt()?.and(0xff) == 0x47 &&
-            (prefix.getOrNull(188)?.toInt()?.and(0xff) == 0x47 || prefix.size < 189)
-        return mpegProgramStream || matroska || mp4 || transportStream
+        return isDirectMediaPayload(prefix, header("Content-Type"))
     }
 
     private fun stalkerHttpClientFor(profile: StalkerDeviceProfile, url: String): OkHttpClient {
@@ -4412,7 +4389,7 @@ class OkHttpStalkerApiService @Inject constructor(
         private const val MAX_OPERATION_ATTEMPTS = 3
         private const val MAX_RETRY_DELAY_MILLIS = 30_000L
         private const val HTML_ERROR_SNIFF_BYTES = 2_048L
-        private const val CREATE_LINK_SNIFF_BYTES = 512L
+        private const val CREATE_LINK_SNIFF_BYTES = 1_024L
         private const val PORTAL_BASE_HINT_TIMEOUT_MILLIS = 8_000L
         private const val SESSION_SCOPE_IDLE_MILLIS = 30 * 60_000L
         /** Hard ceiling for the streamed `get_epg_info` body; anything larger is treated as a portal fault. */
@@ -4892,4 +4869,44 @@ internal fun resolveStalkerProgramTimes(
     val endMillis = explicitEnd
         ?: (startMillis + (duration?.toLongOrNull()?.takeIf { it > 0L }?.times(1000L) ?: STALKER_DEFAULT_PROGRAM_DURATION_MILLIS))
     return if (endMillis > startMillis) startMillis to endMillis else null
+}
+
+/**
+ * Decides whether a create_link response body is the media itself rather than an API envelope.
+ * Visible for testing.
+ */
+internal fun isDirectMediaPayload(prefix: ByteArray, contentTypeHeader: String?): Boolean {
+    var offset = 0
+    if (prefix.size >= 3 &&
+        (prefix[0].toInt() and 0xff) == 0xEF &&
+        (prefix[1].toInt() and 0xff) == 0xBB &&
+        (prefix[2].toInt() and 0xff) == 0xBF
+    ) {
+        offset = 3
+    }
+    val firstNonWhitespace = (offset until prefix.size)
+        .map { prefix[it].toInt() and 0xff }
+        .firstOrNull { it != 0x20 && it != 0x09 && it != 0x0d && it != 0x0a }
+    // Incorrect application/octet-stream headers are common. JSON, XML, and HTML
+    // envelopes must still go through the semantic parser.
+    if (firstNonWhitespace in setOf('{'.code, '['.code, '<'.code)) return false
+
+    val mime = contentTypeHeader.orEmpty().substringBefore(';').trim().lowercase(Locale.ROOT)
+    if (mime.startsWith("video/") || mime.startsWith("audio/") || mime in setOf(
+            "application/octet-stream",
+            "application/vnd.apple.mpegurl",
+            "application/x-mpegurl"
+        )
+    ) return true
+
+    fun startsWith(vararg expected: Int): Boolean = expected.indices.all { index ->
+        prefix.getOrNull(index)?.toInt()?.and(0xff) == expected[index]
+    }
+    val mpegProgramStream = startsWith(0x00, 0x00, 0x01, 0xba)
+    val matroska = startsWith(0x1a, 0x45, 0xdf, 0xa3)
+    val mp4 = prefix.size >= 8 && prefix.copyOfRange(4, 8).contentEquals("ftyp".toByteArray())
+    val transportStream = prefix.size >= 2 * 188 &&
+        (prefix[0].toInt() and 0xff) == 0x47 &&
+        (prefix[188].toInt() and 0xff) == 0x47
+    return mpegProgramStream || matroska || mp4 || transportStream
 }

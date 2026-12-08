@@ -45,7 +45,7 @@ class XtreamProviderTimeEdgeCasesTest {
         XtreamEpgListing(id = "1", channelId = "news", title = "Show", start = start, end = end)
 
     private fun programs(xtream: XtreamProvider) =
-        runBlocking { xtream.getEpg("news").getOrNull().orEmpty() }
+        runBlocking { xtream.getEpg("42").getOrNull().orEmpty() }
 
     // ── text EPG timestamps ────────────────────────────────────────
 
@@ -216,10 +216,85 @@ class XtreamProviderTimeEdgeCasesTest {
         assertThat(parseXtreamAddedAtMillis("1712345678.5")).isEqualTo(0L)
     }
 
+    // ── NET-21 / NET-22 / NET-27 ───────────────────────────────────
+
+    private fun authProvider(status: String, expDate: String? = null, timezone: String = "") = XtreamProvider(
+        providerId = 42,
+        api = FakeApi(
+            auth = XtreamAuthResponse(
+                XtreamUserInfo(auth = 1, status = status, expDate = expDate),
+                XtreamServerInfo(timezone = timezone)
+            ),
+            epg = XtreamEpgResponse()
+        ),
+        serverUrl = "https://example.com",
+        username = "user",
+        password = "pass"
+    )
+
+    @Test
+    fun `account status is matched case-insensitively`() = runBlocking {
+        mapOf(
+            "active" to com.streamvault.domain.model.ProviderStatus.ACTIVE,
+            " ACTIVE " to com.streamvault.domain.model.ProviderStatus.ACTIVE,
+            "Expired" to com.streamvault.domain.model.ProviderStatus.EXPIRED,
+            "DISABLED" to com.streamvault.domain.model.ProviderStatus.DISABLED,
+            "banned" to com.streamvault.domain.model.ProviderStatus.UNKNOWN
+        ).forEach { (raw, expected) ->
+            assertThat(authProvider(raw).authenticate().getOrNull()?.status).isEqualTo(expected)
+        }
+    }
+
+    @Test
+    fun `non numeric channel ids return an empty epg without a request`() = runBlocking {
+        val api = FakeApi(
+            XtreamAuthResponse(XtreamUserInfo(auth = 1), XtreamServerInfo()),
+            XtreamEpgResponse(listOf(textListing("2025-07-01 12:00:00", "2025-07-01 13:00:00")))
+        )
+        val xtream = XtreamProvider(42, api, "https://example.com", "user", "pass")
+
+        assertThat(xtream.getEpg("bbc1.uk").getOrNull()).isEmpty()
+        assertThat(xtream.getShortEpg("bbc1.uk", 4).getOrNull()).isEmpty()
+        assertThat(xtream.getEpg("0").getOrNull()).isEmpty()
+        assertThat(api.epgRequests).isEqualTo(0)
+
+        assertThat(xtream.getShortEpg("42", 4).getOrNull()).hasSize(1)
+        assertThat(api.epgRequests).isEqualTo(1)
+    }
+
+    @Test
+    fun `text expiration dates are read in the server timezone`() {
+        val amsterdam = java.time.ZoneId.of("Europe/Amsterdam")
+        assertThat(parseXtreamExpirationDate("2025-07-01 12:00:00", amsterdam))
+            .isEqualTo(epoch("2025-07-01T10:00:00Z"))
+        assertThat(parseXtreamExpirationDate("2025-07-01", amsterdam))
+            .isEqualTo(epoch("2025-06-30T22:00:00Z"))
+        assertThat(parseXtreamExpirationDate("2025-07-01 12:00:00"))
+            .isEqualTo(epoch("2025-07-01T12:00:00Z"))
+    }
+
+    @Test
+    fun `non positive numeric expiration is null`() {
+        assertThat(parseXtreamExpirationDate("0")).isNull()
+        assertThat(parseXtreamExpirationDate("-1")).isNull()
+        assertThat(parseXtreamExpirationDate("1710801000")).isEqualTo(1710801000000L)
+    }
+
+    @Test
+    fun `authenticate applies the panel timezone to the expiration date`() = runBlocking {
+        val provider = authProvider("Active", expDate = "2025-07-01 12:00:00", timezone = "Europe/Amsterdam")
+
+        assertThat(provider.authenticate().getOrNull()?.expirationDate).isEqualTo(epoch("2025-07-01T10:00:00Z"))
+        assertThat(authProvider("Active", expDate = "0").authenticate().getOrNull()?.expirationDate).isNull()
+    }
+
     private class FakeApi(
         private val auth: XtreamAuthResponse,
         private val epg: XtreamEpgResponse
     ) : XtreamApiService {
+        var epgRequests = 0
+            private set
+
         override suspend fun authenticate(endpoint: String, requestProfile: HttpRequestProfile) = auth
         override suspend fun getLiveCategories(endpoint: String, requestProfile: HttpRequestProfile): List<XtreamCategory> = emptyList()
         override suspend fun getLiveStreams(endpoint: String, requestProfile: HttpRequestProfile): List<XtreamStream> = emptyList()
@@ -229,7 +304,13 @@ class XtreamProviderTimeEdgeCasesTest {
         override suspend fun getSeriesCategories(endpoint: String, requestProfile: HttpRequestProfile): List<XtreamCategory> = emptyList()
         override suspend fun getSeriesList(endpoint: String, requestProfile: HttpRequestProfile): List<XtreamSeriesItem> = emptyList()
         override suspend fun getSeriesInfo(endpoint: String, requestProfile: HttpRequestProfile) = XtreamSeriesInfoResponse()
-        override suspend fun getShortEpg(endpoint: String, requestProfile: HttpRequestProfile) = epg
-        override suspend fun getFullEpg(endpoint: String, requestProfile: HttpRequestProfile) = epg
+        override suspend fun getShortEpg(endpoint: String, requestProfile: HttpRequestProfile): XtreamEpgResponse {
+            epgRequests++
+            return epg
+        }
+        override suspend fun getFullEpg(endpoint: String, requestProfile: HttpRequestProfile): XtreamEpgResponse {
+            epgRequests++
+            return epg
+        }
     }
 }

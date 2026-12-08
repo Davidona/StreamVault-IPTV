@@ -332,11 +332,11 @@ private fun JsonElement?.decodeEpisodeList(
         JsonNull -> emptyList()
         is JsonArray -> element.flatMapIndexed { index, value ->
             when (value) {
-                is JsonArray -> value.decodeEpisodeList(json, seasonFallback = seasonFallback ?: index)
+                is JsonArray -> value.decodeEpisodeList(json, seasonFallback = seasonFallback ?: (index + 1))
                 is JsonObject -> value.decodeEpisodeContainer(
                     json = json,
                     seasonFallback = seasonFallback,
-                    indexFallback = index
+                    indexFallback = index + 1
                 )
                 else -> emptyList()
             }

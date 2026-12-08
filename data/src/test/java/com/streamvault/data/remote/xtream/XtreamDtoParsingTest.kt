@@ -142,10 +142,12 @@ class XtreamDtoParsingTest {
             """.trimIndent()
         )
 
-        assertThat(response.episodes.keys).containsExactly("0", "1").inOrder()
-        assertThat(response.episodes["0"]?.map { it.title })
+        // Array-of-arrays seasons are numbered from 1 (index + 1), not from the 0-based index.
+        assertThat(response.episodes.keys).containsExactly("1", "2").inOrder()
+        assertThat(response.episodes["1"]?.map { it.title })
             .containsExactly("Special One", "Special Two").inOrder()
-        assertThat(response.episodes["1"]?.single()?.season).isEqualTo(1)
+        assertThat(response.episodes["1"]?.map { it.season }).containsExactly(1, 1)
+        assertThat(response.episodes["2"]?.single()?.season).isEqualTo(2)
     }
 
     @Test

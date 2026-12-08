@@ -447,7 +447,7 @@ private suspend fun <T> collectPages(
             is Result.Success -> {
                 val page = pageResult.data
                 rows += page.items
-                if (page.items.isEmpty() || page.nextStartIndex >= page.totalRecordCount) {
+                if (page.rawCount == 0 || page.nextStartIndex >= page.totalRecordCount) {
                     return Result.success(rows)
                 }
                 offset = page.nextStartIndex
