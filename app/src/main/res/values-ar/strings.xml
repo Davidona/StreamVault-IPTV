@@ -35,31 +35,14 @@
     <string name="home_delete_group_body">هل أنت متأكد من حذف \'%1$s\'؟ سيؤدي ذلك إلى إزالة جميع القنوات من هذه المجموعة.</string>
     <string name="home_delete_group_confirm">حذف</string>
     <string name="home_delete_group_cancel">إلغاء</string>
-    <string name="category_options_set_default">تعيين كمجموعة افتراضية</string>
     <string name="category_options_rename">إعادة تسمية المجموعة</string>
-    <string name="category_options_unlock">إلغاء قفل المجموعة</string>
-    <string name="category_options_lock">قفل المجموعة</string>
-    <string name="category_options_delete">حذف المجموعة</string>
     <string name="category_options_cancel">إلغاء</string>
-    <string name="category_options_reorder">إعادة ترتيب العناصر</string>
-    <string name="category_options_hide">إخفاء الفئة</string>
-    <string name="category_options_pin">تثبيت الفئة</string>
-    <string name="category_options_unpin">إلغاء تثبيت الفئة</string>
-    <string name="add_group_manage_title">إدارة: %1$s</string>
-    <string name="add_group_close_cd">إغلاق</string>
     <string name="add_group_name_hint">اسم المجموعة</string>
     <string name="add_group_cancel">إلغاء</string>
-    <string name="add_group_create">إنشاء</string>
     <string name="add_group_rename">إعادة التسمية</string>
-    <string name="add_group_remove_favorites">إزالة من المفضلة</string>
-    <string name="add_group_add_favorites">إضافة إلى المفضلة</string>
     <string name="add_group_reorder_title">إعادة الترتيب</string>
     <string name="add_group_move_up">نقل لأعلى</string>
     <string name="add_group_move_down">نقل لأسفل</string>
-    <string name="add_group_custom_groups_title">المجموعات المخصصة</string>
-    <string name="add_group_remove_btn">إزالة</string>
-    <string name="add_group_add_btn">إضافة</string>
-    <string name="add_group_create_new_btn">إنشاء مجموعة جديدة</string>
     <string name="card_live_badge">مباشر</string>
     <string name="card_locked">مقفل</string>
     <string name="playlist_no_provider">لا يوجد مزود</string>
@@ -188,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">قد تفشل الإعادة لأن المزوّد لم يوفّر معرّف بث للإعادة.</string>
     <string name="parental_group_title">المجموعات المحمية</string>
     <string name="parental_group_search">ابحث في الفئات…</string>
-    <string name="multiview_add_to_split">أضف إلى الشاشة المقسمة</string>
-    <string name="multiview_queued">في الشاشة المقسمة</string>
     <string name="settings_privacy_subtitle">إدارة سجل المشاهدة ووضع التصفح المتخفي.</string>
     <string name="action_done">تم</string>
     <string name="action_delete">حذف</string>
@@ -200,7 +181,7 @@
     <string name="label_no_schedule">لا توجد معلومات عن الجدول</string>
     <string name="label_slots_count">%1$d/4 خانات</string>
     <string name="label_rating">★ %1$s/10</string>
-    <string name="label_episode">E%1$d</string>
+    <string name="label_episode">الحلقة %1$d</string>
     <string name="label_episode_full">الحلقة %1$d</string>
     <string name="badge_saved">محفوظ</string>
     <string name="badge_catch_up">استدراك</string>
@@ -223,9 +204,6 @@
     <string name="tv_input_setup_try_scan_again">حاول الفحص التلقائي مرة أخرى</string>
     <string name="tv_input_setup_retry_scan">إعادة محاولة الفحص التلقائي</string>
     <string name="tv_input_setup_success_hint">يمكن لـ Android TV Live TV الآن فتح قنوات StreamVault الخاصة بك.</string>
-    <string name="category_options_clear_recent">مسح جميع الأخيرة</string>
-    <string name="category_options_hide_from_live_tv">إخفاء من التلفزيون المباشر</string>
-    <string name="channel_options_remove_from_recent">إزالة من الأخيرة</string>
     <string name="player_diagnostics_policy_buffer">ملف المؤقت</string>
     <string name="player_diagnostics_policy_guard">حارس السياسة</string>
     <string name="player_diagnostics_policy_known_bad">سياسة معروفة بالخطأ</string>
@@ -243,12 +221,9 @@
     <!-- M2: Google Drive backup sync -->
     <string name="settings_drive_cancel_backup_choice_subtitle">العودة إلى إجراءات النسخ الاحتياطي على Drive.</string>
 
-    <string name="nav_close_app">إغلاق التطبيق</string>
     <string name="nav_vod">VOD</string>
-    <string name="m3u_organize_items">تنظيم عناصر M3U</string>
     <string name="m3u_move_to_movies">نقل إلى الأفلام</string>
     <string name="m3u_move_to_series">نقل إلى المسلسلات</string>
-    <string name="m3u_move_back_to_live">نقل مرة أخرى إلى البث المباشر</string>
     <string name="m3u_series_name">اسم المسلسل</string>
     <string name="m3u_episode_number">رقم الحلقة</string>
     <string name="m3u_season_number">رقم الموسم</string>
@@ -256,18 +231,10 @@
     <string name="m3u_classification_saved">تم حفظ تصنيف M3U</string>
     <string name="m3u_category_rule_subtitle">اختر الإعداد الافتراضي لمجموعة M3U هذه. يمكن مع ذلك تجاوز الإعداد لكل قناة.</string>
     <string name="m3u_keep_live">الإبقاء كبث مباشر</string>
-    <string name="m3u_series_review_title">تنظيم المسلسلات في %1$s</string>
-    <string name="m3u_series_review_subtitle">راجع الاقتراحات التلقائية أو عيّن كل إدخال إلى مسلسل وموسم وحلقة.</string>
-    <string name="m3u_episode_unresolved">رقم الحلقة غير محدد — سيبقى مميزًا للتصحيح.</string>
 
-    <string name="hidden_categories_dialog_title">الفئات المخفية</string>
-    <string name="hidden_categories_dialog_subtitle">اختر الفئات التي تريد استعادتها.</string>
-    <string name="hidden_categories_dialog_unhide_all">إظهار الكل</string>
-    <string name="hidden_categories_dialog_close">إغلاق</string>
     <string name="dashboard_customize_home">تخصيص الشاشة الرئيسية</string>
     <string name="dashboard_customize_home_subtitle">اختر الأرفف التي تظهر هنا، وأضِف صفوفًا جديدة، وأعِد ترتيبها في أي وقت.</string>
     <string name="dashboard_customize_home_action">تخصيص</string>
-    <string name="channel_action_hide">إخفاء هذه القناة</string>
     <string name="hidden_channels_dialog_title">القنوات المخفية</string>
     <string name="hidden_channels_dialog_subtitle">اختر القنوات التي تريد استعادتها.</string>
     <string name="hidden_channels_dialog_unhide_all">إظهار الكل</string>
@@ -345,4 +312,25 @@
     <string name="tv_input_setup_choose_source_title">اختر مصدرًا</string>
     <string name="tv_input_setup_source_current">الحالي</string>
     <string name="tv_input_setup_done">تم</string>
+    <string name="exit_press_back_again">اضغط رجوع مرة أخرى للخروج</string>
+    <string name="category_options_set_default">تعيين كمجموعة افتراضية</string>
+    <string name="category_options_unlock">إلغاء قفل المجموعة</string>
+    <string name="category_options_lock">قفل المجموعة</string>
+    <string name="category_options_delete">حذف المجموعة</string>
+    <string name="category_options_hide">إخفاء الفئة</string>
+    <string name="category_options_pin">تثبيت الفئة</string>
+    <string name="category_options_unpin">إلغاء تثبيت الفئة</string>
+    <string name="add_group_close_cd">إغلاق</string>
+    <string name="multiview_add_to_split">أضف إلى الشاشة المقسمة</string>
+    <string name="category_options_clear_recent">مسح جميع الأخيرة</string>
+    <string name="category_options_hide_from_live_tv">إخفاء من التلفزيون المباشر</string>
+    <string name="m3u_organize_items">تنظيم عناصر M3U</string>
+    <string name="m3u_series_review_title">تنظيم المسلسلات في %1$s</string>
+    <string name="m3u_series_review_subtitle">راجع الاقتراحات التلقائية أو عيّن كل إدخال إلى مسلسل وموسم وحلقة.</string>
+    <string name="m3u_episode_unresolved">رقم الحلقة غير محدد — سيبقى مميزًا للتصحيح.</string>
+
+    <string name="hidden_categories_dialog_title">الفئات المخفية</string>
+    <string name="hidden_categories_dialog_subtitle">اختر الفئات التي تريد استعادتها.</string>
+    <string name="hidden_categories_dialog_unhide_all">إظهار الكل</string>
+    <string name="hidden_categories_dialog_close">إغلاق</string>
 </resources>

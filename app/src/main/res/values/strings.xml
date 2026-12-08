@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">StreamVault</string>
+    <string name="brand_wordmark" translatable="false">StreamVault</string>
 
     
     <string name="nav_home">Home</string>
@@ -10,7 +11,6 @@
     <string name="nav_epg">Guide</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_extensions">Extensions</string>
-    <string name="nav_close_app">Close app</string>
 
     
     <string name="welcome_enter_app">Enter App</string>
@@ -22,10 +22,6 @@
     <string name="welcome_manage_hint">Swap providers, refresh metadata, or add a new source.</string>
 
     
-    <string name="hidden_categories_dialog_title">Hidden categories</string>
-    <string name="hidden_categories_dialog_subtitle">Pick the ones to restore.</string>
-    <string name="hidden_categories_dialog_unhide_all">Unhide all</string>
-    <string name="hidden_categories_dialog_close">Close</string>
     <string name="home_recent_channels">Recent</string>
     <string name="home_last_channel">Last Channel</string>
     <string name="home_last_channel_label">Last: %1$s</string>
@@ -54,22 +50,10 @@
 
     
 
-    <string name="category_options_set_default">Set as Default Group</string>
     <string name="category_options_rename">Rename Group</string>
-    <string name="category_options_unlock">Unlock Group</string>
-    <string name="category_options_lock">Lock Group</string>
-    <string name="category_options_delete">Delete Group</string>
     <string name="category_options_cancel">Cancel</string>
-    <string name="category_options_reorder">Reorder Items</string>
-    <string name="category_options_hide">Hide Category</string>
-    <string name="category_options_hide_from_live_tv">Hide from Live TV</string>
-    <string name="category_options_clear_recent">Clear All Recent</string>
-    <string name="category_options_pin">Pin Category</string>
-    <string name="category_options_unpin">Unpin Category</string>
-    <string name="m3u_organize_items">Organize M3U Items</string>
     <string name="m3u_move_to_movies">Move to Movies</string>
     <string name="m3u_move_to_series">Move to Series</string>
-    <string name="m3u_move_back_to_live">Move back to Live TV</string>
     <string name="m3u_series_name">Series name</string>
     <string name="m3u_episode_number">Episode number</string>
     <string name="m3u_season_number">Season number</string>
@@ -77,29 +61,15 @@
     <string name="m3u_classification_saved">M3U classification saved</string>
     <string name="m3u_category_rule_subtitle">Choose a default for this M3U group. Individual channels can still be overridden.</string>
     <string name="m3u_keep_live">Keep as Live TV</string>
-    <string name="m3u_series_review_title">Organize series in %1$s</string>
-    <string name="m3u_series_review_subtitle">Review the automatic suggestions or assign each entry to a series, season, and episode.</string>
-    <string name="m3u_episode_unresolved">Episode number unresolved — it will remain flagged for correction.</string>
 
-    <string name="add_group_manage_title">Manage: %1$s</string>
-    <string name="add_group_close_cd">Close</string>
     <string name="add_group_name_hint">Group Name</string>
     <string name="add_group_cancel">Cancel</string>
-    <string name="add_group_create">Create</string>
     <string name="add_group_rename">Rename</string>
-    <string name="add_group_remove_favorites">Remove from Favorites</string>
-    <string name="add_group_add_favorites">Add to Favorites</string>
-    <string name="channel_options_remove_from_recent">Remove from Recent</string>
     <string name="add_group_reorder_title">Reorder</string>
     <string name="add_group_move_up">Move Up</string>
     <string name="add_group_move_down">Move Down</string>
-    <string name="add_group_custom_groups_title">Custom Groups</string>
-    <string name="add_group_remove_btn">Remove</string>
-    <string name="add_group_add_btn">Add</string>
-    <string name="add_group_create_new_btn">Create New Group</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Hide this channel</string>
     <string name="hidden_channels_dialog_title">Hidden channels</string>
     <string name="hidden_channels_dialog_subtitle">Pick the ones to restore.</string>
     <string name="hidden_channels_dialog_unhide_all">Unhide all</string>
@@ -274,8 +244,6 @@
     <string name="player_live_timeshift_failed">Local live rewind is unavailable for this stream.</string>
 
     
-    <string name="multiview_add_to_split">Add to Split Screen</string>
-    <string name="multiview_queued">In Split Screen</string>
 
     
     <string name="settings_privacy_subtitle">Manage watch history and incognito mode.</string>
@@ -396,4 +364,31 @@
     <string name="tv_input_setup_choose_source_title">Choose a source</string>
     <string name="tv_input_setup_source_current">Current</string>
     <string name="tv_input_setup_done">Done</string>
+    <string name="exit_press_back_again">Press back again to exit</string>
+
+    
+    <string name="hidden_categories_dialog_title">Hidden categories</string>
+    <string name="hidden_categories_dialog_subtitle">Pick the ones to restore.</string>
+    <string name="hidden_categories_dialog_unhide_all">Unhide all</string>
+    <string name="hidden_categories_dialog_close">Close</string>
+
+    
+
+    <string name="category_options_set_default">Set as Default Group</string>
+    <string name="category_options_unlock">Unlock Group</string>
+    <string name="category_options_lock">Lock Group</string>
+    <string name="category_options_delete">Delete Group</string>
+    <string name="category_options_hide">Hide Category</string>
+    <string name="category_options_hide_from_live_tv">Hide from Live TV</string>
+    <string name="category_options_clear_recent">Clear All Recent</string>
+    <string name="category_options_pin">Pin Category</string>
+    <string name="category_options_unpin">Unpin Category</string>
+    <string name="m3u_organize_items">Organize M3U Items</string>
+    <string name="m3u_series_review_title">Organize series in %1$s</string>
+    <string name="m3u_series_review_subtitle">Review the automatic suggestions or assign each entry to a series, season, and episode.</string>
+    <string name="m3u_episode_unresolved">Episode number unresolved — it will remain flagged for correction.</string>
+    <string name="add_group_close_cd">Close</string>
+
+    
+    <string name="multiview_add_to_split">Add to Split Screen</string>
 </resources>

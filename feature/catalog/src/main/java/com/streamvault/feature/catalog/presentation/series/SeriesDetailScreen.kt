@@ -1,9 +1,18 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.components.AppFilterChip
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.ComfortZoneScrollOnFocus
-import com.streamvault.core.ui.design.rememberInitialFocusModifier
-import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.contentOnColor
+import com.streamvault.core.ui.design.enterOnActiveItem
+import com.streamvault.core.ui.design.exitToActiveRows
+import com.streamvault.core.ui.design.fadeToBackdropVertically
+import com.streamvault.core.ui.design.rememberHeroPageFadeBackdrop
+import com.streamvault.core.ui.design.initialFocusTarget
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -26,7 +35,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,9 +50,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -50,10 +62,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.Button
-import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
@@ -63,7 +76,8 @@ import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.presentation.catalogMessageText
-import com.streamvault.feature.catalog.presentation.components.EpisodeRowCard
+import com.streamvault.feature.catalog.presentation.components.EpisodeCard
+import com.streamvault.feature.catalog.presentation.components.EpisodeCardWidth
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
@@ -80,6 +94,8 @@ import com.streamvault.feature.catalog.presentation.time.formatPositionMs
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
+import com.streamvault.core.ui.components.shell.ArtworkPillAlpha
+import com.streamvault.core.ui.components.shell.KindPill
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.localization.episodeDisplayName
@@ -93,13 +109,9 @@ import com.streamvault.domain.model.VodVariantMetadata
 import com.streamvault.domain.trakt.TraktCustomListItem
 import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
-import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Result
 import kotlinx.coroutines.launch
-
-private const val EPISODE_DETAIL_PAGE_SIZE = 100
 
 @Composable
 fun SeriesDetailScreen(
@@ -128,7 +140,9 @@ fun SeriesDetailScreen(
         }
     }
 
-    if (uiState.isLoading) {
+    // Switching versions reloads the details; keeping the old page on screen keeps focus on the chip instead of
+    // tearing the whole screen down for a spinner.
+    if (uiState.isLoading && series == null) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -189,7 +203,6 @@ fun SeriesDetailScreen(
             viewModel.downloadEpisode(episode)
         },
         onCastResumeEpisode = viewModel::castResumeEpisode,
-        onCastEpisode = viewModel::castEpisode,
         onBack = onBack
     )
     if (ratingDialogOpen) {
@@ -232,6 +245,7 @@ private fun SeriesDetailsUnavailableContent(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SeriesDetailContent(
     series: Series,
@@ -259,7 +273,6 @@ private fun SeriesDetailContent(
     onCopyEpisodeUrl: suspend (Episode) -> String?,
     onDownloadEpisode: (Episode) -> Unit,
     onCastResumeEpisode: () -> Unit,
-    onCastEpisode: (Episode) -> Unit,
     onBack: () -> Unit
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -270,12 +283,58 @@ private fun SeriesDetailContent(
             copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode))
         }
     }
-    val playButtonModifier = rememberInitialFocusModifier(
-        key = series.id,
-        enabled = resumeEpisode != null,
+    // Rule 17: initial focus goes to Play/Resume, or to the first control (My list) when there is nothing to play.
+    // Picking another version swaps the series id; keying on the version group keeps focus on the chip.
+    val initialFocusModifier = Modifier.initialFocusTarget(
+        key = series.logicalGroupId.takeIf { it.isNotBlank() } ?: series.id,
         tag = "SeriesDetailScreen",
-        target = "Play button"
+        target = if (resumeEpisode != null) "Play button" else "My list button"
     )
+    // Leaving the action row lands on the active item of the row beyond it: Down on the active season chip, Up on
+    // the active version. Spatial search alone picks the nearest item instead (the first version, or a card past the
+    // chips). A target exists only while it is in the visible row, so the route is off otherwise.
+    val selectedChipFocus = remember { FocusRequester() }
+    val selectedChipIndex = series.seasons.indexOf(selectedSeason)
+    val seasonChipsState = rememberLazyListState(
+        initialFirstVisibleItemIndex = if (selectedChipIndex < SeasonChipsOnScreen) 0 else selectedChipIndex
+    )
+    val selectedVersionFocus = remember { FocusRequester() }
+    val selectedVersionIndex = series.variants.indexOfFirst { it.rawSeriesId == (series.selectedVariantId ?: series.id) }
+    val versionsState = rememberLazyListState()
+    val actionsExitRoute = Modifier.exitToActiveRows(
+        down = ActiveRowTarget(selectedChipFocus, selectedChipIndex, seasonChipsState),
+        up = ActiveRowTarget(selectedVersionFocus, selectedVersionIndex, versionsState)
+            .takeIf { series.variants.size > 1 }
+    )
+    val traktActions: LazyListScope.() -> Unit = {
+        if (series.tmdbId?.let { it > 0L } == true) {
+            item {
+                TraktWatchlistActionButton(
+                    hasIdentity = true,
+                    connected = traktWatchlistConnected,
+                    loaded = traktWatchlistLoaded,
+                    watchlisted = traktWatchlisted,
+                    busy = traktWatchlistBusy,
+                    onClick = onToggleTraktWatchlist,
+                )
+            }
+            item {
+                TraktRatingActionButton(
+                    hasIdentity = true,
+                    connected = traktWatchlistConnected,
+                    busy = traktRatingBusy,
+                    rating = traktUserRating,
+                    onClick = onRateOnTrakt,
+                )
+            }
+            item {
+                TraktCustomListActionButton(
+                    item = series.traktShowListItem(),
+                    additionalItems = series.traktNestedListItems(),
+                )
+            }
+        }
+    }
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -293,10 +352,8 @@ private fun SeriesDetailContent(
             PaddingValues(horizontal = 56.dp, vertical = 36.dp)
         }
         val posterWidth = if (compactLayout) 132.dp else 220.dp
-        var visibleEpisodeLimit by remember(selectedSeason?.seasonNumber) {
-            mutableStateOf(EPISODE_DETAIL_PAGE_SIZE)
-        }
-        val visibleEpisodes = selectedSeason?.episodes.orEmpty().take(visibleEpisodeLimit)
+        // Rows grow into the screen padding so cards slide off the screen edge instead of being cut at the padding.
+        val screenGutter = contentPadding.calculateLeftPadding(LayoutDirection.Ltr)
 
         AsyncImage(
             model = rememberCrossfadeImageModel(series.backdropUrl ?: series.posterUrl),
@@ -315,7 +372,9 @@ private fun SeriesDetailContent(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Transparent,
+                            // Light themes carry dark text up to the top edge, so a transparent start leaves it
+                            // on raw artwork (1.15:1 chips, 2.35:1 title over black). Dark themes keep the fade-in.
+                            if (AppColors.current.isLight) AppColors.HeroTop else Color.Transparent,
                             AppColors.HeroTop,
                             AppColors.HeroBottom
                         )
@@ -323,314 +382,358 @@ private fun SeriesDetailContent(
                 )
         )
 
+        val listState = rememberLazyListState()
         ComfortZoneScrollOnFocus {
+            // ComfortZoneScrollOnFocus keeps the focused row far from both edges, well clear of the 32dp fade, so
+            // the fade is applied directly instead of through FocusSafeLazyColumn (whose spec would replace it).
+            // Painted strips, not the offscreen mask: the mask re-renders the whole page each frame (+6 ms GPU p50 on the TCL TV).
+            val fadeBackdropAt = rememberHeroPageFadeBackdrop()
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                state = listState,
+                modifier = Modifier.fillMaxSize().fadeToBackdropVertically(listState, MoreContentFadeHeight, fadeBackdropAt),
                 contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                item {
-                    DetailBackButton(
-                        contentDescription = stringResource(R.string.series_detail_back),
-                        onClick = onBack
-                    )
-                }
-
-                item {
-                    if (compactLayout) {
-                        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .width(posterWidth)
-                                    .aspectRatio(2f / 3f)
-                                    .clip(BrowseShapes.Panel)
-                                    .background(AppColors.SurfaceElevated)
-                                    .border(1.dp, AppColors.Outline, BrowseShapes.Panel)
-                            ) {
-                                AsyncImage(
-                                    model = rememberCrossfadeImageModel(series.posterUrl ?: series.backdropUrl),
-                                    contentDescription = series.name,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    StatusPill(label = stringResource(R.string.nav_series), containerColor = AppColors.BrandMuted)
-                                    series.rating.takeIf { it > 0f }?.let {
-                                        StatusPill(
-                                            label = formatVodRatingLabel(it),
-                                            containerColor = AppColors.Warning,
-                                            contentColor = Color.Black
-                                        )
-                                    }
-                                    if (unwatchedEpisodeCount > 0) {
-                                        StatusPill(
-                                            label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
-                                            containerColor = AppColors.SurfaceEmphasis
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = series.name,
-                                    style = MaterialTheme.typography.displayMedium,
-                                    color = AppColors.TextPrimary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                ContentMetadataStrip(
-                                    values = listOf(
-                                        series.releaseDate.orEmpty(),
-                                        series.genre.orEmpty(),
-                                        selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
-                                    )
-                                )
-                                ExternalRatingsStrip(
-                                    ratings = externalRatings,
-                                    isLoading = isLoadingExternalRatings
-                                )
-                                SeriesVersionSelector(
-                                    variants = series.variants,
-                                    selectedVariantId = series.selectedVariantId ?: series.id,
-                                    onSelectVariant = onSelectVariant
-                                )
-                                Text(
-                                    text = series.plot ?: stringResource(R.string.series_plot_fallback),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = AppColors.TextSecondary,
-                                    maxLines = 5,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                resumeEpisode?.let { ep ->
-                                    val hasProgress = ep.watchProgress > 5000L
-                                    SeriesDetailActions(
-                                        series = series,
-                                        resumeEpisode = ep,
-                                         hasProgress = hasProgress,
-                                         isCasting = isCasting,
-                                         onResumeClick = onResumeClick,
-                                         onCopyUrl = { copyEpisodeUrl(ep) },
-                                         onCast = onCastResumeEpisode,
-                                         onToggleFavorite = onToggleFavorite,
-                                         playButtonModifier = playButtonModifier
-                                     )
-                                }
-                                if (resumeEpisode == null) {
-                                    SeriesDetailFavoriteAction(series = series, onToggleFavorite = onToggleFavorite)
-                                }
-                            }
-                        }
-                    } else {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(24.dp),
-                            verticalAlignment = Alignment.Bottom
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(posterWidth)
-                                    .aspectRatio(2f / 3f)
-                                    .clip(BrowseShapes.Panel)
-                                    .background(AppColors.SurfaceElevated)
-                                    .border(1.dp, AppColors.Outline, BrowseShapes.Panel)
-                            ) {
-                                AsyncImage(
-                                    model = rememberCrossfadeImageModel(series.posterUrl ?: series.backdropUrl),
-                                    contentDescription = series.name,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(18.dp)
-                            ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    StatusPill(label = stringResource(R.string.nav_series), containerColor = AppColors.BrandMuted)
-                                    series.rating.takeIf { it > 0f }?.let {
-                                        StatusPill(
-                                            label = formatVodRatingLabel(it),
-                                            containerColor = AppColors.Warning,
-                                            contentColor = Color.Black
-                                        )
-                                    }
-                                    if (unwatchedEpisodeCount > 0) {
-                                        StatusPill(
-                                            label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
-                                            containerColor = AppColors.SurfaceEmphasis
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = series.name,
-                                    style = MaterialTheme.typography.displayMedium,
-                                    color = AppColors.TextPrimary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                ContentMetadataStrip(
-                                    values = listOf(
-                                        series.releaseDate.orEmpty(),
-                                        series.genre.orEmpty(),
-                                        selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
-                                    )
-                                )
-                                ExternalRatingsStrip(
-                                    ratings = externalRatings,
-                                    isLoading = isLoadingExternalRatings
-                                )
-                                SeriesVersionSelector(
-                                    variants = series.variants,
-                                    selectedVariantId = series.selectedVariantId ?: series.id,
-                                    onSelectVariant = onSelectVariant
-                                )
-                                Text(
-                                    text = series.plot ?: stringResource(R.string.series_plot_fallback),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = AppColors.TextSecondary,
-                                    maxLines = 5,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                resumeEpisode?.let { ep ->
-                                    val hasProgress = ep.watchProgress > 5000L
-                                    SeriesDetailActions(
-                                        series = series,
-                                        resumeEpisode = ep,
-                                         hasProgress = hasProgress,
-                                         isCasting = isCasting,
-                                         onResumeClick = onResumeClick,
-                                         onCopyUrl = { copyEpisodeUrl(ep) },
-                                         onCast = onCastResumeEpisode,
-                                         onToggleFavorite = onToggleFavorite,
-                                         playButtonModifier = playButtonModifier
-                                     )
-                                }
-                                if (resumeEpisode == null) {
-                                    SeriesDetailFavoriteAction(series = series, onToggleFavorite = onToggleFavorite)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (series.tmdbId?.let { it > 0L } == true) {
+                // The remote's Back key covers TV; the on-screen button stays for touch devices.
+                if (!isTelevisionDevice) {
                     item {
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            item {
-                                TraktWatchlistActionButton(
-                                    hasIdentity = true,
-                                    connected = traktWatchlistConnected,
-                                    loaded = traktWatchlistLoaded,
-                                    watchlisted = traktWatchlisted,
-                                    busy = traktWatchlistBusy,
-                                    onClick = onToggleTraktWatchlist,
-                                )
-                            }
-                            item {
-                                TraktRatingActionButton(
-                                    hasIdentity = true,
-                                    connected = traktWatchlistConnected,
-                                    busy = traktRatingBusy,
-                                    rating = traktUserRating,
-                                    onClick = onRateOnTrakt,
-                                )
-                            }
-                            item {
-                                TraktCustomListActionButton(
-                                    item = series.traktShowListItem(),
-                                    additionalItems = series.traktNestedListItems(),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (series.seasons.isNotEmpty()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            DetailSectionHeading(stringResource(R.string.series_seasons))
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                contentPadding = PaddingValues(vertical = 2.dp)
-                            ) {
-                                items(series.seasons, key = { it.seasonNumber }) { season ->
-                                    SeasonChip(
-                                        season = season,
-                                        isSelected = season == selectedSeason,
-                                        onClick = { onSeasonSelected(season) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (series.seasons.none { season -> season.episodes.isNotEmpty() }) {
-                    item {
-                        Text(
-                            text = stringResource(R.string.series_episodes_empty),
-                            color = AppColors.TextSecondary
+                        DetailBackButton(
+                            contentDescription = stringResource(R.string.series_detail_back),
+                            onClick = onBack
                         )
                     }
-                } else {
-                    selectedSeason?.let { season ->
-                        item {
-                            DetailSectionHeading(
-                                stringResource(R.string.series_episodes, season.episodes.size),
-                                seasonDisplayName(season.name, season.seasonNumber)
-                            )
-                        }
-                        val fallbackCover = series.posterUrl ?: series.backdropUrl
-                        items(visibleEpisodes, key = {
-                            it.slot()?.let { slot -> "episode/" + slot.seasonNumber + "/" + slot.episodeNumber }
-                                ?: "row/" + it.id
-                        }) { episode ->
-                            Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
-                                EpisodeItem(
-                                    episode = episode,
-                                    fallbackImageUrl = fallbackCover,
-                                    onClick = { onEpisodeClick(episode) },
-                                    onCopyUrl = { copyEpisodeUrl(episode) },
-                                    onDownload = { onDownloadEpisode(episode) },
-                                    onCast = { onCastEpisode(episode) },
-                                    isCasting = isCasting
-                                )
-                                episode.slot()?.let(episodeVersions::get)?.let { versions ->
-                                    EpisodeVersionSelector(
-                                        selected = episode,
-                                        versions = versions,
-                                        seriesVersions = series.variants,
-                                        onSelect = onSelectEpisodeVersion
+                }
+
+                item {
+                    Box(modifier = Modifier.scrollListToTopOnFocus(listState)) {
+                        if (compactLayout) {
+                            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(posterWidth)
+                                        .aspectRatio(2f / 3f)
+                                        .clip(BrowseShapes.Panel)
+                                        .background(AppColors.SurfaceElevated)
+                                        .border(1.dp, AppColors.Outline, BrowseShapes.Panel)
+                                ) {
+                                    AsyncImage(
+                                        model = rememberCrossfadeImageModel(series.posterUrl ?: series.backdropUrl),
+                                        contentDescription = series.name,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        KindPill(label = stringResource(R.string.nav_series))
+                                        series.rating.takeIf { it > 0f }?.let {
+                                            StatusPill(
+                                                label = formatVodRatingLabel(it),
+                                                containerColor = AppColors.Warning,
+                                                contentColor = contentOnColor(AppColors.Warning),
+                                                containerAlpha = ArtworkPillAlpha
+                                            )
+                                        }
+                                        if (unwatchedEpisodeCount > 0) {
+                                            StatusPill(
+                                                label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
+                                                containerColor = AppColors.SurfaceEmphasis
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = series.name,
+                                        style = MaterialTheme.typography.displayMedium,
+                                        color = AppColors.TextPrimary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    ContentMetadataStrip(
+                                        values = listOf(
+                                            series.releaseDate.orEmpty(),
+                                            series.genre.orEmpty(),
+                                            selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
+                                        )
+                                    )
+                                    ExternalRatingsStrip(
+                                        ratings = externalRatings,
+                                        isLoading = isLoadingExternalRatings
+                                    )
+                                    SeriesVersionSelector(
+                                        variants = series.variants,
+                                        selectedVariantId = series.selectedVariantId ?: series.id,
+                                        onSelectVariant = onSelectVariant,
+                                        activeVariantFocus = selectedVersionFocus,
+                                        listState = versionsState,
+                                        edgeGutterStart = screenGutter,
+                                        edgeGutterEnd = screenGutter
+                                    )
+                                    Text(
+                                        text = series.plot ?: stringResource(R.string.series_plot_fallback),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = AppColors.TextSecondary,
+                                        maxLines = 5,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    SeriesDetailActions(
+                                        series = series,
+                                        resumeEpisode = resumeEpisode,
+                                        isCasting = isCasting,
+                                        showCopyUrlAndCast = !isTelevisionDevice,
+                                        onResumeClick = onResumeClick,
+                                        onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
+                                        onCast = onCastResumeEpisode,
+                                        onToggleFavorite = onToggleFavorite,
+                                        initialFocusModifier = initialFocusModifier,
+                                        traktActions = traktActions,
+                                        modifier = actionsExitRoute,
+                                        edgeGutterStart = screenGutter,
+                                        edgeGutterEnd = screenGutter
                                     )
                                 }
                             }
-                        }
-                        if (visibleEpisodes.size < season.episodes.size) {
-                            item {
-                                TvButton(
-                                    onClick = {
-                                        visibleEpisodeLimit = (visibleEpisodeLimit + EPISODE_DETAIL_PAGE_SIZE)
-                                            .coerceAtMost(season.episodes.size)
-                                    }
+                        } else {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(posterWidth)
+                                        .aspectRatio(2f / 3f)
+                                        .clip(BrowseShapes.Panel)
+                                        .background(AppColors.SurfaceElevated)
+                                        .border(1.dp, AppColors.Outline, BrowseShapes.Panel)
                                 ) {
+                                    AsyncImage(
+                                        model = rememberCrossfadeImageModel(series.posterUrl ?: series.backdropUrl),
+                                        contentDescription = series.name,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                                ) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        KindPill(label = stringResource(R.string.nav_series))
+                                        series.rating.takeIf { it > 0f }?.let {
+                                            StatusPill(
+                                                label = formatVodRatingLabel(it),
+                                                containerColor = AppColors.Warning,
+                                                contentColor = contentOnColor(AppColors.Warning),
+                                                containerAlpha = ArtworkPillAlpha
+                                            )
+                                        }
+                                        if (unwatchedEpisodeCount > 0) {
+                                            StatusPill(
+                                                label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
+                                                containerColor = AppColors.SurfaceEmphasis
+                                            )
+                                        }
+                                    }
                                     Text(
-                                        text = stringResource(
-                                            R.string.library_load_more,
-                                            visibleEpisodes.size,
-                                            season.episodes.size
+                                        text = series.name,
+                                        style = MaterialTheme.typography.displayMedium,
+                                        color = AppColors.TextPrimary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    ContentMetadataStrip(
+                                        values = listOf(
+                                            series.releaseDate.orEmpty(),
+                                            series.genre.orEmpty(),
+                                            selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
                                         )
+                                    )
+                                    ExternalRatingsStrip(
+                                        ratings = externalRatings,
+                                        isLoading = isLoadingExternalRatings
+                                    )
+                                    SeriesVersionSelector(
+                                        variants = series.variants,
+                                        selectedVariantId = series.selectedVariantId ?: series.id,
+                                        onSelectVariant = onSelectVariant,
+                                        activeVariantFocus = selectedVersionFocus,
+                                        listState = versionsState,
+                                        edgeGutterEnd = screenGutter
+                                    )
+                                    Text(
+                                        text = series.plot ?: stringResource(R.string.series_plot_fallback),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = AppColors.TextSecondary,
+                                        maxLines = 5,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    SeriesDetailActions(
+                                        series = series,
+                                        resumeEpisode = resumeEpisode,
+                                        isCasting = isCasting,
+                                        showCopyUrlAndCast = !isTelevisionDevice,
+                                        onResumeClick = onResumeClick,
+                                        onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
+                                        onCast = onCastResumeEpisode,
+                                        onToggleFavorite = onToggleFavorite,
+                                        initialFocusModifier = initialFocusModifier,
+                                        traktActions = traktActions,
+                                        modifier = actionsExitRoute,
+                                        edgeGutterEnd = screenGutter
                                     )
                                 }
                             }
                         }
                     }
+                }
+
+                seasonAndEpisodeItems(
+                    series = series,
+                    selectedSeason = selectedSeason,
+                    onSeasonSelected = onSeasonSelected,
+                    onEpisodeClick = onEpisodeClick,
+                    onDownloadEpisode = onDownloadEpisode,
+                    episodeVersions = episodeVersions,
+                    onSelectEpisodeVersion = onSelectEpisodeVersion,
+                    edgeGutter = screenGutter,
+                    selectedChipFocus = selectedChipFocus,
+                    seasonChipsState = seasonChipsState
+                )
+            }
+        }
+    }
+}
+
+private const val SeasonChipsOnScreen = 6
+
+/** One Episodes section: heading, season chips, then the episode card row of the selected season. Internal so the D-pad map can be tested alone. */
+internal fun LazyListScope.seasonAndEpisodeItems(
+    series: Series,
+    selectedSeason: Season?,
+    onSeasonSelected: (Season) -> Unit,
+    onEpisodeClick: (Episode) -> Unit,
+    onDownloadEpisode: (Episode) -> Unit,
+    episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
+    onSelectEpisodeVersion: (Episode) -> Unit = {},
+    edgeGutter: Dp = 0.dp,
+    selectedChipFocus: FocusRequester = FocusRequester(),
+    seasonChipsState: LazyListState
+) {
+    val hasEpisodes = series.seasons.any { season -> season.episodes.isNotEmpty() }
+    if (series.seasons.isNotEmpty()) {
+        // Chips and cards share one item so the gap between them is set here, not by the list's 24dp item spacing.
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DetailSectionHeading(stringResource(R.string.series_episodes))
+                    FocusSafeLazyRow(
+                        state = seasonChipsState,
+                        modifier = Modifier.enterOnActiveItem(
+                            ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(selectedSeason), seasonChipsState)
+                                .takeIf { series.seasons.contains(selectedSeason) }
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(vertical = 4.dp),
+                        edgeGutterStart = edgeGutter,
+                        edgeGutterEnd = edgeGutter
+                    ) {
+                        items(series.seasons, key = { it.seasonNumber }) { season ->
+                            val isSelected = season == selectedSeason
+                            AppFilterChip(
+                                label = seasonDisplayName(season.name, season.seasonNumber),
+                                selected = isSelected,
+                                onClick = { onSeasonSelected(season) },
+                                modifier = if (isSelected) Modifier.focusRequester(selectedChipFocus) else Modifier
+                            )
+                        }
+                    }
+                }
+                if (hasEpisodes) {
+                    selectedSeason?.let { season ->
+                        SeasonEpisodeRow(
+                            series = series,
+                            season = season,
+                            selectedChipFocus = selectedChipFocus,
+                            seasonChipsState = seasonChipsState,
+                            episodeVersions = episodeVersions,
+                            onEpisodeClick = onEpisodeClick,
+                            onDownloadEpisode = onDownloadEpisode,
+                            onSelectEpisodeVersion = onSelectEpisodeVersion,
+                            edgeGutter = edgeGutter
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (!hasEpisodes) {
+        item {
+            Text(
+                text = stringResource(R.string.series_episodes_empty),
+                color = AppColors.TextSecondary
+            )
+        }
+    }
+}
+
+@Composable
+private fun SeasonEpisodeRow(
+    series: Series,
+    season: Season,
+    selectedChipFocus: FocusRequester,
+    seasonChipsState: LazyListState,
+    episodeVersions: Map<EpisodeSlot, List<Episode>>,
+    onEpisodeClick: (Episode) -> Unit,
+    onDownloadEpisode: (Episode) -> Unit,
+    onSelectEpisodeVersion: (Episode) -> Unit,
+    edgeGutter: Dp
+) {
+    val fallbackCover = series.backdropUrl ?: series.posterUrl
+    FocusSafeLazyRow(
+        // Up leaves for the active season chip; spatial search alone skips chips that are not above the card.
+        modifier = Modifier
+            .exitToActiveRows(
+                down = null,
+                up = ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(season), seasonChipsState)
+            )
+            .focusRestorer(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        // Headroom for the focused card's scale and ring; the chips' own padding supplies the rest of the gap.
+        contentPadding = PaddingValues(vertical = LocalAppSpacing.current.xs),
+        edgeGutterStart = edgeGutter,
+        edgeGutterEnd = edgeGutter
+    ) {
+        // Grouped duplicates share an id across versions, so the slot is the stable key.
+        items(
+            season.episodes,
+            key = { it.slot()?.let { s -> "episode/${s.seasonNumber}/${s.episodeNumber}" } ?: "row/${it.id}" }
+        ) { episode ->
+            // The column bounds the version selector: its LazyRow would crash with infinite width
+            // inside this horizontal row.
+            Column(
+                modifier = Modifier.width(EpisodeCardWidth),
+                verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+            ) {
+                val versions = episode.slot()?.let(episodeVersions::get)
+                EpisodeCard(
+                    episode = episode,
+                    fallbackImageUrl = fallbackCover,
+                    hasVersionRowBelow = versions != null,
+                    onClick = { onEpisodeClick(episode) },
+                    onDownload = { onDownloadEpisode(episode) }
+                )
+                versions?.let { episodeVersionList ->
+                    EpisodeVersionSelector(
+                        selected = episode,
+                        versions = episodeVersionList,
+                        seriesVersions = series.variants,
+                        onSelect = onSelectEpisodeVersion
+                    )
                 }
             }
         }
@@ -700,12 +803,23 @@ private fun EpisodeVersionSelector(
         technicalLabel = { sources[it.seriesId]?.label.orEmpty() },
         metadata = { sources[it.seriesId]?.metadata ?: VodVariantMetadata() }
     )
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+    val listState = rememberLazyListState()
+    val selectedFocus = remember { FocusRequester() }
+    val selectedIndex = versions.indexOfFirst { it.id == selected.id }
+    FocusSafeLazyRow(
+        state = listState,
+        modifier = Modifier.enterOnActiveItem(
+            ActiveRowTarget(selectedFocus, selectedIndex, listState).takeIf { selectedIndex >= 0 }
+        ),
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+    ) {
         itemsIndexed(versions, key = { _, episode -> episode.id }) { index, episode ->
+            val isSelected = episode.id == selected.id
             DetailVariantButton(
                 label = labels[index],
-                selected = episode.id == selected.id,
-                onClick = { onSelect(episode) }
+                selected = isSelected,
+                onClick = { onSelect(episode) },
+                modifier = if (isSelected) Modifier.focusRequester(selectedFocus) else Modifier
             )
         }
     }
@@ -715,7 +829,11 @@ private fun EpisodeVersionSelector(
 private fun SeriesVersionSelector(
     variants: List<VodSeriesVariant>,
     selectedVariantId: Long,
-    onSelectVariant: (Long) -> Unit
+    onSelectVariant: (Long) -> Unit,
+    activeVariantFocus: FocusRequester = FocusRequester(),
+    listState: LazyListState = rememberLazyListState(),
+    edgeGutterStart: Dp = 0.dp,
+    edgeGutterEnd: Dp = 0.dp
 ) {
     if (variants.size <= 1) return
     val labels = vodVersionLabels(variants, VodSeriesVariant::label, VodSeriesVariant::metadata)
@@ -725,141 +843,93 @@ private fun SeriesVersionSelector(
             style = MaterialTheme.typography.titleMedium,
             color = AppColors.TextPrimary
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FocusSafeLazyRow(
+            state = listState,
+            modifier = Modifier.enterOnActiveItem(
+                ActiveRowTarget(activeVariantFocus, variants.indexOfFirst { it.rawSeriesId == selectedVariantId }, listState)
+                    .takeIf { variants.any { it.rawSeriesId == selectedVariantId } }
+            ),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            edgeGutterStart = edgeGutterStart,
+            edgeGutterEnd = edgeGutterEnd
+        ) {
             itemsIndexed(variants, key = { _, variant -> variant.rawSeriesId }) { index, variant ->
                 val selected = variant.rawSeriesId == selectedVariantId
                 DetailVariantButton(
                     label = labels[index],
                     selected = selected,
-                    onClick = { onSelectVariant(variant.rawSeriesId) }
+                    onClick = { onSelectVariant(variant.rawSeriesId) },
+                    modifier = if (selected) Modifier.focusRequester(activeVariantFocus) else Modifier
                 )
             }
         }
     }
 }
 
+/** Primary Play/Resume, secondary My list (Copy URL and Cast off TV only), then secondary Trakt actions. */
 @Composable
 private fun SeriesDetailActions(
     series: Series,
-    resumeEpisode: Episode,
-    hasProgress: Boolean,
+    resumeEpisode: Episode?,
     isCasting: Boolean,
+    showCopyUrlAndCast: Boolean,
     onResumeClick: (Episode) -> Unit,
     onCopyUrl: () -> Unit,
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
-    playButtonModifier: Modifier
+    traktActions: LazyListScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    initialFocusModifier: Modifier = Modifier,
+    edgeGutterStart: Dp = 0.dp,
+    edgeGutterEnd: Dp = 0.dp
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        item { DetailActionButton(
-            label = if (hasProgress) {
-                stringResource(
-                    R.string.series_detail_resume,
-                    resumeEpisode.seasonNumber,
-                    resumeEpisode.episodeNumber,
-                    formatPositionMs(resumeEpisode.watchProgress)
-                )
-            } else {
-                stringResource(
-                    R.string.series_detail_play_episode,
-                    resumeEpisode.seasonNumber,
-                    resumeEpisode.episodeNumber
-                )
-            },
-            onClick = { onResumeClick(resumeEpisode) },
-            modifier = playButtonModifier,
-            primary = true
-        ) }
-        item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
-        item { DetailActionButton(
-            stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
-            onCast, enabled = !isCasting
-        ) }
-        item { SeriesDetailFavoriteAction(series = series, onToggleFavorite = onToggleFavorite) }
-    }
-}
-
-@Composable
-private fun SeriesDetailFavoriteAction(
-    series: Series,
-    onToggleFavorite: () -> Unit
-) {
-    DetailFavoriteButton(isFavorite = series.isFavorite, onToggle = onToggleFavorite)
-}
-
-@Composable
-fun SeasonChip(
-    season: Season,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    TvClickableSurface(
-        onClick = onClick,
-        modifier = Modifier.semantics { selected = isSelected },
-        shape = ClickableSurfaceDefaults.shape(shape = BrowseShapes.Control),
-        // Filled at rest, tonal when selected; a selected chip keeps its fill when focused and the ring carries focus.
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) AppColors.SelectedContainer else AppColors.ControlContainer,
-            contentColor = if (isSelected) AppColors.OnSelectedContainer else AppColors.TextPrimary,
-            focusedContainerColor = if (isSelected) AppColors.SelectedContainer else AppColors.SurfaceAccent,
-            focusedContentColor = if (isSelected) AppColors.OnSelectedContainer else AppColors.TextPrimary
-        ),
-        border = selectableFocusBorder(BrowseShapes.Control),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+    FocusSafeLazyRow(
+        modifier = modifier.focusRestorer(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        edgeGutterStart = edgeGutterStart,
+        edgeGutterEnd = edgeGutterEnd
     ) {
-        Text(
-            text = seasonDisplayName(season.name, season.seasonNumber),
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-        )
-    }
-}
-
-@Composable
-fun EpisodeItem(
-    episode: Episode,
-    fallbackImageUrl: String? = null,
-    onClick: () -> Unit,
-    onCopyUrl: () -> Unit,
-    onDownload: () -> Unit,
-    onCast: () -> Unit,
-    isCasting: Boolean
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TvClickableSurface(
-            onClick = onClick,
-            shape = ClickableSurfaceDefaults.shape(shape = BrowseShapes.Panel),
-            colors = ClickableSurfaceDefaults.colors(
-                containerColor = AppColors.SurfaceElevated,
-                focusedContainerColor = AppColors.SurfaceEmphasis
-            ),
-            border = selectableFocusBorder(BrowseShapes.Panel),
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-            modifier = Modifier.weight(1f)
-        ) {
-            EpisodeRowCard(
-                episode = episode,
-                fallbackImageUrl = fallbackImageUrl,
-                modifier = Modifier.fillMaxWidth()
+        if (resumeEpisode != null) {
+            item {
+                DetailActionButton(
+                    label = if (resumeEpisode.watchProgress > 5000L) {
+                        stringResource(
+                            R.string.series_detail_resume,
+                            resumeEpisode.seasonNumber,
+                            resumeEpisode.episodeNumber,
+                            formatPositionMs(resumeEpisode.watchProgress)
+                        )
+                    } else {
+                        stringResource(
+                            R.string.series_detail_play_episode,
+                            resumeEpisode.seasonNumber,
+                            resumeEpisode.episodeNumber
+                        )
+                    },
+                    onClick = { onResumeClick(resumeEpisode) },
+                    modifier = initialFocusModifier,
+                    primary = true
+                )
+            }
+            if (showCopyUrlAndCast) {
+                item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
+                item {
+                    DetailActionButton(
+                        stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
+                        onCast, enabled = !isCasting
+                    )
+                }
+            }
+        }
+        item {
+            DetailFavoriteButton(
+                isFavorite = series.isFavorite,
+                onToggle = onToggleFavorite,
+                modifier = if (resumeEpisode == null) initialFocusModifier else Modifier
             )
         }
-        Column(
-            modifier = Modifier.width(140.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            DetailActionButton(stringResource(R.string.download_button_label), onDownload,
-                modifier = Modifier.fillMaxWidth(), compact = true)
-            DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl,
-                modifier = Modifier.fillMaxWidth(), compact = true)
-            DetailActionButton(
-                stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
-                onCast, modifier = Modifier.fillMaxWidth(), enabled = !isCasting, compact = true)
-        }
+        traktActions()
     }
 }
 

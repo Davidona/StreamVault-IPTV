@@ -79,6 +79,23 @@ class PlayerTrackControllerAudioSelectionTest {
         assertThat(parameters.disabledTrackTypes).doesNotContain(C.TRACK_TYPE_TEXT)
     }
 
+    @Test
+    fun `picking an audio track keeps the stored subtitle preference`() {
+        controller.setVodTrackPreferences(
+            player,
+            VodTrackPreferences(
+                audio = VodTrackPreference(trackId = "audio-en"),
+                subtitle = VodTrackPreference(disabled = true)
+            )
+        )
+        controller.onTracksChanged(tracks)
+
+        controller.selectAudioTrack(player, "audio-fr")
+        controller.applyVodTrackPreferences(player)
+
+        assertThat(parameters.disabledTrackTypes).contains(C.TRACK_TYPE_TEXT)
+    }
+
     private fun audioGroup(id: String, language: String, label: String) = TrackGroup(
         id,
         Format.Builder()

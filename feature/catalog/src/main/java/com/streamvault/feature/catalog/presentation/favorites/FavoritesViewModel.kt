@@ -663,12 +663,13 @@ class FavoritesViewModel @Inject constructor(
                 val seriesById = series.associateBy { it.id }
 
                 orderedFavorites.mapIndexedNotNull { index, favorite ->
+                    val channelPosition: Int = index + 1
                     when (favorite.contentType) {
                         ContentType.LIVE -> channelsById[favorite.contentId]?.let { channel ->
                             FavoriteUiModel(
                                 favorite = favorite,
                                 title = channel.name,
-                                subtitle = appContext.getString(R.string.favorites_channel_position, index + 1),
+                                subtitle = appContext.getString(R.string.favorites_channel_position, channelPosition),
                                 lastWatchedAt = historyMap[Triple(favorite.contentType, favorite.contentId, channel.providerId)]?.lastWatchedAt ?: 0L,
                                 streamUrl = channel.streamUrl,
                                 providerId = channel.providerId,
