@@ -57,6 +57,7 @@ import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.model.VideoFormat
 import com.streamvault.player.stats.PlaybackBufferingTracker
 import com.streamvault.domain.repository.PlaybackCompatibilityRepository
+import com.streamvault.domain.util.rethrowIfCancellation
 import com.streamvault.player.audio.PlayerAudioFocusController
 import com.streamvault.player.playback.ActiveDecoderPolicy
 import com.streamvault.player.playback.AudioRendererRecoveryPolicy
@@ -88,6 +89,7 @@ import com.streamvault.player.playback.LiveRecoveryBudgetRefill
 import com.streamvault.player.playback.PlaybackErrorCategory
 import com.streamvault.player.playback.FfmpegAudioFallbackRequest
 import com.streamvault.player.playback.FfmpegExtensionSupport
+import com.streamvault.player.playback.shouldAttemptFfmpegAudioFallback
 import com.streamvault.player.playback.InitialBitratePolicy
 import com.streamvault.player.playback.PlaybackPreparationPlan
 import com.streamvault.player.playback.PlaybackRetryContext
@@ -320,10 +322,19 @@ class Media3PlayerEngine @Inject constructor(
     /** Media id already re-prepared as HLS after its source was unrecognized as a progressive file. */
     private var hlsFormatRetryMediaId: String? = null
     private val qualityNetworkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) = scheduleQualityPolicyRefresh()
-        override fun onLost(network: Network) = scheduleQualityPolicyRefresh()
-        override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) =
+        override fun onAvailable(network: Network) {
+            // Capabilities follow immediately; until then do not serve a stale value.
+            trackController.invalidateConnectionType()
             scheduleQualityPolicyRefresh()
+        }
+        override fun onLost(network: Network) {
+            trackController.onDefaultNetworkLost()
+            scheduleQualityPolicyRefresh()
+        }
+        override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+            trackController.onDefaultNetworkCapabilities(networkCapabilities)
+            scheduleQualityPolicyRefresh()
+        }
     }
     private var currentRetryContext: PlaybackRetryContext? = null
     private var playbackStarted = false
@@ -825,7 +836,12 @@ class Media3PlayerEngine @Inject constructor(
                 mergeExternalSubtitleMediaSource(mediaSource, activeSubtitle)
             }
             ?: mediaSource
-        player.setMediaSource(withSubtitleOffset(mediaSourceWithExternalSubtitle), /* resetPosition= */ false)
+        // Live renewals rejoin the live edge: the old window position may not exist in the new playlist.
+        val keepPosition = currentStreamPreservesPositionOnReprepare()
+        player.setMediaSource(
+            withSubtitleOffset(mediaSourceWithExternalSubtitle),
+            /* resetPosition= */ !keepPosition
+        )
         player.prepare()
 
         Log.i(
@@ -874,9 +890,27 @@ class Media3PlayerEngine @Inject constructor(
             exoPlayer?.playWhenReady = true
             val deferredRetry = deferredSourceRetryAction
             deferredSourceRetryAction = null
+            val streamForRestart = lastStreamInfo
             if (deferredRetry != null && exoPlayer?.playbackState == Player.STATE_IDLE) {
                 // pause() cancelled a pending source retry after an error left the player IDLE.
                 deferredRetry()
+            } else if (
+                streamForRestart != null &&
+                shouldRestartAfterFatalError(
+                    playerHasError = exoPlayer?.playerError != null,
+                    engineStateIsError = _playbackState.value == PlaybackState.ERROR,
+                    playerIdle = exoPlayer?.playbackState == Player.STATE_IDLE,
+                    retryPending = retryJob?.isActive == true
+                )
+            ) {
+                // Fatal error left ExoPlayer IDLE; setting playWhenReady alone would do nothing.
+                Log.i(TAG, "play after fatal error: re-preparing")
+                prepareInternal(
+                    streamInfo = streamForRestart,
+                    preserveRetryState = false,
+                    seekPositionMs = null,
+                    autoPlay = true
+                )
             }
             syncTimeshiftState()
         } else {
@@ -1423,6 +1457,11 @@ class Media3PlayerEngine @Inject constructor(
         val player = exoPlayer ?: return
         val streamInfo = lastStreamInfo ?: return
         val retryPolicy = currentRetryPolicy ?: return
+        if (isCurrentStreamLive()) {
+            // Merging a subtitle source re-prepares, which reconnects the live stream and jumps to the live edge.
+            Log.w(TAG, "addExternalSubtitle ignored on live playback")
+            return
+        }
         val transition = buildExternalSubtitlePlaybackTransition(
             currentPositionMs = player.currentPosition,
             playWhenReady = player.playWhenReady
@@ -1454,8 +1493,15 @@ class Media3PlayerEngine @Inject constructor(
             trackId = subtitleConfig.id ?: return,
             mediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
         )
+        val merged = try {
+            mergeExternalSubtitleMediaSource(mainMediaSource, externalSubtitle, rethrowFailure = true)
+        } catch (e: Exception) {
+            e.rethrowIfCancellation()
+            // Unsupported/invalid subtitle: keep playing the current source untouched.
+            Log.w(TAG, "addExternalSubtitle dropped: ${PlaybackLogSanitizer.sanitizeMessage(e.message)}")
+            return
+        }
         activeExternalSubtitle = externalSubtitle
-        val merged = mergeExternalSubtitleMediaSource(mainMediaSource, externalSubtitle)
 
         player.trackSelectionParameters = player.trackSelectionParameters.withExternalSubtitleEnabled()
         trackController.requestExternalSubtitleAutoSelect(resolvedSubtitleSource)
@@ -1471,6 +1517,23 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     private fun mergeExternalSubtitleMediaSource(
+        mainMediaSource: androidx.media3.exoplayer.source.MediaSource,
+        subtitle: ActiveExternalSubtitle,
+        rethrowFailure: Boolean = false
+    ): androidx.media3.exoplayer.source.MediaSource {
+        return try {
+            buildMergedExternalSubtitleSource(mainMediaSource, subtitle)
+        } catch (e: Exception) {
+            e.rethrowIfCancellation()
+            if (rethrowFailure) throw e
+            // Subtitle-only failure must not fail the main source: drop the subtitle.
+            Log.w(TAG, "external-subtitle dropped: ${PlaybackLogSanitizer.sanitizeMessage(e.message)}")
+            activeExternalSubtitle = null
+            mainMediaSource
+        }
+    }
+
+    private fun buildMergedExternalSubtitleSource(
         mainMediaSource: androidx.media3.exoplayer.source.MediaSource,
         subtitle: ActiveExternalSubtitle
     ): androidx.media3.exoplayer.source.MediaSource {
@@ -2037,6 +2100,8 @@ class Media3PlayerEngine @Inject constructor(
         if (!qualityNetworkCallbackRegistered) return
         runCatching { manager.unregisterNetworkCallback(qualityNetworkCallback) }
         qualityNetworkCallbackRegistered = false
+        // No longer kept current by the callback.
+        trackController.invalidateConnectionType()
     }
 
     private fun scheduleQualityPolicyRefresh() {
@@ -3514,7 +3579,12 @@ class Media3PlayerEngine @Inject constructor(
             )
             return false
         }
-        val fallbackMode = audioDecoderPreferencePolicy.onDecoderInitFailure(requestedAudioDecoderMode, mediaId)
+        // Decide without consuming the per-media fallback budget; it is consumed below only once the
+        // re-prepare is actually going to start.
+        val fallbackMode = DecoderMode.SOFTWARE.takeIf {
+            requestedAudioDecoderMode == DecoderMode.AUTO &&
+                audioDecoderPreferencePolicy.preferredMode(requestedAudioDecoderMode, mediaId) != DecoderMode.SOFTWARE
+        }
         if (
             !shouldAttemptFfmpegAudioFallback(
                 FfmpegAudioFallbackRequest(
@@ -3527,6 +3597,7 @@ class Media3PlayerEngine @Inject constructor(
         ) {
             return false
         }
+        audioDecoderPreferencePolicy.onDecoderInitFailure(requestedAudioDecoderMode, mediaId)
         compatibilityDecisionSource = "FFMPEG_RETRY:$trigger"
         pendingLearnedAudioFallback = PendingLearnedAudioFallback(
             mediaId = mediaId,
@@ -3652,13 +3723,6 @@ class Media3PlayerEngine @Inject constructor(
                 playbackStarted = { playbackStarted() }
             )
         )
-    }
-
-    private fun shouldAttemptFfmpegAudioFallback(request: FfmpegAudioFallbackRequest): Boolean {
-        if (request.requestedMode != DecoderMode.AUTO) return false
-        if (!request.extensionAvailable) return false
-        if (request.fallbackMode != DecoderMode.SOFTWARE) return false
-        return request.supportedMimeTypes.isNotEmpty()
     }
 
     private fun forceAmbiguousDecoderSoftwareFallback(
@@ -3938,3 +4002,15 @@ class Media3PlayerEngine @Inject constructor(
             .take(600)
     }
 }
+
+/**
+ * Whether play() must re-prepare because playback stopped on a fatal error. ExoPlayer reports
+ * STATE_IDLE right after onPlayerError, which overwrites ERROR in the engine state, so the player's
+ * retained error is the reliable signal; a pending source retry restarts playback by itself.
+ */
+internal fun shouldRestartAfterFatalError(
+    playerHasError: Boolean,
+    engineStateIsError: Boolean,
+    playerIdle: Boolean,
+    retryPending: Boolean
+): Boolean = playerIdle && !retryPending && (playerHasError || engineStateIsError)

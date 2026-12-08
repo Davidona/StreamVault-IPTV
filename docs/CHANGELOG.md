@@ -235,6 +235,15 @@ All notable product changes are recorded in this document.
 - Subtitle downloads from OpenSubtitles are capped at 10 MB, so a wrong or huge file can no longer fill storage.
 - One malformed item in a Stremio add-on catalog, meta or stream list no longer makes the whole list fail; the bad item is skipped and fields like genres or cast are read even when sent in another shape.
 - Stremio account errors in an unexpected format are now reported as account errors, and waiting for link approval keeps working. Stremio account and streaming-server requests share the app's network connection pool.
+- When the FFmpeg audio decoder is used as a fallback, the retry allowance for that stream is only used up if playback is actually restarted.
+- Scrubbing a video past a spot with no picture no longer opens a new provider connection for every preview step, which could trip one-connection accounts.
+- A multicast (RTP) channel that fails to join its group no longer leaves a network socket and the multicast lock held.
+- Choosing a track or quality no longer asks the system for the network type each time; the player keeps it up to date in the background, which avoids small stalls while navigating.
+- Reading a live stream no longer checks the debug-log setting on every read.
+- When a live stream link is renewed, playback rejoins the live edge instead of trying to keep an old position that may no longer exist.
+- Adding an external subtitle during live TV no longer reconnects the stream, and a subtitle that cannot be loaded is dropped instead of stopping playback.
+- A full disk during timeshift recording now closes and removes the unfinished chunk file instead of leaving it open.
+- Pressing Play after playback stopped with an error now starts the stream again instead of doing nothing.
 
 ## [1.2.8] Quick-fix
 

@@ -136,6 +136,38 @@ class Media3PlayerEngineFocusAndSessionTest {
         assertThat(player.playbackState).isNotEqualTo(Player.STATE_IDLE)
     }
 
+    @Suppress("UNCHECKED_CAST")
+    private fun playbackStateFlow() = Media3PlayerEngine::class.java.getDeclaredField("_playbackState")
+        .apply { isAccessible = true }.get(engine) as MutableStateFlow<PlaybackState>
+
+    @Test
+    fun `play after a fatal error re-prepares the idle player`() {
+        prepareInternal(autoPlay = true)
+        val player = exo()
+        player.stop()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertThat(player.playbackState).isEqualTo(Player.STATE_IDLE)
+        playbackStateFlow().value = PlaybackState.ERROR
+
+        engine.play()
+
+        assertThat(exo().playbackState).isNotEqualTo(Player.STATE_IDLE)
+        assertThat(exo().playWhenReady).isTrue()
+    }
+
+    @Test
+    fun `play while idle without an error does not re-prepare`() {
+        prepareInternal(autoPlay = true)
+        val player = exo()
+        player.stop()
+        shadowOf(Looper.getMainLooper()).idle()
+        playbackStateFlow().value = PlaybackState.IDLE
+
+        engine.play()
+
+        assertThat(exo().playbackState).isEqualTo(Player.STATE_IDLE)
+    }
+
     private object NoOpPlaybackCompatibilityRepository : PlaybackCompatibilityRepository {
         override suspend fun getKnownBadRecords(
             deviceFingerprint: String,

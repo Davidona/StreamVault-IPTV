@@ -651,8 +651,34 @@ class PlayerTrackController(
         return null
     }
 
-    /** The connection class the quality policy is resolved against. */
+    @Volatile
+    private var cachedConnectionType: PlaybackConnectionType? = null
+
+    /**
+     * The connection class the quality policy is resolved against. Served from a cache kept current by the
+     * engine's default-network callback; only the first read (or one after [invalidateConnectionType])
+     * performs the synchronous ConnectivityManager Binder calls.
+     */
     fun currentPlaybackConnectionType(): PlaybackConnectionType {
+        cachedConnectionType?.let { return it }
+        return queryPlaybackConnectionType().also { cachedConnectionType = it }
+    }
+
+    /** Called from the default-network callback with the capabilities it was handed (no Binder call). */
+    fun onDefaultNetworkCapabilities(capabilities: NetworkCapabilities?) {
+        cachedConnectionType = classifyConnectionType(hasNetwork = capabilities != null, capabilities = capabilities)
+    }
+
+    fun onDefaultNetworkLost() {
+        cachedConnectionType = PlaybackConnectionType.OFFLINE
+    }
+
+    /** Forget the cached value (callback unregistered or state unknown); the next read queries once. */
+    fun invalidateConnectionType() {
+        cachedConnectionType = null
+    }
+
+    private fun queryPlaybackConnectionType(): PlaybackConnectionType {
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val network = connectivityManager?.activeNetwork
         val capabilities = if (connectivityManager != null && network != null) {
@@ -660,12 +686,17 @@ class PlayerTrackController(
         } else {
             null
         }
-        return when {
-            capabilities == null && network == null -> PlaybackConnectionType.OFFLINE
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> PlaybackConnectionType.ETHERNET
-            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> PlaybackConnectionType.WIFI
-            else -> PlaybackConnectionType.UNCLASSIFIED
-        }
+        return classifyConnectionType(hasNetwork = network != null, capabilities = capabilities)
+    }
+
+    private fun classifyConnectionType(
+        hasNetwork: Boolean,
+        capabilities: NetworkCapabilities?
+    ): PlaybackConnectionType = when {
+        capabilities == null && !hasNetwork -> PlaybackConnectionType.OFFLINE
+        capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> PlaybackConnectionType.ETHERNET
+        capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> PlaybackConnectionType.WIFI
+        else -> PlaybackConnectionType.UNCLASSIFIED
     }
 
     private fun resolveQualityPolicy(

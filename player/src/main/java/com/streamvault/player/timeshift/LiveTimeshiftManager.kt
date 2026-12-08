@@ -921,8 +921,14 @@ internal class DefaultLiveTimeshiftManager internal constructor(
 
         private fun finalizeChunk(active: ActiveProgressiveChunk) {
             val output = active.output ?: return  // never written — nothing to finalize
-            output.flush()
-            output.close()
+            try {
+                output.flush()
+                output.close()
+            } catch (error: IOException) {
+                // A buffered stream often reports ENOSPC only on flush: drop the chunk without leaking it.
+                active.abort()
+                throw error
+            }
             val endedAtMs = monotonicClockMs()
             val chunk = ProgressiveChunk(
                 id = active.id,
@@ -937,15 +943,6 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             updateWindow(window.retainedDurationMs)
         }
 
-        private fun ActiveProgressiveChunk.write(buffer: ByteArray, read: Int) {
-            val out = output ?: run {
-                val created = if (file != null) file.outputStream().buffered() else ByteArrayOutputStream()
-                output = created
-                created
-            }
-            out.write(buffer, 0, read)
-            bytesWritten += read
-        }
     }
 
     private class HlsSegmentItem(
@@ -1357,14 +1354,6 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             )
     }
 
-    private class ActiveProgressiveChunk(
-        val id: Long,
-        val startedAtMs: Long,
-        val file: File?,
-        var output: java.io.OutputStream? = null,
-        var bytesWritten: Long = 0L
-    )
-
     private class DashSegmentItem(
         id: Long,
         val remoteUrl: String,
@@ -1550,5 +1539,41 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private const val MIN_FREE_DISK_BYTES = 200L * 1024 * 1024  // 200 MB
         private const val FREE_SPACE_CHECK_INTERVAL_MS = 1_000L
         private const val MAX_REMEMBERED_DASH_SEGMENTS = 4_096
+    }
+}
+
+/** The chunk currently being captured; a failed write abandons it so no stream or partial file leaks. */
+internal class ActiveProgressiveChunk(
+    val id: Long,
+    val startedAtMs: Long,
+    val file: File?,
+    var output: java.io.OutputStream? = null,
+    var bytesWritten: Long = 0L
+) {
+    @Throws(IOException::class)
+    fun write(buffer: ByteArray, read: Int) {
+        try {
+            val out = output ?: run {
+                val target = file
+                val created = if (target != null) target.outputStream().buffered() else ByteArrayOutputStream()
+                output = created
+                created
+            }
+            out.write(buffer, 0, read)
+            bytesWritten += read
+        } catch (error: IOException) {
+            // e.g. ENOSPC: close the stream and drop the partial chunk before the capture loop exits or retries.
+            abort()
+            throw error
+        }
+    }
+
+    /** Closes the stream (ignoring close errors) and discards the partial chunk. */
+    fun abort() {
+        val out = output
+        output = null
+        bytesWritten = 0L
+        if (out != null) runCatching { out.close() }
+        file?.let { f -> runCatching { f.delete() } }
     }
 }

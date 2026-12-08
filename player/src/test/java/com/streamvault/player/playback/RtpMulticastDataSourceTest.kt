@@ -46,6 +46,37 @@ class RtpMulticastDataSourceTest {
     }
 
     @Test
+    fun `open closes the socket and releases the lock when joinGroup throws`() {
+        var socketClosed = 0
+        var lockReleased = 0
+        val source = RtpMulticastDataSource(
+            acquireMulticastLock = { { lockReleased++ } },
+            multicastSocketFactory = {
+                object : java.net.MulticastSocket(null as java.net.SocketAddress?) {
+                    @Suppress("OVERRIDE_DEPRECATION")
+                    override fun joinGroup(mcastaddr: java.net.InetAddress?) {
+                        throw java.io.IOException("join failed")
+                    }
+
+                    override fun close() {
+                        socketClosed++
+                        super.close()
+                    }
+                }
+            }
+        )
+
+        val failure = runCatching { source.open(DataSpec(Uri.parse("udp://@239.1.1.1:5000"))) }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(java.io.IOException::class.java)
+        assertThat(socketClosed).isEqualTo(1)
+        assertThat(lockReleased).isEqualTo(1)
+        source.close() // idempotent
+        assertThat(socketClosed).isEqualTo(1)
+        assertThat(lockReleased).isEqualTo(1)
+    }
+
+    @Test
     fun `routing sends udp and rtp uris to the datagram source`() {
         val upstream = RecordingDataSource()
         val rtp = RecordingDataSource()

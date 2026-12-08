@@ -16,11 +16,16 @@ internal data class FfmpegAudioFallbackRequest(
     val fallbackMode: DecoderMode?
 )
 
-@Suppress("UNUSED_PARAMETER")
+/**
+ * Single source of truth for the FFmpeg audio fallback decision. A positive answer makes the engine
+ * re-prepare the stream, which reconnects to the provider; that is accepted for audio-codec failures
+ * because the alternative is playback without audio.
+ */
 internal fun shouldAttemptFfmpegAudioFallback(request: FfmpegAudioFallbackRequest): Boolean {
-    // FFmpeg audio is exposed through Media3's platform-first extension renderer
-    // chain. Retrying into software mode would reopen the provider URL.
-    return false
+    if (request.requestedMode != DecoderMode.AUTO) return false
+    if (!request.extensionAvailable) return false
+    if (request.fallbackMode != DecoderMode.SOFTWARE) return false
+    return request.supportedMimeTypes.isNotEmpty()
 }
 
 @UnstableApi
