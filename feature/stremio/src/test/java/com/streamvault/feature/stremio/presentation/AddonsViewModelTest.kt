@@ -18,6 +18,7 @@ import com.streamvault.domain.model.stremio.StremioSubtitle
 import com.streamvault.domain.repository.StremioAddonRepository
 import com.streamvault.domain.repository.StremioPlaybackHistoryRepository
 import com.streamvault.feature.stremio.R
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -197,6 +198,36 @@ class AddonsViewModelTest {
         assertThat(repository.lastCatalogToggle).isEqualTo(Triple(7L, "movie:top", false))
     }
 
+    @Test
+    fun `back to back catalog toggles on one addon are both applied in order`() = runTest(dispatcher) {
+        val repository = FakeStremioAddonRepository()
+        repository.addons.value = listOf(addon(id = 7L, name = "Cinemeta"))
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        val entry = viewModel.state.value.addons.single()
+        val gate = CompletableDeferred<Unit>()
+        repository.catalogGate = gate
+
+        viewModel.setCatalogEnabled(entry, "movie:top", enabled = false)
+        advanceUntilIdle()
+        viewModel.setCatalogEnabled(entry, "series:top", enabled = false)
+        advanceUntilIdle()
+
+        // The first save is still running: the second is queued, not dropped, and the add-on stays busy.
+        assertThat(repository.catalogToggles).containsExactly(Triple(7L, "movie:top", false))
+        assertThat(viewModel.state.value.busyAddonIds).containsExactly(7L)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertThat(repository.catalogToggles).containsExactly(
+            Triple(7L, "movie:top", false),
+            Triple(7L, "series:top", false)
+        ).inOrder()
+        assertThat(viewModel.state.value.busyAddonIds).isEmpty()
+        assertThat(viewModel.state.value.errorMessage).isNull()
+    }
+
     private fun addon(id: Long, name: String): StremioAddon = StremioAddon(
         id = id,
         installUrl = "https://example.test/$id/manifest.json",
@@ -252,6 +283,8 @@ private class FakeStremioAddonRepository : StremioAddonRepository {
     var lastEnabled: Pair<Long, Boolean>? = null
     var lastMove: Pair<Long, Int>? = null
     var lastCatalogToggle: Triple<Long, String, Boolean>? = null
+    val catalogToggles = mutableListOf<Triple<Long, String, Boolean>>()
+    var catalogGate: CompletableDeferred<Unit>? = null
 
     override fun observeAddons(): Flow<List<StremioAddon>> = addons
 
@@ -314,6 +347,8 @@ private class FakeStremioAddonRepository : StremioAddonRepository {
         enabled: Boolean
     ): Result<Unit> {
         lastCatalogToggle = Triple(addonId, catalogKey, enabled)
+        catalogToggles += Triple(addonId, catalogKey, enabled)
+        catalogGate?.await()
         return Result.success(Unit)
     }
 }

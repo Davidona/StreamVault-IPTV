@@ -185,6 +185,22 @@ class StremioAddonRepositoryImpl @Inject constructor(
             return Result.error("This addon is already installed")
         }
         val now = System.currentTimeMillis()
+        // The same add-on (manifest id) reached through another URL, such as a reconfigured variant,
+        // replaces the installed row instead of installing twice; order and switches are kept.
+        dao.getByManifestId(snapshot.manifest.id)?.let { existing ->
+            dao.replaceInstall(
+                id = existing.id,
+                installUrl = snapshot.manifestUrl,
+                manifestId = snapshot.manifest.id,
+                name = snapshot.manifest.name,
+                version = snapshot.manifest.version,
+                manifestJson = snapshot.manifestJson,
+                updatedAt = now,
+                manifestRefreshedAt = now
+            )
+            val replaced = dao.getById(existing.id) ?: return Result.error("Addon disappeared during install")
+            return Result.success(replaced.toDomain())
+        }
         val entity = StremioAddonEntity(
             installUrl = snapshot.manifestUrl,
             manifestId = snapshot.manifest.id,
@@ -238,16 +254,7 @@ class StremioAddonRepositoryImpl @Inject constructor(
 
     override suspend fun moveAddon(id: Long, offset: Int): Result<Unit> {
         if (offset == 0) return Result.success(Unit)
-        val addons = dao.getAll()
-        val index = addons.indexOfFirst { it.id == id }
-        if (index < 0) return Result.error("Addon is not installed")
-        val target = (index + offset).coerceIn(0, addons.lastIndex)
-        if (target == index) return Result.success(Unit)
-        val reordered = addons.toMutableList().apply { add(target, removeAt(index)) }
-        dao.applyOrder(
-            reordered.mapIndexed { position, addon -> addon.id to position },
-            System.currentTimeMillis()
-        )
+        if (!dao.moveAddon(id, offset, System.currentTimeMillis())) return Result.error("Addon is not installed")
         return Result.success(Unit)
     }
 
@@ -256,14 +263,9 @@ class StremioAddonRepositoryImpl @Inject constructor(
         catalogKey: String,
         enabled: Boolean
     ): Result<Unit> {
-        val entity = dao.getById(addonId) ?: return Result.error("Addon is not installed")
-        val settings = StremioCatalogSettingsCodec.decode(entity.catalogSettingsJson).toMutableMap()
-        settings[catalogKey] = enabled
-        dao.setCatalogSettings(
-            addonId,
-            StremioCatalogSettingsCodec.encode(settings),
-            System.currentTimeMillis()
-        )
+        if (!dao.setCatalogEnabled(addonId, catalogKey, enabled, System.currentTimeMillis())) {
+            return Result.error("Addon is not installed")
+        }
         return Result.success(Unit)
     }
 }

@@ -6073,11 +6073,25 @@ class BackupManagerImpl @Inject constructor(
         val skippedSections = mutableListOf<String>()
         val unresolvedReferences = mutableListOf<String>()
 
+        var deviceHadActiveProvider = false
+        var applyBackupActiveProvider = false
+        var restoredActiveProviderId: Long? = null
+
         transactionRunner.inTransaction {
             if (importProviders) {
                 backupData.providers?.let { providers ->
                     // Read inside the transaction so a restore that committed earlier is visible.
                     storedProviders = loadStoredProviders()
+                    // SET-30: the backup's active provider only wins when the user imported preferences
+                    // and did not ask to keep existing data. A device with no active provider (fresh
+                    // install) still adopts it, otherwise the restore would leave nothing selected.
+                    deviceHadActiveProvider = storedProviders.any { it.isActive }
+                    applyBackupActiveProvider = shouldApplyBackupActiveProvider(
+                        importPreferences = plan.importPreferences,
+                        conflictStrategy = plan.conflictStrategy,
+                        deviceHadActiveProvider = deviceHadActiveProvider
+                    )
+                    val keepDeviceActiveFlags = deviceHadActiveProvider && !applyBackupActiveProvider
                     providers.forEach { provider ->
                         val existing = storedProviders
                             .filter { it.type == provider.type }
@@ -6120,7 +6134,10 @@ class BackupManagerImpl @Inject constructor(
                             stalkerTransportOrigin = "",
                             stalkerTlsSpkiSha256 = "",
                             stalkerTransportConsentAt = 0L,
-                            isActive = if (
+                            isActive = if (keepDeviceActiveFlags) {
+                                // Never let a backup flag flip the device's current active selection.
+                                existing?.isActive ?: false
+                            } else if (
                                 provider.type == ProviderType.STALKER_PORTAL &&
                                 provider.serverUrl.startsWith("http://", ignoreCase = true)
                             ) {
@@ -6151,19 +6168,22 @@ class BackupManagerImpl @Inject constructor(
                         }
                     }
                     storedProviders = loadStoredProviders()
-                    backupData.preferences
-                        ?.get("lastActiveProviderId")
-                        ?.toLongOrNull()
-                        ?.let { backupProviderId ->
-                            resolveProviderIdMap(storedProviders, providers)[backupProviderId]
-                        }
-                        ?.let { resolvedProviderId ->
-                            providerDao.setActive(resolvedProviderId)
-                        }
+                    if (applyBackupActiveProvider) {
+                        backupData.preferences
+                            ?.get("lastActiveProviderId")
+                            ?.toLongOrNull()
+                            ?.let { backupProviderId ->
+                                resolveProviderIdMap(storedProviders, providers)[backupProviderId]
+                            }
+                            ?.let { resolvedProviderId ->
+                                providerDao.setActive(resolvedProviderId)
+                                restoredActiveProviderId = resolvedProviderId
+                            }
+                    }
                     backupData.combinedM3uProfiles?.let { profiles ->
                         unresolvedReferences += restoreCombinedM3uProfiles(
                             profiles = profiles,
-                            activeLiveSource = backupData.activeLiveSource,
+                            activeLiveSource = backupData.activeLiveSource.takeIf { applyBackupActiveProvider },
                             storedProviders = storedProviders,
                             conflictStrategy = plan.conflictStrategy
                         )
@@ -6293,6 +6313,16 @@ class BackupManagerImpl @Inject constructor(
                 } ?: run { skippedSections += BACKUP_SECTION_STREMIO_ADDONS }
             } else {
                 skippedSections += BACKUP_SECTION_STREMIO_ADDONS
+            }
+        }
+
+        // Keep the last-active id and Live TV source in step with the DAO flag, as activateProviderState
+        // does elsewhere. DataStore is not transactional, so this runs once the Room commit succeeded.
+        restoredActiveProviderId?.let { activeId ->
+            preferencesRepository.setLastActiveProviderId(activeId)
+            val restoredCombinedSource = backupData.combinedM3uProfiles != null && backupData.activeLiveSource != null
+            if (!restoredCombinedSource) {
+                preferencesRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(activeId))
             }
         }
 
@@ -8233,3 +8263,15 @@ private fun hasUnknownEnumValue(item: Any?, element: JsonElement?, depth: Int): 
     }
     return false
 }
+
+/**
+ * SET-30: whether a restore may switch the device's active provider to the backup's. Requires the
+ * preferences section to be imported and a non-"keep existing" strategy; a device that has no active
+ * provider at all (fresh install) always adopts the backup's so it is not left with nothing selected.
+ */
+internal fun shouldApplyBackupActiveProvider(
+    importPreferences: Boolean,
+    conflictStrategy: BackupConflictStrategy,
+    deviceHadActiveProvider: Boolean
+): Boolean = !deviceHadActiveProvider ||
+    (importPreferences && conflictStrategy != BackupConflictStrategy.KEEP_EXISTING)

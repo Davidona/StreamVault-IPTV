@@ -31,6 +31,7 @@ class StremioAccountServiceTest {
     private var cloud=JsonArray()
     private var collection=JsonArray()
     private var uploadFailure=false
+    private var readFailure=false
     private var privateMode=false
     private var accountId="account-one"
     private val uploaded=mutableListOf<JsonObject>()
@@ -62,7 +63,7 @@ class StremioAccountServiceTest {
             override fun dispatch(request:RecordedRequest):MockResponse {
                 return when(request.requestUrl!!.encodedPath.substringAfterLast('/')) {
                     "create" -> ok(jsonObject("code" to "device-code","link" to "https://link.stremio.com/?code=device-code"))
-                    "read" -> ok(jsonObject("authKey" to "transfer-token"))
+                    "read" -> if(readFailure) MockResponse().setResponseCode(503) else ok(jsonObject("authKey" to "transfer-token"))
                     "loginWithToken" -> ok(jsonObject("authKey" to "own-token","user" to jsonObject("_id" to accountId,"email" to "fixture@example.test")))
                     "addonCollectionGet" -> ok(jsonObject("addons" to collection))
                     "datastoreGet" -> ok(cloud)
@@ -168,6 +169,23 @@ class StremioAccountServiceTest {
         assertTrue(service.sync())
         verify(histories, atMost(5)).observeHistory()
         assertEquals(110,history.value.size)
+    }
+    @Test fun libraryOverFiveThousandItemsStillSyncs()=runBlocking {
+        session()
+        repeat(5_200) { i -> cloud.add(jsonObject("_id" to "tt${i+1}","type" to "movie","name" to "Movie")) }
+        assertTrue(service.sync())
+        assertNull(service.state.value.error)
+        assertEquals(5_200,history.value.size)
+        assertEquals(now,store.value.number("lastSyncAt"))
+    }
+    @Test fun pollLinkReportsFailureSoTheCallerCanBackOff()=runBlocking {
+        service.beginLink()
+        readFailure=true
+        assertFalse(service.pollLink())
+        assertEquals(StremioAccountError.SIGN_IN,service.state.value.error)
+        readFailure=false
+        assertTrue(service.pollLink())
+        assertTrue(service.state.value.connected)
     }
     @Test fun localProgressUploadPreservesUnknownCloudFields()=runBlocking {
         val remote=cloudMovie();cloud.add(remote)

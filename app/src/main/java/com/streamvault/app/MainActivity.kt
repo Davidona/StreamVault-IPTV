@@ -37,6 +37,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,6 +90,8 @@ import com.streamvault.app.navigation.playerNavigationRequest
 import com.streamvault.app.settings.AppSettingsBackupFileAdapter
 import com.streamvault.app.settings.AppSettingsPlatformHost
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.util.rethrowIfCancellation
+import kotlinx.coroutines.delay
 import com.streamvault.feature.settings.api.SettingsPlatformHost
 import com.streamvault.feature.settings.api.SettingsRecordingPlaybackRequest
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
@@ -102,6 +105,11 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         const val EXTRA_EXTERNAL_ROUTE = "com.streamvault.app.extra.EXTERNAL_ROUTE"
         private const val MAX_PIP_ASPECT_RATIO = 2.39f
         private const val MIN_PIP_ASPECT_RATIO = 1f / MAX_PIP_ASPECT_RATIO
+
+        // Process-level cache of the last loaded values so activity recreation (rotation, locale or
+        // theme config change) renders the right language/theme on its very first frame.
+        @Volatile private var cachedStartupLanguage: String? = null
+        @Volatile private var cachedStartupTheme: AppTheme? = null
     }
 
     private data class PlayerPictureInPictureState(
@@ -184,6 +192,13 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     private var playerPictureInPictureState = PlayerPictureInPictureState()
 
+    private val startupLanguage = MutableStateFlow(cachedStartupLanguage)
+    private val startupTheme = MutableStateFlow(cachedStartupTheme)
+    private val startupTimedOut = MutableStateFlow(false)
+
+    // Set from a SideEffect once the composition has applied the loaded language and theme.
+    @Volatile private var startupUiComposed = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (BuildConfig.DEBUG) {
             StrictMode.setThreadPolicy(
@@ -208,10 +223,24 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             // can freely rotate, but TV UI is designed for landscape only.
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         }
+        holdFirstDrawUntilStartupPreferencesApplied()
+        loadStartupPreferences()
         setContent {
-            val appLanguage by preferencesRepository.appLanguage.collectAsState(initial = "system")
+            val loadedLanguage by startupLanguage.collectAsState()
+            val loadedTheme by startupTheme.collectAsState()
+            val startupTimedOutState by startupTimedOut.collectAsState()
+            val startupReady = isStartupReady(
+                languageLoaded = loadedLanguage != null,
+                themeLoaded = loadedTheme != null,
+                timedOut = startupTimedOutState
+            )
+            SideEffect { if (startupReady) startupUiComposed = true }
+            // Nothing is drawn before the saved language and theme are known (the first draw is
+            // held too), so the UI never flashes in the system language or the default theme.
+            if (!startupReady) return@setContent
+            val appLanguage by preferencesRepository.appLanguage.collectAsState(initial = loadedLanguage ?: "system")
             val appTimeFormat by preferencesRepository.appTimeFormat.collectAsState(initial = com.streamvault.domain.model.AppTimeFormat.SYSTEM)
-            val appTheme by preferencesRepository.appTheme.collectAsState(initial = AppTheme.DEFAULT)
+            val appTheme by preferencesRepository.appTheme.collectAsState(initial = loadedTheme ?: AppTheme.DEFAULT)
             val databaseStartupState by databaseStartupCoordinator.state.collectAsState()
             val currentContext = LocalContext.current
             
@@ -301,6 +330,45 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             }
         }
         databaseStartupCoordinator.start()
+    }
+
+    /** Keeps the system starting window up until the first frame has the saved language and theme. */
+    private fun holdFirstDrawUntilStartupPreferencesApplied() {
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!startupUiComposed) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
+    }
+
+    private fun loadStartupPreferences() {
+        lifecycleScope.launch {
+            try {
+                preferencesRepository.appLanguage.collect { language ->
+                    cachedStartupLanguage = language
+                    startupLanguage.value = language
+                }
+            } catch (e: Exception) {
+                e.rethrowIfCancellation() // a failed read falls back to the timeout below
+            }
+        }
+        lifecycleScope.launch {
+            try {
+                preferencesRepository.appTheme.collect { theme ->
+                    cachedStartupTheme = theme
+                    startupTheme.value = theme
+                }
+            } catch (e: Exception) {
+                e.rethrowIfCancellation()
+            }
+        }
+        lifecycleScope.launch {
+            delay(STARTUP_PREFERENCES_TIMEOUT_MS)
+            startupTimedOut.value = true
+        }
     }
 
     override fun onResume() {

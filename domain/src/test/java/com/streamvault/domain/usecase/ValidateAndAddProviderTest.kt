@@ -433,6 +433,46 @@ class ValidateAndAddProviderTest {
     }
 
     @Test
+    fun stalker_get_php_export_with_malformed_nested_escape_does_not_throw() = runTest {
+        val link = "http://h.example:8080/get.php?username=u" +
+            "&password=live.php%3Fmac%3D00:1A:79:12:34:56%26stream%3D1%26extension%3Dts%26p%3Dx%2525zz" +
+            "&type=m3u_plus"
+        val repository = FakeProviderRepository()
+        val useCase = ValidateAndAddProvider(
+            providerSetupInputValidator = FakeProviderSetupInputValidator(
+                m3uResult = Result.success(
+                    ValidatedM3uProviderInput(url = link, name = "Imported", httpUserAgent = "", httpHeaders = "")
+                )
+            ),
+            providerRepository = repository
+        )
+
+        val result = useCase.addM3u(M3uProviderSetupCommand(url = link, name = "Imported"))
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.lastStalkerCall?.macAddress).isEqualTo("00:1A:79:12:34:56")
+    }
+
+    @Test
+    fun xtream_playlist_url_with_malformed_percent_escape_in_password_does_not_throw() = runTest {
+        val link = "http://h.example:8080/get.php?username=u&password=x%25zz&type=m3u_plus"
+        val repository = FakeProviderRepository()
+        val useCase = ValidateAndAddProvider(
+            providerSetupInputValidator = FakeProviderSetupInputValidator(
+                m3uResult = Result.success(
+                    ValidatedM3uProviderInput(url = link, name = "Imported", httpUserAgent = "", httpHeaders = "")
+                )
+            ),
+            providerRepository = repository
+        )
+
+        val result = useCase.addM3u(M3uProviderSetupCommand(url = link, name = "Imported"))
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.lastXtreamCall?.password).isEqualTo("x%zz")
+    }
+
+    @Test
     fun xtream_playlist_url_decodes_percent_encoded_plus() = runTest {
         val link = "http://h.example/get.php?username=u&password=ab%2B12&type=m3u"
         val repository = FakeProviderRepository()

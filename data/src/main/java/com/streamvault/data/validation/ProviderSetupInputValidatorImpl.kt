@@ -79,7 +79,7 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         httpUserAgent: String,
         httpHeaders: String
     ): Result<ValidatedM3uProviderInput> {
-        val normalizedUrl = ProviderInputSanitizer.normalizeUrl(url)
+        val normalizedUrl = withSchemeForProviderLink(ProviderInputSanitizer.normalizeUrl(url))
         val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
         val normalizedHttpUserAgent = ProviderInputSanitizer.normalizeHttpUserAgent(httpUserAgent)
         val normalizedHttpHeaders = ProviderInputSanitizer.normalizeHttpHeaders(httpHeaders)
@@ -287,21 +287,63 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         name: String,
         allowBlankPassword: Boolean
     ): Result<ValidatedJellyfinProviderInput> {
-        val trimmedUrl = serverUrl.trim()
-        if (trimmedUrl.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
-        val url = if (trimmedUrl.contains("://")) trimmedUrl else "https://$trimmedUrl"
-        val trimmedName = name.trim().ifBlank { url.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" } }
-        val trimmedUser = username.trim()
+        val url = when (val urlResult = normalizeJellyfinServerUrl(serverUrl)) {
+            is Result.Error -> return urlResult
+            is Result.Success -> urlResult.data
+            is Result.Loading -> return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
+        }
+        val trimmedName = jellyfinProviderName(name, url)
+        val trimmedUser = ProviderInputSanitizer.normalizeUsername(username)
+        if (trimmedUser.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED)
         if (!allowBlankPassword && password.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_PASSWORD_REQUIRED)
         return Result.success(ValidatedJellyfinProviderInput(serverUrl = url, username = trimmedUser, password = password.trim(), name = trimmedName))
     }
 
     override fun validateJellyfinQuickConnect(serverUrl: String, name: String): Result<ValidatedJellyfinQuickConnectProviderInput> {
-        val trimmedUrl = serverUrl.trim()
-        if (trimmedUrl.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
-        val url = if (trimmedUrl.contains("://")) trimmedUrl else "https://$trimmedUrl"
-        val trimmedName = name.trim().ifBlank { url.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" } }
-        return Result.success(ValidatedJellyfinQuickConnectProviderInput(serverUrl = url, name = trimmedName))
+        val url = when (val urlResult = normalizeJellyfinServerUrl(serverUrl)) {
+            is Result.Error -> return urlResult
+            is Result.Success -> urlResult.data
+            is Result.Loading -> return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
+        }
+        return Result.success(ValidatedJellyfinQuickConnectProviderInput(serverUrl = url, name = jellyfinProviderName(name, url)))
+    }
+
+    /**
+     * Sanitises a Jellyfin server URL the same way the other provider types do (lowercase scheme,
+     * whitespace check) and drops trailing slashes. A scheme-less address such as `192.168.1.10:8096`
+     * is kept scheme-less: the setup repository probes HTTPS and falls back to `http://`
+     * (ProviderUrlProtocolResolver), so a plain-HTTP LAN server is not forced onto TLS.
+     */
+    private fun normalizeJellyfinServerUrl(serverUrl: String): Result<String> {
+        val normalized = ProviderInputSanitizer.normalizeUrl(serverUrl).trimEnd('/')
+        if (normalized.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
+        ProviderInputSanitizer.validateUrlIssue(normalized)?.let { return invalid(it) }
+        return Result.success(normalized)
+    }
+
+    private fun jellyfinProviderName(name: String, url: String): String =
+        ProviderInputSanitizer.normalizeProviderName(name)
+            .ifBlank { url.substringAfter("//").substringBefore("/").ifBlank { "Jellyfin" } }
+
+    /**
+     * A scheme-less Xtream `get.php` or Stalker `play/live.php` link pasted into the M3U field must
+     * get `http://` here, like the Xtream field does, so the later Xtream/Stalker detection (which
+     * needs a scheme) still recognises it. Other scheme-less input (plain playlists, local paths)
+     * is left untouched so the repository can still probe HTTPS.
+     */
+    private fun withSchemeForProviderLink(normalizedUrl: String): String {
+        if (normalizedUrl.isBlank() || SCHEME_PREFIX_REGEX.containsMatchIn(normalizedUrl)) return normalizedUrl
+        if (normalizedUrl.startsWith("/") || normalizedUrl.startsWith("\\") ||
+            LOCAL_SCHEME_REGEX.containsMatchIn(normalizedUrl) || WINDOWS_PATH_REGEX.containsMatchIn(normalizedUrl)
+        ) {
+            return normalizedUrl
+        }
+        val candidate = "http://$normalizedUrl"
+        val uri = runCatching { java.net.URI(candidate) }.getOrNull() ?: return normalizedUrl
+        if (uri.host.isNullOrBlank()) return normalizedUrl
+        val path = uri.path.orEmpty().lowercase()
+        val isProviderLink = XtreamPlaylistLink.isGetPhpPath(uri) || path.endsWith("/play/live.php")
+        return if (isProviderLink) candidate else normalizedUrl
     }
 
     private data class XtreamServerInput(
@@ -337,6 +379,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
 
     private companion object {
         private val SCHEME_PREFIX_REGEX = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
+        private val LOCAL_SCHEME_REGEX = Regex("^(content|file):", RegexOption.IGNORE_CASE)
+        private val WINDOWS_PATH_REGEX = Regex("^[A-Za-z]:[\\\\/]")
         private val HEADER_SEPARATOR_REGEX = Regex("\\s*\\|\\s*|[\\r\\n]+")
         private val DISALLOWED_GENERIC_HEADER_NAMES = setOf(
             "authorization",

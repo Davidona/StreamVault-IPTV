@@ -81,9 +81,10 @@ class StremioAccountService(
         }
     }
 
-    override suspend fun pollLink() = withContext(Dispatchers.IO) {
+    override suspend fun pollLink(): Boolean = withContext(Dispatchers.IO) {
         load()
         var connected=false
+        var failed=false
         mutex.withLock {
             val code=session.text("code") ?: return@withLock
             if (now()-session.number("linkCreatedAt")>10*60_000L) {
@@ -102,9 +103,10 @@ class StremioAccountService(
                     "connectedAt" to now(),"baseline" to signatures(initial),"remote" to JsonObject(),"origins" to JsonObject())
                 store.write(session); publish(); connected=true
             } catch (cancel: CancellationException) { throw cancel
-            } catch (_: Exception) { mutableState.update { it.copy(error=StremioAccountError.SIGN_IN) } }
+            } catch (_: Exception) { failed=true; mutableState.update { it.copy(error=StremioAccountError.SIGN_IN) } }
         }
         if (connected) sync()
+        !failed
     }
 
     override suspend fun cancelLink() = withContext(Dispatchers.IO) {
@@ -189,7 +191,8 @@ class StremioAccountService(
         store.write(session)
         logger.info("Stremio sync: fetching library")
         val remoteArray=api.call("datastoreGet",jsonObject("type" to "DatastoreGet","authKey" to token,"collection" to "libraryItem","ids" to JsonArray(),"all" to true)).asJsonArray
-        require(remoteArray.size()<=5000)
+        // No item cap: the response body is already bounded (8 MiB in StremioAccountApi), uploads and
+        // imports are processed in batches of 100 with checkpoints, so large libraries just take longer.
         val remote=remoteArray.mapNotNull { it.takeIf { it.isJsonObject }?.asJsonObject }
             .filter { !it.text("_id").isNullOrBlank() }.associateBy { it.text("_id")!! }
         val local=localItems()

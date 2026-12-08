@@ -312,4 +312,64 @@ class ProviderSetupInputValidatorImplTest {
         assertThat(error?.identityField).isEqualTo(ProviderInputField.DEVICE_ID)
         assertThat(error?.englishMessage).isEqualTo((bad as Result.Error).message)
     }
+
+    @Test
+    fun `validateJellyfin keeps a scheme-less LAN address for the http-https probe and trims trailing slash`() {
+        val result = validator.validateJellyfin("  192.168.1.10:8096/  ", "alice", "pw", "", false)
+
+        val data = (result as Result.Success).data
+        assertThat(data.serverUrl).isEqualTo("192.168.1.10:8096")
+        assertThat(data.name).isEqualTo("192.168.1.10:8096")
+    }
+
+    @Test
+    fun `validateJellyfin lowercases an uppercase scheme and rejects whitespace in the host`() {
+        val ok = validator.validateJellyfin("HTTP://Jelly.local:8096/", "alice", "pw", "", false)
+        assertThat((ok as Result.Success).data.serverUrl).isEqualTo("http://Jelly.local:8096")
+
+        assertThat(issueOf(validator.validateJellyfin("http://my host:8096", "alice", "pw", "", false)))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.URL_WHITESPACE))
+    }
+
+    @Test
+    fun `validateJellyfin requires a username`() {
+        assertThat(issueOf(validator.validateJellyfin("http://h.example:8096", "   ", "pw", "", false)))
+            .isEqualTo(ProviderInputError(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED))
+    }
+
+    @Test
+    fun `validateJellyfinQuickConnect normalises the url without forcing https`() {
+        val result = validator.validateJellyfinQuickConnect("192.168.1.10:8096/", "")
+
+        assertThat((result as Result.Success).data.serverUrl).isEqualTo("192.168.1.10:8096")
+    }
+
+    @Test
+    fun `validateM3u adds http to a scheme-less Xtream get php link`() {
+        val result = validator.validateM3u("host.example:8080/get.php?username=u&password=p&type=m3u_plus", "", "", "")
+
+        assertThat((result as Result.Success).data.url)
+            .isEqualTo("http://host.example:8080/get.php?username=u&password=p&type=m3u_plus")
+    }
+
+    @Test
+    fun `validateM3u adds http to a scheme-less Stalker live php link`() {
+        val result = validator.validateM3u(
+            "host.example:8080/play/live.php?mac=00:1A:79:12:34:56&stream=1&extension=ts", "", "", ""
+        )
+
+        assertThat((result as Result.Success).data.url)
+            .isEqualTo("http://host.example:8080/play/live.php?mac=00:1A:79:12:34:56&stream=1&extension=ts")
+    }
+
+    @Test
+    fun `validateM3u leaves plain playlists and local sources untouched`() {
+        listOf(
+            "host.example/list.m3u",
+            "file:///storage/emulated/0/list.m3u"
+        ).forEach { input ->
+            val result = validator.validateM3u(input, "", "", "")
+            assertThat((result as Result.Success).data.url).isEqualTo(input)
+        }
+    }
 }

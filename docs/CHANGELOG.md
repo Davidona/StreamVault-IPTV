@@ -264,6 +264,13 @@ All notable product changes are recorded in this document.
 - Sports: a slower early result can no longer overwrite the fuller event list that already matched the TV guide.
 - Sports: titles such as "Live at the Apollo" or "Mix x Match" are no longer read as a match between two teams; " at " and " x " count only between known team names.
 - Sorting movies and series A-Z is faster on large libraries, because each title's sort key is built once instead of on every comparison.
+- Jellyfin setup: a server address typed without http:// or https:// (such as 192.168.1.10:8096) now tries HTTPS and falls back to HTTP instead of failing with a security error; spaces in the address are caught, and a blank username is now rejected with a message.
+- A get.php link pasted into the URL field without http:// is now set up as an Xtream provider (with movies, series and guide), and a Stalker live.php?mac= link as a Stalker portal, instead of being saved as a plain playlist.
+- Stremio: installing an add-on you already have from a different link (for example after changing its settings) now updates the existing one instead of adding a second copy; its position and switches are kept.
+- Stremio: moving add-ons quickly no longer loses a move, and switching a second catalog on or off while the first is still saving is no longer ignored.
+- Stremio account: while waiting for you to link your account, the app now polls less often after connection errors and stops after repeated failures; Disconnect can no longer be pressed in the middle of a sync; libraries with more than 5000 items no longer fail every sync.
+- Restoring a backup without its settings, or with "Keep existing", no longer switches the device's current provider; a fresh install still picks up the backup's provider.
+- The app no longer shows a flash of the default theme or system language on startup; it waits up to 1.5 seconds for your saved theme and language.
 
 ## [1.2.8] Quick-fix
 

@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import com.google.gson.Gson
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.EpisodeDao
 import com.streamvault.data.local.dao.EpgSourceDao
@@ -3847,6 +3848,118 @@ class BackupManagerImplTest {
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
         assertThat(imported.unresolvedReferences).isEmpty()
         verify(preferencesRepository).setHiddenChannelIds(existingProvider.id, setOf(140L))
+    }
+
+    @Test
+    fun `active provider decision requires preferences and not keep existing unless device has none`() {
+        val keep = BackupConflictStrategy.KEEP_EXISTING
+        val replace = BackupConflictStrategy.REPLACE_EXISTING
+        assertThat(shouldApplyBackupActiveProvider(true, replace, deviceHadActiveProvider = true)).isTrue()
+        assertThat(shouldApplyBackupActiveProvider(true, keep, deviceHadActiveProvider = true)).isFalse()
+        assertThat(shouldApplyBackupActiveProvider(false, replace, deviceHadActiveProvider = true)).isFalse()
+        assertThat(shouldApplyBackupActiveProvider(false, keep, deviceHadActiveProvider = true)).isFalse()
+        // Fresh device: always adopt the backup's active provider.
+        assertThat(shouldApplyBackupActiveProvider(false, keep, deviceHadActiveProvider = false)).isTrue()
+        assertThat(shouldApplyBackupActiveProvider(true, keep, deviceHadActiveProvider = false)).isTrue()
+    }
+
+    @Test
+    fun `providers only import with keep existing does not switch the active provider`() = runBlocking {
+        val providerDao = importBackupActiveProvider(
+            importPreferences = false,
+            strategy = BackupConflictStrategy.KEEP_EXISTING,
+            deviceActiveId = 7L
+        )
+        verify(providerDao, never()).setActive(any())
+    }
+
+    @Test
+    fun `providers only import with replace and no preferences does not switch the active provider`() = runBlocking {
+        val providerDao = importBackupActiveProvider(
+            importPreferences = false,
+            strategy = BackupConflictStrategy.REPLACE_EXISTING,
+            deviceActiveId = 7L
+        )
+        verify(providerDao, never()).setActive(any())
+    }
+
+    @Test
+    fun `import with preferences and replace switches to the backup active provider`() = runBlocking {
+        val providerDao = importBackupActiveProvider(
+            importPreferences = true,
+            strategy = BackupConflictStrategy.REPLACE_EXISTING,
+            deviceActiveId = 7L
+        )
+        verify(providerDao).setActive(8L)
+    }
+
+    @Test
+    fun `restore into a device with no active provider adopts the backup active provider`() = runBlocking {
+        val providerDao = importBackupActiveProvider(
+            importPreferences = false,
+            strategy = BackupConflictStrategy.KEEP_EXISTING,
+            deviceActiveId = null
+        )
+        verify(providerDao).setActive(8L)
+    }
+
+    /** Device has providers 7 and 8 (7 active when [deviceActiveId] is 7); the backup marks provider 8 as last active. */
+    private suspend fun importBackupActiveProvider(
+        importPreferences: Boolean,
+        strategy: BackupConflictStrategy,
+        deviceActiveId: Long?
+    ): ProviderDao {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        val credentialCrypto: CredentialCrypto = mock()
+        val first = Provider(
+            id = 7L, name = "First", type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://first.example.com", username = "one", isActive = deviceActiveId == 7L
+        )
+        val second = Provider(
+            id = 8L, name = "Second", type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://second.example.com", username = "two", isActive = false
+        )
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(listOf(first.toEntity(), second.toEntity()))
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { it.arguments.first() as String }
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { it.arguments.first() as String }
+        whenever(contentResolver.openInputStream(Uri.parse("content://active-provider-restore")))
+            .thenReturn(
+                ByteArrayInputStream(
+                    Gson().toJson(
+                        BackupData(
+                            providers = listOf(second.copy(id = 2L, name = "Backup second")),
+                            preferences = mapOf("lastActiveProviderId" to "2")
+                        )
+                    ).toByteArray()
+                )
+            )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            providerDao = providerDao,
+            credentialCrypto = credentialCrypto,
+            storedProviders = listOf(first, second)
+        ).importConfig(
+            "content://active-provider-restore",
+            BackupImportPlan(
+                importPreferences = importPreferences,
+                importProviders = true,
+                importSavedLibrary = false,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false,
+                conflictStrategy = strategy
+            )
+        )
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val imported = (result as Result.Success).data
+        assertWithMessage(imported.toString()).that(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
+        return providerDao
     }
 
     @Test
