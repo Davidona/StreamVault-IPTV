@@ -155,4 +155,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">סגור את השחזור</string>
     <string name="settings_restore_dismiss_job_description">השלך את כל ההוראות שנותרו</string>
+    <string name="settings_epg_provider_timezone_note">חל על שעות מדריך ללא היסט. השמירה מרעננת את המדריך של ספק זה.</string>
+    <string name="settings_epg_provider_timezone_hint">אזור זמן IANA, לדוגמה Europe/Paris. ריק פירושו UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">אזור זמן לא ידוע. השתמשו בשם IANA כמו Europe/Paris.</string>
 </resources>

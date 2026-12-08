@@ -12,6 +12,7 @@ import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.XtreamContentIndexDao
 import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.data.local.entity.CategoryEntity
+import com.streamvault.data.local.entity.catalogSortKey
 import com.streamvault.data.local.entity.MovieBrowseEntity
 import com.streamvault.data.local.entity.MovieCategoryHydrationEntity
 import com.streamvault.data.mapper.toEntity
@@ -690,6 +691,7 @@ class MovieRepositoryImpl @Inject constructor(
                 val remoteMovie = remoteResult.data
                 val updatedMovie = movieEntity.copy(
                     name = remoteMovie.name.ifBlank { movieEntity.name },
+                    sortName = catalogSortKey(remoteMovie.name.ifBlank { movieEntity.name }),
                     posterUrl = remoteMovie.posterUrl ?: movieEntity.posterUrl,
                     backdropUrl = remoteMovie.backdropUrl ?: movieEntity.backdropUrl,
                     categoryId = remoteMovie.categoryId ?: movieEntity.categoryId,
@@ -1624,10 +1626,10 @@ class MovieRepositoryImpl @Inject constructor(
         val categoryId = query.categoryId
         return if (categoryId == null) {
             if (cursor == null) movieDao.getByProviderCursorPage(query.providerId, limit)
-            else movieDao.getByProviderCursorPageAfter(query.providerId, cursor.name, cursor.id, limit)
+            else movieDao.getByProviderCursorPageAfter(query.providerId, catalogSortKey(cursor.name), cursor.id, limit)
         } else {
             if (cursor == null) movieDao.getByCategoryCursorPage(query.providerId, categoryId, limit)
-            else movieDao.getByCategoryCursorPageAfter(query.providerId, categoryId, cursor.name, cursor.id, limit)
+            else movieDao.getByCategoryCursorPageAfter(query.providerId, categoryId, catalogSortKey(cursor.name), cursor.id, limit)
         }
     }
 

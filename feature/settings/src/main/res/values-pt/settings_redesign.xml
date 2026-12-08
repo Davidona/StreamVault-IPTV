@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Ignorar restauração</string>
     <string name="settings_restore_dismiss_job_description">Descarte todas as instruções restantes</string>
+    <string name="settings_epg_provider_timezone_note">Aplica-se às horas do guia sem desvio. Guardar atualiza o guia deste fornecedor.</string>
+    <string name="settings_epg_provider_timezone_hint">Fuso horário IANA, por ex. Europe/Paris. Vazio significa UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Fuso horário desconhecido. Use um nome IANA como Europe/Paris.</string>
 </resources>

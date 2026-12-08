@@ -157,4 +157,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Закрити відновлення</string>
     <string name="settings_restore_dismiss_job_description">Відкиньте всі інструкції, що залишилися</string>
+    <string name="settings_epg_provider_timezone_note">Застосовується до часу програми без зсуву. Збереження оновить програму цього постачальника.</string>
+    <string name="settings_epg_provider_timezone_hint">Часовий пояс IANA, наприклад Europe/Paris. Порожнє означає UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Невідомий часовий пояс. Використайте назву IANA, наприклад Europe/Paris.</string>
 </resources>

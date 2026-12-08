@@ -157,4 +157,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Zavrieť obnovenie</string>
     <string name="settings_restore_dismiss_job_description">Zahodiť všetky zostávajúce pokyny</string>
+    <string name="settings_epg_provider_timezone_note">Platí pre časy programu bez posunu. Uložením sa obnoví program tohto poskytovateľa.</string>
+    <string name="settings_epg_provider_timezone_hint">Časové pásmo IANA, napr. Europe/Paris. Prázdne znamená UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Neznáme časové pásmo. Použite názov IANA, napr. Europe/Paris.</string>
 </resources>

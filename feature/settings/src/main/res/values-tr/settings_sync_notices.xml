@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d güvenli olmayan oynatma listesi yayın URL’si yok sayıldı.</item>
+    <item quantity="other">%1$d güvenli olmayan oynatma listesi yayın URL’si yok sayıldı.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Atlanan dizi bölümleri: %1$d. Dizileri görmek için bu hesabı Xtream Codes olarak ekleyin.</item>
+    <item quantity="other">Atlanan dizi bölümleri: %1$d. Dizileri görmek için bu hesabı Xtream Codes olarak ekleyin.</item>
+  </plurals>
+</resources>

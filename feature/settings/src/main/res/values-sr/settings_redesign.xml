@@ -155,4 +155,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Одбаци враћање</string>
     <string name="settings_restore_dismiss_job_description">Одбаците све преостале инструкције</string>
+    <string name="settings_epg_provider_timezone_note">Primenjuje se na vremena vodiča bez pomaka. Čuvanjem se osvežava vodič ovog provajdera.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA vremenska zona, npr. Europe/Paris. Prazno znači UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Nepoznata vremenska zona. Koristite IANA naziv kao što je Europe/Paris.</string>
 </resources>

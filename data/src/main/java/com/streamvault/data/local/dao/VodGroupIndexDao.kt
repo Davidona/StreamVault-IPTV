@@ -57,7 +57,7 @@ interface VodGroupIndexDao {
                  CASE WHEN :sortBy = 'RELEASE' THEN MAX(COALESCE(m.release_date, '')) END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN MAX(COALESCE(m.year, '')) END DESC,
                  CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN MAX(m.added_at) END DESC,
-                 MIN(m.name) ASC, MIN(m.id) ASC
+                 MIN(m.sort_name) ASC, MIN(m.id) ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -134,7 +134,7 @@ interface VodGroupIndexDao {
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN MAX(s.rating) END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN MAX(COALESCE(s.release_date, '')) END DESC,
                  CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN MAX(s.last_modified) END DESC,
-                 MIN(s.name) ASC, MIN(s.id) ASC
+                 MIN(s.sort_name) ASC, MIN(s.id) ASC
         LIMIT :limit OFFSET :offset
         """
     )

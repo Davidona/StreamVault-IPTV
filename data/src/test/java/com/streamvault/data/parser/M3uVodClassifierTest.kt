@@ -144,6 +144,30 @@ class M3uVodClassifierTest {
         }
     }
 
+    @Test
+    fun `xtream series episode urls are flagged and not plain movies`() {
+        listOf(
+            "http://h.example.com:8080/series/user/pass/123.mkv",
+            "http://h.example.com/xtream/series/user/pass/45678.mp4?x=1"
+        ).forEach { url ->
+            val result = classifier.classify(entry(url = url, name = "Show S01E01"))
+            assertThat(result.isXtreamSeriesEpisode).isTrue()
+        }
+        assertThat(classifier.classify(entry(url = "http://h.example.com/movie/user/pass/123.mkv")).isXtreamSeriesEpisode)
+            .isFalse()
+        assertThat(classifier.classify(entry(url = "http://h.example.com/series/trailer.mkv")).isXtreamSeriesEpisode)
+            .isFalse()
+    }
+
+    @Test
+    fun `explicit override beats the xtream series rule`() {
+        val result = classifier.classify(
+            entry(url = "http://h.example.com/series/u/p/1.mkv"),
+            override = M3uMediaKind.VOD
+        )
+        assertThat(result.isXtreamSeriesEpisode).isFalse()
+    }
+
     private fun entry(
         url: String,
         group: String = "General",

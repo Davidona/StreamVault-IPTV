@@ -43,7 +43,9 @@ abstract class ProviderDao {
     @Query("SELECT * FROM providers WHERE type = :type")
     abstract fun getByTypeSync(type: ProviderType): List<ProviderEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // ABORT, not REPLACE: a REPLACE conflict deletes the old parent row first and would cascade-delete
+    // every channel, movie, series, favorite and history row of that provider.
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     protected abstract suspend fun insertDirect(provider: ProviderEntity): Long
 
     @Update
@@ -51,6 +53,13 @@ abstract class ProviderDao {
 
     @Query("DELETE FROM providers WHERE id = :id")
     abstract suspend fun delete(id: Long)
+
+    /**
+     * User-edit write: only the editable column. `is_active`, `status` and `last_synced_at` are
+     * owned by sync and activation, so a stale edit copy must never overwrite them.
+     */
+    @Query("UPDATE providers SET name = :name WHERE id = :id")
+    abstract suspend fun updateName(id: Long, name: String)
 
     @Query("UPDATE providers SET is_active = 0")
     abstract suspend fun deactivateAll()
@@ -1170,7 +1179,7 @@ interface MovieDao : UserContentBindingQueries {
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(year, '') END DESC,
                  CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN added_at END DESC,
-                 name ASC, id ASC
+                 sort_name ASC, id ASC
         """
     )
     suspend fun getGroupingRows(
@@ -1202,19 +1211,19 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
     fun getByProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<MovieBrowseEntity>>
 
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY name ASC, id ASC LIMIT :limit")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY sort_name ASC, id ASC LIMIT :limit")
     suspend fun getByProviderCursorPage(providerId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
         """
         SELECT * FROM movies
         WHERE provider_id = :providerId
-          AND (name > :lastName OR (name = :lastName AND id > :lastId))
-        ORDER BY name ASC, id ASC
+          AND (sort_name > COALESCE((SELECT prev.sort_name FROM movies AS prev WHERE prev.id = :lastId), :lastSortName) OR (sort_name = COALESCE((SELECT prev.sort_name FROM movies AS prev WHERE prev.id = :lastId), :lastSortName) AND id > :lastId))
+        ORDER BY sort_name ASC, id ASC
         LIMIT :limit
         """
     )
-    suspend fun getByProviderCursorPageAfter(providerId: Long, lastName: String, lastId: Long, limit: Int): List<MovieBrowseEntity>
+    suspend fun getByProviderCursorPageAfter(providerId: Long, lastSortName: String, lastId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
         """
@@ -1227,7 +1236,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = movies.id
           )
-        ORDER BY movies.name ASC, movies.id ASC
+        ORDER BY movies.sort_name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1264,7 +1273,7 @@ interface MovieDao : UserContentBindingQueries {
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
                 )
           )
-        ORDER BY movies.name ASC, movies.id ASC
+        ORDER BY movies.sort_name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1301,7 +1310,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
           )
-        ORDER BY movies.name ASC, movies.id ASC
+        ORDER BY movies.sort_name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1370,7 +1379,7 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY added_at DESC, name ASC, id ASC")
     fun getByCategory(providerId: Long, categoryId: Long): Flow<List<MovieBrowseEntity>>
 
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY name ASC, id ASC LIMIT :limit")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY sort_name ASC, id ASC LIMIT :limit")
     suspend fun getByCategoryCursorPage(providerId: Long, categoryId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
@@ -1378,15 +1387,15 @@ interface MovieDao : UserContentBindingQueries {
         SELECT * FROM movies
         WHERE provider_id = :providerId
           AND category_id = :categoryId
-          AND (name > :lastName OR (name = :lastName AND id > :lastId))
-        ORDER BY name ASC, id ASC
+          AND (sort_name > COALESCE((SELECT prev.sort_name FROM movies AS prev WHERE prev.id = :lastId), :lastSortName) OR (sort_name = COALESCE((SELECT prev.sort_name FROM movies AS prev WHERE prev.id = :lastId), :lastSortName) AND id > :lastId))
+        ORDER BY sort_name ASC, id ASC
         LIMIT :limit
         """
     )
     suspend fun getByCategoryCursorPageAfter(
         providerId: Long,
         categoryId: Long,
-        lastName: String,
+        lastSortName: String,
         lastId: Long,
         limit: Int
     ): List<MovieBrowseEntity>
@@ -1403,7 +1412,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = movies.id
           )
-        ORDER BY movies.name ASC, movies.id ASC
+        ORDER BY movies.sort_name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1442,7 +1451,7 @@ interface MovieDao : UserContentBindingQueries {
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
                 )
           )
-        ORDER BY movies.name ASC, movies.id ASC
+        ORDER BY movies.sort_name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1481,7 +1490,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
           )
-        ORDER BY movies.name ASC, movies.id ASC
+        ORDER BY movies.sort_name ASC, movies.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -1786,7 +1795,7 @@ interface MovieDao : UserContentBindingQueries {
             WHEN LOWER(m.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          m.name ASC,
+          m.sort_name ASC,
           m.id ASC
         LIMIT :limit OFFSET :offset
         """
@@ -1815,7 +1824,7 @@ interface MovieDao : UserContentBindingQueries {
             WHEN LOWER(m.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          m.name ASC,
+          m.sort_name ASC,
           m.id ASC
         LIMIT :limit OFFSET :offset
         """
@@ -1837,7 +1846,7 @@ interface MovieDao : UserContentBindingQueries {
         JOIN movies_fts ON m.id = movies_fts.rowid
         WHERE m.provider_id = :providerId
           AND movies_fts MATCH :query
-        ORDER BY m.name ASC, m.id ASC
+        ORDER BY m.sort_name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -1853,7 +1862,7 @@ interface MovieDao : UserContentBindingQueries {
               OR LOWER(COALESCE(m.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(m.year, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY m.name ASC, m.id ASC
+        ORDER BY m.sort_name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -1866,7 +1875,7 @@ interface MovieDao : UserContentBindingQueries {
         WHERE m.provider_id = :providerId
           AND m.category_id = :categoryId
           AND movies_fts MATCH :query
-        ORDER BY m.name ASC, m.id ASC
+        ORDER BY m.sort_name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -1883,7 +1892,7 @@ interface MovieDao : UserContentBindingQueries {
               OR LOWER(COALESCE(m.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(m.year, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY m.name ASC, m.id ASC
+        ORDER BY m.sort_name ASC, m.id ASC
         LIMIT :limit
         """
     )
@@ -2158,7 +2167,7 @@ interface SeriesDao : UserContentBindingQueries {
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
                  CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN last_modified END DESC,
-                 name ASC, id ASC
+                 sort_name ASC, id ASC
         """
     )
     suspend fun getGroupingRows(
@@ -2186,19 +2195,19 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
     fun getByProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
 
-    @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY name ASC, id ASC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY sort_name ASC, id ASC LIMIT :limit")
     suspend fun getByProviderCursorPage(providerId: Long, limit: Int): List<SeriesBrowseEntity>
 
     @Query(
         """
         SELECT * FROM series
         WHERE provider_id = :providerId
-          AND (name > :lastName OR (name = :lastName AND id > :lastId))
-        ORDER BY name ASC, id ASC
+          AND (sort_name > COALESCE((SELECT prev.sort_name FROM series AS prev WHERE prev.id = :lastId), :lastSortName) OR (sort_name = COALESCE((SELECT prev.sort_name FROM series AS prev WHERE prev.id = :lastId), :lastSortName) AND id > :lastId))
+        ORDER BY sort_name ASC, id ASC
         LIMIT :limit
         """
     )
-    suspend fun getByProviderCursorPageAfter(providerId: Long, lastName: String, lastId: Long, limit: Int): List<SeriesBrowseEntity>
+    suspend fun getByProviderCursorPageAfter(providerId: Long, lastSortName: String, lastId: Long, limit: Int): List<SeriesBrowseEntity>
 
     @Query(
         """
@@ -2211,7 +2220,7 @@ interface SeriesDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = series.id
           )
-        ORDER BY series.name ASC, series.id ASC
+        ORDER BY series.sort_name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2257,7 +2266,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
                 )
           )
-        ORDER BY series.name ASC, series.id ASC
+        ORDER BY series.sort_name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2316,7 +2325,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
               )
           )
-        ORDER BY series.name ASC, series.id ASC
+        ORDER BY series.sort_name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2484,7 +2493,7 @@ interface SeriesDao : UserContentBindingQueries {
                 AND favorites.group_id IS NULL
                 AND favorites.content_id = series.id
           )
-        ORDER BY series.name ASC, series.id ASC
+        ORDER BY series.sort_name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2532,7 +2541,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
                 )
           )
-        ORDER BY series.name ASC, series.id ASC
+        ORDER BY series.sort_name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2593,7 +2602,7 @@ interface SeriesDao : UserContentBindingQueries {
                     )
               )
           )
-        ORDER BY series.name ASC, series.id ASC
+        ORDER BY series.sort_name ASC, series.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -2658,7 +2667,7 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
     fun getByCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<SeriesBrowseEntity>>
 
-    @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY name ASC, id ASC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY sort_name ASC, id ASC LIMIT :limit")
     suspend fun getByCategoryCursorPage(providerId: Long, categoryId: Long, limit: Int): List<SeriesBrowseEntity>
 
     @Query(
@@ -2666,15 +2675,15 @@ interface SeriesDao : UserContentBindingQueries {
         SELECT * FROM series
         WHERE provider_id = :providerId
           AND category_id = :categoryId
-          AND (name > :lastName OR (name = :lastName AND id > :lastId))
-        ORDER BY name ASC, id ASC
+          AND (sort_name > COALESCE((SELECT prev.sort_name FROM series AS prev WHERE prev.id = :lastId), :lastSortName) OR (sort_name = COALESCE((SELECT prev.sort_name FROM series AS prev WHERE prev.id = :lastId), :lastSortName) AND id > :lastId))
+        ORDER BY sort_name ASC, id ASC
         LIMIT :limit
         """
     )
     suspend fun getByCategoryCursorPageAfter(
         providerId: Long,
         categoryId: Long,
-        lastName: String,
+        lastSortName: String,
         lastId: Long,
         limit: Int
     ): List<SeriesBrowseEntity>
@@ -2890,7 +2899,7 @@ interface SeriesDao : UserContentBindingQueries {
             WHEN LOWER(s.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          s.name ASC,
+          s.sort_name ASC,
           s.id ASC
         LIMIT :limit OFFSET :offset
         """
@@ -2919,7 +2928,7 @@ interface SeriesDao : UserContentBindingQueries {
             WHEN LOWER(s.name) LIKE LOWER(:prefixLike) ESCAPE '\' THEN 1
             ELSE 2
           END ASC,
-          s.name ASC,
+          s.sort_name ASC,
           s.id ASC
         LIMIT :limit OFFSET :offset
         """
@@ -2941,7 +2950,7 @@ interface SeriesDao : UserContentBindingQueries {
         JOIN series_fts ON s.id = series_fts.rowid
         WHERE s.provider_id = :providerId
           AND series_fts MATCH :query
-        ORDER BY s.name ASC, s.id ASC
+        ORDER BY s.sort_name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -2956,7 +2965,7 @@ interface SeriesDao : UserContentBindingQueries {
               OR LOWER(COALESCE(s.genre, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(s.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY s.name ASC, s.id ASC
+        ORDER BY s.sort_name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -2969,7 +2978,7 @@ interface SeriesDao : UserContentBindingQueries {
         WHERE s.provider_id = :providerId
           AND s.category_id = :categoryId
           AND series_fts MATCH :query
-        ORDER BY s.name ASC, s.id ASC
+        ORDER BY s.sort_name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -2985,7 +2994,7 @@ interface SeriesDao : UserContentBindingQueries {
               OR LOWER(COALESCE(s.genre, '')) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(s.category_name, '')) LIKE LOWER(:queryLike) ESCAPE '\'
           )
-        ORDER BY s.name ASC, s.id ASC
+        ORDER BY s.sort_name ASC, s.id ASC
         LIMIT :limit
         """
     )
@@ -2994,7 +3003,8 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE id = :id")
     suspend fun getById(id: Long): SeriesEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // ABORT, not REPLACE: REPLACE would delete the conflicting series and cascade-delete its episodes.
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(series: SeriesEntity): Long
 
     @Query("SELECT * FROM series WHERE provider_id = :providerId")
@@ -3971,7 +3981,8 @@ interface VirtualGroupDao {
     @Query("SELECT MAX(position) FROM virtual_groups WHERE provider_id = :providerId AND content_type = :contentType")
     suspend fun getMaxPosition(providerId: Long, contentType: String): Int?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // ABORT, not REPLACE: REPLACE would delete the old group and null favorites.group_id for its members.
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(group: VirtualGroupEntity): Long
 
     @Query("UPDATE virtual_groups SET name = :name WHERE id = :id")
@@ -3999,7 +4010,7 @@ interface PlaybackHistoryDao {
     @Query("SELECT * FROM playback_history WHERE ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit")
     fun getRecentlyWatched(limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
 
-    @Query("SELECT * FROM playback_history ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM playback_history WHERE ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC, content_id DESC, content_type DESC, provider_id DESC LIMIT :limit OFFSET :offset")
     fun getRecentlyWatchedPage(limit: Int, offset: Int): Flow<List<PlaybackHistoryLiteEntity>>
 
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")

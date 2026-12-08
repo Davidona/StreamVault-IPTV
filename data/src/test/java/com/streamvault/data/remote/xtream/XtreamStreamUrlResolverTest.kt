@@ -765,6 +765,7 @@ class XtreamStreamUrlResolverTest {
         override val fixtureProvider: Provider?
     ) : ProviderDao(), ProviderFixtureSource {
         private val provider = fixtureProvider?.toEntity()
+        override suspend fun updateName(id: Long, name: String) = Unit
         override suspend fun updateStatus(id: Long, status: ProviderStatus) = Unit
         override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
         override suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus) = Unit

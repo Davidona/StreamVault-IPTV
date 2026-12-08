@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Hylkää palautus</string>
     <string name="settings_restore_dismiss_job_description">Hävitä kaikki jäljellä olevat ohjeet</string>
+    <string name="settings_epg_provider_timezone_note">Koskee ohjelmaoppaan aikoja, joissa ei ole aikaeroa. Tallennus päivittää tämän palveluntarjoajan oppaan.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA-aikavyöhyke, esim. Europe/Paris. Tyhjä tarkoittaa UTC:tä</string>
+    <string name="settings_epg_provider_timezone_invalid">Tuntematon aikavyöhyke. Käytä IANA-nimeä, kuten Europe/Paris.</string>
 </resources>

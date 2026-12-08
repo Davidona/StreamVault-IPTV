@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Ignorerte %1$d usikker strøm-URL i spillelisten.</item>
+    <item quantity="other">Ignorerte %1$d usikre strøm-URL-er i spillelisten.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Serieepisoder hoppet over: %1$d. Legg til denne kontoen som Xtream Codes for å se serier.</item>
+    <item quantity="other">Serieepisoder hoppet over: %1$d. Legg til denne kontoen som Xtream Codes for å se serier.</item>
+  </plurals>
+</resources>

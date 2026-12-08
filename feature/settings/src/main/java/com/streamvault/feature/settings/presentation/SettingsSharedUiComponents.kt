@@ -239,11 +239,10 @@ fun EpgSourceTextField(
             containerColor = settingsColors.searchSurface,
             focusedContainerColor = settingsColors.searchFocusedSurface,
         ),
+        // Inputs are told apart at rest by the filled surfaceElevated container, not an outline;
+        // the focus ring is the only stroke (AGENTS.md rule 14).
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(1.dp, settingsColors.divider),
-                shape = SettingsDetailShapes.Control,
-            ),
+            border = Border.None,
             focusedBorder = Border(
                 BorderStroke(SettingsDesignTokens.focusStroke, settingsColors.focusOutline),
                 shape = SettingsDetailShapes.Control,

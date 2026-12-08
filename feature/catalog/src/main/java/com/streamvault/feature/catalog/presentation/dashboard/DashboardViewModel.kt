@@ -496,11 +496,7 @@ class DashboardViewModel @Inject constructor(
                     expirationDate = provider.expirationDate,
                     maxConnections = provider.maxConnections
                 ),
-                providerWarnings = when (syncState) {
-                    is SyncState.Partial -> syncState.warnings.map { SyncWarningFormatter.format(appContext, it) }
-                    is SyncState.Error -> listOf(SyncWarningFormatter.formatError(appContext, syncState.message))
-                    else -> emptyList()
-                },
+                providerWarnings = SyncWarningFormatter.formatState(appContext, syncState),
                 updateNotice = snapshot.updateNotice,
                 isLoading = false
             )

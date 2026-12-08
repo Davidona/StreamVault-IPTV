@@ -468,6 +468,11 @@
     <item quantity="two">%1$d כתובות זרם לא מאובטחות בפלייליסט נדחו.</item>
     <item quantity="other">%1$d כתובות זרם לא מאובטחות בפלייליסט נדחו.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
+    <item quantity="two">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
+    <item quantity="other">פרקי סדרות שדולגו: %1$d. הוסיפו את החשבון הזה כ-Xtream Codes כדי לראות סדרות.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">לא ניתן היה לסווג פריט בפלייליסט: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">לא ניתן היה להסיר מקור מדריך מיושן של הפלייליסט: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">לא ניתן היה להוסיף את מקור המדריך %1$s של הפלייליסט: %2$s</string>

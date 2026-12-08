@@ -61,6 +61,7 @@ import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.preferences.ParentalPinBackupData
+import com.streamvault.data.parser.lookupXmltvZone
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.preferences.toDomainPreference
 import com.streamvault.data.security.CredentialCrypto
@@ -2424,7 +2425,7 @@ class BackupManagerImpl @Inject constructor(
             PORTABLE_GROUP_REFERENCE_TYPE -> listOf("provider", "name", "contentType")
             PORTABLE_CHANNEL_REFERENCE_TYPE -> listOf("provider", "streamId", "name", "streamUrl", "remoteCategoryId")
             PORTABLE_CHANNEL_PREFERENCE_REFERENCE_TYPE -> listOf("channel", "aspectRatio", "audioVideoOffsetMs")
-            PORTABLE_EPG_TIME_SHIFT_REFERENCE_TYPE -> listOf("provider", "minutes")
+            PORTABLE_EPG_TIME_SHIFT_REFERENCE_TYPE -> listOf("provider", "minutes", "timezoneId")
             PORTABLE_VARIANT_SELECTION_REFERENCE_TYPE -> listOf(
                 "provider", "logicalGroupId", "rawItemId", "remoteItemId", "contentType", "remoteCategoryId"
             )
@@ -4156,15 +4157,20 @@ class BackupManagerImpl @Inject constructor(
             unresolved = unresolved
         )
         val combinedLiveCategoryOrders = buildCombinedCategoryOrderBackups(providers, unresolved)
-        val epgTimeShifts = (preferencesRepository.epgTimeShiftsByProvider ?: flowOf(emptyMap()))
-            .first().mapNotNull { (providerId, minutes) ->
-                referencesById[providerId]?.let { reference ->
-                    PortableEpgTimeShiftReference(reference, minutes)
-                } ?: run {
-                    unresolved += "EPG time shift provider $providerId was not found during export"
-                    null
-                }
+        val exportedTimeShifts = (preferencesRepository.epgTimeShiftsByProvider ?: flowOf(emptyMap())).first()
+        val exportedTimezones = (preferencesRepository.epgTimezonesByProvider ?: flowOf(emptyMap())).first()
+        val epgTimeShifts = (exportedTimeShifts.keys + exportedTimezones.keys).distinct().mapNotNull { providerId ->
+            referencesById[providerId]?.let { reference ->
+                PortableEpgTimeShiftReference(
+                    reference,
+                    exportedTimeShifts[providerId] ?: 0,
+                    exportedTimezones[providerId]
+                )
+            } ?: run {
+                unresolved += "EPG time shift provider $providerId was not found during export"
+                null
             }
+        }
         val liveVariantSelections = (preferencesRepository.liveVariantSelections ?: flowOf(emptyMap()))
             .first()
             .toPortableVariantSelections(referencesById, unresolved, "Live", ContentType.LIVE)
@@ -4524,6 +4530,9 @@ class BackupManagerImpl @Inject constructor(
                     "epgTimeShift_${provider.id}",
                     preferencesRepository.epgTimeShiftMinutes(provider.id).first().toString()
                 )
+                preferencesRepository.getEpgTimezoneId(provider.id)?.let { zone ->
+                    put("epgTimezone_${provider.id}", zone)
+                }
                 put(
                     "liveVariantSelections_${provider.id}",
                     (preferencesRepository.liveVariantSelections ?: flowOf(emptyMap()))
@@ -5280,8 +5289,12 @@ class BackupManagerImpl @Inject constructor(
         }
         if (portable.epgTimeShiftsSpecified) {
             resolvedProviders.forEach { (reference, provider) ->
-                val minutes = portable.epgTimeShifts.firstOrNull { it.provider == reference }?.minutes ?: 0
-                preferencesRepository.setEpgTimeShiftMinutes(provider.id, minutes)
+                val entry = portable.epgTimeShifts.firstOrNull { it.provider == reference }
+                preferencesRepository.setEpgTimeShiftMinutes(provider.id, entry?.minutes ?: 0)
+                preferencesRepository.setEpgTimezoneId(
+                    provider.id,
+                    entry?.timezoneId?.takeIf { lookupXmltvZone(it) != null }
+                )
             }
         }
         if (portable.liveVariantSelectionsSpecified) {
@@ -5884,6 +5897,13 @@ class BackupManagerImpl @Inject constructor(
             .forEach { (key, value) ->
                 key.removePrefix("epgTimeShift_").toLongOrNull()?.let { providerId ->
                     preferencesRepository.setEpgTimeShiftMinutes(providerId, value.toIntOrNull() ?: 0)
+                }
+            }
+        prefs.entries.takeUnless { skipProviderScopedReferences }.orEmpty()
+            .filter { it.key.startsWith("epgTimezone_") }
+            .forEach { (key, value) ->
+                key.removePrefix("epgTimezone_").toLongOrNull()?.let { providerId ->
+                    preferencesRepository.setEpgTimezoneId(providerId, value.takeIf { lookupXmltvZone(it) != null })
                 }
             }
         prefs.entries.takeUnless { skipProviderScopedReferences }.orEmpty()

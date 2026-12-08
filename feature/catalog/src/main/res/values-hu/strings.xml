@@ -464,6 +464,10 @@
     <item quantity="one">%1$d nem biztonságos lejátszási lista adatfolyam-URL figyelmen kívül maradt.</item>
     <item quantity="other">%1$d nem biztonságos lejátszási lista adatfolyam-URL figyelmen kívül maradt.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Kihagyott sorozatepizódok: %1$d. Adja hozzá ezt a fiókot Xtream Codes néven a sorozatok megtekintéséhez.</item>
+    <item quantity="other">Kihagyott sorozatepizódok: %1$d. Adja hozzá ezt a fiókot Xtream Codes néven a sorozatok megtekintéséhez.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">A lejátszási lista egyik elemét nem sikerült besorolni: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Egy elavult lejátszási lista műsorfüzet-forrást nem sikerült eltávolítani: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">A(z) %1$s lejátszási lista műsorfüzet-forrást nem sikerült hozzáadni: %2$s</string>

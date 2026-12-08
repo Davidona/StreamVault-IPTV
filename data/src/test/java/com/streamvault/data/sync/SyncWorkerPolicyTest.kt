@@ -65,8 +65,8 @@ class SyncWorkerPolicyTest {
     fun `maintenance retries locked busy and full databases`() {
         assertThat(shouldRetryMaintenance(sqliteException("database is locked"))).isTrue()
         assertThat(shouldRetryMaintenance(sqliteException("database is busy"))).isTrue()
-        assertThat(shouldRetryMaintenance(SQLiteFullException("database or disk is full"))).isTrue()
-        assertThat(shouldRetryMaintenance(sqliteException("database or disk is full"))).isTrue()
+        assertThat(shouldRetryMaintenance(SQLiteFullException("database or disk is full"))).isFalse()
+        assertThat(shouldRetryMaintenance(sqliteException("database or disk is full"))).isFalse()
         assertThat(shouldRetryMaintenance(IllegalArgumentException("bad request"))).isFalse()
     }
 

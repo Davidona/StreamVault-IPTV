@@ -450,6 +450,10 @@
     <item quantity="one">%1$d असुरक्षित प्लेलिस्ट स्ट्रीम URL को अनदेखा किया गया।</item>
     <item quantity="other">%1$d असुरक्षित प्लेलिस्ट स्ट्रीम URL को अनदेखा किया गया।</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">छोड़े गए सीरीज़ एपिसोड: %1$d. सीरीज़ देखने के लिए इस खाते को Xtream Codes के रूप में जोड़ें।</item>
+    <item quantity="other">छोड़े गए सीरीज़ एपिसोड: %1$d. सीरीज़ देखने के लिए इस खाते को Xtream Codes के रूप में जोड़ें।</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">प्लेलिस्ट की एक प्रविष्टि को वर्गीकृत नहीं किया जा सका: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">प्लेलिस्ट के पुराने गाइड स्रोत को हटाया नहीं जा सका: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">प्लेलिस्ट गाइड स्रोत %1$s को जोड़ा नहीं जा सका: %2$s</string>

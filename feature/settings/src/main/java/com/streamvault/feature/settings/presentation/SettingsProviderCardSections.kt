@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -30,6 +31,7 @@ import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnSurfaceDim
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Surface
 import com.streamvault.core.ui.theme.SurfaceHighlight
 import com.streamvault.domain.model.ProviderType
@@ -105,15 +107,30 @@ public fun ProviderSyncWarningsPanel(
     onRetryWarningAction: (ProviderWarningAction) -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val hasEpgWarning = syncWarnings.any { it.section == SettingsSyncSection.EPG }
-    val hasMoviesWarning = syncWarnings.any { it.section == SettingsSyncSection.MOVIES }
-    val hasSeriesWarning = syncWarnings.any { it.section == SettingsSyncSection.SERIES }
+    val actionable = syncWarnings.filterNot { it.isNotice }
+    val notices = syncWarnings.filter { it.isNotice }
+    val hasEpgWarning = actionable.any { it.section == SettingsSyncSection.EPG }
+    val hasMoviesWarning = actionable.any { it.section == SettingsSyncSection.MOVIES }
+    val hasSeriesWarning = actionable.any { it.section == SettingsSyncSection.SERIES }
 
-    Text(
-        text = stringResource(R.string.settings_provider_warnings, syncWarnings.take(3).joinToString(", ") { it.format(context) }),
-        style = MaterialTheme.typography.bodySmall,
-        color = Secondary
-    )
+    if (actionable.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.settings_provider_warnings, actionable.take(3).joinToString(", ") { it.format(context) }),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+    notices.distinct().take(3).forEach { notice ->
+        Text(
+            text = notice.format(context),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (hasEpgWarning) {

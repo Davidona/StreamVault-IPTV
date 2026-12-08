@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.withFrameNanos
+import com.streamvault.core.ui.design.requestFocusSafely
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -217,6 +223,8 @@ fun LazyListScope.epgSourcesSection(
                 shiftMinutes = shiftMinutes,
                 onAdjust = { delta -> viewModel.adjustEpgTimeShift(provider.id, delta) },
                 onReset = { viewModel.resetEpgTimeShift(provider.id) },
+                timezoneId = uiState.epgTimezoneByProvider[provider.id],
+                onSetTimezone = { input, onResult -> viewModel.setEpgProviderTimezone(provider.id, input, onResult) },
                 modifier = if (
                     targetItemId == "guide.time_shift" && provider.id == providers.first().id
                 ) targetFocusModifier else Modifier,
@@ -333,9 +341,28 @@ private fun EpgTimeShiftCard(
     shiftMinutes: Int,
     onAdjust: (Int) -> Unit,
     onReset: () -> Unit,
+    timezoneId: String?,
+    onSetTimezone: (String?, (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val settingsColors = SettingsDesignTokens.colors(com.streamvault.core.ui.design.AppColors.current)
+    var editingTimezone by remember(providerName) { mutableStateOf(false) }
+    var timezoneInput by remember(providerName, timezoneId) { mutableStateOf(timezoneId.orEmpty()) }
+    var timezoneInvalid by remember(providerName) { mutableStateOf(false) }
+    val timezoneButtonFocus = remember { FocusRequester() }
+    val timezoneFieldFocus = remember { FocusRequester() }
+    // Focus moves only after the user toggles the editor: into the field on open, back to the
+    // Timezone button on close, so Save/Cancel never leave focus on a removed node (rule 18).
+    var timezoneEditorToggled by remember(providerName) { mutableStateOf(false) }
+    LaunchedEffect(editingTimezone, timezoneEditorToggled) {
+        if (!timezoneEditorToggled) return@LaunchedEffect
+        withFrameNanos { }
+        if (editingTimezone) {
+            timezoneFieldFocus.requestFocusSafely(tag = "EpgTimeShiftCard", target = "Provider timezone field")
+        } else {
+            timezoneButtonFocus.requestFocusSafely(tag = "EpgTimeShiftCard", target = "Provider timezone button")
+        }
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -377,6 +404,85 @@ private fun EpgTimeShiftCard(
                 ShiftAdjustButton("+30m", onClick = { onAdjust(30) })
                 ShiftAdjustButton("+1h", onClick = { onAdjust(60) })
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_epg_timezone_value, timezoneId ?: "UTC"),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = settingsColors.secondaryText,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                ShiftAdjustButton(
+                    stringResource(R.string.settings_epg_timezone_action),
+                    onClick = {
+                        timezoneInput = timezoneId.orEmpty()
+                        timezoneInvalid = false
+                        editingTimezone = !editingTimezone
+                        timezoneEditorToggled = true
+                    },
+                    modifier = Modifier.focusRequester(timezoneButtonFocus)
+                )
+            }
+            if (editingTimezone) {
+                Text(
+                    text = stringResource(R.string.settings_epg_provider_timezone_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = settingsColors.secondaryText
+                )
+                EpgSourceTextField(
+                    value = timezoneInput,
+                    onValueChange = {
+                        timezoneInput = it
+                        timezoneInvalid = false
+                    },
+                    placeholder = stringResource(R.string.settings_epg_provider_timezone_hint),
+                    modifier = Modifier.focusRequester(timezoneFieldFocus)
+                )
+                if (timezoneInvalid) {
+                    // `live` text is under 4.5:1 on this panel in some themes, so the message uses
+                    // textPrimary and the error state is carried by a live-tinted icon (rules 7, 10).
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8)
+                    ) {
+                        androidx.tv.material3.Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Outlined.ErrorOutline,
+                            contentDescription = null,
+                            tint = settingsColors.error,
+                            modifier = Modifier.size(SettingsDesignTokens.space16)
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_epg_provider_timezone_invalid),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = settingsColors.primaryText,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                // Inline editor inside a settings card: Save is secondary and Cancel tertiary, so the
+                // card never shows a filled brand button next to the screen's own actions (rules 12, 13).
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ShiftAdjustButton(
+                        stringResource(R.string.settings_epg_timezone_save),
+                        onClick = {
+                            onSetTimezone(timezoneInput) { valid ->
+                                if (valid) editingTimezone = false else timezoneInvalid = true
+                            }
+                        }
+                    )
+                    ShiftAdjustButton(
+                        stringResource(R.string.settings_cancel),
+                        tertiary = true,
+                        onClick = { editingTimezone = false }
+                    )
+                }
+            }
         }
     }
 }
@@ -385,25 +491,28 @@ private fun EpgTimeShiftCard(
 private fun ShiftAdjustButton(
     label: String,
     onClick: () -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    tertiary: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     val settingsColors = SettingsDesignTokens.colors(com.streamvault.core.ui.design.AppColors.current)
     TvClickableSurface(
         onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = settingsColors.searchSurface,
+            // Secondary: filled surfaceElevated. Tertiary: text only until focused.
+            containerColor = if (tertiary) Color.Transparent else settingsColors.searchSurface,
             contentColor = settingsColors.primaryText,
             focusedContainerColor = settingsColors.focusedSurface,
             focusedContentColor = settingsColors.primaryText,
             disabledContainerColor = settingsColors.groupSurface,
             disabledContentColor = settingsColors.disabledText,
         ),
+        // No stroke at rest (AGENTS.md rule 14); the focus ring is the only stroke.
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                border = androidx.compose.foundation.BorderStroke(1.dp, settingsColors.divider)
-            ),
+            border = Border.None,
             focusedBorder = Border(
                 border = androidx.compose.foundation.BorderStroke(SettingsDesignTokens.focusStroke, settingsColors.focusOutline)
             ),
@@ -413,7 +522,9 @@ private fun ShiftAdjustButton(
             text = label,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelMedium,
-            color = if (enabled) settingsColors.primaryText else settingsColors.disabledText
+            color = if (enabled) settingsColors.primaryText else settingsColors.disabledText,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

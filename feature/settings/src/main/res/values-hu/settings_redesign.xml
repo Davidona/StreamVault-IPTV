@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Visszaállítás elvetése</string>
     <string name="settings_restore_dismiss_job_description">Dobja el az összes fennmaradó utasítást</string>
+    <string name="settings_epg_provider_timezone_note">A eltolás nélküli műsorfüzet-időkre vonatkozik. A mentés frissíti a szolgáltató műsorfüzetét.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA időzóna, pl. Europe/Paris. Üresen UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Ismeretlen időzóna. Használjon IANA-nevet, például Europe/Paris.</string>
 </resources>

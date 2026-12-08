@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Geri yüklemeyi reddet</string>
     <string name="settings_restore_dismiss_job_description">Kalan tüm talimatları atın</string>
+    <string name="settings_epg_provider_timezone_note">Fark bilgisi olmayan rehber saatlerine uygulanır. Kaydetmek bu sağlayıcının rehberini yeniler.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA saat dilimi, örn. Europe/Paris. Boş bırakmak UTC demektir</string>
+    <string name="settings_epg_provider_timezone_invalid">Bilinmeyen saat dilimi. Europe/Paris gibi bir IANA adı kullanın.</string>
 </resources>

@@ -953,4 +953,45 @@ class XmltvParserTest {
         XZOutputStream(output, LZMA2Options()).use { it.write(bytes) }
         return output.toByteArray()
     }
+
+    // -- root end tag tracking (partial import detection) --
+
+    private val rootFeed = """<tv><channel id="a"><display-name>A</display-name></channel>""" +
+        """<programme start="20260101120000 +0000" stop="20260101130000 +0000" channel="a"><title>T</title></programme>"""
+
+    @Test
+    fun `parseStreaming reports rootClosed for a complete document`() = runTest {
+        val result = parser.parseStreaming((rootFeed + "</tv>").byteInputStream()) {}
+        assertThat(result.rootClosed).isTrue()
+    }
+
+    @Test
+    fun `parseStreaming does not report rootClosed for a truncated document`() = runTest {
+        val cut = rootFeed + """<programme start="20260101130000 +0000" stop="20260101140000 +0000" channel="a"><title>Cu"""
+        val result = runCatching { parser.parseStreaming(cut.byteInputStream()) {} }.getOrNull()
+        // Either the parser fails or it ends without having seen </tv>.
+        if (result != null) assertThat(result.rootClosed).isFalse()
+    }
+
+    @Test
+    fun `parseStreamingWithChannels reports rootClosed only when the root closes`() = runTest {
+        val complete = parser.parseStreamingWithChannels((rootFeed + "</tv>").byteInputStream(), onChannel = {}, onProgramme = {})
+        assertThat(complete.rootClosed).isTrue()
+        val cut = rootFeed + """<programme start="20260101130000 +0000" channel="a"><ti"""
+        val partial = runCatching {
+            parser.parseStreamingWithChannels(cut.byteInputStream(), onChannel = {}, onProgramme = {})
+        }.getOrNull()
+        if (partial != null) assertThat(partial.rootClosed).isFalse()
+    }
+
+    @Test
+    fun `parseStreaming applies the default zone with DST in winter and summer`() = runTest {
+        val feed = """<tv>""" +
+            """<programme start="20260115120000" stop="20260115130000" channel="w"><title>Winter</title></programme>""" +
+            """<programme start="20260715120000" stop="20260715130000" channel="s"><title>Summer</title></programme></tv>"""
+        val starts = mutableMapOf<String, Long>()
+        parser.parseStreaming(feed.byteInputStream(), timezoneId = "Europe/Paris") { starts[it.channelId] = it.startTime }
+        assertThat(starts["w"]).isEqualTo(java.time.Instant.parse("2026-01-15T11:00:00Z").toEpochMilli())
+        assertThat(starts["s"]).isEqualTo(java.time.Instant.parse("2026-07-15T10:00:00Z").toEpochMilli())
+    }
 }

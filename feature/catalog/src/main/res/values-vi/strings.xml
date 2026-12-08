@@ -460,6 +460,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">Đã bỏ qua %1$d URL luồng không an toàn trong danh sách phát.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">Số tập phim bộ đã bỏ qua: %1$d. Hãy thêm tài khoản này dưới dạng Xtream Codes để xem phim bộ.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Không thể phân loại một mục trong danh sách phát: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Không thể xóa nguồn hướng dẫn chương trình đã lỗi thời của danh sách phát: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Không thể thêm nguồn hướng dẫn chương trình %1$s của danh sách phát: %2$s</string>

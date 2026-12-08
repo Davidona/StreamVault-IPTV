@@ -446,6 +446,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">已忽略 %1$d 個不安全的播放清單串流網址。</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">已略過的影集集數：%1$d。請將此帳號以 Xtream Codes 方式新增，即可觀看影集。</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">無法分類播放清單項目：%1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">無法移除過時的播放清單節目表來源：%1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">無法新增播放清單節目表來源 %1$s：%2$s</string>

@@ -1,6 +1,7 @@
 package com.streamvault.data.repository
 
 import com.streamvault.data.util.rethrowIfCancellation
+import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
@@ -57,6 +58,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     private val liveChannelOrders: LiveChannelOrderRepository,
     private val settings: SettingsPreferences,
     private val liveUsage: LiveWatchUsageRepository,
+    private val transactionRunner: DatabaseTransactionRunner,
     private val legacyIdentityMigrator: LegacyCombinedIdentityMigrator? = null
 ) : CombinedM3uRepository {
 
@@ -98,23 +100,27 @@ class CombinedM3uRepositoryImpl @Inject constructor(
             return Result.error("Combined profiles support M3U providers only.")
         }
         val now = System.currentTimeMillis()
-        val profileId = profileDao.insert(
-            CombinedM3uProfileEntity(
-                name = normalizedName,
-                enabled = true,
-                createdAt = now,
-                updatedAt = now
-            )
-        )
-        distinctProviderIds.forEachIndexed { index, providerId ->
-            memberDao.insert(
-                CombinedM3uProfileMemberEntity(
-                    profileId = profileId,
-                    providerId = providerId,
-                    priority = index,
-                    enabled = true
+        // One transaction: a failing member insert must not leave a profile with a partial member list.
+        val profileId = transactionRunner.inTransaction {
+            val newProfileId = profileDao.insert(
+                CombinedM3uProfileEntity(
+                    name = normalizedName,
+                    enabled = true,
+                    createdAt = now,
+                    updatedAt = now
                 )
             )
+            distinctProviderIds.forEachIndexed { index, providerId ->
+                memberDao.insert(
+                    CombinedM3uProfileMemberEntity(
+                        profileId = newProfileId,
+                        providerId = providerId,
+                        priority = index,
+                        enabled = true
+                    )
+                )
+            }
+            newProfileId
         }
         Result.success(getProfile(profileId)!!)
     } catch (e: Exception) {
@@ -163,16 +169,18 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         if (memberDao.getMember(profileId, providerId) != null) {
             return Result.success(Unit)
         }
-        val nextPriority = memberDao.countForProfile(profileId)
-        memberDao.insert(
-            CombinedM3uProfileMemberEntity(
-                profileId = profileId,
-                providerId = providerId,
-                priority = nextPriority,
-                enabled = true
+        transactionRunner.inTransaction {
+            val nextPriority = memberDao.countForProfile(profileId)
+            memberDao.insert(
+                CombinedM3uProfileMemberEntity(
+                    profileId = profileId,
+                    providerId = providerId,
+                    priority = nextPriority,
+                    enabled = true
+                )
             )
-        )
-        profileDao.touch(profile.id, System.currentTimeMillis())
+            profileDao.touch(profile.id, System.currentTimeMillis())
+        }
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
@@ -183,8 +191,10 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     override suspend fun removeProvider(profileId: Long, providerId: Long): Result<Unit> {
         return try {
         val profile = profileDao.getById(profileId) ?: return Result.error("Combined profile not found.")
-        memberDao.delete(profileId, providerId)
-        profileDao.touch(profile.id, System.currentTimeMillis())
+        transactionRunner.inTransaction {
+            memberDao.delete(profileId, providerId)
+            profileDao.touch(profile.id, System.currentTimeMillis())
+        }
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
@@ -196,8 +206,10 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         return try {
         val profile = profileDao.getById(profileId) ?: return Result.error("Combined profile not found.")
         val member = memberDao.getMember(profileId, providerId) ?: return Result.error("Member not found.")
-        memberDao.update(member.copy(enabled = enabled))
-        profileDao.touch(profile.id, System.currentTimeMillis())
+        transactionRunner.inTransaction {
+            memberDao.update(member.copy(enabled = enabled))
+            profileDao.touch(profile.id, System.currentTimeMillis())
+        }
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
@@ -222,8 +234,10 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                 enabled = existing.enabled
             )
         }
-        memberDao.replacePriorities(profileId, reordered)
-        profileDao.touch(profile.id, System.currentTimeMillis())
+        transactionRunner.inTransaction {
+            memberDao.replacePriorities(profileId, reordered)
+            profileDao.touch(profile.id, System.currentTimeMillis())
+        }
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="other">%1$d URL stream playlist yang tidak aman diabaikan.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="other">Episode serial yang dilewati: %1$d. Tambahkan akun ini sebagai Xtream Codes untuk melihat serial.</item>
+  </plurals>
+</resources>

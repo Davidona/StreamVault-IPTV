@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d usikker stream-URL i afspilningslisten blev ignoreret.</item>
+    <item quantity="other">%1$d usikre stream-URL\'er i afspilningslisten blev ignoreret.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Afsnit af serier sprunget over: %1$d. Tilføj denne konto som Xtream Codes for at se serier.</item>
+    <item quantity="other">Afsnit af serier sprunget over: %1$d. Tilføj denne konto som Xtream Codes for at se serier.</item>
+  </plurals>
+</resources>

@@ -7,6 +7,7 @@ import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.model.EpgSourceOrigin
+import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
 import android.util.Log
@@ -15,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import com.streamvault.domain.sync.SyncMessageCode
+import com.streamvault.domain.sync.SyncMessages
 
 /**
  * Owns the playlist provider's catalog import policy.
@@ -74,7 +76,7 @@ internal class M3uCatalogSyncExecutor(
         ))
         val warnings = stats.warnings.toMutableList()
         if (provider.epgUrl.isBlank()) assignPlaylistEpgSources(provider, stats, warnings)
-        return SyncOutcome(partial = warnings.isNotEmpty(), warnings = warnings.distinct(),
+        return SyncOutcome(partial = warnings.any { !SyncMessages.isNotice(it) }, warnings = warnings.distinct(),
             activation = SyncActivation.ACTIVATED_CATALOG)
     }
 
@@ -159,7 +161,7 @@ internal class M3uCatalogSyncExecutor(
         }
 
         return SyncOutcome(
-            partial = warnings.isNotEmpty(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
             warnings = warnings.distinct(),
             stagedMutations = stagedMutations,
             continuationWork = continuationWork,
@@ -194,7 +196,7 @@ internal class M3uCatalogSyncExecutor(
             .copy(lastLiveSync = now, lastLiveSuccess = now, liveCount = stats.liveCount)
         syncMetadataRepository.updateMetadata(metadata)
         return SyncOutcome(
-            partial = stats.warnings.isNotEmpty(),
+            partial = stats.warnings.any { !SyncMessages.isNotice(it) },
             warnings = stats.warnings.distinct(),
             stagedMutations = stats.liveCount,
             activation = SyncActivation.ACTIVATED_CATALOG
@@ -232,7 +234,7 @@ internal class M3uCatalogSyncExecutor(
             )
         syncMetadataRepository.updateMetadata(metadata)
         return SyncOutcome(
-            partial = stats.warnings.isNotEmpty(),
+            partial = stats.warnings.any { !SyncMessages.isNotice(it) },
             warnings = stats.warnings.distinct(),
             stagedMutations = stats.movieCount,
             activation = SyncActivation.ACTIVATED_CATALOG
@@ -253,8 +255,7 @@ internal class M3uCatalogSyncExecutor(
         // does not add it; sources the user assigned keep refreshing.
         val skipProviderGuide = provider.epgSyncMode == ProviderEpgSyncMode.SKIP
         val headerUrls = if (skipProviderGuide) emptySet() else stats.header.tvgUrls.toSet()
-        currentAssignments
-            .filter { it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls }
+        playlistAssignmentsToRemove(currentAssignments, headerUrls, skipProviderGuide)
             .forEach { stale ->
                 try {
                     epgSourceRepository.unassignSourceFromProvider(provider.id, stale.epgSourceId)
@@ -309,5 +310,19 @@ internal class M3uCatalogSyncExecutor(
 
     private companion object {
         const val PLAYLIST_EPG_SOURCE_NAME_PREFIX = "Playlist EPG "
+    }
+}
+
+internal fun playlistAssignmentsToRemove(
+    currentAssignments: List<ProviderEpgSourceAssignment>,
+    headerUrls: Set<String>,
+    skipProviderGuide: Boolean
+): List<ProviderEpgSourceAssignment> {
+    // A missing/attribute-less header (or one whose URLs all failed validation) is
+    // indistinguishable from "no information"; keep existing assignments rather than
+    // emptying the guide until a later sync. SKIP mode still unassigns everything.
+    if (!skipProviderGuide && headerUrls.isEmpty()) return emptyList()
+    return currentAssignments.filter {
+        it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls
     }
 }

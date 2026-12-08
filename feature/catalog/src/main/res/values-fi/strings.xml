@@ -464,6 +464,10 @@
     <item quantity="one">%1$d suojaamaton soittolistan lähetysosoite ohitettiin.</item>
     <item quantity="other">%1$d suojaamatonta soittolistan lähetysosoitetta ohitettiin.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Ohitetut sarjojen jaksot: %1$d. Lisää tämä tili Xtream Codes -tilinä nähdäksesi sarjat.</item>
+    <item quantity="other">Ohitetut sarjojen jaksot: %1$d. Lisää tämä tili Xtream Codes -tilinä nähdäksesi sarjat.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Soittolistan kohdetta ei voitu luokitella: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Vanhentuneen soittolistan opaslähteen poistaminen epäonnistui: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Soittolistan opaslähteen %1$s lisääminen epäonnistui: %2$s</string>

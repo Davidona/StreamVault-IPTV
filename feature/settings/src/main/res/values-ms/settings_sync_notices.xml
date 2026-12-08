@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="other">%1$d URL strim senarai main yang tidak selamat telah diabaikan.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="other">Episod siri yang dilangkau: %1$d. Tambah akaun ini sebagai Xtream Codes untuk melihat siri.</item>
+  </plurals>
+</resources>

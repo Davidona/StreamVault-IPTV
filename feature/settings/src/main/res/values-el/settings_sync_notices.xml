@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Αγνοήθηκε %1$d μη ασφαλής διεύθυνση URL ροής της λίστας αναπαραγωγής.</item>
+    <item quantity="other">Αγνοήθηκαν %1$d μη ασφαλείς διευθύνσεις URL ροής της λίστας αναπαραγωγής.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Επεισόδια σειρών που παραλείφθηκαν: %1$d. Προσθέστε αυτόν τον λογαριασμό ως Xtream Codes για να δείτε σειρές.</item>
+    <item quantity="other">Επεισόδια σειρών που παραλείφθηκαν: %1$d. Προσθέστε αυτόν τον λογαριασμό ως Xtream Codes για να δείτε σειρές.</item>
+  </plurals>
+</resources>

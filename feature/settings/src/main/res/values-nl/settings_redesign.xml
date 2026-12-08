@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Herstel afwijzen</string>
     <string name="settings_restore_dismiss_job_description">Gooi alle resterende instructies weg</string>
+    <string name="settings_epg_provider_timezone_note">Geldt voor gidstijden zonder offset. Opslaan vernieuwt de gids van deze aanbieder.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA-tijdzone, bijv. Europe/Paris. Leeg betekent UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Onbekende tijdzone. Gebruik een IANA-naam zoals Europe/Paris.</string>
 </resources>

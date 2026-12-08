@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Pominięto %1$d niezabezpieczony adres URL strumienia z playlisty.</item>
+    <item quantity="few">Pominięto %1$d niezabezpieczone adresy URL strumieni z playlisty.</item>
+    <item quantity="many">Pominięto %1$d niezabezpieczonych adresów URL strumieni z playlisty.</item>
+    <item quantity="other">Pominięto %1$d niezabezpieczonego adresu URL strumieni z playlisty.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+    <item quantity="few">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+    <item quantity="many">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+    <item quantity="other">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+  </plurals>
+</resources>

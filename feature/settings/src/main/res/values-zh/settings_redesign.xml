@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">取消恢复</string>
     <string name="settings_restore_dismiss_job_description">放弃所有剩余的指令</string>
+    <string name="settings_epg_provider_timezone_note">适用于不含偏移量的节目指南时间。保存后会刷新此提供商的节目指南。</string>
+    <string name="settings_epg_provider_timezone_hint">IANA 时区，例如 Europe/Paris。留空表示 UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">未知时区。请使用 IANA 名称，例如 Europe/Paris。</string>
 </resources>

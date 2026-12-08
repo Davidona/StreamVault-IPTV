@@ -460,6 +460,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">安全でないプレイリストのストリームURLを%1$d件無視しました。</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">スキップしたシリーズのエピソード: %1$d件。シリーズを表示するには、このアカウントをXtream Codesとして追加してください。</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">プレイリストのエントリを分類できませんでした: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">古いプレイリスト番組表ソースを削除できませんでした: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">プレイリスト番組表ソース %1$s を追加できませんでした: %2$s</string>

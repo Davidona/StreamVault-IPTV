@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Avvisa återställning</string>
     <string name="settings_restore_dismiss_job_description">Släng alla återstående instruktioner</string>
+    <string name="settings_epg_provider_timezone_note">Gäller programtider utan förskjutning. Sparande uppdaterar den här leverantörens tablå.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA-tidszon, t.ex. Europe/Paris. Tomt betyder UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Okänd tidszon. Använd ett IANA-namn som Europe/Paris.</string>
 </resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="zero">تم تجاهل %1$d رابط بث غير آمن في قائمة التشغيل.</item>
+    <item quantity="one">تم تجاهل رابط بث غير آمن واحد في قائمة التشغيل (%1$d).</item>
+    <item quantity="two">تم تجاهل رابطي بث غير آمنين في قائمة التشغيل (%1$d).</item>
+    <item quantity="few">تم تجاهل %1$d روابط بث غير آمنة في قائمة التشغيل.</item>
+    <item quantity="many">تم تجاهل %1$d رابط بث غير آمن في قائمة التشغيل.</item>
+    <item quantity="other">تم تجاهل %1$d رابط بث غير آمن في قائمة التشغيل.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="zero">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="one">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="two">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="few">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="many">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="other">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+  </plurals>
+</resources>

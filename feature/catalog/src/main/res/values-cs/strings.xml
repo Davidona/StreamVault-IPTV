@@ -472,6 +472,12 @@
     <item quantity="many">Bylo ignorováno %1$d nezabezpečené adresy URL streamů v playlistu.</item>
     <item quantity="other">Bylo ignorováno %1$d nezabezpečených adres URL streamů v playlistu.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Přeskočené epizody seriálů: %1$d. Přidejte tento účet jako Xtream Codes, abyste seriály viděli.</item>
+    <item quantity="few">Přeskočené epizody seriálů: %1$d. Přidejte tento účet jako Xtream Codes, abyste seriály viděli.</item>
+    <item quantity="many">Přeskočené epizody seriálů: %1$d. Přidejte tento účet jako Xtream Codes, abyste seriály viděli.</item>
+    <item quantity="other">Přeskočené epizody seriálů: %1$d. Přidejte tento účet jako Xtream Codes, abyste seriály viděli.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Položku playlistu se nepodařilo zařadit: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Zastaralý zdroj programu z playlistu se nepodařilo odebrat: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Zdroj programu z playlistu %1$s se nepodařilo přidat: %2$s</string>

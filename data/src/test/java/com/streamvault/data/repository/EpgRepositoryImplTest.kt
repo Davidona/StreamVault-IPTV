@@ -227,7 +227,7 @@ class EpgRepositoryImplTest {
         val activeParsers = AtomicInteger(0)
         val maxConcurrentParsers = AtomicInteger(0)
 
-        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
             val activeCount = activeParsers.incrementAndGet()
             maxConcurrentParsers.updateAndGet { current -> maxOf(current, activeCount) }
             val callIndex = parserCallOrder.incrementAndGet()
@@ -554,7 +554,7 @@ class EpgRepositoryImplTest {
                 override fun read(): Int = throw XmltvLimitExceeded(XmltvLimitKind.DECOMPRESSED_BYTES, 4_096L * 1_048_576)
             }
         )
-        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
             val input = invocation.getArgument<java.io.InputStream>(0)
             input.read()
             Unit
@@ -591,7 +591,7 @@ class EpgRepositoryImplTest {
             inserted += invocation.getArgument<List<ProgramEntity>>(0)
             Unit
         }.whenever(programDao).insertAll(any())
-        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
             val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
             runBlocking {
                 listOf("bbc1.uk", "42", "foreign.channel").forEach { channelId ->
@@ -632,7 +632,7 @@ class EpgRepositoryImplTest {
             inserted += invocation.getArgument<List<ProgramEntity>>(0)
             Unit
         }.whenever(programDao).insertAll(any())
-        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
             val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
             runBlocking {
                 listOf("BBC1.uk", "sky.news", "other").forEach { channelId ->
@@ -679,7 +679,7 @@ class EpgRepositoryImplTest {
             insertTransactionDepths += transactionDepth
             Unit
         }.whenever(programDao).insertAll(any())
-        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
             val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
             runBlocking {
                 repeat(10_001) { index ->
@@ -741,7 +741,7 @@ class EpgRepositoryImplTest {
                 configurationGeneration = 1L
             )
         )
-        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
             val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
             runBlocking {
                 onProgram(
@@ -847,8 +847,89 @@ class EpgRepositoryImplTest {
         verify(programDao, times(2)).deleteByProviderChunk(eq(-7L), any())
     }
 
+    @Test
+    fun `refreshEpg uses the per-provider timezone for offset-less timestamps`() = runTest {
+        whenever(preferencesRepository.getEpgTimezoneId(7L)).thenReturn("Europe/Paris")
+        stubParserEmitsOneProgram()
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository,
+            providerCapabilityResolver = providerCapabilityResolver
+        )
+
+        assertThat(repository.refreshEpg(7L, "https://example.com/epg.xml").isSuccess).isTrue()
+        verify(xmltvParser).parseStreaming(any(), eq("Europe/Paris"), any())
+    }
+
+    @Test
+    fun `refreshEpg ignores an unknown per-provider timezone`() = runTest {
+        whenever(preferencesRepository.getEpgTimezoneId(7L)).thenReturn("Mars/Base")
+        stubParserEmitsOneProgram()
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository,
+            providerCapabilityResolver = providerCapabilityResolver
+        )
+
+        assertThat(repository.refreshEpg(7L, "https://example.com/epg.xml").isSuccess).isTrue()
+        verify(xmltvParser).parseStreaming(any(), eq("UTC"), any())
+    }
+
+    private fun repositoryForBody(body: String) = EpgRepositoryImpl(
+        programDao = programDao,
+        providerDao = providerDao,
+        xmltvParser = XmltvParser(),
+        okHttpClient = okHttpClientReturningBody(body.toByteArray(Charsets.UTF_8)),
+        transactionRunner = transactionRunner,
+        epgSourceRepository = epgSourceRepository,
+        preferencesRepository = preferencesRepository
+    )
+
+    private val twoChannelFeed = """
+        <tv>
+          <programme channel="a" start="20260101120000 +0000" stop="20260101130000 +0000"><title>A</title></programme>
+          <programme channel="b" start="20260101120000 +0000" stop="20260101130000 +0000"><title>B</title></programme>
+        </tv>
+    """.trimIndent()
+
+    @Test
+    fun `complete feed removes channels that disappeared from the guide`() = runTest {
+        whenever(programDao.getChannelIdsForProvider(7L)).thenReturn(listOf("a", "b", "gone"))
+
+        val result = repositoryForBody(twoChannelFeed).refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.isSuccess).isTrue()
+        verify(programDao).deleteForChannels(7L, listOf("gone"))
+    }
+
+    @Test
+    fun `truncated feed keeps the old guide of channels it never reached`() = runTest {
+        whenever(programDao.getChannelIdsForProvider(7L)).thenReturn(listOf("a", "b", "gone"))
+        // Cut mid-programme: the relaxed pull parser may report END_DOCUMENT instead of failing.
+        val truncated = twoChannelFeed.substringBefore("<title>B</title>") + "<title>B"
+
+        val result = repositoryForBody(truncated).refreshEpg(7L, "https://example.com/epg.xml")
+
+        // Whatever the relaxed parser salvaged is swapped, but "gone" (never reached) keeps its guide.
+        val deleted = argumentCaptor<List<String>>()
+        verify(programDao, atLeastOnce()).deleteForChannels(eq(7L), deleted.capture())
+        assertThat(deleted.allValues.flatten()).doesNotContain("gone")
+        assertThat(deleted.allValues.flatten()).contains("a")
+        assertThat(result.isSuccess).isTrue()
+    }
+
     private suspend fun stubParserEmitsOneProgram() {
-        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+        whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
             val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
             runBlocking {
                 onProgram(

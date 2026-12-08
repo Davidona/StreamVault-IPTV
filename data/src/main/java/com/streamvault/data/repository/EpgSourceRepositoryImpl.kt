@@ -21,6 +21,7 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.model.EpgSourceType
+import com.streamvault.data.parser.XmltvParseResult
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.parser.XmltvIngestionLimits
 import com.streamvault.data.parser.XmltvLimitExceeded
@@ -245,11 +246,19 @@ class EpgSourceRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteSource(id: Long) {
-        val affectedProviderIds = providerEpgSourceDao.getProviderIdsForSourceSync(id)
-        // Delete channels + programmes in bounded statements, then the source row itself. The
-        // staging rows (-id) of an interrupted refresh go with it so they cannot leak.
-        deleteSourceRows(id)
-        deleteSourceRows(-id)
+        // Hold the refresh lock so a running refresh cannot re-insert rows or swap staging rows
+        // into a source that is being deleted. A refresh holds this lock for its whole run, so
+        // deletion waits for it. Deletes stay in bounded chunks (not one transaction) because a
+        // guide can hold millions of programmes; every chunk is idempotent and the source row goes
+        // last, so an interrupted delete is simply retried.
+        val affectedProviderIds = sourceRefreshMutexes.withLock(id) {
+            val providerIds = providerEpgSourceDao.getProviderIdsForSourceSync(id)
+            // The staging rows (-id) of an interrupted refresh go with it so they cannot leak.
+            deleteSourceRows(id)
+            deleteSourceRows(-id)
+            providerIds
+        }
+        // Registry removes only idle entries, so this cannot drop a mutex someone holds or awaits.
         sourceRefreshMutexes.forget(id)
         resolveAffectedProviders(affectedProviderIds)
     }
@@ -311,7 +320,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
      * is left under [stagingId] is removed by [cleanupOrphanedSources]. Channels the new feed no
      * longer lists are removed last.
      */
-    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long) {
+    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long, removeMissing: Boolean = true) {
         val stagedIds = LinkedHashSet<String>().apply {
             addAll(epgProgrammeDao.getChannelIdsForSource(stagingId))
             addAll(epgChannelDao.getChannelIdsForSource(stagingId))
@@ -331,7 +340,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
             }
             yield()
         }
-        previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
+        // A truncated download must not delete the guide of channels it never reached.
+        if (removeMissing) previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
             transactionRunner.inTransaction {
                 epgProgrammeDao.deleteForChannels(sourceId, ids)
                 epgChannelDao.deleteForChannels(sourceId, ids)
@@ -531,10 +541,12 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 prepareStagingSource(source, stagingId)
 
                 var programmeLimitHit: XmltvLimitExceeded? = null
+                var parseResult: XmltvParseResult? = null
+                var partialByLimit = false
                 rawInputStream.use { raw ->
                     openLimitedXmltvInput(raw, source.url, xmltvParser).use { decompressed ->
                       try {
-                        xmltvParser.parseStreamingWithChannels(
+                        parseResult = xmltvParser.parseStreamingWithChannels(
                             inputStream = decompressed,
                             timezoneId = sourceTimezoneId,
                             onChannel = { xmltvChannel ->
@@ -592,6 +604,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
                         if (e.kind != XmltvLimitKind.PROGRAMMES || programmeCount == 0) throw e
                         Log.w(TAG, "Source $sourceId hit the programme limit after $programmeCount programmes; keeping the partial guide")
                         programmeLimitHit = e
+                        partialByLimit = true
                       }
                     }
                 }
@@ -637,7 +650,11 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 }
 
                 // Publish the staged guide in short per-channel-chunk transactions (DB-07).
-                swapStagedSource(stagingId, sourceId)
+                val rootClosed = !partialByLimit && parseResult?.rootClosed == true
+                if (!rootClosed) {
+                    Log.w(TAG, "Source $sourceId ended before the closing </tv>; keeping guide for channels missing from this partial import")
+                }
+                swapStagedSource(stagingId, sourceId, removeMissing = rootClosed)
 
                 epgSourceDao.updateRefreshSuccess(sourceId, System.currentTimeMillis())
                 programmeLimitHit?.let { limit ->

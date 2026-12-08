@@ -339,9 +339,15 @@ class M3uClassificationRepositoryImpl @Inject constructor(
         return if (existing != null) {
             existing.id
         } else {
+            // series insert aborts on a (provider, series_id) clash instead of replacing the other series
+            // (and cascade-deleting its episodes), so probe for a free id when the hash collides.
+            var seriesId = hashToId(seriesKey)
+            while (seriesDao.getBySeriesId(channel.providerId, seriesId) != null) {
+                seriesId += 1
+            }
             seriesDao.insert(
                 SeriesEntity(
-                    seriesId = hashToId(seriesKey),
+                    seriesId = seriesId,
                     providerSeriesId = seriesKey,
                     name = assignment.seriesName,
                     posterUrl = channel.logoUrl,

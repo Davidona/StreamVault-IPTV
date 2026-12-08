@@ -464,6 +464,10 @@
     <item quantity="one">%1$d onveilige stream-URL in de playlist is genegeerd.</item>
     <item quantity="other">%1$d onveilige stream-URL\'s in de playlist zijn genegeerd.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Overgeslagen afleveringen van series: %1$d. Voeg dit account toe als Xtream Codes om series te zien.</item>
+    <item quantity="other">Overgeslagen afleveringen van series: %1$d. Voeg dit account toe als Xtream Codes om series te zien.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Een playlistitem kon niet worden geclassificeerd: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Een verouderde gidsbron van de playlist kon niet worden verwijderd: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Gidsbron %1$s van de playlist kon niet worden toegevoegd: %2$s</string>

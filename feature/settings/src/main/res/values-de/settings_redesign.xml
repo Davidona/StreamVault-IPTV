@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Wiederherstellung verwerfen</string>
     <string name="settings_restore_dismiss_job_description">Verwerfen Sie alle verbleibenden Anweisungen</string>
+    <string name="settings_epg_provider_timezone_note">Gilt für Programmzeiten ohne Offset. Beim Speichern wird der Programmführer dieses Anbieters aktualisiert.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA-Zeitzone, z. B. Europe/Paris. Leer bedeutet UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Unbekannte Zeitzone. Verwende einen IANA-Namen wie Europe/Paris.</string>
 </resources>

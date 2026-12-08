@@ -136,7 +136,7 @@ internal class SettingsSyncActions(
                 when (val preparation = prepareRefresh(providerId)) {
                     is Result.Success -> {
                         hasQueuedWork = preparation.data.queued
-                        if (preparation.data.partial || preparation.data.warnings.isNotEmpty()) failures += appContext.getString(R.string.settings_sync_incomplete)
+                        if (SettingsSyncNotices.warningsFor(SettingsSyncSection.EPG, preparation.data.partial, preparation.data.warnings).any { !it.isNotice }) failures += appContext.getString(R.string.settings_sync_incomplete)
                     }
                     is Result.Error -> failures += appContext.getString(R.string.settings_sync_incomplete)
                     Result.Loading -> failures += appContext.getString(R.string.settings_sync_no_result)
@@ -183,9 +183,7 @@ internal class SettingsSyncActions(
                         }
                         // Provider diagnostics retain technical details. Product messages
                         // are rendered from this module's localized resources.
-                        val warnings = if (receipt.partial || receipt.warnings.isNotEmpty()) {
-                            listOf(SettingsSyncWarning(section, SettingsSyncWarningKind.INCOMPLETE))
-                        } else emptyList()
+                        val warnings = SettingsSyncNotices.warningsFor(section, receipt.partial, receipt.warnings)
                         uiState.update { state ->
                             val previous = state.syncWarningsByProvider[providerId].orEmpty()
                             val updated = if (receipt.queued) previous + warnings else {
@@ -195,9 +193,8 @@ internal class SettingsSyncActions(
                                 state.syncWarningsByProvider - providerId
                             } else state.syncWarningsByProvider + (providerId to updated))
                         }
-                        if (receipt.partial || warnings.isNotEmpty()) {
-                            failures += warnings.map { it.format(appContext) }
-                        }
+                        // Notices describe a complete refresh, so they are not failures.
+                        failures += warnings.filterNot { it.isNotice }.map { it.format(appContext) }
                         if (!receipt.partial) {
                             completed += if (receipt.queued) {
                                 appContext.getString(R.string.settings_sync_section_queued, sectionLabel)

@@ -103,7 +103,7 @@ class EpgRepositoryEdgeCasesTest {
 
     private fun emitting(vararg channelIds: String) {
         runBlocking {
-            whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswer { invocation ->
+            whenever(xmltvParser.parseStreaming(any(), anyOrNull(), any())).thenAnswerParsed { invocation ->
                 val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
                 runBlocking {
                     channelIds.forEach { id -> onProgram(Program(channelId = id, title = id, startTime = 1L, endTime = 2L)) }

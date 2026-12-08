@@ -151,4 +151,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">略過還原</string>
     <string name="settings_restore_dismiss_job_description">捨棄所有剩餘的指示</string>
+    <string name="settings_epg_provider_timezone_note">適用於不含位移的節目指南時間。儲存後會重新整理此供應商的節目指南。</string>
+    <string name="settings_epg_provider_timezone_hint">IANA 時區，例如 Europe/Paris。留空代表 UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">未知的時區。請使用 IANA 名稱，例如 Europe/Paris。</string>
 </resources>

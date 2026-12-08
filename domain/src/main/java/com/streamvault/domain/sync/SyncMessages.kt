@@ -55,6 +55,7 @@ enum class SyncMessageCode(val english: String) {
     WARN_M3U_EPG_URL_TOO_LONG("Ignored over-long EPG URL from playlist header."),
     WARN_M3U_EPG_URL_UNSUPPORTED("Ignored unsupported EPG URL from playlist header."),
     WARN_M3U_INSECURE_STREAMS("Ignored %1\$s insecure playlist stream URL(s)."),
+    WARN_M3U_SKIPPED_SERIES_EPISODES("Skipped %1\$s series episodes. Add this account as Xtream Codes to see series."),
     WARN_M3U_CLASSIFICATION_FAILED("Could not classify a playlist entry: %1\$s"),
     WARN_M3U_EPG_SOURCE_REMOVE_FAILED("Could not remove outdated playlist EPG source: %1\$s"),
     WARN_M3U_EPG_SOURCE_ADD_FAILED("Could not add playlist EPG source %1\$s: %2\$s"),
@@ -132,6 +133,15 @@ object SyncMessages {
         val args = match.groupValues[2].split('|').drop(1)
         return SyncMessage(code, args)
     }
+
+    /** Codes that only inform the user about a refresh which still completed in full. */
+    val NOTICE_CODES: Set<SyncMessageCode> = setOf(
+        SyncMessageCode.WARN_M3U_INSECURE_STREAMS,
+        SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES,
+    )
+
+    /** True when [raw] is an informational notice rather than a sign of an incomplete refresh. */
+    fun isNotice(raw: String?): Boolean = decode(raw)?.code in NOTICE_CODES
 
     /** English text of [raw]: the rendered text of a tokenized message, or [raw] itself. */
     fun english(raw: String): String = decode(raw)?.english ?: raw

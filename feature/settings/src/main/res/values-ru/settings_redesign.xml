@@ -157,4 +157,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Отклонить восстановление</string>
     <string name="settings_restore_dismiss_job_description">Отменить все оставшиеся инструкции</string>
+    <string name="settings_epg_provider_timezone_note">Применяется ко времени программы без смещения. Сохранение обновит программу этого провайдера.</string>
+    <string name="settings_epg_provider_timezone_hint">Часовой пояс IANA, например Europe/Paris. Пусто означает UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Неизвестный часовой пояс. Используйте имя IANA, например Europe/Paris.</string>
 </resources>

@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">रीस्टोर खारिज करें</string>
     <string name="settings_restore_dismiss_job_description">सभी शेष निर्देश छोड़ें</string>
+    <string name="settings_epg_provider_timezone_note">यह उन गाइड समयों पर लागू होता है जिनमें ऑफ़सेट नहीं है। सहेजने पर इस प्रदाता की गाइड रीफ़्रेश होती है।</string>
+    <string name="settings_epg_provider_timezone_hint">IANA टाइमज़ोन, जैसे Europe/Paris. खाली का अर्थ UTC है</string>
+    <string name="settings_epg_provider_timezone_invalid">अज्ञात टाइमज़ोन। Europe/Paris जैसा IANA नाम उपयोग करें।</string>
 </resources>

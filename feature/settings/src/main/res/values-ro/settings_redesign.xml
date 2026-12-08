@@ -156,4 +156,7 @@
     <string name="settings_restore_dismiss_job">Închideți restaurarea</string>
     <string name="settings_restore_dismiss_job_description">Aruncă toate instrucțiunile rămase</string>
 
+    <string name="settings_epg_provider_timezone_note">Se aplică orelor din ghid fără decalaj. Salvarea reîmprospătează ghidul acestui furnizor.</string>
+    <string name="settings_epg_provider_timezone_hint">Fus orar IANA, de ex. Europe/Paris. Gol înseamnă UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Fus orar necunoscut. Folosiți un nume IANA, precum Europe/Paris.</string>
 </resources>

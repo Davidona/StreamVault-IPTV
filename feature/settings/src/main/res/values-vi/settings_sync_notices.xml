@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="other">Đã bỏ qua %1$d URL luồng không an toàn trong danh sách phát.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="other">Số tập phim bộ đã bỏ qua: %1$d. Hãy thêm tài khoản này dưới dạng Xtream Codes để xem phim bộ.</item>
+  </plurals>
+</resources>

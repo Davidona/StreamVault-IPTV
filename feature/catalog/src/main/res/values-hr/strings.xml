@@ -454,6 +454,11 @@
     <item quantity="few">Zanemarena su %1$d nesigurna URL-a streama popisa za reprodukciju.</item>
     <item quantity="other">Zanemareno je %1$d nesigurnih URL-ova streama popisa za reprodukciju.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Preskočene epizode serija: %1$d. Dodajte ovaj račun kao Xtream Codes da biste vidjeli serije.</item>
+    <item quantity="few">Preskočene epizode serija: %1$d. Dodajte ovaj račun kao Xtream Codes da biste vidjeli serije.</item>
+    <item quantity="other">Preskočene epizode serija: %1$d. Dodajte ovaj račun kao Xtream Codes da biste vidjeli serije.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Nije moguće klasificirati stavku popisa za reprodukciju: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Nije moguće ukloniti zastarjeli izvor vodiča popisa za reprodukciju: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Nije moguće dodati izvor vodiča popisa za reprodukciju %1$s: %2$s</string>

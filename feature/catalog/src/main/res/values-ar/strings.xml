@@ -480,6 +480,14 @@
     <item quantity="many">تم تجاهل %1$d رابط بث غير آمن في قائمة التشغيل.</item>
     <item quantity="other">تم تجاهل %1$d رابط بث غير آمن في قائمة التشغيل.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="zero">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="one">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="two">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="few">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="many">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+    <item quantity="other">الحلقات المتخطاة: %1$d. أضف هذا الحساب بصيغة Xtream Codes لعرض المسلسلات.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">تعذر تصنيف عنصر في قائمة التشغيل: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">تعذرت إزالة مصدر دليل قديم لقائمة التشغيل: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">تعذرت إضافة مصدر دليل قائمة التشغيل %1$s: %2$s</string>

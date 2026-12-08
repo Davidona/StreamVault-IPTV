@@ -3,6 +3,7 @@ package com.streamvault.feature.catalog.presentation.dashboard
 import android.content.Context
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.sync.SyncMessage
 import com.streamvault.domain.sync.SyncMessageCode
 import com.streamvault.domain.sync.SyncMessages
@@ -28,6 +29,7 @@ internal object SyncWarningFormatter {
         SyncMessageCode.WARN_M3U_EPG_URL_TOO_LONG to Spec(R.string.sync_msg_m3u_epg_url_too_long),
         SyncMessageCode.WARN_M3U_EPG_URL_UNSUPPORTED to Spec(R.string.sync_msg_m3u_epg_url_unsupported),
         SyncMessageCode.WARN_M3U_INSECURE_STREAMS to Spec(plural = R.plurals.sync_msg_m3u_insecure_streams, countArg = 0),
+        SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES to Spec(plural = R.plurals.sync_msg_m3u_skipped_series_episodes, countArg = 0),
         SyncMessageCode.WARN_M3U_CLASSIFICATION_FAILED to Spec(R.string.sync_msg_m3u_classification_failed),
         SyncMessageCode.WARN_M3U_EPG_SOURCE_REMOVE_FAILED to Spec(R.string.sync_msg_m3u_epg_source_remove_failed),
         SyncMessageCode.WARN_M3U_EPG_SOURCE_ADD_FAILED to Spec(R.string.sync_msg_m3u_epg_source_add_failed),
@@ -85,6 +87,17 @@ internal object SyncWarningFormatter {
      * because this module has no generic "sync failed" string to substitute.
      */
     fun formatError(context: Context, raw: String): String = format(context, raw)
+
+    /**
+     * Dashboard lines for a provider's sync state: degradations of a partial sync, the failure of an
+     * errored sync, and the informational notices of a sync that completed in full.
+     */
+    fun formatState(context: Context, state: SyncState?): List<String> = when (state) {
+        is SyncState.Partial -> state.warnings.map { format(context, it) }
+        is SyncState.Success -> state.notices.map { format(context, it) }
+        is SyncState.Error -> listOf(formatError(context, state.message))
+        else -> emptyList()
+    }
 
     /** [raw] without any `[sm:...]` token; the English diagnostic text, or [raw] itself. */
     fun plainText(raw: String): String {

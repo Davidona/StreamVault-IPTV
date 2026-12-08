@@ -103,12 +103,12 @@ internal suspend fun completeMaintenanceRun(
 }
 
 internal fun shouldRetryMaintenance(error: Throwable): Boolean = when (error) {
-    is java.io.IOException,
-    is SQLiteFullException -> true
+    is java.io.IOException -> true
+    // A full disk will not clear by retrying immediately; wait for the next scheduled run.
+    is SQLiteFullException -> false
     is SQLiteException -> error.message.orEmpty().let { message ->
-        message.contains("locked", ignoreCase = true) ||
-            message.contains("busy", ignoreCase = true) ||
-            message.contains("full", ignoreCase = true)
+        !message.contains("full", ignoreCase = true) &&
+            (message.contains("locked", ignoreCase = true) || message.contains("busy", ignoreCase = true))
     }
     else -> false
 }

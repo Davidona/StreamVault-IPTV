@@ -472,6 +472,12 @@
     <item quantity="many">Pominięto %1$d niezabezpieczonych adresów URL strumieni z playlisty.</item>
     <item quantity="other">Pominięto %1$d niezabezpieczonego adresu URL strumieni z playlisty.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+    <item quantity="few">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+    <item quantity="many">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+    <item quantity="other">Pominięte odcinki seriali: %1$d. Dodaj to konto jako Xtream Codes, aby zobaczyć seriale.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Nie udało się sklasyfikować pozycji playlisty: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Nie udało się usunąć nieaktualnego źródła przewodnika programowego z playlisty: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Nie udało się dodać źródła przewodnika programowego %1$s z playlisty: %2$s</string>

@@ -468,6 +468,11 @@
     <item quantity="many">%1$d URL de flux non sécurisées de la playlist ont été ignorées.</item>
     <item quantity="other">%1$d URL de flux non sécurisées de la playlist ont été ignorées.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Épisodes de séries ignorés : %1$d. Ajoutez ce compte en tant que Xtream Codes pour voir les séries.</item>
+    <item quantity="many">Épisodes de séries ignorés : %1$d. Ajoutez ce compte en tant que Xtream Codes pour voir les séries.</item>
+    <item quantity="other">Épisodes de séries ignorés : %1$d. Ajoutez ce compte en tant que Xtream Codes pour voir les séries.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Impossible de classer une entrée de la playlist : %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Impossible de supprimer une source de guide obsolète de la playlist : %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Impossible d\'ajouter la source de guide %1$s de la playlist : %2$s</string>

@@ -460,6 +460,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">안전하지 않은 재생목록 스트림 URL %1$d개를 무시했습니다.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">건너뛴 시리즈 에피소드: %1$d개. 시리즈를 보려면 이 계정을 Xtream Codes로 추가하세요.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">재생목록 항목을 분류하지 못했습니다: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">오래된 재생목록 편성표 소스를 제거하지 못했습니다: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">재생목록 편성표 소스 %1$s을(를) 추가하지 못했습니다: %2$s</string>

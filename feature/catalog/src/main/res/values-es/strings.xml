@@ -468,6 +468,11 @@
     <item quantity="many">Se ignoraron %1$d de URL de transmisión inseguras de la lista de reproducción.</item>
     <item quantity="other">Se ignoraron %1$d URL de transmisión inseguras de la lista de reproducción.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Episodios de series omitidos: %1$d. Añade esta cuenta como Xtream Codes para ver las series.</item>
+    <item quantity="many">Episodios de series omitidos: %1$d. Añade esta cuenta como Xtream Codes para ver las series.</item>
+    <item quantity="other">Episodios de series omitidos: %1$d. Añade esta cuenta como Xtream Codes para ver las series.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">No se pudo clasificar una entrada de la lista de reproducción: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">No se pudo eliminar una fuente de guía obsoleta de la lista de reproducción: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">No se pudo añadir la fuente de guía %1$s de la lista de reproducción: %2$s</string>

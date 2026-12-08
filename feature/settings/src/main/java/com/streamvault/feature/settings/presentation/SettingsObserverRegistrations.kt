@@ -156,6 +156,11 @@ internal fun registerEpgObservers(
             uiState.update { it.copy(epgTimeShiftMinutesByProvider = map) }
         }
     }
+    scope.launch {
+        preferencesRepository.epgTimezonesByProvider.collect { map ->
+            uiState.update { it.copy(epgTimezoneByProvider = map) }
+        }
+    }
 }
 
 internal fun registerDerivedStateObservers(

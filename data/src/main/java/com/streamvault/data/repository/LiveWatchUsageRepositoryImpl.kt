@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Dispatchers
+import java.util.concurrent.CancellationException
+import java.util.concurrent.atomic.AtomicBoolean
+import android.util.Log
 
 /** Local derived history; no URLs, account credentials, or fabricated historical durations. */
 class LiveWatchUsageRepositoryImpl(
@@ -38,12 +41,16 @@ class LiveWatchUsageRepositoryImpl(
     override fun observe(providerId: Long): Flow<Map<String, LiveWatchUsage>> {
         require(providerId > 0)
         return combine(store.data, incognito) { values, isPrivate ->
-            if (isPrivate) emptyMap() else runCatching {
+            if (isPrivate) emptyMap() else try {
                 val today = today()
                 decode(values[key(providerId)]).mapKeys { "stream:${it.key}" }.mapValues { (_, usage) ->
                     LiveWatchUsage(usage.lastAt, usage.days.filterKeys { it in (today - 29)..today }.values.sum())
                 }
-            }.getOrDefault(emptyMap())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: RuntimeException) {
+                emptyMap()
+            }
         }.flowOn(Dispatchers.Default)
     }
 
@@ -106,26 +113,75 @@ class LiveWatchUsageRepositoryImpl(
         })
     }.toString()
 
+    /**
+     * Reads one provider value. A schema newer than this build is never touched ([FutureSchemaException]),
+     * but damaged data is repaired in place: invalid channel rows are dropped, valid ones are kept, and an
+     * unreadable document yields an empty map so the next write replaces it. Without this a single bad
+     * value would permanently stop usage recording for that provider.
+     */
     private fun decode(value: String?): MutableMap<Long, Usage> {
         if (value == null) return linkedMapOf()
-        val json = JsonParser.parseString(value).asJsonObject
-        check(json["version"].asInt == 1)
-        return json.getAsJsonObject("channels").entrySet().associateTo(linkedMapOf()) { (id, data) ->
-            val row = data.asJsonObject
-            val days = row.getAsJsonObject("days").entrySet().associateTo(linkedMapOf()) { (day, ms) ->
-                day.toLong() to ms.asLong.also { require(it in 0..DAY_MS) }
+        val root = try {
+            JsonParser.parseString(value).asJsonObject
+        } catch (e: RuntimeException) {
+            if (e is CancellationException) throw e
+            logRepairOnce("unreadable usage document")
+            return linkedMapOf()
+        }
+        val version = try { root["version"].asInt } catch (e: RuntimeException) {
+            if (e is CancellationException) throw e
+            null
+        }
+        if (version != null && version > 1) throw FutureSchemaException(version)
+        if (version != 1) {
+            logRepairOnce("unknown usage schema")
+            return linkedMapOf()
+        }
+        val channelsJson = try { root.getAsJsonObject("channels") } catch (e: RuntimeException) {
+            if (e is CancellationException) throw e
+            null
+        }
+        if (channelsJson == null) {
+            logRepairOnce("missing channels")
+            return linkedMapOf()
+        }
+        val channels = linkedMapOf<Long, Usage>()
+        for ((id, data) in channelsJson.entrySet()) {
+            try {
+                channels[id.toLong()] = decodeRow(data.asJsonObject)
+            } catch (e: RuntimeException) {
+                if (e is CancellationException) throw e
+                logRepairOnce("invalid channel row")
             }
-            val sessions = row.getAsJsonObject("sessions").entrySet().associateTo(linkedMapOf()) { (session, seq) ->
-                session to seq.asLong.also { require(it > 0) }
-            }
-            id.toLong() to Usage(row["lastAt"].asLong,
-                row.getAsJsonArray("contentIds").mapTo(linkedSetOf()) { it.asLong },
-                row.getAsJsonArray("logicalKeys")?.mapTo(linkedSetOf()) { it.asString } ?: linkedSetOf(), days, sessions)
+        }
+        return channels
+    }
+
+    private fun decodeRow(row: JsonObject): Usage {
+        val days = row.getAsJsonObject("days").entrySet().associateTo(linkedMapOf()) { (day, ms) ->
+            day.toLong() to ms.asLong.also { require(it in 0..DAY_MS) }
+        }
+        val sessions = row.getAsJsonObject("sessions").entrySet().associateTo(linkedMapOf()) { (session, seq) ->
+            session to seq.asLong.also { require(it > 0) }
+        }
+        return Usage(row["lastAt"].asLong,
+            row.getAsJsonArray("contentIds").mapTo(linkedSetOf()) { it.asLong },
+            row.getAsJsonArray("logicalKeys")?.mapTo(linkedSetOf()) { it.asString } ?: linkedSetOf(), days, sessions)
+    }
+
+    private fun logRepairOnce(reason: String) {
+        if (repairLogged.compareAndSet(false, true)) {
+            Log.w(TAG, "Repairing damaged live watch usage data ($reason); invalid entries were dropped")
         }
     }
 
+    /** Raised for data written by a newer app version, which must not be overwritten. */
+    private class FutureSchemaException(version: Int) : IllegalStateException("Unsupported live watch usage schema $version")
+
     private fun bumpReset(values: MutablePreferences) { values[RESET_VERSION] = Math.addExact(values[RESET_VERSION] ?: 0L, 1) }
+    private val repairLogged = AtomicBoolean(false)
     private companion object {
+        const val TAG = "LiveWatchUsage"
         const val DAY_MS = 86_400_000L
         val RESET_VERSION = longPreferencesKey("reset_version")
     }

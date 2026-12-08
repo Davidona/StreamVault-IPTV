@@ -450,6 +450,10 @@
     <item quantity="one">Игнориран е %1$d небезбеден URL на стрим од плејлистата.</item>
     <item quantity="other">Игнорирани се %1$d небезбедни URL-адреси на стримови од плејлистата.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Прескокнати епизоди од серии: %1$d. Додајте ја оваа сметка како Xtream Codes за да ги видите сериите.</item>
+    <item quantity="other">Прескокнати епизоди од серии: %1$d. Додајте ја оваа сметка како Xtream Codes за да ги видите сериите.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Не може да се класифицира ставка од плејлистата: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Не може да се отстрани застарен извор на водич од плејлистата: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Не може да се додаде изворот на водич %1$s од плејлистата: %2$s</string>

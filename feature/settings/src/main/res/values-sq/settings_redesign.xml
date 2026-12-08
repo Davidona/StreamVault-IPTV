@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Shpërfill rikthimin</string>
     <string name="settings_restore_dismiss_job_description">Hidh poshtë të gjitha udhëzimet e mbetura</string>
+    <string name="settings_epg_provider_timezone_note">Zbatohet për orët e udhëzuesit pa zhvendosje. Ruajtja rifreskon udhëzuesin e këtij ofruesi.</string>
+    <string name="settings_epg_provider_timezone_hint">Zona kohore IANA, p.sh. Europe/Paris. Bosh nënkupton UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Zonë kohore e panjohur. Përdorni një emër IANA si Europe/Paris.</string>
 </resources>

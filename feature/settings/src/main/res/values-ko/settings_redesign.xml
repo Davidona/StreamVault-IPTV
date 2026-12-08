@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">복원 닫기</string>
     <string name="settings_restore_dismiss_job_description">나머지 모든 지침을 삭제합니다.</string>
+    <string name="settings_epg_provider_timezone_note">오프셋이 없는 편성표 시간에 적용됩니다. 저장하면 이 공급자의 편성표를 새로고침합니다.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA 시간대(예: Europe/Paris). 비워 두면 UTC입니다</string>
+    <string name="settings_epg_provider_timezone_invalid">알 수 없는 시간대입니다. Europe/Paris와 같은 IANA 이름을 사용하세요.</string>
 </resources>

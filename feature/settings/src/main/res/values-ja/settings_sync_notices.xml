@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="other">安全でないプレイリストのストリームURLを%1$d件無視しました。</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="other">スキップしたシリーズのエピソード: %1$d件。シリーズを表示するには、このアカウントをXtream Codesとして追加してください。</item>
+  </plurals>
+</resources>

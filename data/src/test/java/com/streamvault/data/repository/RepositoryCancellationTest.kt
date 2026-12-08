@@ -46,7 +46,8 @@ class RepositoryCancellationTest {
             providerRepository = mock(),
             liveChannelOrders = mock(),
             settings = mock(),
-            liveUsage = mock()
+            liveUsage = mock(),
+            transactionRunner = mock()
         )
         assertThrows(CancellationException::class.java) {
             kotlinx.coroutines.runBlocking { repository.updateProfileName(1L, "name") }

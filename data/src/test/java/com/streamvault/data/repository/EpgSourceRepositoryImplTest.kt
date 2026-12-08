@@ -36,6 +36,8 @@ import java.io.FilterInputStream
 import java.io.InputStream
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Call
@@ -52,6 +54,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.inOrder
@@ -236,6 +239,29 @@ class EpgSourceRepositoryImplTest {
     }
 
     @Test
+    fun `deleteSource_waitsForInFlightRefreshLock`() = runTest {
+        val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
+        whenever(epgSourceDao.getById(10L)).doSuspendableAnswer { release.await(); null }
+
+        val refresh = launch { repository.refreshSource(10L) }
+        runCurrent()
+        val delete = launch { repository.deleteSource(10L) }
+        runCurrent()
+
+        // The refresh holds the source lock, so nothing may be deleted yet.
+        verify(epgSourceDao, never()).delete(10L)
+        verify(epgProgrammeDao, never()).deleteBySourceChunk(eq(10L), any())
+
+        release.complete(Unit)
+        refresh.join()
+        delete.join()
+
+        verify(epgSourceDao).delete(10L)
+        verify(epgSourceDao).delete(-10L)
+    }
+
+    @Test
     fun `applyManualOverride_persistsManualExternalMapping`() = runTest {
         whenever(providerEpgSourceDao.getEnabledForProviderSync(7L)).thenReturn(
             listOf(ProviderEpgSourceEntity(id = 1L, providerId = 7L, epgSourceId = 10L, priority = 0))
@@ -383,7 +409,7 @@ class EpgSourceRepositoryImplTest {
                 repeat(4_001) { onChannel(XmltvChannel(id = "c$it", displayName = "Channel $it")) }
                 onProgramme(XmltvProgramme(channelId = "c0", title = "News", startTime = 1L, endTime = 2L))
             }
-            Unit
+            com.streamvault.data.parser.XmltvParseResult(rootClosed = true)
         }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any(), anyOrNull())
         val trackedRepository = EpgSourceRepositoryImpl(
             context = context,
@@ -816,7 +842,7 @@ class EpgSourceRepositoryImplTest {
                     )
                 )
             }
-            Unit
+            com.streamvault.data.parser.XmltvParseResult(rootClosed = true)
         }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any(), anyOrNull())
     }
 

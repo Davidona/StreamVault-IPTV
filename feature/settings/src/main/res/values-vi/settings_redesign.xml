@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Loại bỏ khôi phục</string>
     <string name="settings_restore_dismiss_job_description">Hủy bỏ tất cả các hướng dẫn còn lại</string>
+    <string name="settings_epg_provider_timezone_note">Áp dụng cho giờ hướng dẫn không có độ lệch. Lưu sẽ làm mới hướng dẫn của nhà cung cấp này.</string>
+    <string name="settings_epg_provider_timezone_hint">Múi giờ IANA, ví dụ Europe/Paris. Để trống nghĩa là UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Múi giờ không xác định. Hãy dùng tên IANA như Europe/Paris.</string>
 </resources>

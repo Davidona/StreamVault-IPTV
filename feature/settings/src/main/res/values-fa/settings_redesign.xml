@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">نادیده گرفتن بازیابی</string>
     <string name="settings_restore_dismiss_job_description">همه دستورهای باقی‌مانده را کنار بگذارید</string>
+    <string name="settings_epg_provider_timezone_note">برای زمان‌های راهنما که اختلاف زمانی ندارند اعمال می‌شود. ذخیره، راهنمای این ارائه‌دهنده را به‌روزرسانی می‌کند.</string>
+    <string name="settings_epg_provider_timezone_hint">منطقه زمانی IANA، مثلاً Europe/Paris. خالی یعنی UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">منطقه زمانی ناشناخته است. از نام IANA مانند Europe/Paris استفاده کنید.</string>
 </resources>

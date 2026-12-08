@@ -516,6 +516,15 @@ interface SettingsPreferences {
 
     suspend fun setEpgTimeShiftMinutes(providerId: Long, minutes: Int)
 
+    /**
+     * Per-provider zone id used to read offset-less timestamps in the provider's XMLTV guide.
+     * Providers without an entry use the default (UTC).
+     */
+    val epgTimezonesByProvider: Flow<Map<Long, String>>
+
+    /** Stores [zoneId] for [providerId]; null or blank restores the default. */
+    suspend fun setEpgTimezoneId(providerId: Long, zoneId: String?)
+
     fun getHiddenCategoryIds(providerId: Long, type: ContentType): Flow<Set<Long>>
 
     suspend fun setCategoryHidden(

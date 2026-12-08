@@ -178,6 +178,7 @@ internal class SyncManagerM3uImporter(
         var movieCount = 0
         var parsedCount = 0
         var invalidEntryCount = 0
+        var xtreamSeriesEpisodeCount = 0
         var nextMilestone = M3U_PROGRESS_INTERVAL
         val warnings = mutableListOf<String>()
         var insecureStreamCount = 0
@@ -200,6 +201,7 @@ internal class SyncManagerM3uImporter(
             movieCount = 0
             parsedCount = 0
             invalidEntryCount = 0
+            xtreamSeriesEpisodeCount = 0
             nextMilestone = M3U_PROGRESS_INTERVAL
             warnings.clear()
             insecureStreamCount = 0
@@ -348,6 +350,14 @@ internal class SyncManagerM3uImporter(
                                 else -> M3uMediaKind.LIVE
                             }
                         )
+                        if (mediaClassification.isXtreamSeriesEpisode) {
+                            // M3U has no automatic series grouping; importing each episode as a
+                            // movie floods Movies. Exclude and report once per import.
+                            if (xtreamSeriesEpisodeCount++ == 0) {
+                                Log.w("SyncManagerM3uImporter", "Excluding Xtream /series/ episode entries from M3U import (not importable as movies)")
+                            }
+                            return@parseStreaming
+                        }
                         if (mediaClassification.isVod) {
                             if (!includeMovies) return@parseStreaming
                             val groupTitle = if (manualTarget == M3uClassificationTarget.MOVIE) {
@@ -515,6 +525,9 @@ internal class SyncManagerM3uImporter(
             }
         }
 
+        if (xtreamSeriesEpisodeCount > 0) {
+            warnings += syncMessage(SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, xtreamSeriesEpisodeCount)
+        }
         if (insecureStreamCount > 0) {
             warnings += syncMessage(SyncMessageCode.WARN_M3U_INSECURE_STREAMS, insecureStreamCount)
         }
@@ -757,6 +770,7 @@ internal class SyncManagerM3uImporter(
         private val line = ByteArray(maxOf(maximumLineBytes, markerBytes.size) + 2)
         private var lineLen = 0
         private var discarding = false
+        private var skipLfAfterMarker = false
         private var readyPos = 0
         private var readyLen = 0
         private var readBytes = 0L
@@ -809,9 +823,18 @@ internal class SyncManagerM3uImporter(
                     chunkLen = n
                 }
                 val b = chunk[chunkPos++]
-                if (b == NEWLINE) {
+                // A bare CR (classic Mac playlists) is a terminator too. CR/LF bytes are passed
+                // through untouched, so a CRLF pair is a CR segment followed by an LF segment that
+                // downstream line readers still see as one terminator.
+                if (skipLfAfterMarker) {
+                    skipLfAfterMarker = false
+                    // The marker already ends with its own terminator; drop the LF of a CRLF pair.
+                    if (b == NEWLINE) continue
+                }
+                if (b == NEWLINE || b == CARRIAGE_RETURN) {
                     if (discarding) {
                         discarding = false
+                        skipLfAfterMarker = b == CARRIAGE_RETURN
                         return emitMarker()
                     }
                     line[lineLen++] = b
@@ -839,6 +862,7 @@ internal class SyncManagerM3uImporter(
         private companion object {
             const val CHUNK_SIZE = 64 * 1024
             const val NEWLINE = '\n'.code.toByte()
+            const val CARRIAGE_RETURN = '\r'.code.toByte()
         }
     }
 

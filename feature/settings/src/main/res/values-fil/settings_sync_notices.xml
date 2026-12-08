@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Binalewala ang %1$d hindi secure na URL ng stream ng playlist.</item>
+    <item quantity="other">Binalewala ang %1$d hindi secure na URL ng stream ng playlist.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Mga episode ng serye na nilaktawan: %1$d. Idagdag ang account na ito bilang Xtream Codes para makita ang mga serye.</item>
+    <item quantity="other">Mga episode ng serye na nilaktawan: %1$d. Idagdag ang account na ito bilang Xtream Codes para makita ang mga serye.</item>
+  </plurals>
+</resources>

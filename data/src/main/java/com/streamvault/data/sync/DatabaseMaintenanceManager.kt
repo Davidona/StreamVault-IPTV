@@ -76,7 +76,10 @@ class DatabaseMaintenanceManager @Inject constructor(
 
         val statsBeforeVacuum = collectStorageStats()
         val vacuumNeeded = shouldVacuum(statsBeforeVacuum)
-        val vacuumRan = if (vacuumNeeded) {
+        val vacuumRan = if (vacuumNeeded && providerWorkLocks.isProviderWorkWaitingForMaintenance()) {
+            Log.i(TAG, "Provider work is waiting; VACUUM deferred to the next maintenance cycle")
+            false
+        } else if (vacuumNeeded) {
             runVacuum()
         } else {
             false
@@ -176,11 +179,24 @@ class DatabaseMaintenanceManager @Inject constructor(
             return@withContext false
         }
 
-        val durationMs = kotlin.system.measureTimeMillis {
-            sqliteDb.execSQL("VACUUM")
+        try {
+            val durationMs = kotlin.system.measureTimeMillis {
+                sqliteDb.execSQL("VACUUM")
+            }
+            Log.i(TAG, "Database VACUUM completed in ${durationMs}ms")
+            true
+        } catch (e: android.database.sqlite.SQLiteFullException) {
+            // VACUUM needs free space roughly equal to the database size; retrying cannot help.
+            Log.w(TAG, "VACUUM skipped: not enough disk space", e)
+            false
+        } catch (e: android.database.sqlite.SQLiteException) {
+            if (e.message.orEmpty().contains("disk is full", ignoreCase = true)) {
+                Log.w(TAG, "VACUUM skipped: not enough disk space", e)
+                false
+            } else {
+                throw e
+            }
         }
-        Log.i(TAG, "Database VACUUM completed in ${durationMs}ms")
-        true
     }
 
     private fun shouldVacuum(stats: DatabaseStorageStats): Boolean {

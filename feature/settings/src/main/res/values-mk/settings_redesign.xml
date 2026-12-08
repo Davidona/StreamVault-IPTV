@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Отфрли враќање</string>
     <string name="settings_restore_dismiss_job_description">Отфрли ги сите преостанати инструкции</string>
+    <string name="settings_epg_provider_timezone_note">Се применува на времиња во водичот без отстапување. Зачувувањето го освежува водичот на овој давател.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA временска зона, на пр. Europe/Paris. Празно значи UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Непозната временска зона. Користете име од IANA, на пр. Europe/Paris.</string>
 </resources>

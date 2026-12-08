@@ -472,6 +472,12 @@
     <item quantity="many">Проігноровано %1$d незахищених URL-адрес потоків плейлиста.</item>
     <item quantity="other">Проігноровано %1$d незахищеної URL-адреси потоків плейлиста.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+    <item quantity="few">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+    <item quantity="many">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+    <item quantity="other">Пропущено серій серіалів: %1$d. Додайте цей обліковий запис як Xtream Codes, щоб бачити серіали.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Не вдалося класифікувати запис плейлиста: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Не вдалося видалити застаріле джерело телепрограми плейлиста: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Не вдалося додати джерело телепрограми плейлиста %1$s: %2$s</string>

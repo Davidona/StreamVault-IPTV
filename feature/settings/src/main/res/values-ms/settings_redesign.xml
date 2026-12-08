@@ -151,4 +151,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Ketepikan pemulihan</string>
     <string name="settings_restore_dismiss_job_description">Buang semua arahan yang tinggal</string>
+    <string name="settings_epg_provider_timezone_note">Digunakan untuk masa panduan tanpa ofset. Menyimpan akan menyegarkan panduan penyedia ini.</string>
+    <string name="settings_epg_provider_timezone_hint">Zon waktu IANA, cth. Europe/Paris. Kosong bermaksud UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Zon waktu tidak diketahui. Gunakan nama IANA seperti Europe/Paris.</string>
 </resources>

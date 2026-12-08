@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Afvis gendannelse</string>
     <string name="settings_restore_dismiss_job_description">Kassér alle resterende instruktioner</string>
+    <string name="settings_epg_provider_timezone_note">Gælder for programtider uden forskydning. Gemning opdaterer denne udbyders guide.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA-tidszone, f.eks. Europe/Paris. Tomt betyder UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Ukendt tidszone. Brug et IANA-navn som Europe/Paris.</string>
 </resources>

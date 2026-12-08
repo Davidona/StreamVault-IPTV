@@ -1474,7 +1474,7 @@ class SyncManager @Inject constructor(
                 publishSyncState(providerId, if (outcome.requiresPartialActivation) {
                     SyncState.Partial("Sync completed with warnings", outcome.warnings)
                 } else {
-                    SyncState.Success()
+                    SyncState.Success(notices = outcome.warnings)
                 })
                 com.streamvault.domain.model.Result.success(Unit)
             } catch (e: CancellationException) {
@@ -1781,7 +1781,7 @@ class SyncManager @Inject constructor(
                 if (outcome.requiresPartialActivation) {
                     SyncState.Partial("Section retry completed with warnings", outcome.warnings)
                 } else {
-                    SyncState.Success()
+                    SyncState.Success(notices = outcome.warnings)
                 }
             )
             Result.success(com.streamvault.domain.sync.ProviderSectionSyncResult(

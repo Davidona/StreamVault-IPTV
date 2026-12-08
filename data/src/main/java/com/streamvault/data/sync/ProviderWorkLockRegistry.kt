@@ -2,6 +2,8 @@ package com.streamvault.data.sync
 
 import com.streamvault.domain.util.KeyedMutexRegistry
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.NonCancellable
@@ -20,6 +22,16 @@ class ProviderWorkLockRegistry @Inject constructor() {
     private val stalkerGuideMutexes = KeyedMutexRegistry<Long>()
     private val admittedCount = AtomicInteger(0)
 
+    /**
+     * True while maintenance runs. The admission mutex is only held to flip this flag, so a
+     * long DELETE/VACUUM never blocks callers on the mutex; provider work suspends on the flag instead.
+     */
+    private val maintenanceActive = MutableStateFlow(false)
+    private val waitingForMaintenance = AtomicInteger(0)
+
+    /** True when provider work is queued behind running maintenance; maintenance should yield. */
+    fun isProviderWorkWaitingForMaintenance(): Boolean = waitingForMaintenance.get() > 0
+
     fun isAnyWorkActiveOrWaiting(): Boolean = admittedCount.get() > 0
 
     suspend fun <T> withProviderLock(providerId: Long, block: suspend () -> T): T =
@@ -32,9 +44,7 @@ class ProviderWorkLockRegistry @Inject constructor() {
         mutexes: KeyedMutexRegistry<Long>, providerId: Long, block: suspend () -> T
     ): T {
         require(providerId > 0L) { "Provider work requires a positive provider ID." }
-        admissionMutex.withLock {
-            admittedCount.incrementAndGet()
-        }
+        awaitAdmission()
         return try {
             mutexes.withLock(providerId, block)
         } finally {
@@ -44,14 +54,48 @@ class ProviderWorkLockRegistry @Inject constructor() {
         }
     }
 
-    suspend fun runWhenNoWorkActive(block: suspend () -> Boolean): Boolean =
-        admissionMutex.withLock {
-            if (admittedCount.get() > 0) {
+    private suspend fun awaitAdmission() {
+        while (true) {
+            if (maintenanceActive.value) {
+                waitingForMaintenance.incrementAndGet()
+                try {
+                    maintenanceActive.first { !it }
+                } finally {
+                    waitingForMaintenance.decrementAndGet()
+                }
+            }
+            val admitted = admissionMutex.withLock {
+                if (maintenanceActive.value) {
+                    false
+                } else {
+                    admittedCount.incrementAndGet()
+                    true
+                }
+            }
+            if (admitted) return
+        }
+    }
+
+    /**
+     * Runs [block] only when no provider work is active or queued. Provider work requested while
+     * [block] runs waits (suspended) until it finishes; the flag is always cleared, including on cancellation.
+     */
+    suspend fun runWhenNoWorkActive(block: suspend () -> Boolean): Boolean {
+        val admitted = admissionMutex.withLock {
+            if (admittedCount.get() > 0 || maintenanceActive.value) {
                 false
             } else {
-                block()
+                maintenanceActive.value = true
+                true
             }
         }
+        if (!admitted) return false
+        try {
+            return block()
+        } finally {
+            maintenanceActive.value = false
+        }
+    }
 
     /** Removes idle provider state after durable provider deletion. */
     suspend fun forgetProvider(providerId: Long) {

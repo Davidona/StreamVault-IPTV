@@ -161,4 +161,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">رفض الاستعادة</string>
     <string name="settings_restore_dismiss_job_description">تجاهل كافة التعليمات المتبقية</string>
+    <string name="settings_epg_provider_timezone_note">ينطبق على أوقات الدليل التي لا تحتوي على إزاحة. يؤدي الحفظ إلى تحديث دليل هذا المزوّد.</string>
+    <string name="settings_epg_provider_timezone_hint">منطقة زمنية IANA، مثل Europe/Paris. الفراغ يعني UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">منطقة زمنية غير معروفة. استخدم اسم IANA مثل Europe/Paris.</string>
 </resources>

@@ -30,7 +30,7 @@ internal object PreferenceBackupRegistry {
         "vod_category_load_mode", "vod_duplicate_handling_mode",
         "vod_variant_preference_mode", "vod_variant_selections", "guide_density", "guide_channel_mode",
         "guide_default_category_id", "guide_favorites_only", "guide_anchor_time",
-        "epg_time_shift_by_provider", "promoted_live_group_ids", "multiview_preset_1",
+        "epg_time_shift_by_provider", "epg_timezone_by_provider", "promoted_live_group_ids", "multiview_preset_1",
         "multiview_preset_2", "multiview_preset_3", "multiview_performance_mode",
         "multiview_center_two_slot_layout", "multiview_respect_provider_connection_limit",
         "is_incognito_mode", "hide_stremio_addons", "player_muted", "player_media_session_enabled", "player_back_button_visibility",
@@ -103,6 +103,7 @@ internal object PreferenceBackupRegistry {
         "pinnedCategories_",
         "categorySortMode_",
         "epgTimeShift_",
+        "epgTimezone_",
         "liveVariantSelections_",
         "vodVariantSelections_", "automaticSyncProvider_"
     )
@@ -158,7 +159,7 @@ internal object PreferenceBackupRegistry {
         key in portableStorageKeys -> if (
             key in setOf(
                 "last_active_provider_id", "active_live_source_type", "active_live_source_id",
-                "default_category_id", "guide_default_category_id", "epg_time_shift_by_provider",
+                "default_category_id", "guide_default_category_id", "epg_time_shift_by_provider", "epg_timezone_by_provider",
                 "promoted_live_group_ids", "live_variant_selections", "vod_variant_selections",
                 "player_vod_track_preferences"
             )
@@ -178,7 +179,7 @@ internal object PreferenceBackupRegistry {
         storageClassification(key) == PreferenceBackupClassification.PORTABLE_PROVIDER_CONTENT -> when (key) {
             "active_live_source_type", "active_live_source_id" -> "activeLiveSource"
             "live_variant_selections", "vod_variant_selections" -> "portableVariantChoices"
-            "epg_time_shift_by_provider", "last_active_provider_id", "default_category_id",
+            "epg_time_shift_by_provider", "epg_timezone_by_provider", "last_active_provider_id", "default_category_id",
             "guide_default_category_id", "promoted_live_group_ids" -> "portableProviderPreferences"
             else -> "portableProviderPreferences"
         }

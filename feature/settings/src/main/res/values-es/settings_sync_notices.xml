@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Se ignoró %1$d URL de transmisión insegura de la lista de reproducción.</item>
+    <item quantity="many">Se ignoraron %1$d de URL de transmisión inseguras de la lista de reproducción.</item>
+    <item quantity="other">Se ignoraron %1$d URL de transmisión inseguras de la lista de reproducción.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Episodios de series omitidos: %1$d. Añade esta cuenta como Xtream Codes para ver las series.</item>
+    <item quantity="many">Episodios de series omitidos: %1$d. Añade esta cuenta como Xtream Codes para ver las series.</item>
+    <item quantity="other">Episodios de series omitidos: %1$d. Añade esta cuenta como Xtream Codes para ver las series.</item>
+  </plurals>
+</resources>

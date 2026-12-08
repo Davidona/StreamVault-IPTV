@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Dismiss restore</string>
     <string name="settings_restore_dismiss_job_description">Discard all remaining instructions</string>
+    <string name="settings_epg_provider_timezone_note">Applies to guide times that have no offset. Saving refreshes this provider\'s guide.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA timezone, e.g. Europe/Paris. Blank means UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Unknown timezone. Use an IANA name such as Europe/Paris.</string>
 </resources>

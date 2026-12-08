@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Παράβλεψη επαναφοράς</string>
     <string name="settings_restore_dismiss_job_description">Απορρίψτε όλες τις υπόλοιπες οδηγίες</string>
+    <string name="settings_epg_provider_timezone_note">Ισχύει για ώρες οδηγού χωρίς μετατόπιση. Η αποθήκευση ανανεώνει τον οδηγό αυτού του παρόχου.</string>
+    <string name="settings_epg_provider_timezone_hint">Ζώνη ώρας IANA, π.χ. Europe/Paris. Κενό σημαίνει UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Άγνωστη ζώνη ώρας. Χρησιμοποιήστε όνομα IANA, π.χ. Europe/Paris.</string>
 </resources>

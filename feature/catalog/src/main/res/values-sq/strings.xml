@@ -450,6 +450,10 @@
     <item quantity="one">U shpërfill %1$d URL e pasigurt e transmetimit të listës së luajtjes.</item>
     <item quantity="other">U shpërfill %1$d URL të pasigurta të transmetimit të listës së luajtjes.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Episodet e serialeve të anashkaluara: %1$d. Shtojeni këtë llogari si Xtream Codes për të parë serialet.</item>
+    <item quantity="other">Episodet e serialeve të anashkaluara: %1$d. Shtojeni këtë llogari si Xtream Codes për të parë serialet.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Nuk u klasifikua dot një element i listës së luajtjes: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Nuk u hoq dot një burim i vjetruar i guidës së listës së luajtjes: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Nuk u shtua dot burimi i guidës së listës së luajtjes %1$s: %2$s</string>

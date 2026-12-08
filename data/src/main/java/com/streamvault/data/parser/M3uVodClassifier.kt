@@ -10,6 +10,7 @@ internal enum class M3uMediaKind {
 
 internal enum class M3uVodEvidence {
     EXPLICIT_OVERRIDE,
+    XTREAM_SERIES_EPISODE,
     FILE_EXTENSION,
     PATH_SEGMENT,
     LIVE_STREAM_EXTENSION,
@@ -25,6 +26,12 @@ internal data class M3uVodClassification(
     val confidence: Float
 ) {
     val isVod: Boolean get() = kind == M3uMediaKind.VOD
+
+    /**
+     * An Xtream `/series/<user>/<pass>/<id>.<ext>` episode URL. The M3U pipeline only supports
+     * series through manual user assignment, so these must not be imported as movies.
+     */
+    val isXtreamSeriesEpisode: Boolean get() = evidence == M3uVodEvidence.XTREAM_SERIES_EPISODE
 }
 
 /**
@@ -71,6 +78,9 @@ internal class M3uVodClassifier(
         val segments = path.split('/').filter(String::isNotBlank)
         val extension = segments.lastOrNull()?.substringAfterLast('.', missingDelimiterValue = "")
 
+        if (isXtreamSeriesEpisodePath(segments)) {
+            return M3uVodClassification(M3uMediaKind.VOD, M3uVodEvidence.XTREAM_SERIES_EPISODE, 1.0f)
+        }
         if (extension in rules.vodExtensions) {
             return M3uVodClassification(M3uMediaKind.VOD, M3uVodEvidence.FILE_EXTENSION, 1.0f)
         }
@@ -93,6 +103,15 @@ internal class M3uVodClassifier(
             return M3uVodClassification(M3uMediaKind.VOD, M3uVodEvidence.NAME_KEYWORD, 0.55f)
         }
         return M3uVodClassification(M3uMediaKind.LIVE, M3uVodEvidence.DEFAULT_LIVE, 1.0f)
+    }
+
+    /** `series/<user>/<pass>/<numeric id>[.ext]`, optionally behind a base path prefix. */
+    private fun isXtreamSeriesEpisodePath(segments: List<String>): Boolean {
+        if (segments.size < 4) return false
+        val seriesIndex = segments.size - 4
+        if (segments[seriesIndex] != "series") return false
+        val id = segments.last().substringBeforeLast('.')
+        return id.isNotEmpty() && id.all(Char::isDigit)
     }
 
     private fun decodedPath(url: String): String = runCatching { URI(url).path }

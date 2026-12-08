@@ -458,6 +458,12 @@
     <item quantity="many">Bolo ignorovaných %1$d nezabezpečenej adresy URL streamov zo zoznamu skladieb.</item>
     <item quantity="other">Bolo ignorovaných %1$d nezabezpečených adries URL streamov zo zoznamu skladieb.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+    <item quantity="few">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+    <item quantity="many">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+    <item quantity="other">Preskočené epizódy seriálov: %1$d. Pridajte tento účet ako Xtream Codes, aby ste videli seriály.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Položku zoznamu skladieb sa nepodarilo klasifikovať: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Zastaraný zdroj programu zo zoznamu skladieb sa nepodarilo odstrániť: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Zdroj programu %1$s zo zoznamu skladieb sa nepodarilo pridať: %2$s</string>

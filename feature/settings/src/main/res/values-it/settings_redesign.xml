@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Ignora ripristino</string>
     <string name="settings_restore_dismiss_job_description">Scartare tutte le istruzioni rimanenti</string>
+    <string name="settings_epg_provider_timezone_note">Si applica agli orari della guida senza offset. Il salvataggio aggiorna la guida di questo provider.</string>
+    <string name="settings_epg_provider_timezone_hint">Fuso orario IANA, ad es. Europe/Paris. Vuoto significa UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Fuso orario sconosciuto. Usa un nome IANA come Europe/Paris.</string>
 </resources>

@@ -460,6 +460,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">%1$d URL stream playlist yang tidak aman diabaikan.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">Episode serial yang dilewati: %1$d. Tambahkan akun ini sebagai Xtream Codes untuk melihat serial.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Tidak dapat mengklasifikasikan entri playlist: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Tidak dapat menghapus sumber panduan playlist yang usang: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Tidak dapat menambahkan sumber panduan playlist %1$s: %2$s</string>

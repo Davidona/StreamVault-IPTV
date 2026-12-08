@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Отхвърляне на възстановяването</string>
     <string name="settings_restore_dismiss_job_description">Отхвърлете всички останали инструкции</string>
+    <string name="settings_epg_provider_timezone_note">Прилага се за часове в програмата без отместване. Запазването обновява програмата на този доставчик.</string>
+    <string name="settings_epg_provider_timezone_hint">Часова зона IANA, напр. Europe/Paris. Празно означава UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Непозната часова зона. Използвайте име по IANA, напр. Europe/Paris.</string>
 </resources>

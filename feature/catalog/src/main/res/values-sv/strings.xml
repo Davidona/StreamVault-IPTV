@@ -464,6 +464,10 @@
     <item quantity="one">%1$d osäker URL för spellistans ström ignorerades.</item>
     <item quantity="other">%1$d osäkra URL:er för spellistans strömmar ignorerades.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Överhoppade serieavsnitt: %1$d. Lägg till det här kontot som Xtream Codes för att se serier.</item>
+    <item quantity="other">Överhoppade serieavsnitt: %1$d. Lägg till det här kontot som Xtream Codes för att se serier.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Det gick inte att klassificera en post i spellistan: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Det gick inte att ta bort en föråldrad guidekälla för spellistan: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Det gick inte att lägga till guidekällan %1$s för spellistan: %2$s</string>

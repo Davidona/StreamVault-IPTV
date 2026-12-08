@@ -464,6 +464,10 @@
     <item quantity="one">Αγνοήθηκε %1$d μη ασφαλής διεύθυνση URL ροής της λίστας αναπαραγωγής.</item>
     <item quantity="other">Αγνοήθηκαν %1$d μη ασφαλείς διευθύνσεις URL ροής της λίστας αναπαραγωγής.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Επεισόδια σειρών που παραλείφθηκαν: %1$d. Προσθέστε αυτόν τον λογαριασμό ως Xtream Codes για να δείτε σειρές.</item>
+    <item quantity="other">Επεισόδια σειρών που παραλείφθηκαν: %1$d. Προσθέστε αυτόν τον λογαριασμό ως Xtream Codes για να δείτε σειρές.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Δεν ήταν δυνατή η ταξινόμηση μιας καταχώρισης της λίστας αναπαραγωγής: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Δεν ήταν δυνατή η αφαίρεση μιας παλιάς πηγής οδηγού της λίστας αναπαραγωγής: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Δεν ήταν δυνατή η προσθήκη της πηγής οδηγού %1$s της λίστας αναπαραγωγής: %2$s</string>

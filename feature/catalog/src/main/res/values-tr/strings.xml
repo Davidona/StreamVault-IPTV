@@ -464,6 +464,10 @@
     <item quantity="one">%1$d güvenli olmayan oynatma listesi yayın URL’si yok sayıldı.</item>
     <item quantity="other">%1$d güvenli olmayan oynatma listesi yayın URL’si yok sayıldı.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Atlanan dizi bölümleri: %1$d. Dizileri görmek için bu hesabı Xtream Codes olarak ekleyin.</item>
+    <item quantity="other">Atlanan dizi bölümleri: %1$d. Dizileri görmek için bu hesabı Xtream Codes olarak ekleyin.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Bir oynatma listesi girişi sınıflandırılamadı: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Eski bir oynatma listesi rehber kaynağı kaldırılamadı: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">%1$s oynatma listesi rehber kaynağı eklenemedi: %2$s</string>

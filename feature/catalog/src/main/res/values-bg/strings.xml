@@ -450,6 +450,10 @@
     <item quantity="one">Пренебрегнат е %1$d незащитен URL адрес на поток от плейлистата.</item>
     <item quantity="other">Пренебрегнати са %1$d незащитени URL адреса на потоци от плейлистата.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Пропуснати епизоди на сериали: %1$d. Добавете този акаунт като Xtream Codes, за да видите сериалите.</item>
+    <item quantity="other">Пропуснати епизоди на сериали: %1$d. Добавете този акаунт като Xtream Codes, за да видите сериалите.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Записът от плейлистата не можа да бъде класифициран: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Остарял източник на програма от плейлистата не можа да бъде премахнат: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Източникът на програма от плейлистата %1$s не можа да бъде добавен: %2$s</string>

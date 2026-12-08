@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d osäker URL för spellistans ström ignorerades.</item>
+    <item quantity="other">%1$d osäkra URL:er för spellistans strömmar ignorerades.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Överhoppade serieavsnitt: %1$d. Lägg till det här kontot som Xtream Codes för att se serier.</item>
+    <item quantity="other">Överhoppade serieavsnitt: %1$d. Lägg till det här kontot som Xtream Codes för att se serier.</item>
+  </plurals>
+</resources>

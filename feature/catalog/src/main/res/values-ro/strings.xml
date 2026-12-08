@@ -468,6 +468,11 @@
     <item quantity="few">Au fost ignorate %1$d URL-uri de flux nesigure din lista de redare.</item>
     <item quantity="other">Au fost ignorate %1$d de URL-uri de flux nesigure din lista de redare.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Episoade de seriale omise: %1$d. Adăugați acest cont ca Xtream Codes pentru a vedea serialele.</item>
+    <item quantity="few">Episoade de seriale omise: %1$d. Adăugați acest cont ca Xtream Codes pentru a vedea serialele.</item>
+    <item quantity="other">Episoade de seriale omise: %1$d. Adăugați acest cont ca Xtream Codes pentru a vedea serialele.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Nu s-a putut clasifica o intrare din lista de redare: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Nu s-a putut elimina o sursă de ghid depășită din lista de redare: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Nu s-a putut adăuga sursa de ghid %1$s din lista de redare: %2$s</string>

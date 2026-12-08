@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d असुरक्षित प्लेलिस्ट स्ट्रीम URL को अनदेखा किया गया।</item>
+    <item quantity="other">%1$d असुरक्षित प्लेलिस्ट स्ट्रीम URL को अनदेखा किया गया।</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">छोड़े गए सीरीज़ एपिसोड: %1$d. सीरीज़ देखने के लिए इस खाते को Xtream Codes के रूप में जोड़ें।</item>
+    <item quantity="other">छोड़े गए सीरीज़ एपिसोड: %1$d. सीरीज़ देखने के लिए इस खाते को Xtream Codes के रूप में जोड़ें।</item>
+  </plurals>
+</resources>

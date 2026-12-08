@@ -28,7 +28,8 @@ interface CombinedM3uProfileDao {
     @Query("UPDATE combined_m3u_profiles SET updated_at = :updatedAt WHERE id = :profileId")
     suspend fun touch(profileId: Long, updatedAt: Long)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // ABORT, not REPLACE: REPLACE would delete the profile row and cascade-delete its members.
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(profile: CombinedM3uProfileEntity): Long
 
     @Update

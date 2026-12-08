@@ -464,6 +464,10 @@
     <item quantity="one">%1$d unsichere Stream-URL der Playlist wurde ignoriert.</item>
     <item quantity="other">%1$d unsichere Stream-URLs der Playlist wurden ignoriert.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Übersprungene Serienepisoden: %1$d. Fügen Sie dieses Konto als Xtream Codes hinzu, um Serien zu sehen.</item>
+    <item quantity="other">Übersprungene Serienepisoden: %1$d. Fügen Sie dieses Konto als Xtream Codes hinzu, um Serien zu sehen.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Ein Playlist-Eintrag konnte nicht klassifiziert werden: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Eine veraltete Programmquelle der Playlist konnte nicht entfernt werden: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Die Programmquelle %1$s der Playlist konnte nicht hinzugefügt werden: %2$s</string>

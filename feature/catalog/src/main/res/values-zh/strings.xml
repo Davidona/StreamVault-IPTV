@@ -460,6 +460,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">已忽略 %1$d 个不安全的播放列表流网址。</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">已跳过的剧集数：%1$d。请将此账号以 Xtream Codes 方式添加，即可观看剧集。</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">无法对播放列表条目进行分类：%1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">无法移除过时的播放列表节目指南来源：%1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">无法添加播放列表节目指南来源 %1$s：%2$s</string>

@@ -450,6 +450,10 @@
     <item quantity="one">%1$d نشانی پخش ناامن فهرست پخش نادیده گرفته شد.</item>
     <item quantity="other">%1$d نشانی پخش ناامن فهرست پخش نادیده گرفته شد.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">قسمت‌های سریال ردشده: %1$d. برای دیدن سریال‌ها این حساب را به‌صورت Xtream Codes اضافه کنید.</item>
+    <item quantity="other">قسمت‌های سریال ردشده: %1$d. برای دیدن سریال‌ها این حساب را به‌صورت Xtream Codes اضافه کنید.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">دسته‌بندی یک ورودی فهرست پخش ممکن نشد: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">حذف یک منبع راهنمای قدیمی فهرست پخش ممکن نشد: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">افزودن منبع راهنمای فهرست پخش %1$s ممکن نشد: %2$s</string>

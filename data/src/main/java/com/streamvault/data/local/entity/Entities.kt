@@ -386,8 +386,9 @@ data class PlaybackCompatibilityRecordEntity(
         Index(value = ["provider_id"]),
         Index(value = ["provider_id", "category_id"]),
         Index(value = ["provider_id", "stream_id"], unique = true),
-        Index(name = "index_movies_provider_id_name_id", value = ["provider_id", "name", "id"]),
-        Index(name = "index_movies_provider_id_category_id_name_id", value = ["provider_id", "category_id", "name", "id"]),
+        Index(value = ["tmdb_id"]),
+        Index(name = "index_movies_provider_id_sort_name_id", value = ["provider_id", "sort_name", "id"]),
+        Index(name = "index_movies_provider_id_category_id_sort_name_id", value = ["provider_id", "category_id", "sort_name", "id"]),
         Index(name = "index_movies_provider_id_rating_name_id", value = ["provider_id", "rating", "name", "id"]),
         Index(name = "index_movies_provider_id_added_at_release_date_name_id", value = ["provider_id", "added_at", "release_date", "name", "id"])
     ]
@@ -397,6 +398,7 @@ data class MovieEntity(
     val id: Long = 0,
     @ColumnInfo(name = "stream_id") val streamId: Long = 0,
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
@@ -465,8 +467,9 @@ data class MovieBrowseEntity(
         Index(value = ["provider_id", "series_id"], unique = true),
         // Binder lookups by the text series key (Jellyfin GUIDs etc.).
         Index(value = ["provider_id", "provider_series_id"]),
-        Index(name = "index_series_provider_id_name_id", value = ["provider_id", "name", "id"]),
-        Index(name = "index_series_provider_id_category_id_name_id", value = ["provider_id", "category_id", "name", "id"]),
+        Index(value = ["tmdb_id"]),
+        Index(name = "index_series_provider_id_sort_name_id", value = ["provider_id", "sort_name", "id"]),
+        Index(name = "index_series_provider_id_category_id_sort_name_id", value = ["provider_id", "category_id", "sort_name", "id"]),
         Index(name = "index_series_provider_id_rating_name_id", value = ["provider_id", "rating", "name", "id"]),
         Index(name = "index_series_provider_id_last_modified_name_id", value = ["provider_id", "last_modified", "name", "id"])
     ]
@@ -477,6 +480,7 @@ data class SeriesEntity(
     @ColumnInfo(name = "series_id") val seriesId: Long = 0,
     @ColumnInfo(name = "provider_series_id") val providerSeriesId: String? = null,
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
@@ -706,6 +710,7 @@ data class MovieImportStageEntity(
     @ColumnInfo(name = "provider_id") val providerId: Long,
     @ColumnInfo(name = "stream_id") val streamId: Long,
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
@@ -750,6 +755,7 @@ data class SeriesImportStageEntity(
     @ColumnInfo(name = "provider_series_id") val providerSeriesId: String? = null,
     @ColumnInfo(name = "provider_series_key") val providerSeriesKey: String = providerSeriesId?.takeIf { it.isNotBlank() } ?: seriesId.toString(),
     val name: String,
+    @ColumnInfo(name = "sort_name", defaultValue = "''") val sortName: String = catalogSortKey(name),
     @ColumnInfo(name = "poster_url") val posterUrl: String? = null,
     @ColumnInfo(name = "backdrop_url") val backdropUrl: String? = null,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,

@@ -533,6 +533,13 @@ interface CatalogSyncDao {
                   AND stage.provider_id = :providerId
                   AND stage.stream_id = movies.stream_id
             ),
+            sort_name = (
+                SELECT stage.sort_name
+                FROM movie_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.stream_id = movies.stream_id
+            ),
             poster_url = (
                 SELECT stage.poster_url
                 FROM movie_import_stage AS stage
@@ -680,7 +687,7 @@ interface CatalogSyncDao {
               WHERE stage.session_id = :sessionId
                 AND stage.provider_id = :providerId
                 AND stage.stream_id = movies.stream_id
-                AND movies.sync_fingerprint != stage.sync_fingerprint
+                AND (movies.sync_fingerprint != stage.sync_fingerprint OR movies.sort_name != stage.sort_name)
           )
         """
     )
@@ -691,6 +698,7 @@ interface CatalogSyncDao {
         INSERT INTO movies (
             stream_id,
             name,
+            sort_name,
             poster_url,
             backdrop_url,
             category_id,
@@ -724,6 +732,7 @@ interface CatalogSyncDao {
         SELECT
             stage.stream_id,
             stage.name,
+            stage.sort_name,
             stage.poster_url,
             stage.backdrop_url,
             stage.category_id,
@@ -792,6 +801,13 @@ interface CatalogSyncDao {
         UPDATE series
         SET name = (
                 SELECT stage.name
+                FROM series_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.provider_series_key = COALESCE(NULLIF(series.provider_series_id, ''), CAST(series.series_id AS TEXT))
+            ),
+            sort_name = (
+                SELECT stage.sort_name
                 FROM series_import_stage AS stage
                 WHERE stage.session_id = :sessionId
                   AND stage.provider_id = :providerId
@@ -923,7 +939,7 @@ interface CatalogSyncDao {
               WHERE stage.session_id = :sessionId
                 AND stage.provider_id = :providerId
                 AND stage.provider_series_key = COALESCE(NULLIF(series.provider_series_id, ''), CAST(series.series_id AS TEXT))
-                AND series.sync_fingerprint != stage.sync_fingerprint
+                AND (series.sync_fingerprint != stage.sync_fingerprint OR series.sort_name != stage.sort_name)
           )
         """
     )
@@ -935,6 +951,7 @@ interface CatalogSyncDao {
             series_id,
             provider_series_id,
             name,
+            sort_name,
             poster_url,
             backdrop_url,
             category_id,
@@ -962,6 +979,7 @@ interface CatalogSyncDao {
             stage.series_id,
             stage.provider_series_id,
             stage.name,
+            stage.sort_name,
             stage.poster_url,
             stage.backdrop_url,
             stage.category_id,

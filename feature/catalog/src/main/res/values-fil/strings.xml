@@ -450,6 +450,10 @@
     <item quantity="one">Binalewala ang %1$d hindi secure na URL ng stream ng playlist.</item>
     <item quantity="other">Binalewala ang %1$d hindi secure na URL ng stream ng playlist.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Mga episode ng serye na nilaktawan: %1$d. Idagdag ang account na ito bilang Xtream Codes para makita ang mga serye.</item>
+    <item quantity="other">Mga episode ng serye na nilaktawan: %1$d. Idagdag ang account na ito bilang Xtream Codes para makita ang mga serye.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Hindi ma-classify ang isang entry ng playlist: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Hindi maalis ang lumang source ng gabay ng playlist: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Hindi maidagdag ang source ng gabay ng playlist na %1$s: %2$s</string>

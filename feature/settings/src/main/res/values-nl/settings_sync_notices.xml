@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">%1$d onveilige stream-URL in de playlist is genegeerd.</item>
+    <item quantity="other">%1$d onveilige stream-URL\'s in de playlist zijn genegeerd.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Overgeslagen afleveringen van series: %1$d. Voeg dit account toe als Xtream Codes om series te zien.</item>
+    <item quantity="other">Overgeslagen afleveringen van series: %1$d. Voeg dit account toe als Xtream Codes om series te zien.</item>
+  </plurals>
+</resources>

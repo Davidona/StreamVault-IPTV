@@ -513,9 +513,7 @@ class M3uParser {
             .onUnmappableCharacter(CodingErrorAction.REPORT)
 
         fun decodeLine(): String {
-            val bytes = line.toByteArray().let { raw ->
-                if (raw.lastOrNull() == '\r'.code.toByte()) raw.copyOf(raw.size - 1) else raw
-            }
+            val bytes = line.toByteArray()
             return try {
                 utf8Decoder.reset().decode(ByteBuffer.wrap(bytes)).toString()
             } catch (_: CharacterCodingException) {
@@ -523,17 +521,29 @@ class M3uParser {
             }
         }
 
+        // LF, CR and CRLF each terminate one line (same as BufferedReader.readLine on the
+        // charset-declared path), so CR-only playlists split correctly and CRLF yields no
+        // phantom empty line.
+        val lf = 10
+        val cr = 13
+        var afterCr = false
         while (true) {
-            when (val next = input.read()) {
-                -1 -> {
-                    if (line.size() > 0) yield(decodeLine())
-                    break
-                }
-                '\n'.code -> {
-                    yield(decodeLine())
-                    line.reset()
-                }
-                else -> line.write(next)
+            val next = input.read()
+            if (next == -1) {
+                if (line.size() > 0) yield(decodeLine())
+                break
+            }
+            if (next == lf && afterCr) {
+                afterCr = false
+                continue
+            }
+            afterCr = false
+            if (next == lf || next == cr) {
+                yield(decodeLine())
+                line.reset()
+                afterCr = next == cr
+            } else {
+                line.write(next)
             }
         }
     }
@@ -629,14 +639,34 @@ class M3uParser {
         var i = 0
         while (i < value.length) {
             when {
-                // Backslash escape inside a quoted string: skip the next character entirely
-                value[i] == '\\' && inQuotes && i + 1 < value.length -> i++
+                // A quote preceded by a backslash is an escaped quote unless it ends the value.
+                value[i] == '"' && inQuotes && i > 0 && value[i - 1] == '\\' &&
+                    !backslashQuoteEndsValue(value, i) -> Unit
                 value[i] == '"' -> inQuotes = !inQuotes
                 value[i] == ',' && !inQuotes -> return i
             }
             i++
         }
         return -1
+    }
+
+    /**
+     * M3U has no real escape convention, so backslashes are kept literally and only a backslash
+     * followed by a double quote is special. Such a quote is an escaped quote, EXCEPT when it is
+     * clearly the closing quote: end of line, a following comma, or whitespace followed by
+     * another `key=` attribute. That keeps a value ending in a backslash (a Windows path)
+     * followed by `group-title="X"` parsing as two attributes, while an inline escaped quote
+     * pair followed by plain words stays inside the value.
+     */
+    private fun backslashQuoteEndsValue(content: String, quoteIndex: Int): Boolean {
+        var i = quoteIndex + 1
+        if (i >= content.length || content[i] == ',') return true
+        if (!content[i].isWhitespace()) return false
+        while (i < content.length && content[i].isWhitespace()) i++
+        if (i >= content.length) return true
+        val keyStart = i
+        while (i < content.length && !content[i].isWhitespace() && content[i] != '=' && content[i] != '"') i++
+        return i > keyStart && i < content.length && content[i] == '='
     }
 
     private fun String.indexOfFirst(startIndex: Int, predicate: (Char) -> Boolean): Int {
@@ -692,14 +722,20 @@ class M3uParser {
             val value = if (content[index] == '"') {
                 index++
                 val sb = StringBuilder()
-                while (index < length && content[index] != '"') {
-                    if (content[index] == '\\' && index + 1 < length) {
-                        // Consume the backslash and include the next character literally
-                        index++
-                        sb.append(content[index])
-                    } else {
-                        sb.append(content[index])
+                while (index < length) {
+                    val c = content[index]
+                    if (c == '"') {
+                        if (sb.isNotEmpty() && sb.last() == '\\' && !backslashQuoteEndsValue(content, index)) {
+                            // Escaped quote: drop the escaping backslash, keep the quote.
+                            sb.setLength(sb.length - 1)
+                            sb.append('"')
+                            index++
+                            continue
+                        }
+                        break
                     }
+                    // Backslashes are literal (a lone backslash before any other char stays).
+                    sb.append(c)
                     index++
                 }
                 if (index < length && content[index] == '"') {

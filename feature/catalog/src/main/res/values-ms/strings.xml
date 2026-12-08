@@ -449,6 +449,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">%1$d URL strim senarai main yang tidak selamat telah diabaikan.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">Episod siri yang dilangkau: %1$d. Tambah akaun ini sebagai Xtream Codes untuk melihat siri.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Tidak dapat mengklasifikasikan satu entri senarai main: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Tidak dapat mengalih keluar sumber panduan senarai main yang lapuk: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Tidak dapat menambah sumber panduan senarai main %1$s: %2$s</string>

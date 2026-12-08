@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">I-dismiss ang restore</string>
     <string name="settings_restore_dismiss_job_description">Itapon ang lahat ng natitirang instruction</string>
+    <string name="settings_epg_provider_timezone_note">Naaangkop sa mga oras ng guide na walang offset. Ire-refresh ng pag-save ang guide ng provider na ito.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA timezone, hal. Europe/Paris. Ang blangko ay UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Hindi kilalang timezone. Gumamit ng IANA name tulad ng Europe/Paris.</string>
 </resources>

@@ -9,6 +9,8 @@ import com.streamvault.domain.settings.SettingsOperations
 import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.domain.settings.SettingsXtreamIndexJob
 import com.streamvault.domain.sync.ProviderSectionSyncResult
+import com.streamvault.domain.sync.SyncMessageCode
+import com.streamvault.domain.sync.SyncMessages
 import com.streamvault.feature.settings.R
 import com.streamvault.feature.settings.api.SettingsSurfaceRefreshPort
 import kotlinx.coroutines.CompletableDeferred
@@ -112,6 +114,21 @@ class SettingsSyncActionsTest {
             .containsExactly(SettingsSyncWarning(SettingsSyncSection.LIVE, SettingsSyncWarningKind.INCOMPLETE))
         assertThat(state.value.userMessage).doesNotContain("Sports unavailable")
         verify(surfaces).enqueueTvInputCatalogRefresh()
+    }
+
+    @Test
+    fun `complete TV refresh with notices stores NOTICE warnings and reports success`() = runTest {
+        val notice = SyncMessages.encode(SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, 2)
+        whenever(operations.syncProviderSection(eq(7L), eq(SettingsSyncSection.LIVE), any())).thenReturn(
+            Result.success(ProviderSectionSyncResult(partial = false, warnings = listOf(notice)))
+        )
+        actions.syncProviderSection(this, 7L, ProviderSyncSelection.TV)
+        advanceUntilIdle()
+
+        assertThat(state.value.syncWarningsByProvider[7L].orEmpty())
+            .containsExactly(SettingsSyncWarning(SettingsSyncSection.LIVE, SettingsSyncWarningKind.NOTICE, notice))
+        assertThat(state.value.userMessage).isEqualTo("Refreshed: TV")
+        assertThat(state.value.syncWarningsByProvider[7L].orEmpty().none { it.kind == SettingsSyncWarningKind.INCOMPLETE }).isTrue()
     }
 
     @Test

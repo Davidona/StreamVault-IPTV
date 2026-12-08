@@ -464,6 +464,10 @@
     <item quantity="one">%1$d usikker stream-URL i afspilningslisten blev ignoreret.</item>
     <item quantity="other">%1$d usikre stream-URL\'er i afspilningslisten blev ignoreret.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Afsnit af serier sprunget over: %1$d. Tilføj denne konto som Xtream Codes for at se serier.</item>
+    <item quantity="other">Afsnit af serier sprunget over: %1$d. Tilføj denne konto som Xtream Codes for at se serier.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Et element i afspilningslisten kunne ikke klassificeres: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">En forældet guidekilde fra afspilningslisten kunne ikke fjernes: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Guidekilden %1$s fra afspilningslisten kunne ikke tilføjes: %2$s</string>

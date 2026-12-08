@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Descartar restaurar</string>
     <string name="settings_restore_dismiss_job_description">Descartar todas las instrucciones restantes</string>
+    <string name="settings_epg_provider_timezone_note">Se aplica a las horas de la guía sin desfase. Al guardar se actualiza la guía de este proveedor.</string>
+    <string name="settings_epg_provider_timezone_hint">Zona horaria IANA, p. ej. Europe/Paris. En blanco significa UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Zona horaria desconocida. Usa un nombre IANA como Europe/Paris.</string>
 </resources>

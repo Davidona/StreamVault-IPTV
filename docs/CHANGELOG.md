@@ -206,6 +206,21 @@ All notable product changes are recorded in this document.
 - The Home screen's Continue Watching and recommendation rows show a degraded state instead of crashing when the database is busy or full.
 - Continue Watching uses a single database query, so the Home screen does less work while you watch.
 - Guide (XMLTV) imports are faster on TV boxes, because the parser can now be compiled by Android instead of running interpreted.
+- A guide download that is cut off part-way no longer deletes the guide of the channels after the cut; they keep their previous guide until the next complete refresh.
+- Each provider can now have its own guide timezone (Settings > TV Guide > Guide time shift > Timezone) for guides whose times have no offset, so the guide stays right when daylight saving time changes.
+- Daily database cleanup no longer makes a manual refresh or guide sync wait for minutes. Compaction is skipped when sync work is waiting or the disk is too full, instead of being retried over and over.
+- Series episodes from an Xtream account added as an M3U link are no longer imported as thousands of separate movies. The sync now says how many episodes were skipped and suggests adding the account as Xtream Codes.
+- A playlist that is briefly served without its guide link no longer removes the guide it added earlier.
+- Old playlists that separate lines with carriage returns only now import instead of failing with a line-length error.
+- Backslashes in playlist group and channel names, such as "Movies\Action", are kept instead of being removed.
+- Movie and series A-Z lists now ignore capitals and accents, so "avatar" and "Élite" sort before "Zorro".
+- Trakt history import and resume lookups across providers are faster on large libraries.
+- Favorites and history saved by very old versions now appear in filtered lists and are no longer duplicated when added again.
+- Changing a provider's settings while it syncs no longer resets its last-synced time or switches back to a provider you had moved away from.
+- The paged watch history no longer lists titles that a resync removed and that can no longer be opened.
+- A damaged live channel order file or live watch-time record no longer breaks channel ordering or recently-watched tracking; it is repaired automatically.
+- Deleting a guide source while it refreshes, creating a combined playlist profile, and saving providers, groups, series and recording schedules are now safe against interruptions and can no longer delete related data by accident.
+- Guide time-shift buttons and text fields in Settings no longer show an outline until focused, so the focused control stands out.
 
 ## [1.2.8] Quick-fix
 

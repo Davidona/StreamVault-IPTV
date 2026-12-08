@@ -472,6 +472,12 @@
     <item quantity="many">Проигнорировано %1$d небезопасных URL потоков из плейлиста.</item>
     <item quantity="other">Проигнорировано %1$d небезопасного URL потоков из плейлиста.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Пропущено серий сериалов: %1$d. Добавьте этот аккаунт как Xtream Codes, чтобы видеть сериалы.</item>
+    <item quantity="few">Пропущено серий сериалов: %1$d. Добавьте этот аккаунт как Xtream Codes, чтобы видеть сериалы.</item>
+    <item quantity="many">Пропущено серий сериалов: %1$d. Добавьте этот аккаунт как Xtream Codes, чтобы видеть сериалы.</item>
+    <item quantity="other">Пропущено серий сериалов: %1$d. Добавьте этот аккаунт как Xtream Codes, чтобы видеть сериалы.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Не удалось классифицировать запись плейлиста: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Не удалось удалить устаревший источник телегида из плейлиста: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Не удалось добавить источник телегида %1$s из плейлиста: %2$s</string>

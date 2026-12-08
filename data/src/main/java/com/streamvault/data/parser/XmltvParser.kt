@@ -83,6 +83,58 @@ internal fun lookupXmltvZone(id: String): ZoneId? {
     return null
 }
 
+/**
+ * Outcome of a streaming XMLTV parse that returned without throwing.
+ *
+ * [rootClosed] is true only when the root `</tv>` end tag was read. The relaxed pull parser can
+ * report END_DOCUMENT on a stream cut mid-file, so callers that delete data missing from the
+ * feed must treat `rootClosed == false` as a partial import.
+ */
+data class XmltvParseResult(val rootClosed: Boolean)
+
+/**
+ * Remembers the last bytes read so the parser can tell a real `</tv>` from one the relaxed
+ * pull parser synthesizes when the stream ends early (KXml closes open elements at EOF).
+ * `</tv>` is ASCII in every ASCII-compatible encoding; a UTF-16 feed is conservatively
+ * reported as not closed, which only disables deleting channels missing from the feed.
+ */
+private class TailTrackingInputStream(delegate: InputStream) : java.io.FilterInputStream(delegate) {
+    private val tail = ByteArray(TAIL_BYTES)
+    private var size = 0
+
+    override fun read(): Int {
+        val value = super.read()
+        if (value >= 0) record(byteArrayOf(value.toByte()), 0, 1)
+        return value
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        val count = super.read(buffer, offset, length)
+        if (count > 0) record(buffer, offset, count)
+        return count
+    }
+
+    private fun record(buffer: ByteArray, offset: Int, count: Int) {
+        if (count >= TAIL_BYTES) {
+            System.arraycopy(buffer, offset + count - TAIL_BYTES, tail, 0, TAIL_BYTES)
+            size = TAIL_BYTES
+        } else {
+            val keep = minOf(size, TAIL_BYTES - count)
+            System.arraycopy(tail, size - keep, tail, 0, keep)
+            System.arraycopy(buffer, offset, tail, keep, count)
+            size = keep + count
+        }
+    }
+
+    fun endsWithRootClose(): Boolean =
+        ROOT_CLOSE.containsMatchIn(String(tail, 0, size, Charsets.ISO_8859_1))
+
+    private companion object {
+        const val TAIL_BYTES = 64
+        val ROOT_CLOSE = Regex("""</tv\s*>\s*$""")
+    }
+}
+
 class XmltvParser {
 
     private companion object {
@@ -279,8 +331,10 @@ class XmltvParser {
         inputStream: InputStream,
         timezoneId: String? = null,
         onProgram: suspend (Program) -> Unit
-    ) {
-        val parser = newPullParser(inputStream)
+    ): XmltvParseResult {
+        var rootClosed = false
+        val trackedInput = TailTrackingInputStream(inputStream)
+        val parser = newPullParser(trackedInput)
         val parsingZoneId = resolveParsingZoneId(timezoneId)
         val dateIssues = DateIssueTracker()
 
@@ -413,6 +467,7 @@ class XmltvParser {
                         }
                     }
                 }
+                if (eventType == XmlPullParser.END_TAG && parser.depth == 1 && parser.name == "tv") rootClosed = true
                 eventType = parser.next()
             }
             stopInference.flush()
@@ -426,6 +481,7 @@ class XmltvParser {
         } finally {
             dateIssues.log(logger)
         }
+        return XmltvParseResult(rootClosed && trackedInput.endsWithRootClose())
     }
 
     /**
@@ -443,8 +499,10 @@ class XmltvParser {
          * [XmltvIngestionLimits.maxProgrammes] (they still count towards the raw safety bound).
          */
         keepProgramme: ((channelId: String) -> Boolean)? = null
-    ) {
-        val parser = newPullParser(inputStream)
+    ): XmltvParseResult {
+        var rootClosed = false
+        val trackedInput = TailTrackingInputStream(inputStream)
+        val parser = newPullParser(trackedInput)
         val parsingZoneId = resolveParsingZoneId(timezoneId)
         val dateIssues = DateIssueTracker()
         val reader = XmltvElementReader(
@@ -478,6 +536,7 @@ class XmltvParser {
                 reader.takeProgramme()?.let { programme ->
                     stopInference.accept(programme, hasStop = reader.completedProgrammeHasStop)
                 }
+                if (eventType == XmlPullParser.END_TAG && parser.depth == 1 && parser.name == "tv") rootClosed = true
                 eventType = parser.next()
             }
             stopInference.flush()
@@ -491,6 +550,7 @@ class XmltvParser {
         } finally {
             dateIssues.log(logger)
         }
+        return XmltvParseResult(rootClosed && trackedInput.endsWithRootClose())
     }
 
     /** True when an XMLTV `lang` attribute matches the device language (e.g. "fr" or "fr-CA"). */

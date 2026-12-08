@@ -14,6 +14,7 @@ import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.parser.XmltvIngestionLimits
 import com.streamvault.data.parser.XmltvLimitExceeded
 import com.streamvault.data.parser.XmltvLimitKind
+import com.streamvault.data.parser.XmltvParseResult
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.parser.lookupXmltvZone
 import com.streamvault.data.remote.http.HttpRequestProfile
@@ -315,10 +316,17 @@ class EpgRepositoryImpl @Inject constructor(
                     ))
                 }
                 val stagingProviderId = -providerId
-                // Provider XMLTV has no per-provider timezone policy. Stalker portals report a device
-                // timezone; everything else follows the XMLTV convention that an offset-less
-                // timestamp is UTC instead of silently dropping the programme.
-                val providerTimezoneId = (providerCapabilityResolver?.snapshot(providerId)?.configuration as? StalkerConfig)
+                // Offset-less timestamps resolve against, in order: the zone the user set for this
+                // provider (follows DST, unlike the constant minute shift), the Stalker device
+                // timezone, then the XMLTV convention of UTC instead of silently dropping the programme.
+                val userTimezoneId = preferencesRepository.getEpgTimezoneId(providerId)
+                    ?.trim()
+                    ?.takeIf { zone ->
+                        (lookupXmltvZone(zone) != null).also { usable ->
+                            if (!usable) Log.w("EpgRepository", "Ignoring unknown EPG timezone for provider $providerId")
+                        }
+                    }
+                val providerTimezoneId = userTimezoneId ?: (providerCapabilityResolver?.snapshot(providerId)?.configuration as? StalkerConfig)
                     ?.device
                     ?.timezone
                     ?.trim()
@@ -337,6 +345,7 @@ class EpgRepositoryImpl @Inject constructor(
                 // carries. Keep only programmes the guide can actually show for this provider.
                 val knownGuideKeys = loadKnownGuideKeys(providerId)
                 var stagedProgramCount = 0
+                var parseResult: XmltvParseResult? = null
                 var skippedProgramCount = 0
                 val stagedChannelIds = LinkedHashSet<String>()
                 val batch = ArrayList<ProgramEntity>(EPG_PROGRAM_BATCH_SIZE)
@@ -395,7 +404,7 @@ class EpgRepositoryImpl @Inject constructor(
                             // inspect the bytes so download-style URLs that return raw `.gz`
                             // payloads without transparent decompression continue to work.
                             openLimitedXmltvInput(rawStream, epgUrl, xmltvParser, ingestionLimits).use { xmlInput ->
-                                xmltvParser.parseStreaming(xmlInput, timezoneId = providerTimezoneId) { program ->
+                                parseResult = xmltvParser.parseStreaming(xmlInput, timezoneId = providerTimezoneId) { program ->
                                     // Store under the playlist's own epgChannelId spelling(s) so lookups
                                     // by epgChannelId hit regardless of XMLTV casing/whitespace.
                                     val storedIds = if (knownGuideKeys == null) {
@@ -444,7 +453,11 @@ class EpgRepositoryImpl @Inject constructor(
                         return@withLock Result.error(EMPTY_GUIDE_MESSAGE)
                     }
 
-                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds)
+                    val rootClosed = parseResult?.rootClosed == true
+                    if (!rootClosed) {
+                        Log.w("EpgRepository", "EPG for provider $providerId ended before the closing </tv>; keeping existing guide for channels missing from this partial import")
+                    }
+                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds, removeMissing = rootClosed)
 
                     Result.success(Unit)
                 } catch (e: Exception) {
@@ -480,7 +493,8 @@ class EpgRepositoryImpl @Inject constructor(
     private suspend fun swapStagedGuide(
         stagingProviderId: Long,
         providerId: Long,
-        stagedChannelIds: Collection<String>
+        stagedChannelIds: Collection<String>,
+        removeMissing: Boolean = true
     ) {
         val previousChannelIds = programDao.getChannelIdsForProvider(providerId)
         // Statements stay at 100 channels (bind-arg bound); several statements share one transaction
@@ -496,6 +510,7 @@ class EpgRepositoryImpl @Inject constructor(
                 }
                 yield()
             }
+        if (!removeMissing) return
         val staged = stagedChannelIds.toHashSet()
         previousChannelIds.filterNot(staged::contains).chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
             programDao.deleteForChannels(providerId, channels)

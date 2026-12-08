@@ -446,6 +446,9 @@
   <plurals name="sync_msg_m3u_insecure_streams">
     <item quantity="other">ข้าม URL สตรีมของเพลย์ลิสต์ที่ไม่ปลอดภัย %1$d รายการ</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="other">ข้ามตอนของซีรีส์: %1$d ตอน เพิ่มบัญชีนี้เป็น Xtream Codes เพื่อดูซีรีส์</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">ไม่สามารถจัดประเภทรายการในเพลย์ลิสต์ได้: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">ไม่สามารถลบแหล่งคู่มือรายการของเพลย์ลิสต์ที่ล้าสมัยได้: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">ไม่สามารถเพิ่มแหล่งคู่มือรายการของเพลย์ลิสต์ %1$s ได้: %2$s</string>

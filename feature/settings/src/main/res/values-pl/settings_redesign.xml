@@ -157,4 +157,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Odrzuć przywracanie</string>
     <string name="settings_restore_dismiss_job_description">Odrzuć wszystkie pozostałe instrukcje</string>
+    <string name="settings_epg_provider_timezone_note">Dotyczy godzin przewodnika bez przesunięcia. Zapisanie odświeża przewodnik tego dostawcy.</string>
+    <string name="settings_epg_provider_timezone_hint">Strefa czasowa IANA, np. Europe/Paris. Puste oznacza UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Nieznana strefa czasowa. Użyj nazwy IANA, np. Europe/Paris.</string>
 </resources>

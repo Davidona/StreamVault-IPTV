@@ -455,6 +455,12 @@
     <item quantity="many">Занемарено је %1$d небезбедних адреса стрима из листе за репродукцију.</item>
     <item quantity="other">Занемарено је %1$d небезбедних адреса стрима из листе за репродукцију.</item>
   </plurals>
+  <plurals name="sync_msg_m3u_skipped_series_episodes">
+    <item quantity="one">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+    <item quantity="few">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+    <item quantity="many">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+    <item quantity="other">Прескочене епизоде серија: %1$d. Додајте овај налог као Xtream Codes да бисте видели серије.</item>
+  </plurals>
   <string name="sync_msg_m3u_classification_failed">Није могуће класификовати ставку листе за репродукцију: %1$s</string>
   <string name="sync_msg_m3u_epg_source_remove_failed">Није могуће уклонити застарели извор водича листе за репродукцију: %1$s</string>
   <string name="sync_msg_m3u_epg_source_add_failed">Није могуће додати извор водича листе за репродукцију %1$s: %2$s</string>

@@ -1781,6 +1781,28 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Sets the zone used to read offset-less timestamps in [providerId]'s XMLTV guide. Blank or "UTC"
+     * restores the default. Stored guide times were converted at import, so a changed zone queues a
+     * guide-only refresh for the provider. Reports false, without saving, for an unknown zone id.
+     */
+    fun setEpgProviderTimezone(providerId: Long, input: String?, onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val zoneId = normalizeProviderEpgTimezone(input)
+            if (zoneId is ProviderEpgTimezoneInput.Invalid) {
+                onResult(false)
+                return@launch
+            }
+            val normalized = (zoneId as ProviderEpgTimezoneInput.Valid).zoneId
+            val previous = _uiState.value.epgTimezoneByProvider[providerId]
+            preferencesRepository.setEpgTimezoneId(providerId, normalized)
+            onResult(true)
+            if (previous != normalized) {
+                syncActions.syncProviderSection(viewModelScope, providerId, ProviderSyncSelection.EPG)
+            }
+        }
+    }
+
     fun assignEpgSourceToProvider(providerId: Long, epgSourceId: Long) {
         epgActions.assignEpgSourceToProvider(viewModelScope, providerId, epgSourceId)
     }

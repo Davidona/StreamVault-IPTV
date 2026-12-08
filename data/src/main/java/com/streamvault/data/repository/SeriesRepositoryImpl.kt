@@ -652,6 +652,7 @@ class SeriesRepositoryImpl @Inject constructor(
 
                 val updatedSeries = seriesEntity.copy(
                     name = remoteSeries.name.ifBlank { seriesEntity.name },
+                    sortName = catalogSortKey(remoteSeries.name.ifBlank { seriesEntity.name }),
                     posterUrl = remoteSeries.posterUrl ?: seriesEntity.posterUrl,
                     backdropUrl = remoteSeries.backdropUrl ?: seriesEntity.backdropUrl,
                     categoryId = remoteSeries.categoryId ?: seriesEntity.categoryId,
@@ -1639,10 +1640,10 @@ class SeriesRepositoryImpl @Inject constructor(
         val categoryId = query.categoryId
         return if (categoryId == null) {
             if (cursor == null) seriesDao.getByProviderCursorPage(query.providerId, limit)
-            else seriesDao.getByProviderCursorPageAfter(query.providerId, cursor.name, cursor.id, limit)
+            else seriesDao.getByProviderCursorPageAfter(query.providerId, catalogSortKey(cursor.name), cursor.id, limit)
         } else {
             if (cursor == null) seriesDao.getByCategoryCursorPage(query.providerId, categoryId, limit)
-            else seriesDao.getByCategoryCursorPageAfter(query.providerId, categoryId, cursor.name, cursor.id, limit)
+            else seriesDao.getByCategoryCursorPageAfter(query.providerId, categoryId, catalogSortKey(cursor.name), cursor.id, limit)
         }
     }
 

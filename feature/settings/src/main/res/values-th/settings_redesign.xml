@@ -151,4 +151,7 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">ปิดการกู้คืน</string>
     <string name="settings_restore_dismiss_job_description">ละทิ้งคำสั่งที่เหลือทั้งหมด</string>
+    <string name="settings_epg_provider_timezone_note">ใช้กับเวลาในไกด์ที่ไม่มีค่าชดเชย การบันทึกจะรีเฟรชไกด์ของผู้ให้บริการรายนี้</string>
+    <string name="settings_epg_provider_timezone_hint">เขตเวลา IANA เช่น Europe/Paris เว้นว่างหมายถึง UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">ไม่รู้จักเขตเวลานี้ ใช้ชื่อ IANA เช่น Europe/Paris</string>
 </resources>

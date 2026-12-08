@@ -239,7 +239,9 @@ class ProviderRepositoryImpl @Inject constructor(
                 providerConfigurationCodec.decode(stored.type, stored.encryptedConfigJson)
             }
             val persistedProvider = provider.withPersistedCredential(currentConfiguration)
-            providerDao.update(persistedProvider.toSecureEntity())
+            // Edits write only user-editable columns; status, last_synced_at and is_active belong to
+            // sync/activation and a stale domain copy must not overwrite them.
+            providerDao.updateName(provider.id, persistedProvider.name)
             persistTypedSnapshot(provider.id, persistedProvider, current?.configurationGeneration)
         }
         migrateLiveOrderIdentity(previousProvider, loadLegacyProvider(provider.id))

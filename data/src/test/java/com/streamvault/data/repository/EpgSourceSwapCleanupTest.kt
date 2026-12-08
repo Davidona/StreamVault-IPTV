@@ -104,6 +104,24 @@ class EpgSourceSwapCleanupTest {
     }
 
     @Test
+    fun `truncated feed keeps the old guide of channels it never reached`() = runTest {
+        val source = insertSource(url = "content://epg/partial.xml")
+        val id = source.id
+        seedGuide(id, (0 until 150).map { "old$it" }, startTime = 1_000L, title = "OLD")
+        val newIds = (0 until 50).map { "old$it" } + (0 until 20).map { "new$it" }
+        stubFeed(source.url, newIds, rootClosed = false)
+
+        val result = repository.refreshSource(id)
+
+        assertThat(result is Result.Success).isTrue()
+        val channels = db.epgChannelDao().getBySource(id).map { it.xmltvChannelId }
+        // Everything staged is published, and the channels the cut-off feed never reached survive.
+        assertThat(channels).containsAtLeastElementsIn((0 until 150).map { "old$it" } + (0 until 20).map { "new$it" })
+        assertThat(db.epgProgrammeDao().countBySource(id)).isEqualTo(170)
+        assertThat(db.epgProgrammeDao().countBySource(-id)).isEqualTo(0)
+    }
+
+    @Test
     fun `deleteSource also removes the staging rows`() = runTest {
         val source = insertSource(url = "https://example.com/epg.xml")
         seedGuide(source.id, listOf("a", "b"), startTime = 1_000L, title = "LIVE")
@@ -178,7 +196,7 @@ class EpgSourceSwapCleanupTest {
         )
     }
 
-    private fun stubFeed(url: String, channelIds: List<String>) {
+    private fun stubFeed(url: String, channelIds: List<String>, rootClosed: Boolean = true) {
         runBlocking {
             whenever(contentResolver.openInputStream(Uri.parse(url))).thenReturn(ByteArrayInputStream("<tv/>".toByteArray()))
             whenever(xmltvParser.maybeDecompressXmltv(eq(url), any())).thenAnswer { it.arguments[1] }
@@ -191,6 +209,7 @@ class EpgSourceSwapCleanupTest {
                         onProgramme(XmltvProgramme(channelId = it, title = "NEW", startTime = 5_000L, endTime = 6_000L))
                     }
                 }
+                com.streamvault.data.parser.XmltvParseResult(rootClosed = rootClosed)
             }.whenever(xmltvParser).parseStreamingWithChannels(any(), anyOrNull(), any(), any(), any(), anyOrNull())
         }
     }

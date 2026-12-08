@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="settings_sync_notice_m3u_insecure_streams">
+    <item quantity="one">Zanemaren je %1$d nesigurni URL streama popisa za reprodukciju.</item>
+    <item quantity="few">Zanemarena su %1$d nesigurna URL-a streama popisa za reprodukciju.</item>
+    <item quantity="other">Zanemareno je %1$d nesigurnih URL-ova streama popisa za reprodukciju.</item>
+  </plurals>
+  <plurals name="settings_sync_notice_m3u_skipped_series_episodes">
+    <item quantity="one">Preskočene epizode serija: %1$d. Dodajte ovaj račun kao Xtream Codes da biste vidjeli serije.</item>
+    <item quantity="few">Preskočene epizode serija: %1$d. Dodajte ovaj račun kao Xtream Codes da biste vidjeli serije.</item>
+    <item quantity="other">Preskočene epizode serija: %1$d. Dodajte ovaj račun kao Xtream Codes da biste vidjeli serije.</item>
+  </plurals>
+</resources>

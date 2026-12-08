@@ -318,6 +318,48 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `updateProvider writes only the name and leaves sync-owned columns alone`() = runTest {
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { invocation ->
+            invocation.getArgument<String>(0)
+        }
+        val codec = ProviderConfigurationCodec(gson, credentialCrypto)
+        val storedConfiguration = XtreamConfig(serverUrl = "https://example.com", username = "user", password = "secret")
+        val encodedConfiguration = codec.encode(storedConfiguration)
+        val identityKey = codec.identityKey(storedConfiguration)
+        whenever(providerSnapshotDao.getConfig(7L)).thenReturn(
+            ProviderConfigEntity(
+                providerId = 7L,
+                type = ProviderType.XTREAM_CODES,
+                schemaVersion = storedConfiguration.schemaVersion,
+                configurationGeneration = 3L,
+                identityKey = identityKey,
+                encryptedConfigJson = encodedConfiguration,
+                updatedAt = 1L
+            )
+        )
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenReturn(true)
+
+        // A stale copy: claims to be active with an old status and sync time.
+        val staleCopy = Provider(
+            id = 7L,
+            name = "Renamed",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = storedConfiguration.serverUrl,
+            username = storedConfiguration.username,
+            password = "",
+            isActive = true,
+            status = ProviderStatus.ERROR,
+            lastSyncedAt = 5L
+        )
+
+        assertThat(repository.updateProvider(staleCopy).isSuccess).isTrue()
+
+        verify(providerDao).updateName(7L, "Renamed")
+        verify(providerDao, never()).update(any())
+        verify(providerDao, never()).deactivateAll()
+    }
+
+    @Test
     fun `buildStalkerSearchIndexOnce resets terminal crawl progress before queueing fresh jobs`() = runTest {
         whenever(providerDao.getById(7L)).thenReturn(
             ProviderEntity(

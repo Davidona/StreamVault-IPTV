@@ -153,4 +153,7 @@
     <string name="settings_restore_item_title">%1$s・%2$s</string>
     <string name="settings_restore_dismiss_job">復元を中止する</string>
     <string name="settings_restore_dismiss_job_description">残りの命令をすべて破棄します</string>
+    <string name="settings_epg_provider_timezone_note">オフセットのない番組表の時刻に適用されます。保存すると、このプロバイダーの番組表が更新されます。</string>
+    <string name="settings_epg_provider_timezone_hint">IANAタイムゾーン（例: Europe/Paris）。空欄はUTCです</string>
+    <string name="settings_epg_provider_timezone_invalid">不明なタイムゾーンです。Europe/ParisのようなIANA名を使用してください。</string>
 </resources>

@@ -3,6 +3,7 @@ package com.streamvault.feature.catalog.presentation.dashboard
 import android.content.Context
 import android.content.res.Resources
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.sync.SyncMessageCode
 import com.streamvault.domain.sync.SyncMessages
 import java.io.File
@@ -41,11 +42,24 @@ class SyncWarningFormatterTest {
     }
 
     @Test
+    fun `success notices are formatted and other idle states show nothing`() {
+        val skipped = SyncMessages.encode(SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, 2)
+        val lines = SyncWarningFormatter.formatState(context, SyncState.Success(notices = listOf(skipped)))
+        assertThat(lines).hasSize(1)
+        assertThat(lines.single()).startsWith("plural")
+        assertThat(lines.single()).doesNotContain("[sm:")
+        assertThat(SyncWarningFormatter.formatState(context, SyncState.Success())).isEmpty()
+        assertThat(SyncWarningFormatter.formatState(context, SyncState.Idle)).isEmpty()
+        assertThat(SyncWarningFormatter.formatState(context, null)).isEmpty()
+        assertThat(SyncWarningFormatter.formatState(context, SyncState.Partial("p", listOf(skipped)))).hasSize(1)
+    }
+
+    @Test
     fun `every warning code is mapped to a resource`() {
         assertThat(SyncWarningFormatter.mappedCodes).containsAtLeastElementsIn(warnCodes)
         warnCodes.forEach { code ->
             val text = SyncWarningFormatter.format(context, encoded(code))
-            assertThat(text).startsWith("str".takeIf { !code.name.contains("INSECURE") && !code.name.contains("WINDOWED") } ?: "plural")
+            assertThat(text).startsWith("str".takeIf { !code.name.contains("INSECURE") && !code.name.contains("SKIPPED_SERIES") && !code.name.contains("WINDOWED") } ?: "plural")
             assertThat(text).doesNotContain("[sm:")
         }
     }

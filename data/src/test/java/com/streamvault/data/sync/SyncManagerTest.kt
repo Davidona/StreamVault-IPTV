@@ -158,6 +158,7 @@ class SyncManagerTest {
         override suspend fun deactivateAll() = Unit
         override suspend fun activate(id: Long) = Unit
         override suspend fun setActive(id: Long) = Unit
+        override suspend fun updateName(id: Long, name: String) = Unit
         override suspend fun updateStatus(id: Long, status: ProviderStatus) = Unit
         override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
         override suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus) = Unit
@@ -5227,12 +5228,42 @@ class SyncManagerTest {
         }
         assertThat(result.isSuccess).isTrue()
         val state = mgr.currentSyncState(1L)
-        assertThat(state).isInstanceOf(SyncState.Partial::class.java)
-        assertThat((state as SyncState.Partial).warnings.map(com.streamvault.domain.sync.SyncMessages::english))
+        // An ignored insecure URL is a notice: the refresh completed, so it is Success, not Partial.
+        assertThat(state).isInstanceOf(SyncState.Success::class.java)
+        assertThat((state as SyncState.Success).notices.map(com.streamvault.domain.sync.SyncMessages::english))
             .contains("Ignored 1 insecure playlist stream URL(s).")
         val insertedChannels = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
         verify(catalogSyncDao, atLeastOnce()).insertM3uChannelStagesIgnoringConflicts(insertedChannels.capture())
         assertThat(insertedChannels.allValues.flatten()).hasSize(1)
+    }
+
+    @Test
+    fun `sync_m3u_skipped_series_episodes_publish_success_with_notice`() = runTest {
+        val playlist = tempFolder.newFile("series-playlist.m3u")
+        playlist.writeText(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="News",Channel
+            https://live.example.com/channel.ts
+            #EXTINF:-1 group-title="Shows",Show S01E01
+            https://h.example.com/series/u/p/123.mkv
+            #EXTINF:-1 group-title="Shows",Show S01E02
+            https://h.example.com/series/u/p/124.mkv
+            """.trimIndent()
+        )
+        val provider = sampleProvider(ProviderType.M3U).copy(serverUrl = playlist.toURI().toString(), m3uUrl = playlist.toURI().toString(), m3uVodClassificationEnabled = true)
+        val mgr = buildManager(providerType = ProviderType.M3U, providerEntity = provider)
+
+        val result = mgr.sync(1L, force = true)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        val state = mgr.currentSyncState(1L)
+        assertThat(state).isInstanceOf(SyncState.Success::class.java)
+        val notices = (state as SyncState.Success).notices
+        assertThat(notices.map { com.streamvault.domain.sync.SyncMessages.decode(it)?.code })
+            .containsExactly(com.streamvault.domain.sync.SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES)
+        assertThat(com.streamvault.domain.sync.SyncMessages.decode(notices.single())?.args).containsExactly("2")
     }
 
     @Test

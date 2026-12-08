@@ -492,6 +492,7 @@ class PreferencesRepository @Inject constructor(
         val GUIDE_FAVORITES_ONLY = intPreferencesKey("guide_favorites_only")
         val GUIDE_ANCHOR_TIME = longPreferencesKey("guide_anchor_time")
         val EPG_TIME_SHIFT_BY_PROVIDER = stringPreferencesKey("epg_time_shift_by_provider")
+        val EPG_TIMEZONE_BY_PROVIDER = stringPreferencesKey("epg_timezone_by_provider")
         val PROMOTED_LIVE_GROUP_IDS = stringPreferencesKey("promoted_live_group_ids")
         val MULTIVIEW_PRESET_1 = stringPreferencesKey("multiview_preset_1")
         val MULTIVIEW_PRESET_2 = stringPreferencesKey("multiview_preset_2")
@@ -2787,6 +2788,44 @@ class PreferencesRepository @Inject constructor(
                 prefs.remove(PreferencesKeys.EPG_TIME_SHIFT_BY_PROVIDER)
             } else {
                 prefs[PreferencesKeys.EPG_TIME_SHIFT_BY_PROVIDER] = encoded
+            }
+        }
+    }
+
+    private fun decodeEpgTimezones(raw: String?): Map<Long, String> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return raw.split(",").mapNotNull { token ->
+            val separator = token.indexOf(':')
+            if (separator <= 0) return@mapNotNull null
+            val id = token.substring(0, separator).toLongOrNull() ?: return@mapNotNull null
+            val zone = token.substring(separator + 1).trim()
+            if (zone.isEmpty()) null else id to zone
+        }.toMap()
+    }
+
+    private fun encodeEpgTimezones(map: Map<Long, String>): String =
+        map.entries.joinToString(",") { "${it.key}:${it.value}" }
+
+    override val epgTimezonesByProvider: Flow<Map<Long, String>> = context.dataStore.data.map { prefs ->
+        decodeEpgTimezones(prefs[PreferencesKeys.EPG_TIMEZONE_BY_PROVIDER])
+    }.distinctUntilChanged()
+
+    fun epgTimezoneId(providerId: Long): Flow<String?> =
+        epgTimezonesByProvider.map { it[providerId] }.distinctUntilChanged()
+
+    suspend fun getEpgTimezoneId(providerId: Long): String? =
+        epgTimezonesByProvider.first()[providerId]
+
+    override suspend fun setEpgTimezoneId(providerId: Long, zoneId: String?) {
+        val normalized = zoneId?.trim()?.takeIf { it.isNotEmpty() && ':' !in it && ',' !in it }
+        context.dataStore.edit { prefs ->
+            val current = decodeEpgTimezones(prefs[PreferencesKeys.EPG_TIMEZONE_BY_PROVIDER]).toMutableMap()
+            if (normalized == null) current.remove(providerId) else current[providerId] = normalized
+            val encoded = encodeEpgTimezones(current)
+            if (encoded.isEmpty()) {
+                prefs.remove(PreferencesKeys.EPG_TIMEZONE_BY_PROVIDER)
+            } else {
+                prefs[PreferencesKeys.EPG_TIMEZONE_BY_PROVIDER] = encoded
             }
         }
     }

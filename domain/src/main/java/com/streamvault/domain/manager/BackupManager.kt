@@ -285,7 +285,9 @@ data class PortableCombinedCategoryOrderBackup(
 
 data class PortableEpgTimeShiftReference(
     val provider: BackupProviderReference,
-    val minutes: Int
+    val minutes: Int,
+    /** Zone id for offset-less provider XMLTV timestamps; null means the default (UTC). */
+    val timezoneId: String? = null
 )
 
 data class PortableVariantSelectionReference(
