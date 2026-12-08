@@ -47,6 +47,8 @@ class AppUpdateCheckWorker(
 
         preferences.setLastAppUpdateAttemptTimestamp(now)
         preferences.setLastAppUpdateOutcome("ATTEMPTED")
+        // fetchLatestRelease rethrows CancellationException, so a worker stop never reaches the
+        // FAILURE branch below and is not recorded as a failed check.
         return when (val result = entry.gitHubReleaseChecker().fetchLatestRelease()) {
             is DomainResult.Success -> {
                 preferences.setCachedAppUpdateRelease(
@@ -66,13 +68,25 @@ class AppUpdateCheckWorker(
             is DomainResult.Error -> {
                 preferences.setLastAppUpdateFailureTimestamp(now)
                 preferences.setLastAppUpdateOutcome("FAILURE: ${result.message}")
-                Result.retry()
+                if (shouldRetryUpdateCheck(runAttemptCount)) Result.retry() else Result.success()
             }
-            DomainResult.Loading -> Result.retry()
+            DomainResult.Loading ->
+                if (shouldRetryUpdateCheck(runAttemptCount)) Result.retry() else Result.success()
         }
     }
 
     companion object {
+        /** Retries (with exponential backoff) before giving up until the next app-start check. */
+        internal const val MAX_RETRY_ATTEMPTS = 4
+
+        /**
+         * [runAttemptCount] is 0 on the first run. Once the cap is reached the work finishes as
+         * success (not failure) so the next enqueue/app-start check is never blocked; the
+         * recorded failure timestamp still throttles the next check via [AppUpdateCheckPolicy].
+         */
+        internal fun shouldRetryUpdateCheck(runAttemptCount: Int): Boolean =
+            runAttemptCount + 1 < MAX_RETRY_ATTEMPTS
+
         private const val UNIQUE_WORK_NAME = "app-update-check"
 
         fun enqueue(context: Context) {

@@ -4,6 +4,7 @@ import android.content.Context
 import com.streamvault.app.BuildConfig
 import com.streamvault.app.R
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.util.rethrowIfCancellation
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -98,10 +99,10 @@ class GitHubReleaseChecker @Inject constructor(
                 )
             }
         } catch (error: IOException) {
+            error.rethrowIfCancellation()
             Result.error(context.getString(R.string.update_check_network_error), error)
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            throw cancelled
         } catch (error: Exception) {
+            error.rethrowIfCancellation()
             Result.error(context.getString(R.string.update_check_failed), error)
         }
     }

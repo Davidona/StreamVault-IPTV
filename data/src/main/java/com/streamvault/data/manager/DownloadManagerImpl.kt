@@ -223,6 +223,10 @@ class DownloadManagerImpl @Inject constructor(
                     )
                 )
             }
+            // The cancelled job's own finally block cannot advance the queue: it runs in a
+            // cancelled coroutine, so its first Room call throws. Advance it here; startNextQueued
+            // is serialized by schedulerMutex and refuses to start while another job is active.
+            startNextQueued()
         }.fold(
             onSuccess = { Result.success(Unit) },
             onFailure = { Result.error("Failed to cancel download", it) }

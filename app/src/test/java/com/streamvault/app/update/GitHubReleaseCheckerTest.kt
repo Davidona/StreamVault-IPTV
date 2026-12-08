@@ -67,4 +67,18 @@ class GitHubReleaseCheckerTest {
         assertThat((result as com.streamvault.domain.model.Result.Error).message)
             .contains("Update check failed")
     }
+
+    @Test
+    fun `cancellation is rethrown not returned as an error`() = kotlinx.coroutines.test.runTest {
+        val client = mock<OkHttpClient>()
+        val call = mock<Call>()
+        whenever(client.newCall(any())).thenReturn(call)
+        whenever(call.execute()).thenThrow(kotlinx.coroutines.CancellationException("stopped"))
+
+        val thrown = runCatching {
+            GitHubReleaseChecker(client, RuntimeEnvironment.getApplication()).fetchLatestRelease()
+        }.exceptionOrNull()
+
+        assertThat(thrown).isInstanceOf(kotlinx.coroutines.CancellationException::class.java)
+    }
 }

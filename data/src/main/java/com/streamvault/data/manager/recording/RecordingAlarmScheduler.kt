@@ -30,7 +30,8 @@ class RecordingAlarmScheduler @Inject constructor(
         return schedule(
             action = RecordingAlarmReceiver.ACTION_START_RECORDING,
             recordingId = recordingId,
-            whenMs = whenMs
+            whenMs = whenMs,
+            userVisibleStart = true
         )
     }
 
@@ -68,7 +69,12 @@ class RecordingAlarmScheduler @Inject constructor(
      * Android 14+) it falls back to an inexact alarm that can fire late, so the recording is still
      * armed instead of being refused.
      */
-    private fun schedule(action: String, recordingId: String, whenMs: Long): Result<Unit> {
+    private fun schedule(
+        action: String,
+        recordingId: String,
+        whenMs: Long,
+        userVisibleStart: Boolean = false
+    ): Result<Unit> {
         val pendingIntent = buildPendingIntent(
             action = action,
             recordingId = recordingId,
@@ -77,7 +83,11 @@ class RecordingAlarmScheduler @Inject constructor(
         val manager = alarmManager ?: return Result.error(ALARM_SERVICE_UNAVAILABLE_REASON)
         val exact = canScheduleExactAlarms()
         return try {
-            if (exact) {
+            if (exact && userVisibleStart) {
+                // setExactAndAllowWhileIdle is rate-limited in Doze, so several recordings due
+                // together could start minutes late. setAlarmClock is exempt from that limit.
+                AlarmManagerCompat.setAlarmClock(manager, whenMs, buildShowIntent(), pendingIntent)
+            } else if (exact) {
                 AlarmManagerCompat.setExactAndAllowWhileIdle(manager, AlarmManager.RTC_WAKEUP, whenMs, pendingIntent)
             } else {
                 AlarmManagerCompat.setAndAllowWhileIdle(manager, AlarmManager.RTC_WAKEUP, whenMs, pendingIntent)
@@ -89,6 +99,24 @@ class RecordingAlarmScheduler @Inject constructor(
             android.util.Log.w("RecordingAlarmScheduler", "Alarm scheduling failed for $recordingId (exact=$exact)", ex)
             Result.error(ALARM_SERVICE_UNAVAILABLE_REASON, ex)
         }
+    }
+
+    /**
+     * Shown by the system when the user opens the next-alarm UI. The app exposes no external
+     * deep link to the recordings screen, so this opens the launcher activity.
+     */
+    private fun buildShowIntent(): PendingIntent {
+        val launchIntent = (context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(context.packageName))
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        return PendingIntent.getActivity(
+            context,
+            SHOW_INTENT_REQUEST_CODE,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun buildPendingIntent(action: String, recordingId: String, flags: Int): PendingIntent {
@@ -114,6 +142,7 @@ class RecordingAlarmScheduler @Inject constructor(
     }
 
     companion object {
+        private const val SHOW_INTENT_REQUEST_CODE = 0x5256
         /** English diagnostic only; users see a localized, category-based message instead. */
         const val ALARM_SERVICE_UNAVAILABLE_REASON = "The system alarm service could not schedule the recording."
     }

@@ -271,6 +271,16 @@ All notable product changes are recorded in this document.
 - Stremio account: while waiting for you to link your account, the app now polls less often after connection errors and stops after repeated failures; Disconnect can no longer be pressed in the middle of a sync; libraries with more than 5000 items no longer fail every sync.
 - Restoring a backup without its settings, or with "Keep existing", no longer switches the device's current provider; a fresh install still picks up the backup's provider.
 - The app no longer shows a flash of the default theme or system language on startup; it waits up to 1.5 seconds for your saved theme and language.
+- Recordings now start on time even when several are due at once while the TV box is idle: start alarms use Android's alarm-clock type, which power saving does not delay. On devices that show the next alarm, a pending recording can appear there and opens the app.
+- Recurring recordings now follow a change of time zone: a daily 20:00 recording still starts at 20:00 local time in the new zone.
+- Cancelling a running download now starts the next one in the queue.
+- A plugin that fails to connect or stops while connecting now fails at once instead of making the app wait up to two minutes.
+- Plugins are no longer started every time the app wakes up in the background for an alarm, a scheduled job or after a reboot; they are checked when you open the app, and when a plugin is installed or updated while the app is running.
+- App updates: a finished download is now noticed straight away from the system's completion message, and the app checks far less often while in the background.
+- App updates: a release with a lower build number is no longer offered as an update just because its version name sorts higher.
+- App updates: a stopped update check is no longer recorded as a failure, and a check that keeps failing (for example on a network that blocks GitHub) stops retrying after 4 tries until the next app start.
+- Trakt: scrobbles (start, pause, stop) are no longer held up by a running Trakt sync or by another scrobble waiting after a rate limit, and only one token refresh runs at a time.
+- Trakt: if the app is closed in the middle of refreshing your Trakt sign-in, you are no longer signed out unless Trakt really ended the session.
 
 ## [1.2.8] Quick-fix
 

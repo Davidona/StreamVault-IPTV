@@ -44,6 +44,16 @@
         </receiver>
 
         <receiver
+            android:name="com.streamvault.data.manager.recording.RecordingTimeZoneReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name="com.streamvault.data.manager.reminder.ProgramReminderRestoreReceiver"
             android:enabled="true"
             android:exported="true">

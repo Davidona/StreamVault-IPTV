@@ -37,7 +37,7 @@ class PluginMessengerClient @Inject constructor(
         val serviceDeferred = CompletableDeferred<Messenger>()
         val responseDeferred = CompletableDeferred<Bundle>()
         val requestId = UUID.randomUUID().toString()
-        var bound = false
+        var bindAttempted = false
 
         val replyMessenger = Messenger(Handler(Looper.getMainLooper()) { message ->
             val response = message.data ?: Bundle.EMPTY
@@ -58,6 +58,16 @@ class PluginMessengerClient @Inject constructor(
                 }
             }
 
+            override fun onNullBinding(name: ComponentName?) {
+                serviceDeferred.completeExceptionally(IllegalStateException("Plugin service returned no binder"))
+            }
+
+            override fun onBindingDied(name: ComponentName?) {
+                val error = IllegalStateException("Plugin service binding died")
+                serviceDeferred.completeExceptionally(error)
+                responseDeferred.completeExceptionally(error)
+            }
+
             override fun onServiceDisconnected(name: ComponentName?) {
                 if (!serviceDeferred.isCompleted) {
                     serviceDeferred.completeExceptionally(IllegalStateException("Plugin service disconnected"))
@@ -73,8 +83,8 @@ class PluginMessengerClient @Inject constructor(
                 val intent = Intent(StreamVaultPluginContract.ACTION_PLUGIN_SERVICE).apply {
                     component = ComponentName(packageName, serviceClassName)
                 }
-                bound = appContext.bindService(intent, connection, Context.BIND_AUTO_CREATE)
-                if (!bound) {
+                bindAttempted = true
+                if (!appContext.bindService(intent, connection, Context.BIND_AUTO_CREATE)) {
                     throw IllegalStateException("Unable to bind plugin service")
                 }
             }
@@ -96,9 +106,15 @@ class PluginMessengerClient @Inject constructor(
             return withTimeoutOrNull(timeoutMillis) { responseDeferred.await() }
                 ?: throw IllegalStateException("Plugin request timed out")
         } finally {
-            if (bound) {
+            if (bindAttempted) {
+                // bindService documents that unbindService must be called even when it returns
+                // false; an unregistered connection throws IllegalArgumentException.
                 withContext(NonCancellable + Dispatchers.Main.immediate) {
-                    runCatching { appContext.unbindService(connection) }
+                    try {
+                        appContext.unbindService(connection)
+                    } catch (_: IllegalArgumentException) {
+                        // Not bound (for example the bind was rejected): nothing to release.
+                    }
                 }
             }
         }

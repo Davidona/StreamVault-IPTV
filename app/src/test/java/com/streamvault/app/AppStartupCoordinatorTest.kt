@@ -67,6 +67,51 @@ class AppStartupCoordinatorTest {
     }
 
     @Test
+    fun uiStartTasksDoNotRunForHeadlessStartsAndRunOnceWhenForegrounded() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val uiRuns = AtomicInteger(0)
+        val coordinator = AppStartupCoordinator(
+            processTasks = emptyList(),
+            tvTasks = emptyList(),
+            scope = scope,
+            uiStartTasks = listOf(AppStartupTask("test-ui") { uiRuns.incrementAndGet() })
+        )
+
+        coordinator.startProcessMaintenance()
+        advanceUntilIdle()
+        assertThat(uiRuns.get()).isEqualTo(0)
+
+        coordinator.onAppForegrounded()
+        coordinator.onAppForegrounded()
+        advanceUntilIdle()
+        assertThat(uiRuns.get()).isEqualTo(1)
+        scope.cancel()
+    }
+
+    @Test
+    fun uiStartTasksWaitForProcessMaintenanceWhenForegroundedFirst() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val uiRuns = AtomicInteger(0)
+        val coordinator = AppStartupCoordinator(
+            processTasks = emptyList(),
+            tvTasks = emptyList(),
+            scope = scope,
+            uiStartTasks = listOf(AppStartupTask("test-ui") { uiRuns.incrementAndGet() })
+        )
+
+        coordinator.onAppForegrounded()
+        advanceUntilIdle()
+        assertThat(uiRuns.get()).isEqualTo(0)
+
+        coordinator.startProcessMaintenance()
+        advanceUntilIdle()
+        assertThat(uiRuns.get()).isEqualTo(1)
+        scope.cancel()
+    }
+
+    @Test
     fun televisionTasksWaitForTheFirstUiFrameAndRunOnlyOnTelevision() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
