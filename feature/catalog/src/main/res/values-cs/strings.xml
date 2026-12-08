@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Odemknout skupinu</string>
   <string name="category_options_unpin">Odepnout kategorii</string>
   <string name="category_pin">Připnout</string>
-  <string name="category_see_all">Zobrazit vše →</string>
+  <string name="category_pinned">Připnuto</string>
+  <string name="category_see_all">Zobrazit vše</string>
   <string name="category_unpin">Odepnout</string>
   <string name="channel_action_hide">Skrýt tento kanál</string>
+  <string name="channel_menu_action_failed">Kanál se nepodařilo aktualizovat. Zkuste to znovu.</string>
+  <string name="channel_menu_open">Přehrát kanál</string>
   <string name="channel_options_remove_from_recent">Odebrat z nedávných</string>
+  <string name="continue_watching_mark_watched_failed">Položku se nepodařilo označit jako zhlédnutou. Zkuste to znovu.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Označit epizodu jako zhlédnutou</string>
+  <string name="continue_watching_menu_mark_watched">Označit jako zhlédnuté</string>
+  <string name="continue_watching_menu_open_details">Otevřít podrobnosti</string>
+  <string name="continue_watching_menu_remove">Odebrat z Pokračovat ve sledování</string>
+  <string name="continue_watching_menu_resume">Pokračovat</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">Zbývá %1$d h</string>
+  <string name="continue_watching_time_left_hm">Zbývá %1$d h %2$d min</string>
+  <string name="continue_watching_time_left_m">Zbývá %1$d min</string>
   <string name="continue_watching_title">Pokračovat ve sledování</string>
   <string name="dashboard_channels_format">%1$d kanálů</string>
   <string name="dashboard_continue_watching">Pokračovat ve sledování</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">Poskytovatel vyžaduje pozornost</string>
   <string name="dashboard_watch_live">Sledovat živě</string>
   <string name="download_button_label">Stáhnout</string>
+  <string name="series_episode_download_cd">Stáhnout %1$s</string>
   <string name="download_error_no_url">Nepodařilo se zjistit URL streamu pro stažení</string>
   <string name="download_failed">Stahování se nezdařilo: %1$s</string>
   <string name="download_started">Stahování zahájeno</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">Žádné informace o programu</string>
   <string name="label_reordering">Změna pořadí %1$s</string>
   <string name="library_action_filters_sort">Filtry a řazení</string>
+  <string name="vod_filter_sort_label">Řazení</string>
+  <string name="vod_filter_category_label">Kategorie</string>
   <string name="library_action_hide_search">Skrýt hledání</string>
   <string name="library_browse_all">Procházet vše</string>
   <string name="library_filter_empty">Žádné položky neodpovídají tomuto filtru.</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d titulů je k dispozici u aktuálního poskytovatele</string>
   <string name="library_full_browse_title_movies">Procházet celou knihovnu filmů</string>
   <string name="library_full_browse_title_series">Procházet celou knihovnu seriálů</string>
+  <string name="library_full_browse_category_movies">Všechny filmy</string>
+  <string name="library_full_browse_category_series">Všechny seriály</string>
   <string name="library_lens_continue">Pokračovat ve sledování</string>
   <string name="library_lens_favorites">Uložené oblíbené</string>
   <string name="library_lens_fresh_movies">Nejnovější filmy</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">Načíst další (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d položek v tomto uloženém zobrazení</string>
   <string name="library_saved_active_title">Uložená skupina</string>
-  <string name="library_saved_items_count">%1$d položek</string>
   <string name="library_saved_manage_action">Spravovat</string>
   <string name="library_saved_manage_hint">Podržte uloženou skupinu pro možnosti</string>
   <string name="library_saved_primary_hint">Návrat do úplné knihovny</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">Začněte názvem, klíčovým slovem, názvem kanálu nebo seriálem. Výsledky zůstávají seskupené pro rychlou navigaci ovladačem.</string>
   <string name="search_error_subtitle">Některé výsledky se nepodařilo načíst. Zkuste to znovu.</string>
   <string name="search_error_title">Vyhledávání nedostupné</string>
-  <string name="search_hint">Hledat...</string>
   <string name="search_incorrect_pin">Nesprávný PIN</string>
   <string name="search_live_tv">Živé TV</string>
   <string name="search_loading_subtitle">Kontrola indexované živé TV, filmů a seriálů.</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">Žádný aktivní poskytovatel</string>
   <string name="search_no_results">Pro „%1$s“ nebyly nalezeny žádné výsledky</string>
   <string name="search_no_results_title">Žádné shody</string>
-  <string name="search_ready_title">Prohledejte knihovnu</string>
   <string name="search_recent_title">Nedávná vyhledávání</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d výsledků</string>
   <string name="search_screen_subtitle">Najděte kanály, filmy a seriály, aniž byste opustili TV rozhraní.</string>
   <string name="search_series">série</string>
   <string name="search_title">Hledat</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">Přehrát · Série %1$d Ep %2$d</string>
   <string name="series_detail_resume">Pokračovat · Série %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Verze</string>
-  <string name="series_episodes">Epizody (%1$d)</string>
+  <string name="series_episodes">Epizody</string>
   <string name="series_episodes_empty">Pro tento seriál zatím nejsou k dispozici žádné epizody.</string>
   <string name="series_episodes_load_failed">Nepodařilo se načíst epizody tohoto seriálu. Zkontrolujte připojení a zkuste to znovu.</string>
   <string name="series_incorrect_pin">Nesprávný PIN</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">Bez dostupného děje</string>
   <string name="series_reorder_subtitle">Pomocí ovladače přesuňte plakáty a pak uložte pořadí polic pro tuto skupinu.</string>
   <string name="series_search_placeholder">Hledat sérii...</string>
-  <string name="series_seasons">Sezóny</string>
   <string name="series_unwatched_badge">Zbývá dokončit %1$d</string>
   <string name="settings_add_provider">Přidat poskytovatele</string>
   <string name="settings_cancel">Zrušit</string>
@@ -458,4 +471,7 @@
   <string name="vod_version_audio">Zvuk: %1$s</string>
   <string name="vod_version_subtitles">Titulky: %1$s</string>
   <string name="vod_version_number">Verze %1$d</string>
+  <string name="search_hint">Hledat...</string>
+  <string name="search_ready_title">Prohledejte knihovnu</string>
+  <string name="search_results_title">%1$d výsledků</string>
 </resources>

@@ -1,6 +1,9 @@
 package com.streamvault.app.navigation
 
 import com.streamvault.core.ui.design.BrowseVisualStyle
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -8,13 +11,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.streamvault.app.R
 import com.streamvault.app.playback.rememberPlaybackPlatformHost
-import com.streamvault.app.ui.components.shell.LocalAppCloseAction
 import com.streamvault.app.ui.components.shell.LocalAppDestinationItems
 import com.streamvault.app.ui.components.shell.rememberAppDestinationItems
 import com.streamvault.core.navigation.AppDestination
@@ -36,6 +41,10 @@ fun AppNavigation(
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val playbackPlatformHost = rememberPlaybackPlatformHost()
 
+    val isHomeRoot = currentBackStackEntry?.destination?.route == AppRoutePatterns.HOME &&
+        navController.previousBackStackEntry == null
+    ExitOnDoubleBackHandler(enabled = isHomeRoot, onExit = onCloseApp)
+
     NavigationCommandEffect(
         pending = pending,
         currentBackStackEntry = currentBackStackEntry,
@@ -55,8 +64,7 @@ fun AppNavigation(
     )
 
     CompositionLocalProvider(
-        LocalAppDestinationItems provides navigationDestinations,
-        LocalAppCloseAction provides onCloseApp
+        LocalAppDestinationItems provides navigationDestinations
     ) {
         val route = currentBackStackEntry?.destination?.route.orEmpty()
         BrowseVisualStyle(enabled = !route.startsWith(AppRoutePatterns.SETTINGS) &&
@@ -75,6 +83,29 @@ fun AppNavigation(
                 onTopLevelDestinationRequested = coordinator::requestTopLevelNavigation,
                 onCloseApp = onCloseApp
             )
+        }
+    }
+}
+
+/**
+ * On the last screen the first Back only shows a prompt; the exit happens on a second Back
+ * within the gate window. Registered before the NavHost, so inner handlers keep priority.
+ */
+@Composable
+internal fun ExitOnDoubleBackHandler(enabled: Boolean, onExit: () -> Unit) {
+    val context = LocalContext.current
+    val message = stringResource(R.string.exit_press_back_again)
+    val gate = remember { DoubleBackExitGate() }
+    var toast by remember { mutableStateOf<Toast?>(null) }
+
+    LaunchedEffect(enabled) { gate.reset() }
+    BackHandler(enabled = enabled) {
+        if (gate.onBack(SystemClock.elapsedRealtime())) {
+            toast?.cancel()
+            onExit()
+        } else {
+            toast?.cancel()
+            toast = Toast.makeText(context, message, Toast.LENGTH_SHORT).also { it.show() }
         }
     }
 }

@@ -50,11 +50,24 @@
   <string name="category_options_unlock">グループのロックを解除</string>
   <string name="category_options_unpin">カテゴリの固定を解除</string>
   <string name="category_pin">ピン留め</string>
+  <string name="category_pinned">ピン留め済み</string>
   <string name="category_see_all">すべて表示</string>
   <string name="category_unpin">ピン留め解除</string>
   <string name="channel_action_hide">このチャンネルを非表示</string>
+  <string name="channel_menu_action_failed">チャンネルを更新できませんでした。もう一度お試しください。</string>
+  <string name="channel_menu_open">チャンネルを再生</string>
   <string name="channel_options_remove_from_recent">最近から削除</string>
+  <string name="continue_watching_mark_watched_failed">視聴済みにできませんでした。もう一度お試しください。</string>
+  <string name="continue_watching_menu_mark_episode_watched">エピソードを視聴済みにする</string>
+  <string name="continue_watching_menu_mark_watched">視聴済みにする</string>
+  <string name="continue_watching_menu_open_details">詳細を開く</string>
+  <string name="continue_watching_menu_remove">「視聴を続ける」から削除</string>
+  <string name="continue_watching_menu_resume">再開</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">映画</string>
+  <string name="continue_watching_time_left_h">残り%1$d時間</string>
+  <string name="continue_watching_time_left_hm">残り%1$d時間%2$d分</string>
+  <string name="continue_watching_time_left_m">残り%1$d分</string>
   <string name="continue_watching_title">視聴を続ける</string>
   <string name="dashboard_channels_format">%1$dチャンネル</string>
   <string name="dashboard_continue_watching">視聴を続ける</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">プロバイダーの確認が必要です</string>
   <string name="dashboard_watch_live">ライブ視聴</string>
   <string name="download_button_label">ダウンロード</string>
+  <string name="series_episode_download_cd">%1$s をダウンロード</string>
   <string name="download_error_no_url">ダウンロード用のストリーム URL を解決できませんでした</string>
   <string name="download_failed">ダウンロードに失敗しました: %1$s</string>
   <string name="download_started">ダウンロードを開始しました</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">番組情報なし</string>
   <string name="label_reordering">%1$s を並べ替え中</string>
   <string name="library_action_filters_sort">フィルターと並べ替え</string>
+  <string name="vod_filter_sort_label">並べ替え</string>
+  <string name="vod_filter_category_label">カテゴリ</string>
   <string name="library_action_hide_search">検索を非表示にする</string>
   <string name="library_browse_all">すべて閲覧</string>
   <string name="library_filter_empty">この条件に一致する項目はありません。</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">現在のプロバイダーで利用可能なタイトルは %1$d 件です</string>
   <string name="library_full_browse_title_movies">映画ライブラリ全体を閲覧</string>
   <string name="library_full_browse_title_series">シリーズライブラリ全体を閲覧</string>
+  <string name="library_full_browse_category_movies">すべての映画</string>
+  <string name="library_full_browse_category_series">すべてのシリーズ</string>
   <string name="library_lens_continue">視聴を続ける</string>
   <string name="library_lens_favorites">保存済みのお気に入り</string>
   <string name="library_lens_fresh_movies">最新映画</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">さらに読み込む（%1$d/%2$d）</string>
   <string name="library_saved_active_summary">この保存済み表示には %1$d 件あります</string>
   <string name="library_saved_active_title">保存済みグループ</string>
-  <string name="library_saved_items_count">%1$d アイテム</string>
   <string name="library_saved_manage_action">管理</string>
   <string name="library_saved_manage_hint">保存済みグループを長押しするとオプションが表示されます</string>
   <string name="library_saved_primary_hint">完全なライブラリに戻る</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">タイトル、キーワード、チャンネル名、シリーズから開始できます。結果はグループ化され、リモコンで素早く操作できます。</string>
   <string name="search_error_subtitle">一部の結果を読み込めませんでした。もう一度お試しください。</string>
   <string name="search_error_title">検索利用不可</string>
-  <string name="search_hint">検索...</string>
   <string name="search_incorrect_pin">PINが違います</string>
   <string name="search_live_tv">ライブテレビ</string>
   <string name="search_loading_subtitle">インデックス化されたライブTV、映画、シリーズを確認中。</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">有効なプロバイダーがありません</string>
   <string name="search_no_results">\'%1$s\' の結果はありません</string>
   <string name="search_no_results_title">一致なし</string>
-  <string name="search_ready_title">ライブラリを検索</string>
   <string name="search_recent_title">最近の検索</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d件の結果</string>
   <string name="search_screen_subtitle">TVの流れを崩さずに、チャンネル、映画、シリーズを検索できます。</string>
   <string name="search_series">シリーズ</string>
   <string name="search_title">検索</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">再生 · シーズン %1$d エピソード %2$d</string>
   <string name="series_detail_resume">再開 · シーズン %1$d エピソード %2$d · %3$s</string>
   <string name="series_detail_versions">バージョン</string>
-  <string name="series_episodes">エピソード (%1$d)</string>
+  <string name="series_episodes">エピソード</string>
   <string name="series_episodes_empty">このシリーズで視聴できるエピソードはまだありません。</string>
   <string name="series_episodes_load_failed">このシリーズのエピソードの読み込みに失敗しました。接続を確認して、もう一度お試しください。</string>
   <string name="series_incorrect_pin">PINが違います</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">あらすじはありません</string>
   <string name="series_reorder_subtitle">リモコンでポスターを移動し、このグループの棚順を保存します。</string>
   <string name="series_search_placeholder">シリーズを検索...</string>
-  <string name="series_seasons">シーズン</string>
   <string name="series_unwatched_badge">残り %1$d 件</string>
   <string name="settings_add_provider">プロバイダーを追加</string>
   <string name="settings_cancel">キャンセル</string>
@@ -449,4 +462,7 @@
   <string name="vod_version_audio">%1$s音声</string>
   <string name="vod_version_subtitles">%1$s字幕</string>
   <string name="vod_version_number">バージョン%1$d</string>
+  <string name="search_hint">検索...</string>
+  <string name="search_ready_title">ライブラリを検索</string>
+  <string name="search_results_title">%1$d件の結果</string>
 </resources>

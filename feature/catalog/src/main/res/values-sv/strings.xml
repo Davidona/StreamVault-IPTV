@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Lås upp grupp</string>
   <string name="category_options_unpin">Lossa kategori</string>
   <string name="category_pin">Fäst</string>
-  <string name="category_see_all">Se alla →</string>
+  <string name="category_pinned">Fäst</string>
+  <string name="category_see_all">Se alla</string>
   <string name="category_unpin">Lossa</string>
   <string name="channel_action_hide">Dölj denna kanal</string>
+  <string name="channel_menu_action_failed">Det gick inte att uppdatera kanalen. Försök igen.</string>
+  <string name="channel_menu_open">Spela kanal</string>
   <string name="channel_options_remove_from_recent">Ta bort från senaste</string>
+  <string name="continue_watching_mark_watched_failed">Det gick inte att markera som sett. Försök igen.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Markera avsnitt som sett</string>
+  <string name="continue_watching_menu_mark_watched">Markera som sedd</string>
+  <string name="continue_watching_menu_open_details">Öppna detaljer</string>
+  <string name="continue_watching_menu_remove">Ta bort från Fortsätt titta</string>
+  <string name="continue_watching_menu_resume">Återuppta</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">%1$d tim kvar</string>
+  <string name="continue_watching_time_left_hm">%1$d tim %2$d min kvar</string>
+  <string name="continue_watching_time_left_m">%1$d min kvar</string>
   <string name="continue_watching_title">Fortsätt titta</string>
   <string name="dashboard_channels_format">%1$d kanaler</string>
   <string name="dashboard_continue_watching">Fortsätt titta</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">Leverantören behöver uppmärksamhet</string>
   <string name="dashboard_watch_live">Se live</string>
   <string name="download_button_label">Ladda ner</string>
+  <string name="series_episode_download_cd">Ladda ner %1$s</string>
   <string name="download_error_no_url">Det gick inte att hämta stream-URL:en för nedladdning</string>
   <string name="download_failed">Nedladdning misslyckades: %1$s</string>
   <string name="download_started">Nedladdning startad</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">Ingen schemainformation</string>
   <string name="label_reordering">Ombeställning %1$s</string>
   <string name="library_action_filters_sort">Filter &amp; Sortera</string>
+  <string name="vod_filter_sort_label">Sortera</string>
+  <string name="vod_filter_category_label">Kategori</string>
   <string name="library_action_hide_search">Dölj sökning</string>
   <string name="library_browse_all">Bläddra bland alla</string>
   <string name="library_filter_empty">Inga objekt matchar detta filter.</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d titlar tillgängliga hos den aktuella leverantören</string>
   <string name="library_full_browse_title_movies">Bläddra i hela filmbiblioteket</string>
   <string name="library_full_browse_title_series">Bläddra i hela seriens bibliotek</string>
+  <string name="library_full_browse_category_movies">Alla filmer</string>
+  <string name="library_full_browse_category_series">Alla serier</string>
   <string name="library_lens_continue">Fortsätt titta</string>
   <string name="library_lens_favorites">Sparade favoriter</string>
   <string name="library_lens_fresh_movies">Nyaste filmerna</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">Ladda mer (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d objekt i den här sparade vyn</string>
   <string name="library_saved_active_title">Sparad grupp</string>
-  <string name="library_saved_items_count">%1$d objekt</string>
   <string name="library_saved_manage_action">Hantera</string>
   <string name="library_saved_manage_hint">Håll ned en sparad grupp för alternativ</string>
   <string name="library_saved_primary_hint">Gå tillbaka till hela biblioteket</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">Börja med en titel, ett nyckelord, ett kanalnamn eller en serie. Resultaten hålls grupperade för snabb navigering med fjärrkontrollen.</string>
   <string name="search_error_subtitle">Vissa resultat kunde inte laddas. Försök igen.</string>
   <string name="search_error_title">Sökning ej tillgänglig</string>
-  <string name="search_hint">Sök...</string>
   <string name="search_incorrect_pin">Felaktig PIN-kod</string>
   <string name="search_live_tv">Live-TV</string>
   <string name="search_loading_subtitle">Kontrollerar indexerad live-TV, filmer och serier.</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">Ingen aktiv leverantör</string>
   <string name="search_no_results">Inga resultat hittades för \'%1$s\'</string>
   <string name="search_no_results_title">Inga matchningar</string>
-  <string name="search_ready_title">Sök i biblioteket</string>
   <string name="search_recent_title">Senaste sökningar</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d resultat</string>
   <string name="search_screen_subtitle">Hitta kanaler, filmer och serier utan att lämna TV-flödet.</string>
   <string name="search_series">Serie</string>
   <string name="search_title">Sök</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">Spela · Säsong %1$d Avs %2$d</string>
   <string name="series_detail_resume">Fortsätt · Säsong %1$d Avs %2$d · %3$s</string>
   <string name="series_detail_versions">Versioner</string>
-  <string name="series_episodes">Avsnitt (%1$d)</string>
+  <string name="series_episodes">Avsnitt</string>
   <string name="series_episodes_empty">Det finns inga avsnitt tillgängliga för den här serien ännu.</string>
   <string name="series_episodes_load_failed">Det gick inte att ladda avsnitten för den här serien. Kontrollera din anslutning och försök igen.</string>
   <string name="series_incorrect_pin">Felaktig PIN-kod</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">Ingen tomt tillgänglig</string>
   <string name="series_reorder_subtitle">Använd fjärrkontrollen för att flytta affischer och spara sedan hyllordningen för den här gruppen.</string>
   <string name="series_search_placeholder">Sök serier...</string>
-  <string name="series_seasons">Årstider</string>
   <string name="series_unwatched_badge">%1$d kvar att avsluta</string>
   <string name="settings_add_provider">Lägg till leverantör</string>
   <string name="settings_cancel">Avbryt</string>
@@ -452,4 +465,7 @@
   <string name="vod_version_audio">%1$s ljud</string>
   <string name="vod_version_subtitles">%1$s undertexter</string>
   <string name="vod_version_number">Version %1$d</string>
+  <string name="search_hint">Sök...</string>
+  <string name="search_ready_title">Sök i biblioteket</string>
+  <string name="search_results_title">%1$d resultat</string>
 </resources>

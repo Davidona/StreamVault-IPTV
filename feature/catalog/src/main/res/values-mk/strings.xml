@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Отклучи група</string>
   <string name="category_options_unpin">Откачи категорија</string>
   <string name="category_pin">Закачи</string>
+  <string name="category_pinned">Закачено</string>
   <string name="category_see_all">Види сè</string>
   <string name="category_unpin">Откачи</string>
   <string name="channel_action_hide">Сокриј го овој канал</string>
+  <string name="channel_menu_action_failed">Не успеа ажурирањето на каналот. Обидете се повторно.</string>
+  <string name="channel_menu_open">Пушти канал</string>
   <string name="channel_options_remove_from_recent">Отстрани од неодамнешни</string>
+  <string name="continue_watching_mark_watched_failed">Не успеа означувањето како гледано. Обидете се повторно.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Означи ја епизодата како гледана</string>
+  <string name="continue_watching_menu_mark_watched">Означи како гледано</string>
+  <string name="continue_watching_menu_open_details">Отвори детали</string>
+  <string name="continue_watching_menu_remove">Отстрани од Продолжи со гледање</string>
+  <string name="continue_watching_menu_resume">Продолжи</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Филм</string>
+  <string name="continue_watching_time_left_h">Преостануваат %1$d ч</string>
+  <string name="continue_watching_time_left_hm">Преостануваат %1$d ч %2$d мин</string>
+  <string name="continue_watching_time_left_m">Преостануваат %1$d мин</string>
   <string name="continue_watching_title">Продолжи со гледање</string>
   <string name="dashboard_channels_format">%1$d канали</string>
   <string name="dashboard_continue_watching">Продолжи со гледање</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">Провајдерот бара внимание</string>
   <string name="dashboard_watch_live">Гледај во живо</string>
   <string name="download_button_label">Преземи</string>
+  <string name="series_episode_download_cd">Преземи %1$s</string>
   <string name="download_error_no_url">Не можеше да се најде URL на стримот за преземање</string>
   <string name="download_failed">Преземањето не успеа: %1$s</string>
   <string name="download_started">Преземањето започна</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">Нема информации за распоредот</string>
   <string name="label_reordering">Се менува редоследот на %1$s</string>
   <string name="library_action_filters_sort">Филтри и подредување</string>
+  <string name="vod_filter_sort_label">Подредување</string>
+  <string name="vod_filter_category_label">Категорија</string>
   <string name="library_action_hide_search">Сокриј пребарување</string>
   <string name="library_browse_all">Прегледај сè</string>
   <string name="library_filter_empty">Нема ставки што одговараат на овој филтер.</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">Достапни се %1$d наслови кај тековниот провајдер</string>
   <string name="library_full_browse_title_movies">Прегледај ја целата библиотека со филмови</string>
   <string name="library_full_browse_title_series">Прегледај ја целата библиотека со серии</string>
+  <string name="library_full_browse_category_movies">Сите филмови</string>
+  <string name="library_full_browse_category_series">Сите серии</string>
   <string name="library_lens_continue">Продолжи со гледање</string>
   <string name="library_lens_favorites">Зачувани омилени</string>
   <string name="library_lens_fresh_movies">Најнови филмови</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">Вчитај повеќе (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d ставки во овој зачуван приказ</string>
   <string name="library_saved_active_title">Зачувана група</string>
-  <string name="library_saved_items_count">%1$d ставки</string>
   <string name="library_saved_manage_action">Управувај</string>
   <string name="library_saved_manage_hint">Задржете на зачувана група за опции</string>
   <string name="library_saved_primary_hint">Врати се на целата библиотека</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">Започнете со наслов, клучен збор, име на канал или серија. Резултатите остануваат групирани за брза навигација со далечинскиот управувач.</string>
   <string name="search_error_subtitle">Некои резултати не можеа да се вчитаат. Обидете се повторно.</string>
   <string name="search_error_title">Пребарувањето е недостапно</string>
-  <string name="search_hint">Пребарај...</string>
   <string name="search_incorrect_pin">Неточен PIN</string>
   <string name="search_live_tv">ТВ во живо</string>
   <string name="search_loading_subtitle">Се проверуваат индексирани ТВ во живо, филмови и серии.</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">Нема активен провајдер</string>
   <string name="search_no_results">Не се најдени резултати за \'%1$s\'</string>
   <string name="search_no_results_title">Нема совпаѓања</string>
-  <string name="search_ready_title">Пребарајте ја библиотеката</string>
   <string name="search_recent_title">Неодамнешни пребарувања</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d резултати</string>
   <string name="search_screen_subtitle">Најдете канали, филмови и серии без да го напуштите ТВ текот.</string>
   <string name="search_series">Серии</string>
   <string name="search_title">Пребарување</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">Репродуцирај · Сезона %1$d Еп %2$d</string>
   <string name="series_detail_resume">Продолжи · Сезона %1$d Еп %2$d · %3$s</string>
   <string name="series_detail_versions">Верзии</string>
-  <string name="series_episodes">Епизоди (%1$d)</string>
+  <string name="series_episodes">Епизоди</string>
   <string name="series_episodes_empty">Сè уште нема достапни епизоди за оваа серија.</string>
   <string name="series_episodes_load_failed">Не успеа вчитувањето на епизодите од оваа серија. Проверете ја врската и обидете се повторно.</string>
   <string name="series_incorrect_pin">Неточен PIN</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">Нема достапен опис</string>
   <string name="series_reorder_subtitle">Користете го далечинскиот управувач за да ги преместите постерите, потоа зачувајте го редоследот на полицата за оваа група.</string>
   <string name="series_search_placeholder">Пребарај серии...</string>
-  <string name="series_seasons">Сезони</string>
   <string name="series_unwatched_badge">Уште %1$d до крај</string>
   <string name="settings_add_provider">Додај провајдер</string>
   <string name="settings_cancel">Откажи</string>
@@ -438,4 +451,7 @@
   <string name="vod_version_audio">Аудио на %1$s</string>
   <string name="vod_version_subtitles">Превод на %1$s</string>
   <string name="vod_version_number">Верзија %1$d</string>
+  <string name="search_hint">Пребарај...</string>
+  <string name="search_ready_title">Пребарајте ја библиотеката</string>
+  <string name="search_results_title">%1$d резултати</string>
 </resources>

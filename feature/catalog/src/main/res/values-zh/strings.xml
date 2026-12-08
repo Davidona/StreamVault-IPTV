@@ -50,11 +50,24 @@
   <string name="category_options_unlock">解锁组</string>
   <string name="category_options_unpin">取消固定分类</string>
   <string name="category_pin">固定</string>
+  <string name="category_pinned">已固定</string>
   <string name="category_see_all">查看全部</string>
   <string name="category_unpin">取消固定</string>
   <string name="channel_action_hide">隐藏此频道</string>
+  <string name="channel_menu_action_failed">无法更新此频道。请重试。</string>
+  <string name="channel_menu_open">播放频道</string>
   <string name="channel_options_remove_from_recent">从最近记录中移除</string>
+  <string name="continue_watching_mark_watched_failed">无法标记为已看。请重试。</string>
+  <string name="continue_watching_menu_mark_episode_watched">将此集标记为已看</string>
+  <string name="continue_watching_menu_mark_watched">标记为已看</string>
+  <string name="continue_watching_menu_open_details">打开详情</string>
+  <string name="continue_watching_menu_remove">从“继续观看”中移除</string>
+  <string name="continue_watching_menu_resume">继续</string>
   <string name="continue_watching_season_episode">第%1$d季 第%2$d集</string>
+  <string name="continue_watching_kind_movie">电影</string>
+  <string name="continue_watching_time_left_h">还剩%1$d小时</string>
+  <string name="continue_watching_time_left_hm">还剩%1$d小时%2$d分钟</string>
+  <string name="continue_watching_time_left_m">还剩%1$d分钟</string>
   <string name="continue_watching_title">继续观看</string>
   <string name="dashboard_channels_format">%1$d 个频道</string>
   <string name="dashboard_continue_watching">继续观看</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">提供商需要注意</string>
   <string name="dashboard_watch_live">观看直播</string>
   <string name="download_button_label">下载</string>
+  <string name="series_episode_download_cd">下载 %1$s</string>
   <string name="download_error_no_url">无法解析用于下载的流 URL</string>
   <string name="download_failed">下载失败：%1$s</string>
   <string name="download_started">已开始下载</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">无节目安排信息</string>
   <string name="label_reordering">正在重新排序 %1$s</string>
   <string name="library_action_filters_sort">过滤和排序</string>
+  <string name="vod_filter_sort_label">排序</string>
+  <string name="vod_filter_category_label">分类</string>
   <string name="library_action_hide_search">隐藏搜索</string>
   <string name="library_browse_all">浏览全部</string>
   <string name="library_filter_empty">没有符合此筛选条件的项目。</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">当前提供商中有 %1$d 个可用条目</string>
   <string name="library_full_browse_title_movies">浏览完整电影库</string>
   <string name="library_full_browse_title_series">浏览完整剧集库</string>
+  <string name="library_full_browse_category_movies">全部电影</string>
+  <string name="library_full_browse_category_series">全部剧集</string>
   <string name="library_lens_continue">继续观看</string>
   <string name="library_lens_favorites">已保存的收藏</string>
   <string name="library_lens_fresh_movies">最新电影</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">加载更多（%1$d/%2$d）</string>
   <string name="library_saved_active_summary">此已保存视图中有 %1$d 项</string>
   <string name="library_saved_active_title">已保存分组</string>
-  <string name="library_saved_items_count">%1$d 项</string>
   <string name="library_saved_manage_action">管理</string>
   <string name="library_saved_manage_hint">长按已保存分组可查看选项</string>
   <string name="library_saved_primary_hint">返回完整库</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">输入标题、关键词、频道名或剧集即可开始。结果会分组显示，方便用遥控器快速浏览。</string>
   <string name="search_error_subtitle">部分结果无法加载。请重试。</string>
   <string name="search_error_title">搜索不可用</string>
-  <string name="search_hint">搜索...</string>
   <string name="search_incorrect_pin">PIN 错误</string>
   <string name="search_live_tv">直播电视</string>
   <string name="search_loading_subtitle">正在检索直播电视、电影和剧集索引。</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">没有可用的提供商</string>
   <string name="search_no_results">未找到与“%1$s”相关的结果</string>
   <string name="search_no_results_title">无匹配结果</string>
-  <string name="search_ready_title">搜索媒体库</string>
   <string name="search_recent_title">最近搜索</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d 个结果</string>
   <string name="search_screen_subtitle">无需离开电视流程即可查找频道、电影和剧集。</string>
   <string name="search_series">剧集</string>
   <string name="search_title">搜索</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">播放 · 第 %1$d 季第 %2$d 集</string>
   <string name="series_detail_resume">继续 · 第 %1$d 季第 %2$d 集 · %3$s</string>
   <string name="series_detail_versions">版本</string>
-  <string name="series_episodes">集数 (%1$d)</string>
+  <string name="series_episodes">集数</string>
   <string name="series_episodes_empty">该剧暂无可用集数。</string>
   <string name="series_episodes_load_failed">无法加载该剧的集数。请检查网络连接后重试。</string>
   <string name="series_incorrect_pin">PIN 错误</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">暂无剧情简介</string>
   <string name="series_reorder_subtitle">使用遥控器移动海报，然后保存此分组的栏顺序。</string>
   <string name="series_search_placeholder">搜索剧集...</string>
-  <string name="series_seasons">季</string>
   <string name="series_unwatched_badge">还剩 %1$d 集未看完</string>
   <string name="settings_add_provider">添加提供商</string>
   <string name="settings_cancel">取消</string>
@@ -449,4 +462,7 @@
   <string name="vod_version_audio">%1$s音轨</string>
   <string name="vod_version_subtitles">%1$s字幕</string>
   <string name="vod_version_number">版本 %1$d</string>
+  <string name="search_hint">搜索...</string>
+  <string name="search_ready_title">搜索媒体库</string>
+  <string name="search_results_title">%1$d 个结果</string>
 </resources>

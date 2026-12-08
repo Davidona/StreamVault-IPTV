@@ -9,7 +9,6 @@
     <string name="nav_series">ซีรีส์</string>
     <string name="nav_epg">ผังรายการ</string>
     <string name="nav_settings">ตั้งค่า</string>
-    <string name="nav_close_app">ปิดแอป</string>
 
 
     <string name="welcome_enter_app">เข้าใช้งานแอป</string>
@@ -21,10 +20,6 @@
     <string name="welcome_manage_hint">สลับผู้ให้บริการ รีเฟรชข้อมูลเมตา หรือเพิ่มแหล่งใหม่</string>
 
 
-    <string name="hidden_categories_dialog_title">หมวดหมู่ที่ซ่อนไว้</string>
-    <string name="hidden_categories_dialog_subtitle">เลือกรายการที่ต้องการกู้คืน</string>
-    <string name="hidden_categories_dialog_unhide_all">แสดงทั้งหมด</string>
-    <string name="hidden_categories_dialog_close">ปิด</string>
     <string name="home_recent_channels">ล่าสุด</string>
     <string name="home_last_channel">ช่องล่าสุด</string>
     <string name="home_last_channel_label">ล่าสุด: %1$s</string>
@@ -53,22 +48,10 @@
 
 
 
-    <string name="category_options_set_default">ตั้งเป็นกลุ่มเริ่มต้น</string>
     <string name="category_options_rename">เปลี่ยนชื่อกลุ่ม</string>
-    <string name="category_options_unlock">ปลดล็อกกลุ่ม</string>
-    <string name="category_options_lock">ล็อกกลุ่ม</string>
-    <string name="category_options_delete">ลบกลุ่ม</string>
     <string name="category_options_cancel">ยกเลิก</string>
-    <string name="category_options_reorder">จัดลำดับรายการ</string>
-    <string name="category_options_hide">ซ่อนหมวดหมู่</string>
-    <string name="category_options_hide_from_live_tv">ซ่อนจากทีวีสด</string>
-    <string name="category_options_clear_recent">ล้างรายการล่าสุดทั้งหมด</string>
-    <string name="category_options_pin">ปักหมุดหมวดหมู่</string>
-    <string name="category_options_unpin">เลิกปักหมุดหมวดหมู่</string>
-    <string name="m3u_organize_items">จัดระเบียบรายการ M3U</string>
     <string name="m3u_move_to_movies">ย้ายไปภาพยนตร์</string>
     <string name="m3u_move_to_series">ย้ายไปซีรีส์</string>
-    <string name="m3u_move_back_to_live">ย้ายกลับไปทีวีสด</string>
     <string name="m3u_series_name">ชื่อซีรีส์</string>
     <string name="m3u_episode_number">หมายเลขตอน</string>
     <string name="m3u_season_number">หมายเลขซีซัน</string>
@@ -76,29 +59,15 @@
     <string name="m3u_classification_saved">บันทึกการจัดประเภท M3U แล้ว</string>
     <string name="m3u_category_rule_subtitle">เลือกค่าเริ่มต้นสำหรับกลุ่ม M3U นี้ ยังสามารถกำหนดทับเป็นรายช่องได้</string>
     <string name="m3u_keep_live">เก็บเป็นทีวีสด</string>
-    <string name="m3u_series_review_title">จัดระเบียบซีรีส์ใน %1$s</string>
-    <string name="m3u_series_review_subtitle">ตรวจสอบคำแนะนำอัตโนมัติ หรือกำหนดแต่ละรายการให้เป็นซีรีส์ ซีซัน และตอน</string>
-    <string name="m3u_episode_unresolved">ไม่สามารถระบุหมายเลขตอนได้ — รายการนี้จะยังคงถูกทำเครื่องหมายให้แก้ไข</string>
 
-    <string name="add_group_manage_title">จัดการ: %1$s</string>
-    <string name="add_group_close_cd">ปิด</string>
     <string name="add_group_name_hint">ชื่อกลุ่ม</string>
     <string name="add_group_cancel">ยกเลิก</string>
-    <string name="add_group_create">สร้าง</string>
     <string name="add_group_rename">เปลี่ยนชื่อ</string>
-    <string name="add_group_remove_favorites">ลบออกจากรายการโปรด</string>
-    <string name="add_group_add_favorites">เพิ่มไปยังรายการโปรด</string>
-    <string name="channel_options_remove_from_recent">ลบออกจากรายการล่าสุด</string>
     <string name="add_group_reorder_title">จัดลำดับ</string>
     <string name="add_group_move_up">เลื่อนขึ้น</string>
     <string name="add_group_move_down">เลื่อนลง</string>
-    <string name="add_group_custom_groups_title">กลุ่มที่กำหนดเอง</string>
-    <string name="add_group_remove_btn">ลบออก</string>
-    <string name="add_group_add_btn">เพิ่ม</string>
-    <string name="add_group_create_new_btn">สร้างกลุ่มใหม่</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">ซ่อนช่องนี้</string>
     <string name="hidden_channels_dialog_title">ช่องที่ซ่อนไว้</string>
     <string name="hidden_channels_dialog_subtitle">เลือกรายการที่ต้องการกู้คืน</string>
     <string name="hidden_channels_dialog_unhide_all">แสดงทั้งหมด</string>
@@ -273,8 +242,6 @@
     <string name="player_live_timeshift_failed">ไม่สามารถย้อนดูช่องสดในเครื่องได้สำหรับสตรีมนี้</string>
 
 
-    <string name="multiview_add_to_split">เพิ่มไปยังหน้าจอแยก</string>
-    <string name="multiview_queued">อยู่ในหน้าจอแยก</string>
 
 
     <string name="settings_privacy_subtitle">จัดการประวัติการรับชมและโหมดไม่ระบุตัวตน</string>
@@ -396,4 +363,31 @@
     <string name="tv_input_setup_choose_source_title">เลือกแหล่งที่มา</string>
     <string name="tv_input_setup_source_current">ปัจจุบัน</string>
     <string name="tv_input_setup_done">เสร็จสิ้น</string>
+    <string name="exit_press_back_again">กดย้อนกลับอีกครั้งเพื่อออก</string>
+
+
+    <string name="hidden_categories_dialog_title">หมวดหมู่ที่ซ่อนไว้</string>
+    <string name="hidden_categories_dialog_subtitle">เลือกรายการที่ต้องการกู้คืน</string>
+    <string name="hidden_categories_dialog_unhide_all">แสดงทั้งหมด</string>
+    <string name="hidden_categories_dialog_close">ปิด</string>
+
+
+
+    <string name="category_options_set_default">ตั้งเป็นกลุ่มเริ่มต้น</string>
+    <string name="category_options_unlock">ปลดล็อกกลุ่ม</string>
+    <string name="category_options_lock">ล็อกกลุ่ม</string>
+    <string name="category_options_delete">ลบกลุ่ม</string>
+    <string name="category_options_hide">ซ่อนหมวดหมู่</string>
+    <string name="category_options_hide_from_live_tv">ซ่อนจากทีวีสด</string>
+    <string name="category_options_clear_recent">ล้างรายการล่าสุดทั้งหมด</string>
+    <string name="category_options_pin">ปักหมุดหมวดหมู่</string>
+    <string name="category_options_unpin">เลิกปักหมุดหมวดหมู่</string>
+    <string name="m3u_organize_items">จัดระเบียบรายการ M3U</string>
+    <string name="m3u_series_review_title">จัดระเบียบซีรีส์ใน %1$s</string>
+    <string name="m3u_series_review_subtitle">ตรวจสอบคำแนะนำอัตโนมัติ หรือกำหนดแต่ละรายการให้เป็นซีรีส์ ซีซัน และตอน</string>
+    <string name="m3u_episode_unresolved">ไม่สามารถระบุหมายเลขตอนได้ — รายการนี้จะยังคงถูกทำเครื่องหมายให้แก้ไข</string>
+    <string name="add_group_close_cd">ปิด</string>
+
+
+    <string name="multiview_add_to_split">เพิ่มไปยังหน้าจอแยก</string>
 </resources>

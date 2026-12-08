@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Afspilningen kunne ikke starte. Prøv en anden stream.</string>
     <string name="player_track_closed_captions">Lukkede undertekster</string>
     <string name="player_track_closed_captions_numbered">Lukkede undertekster %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (ekstern)</string>
     <string name="player_error_timeout">Forbindelsen fik timeout.</string>
     <string name="player_error_server_not_found">Serveren blev ikke fundet. Tjek din netværksforbindelse.</string>
     <string name="player_error_connect_failed">Kunne ikke oprette forbindelse til serveren.</string>

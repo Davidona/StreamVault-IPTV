@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Odblokuj grupę</string>
   <string name="category_options_unpin">Odepnij kategorię</string>
   <string name="category_pin">Przypnij</string>
-  <string name="category_see_all">Zobacz wszystko →</string>
+  <string name="category_pinned">Przypięte</string>
+  <string name="category_see_all">Zobacz wszystko</string>
   <string name="category_unpin">Odepnij</string>
   <string name="channel_action_hide">Ukryj ten kanał</string>
+  <string name="channel_menu_action_failed">Nie udało się zaktualizować kanału. Spróbuj ponownie.</string>
+  <string name="channel_menu_open">Odtwórz kanał</string>
   <string name="channel_options_remove_from_recent">Usuń z ostatnich</string>
+  <string name="continue_watching_mark_watched_failed">Nie udało się oznaczyć jako obejrzane. Spróbuj ponownie.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Oznacz odcinek jako obejrzany</string>
+  <string name="continue_watching_menu_mark_watched">Oznacz jako obejrzane</string>
+  <string name="continue_watching_menu_open_details">Otwórz szczegóły</string>
+  <string name="continue_watching_menu_remove">Usuń z Kontynuuj oglądanie</string>
+  <string name="continue_watching_menu_resume">Wznów</string>
   <string name="continue_watching_season_episode">S%1$dE%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">Zostało %1$d godz.</string>
+  <string name="continue_watching_time_left_hm">Zostało %1$d godz. %2$d min</string>
+  <string name="continue_watching_time_left_m">Zostało %1$d min</string>
   <string name="continue_watching_title">Kontynuuj oglądanie</string>
   <string name="dashboard_channels_format">%1$d kanałów</string>
   <string name="dashboard_continue_watching">Kontynuuj oglądanie</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">Dostawca wymaga uwagi</string>
   <string name="dashboard_watch_live">Oglądaj na żywo</string>
   <string name="download_button_label">Pobierz</string>
+  <string name="series_episode_download_cd">Pobierz %1$s</string>
   <string name="download_error_no_url">Nie udało się ustalić adresu URL strumienia do pobrania</string>
   <string name="download_failed">Pobieranie nie powiodło się: %1$s</string>
   <string name="download_started">Pobieranie rozpoczęte</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">Brak informacji o harmonogramie</string>
   <string name="label_reordering">Zmiana kolejności %1$s</string>
   <string name="library_action_filters_sort">Filtry i sortowanie</string>
+  <string name="vod_filter_sort_label">Sortowanie</string>
+  <string name="vod_filter_category_label">Kategoria</string>
   <string name="library_action_hide_search">Ukryj wyszukiwanie</string>
   <string name="library_browse_all">Przeglądaj wszystko</string>
   <string name="library_filter_empty">Brak elementów pasujących do tego filtra.</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">Dostępne tytuły: %1$d w bieżącym dostawcy</string>
   <string name="library_full_browse_title_movies">Przeglądaj pełną bibliotekę filmów</string>
   <string name="library_full_browse_title_series">Przeglądaj pełną bibliotekę serii</string>
+  <string name="library_full_browse_category_movies">Wszystkie filmy</string>
+  <string name="library_full_browse_category_series">Wszystkie seriale</string>
   <string name="library_lens_continue">Kontynuuj oglądanie</string>
   <string name="library_lens_favorites">Zapisane Ulubione</string>
   <string name="library_lens_fresh_movies">Najnowsze filmy</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">Załaduj więcej (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elementów w tym zapisanym widoku</string>
   <string name="library_saved_active_title">Zapisana grupa</string>
-  <string name="library_saved_items_count">%1$d elementów</string>
   <string name="library_saved_manage_action">Zarządzaj</string>
   <string name="library_saved_manage_hint">Przytrzymaj zapisaną grupę, aby wyświetlić opcje</string>
   <string name="library_saved_primary_hint">Wróć do pełnej biblioteki</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">Zacznij od tytułu, słowa kluczowego, nazwy kanału lub serialu. Wyniki pozostają pogrupowane, aby szybko nawigować pilotem.</string>
   <string name="search_error_subtitle">Niektóre wyniki nie mogły zostać załadowane. Spróbuj ponownie.</string>
   <string name="search_error_title">Wyszukiwanie niedostępne</string>
-  <string name="search_hint">Szukaj...</string>
   <string name="search_incorrect_pin">Nieprawidłowy PIN</string>
   <string name="search_live_tv">Telewizja na żywo</string>
   <string name="search_loading_subtitle">Sprawdzanie zindeksowanej TV na żywo, filmów i seriali.</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">Brak aktywnego dostawcy</string>
   <string name="search_no_results">Nie znaleziono wyników dla „%1$s”</string>
   <string name="search_no_results_title">Brak dopasowań</string>
-  <string name="search_ready_title">Przeszukaj bibliotekę</string>
   <string name="search_recent_title">Ostatnie wyszukiwania</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d wyników</string>
   <string name="search_screen_subtitle">Znajdź kanały, filmy i seriale bez opuszczania telewizora.</string>
   <string name="search_series">Seria</string>
   <string name="search_title">Szukaj</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">Odtwórz · Sezon %1$d Odc %2$d</string>
   <string name="series_detail_resume">Wznów · Sezon %1$d Odc %2$d · %3$s</string>
   <string name="series_detail_versions">Wersje</string>
-  <string name="series_episodes">Odcinki (%1$d)</string>
+  <string name="series_episodes">Odcinki</string>
   <string name="series_episodes_empty">Ten serial nie ma jeszcze dostępnych odcinków.</string>
   <string name="series_episodes_load_failed">Nie udało się wczytać odcinków tego serialu. Sprawdź połączenie i spróbuj ponownie.</string>
   <string name="series_incorrect_pin">Nieprawidłowy PIN</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">Brak działki</string>
   <string name="series_reorder_subtitle">Użyj pilota, aby przesuwać plakaty, a następnie zapisz kolejność półek dla tej grupy.</string>
   <string name="series_search_placeholder">Szukaj serii...</string>
-  <string name="series_seasons">Pory roku</string>
   <string name="series_unwatched_badge">%1$d pozostało do zakończenia</string>
   <string name="settings_add_provider">Dodaj dostawcę</string>
   <string name="settings_cancel">Anuluj</string>
@@ -458,4 +471,7 @@
   <string name="vod_version_audio">Dźwięk w języku %1$s</string>
   <string name="vod_version_subtitles">Napisy w języku %1$s</string>
   <string name="vod_version_number">Wersja %1$d</string>
+  <string name="search_hint">Szukaj...</string>
+  <string name="search_ready_title">Przeszukaj bibliotekę</string>
+  <string name="search_results_title">%1$d wyników</string>
 </resources>

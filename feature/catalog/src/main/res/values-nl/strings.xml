@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Ontgrendel groep</string>
   <string name="category_options_unpin">Categorie losmaken</string>
   <string name="category_pin">Vastzetten</string>
-  <string name="category_see_all">Zie alles →</string>
+  <string name="category_pinned">Vastgemaakt</string>
+  <string name="category_see_all">Zie alles</string>
   <string name="category_unpin">Losmaken</string>
   <string name="channel_action_hide">Dit kanaal verbergen</string>
+  <string name="channel_menu_action_failed">Kan het kanaal niet bijwerken. Probeer het opnieuw.</string>
+  <string name="channel_menu_open">Kanaal afspelen</string>
   <string name="channel_options_remove_from_recent">Verwijderen uit Recent</string>
+  <string name="continue_watching_mark_watched_failed">Kan niet als bekeken worden gemarkeerd. Probeer het opnieuw.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Aflevering markeren als bekeken</string>
+  <string name="continue_watching_menu_mark_watched">Markeren als bekeken</string>
+  <string name="continue_watching_menu_open_details">Details openen</string>
+  <string name="continue_watching_menu_remove">Verwijderen uit Ga door met kijken</string>
+  <string name="continue_watching_menu_resume">Hervatten</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">Film</string>
+  <string name="continue_watching_time_left_h">Nog %1$d u</string>
+  <string name="continue_watching_time_left_hm">Nog %1$d u %2$d min</string>
+  <string name="continue_watching_time_left_m">Nog %1$d min</string>
   <string name="continue_watching_title">Ga door met kijken</string>
   <string name="dashboard_channels_format">%1$d kanalen</string>
   <string name="dashboard_continue_watching">Ga door met kijken</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">Aanbieder heeft aandacht nodig</string>
   <string name="dashboard_watch_live">Kijk live</string>
   <string name="download_button_label">Download</string>
+  <string name="series_episode_download_cd">%1$s downloaden</string>
   <string name="download_error_no_url">Stream-URL voor download kon niet worden gevonden</string>
   <string name="download_failed">Download mislukt: %1$s</string>
   <string name="download_started">Download gestart</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">Geen schema-informatie</string>
   <string name="label_reordering">Herordenen %1$s</string>
   <string name="library_action_filters_sort">Filteren en sorteren</string>
+  <string name="vod_filter_sort_label">Sorteren</string>
+  <string name="vod_filter_category_label">Categorie</string>
   <string name="library_action_hide_search">Zoekopdracht verbergen</string>
   <string name="library_browse_all">Blader door alles</string>
   <string name="library_filter_empty">Er zijn geen artikelen die overeenkomen met dit filter.</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d titels beschikbaar bij de huidige provider</string>
   <string name="library_full_browse_title_movies">Blader door de volledige filmbibliotheek</string>
   <string name="library_full_browse_title_series">Blader door de volledige seriebibliotheek</string>
+  <string name="library_full_browse_category_movies">Alle films</string>
+  <string name="library_full_browse_category_series">Alle series</string>
   <string name="library_lens_continue">Ga door met kijken</string>
   <string name="library_lens_favorites">Opgeslagen favorieten</string>
   <string name="library_lens_fresh_movies">Nieuwste films</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">Meer laden (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d items in deze opgeslagen weergave</string>
   <string name="library_saved_active_title">Opgeslagen groep</string>
-  <string name="library_saved_items_count">%1$d artikelen</string>
   <string name="library_saved_manage_action">Beheer</string>
   <string name="library_saved_manage_hint">Houd een opgeslagen groep vast voor opties</string>
   <string name="library_saved_primary_hint">Keer terug naar de volledige bibliotheek</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">Begin met een titel, trefwoord, kanaalnaam of serie. Resultaten blijven gegroepeerd voor snelle navigatie op afstand.</string>
   <string name="search_error_subtitle">Sommige resultaten konden niet worden geladen. Probeer opnieuw.</string>
   <string name="search_error_title">Zoeken niet beschikbaar</string>
-  <string name="search_hint">Zoeken...</string>
   <string name="search_incorrect_pin">Onjuiste pincode</string>
   <string name="search_live_tv">Live-tv</string>
   <string name="search_loading_subtitle">Live TV, films en series controleren.</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">Geen actieve aanbieder</string>
   <string name="search_no_results">Er zijn geen resultaten gevonden voor \'%1$s\'</string>
   <string name="search_no_results_title">Geen overeenkomsten</string>
-  <string name="search_ready_title">Zoek in de bibliotheek</string>
   <string name="search_recent_title">Recente zoekopdrachten</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d resultaten</string>
   <string name="search_screen_subtitle">Vind kanalen, films en series zonder de tv-stroom te verlaten.</string>
   <string name="search_series">Serie</string>
   <string name="search_title">Zoeken</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">Afspelen · Seizoen %1$d Afl. %2$d</string>
   <string name="series_detail_resume">Hervatten · Seizoen %1$d Afl. %2$d · %3$s</string>
   <string name="series_detail_versions">Versies</string>
-  <string name="series_episodes">Afleveringen (%1$d)</string>
+  <string name="series_episodes">Afleveringen</string>
   <string name="series_episodes_empty">Er zijn nog geen afleveringen beschikbaar voor deze serie.</string>
   <string name="series_episodes_load_failed">Kan de afleveringen van deze serie niet laden. Controleer uw verbinding en probeer het opnieuw.</string>
   <string name="series_incorrect_pin">Onjuiste pincode</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">Geen perceel beschikbaar</string>
   <string name="series_reorder_subtitle">Gebruik de afstandsbediening om posters te verplaatsen en sla vervolgens de plankvolgorde voor deze groep op.</string>
   <string name="series_search_placeholder">Zoek serie...</string>
-  <string name="series_seasons">Seizoenen</string>
   <string name="series_unwatched_badge">%1$d moet nog worden afgerond</string>
   <string name="settings_add_provider">Aanbieder toevoegen</string>
   <string name="settings_cancel">Annuleer</string>
@@ -452,4 +465,7 @@
   <string name="vod_version_audio">Audio in %1$s</string>
   <string name="vod_version_subtitles">Ondertiteling in %1$s</string>
   <string name="vod_version_number">Versie %1$d</string>
+  <string name="search_hint">Zoeken...</string>
+  <string name="search_ready_title">Zoek in de bibliotheek</string>
+  <string name="search_results_title">%1$d resultaten</string>
 </resources>

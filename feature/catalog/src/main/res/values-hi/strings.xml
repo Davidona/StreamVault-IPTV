@@ -50,11 +50,24 @@
   <string name="category_options_unlock">समूह अनलॉक करें</string>
   <string name="category_options_unpin">श्रेणी अनपिन करें</string>
   <string name="category_pin">पिन करें</string>
+  <string name="category_pinned">पिन किया गया</string>
   <string name="category_see_all">सभी देखें</string>
   <string name="category_unpin">अनपिन करें</string>
   <string name="channel_action_hide">यह चैनल छिपाएँ</string>
+  <string name="channel_menu_action_failed">यह चैनल अपडेट नहीं किया जा सका। फिर से प्रयास करें।</string>
+  <string name="channel_menu_open">चैनल चलाएं</string>
   <string name="channel_options_remove_from_recent">हाल से हटाएँ</string>
+  <string name="continue_watching_mark_watched_failed">इसे देखा हुआ चिह्नित नहीं किया जा सका। फिर से प्रयास करें।</string>
+  <string name="continue_watching_menu_mark_episode_watched">एपिसोड को देखा हुआ चिह्नित करें</string>
+  <string name="continue_watching_menu_mark_watched">देखा हुआ चिह्नित करें</string>
+  <string name="continue_watching_menu_open_details">विवरण खोलें</string>
+  <string name="continue_watching_menu_remove">देखना जारी रखें से हटाएं</string>
+  <string name="continue_watching_menu_resume">फिर से शुरू करें</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">फ़िल्म</string>
+  <string name="continue_watching_time_left_h">%1$d घं शेष</string>
+  <string name="continue_watching_time_left_hm">%1$d घं %2$d मि शेष</string>
+  <string name="continue_watching_time_left_m">%1$d मि शेष</string>
   <string name="continue_watching_title">देखना जारी रखें</string>
   <string name="dashboard_channels_format">%1$d चैनल</string>
   <string name="dashboard_continue_watching">देखना जारी रखें</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">प्रदाता पर ध्यान दें</string>
   <string name="dashboard_watch_live">लाइव देखें</string>
   <string name="download_button_label">डाउनलोड</string>
+  <string name="series_episode_download_cd">%1$s डाउनलोड करें</string>
   <string name="download_error_no_url">डाउनलोड के लिए स्ट्रीम URL प्राप्त नहीं हो सका</string>
   <string name="download_failed">डाउनलोड विफल: %1$s</string>
   <string name="download_started">डाउनलोड शुरू हुआ</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">कोई शेड्यूल जानकारी नहीं</string>
   <string name="label_reordering">%1$s का क्रम बदला जा रहा है</string>
   <string name="library_action_filters_sort">फ़िल्टर और क्रम</string>
+  <string name="vod_filter_sort_label">क्रम</string>
+  <string name="vod_filter_category_label">श्रेणी</string>
   <string name="library_action_hide_search">खोज छिपाएँ</string>
   <string name="library_browse_all">सभी ब्राउज़ करें</string>
   <string name="library_filter_empty">इस फ़िल्टर से कोई आइटम मेल नहीं खाता।</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">वर्तमान प्रदाता में %1$d शीर्षक उपलब्ध</string>
   <string name="library_full_browse_title_movies">पूरी फ़िल्म लाइब्रेरी ब्राउज़ करें</string>
   <string name="library_full_browse_title_series">पूरी सीरीज़ लाइब्रेरी ब्राउज़ करें</string>
+  <string name="library_full_browse_category_movies">सभी फ़िल्में</string>
+  <string name="library_full_browse_category_series">सभी सीरीज़</string>
   <string name="library_lens_continue">देखना जारी रखें</string>
   <string name="library_lens_favorites">सहेजे गए पसंदीदा</string>
   <string name="library_lens_fresh_movies">सबसे नई फ़िल्में</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">और लोड करें (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">इस सहेजे गए दृश्य में %1$d आइटम</string>
   <string name="library_saved_active_title">सहेजा गया समूह</string>
-  <string name="library_saved_items_count">%1$d आइटम</string>
   <string name="library_saved_manage_action">प्रबंधित करें</string>
   <string name="library_saved_manage_hint">विकल्पों के लिए सहेजे गए समूह को दबाए रखें</string>
   <string name="library_saved_primary_hint">पूरी लाइब्रेरी पर वापस जाएँ</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">शीर्षक, कीवर्ड, चैनल नाम या सीरीज़ से शुरू करें। तेज़ रिमोट नेविगेशन के लिए परिणाम समूहित रहते हैं।</string>
   <string name="search_error_subtitle">कुछ परिणाम लोड नहीं हो सके। दोबारा प्रयास करें।</string>
   <string name="search_error_title">खोज अनुपलब्ध</string>
-  <string name="search_hint">खोजें...</string>
   <string name="search_incorrect_pin">गलत PIN</string>
   <string name="search_live_tv">लाइव TV</string>
   <string name="search_loading_subtitle">इंडेक्स किए गए लाइव TV, फ़िल्में और सीरीज़ जाँची जा रही हैं।</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">कोई सक्रिय प्रदाता नहीं</string>
   <string name="search_no_results">\'%1$s\' के लिए कोई परिणाम नहीं मिला</string>
   <string name="search_no_results_title">कोई मेल नहीं</string>
-  <string name="search_ready_title">लाइब्रेरी खोजें</string>
   <string name="search_recent_title">हाल की खोजें</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d परिणाम</string>
   <string name="search_screen_subtitle">TV फ़्लो छोड़े बिना चैनल, फ़िल्में और सीरीज़ खोजें।</string>
   <string name="search_series">सीरीज़</string>
   <string name="search_title">खोज</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">चलाएँ · सीज़न %1$d एप %2$d</string>
   <string name="series_detail_resume">फिर शुरू करें · सीज़न %1$d एप %2$d · %3$s</string>
   <string name="series_detail_versions">संस्करण</string>
-  <string name="series_episodes">एपिसोड (%1$d)</string>
+  <string name="series_episodes">एपिसोड</string>
   <string name="series_episodes_empty">इस सीरीज़ के लिए अभी कोई एपिसोड उपलब्ध नहीं है।</string>
   <string name="series_episodes_load_failed">इस सीरीज़ के एपिसोड लोड नहीं हो सके। कृपया अपना कनेक्शन जाँचें और दोबारा प्रयास करें।</string>
   <string name="series_incorrect_pin">गलत PIN</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">कोई कथानक उपलब्ध नहीं</string>
   <string name="series_reorder_subtitle">पोस्टर खिसकाने के लिए रिमोट का उपयोग करें, फिर इस समूह के लिए शेल्फ़ क्रम सहेजें।</string>
   <string name="series_search_placeholder">सीरीज़ खोजें...</string>
-  <string name="series_seasons">सीज़न</string>
   <string name="series_unwatched_badge">%1$d पूरे करने बाकी</string>
   <string name="settings_add_provider">प्रदाता जोड़ें</string>
   <string name="settings_cancel">रद्द करें</string>
@@ -438,4 +451,7 @@
   <string name="vod_version_audio">%1$s ऑडियो</string>
   <string name="vod_version_subtitles">%1$s उपशीर्षक</string>
   <string name="vod_version_number">संस्करण %1$d</string>
+  <string name="search_hint">खोजें...</string>
+  <string name="search_ready_title">लाइब्रेरी खोजें</string>
+  <string name="search_results_title">%1$d परिणाम</string>
 </resources>

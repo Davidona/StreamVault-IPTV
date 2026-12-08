@@ -50,11 +50,24 @@
   <string name="category_options_unlock">ปลดล็อกกลุ่ม</string>
   <string name="category_options_unpin">เลิกปักหมุดหมวดหมู่</string>
   <string name="category_pin">ปักหมุด</string>
+  <string name="category_pinned">ปักหมุดแล้ว</string>
   <string name="category_see_all">ดูทั้งหมด</string>
   <string name="category_unpin">เลิกปักหมุด</string>
   <string name="channel_action_hide">ซ่อนช่องนี้</string>
+  <string name="channel_menu_action_failed">ไม่สามารถอัปเดตช่องนี้ ลองอีกครั้ง</string>
+  <string name="channel_menu_open">เล่นช่อง</string>
   <string name="channel_options_remove_from_recent">นำออกจากรายการล่าสุด</string>
+  <string name="continue_watching_mark_watched_failed">ไม่สามารถทำเครื่องหมายว่าดูแล้ว ลองอีกครั้ง</string>
+  <string name="continue_watching_menu_mark_episode_watched">ทำเครื่องหมายตอนว่าดูแล้ว</string>
+  <string name="continue_watching_menu_mark_watched">ทำเครื่องหมายว่าดูแล้ว</string>
+  <string name="continue_watching_menu_open_details">เปิดรายละเอียด</string>
+  <string name="continue_watching_menu_remove">นำออกจากดูต่อ</string>
+  <string name="continue_watching_menu_resume">เล่นต่อ</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">ภาพยนตร์</string>
+  <string name="continue_watching_time_left_h">เหลืออีก %1$d ชม.</string>
+  <string name="continue_watching_time_left_hm">เหลืออีก %1$d ชม. %2$d นาที</string>
+  <string name="continue_watching_time_left_m">เหลืออีก %1$d นาที</string>
   <string name="continue_watching_title">ดูต่อ</string>
   <string name="dashboard_channels_format">%1$d ช่อง</string>
   <string name="dashboard_continue_watching">ดูต่อ</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">ผู้ให้บริการต้องได้รับการดูแล</string>
   <string name="dashboard_watch_live">ดูทีวีสด</string>
   <string name="download_button_label">ดาวน์โหลด</string>
+  <string name="series_episode_download_cd">ดาวน์โหลด %1$s</string>
   <string name="download_error_no_url">ไม่สามารถระบุ URL สตรีมสำหรับดาวน์โหลดได้</string>
   <string name="download_failed">ดาวน์โหลดล้มเหลว: %1$s</string>
   <string name="download_started">เริ่มดาวน์โหลดแล้ว</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">ไม่มีข้อมูลผังรายการ</string>
   <string name="label_reordering">กำลังจัดลำดับ %1$s</string>
   <string name="library_action_filters_sort">ตัวกรองและจัดเรียง</string>
+  <string name="vod_filter_sort_label">จัดเรียง</string>
+  <string name="vod_filter_category_label">หมวดหมู่</string>
   <string name="library_action_hide_search">ซ่อนการค้นหา</string>
   <string name="library_browse_all">เรียกดูทั้งหมด</string>
   <string name="library_filter_empty">ไม่มีรายการที่ตรงกับตัวกรองนี้</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">มี %1$d เรื่องในผู้ให้บริการปัจจุบัน</string>
   <string name="library_full_browse_title_movies">เรียกดูคลังภาพยนตร์ทั้งหมด</string>
   <string name="library_full_browse_title_series">เรียกดูคลังซีรีส์ทั้งหมด</string>
+  <string name="library_full_browse_category_movies">ภาพยนตร์ทั้งหมด</string>
+  <string name="library_full_browse_category_series">ซีรีส์ทั้งหมด</string>
   <string name="library_lens_continue">ดูต่อ</string>
   <string name="library_lens_favorites">รายการโปรดที่บันทึกไว้</string>
   <string name="library_lens_fresh_movies">ภาพยนตร์มาใหม่</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">โหลดเพิ่มเติม (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d รายการในมุมมองที่บันทึกไว้</string>
   <string name="library_saved_active_title">กลุ่มที่บันทึกไว้</string>
-  <string name="library_saved_items_count">%1$d รายการ</string>
   <string name="library_saved_manage_action">จัดการ</string>
   <string name="library_saved_manage_hint">กดค้างที่กลุ่มที่บันทึกไว้เพื่อดูตัวเลือก</string>
   <string name="library_saved_primary_hint">กลับไปยังคลังทั้งหมด</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">เริ่มจากชื่อเรื่อง คำค้น ชื่อช่อง หรือซีรีส์ ผลลัพธ์จะจัดกลุ่มไว้เพื่อให้เลื่อนด้วยรีโมตได้อย่างรวดเร็ว</string>
   <string name="search_error_subtitle">ไม่สามารถโหลดผลลัพธ์บางรายการได้ ลองอีกครั้ง</string>
   <string name="search_error_title">ค้นหาใช้งานไม่ได้</string>
-  <string name="search_hint">ค้นหา...</string>
   <string name="search_incorrect_pin">PIN ไม่ถูกต้อง</string>
   <string name="search_live_tv">ทีวีสด</string>
   <string name="search_loading_subtitle">กำลังตรวจสอบทีวีสด ภาพยนตร์ และซีรีส์ในดัชนี</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">ไม่มีผู้ให้บริการที่ใช้งานอยู่</string>
   <string name="search_no_results">ไม่พบผลลัพธ์สำหรับ \'%1$s\'</string>
   <string name="search_no_results_title">ไม่พบรายการที่ตรงกัน</string>
-  <string name="search_ready_title">ค้นหาในคลัง</string>
   <string name="search_recent_title">การค้นหาล่าสุด</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d ผลลัพธ์</string>
   <string name="search_screen_subtitle">ค้นหาช่อง ภาพยนตร์ และซีรีส์ได้โดยไม่ต้องออกจากหน้าจอทีวี</string>
   <string name="search_series">ซีรีส์</string>
   <string name="search_title">ค้นหา</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">เล่น · ซีซัน %1$d ตอน %2$d</string>
   <string name="series_detail_resume">เล่นต่อ · ซีซัน %1$d ตอน %2$d · %3$s</string>
   <string name="series_detail_versions">เวอร์ชัน</string>
-  <string name="series_episodes">ตอน (%1$d)</string>
+  <string name="series_episodes">ตอน</string>
   <string name="series_episodes_empty">ยังไม่มีตอนที่พร้อมรับชมสำหรับซีรีส์นี้</string>
   <string name="series_episodes_load_failed">โหลดตอนของซีรีส์นี้ไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
   <string name="series_incorrect_pin">PIN ไม่ถูกต้อง</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">ไม่มีเรื่องย่อ</string>
   <string name="series_reorder_subtitle">ใช้รีโมตเลื่อนโปสเตอร์ แล้วบันทึกลำดับแถวสำหรับกลุ่มนี้</string>
   <string name="series_search_placeholder">ค้นหาซีรีส์...</string>
-  <string name="series_seasons">ซีซัน</string>
   <string name="series_unwatched_badge">เหลืออีก %1$d ตอน</string>
   <string name="settings_add_provider">เพิ่มผู้ให้บริการ</string>
   <string name="settings_cancel">ยกเลิก</string>
@@ -435,4 +448,7 @@
   <string name="vod_version_audio">เสียงภาษา%1$s</string>
   <string name="vod_version_subtitles">คำบรรยายภาษา%1$s</string>
   <string name="vod_version_number">เวอร์ชัน %1$d</string>
+  <string name="search_hint">ค้นหา...</string>
+  <string name="search_ready_title">ค้นหาในคลัง</string>
+  <string name="search_results_title">%1$d ผลลัพธ์</string>
 </resources>

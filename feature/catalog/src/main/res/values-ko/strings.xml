@@ -50,11 +50,24 @@
   <string name="category_options_unlock">그룹 잠금 해제</string>
   <string name="category_options_unpin">카테고리 고정 해제</string>
   <string name="category_pin">카테고리 고정</string>
+  <string name="category_pinned">고정됨</string>
   <string name="category_see_all">모두 보기</string>
   <string name="category_unpin">카테고리 고정 해제</string>
   <string name="channel_action_hide">이 채널 숨기기</string>
+  <string name="channel_menu_action_failed">채널을 업데이트하지 못했습니다. 다시 시도하세요.</string>
+  <string name="channel_menu_open">채널 재생</string>
   <string name="channel_options_remove_from_recent">최근 항목에서 제거</string>
+  <string name="continue_watching_mark_watched_failed">시청 완료로 표시하지 못했습니다. 다시 시도하세요.</string>
+  <string name="continue_watching_menu_mark_episode_watched">에피소드를 시청 완료로 표시</string>
+  <string name="continue_watching_menu_mark_watched">시청 완료로 표시</string>
+  <string name="continue_watching_menu_open_details">세부정보 열기</string>
+  <string name="continue_watching_menu_remove">이어보기에서 삭제</string>
+  <string name="continue_watching_menu_resume">이어서 재생</string>
   <string name="continue_watching_season_episode">S%1$d E%2$d</string>
+  <string name="continue_watching_kind_movie">영화</string>
+  <string name="continue_watching_time_left_h">%1$d시간 남음</string>
+  <string name="continue_watching_time_left_hm">%1$d시간 %2$d분 남음</string>
+  <string name="continue_watching_time_left_m">%1$d분 남음</string>
   <string name="continue_watching_title">이어보기</string>
   <string name="dashboard_channels_format">%1$d개 채널</string>
   <string name="dashboard_continue_watching">시청 계속하기</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">공급자 확인 필요</string>
   <string name="dashboard_watch_live">라이브 시청</string>
   <string name="download_button_label">다운로드</string>
+  <string name="series_episode_download_cd">%1$s 다운로드</string>
   <string name="download_error_no_url">다운로드할 스트림 URL을 확인할 수 없습니다</string>
   <string name="download_failed">다운로드 실패: %1$s</string>
   <string name="download_started">다운로드가 시작되었습니다</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">편성 정보 없음</string>
   <string name="label_reordering">%1$s 재정렬 중</string>
   <string name="library_action_filters_sort">필터 및 정렬</string>
+  <string name="vod_filter_sort_label">정렬</string>
+  <string name="vod_filter_category_label">카테고리</string>
   <string name="library_action_hide_search">검색 숨기기</string>
   <string name="library_browse_all">모두 둘러보기</string>
   <string name="library_filter_empty">이 필터와 일치하는 항목이 없습니다.</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">현재 제공자에서 이용 가능한 제목 %1$d개</string>
   <string name="library_full_browse_title_movies">전체 영화 라이브러리 탐색</string>
   <string name="library_full_browse_title_series">전체 시리즈 라이브러리 둘러보기</string>
+  <string name="library_full_browse_category_movies">모든 영화</string>
+  <string name="library_full_browse_category_series">모든 시리즈</string>
   <string name="library_lens_continue">시청 계속하기</string>
   <string name="library_lens_favorites">저장된 즐겨찾기</string>
   <string name="library_lens_fresh_movies">최신 영화</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">더 불러오기 (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">이 저장된 보기의 항목 %1$d개</string>
   <string name="library_saved_active_title">저장된 그룹</string>
-  <string name="library_saved_items_count">%1$d개 항목</string>
   <string name="library_saved_manage_action">관리</string>
   <string name="library_saved_manage_hint">저장된 그룹을 길게 눌러 옵션 보기</string>
   <string name="library_saved_primary_hint">전체 라이브러리로 돌아가기</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">제목, 키워드, 채널 이름 또는 시리즈로 시작하세요. 결과는 빠른 리모컨 탐색을 위해 그룹으로 유지됩니다.</string>
   <string name="search_error_subtitle">일부 결과를 불러올 수 없습니다. 다시 시도하세요.</string>
   <string name="search_error_title">검색 사용 불가</string>
-  <string name="search_hint">검색...</string>
   <string name="search_incorrect_pin">잘못된 PIN</string>
   <string name="search_live_tv">라이브 TV</string>
   <string name="search_loading_subtitle">색인된 라이브 TV, 영화, 시리즈를 확인 중.</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">활성 제공업체 없음</string>
   <string name="search_no_results">\'%1$s\'에 대한 결과가 없습니다</string>
   <string name="search_no_results_title">일치하는 항목 없음</string>
-  <string name="search_ready_title">라이브러리 검색</string>
   <string name="search_recent_title">최근 검색</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d개 결과</string>
   <string name="search_screen_subtitle">TV 흐름을 벗어나지 않고 채널, 영화, 시리즈를 찾으세요.</string>
   <string name="search_series">시리즈</string>
   <string name="search_title">검색</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">재생 · 시즌 %1$d 에피소드 %2$d</string>
   <string name="series_detail_resume">이어보기 · 시즌 %1$d 에피소드 %2$d · %3$s</string>
   <string name="series_detail_versions">버전</string>
-  <string name="series_episodes">에피소드(%1$d)</string>
+  <string name="series_episodes">에피소드</string>
   <string name="series_episodes_empty">이 시리즈에는 아직 시청 가능한 에피소드가 없습니다.</string>
   <string name="series_episodes_load_failed">이 시리즈의 에피소드를 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
   <string name="series_incorrect_pin">PIN이 올바르지 않습니다</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">줄거리 정보 없음</string>
   <string name="series_reorder_subtitle">리모컨으로 포스터를 이동한 뒤 이 그룹의 선반 순서를 저장하세요.</string>
   <string name="series_search_placeholder">시리즈 검색...</string>
-  <string name="series_seasons">시즌</string>
   <string name="series_unwatched_badge">%1$d개 남음</string>
   <string name="settings_add_provider">공급자 추가</string>
   <string name="settings_cancel">취소</string>
@@ -449,4 +462,7 @@
   <string name="vod_version_audio">%1$s 음성</string>
   <string name="vod_version_subtitles">%1$s 자막</string>
   <string name="vod_version_number">버전 %1$d</string>
+  <string name="search_hint">검색...</string>
+  <string name="search_ready_title">라이브러리 검색</string>
+  <string name="search_results_title">%1$d개 결과</string>
 </resources>

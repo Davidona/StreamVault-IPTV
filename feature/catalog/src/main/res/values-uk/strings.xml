@@ -50,11 +50,24 @@
   <string name="category_options_unlock">Розблокувати групу</string>
   <string name="category_options_unpin">Відкріпити категорію</string>
   <string name="category_pin">Закріпити</string>
+  <string name="category_pinned">Закріплено</string>
   <string name="category_see_all">Показати все</string>
   <string name="category_unpin">Відкріпити</string>
   <string name="channel_action_hide">Приховати цей канал</string>
+  <string name="channel_menu_action_failed">Не вдалося оновити канал. Спробуйте ще раз.</string>
+  <string name="channel_menu_open">Дивитися канал</string>
   <string name="channel_options_remove_from_recent">Видалити з нещодавніх</string>
+  <string name="continue_watching_mark_watched_failed">Не вдалося позначити як переглянуте. Спробуйте ще раз.</string>
+  <string name="continue_watching_menu_mark_episode_watched">Позначити серію як переглянуту</string>
+  <string name="continue_watching_menu_mark_watched">Позначити як переглянуте</string>
+  <string name="continue_watching_menu_open_details">Відкрити відомості</string>
+  <string name="continue_watching_menu_remove">Видалити з розділу «Продовжити перегляд»</string>
+  <string name="continue_watching_menu_resume">Продовжити</string>
   <string name="continue_watching_season_episode">С%1$d Е%2$d</string>
+  <string name="continue_watching_kind_movie">Фільм</string>
+  <string name="continue_watching_time_left_h">Залишилося %1$d год</string>
+  <string name="continue_watching_time_left_hm">Залишилося %1$d год %2$d хв</string>
+  <string name="continue_watching_time_left_m">Залишилося %1$d хв</string>
   <string name="continue_watching_title">Продовжити перегляд</string>
   <string name="dashboard_channels_format">%1$d каналів</string>
   <string name="dashboard_continue_watching">Продовжити перегляд</string>
@@ -118,6 +131,7 @@
   <string name="dashboard_warning_title">Провайдеру потрібна увага</string>
   <string name="dashboard_watch_live">Дивитися наживо</string>
   <string name="download_button_label">Завантажити</string>
+  <string name="series_episode_download_cd">Завантажити %1$s</string>
   <string name="download_error_no_url">Не вдалося визначити URL потоку для завантаження</string>
   <string name="download_failed">Помилка завантаження: %1$s</string>
   <string name="download_started">Завантаження розпочато</string>
@@ -177,6 +191,8 @@
   <string name="label_no_schedule">Немає інформації про розклад</string>
   <string name="label_reordering">Сортування %1$s</string>
   <string name="library_action_filters_sort">Фільтри та сортування</string>
+  <string name="vod_filter_sort_label">Сортування</string>
+  <string name="vod_filter_category_label">Категорія</string>
   <string name="library_action_hide_search">Приховати пошук</string>
   <string name="library_browse_all">Переглянути все</string>
   <string name="library_filter_empty">Жоден елемент не відповідає цьому фільтру.</string>
@@ -184,6 +200,8 @@
   <string name="library_full_browse_subtitle">Доступно %1$d назв у поточного провайдера</string>
   <string name="library_full_browse_title_movies">Переглянути повну бібліотеку фільмів</string>
   <string name="library_full_browse_title_series">Переглянути повну бібліотеку серіалів</string>
+  <string name="library_full_browse_category_movies">Усі фільми</string>
+  <string name="library_full_browse_category_series">Усі серіали</string>
   <string name="library_lens_continue">Продовжити перегляд</string>
   <string name="library_lens_favorites">Збережені обрані</string>
   <string name="library_lens_fresh_movies">Найновіші фільми</string>
@@ -192,7 +210,6 @@
   <string name="library_load_more">Завантажити ще (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d елементів у цьому збереженому поданні</string>
   <string name="library_saved_active_title">Збережена група</string>
-  <string name="library_saved_items_count">%1$d елементів</string>
   <string name="library_saved_manage_action">Керувати</string>
   <string name="library_saved_manage_hint">Утримуйте збережену групу для параметрів</string>
   <string name="library_saved_primary_hint">Повернутися до повної бібліотеки</string>
@@ -282,7 +299,6 @@
   <string name="search_command_subtitle">Почніть із назви, ключового слова, назви каналу або серіалу. Результати залишаються згрупованими для швидкої навігації з пульта.</string>
   <string name="search_error_subtitle">Деякі результати не вдалося завантажити. Спробуйте ще раз.</string>
   <string name="search_error_title">Пошук недоступний</string>
-  <string name="search_hint">Пошук...</string>
   <string name="search_incorrect_pin">Невірний PIN</string>
   <string name="search_live_tv">Прямий ефір</string>
   <string name="search_loading_subtitle">Перевірка індексованого Live TV, фільмів та серіалів.</string>
@@ -292,10 +308,8 @@
   <string name="search_no_provider_title">Немає активного провайдера</string>
   <string name="search_no_results">Не знайдено результатів для \'%1$s\'</string>
   <string name="search_no_results_title">Немає збігів</string>
-  <string name="search_ready_title">Пошук у бібліотеці</string>
   <string name="search_recent_title">Нещодавні пошуки</string>
   <string name="search_results_count">%1$s %2$d</string>
-  <string name="search_results_title">%1$d результатів</string>
   <string name="search_screen_subtitle">Знаходьте канали, фільми та серіали, не виходячи з ТВ-режиму.</string>
   <string name="search_series">Серіали</string>
   <string name="search_title">Пошук</string>
@@ -305,7 +319,7 @@
   <string name="series_detail_play_episode">Відтворити · Сезон %1$d Еп %2$d</string>
   <string name="series_detail_resume">Продовжити · Сезон %1$d Еп %2$d · %3$s</string>
   <string name="series_detail_versions">Версії</string>
-  <string name="series_episodes">Епізоди (%1$d)</string>
+  <string name="series_episodes">Епізоди</string>
   <string name="series_episodes_empty">Для цього серіалу ще немає доступних епізодів.</string>
   <string name="series_episodes_load_failed">Не вдалося завантажити епізоди цього серіалу. Перевірте з’єднання та спробуйте ще раз.</string>
   <string name="series_incorrect_pin">Невірний PIN</string>
@@ -318,7 +332,6 @@
   <string name="series_plot_fallback">Опис недоступний</string>
   <string name="series_reorder_subtitle">Використовуйте пульт, щоб переміщати постери, а потім збережіть порядок добірки для цієї групи.</string>
   <string name="series_search_placeholder">Пошук серіалів...</string>
-  <string name="series_seasons">Сезони</string>
   <string name="series_unwatched_badge">Залишилося %1$d до завершення</string>
   <string name="settings_add_provider">Додати провайдера</string>
   <string name="settings_cancel">Скасувати</string>
@@ -458,4 +471,7 @@
   <string name="vod_version_audio">Аудіо мовою %1$s</string>
   <string name="vod_version_subtitles">Субтитри мовою %1$s</string>
   <string name="vod_version_number">Версія %1$d</string>
+  <string name="search_hint">Пошук...</string>
+  <string name="search_ready_title">Пошук у бібліотеці</string>
+  <string name="search_results_title">%1$d результатів</string>
 </resources>

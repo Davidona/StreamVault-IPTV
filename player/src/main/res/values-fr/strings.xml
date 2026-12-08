@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">La lecture n’a pas pu démarrer. Essayez un autre flux.</string>
     <string name="player_track_closed_captions">Sous-titres pour malentendants</string>
     <string name="player_track_closed_captions_numbered">Sous-titres pour malentendants %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externes)</string>
     <string name="player_error_timeout">Le délai de connexion a expiré.</string>
     <string name="player_error_server_not_found">Serveur introuvable. Vérifiez votre connexion réseau.</string>
     <string name="player_error_connect_failed">Impossible de se connecter au serveur.</string>
