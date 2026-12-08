@@ -5,6 +5,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.MoreContentFadeHeight
 import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
 import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -269,6 +270,7 @@ fun DashboardScreen(
             )
 
             // Rows scroll under the floating top bar, so a focused row is kept below it, not only below the fade.
+            val fadeBackdropAt = rememberBrowseFadeBackdrop()
             FocusSafeLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 // The hero reaches under the floating bar by itself; without one the rows start below it.
@@ -277,7 +279,8 @@ fun DashboardScreen(
                     bottom = 28.dp - FocusOverflowPadding
                 ),
                 topClearance = LocalTopBarContentInset.current,
-                edgeBleed = if (heroTarget != null) heroEdgeBleed() else 0.dp
+                edgeBleed = if (heroTarget != null) heroEdgeBleed() else 0.dp,
+                fadeBackdropAt = fadeBackdropAt
             ) {
                 heroTarget?.let { target ->
                     item(key = "hero") {
