@@ -1,21 +1,20 @@
 ﻿package com.streamvault.feature.catalog.presentation.vod
 
+import com.streamvault.feature.catalog.presentation.components.localizedName
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -40,29 +39,39 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.core.ui.components.SearchInput
-import com.streamvault.feature.catalog.presentation.components.SelectionChip
-import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.components.shell.AppMessageState
+import com.streamvault.core.ui.components.shell.LoadMoreCard
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.shellHorizontalInset
+import com.streamvault.domain.model.LibraryFilterType
+import com.streamvault.domain.model.LibrarySortBy
+import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.Series
+import com.streamvault.domain.model.VodCatalogItem
+import com.streamvault.domain.model.VodViewMode
 import com.streamvault.feature.catalog.api.CatalogNavigationChrome
 import com.streamvault.feature.catalog.api.CatalogScaffoldContent
 import com.streamvault.feature.catalog.presentation.components.InfiniteScrollEffect
-import com.streamvault.core.ui.components.shell.LoadMoreCard
+import com.streamvault.feature.catalog.presentation.components.SelectionChip
+import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.feature.catalog.presentation.components.VodActionChip
 import com.streamvault.feature.catalog.presentation.components.VodActionChipRow
 import com.streamvault.feature.catalog.presentation.components.VodBrowseOptionsDialog
 import com.streamvault.feature.catalog.presentation.components.VodCategoryOption
 import com.streamvault.feature.catalog.presentation.components.VodCategoryPickerDialog
 import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
-import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
-import com.streamvault.domain.model.VodViewMode
-import com.streamvault.domain.model.LibraryFilterType
-import com.streamvault.domain.model.LibrarySortBy
-import com.streamvault.domain.model.Movie
+import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
 import com.streamvault.domain.model.PlaybackHistory
-import com.streamvault.domain.model.Series
-import com.streamvault.domain.model.VodCatalogItem
-import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.catalog.presentation.components.rememberLibraryFilterChips
+import com.streamvault.feature.catalog.presentation.components.rememberLibraryFilterSortDetail
+import com.streamvault.feature.catalog.presentation.components.rememberLibrarySortChips
 
 @Composable
 fun VodScreen(
@@ -238,10 +247,12 @@ private fun VodModernShelves(
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     InfiniteScrollEffect(listState, true, canLoadMore, false, onLoadMore = onLoadMore)
-    LazyColumn(
+    val fadeBackdropAt = rememberBrowseFadeBackdrop()
+    FocusSafeLazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        fadeBackdropAt = fadeBackdropAt
     ) {
         if (portalSearchEnabled) {
             item(key = "vod_portal_search") {
@@ -285,12 +296,16 @@ private fun VodModernShelves(
                         onClick = { onCategoryClick(row.category) }
                     ) {
                         Text(
-                            text = row.category.name,
+                            text = row.category.localizedName(),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                         )
                     }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FocusSafeLazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        edgeGutterStart = LocalAppSpacing.current.shellHorizontalInset,
+                        edgeGutterEnd = LocalAppSpacing.current.shellHorizontalInset
+                    ) {
                         items(row.items, key = VodCatalogItem::stableId) { item ->
                             VodItemCard(item, onMovieClick, onSeriesClick, useTypeBadgeIcon) {
                                 onItemLongClick(item)
@@ -333,7 +348,8 @@ private fun VodClassicCategories(
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     InfiniteScrollEffect(listState, true, canLoadMore, false, onLoadMore = onLoadMore)
-    LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+    val fadeBackdropAt = rememberBrowseFadeBackdrop()
+    FocusSafeLazyColumn(state = listState, modifier = Modifier.fillMaxSize(), fadeBackdropAt = fadeBackdropAt) {
         if (portalSearchEnabled) {
             item(key = "vod_portal_search") {
                 SearchInput(
@@ -375,7 +391,7 @@ private fun VodClassicCategories(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
             ) {
                 Text(
-                    text = row.category.name,
+                    text = row.category.localizedName(),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(18.dp)
                 )
@@ -426,13 +442,13 @@ private fun SelectedVodCategory(
         VodBrowseOptionsDialog(
             title = title,
             filterTitle = stringResource(R.string.library_filter_title),
-            filterChips = unifiedVodFilterChips(),
+            filterChips = rememberLibraryFilterChips(),
             selectedFilterKey = selectedFilterType.name,
             onFilterSelected = { key ->
                 LibraryFilterType.entries.firstOrNull { it.name == key }?.let(onFilterTypeChange)
             },
             sortTitle = stringResource(R.string.library_sort_title),
-            sortChips = unifiedVodSortChips(),
+            sortChips = rememberLibrarySortChips(),
             selectedSortKey = selectedSortBy.name,
             onSortSelected = { key ->
                 LibrarySortBy.entries.firstOrNull { it.name == key }?.let(onSortByChange)
@@ -462,7 +478,7 @@ private fun SelectedVodCategory(
                 VodActionChip(
                     "browse_options",
                     stringResource(R.string.library_action_filters_sort),
-                    detail = vodActiveFilterSortDetail(selectedFilterType, selectedSortBy),
+                    detail = rememberLibraryFilterSortDetail(selectedFilterType, selectedSortBy),
                     onClick = { showBrowseOptions = true }
                 ).takeIf { showBrowseOptionsEnabled }
             ).filterNotNull(),
@@ -480,10 +496,12 @@ private fun SelectedVodCategory(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
         }
-        LazyVerticalGrid(
+        FocusSafeLazyVerticalGrid(
             state = gridState,
             columns = GridCells.Adaptive(136.dp),
             modifier = Modifier.fillMaxSize(),
+            // The grid adds no ring room of its own, so the padding leaves it.
+            contentPadding = PaddingValues(FocusOverflowPadding),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -522,24 +540,6 @@ private fun SelectedVodCategory(
             }
         }
     }
-}
-
-@Composable
-private fun unifiedVodFilterChips(): List<SelectionChip> = listOf(
-    SelectionChip(LibraryFilterType.ALL.name, stringResource(R.string.library_filter_option_all)),
-    SelectionChip(LibraryFilterType.FAVORITES.name, stringResource(R.string.library_filter_option_favorites)),
-    SelectionChip(LibraryFilterType.IN_PROGRESS.name, stringResource(R.string.library_filter_option_resume)),
-    SelectionChip(LibraryFilterType.UNWATCHED.name, stringResource(R.string.library_filter_option_unwatched)),
-    SelectionChip(LibraryFilterType.RECENTLY_UPDATED.name, stringResource(R.string.library_filter_option_recent)),
-    SelectionChip(LibraryFilterType.TOP_RATED.name, stringResource(R.string.library_filter_option_top_rated))
-)
-
-@Composable
-private fun unifiedVodSortChips(): List<SelectionChip> = LibrarySortBy.entries.map { sort ->
-    SelectionChip(
-        sort.name,
-        stringResource(vodSortOptionLabelRes(sort))
-    )
 }
 
 @Composable

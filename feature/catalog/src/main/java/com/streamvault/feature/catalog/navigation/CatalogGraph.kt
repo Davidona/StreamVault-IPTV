@@ -89,7 +89,9 @@ fun NavGraphBuilder.registerCatalogGraph(
     composable(CatalogRoutePatterns.MOVIES) {
         MoviesScreen(
             onMovieClick = { movie -> onOpenMovieDetail(movie, AppDestination.Movies) },
+            onPlayMovie = { movie -> onPlayMovie(movie, AppDestination.Movies) },
             onContinueWatchingPlay = { history -> onPlayHistory(history, AppDestination.Movies) },
+            onContinueWatchingOpenDetails = { history -> openHistoryDetails(actions, history, AppDestination.Movies) },
             scaffold = scaffold,
         )
     }
@@ -104,6 +106,7 @@ fun NavGraphBuilder.registerCatalogGraph(
                     NavigationOptions(launchSingleTop = true)
                 )
             },
+            onContinueWatchingPlay = { history -> onPlayHistory(history, AppDestination.Series) },
             scaffold = scaffold,
         )
     }
