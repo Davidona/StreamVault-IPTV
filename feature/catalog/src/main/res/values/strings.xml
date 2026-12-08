@@ -80,6 +80,43 @@
   <string name="dashboard_favorite_series">Favorite Series</string>
   <string name="dashboard_trakt_watchlist_movies">Trakt Watchlist Movies</string>
   <string name="dashboard_trakt_watchlist_series">Trakt Watchlist Series</string>
+  <string name="search_filter_any">Any</string>
+  <string name="search_filter_decade" translatable="false">%1$d-%2$d</string>
+  <string name="search_filter_genre">Genre</string>
+  <string name="search_filter_guide_only">Only channels with a guide</string>
+  <string name="search_filter_older">Older</string>
+  <string name="search_filter_rating">Rating</string>
+  <string name="search_filter_rating_min" translatable="false">%1$d+</string>
+  <string name="search_filter_year">Year</string>
+  <string name="search_filters_button">Filters</string>
+  <string name="search_filters_button_active">Filters · %1$d</string>
+  <string name="search_filters_remove">Remove filters (%1$d)</string>
+  <string name="search_filters_reset">Reset</string>
+  <string name="search_filters_show_results">Show results (%1$d)</string>
+  <string name="search_hint_action_browse">Browse results</string>
+  <string name="search_hint_action_first">First result</string>
+  <string name="search_hint_action_keyboard_close">Close keyboard</string>
+  <string name="search_hint_action_more">More results</string>
+  <string name="search_hint_action_open">Open</string>
+  <string name="search_hint_action_row">Browse row</string>
+  <string name="search_hint_action_results">Results</string>
+  <string name="search_hint_action_select">Select</string>
+  <string name="search_hint_action_side">Search and recents</string>
+  <string name="search_hint_action_type">Type</string>
+  <string name="search_hint_action_up">Sort and filters</string>
+  <string name="search_hint_key_back">Back</string>
+  <string name="search_hint_key_down">Down</string>
+  <string name="search_hint_key_left">Left</string>
+  <string name="search_hint_key_ok">OK</string>
+  <string name="search_hint_key_right">Right</string>
+  <string name="search_hint_key_up">Up</string>
+  <string name="search_no_results_filtered">No results match these filters. Remove them to see every match.</string>
+  <string name="search_sort_button">Sort: %1$s</string>
+  <string name="search_sort_live_note">Live TV channels only support Relevance and A-Z.</string>
+  <string name="search_sort_newest">Newest first</string>
+  <string name="search_sort_rating">Highest rated</string>
+  <string name="search_sort_relevance">Relevance</string>
+  <string name="search_sort_title">Sort by</string>
   <string name="trakt_watchlist_movies_no_matches">No movies from your Trakt watchlist match this provider or the current filters.</string>
   <string name="trakt_watchlist_series_no_matches">No series from your Trakt watchlist match this provider or the current filters.</string>
   <string name="trakt_discovery_trending_movies">Trending on Trakt</string>
@@ -337,6 +374,7 @@
   <string name="search_command_subtitle">Start with a title, keyword, channel name, or series. Results stay grouped for fast remote navigation.</string>
   <string name="search_error_subtitle">Some results could not be loaded. Try again.</string>
   <string name="search_error_title">Search unavailable</string>
+  <string name="search_field_hint">Titles, channels, series</string>
   <string name="search_incorrect_pin">Incorrect PIN</string>
   <string name="search_live_tv">Live TV</string>
   <string name="search_loading_subtitle">Checking indexed live TV, movies, and series.</string>
@@ -348,6 +386,7 @@
   <string name="search_no_results_title">No matches</string>
   <string name="search_recent_title">Recent Searches</string>
   <string name="search_results_count">%1$s %2$d</string>
+  <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Find channels, movies, and series without leaving the TV flow.</string>
   <string name="search_series">Series</string>
   <string name="search_title">Search</string>
@@ -500,7 +539,4 @@
   <string name="vod_version_audio">%1$s audio</string>
   <string name="vod_version_subtitles">%1$s subtitles</string>
   <string name="vod_version_number">Version %1$d</string>
-  <string name="search_hint">Search...</string>
-  <string name="search_ready_title">Search the library</string>
-  <string name="search_results_title">%1$d results</string>
 </resources>
