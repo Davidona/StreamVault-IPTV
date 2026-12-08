@@ -478,7 +478,9 @@ val MoreContentFadeHeight = 32.dp
  *    in half. The focused row is scrolled clear of the fade zone, so the fade never covers the row being acted on.
  *
  * The fade is an offscreen mask, used only while the list can scroll. Pass a [fadeHeight] of 0 to skip it, with no
- * modifier and no offscreen layer.
+ * modifier and no offscreen layer. Pass [fadeBackdropAt] to paint the fade as backdrop-coloured strips instead (see
+ * [fadeToBackdropVertically]): no offscreen layer, but only right where the backdrop behind the list is opaque. A
+ * full-height list on a TV re-renders the whole screen each frame with the mask.
  *
  * A list that scrolls under a floating bar passes the bar's height as [topClearance]: a focused row is then kept
  * below the bar and not only below the fade.
@@ -496,6 +498,7 @@ fun FocusSafeLazyColumn(
     fadeHeight: Dp = MoreContentFadeHeight,
     topClearance: Dp = 0.dp,
     edgeBleed: Dp = 0.dp,
+    fadeBackdropAt: ((edgeY: Float) -> Color)? = null,
     content: LazyListScope.() -> Unit
 ) {
     val direction = LocalLayoutDirection.current
@@ -509,7 +512,11 @@ fun FocusSafeLazyColumn(
         LazyColumn(
             // The ring room beside the rows is bled out of the layout, so the rows keep their width and position.
             modifier = modifier.bleed(start = FocusOverflowPadding + edgeBleed, end = FocusOverflowPadding + edgeBleed, vertical = 0.dp).then(
-                if (fadeHeight > 0.dp) Modifier.fadeWhenMoreContentVertically(state, fadeHeight) else Modifier
+                when {
+                    fadeHeight <= 0.dp -> Modifier
+                    fadeBackdropAt != null -> Modifier.fadeToBackdropVertically(state, fadeHeight, fadeBackdropAt)
+                    else -> Modifier.fadeWhenMoreContentVertically(state, fadeHeight)
+                }
             ),
             state = state,
             contentPadding = contentPadding.withFocusOverflow(direction, horizontal = FocusOverflowPadding + edgeBleed),

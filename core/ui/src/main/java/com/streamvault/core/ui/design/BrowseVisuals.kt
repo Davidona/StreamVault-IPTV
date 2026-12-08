@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme as TouchMaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -251,6 +252,18 @@ fun Modifier.browseBackdrop(): Modifier = drawWithCache {
         radius = size.width * 0.85f,
     )
     onDrawBehind { drawRect(base); drawRect(ambient) }
+}
+
+/**
+ * The colour [browseBackdrop] has at a list's top and bottom edge, for `FocusSafeLazyColumn(fadeBackdropAt = ...)`.
+ * It lives beside the gradient so the edge fade follows a change to it. The brand glow is not matched: it is a few
+ * percent of brand over the corner, below what a 28dp strip shows.
+ */
+@Composable
+fun rememberBrowseFadeBackdrop(): (edgeY: Float) -> Color {
+    val top = BrowseColors.CanvasElevated
+    val bottom = BrowseColors.Canvas
+    return remember(top, bottom) { { edgeY -> if (edgeY <= 0f) top else bottom } }
 }
 
 fun Modifier.browsePanel(shape: RoundedCornerShape = BrowseShapes.Panel): Modifier =
