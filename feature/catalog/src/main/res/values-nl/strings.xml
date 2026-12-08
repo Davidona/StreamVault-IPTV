@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Aanbieder heeft aandacht nodig</string>
   <string name="dashboard_watch_live">Kijk live</string>
   <string name="download_button_label">Download</string>
+  <string name="series_episode_download_cd">%1$s downloaden</string>
   <string name="download_error_no_url">Stream-URL voor download kon niet worden gevonden</string>
   <string name="download_failed">Download mislukt: %1$s</string>
   <string name="download_started">Download gestart</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Geen schema-informatie</string>
   <string name="label_reordering">Herordenen %1$s</string>
   <string name="library_action_filters_sort">Filteren en sorteren</string>
+  <string name="vod_filter_sort_label">Sorteren</string>
+  <string name="vod_filter_category_label">Categorie</string>
   <string name="library_action_hide_search">Zoekopdracht verbergen</string>
   <string name="library_browse_all">Blader door alles</string>
   <string name="library_filter_empty">Er zijn geen artikelen die overeenkomen met dit filter.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d titels beschikbaar bij de huidige provider</string>
   <string name="library_full_browse_title_movies">Blader door de volledige filmbibliotheek</string>
   <string name="library_full_browse_title_series">Blader door de volledige seriebibliotheek</string>
+  <string name="library_full_browse_category_movies">Alle films</string>
+  <string name="library_full_browse_category_series">Alle series</string>
   <string name="library_lens_continue">Ga door met kijken</string>
   <string name="library_lens_favorites">Opgeslagen favorieten</string>
   <string name="library_lens_fresh_movies">Nieuwste films</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Afspelen · Seizoen %1$d Afl. %2$d</string>
   <string name="series_detail_resume">Hervatten · Seizoen %1$d Afl. %2$d · %3$s</string>
   <string name="series_detail_versions">Versies</string>
-  <string name="series_episodes">Afleveringen (%1$d)</string>
+  <string name="series_episodes">Afleveringen</string>
   <string name="series_episodes_empty">Er zijn nog geen afleveringen beschikbaar voor deze serie.</string>
   <string name="series_episodes_load_failed">Kan de afleveringen van deze serie niet laden. Controleer uw verbinding en probeer het opnieuw.</string>
   <string name="series_incorrect_pin">Onjuiste pincode</string>
@@ -460,9 +465,7 @@
   <string name="vod_version_audio">Audio in %1$s</string>
   <string name="vod_version_subtitles">Ondertiteling in %1$s</string>
   <string name="vod_version_number">Versie %1$d</string>
-  <string name="library_saved_items_count">%1$d artikelen</string>
   <string name="search_hint">Zoeken...</string>
   <string name="search_ready_title">Zoek in de bibliotheek</string>
   <string name="search_results_title">%1$d resultaten</string>
-  <string name="series_seasons">Seizoenen</string>
 </resources>

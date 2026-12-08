@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Palveluntarjoaja tarvitsee huomiota</string>
   <string name="dashboard_watch_live">Katso suorana</string>
   <string name="download_button_label">Lataa</string>
+  <string name="series_episode_download_cd">Lataa %1$s</string>
   <string name="download_error_no_url">Streamin URL-osoitetta ei voitu selvittää latausta varten</string>
   <string name="download_failed">Lataus epäonnistui: %1$s</string>
   <string name="download_started">Lataus aloitettu</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Ei aikataulutietoja</string>
   <string name="label_reordering">Järjestetään uudelleen %1$s</string>
   <string name="library_action_filters_sort">Suodattimet ja lajittelu</string>
+  <string name="vod_filter_sort_label">Lajittelu</string>
+  <string name="vod_filter_category_label">Kategoria</string>
   <string name="library_action_hide_search">Piilota haku</string>
   <string name="library_browse_all">Selaa kaikkia</string>
   <string name="library_filter_empty">Yksikään kohde ei vastaa tätä suodatinta.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d nimikettä saatavilla nykyisellä toimittajalla</string>
   <string name="library_full_browse_title_movies">Selaa koko elokuvakirjastoa</string>
   <string name="library_full_browse_title_series">Selaa koko sarjan kirjastoa</string>
+  <string name="library_full_browse_category_movies">Kaikki elokuvat</string>
+  <string name="library_full_browse_category_series">Kaikki sarjat</string>
   <string name="library_lens_continue">Jatka katselua</string>
   <string name="library_lens_favorites">Tallennetut suosikit</string>
   <string name="library_lens_fresh_movies">Uusimmat elokuvat</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Toista · Kausi %1$d Jakso %2$d</string>
   <string name="series_detail_resume">Jatka · Kausi %1$d Jakso %2$d · %3$s</string>
   <string name="series_detail_versions">Versiot</string>
-  <string name="series_episodes">Jaksot (%1$d)</string>
+  <string name="series_episodes">Jaksot</string>
   <string name="series_episodes_empty">Tälle sarjalle ei ole vielä jaksoja saatavilla.</string>
   <string name="series_episodes_load_failed">Tämän sarjan jaksojen lataaminen epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
   <string name="series_incorrect_pin">Väärä PIN-koodi</string>
@@ -460,9 +465,7 @@
   <string name="vod_version_audio">Äänen kieli %1$s</string>
   <string name="vod_version_subtitles">Tekstityksen kieli %1$s</string>
   <string name="vod_version_number">Versio %1$d</string>
-  <string name="library_saved_items_count">%1$d kohdetta</string>
   <string name="search_hint">Hae...</string>
   <string name="search_ready_title">Hae kirjastosta</string>
   <string name="search_results_title">%1$d tuloksia</string>
-  <string name="series_seasons">Vuodenajat</string>
 </resources>

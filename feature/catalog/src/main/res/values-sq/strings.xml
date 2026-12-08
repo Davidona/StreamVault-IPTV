@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Ofruesi kërkon vëmendje</string>
   <string name="dashboard_watch_live">Shiko live</string>
   <string name="download_button_label">Shkarko</string>
+  <string name="series_episode_download_cd">Shkarko %1$s</string>
   <string name="download_error_no_url">URL-ja e transmetimit për shkarkim nuk u përcaktua</string>
   <string name="download_failed">Shkarkimi dështoi: %1$s</string>
   <string name="download_started">Shkarkimi filloi</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Nuk ka informacion programi</string>
   <string name="label_reordering">Po rirenditet %1$s</string>
   <string name="library_action_filters_sort">Filtra &amp; renditje</string>
+  <string name="vod_filter_sort_label">Renditje</string>
+  <string name="vod_filter_category_label">Kategoria</string>
   <string name="library_action_hide_search">Fshih kërkimin</string>
   <string name="library_browse_all">Shfleto të gjitha</string>
   <string name="library_filter_empty">Asnjë element nuk përputhet me këtë filtër.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d tituj të disponueshëm te ofruesi aktual</string>
   <string name="library_full_browse_title_movies">Shfleto bibliotekën e plotë të filmave</string>
   <string name="library_full_browse_title_series">Shfleto bibliotekën e plotë të serialeve</string>
+  <string name="library_full_browse_category_movies">Të gjitha filmat</string>
+  <string name="library_full_browse_category_series">Të gjitha serialet</string>
   <string name="library_lens_continue">Vazhdo shikimin</string>
   <string name="library_lens_favorites">Të preferuarat e ruajtura</string>
   <string name="library_lens_fresh_movies">Filmat më të rinj</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Luaj · Sezoni %1$d Ep %2$d</string>
   <string name="series_detail_resume">Vazhdo · Sezoni %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versionet</string>
-  <string name="series_episodes">Episodet (%1$d)</string>
+  <string name="series_episodes">Episodet</string>
   <string name="series_episodes_empty">Nuk ka ende episode të disponueshme për këtë serial.</string>
   <string name="series_episodes_load_failed">Ngarkimi i episodeve të këtij seriali dështoi. Kontrollo lidhjen dhe provo përsëri.</string>
   <string name="series_incorrect_pin">PIN i pasaktë</string>
@@ -446,9 +451,7 @@
   <string name="vod_version_audio">Audio në %1$s</string>
   <string name="vod_version_subtitles">Titra në %1$s</string>
   <string name="vod_version_number">Versioni %1$d</string>
-  <string name="library_saved_items_count">%1$d elemente</string>
   <string name="search_hint">Kërko...</string>
   <string name="search_ready_title">Kërko në bibliotekë</string>
   <string name="search_results_title">%1$d rezultate</string>
-  <string name="series_seasons">Sezonet</string>
 </resources>

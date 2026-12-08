@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">전체</string>
+  <string name="library_chip_favorites">즐겨찾기</string>
+  <string name="library_chip_resume">이어서 재생</string>
+  <string name="library_chip_unwatched">시청하지 않음</string>
+  <string name="library_chip_recent">최근</string>
+  <string name="library_chip_updated">업데이트됨</string>
+  <string name="library_chip_top_rated">평점 높은 순</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">라이브러리 순서</string>
+  <string name="library_chip_sort_title">가나다순</string>
+  <string name="library_chip_sort_newest">최신순</string>
+  <string name="library_chip_sort_recently_updated">최근 업데이트</string>
+  <string name="library_chip_sort_updated_short">업데이트됨</string>
+  <string name="library_chip_sort_rating">평점</string>
+  <string name="library_chip_sort_recent_activity">최근 활동</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
     <item quantity="other">저장된 항목 %d개</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">시리즈 상세 정보를 불러오지 못했습니다</string>
 
   <!-- Saved library messages and labels -->
 </resources>

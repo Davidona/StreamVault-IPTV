@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filtrat -->
+  <string name="library_chip_all">Të gjitha</string>
+  <string name="library_chip_favorites">Të preferuarat</string>
+  <string name="library_chip_resume">Vazhdo</string>
+  <string name="library_chip_unwatched">Pa shikuar</string>
+  <string name="library_chip_recent">Të fundit</string>
+  <string name="library_chip_updated">Përditësuar</string>
+  <string name="library_chip_top_rated">Më të vlerësuar</string>
+
+  <!-- Renditja -->
+  <string name="library_chip_sort_library_order">Rendi i bibliotekës</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Më të rejat</string>
+  <string name="library_chip_sort_recently_updated">Përditësuar së fundmi</string>
+  <string name="library_chip_sort_updated_short">Përditësuar</string>
+  <string name="library_chip_sort_rating">Vlerësimi</string>
+  <string name="library_chip_sort_recent_activity">Aktiviteti i fundit</string>
 
   <!-- Numëruesit nën pllakat dhe në seksionet e ruajtura -->
   <plurals name="library_count_saved_items">
     <item quantity="one">%d element i ruajtur</item>
     <item quantity="other">%d elemente të ruajtura</item>
   </plurals>
+
+  <!-- Mesazhe për filmat, serialet dhe menaxhimin e grupeve -->
+  <string name="series_detail_error_load_failed">Ngarkimi i detajeve të serialit dështoi</string>
 
   <!-- Mesazhe dhe etiketa të bibliotekës së ruajtur -->
 </resources>

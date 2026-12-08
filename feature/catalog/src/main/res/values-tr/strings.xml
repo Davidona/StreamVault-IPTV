@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Sağlayıcıya Dikkat Gerekli</string>
   <string name="dashboard_watch_live">Canlı İzle</string>
   <string name="download_button_label">İndir</string>
+  <string name="series_episode_download_cd">%1$s indir</string>
   <string name="download_error_no_url">İndirme için yayın URL\'si çözümlenemedi</string>
   <string name="download_failed">İndirme başarısız: %1$s</string>
   <string name="download_started">İndirme başladı</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Program bilgisi yok</string>
   <string name="label_reordering">%1$s yeniden sıralanıyor</string>
   <string name="library_action_filters_sort">Filtreler ve Sıralama</string>
+  <string name="vod_filter_sort_label">Sıralama</string>
+  <string name="vod_filter_category_label">Kategori</string>
   <string name="library_action_hide_search">Aramayı Gizle</string>
   <string name="library_browse_all">Tümüne Göz At</string>
   <string name="library_filter_empty">Bu filtreyle eşleşen öğe yok.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">Geçerli sağlayıcıda %1$d başlık mevcut</string>
   <string name="library_full_browse_title_movies">Tam Film Kütüphanesine Göz Atın</string>
   <string name="library_full_browse_title_series">Tam Seri Kütüphanesine Göz Atın</string>
+  <string name="library_full_browse_category_movies">Tüm filmler</string>
+  <string name="library_full_browse_category_series">Tüm diziler</string>
   <string name="library_lens_continue">İzlemeye Devam Et</string>
   <string name="library_lens_favorites">Kaydedilen Favoriler</string>
   <string name="library_lens_fresh_movies">En Yeni Filmler</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Oynat · Sezon %1$d Bl %2$d</string>
   <string name="series_detail_resume">Devam Et · Sezon %1$d Bl %2$d · %3$s</string>
   <string name="series_detail_versions">Sürümler</string>
-  <string name="series_episodes">Bölümler (%1$d)</string>
+  <string name="series_episodes">Bölümler</string>
   <string name="series_episodes_empty">Bu dizi için henüz bölüm yok.</string>
   <string name="series_episodes_load_failed">Bu dizinin bölümleri yüklenemedi. Lütfen bağlantınızı kontrol edip tekrar deneyin.</string>
   <string name="series_incorrect_pin">PIN yanlış</string>
@@ -460,9 +465,7 @@
   <string name="vod_version_audio">%1$s ses</string>
   <string name="vod_version_subtitles">%1$s altyazı</string>
   <string name="vod_version_number">Sürüm %1$d</string>
-  <string name="library_saved_items_count">%1$d öğe</string>
   <string name="search_hint">Ara...</string>
   <string name="search_ready_title">Kitaplığı ara</string>
   <string name="search_results_title">%1$d sonuçlar</string>
-  <string name="series_seasons">Mevsimler</string>
 </resources>

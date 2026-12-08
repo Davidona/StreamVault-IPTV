@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Kaikki</string>
+  <string name="library_chip_favorites">Suosikit</string>
+  <string name="library_chip_resume">Jatka</string>
+  <string name="library_chip_unwatched">Katsomatta</string>
+  <string name="library_chip_recent">Viimeaikaiset</string>
+  <string name="library_chip_updated">Päivitetyt</string>
+  <string name="library_chip_top_rated">Parhaiten arvioidut</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Kirjaston järjestys</string>
+  <string name="library_chip_sort_title">A–Z</string>
+  <string name="library_chip_sort_newest">Uusin</string>
+  <string name="library_chip_sort_recently_updated">Äskettäin päivitetty</string>
+  <string name="library_chip_sort_updated_short">Päivitetty</string>
+  <string name="library_chip_sort_rating">Arvosana</string>
+  <string name="library_chip_sort_recent_activity">Viimeisin toiminta</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
     <item quantity="one">%d tallennettu kohde</item>
     <item quantity="other">%d tallennettua kohdetta</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Sarjan tietojen lataus epäonnistui</string>
 
   <!-- Saved library messages and labels -->
 </resources>

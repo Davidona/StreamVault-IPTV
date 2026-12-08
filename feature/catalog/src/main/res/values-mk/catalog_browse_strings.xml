@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Филтер чипови -->
+  <string name="library_chip_all">Сè</string>
+  <string name="library_chip_favorites">Омилени</string>
+  <string name="library_chip_resume">Продолжи</string>
+  <string name="library_chip_unwatched">Негледано</string>
+  <string name="library_chip_recent">Неодамнешни</string>
+  <string name="library_chip_updated">Ажурирани</string>
+  <string name="library_chip_top_rated">Најдобро оценети</string>
+
+  <!-- Чипови за подредување -->
+  <string name="library_chip_sort_library_order">Редослед на библиотеката</string>
+  <string name="library_chip_sort_title">А-Ш</string>
+  <string name="library_chip_sort_newest">Најнови</string>
+  <string name="library_chip_sort_recently_updated">Неодамна ажурирани</string>
+  <string name="library_chip_sort_updated_short">Ажурирани</string>
+  <string name="library_chip_sort_rating">Оценка</string>
+  <string name="library_chip_sort_recent_activity">Неодамнешна активност</string>
 
   <!-- Броеви под плочките и во зачуваните секции -->
   <plurals name="library_count_saved_items">
     <item quantity="one">%d зачувана ставка</item>
     <item quantity="other">%d зачувани ставки</item>
   </plurals>
+
+  <!-- Пораки за филмови, серии и управување со групи -->
+  <string name="series_detail_error_load_failed">Неуспешно вчитување на деталите за серијата</string>
 
   <!-- Пораки и ознаки за зачуваната библиотека -->
 </resources>

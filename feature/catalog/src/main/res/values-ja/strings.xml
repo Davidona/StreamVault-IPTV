@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">プロバイダーの確認が必要です</string>
   <string name="dashboard_watch_live">ライブ視聴</string>
   <string name="download_button_label">ダウンロード</string>
+  <string name="series_episode_download_cd">%1$s をダウンロード</string>
   <string name="download_error_no_url">ダウンロード用のストリーム URL を解決できませんでした</string>
   <string name="download_failed">ダウンロードに失敗しました: %1$s</string>
   <string name="download_started">ダウンロードを開始しました</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">番組情報なし</string>
   <string name="label_reordering">%1$s を並べ替え中</string>
   <string name="library_action_filters_sort">フィルターと並べ替え</string>
+  <string name="vod_filter_sort_label">並べ替え</string>
+  <string name="vod_filter_category_label">カテゴリ</string>
   <string name="library_action_hide_search">検索を非表示にする</string>
   <string name="library_browse_all">すべて閲覧</string>
   <string name="library_filter_empty">この条件に一致する項目はありません。</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">現在のプロバイダーで利用可能なタイトルは %1$d 件です</string>
   <string name="library_full_browse_title_movies">映画ライブラリ全体を閲覧</string>
   <string name="library_full_browse_title_series">シリーズライブラリ全体を閲覧</string>
+  <string name="library_full_browse_category_movies">すべての映画</string>
+  <string name="library_full_browse_category_series">すべてのシリーズ</string>
   <string name="library_lens_continue">視聴を続ける</string>
   <string name="library_lens_favorites">保存済みのお気に入り</string>
   <string name="library_lens_fresh_movies">最新映画</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">再生 · シーズン %1$d エピソード %2$d</string>
   <string name="series_detail_resume">再開 · シーズン %1$d エピソード %2$d · %3$s</string>
   <string name="series_detail_versions">バージョン</string>
-  <string name="series_episodes">エピソード (%1$d)</string>
+  <string name="series_episodes">エピソード</string>
   <string name="series_episodes_empty">このシリーズで視聴できるエピソードはまだありません。</string>
   <string name="series_episodes_load_failed">このシリーズのエピソードの読み込みに失敗しました。接続を確認して、もう一度お試しください。</string>
   <string name="series_incorrect_pin">PINが違います</string>
@@ -457,9 +462,7 @@
   <string name="vod_version_audio">%1$s音声</string>
   <string name="vod_version_subtitles">%1$s字幕</string>
   <string name="vod_version_number">バージョン%1$d</string>
-  <string name="library_saved_items_count">%1$d アイテム</string>
   <string name="search_hint">検索...</string>
   <string name="search_ready_title">ライブラリを検索</string>
   <string name="search_results_title">%1$d件の結果</string>
-  <string name="series_seasons">シーズン</string>
 </resources>

@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">ผู้ให้บริการต้องได้รับการดูแล</string>
   <string name="dashboard_watch_live">ดูทีวีสด</string>
   <string name="download_button_label">ดาวน์โหลด</string>
+  <string name="series_episode_download_cd">ดาวน์โหลด %1$s</string>
   <string name="download_error_no_url">ไม่สามารถระบุ URL สตรีมสำหรับดาวน์โหลดได้</string>
   <string name="download_failed">ดาวน์โหลดล้มเหลว: %1$s</string>
   <string name="download_started">เริ่มดาวน์โหลดแล้ว</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">ไม่มีข้อมูลผังรายการ</string>
   <string name="label_reordering">กำลังจัดลำดับ %1$s</string>
   <string name="library_action_filters_sort">ตัวกรองและจัดเรียง</string>
+  <string name="vod_filter_sort_label">จัดเรียง</string>
+  <string name="vod_filter_category_label">หมวดหมู่</string>
   <string name="library_action_hide_search">ซ่อนการค้นหา</string>
   <string name="library_browse_all">เรียกดูทั้งหมด</string>
   <string name="library_filter_empty">ไม่มีรายการที่ตรงกับตัวกรองนี้</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">มี %1$d เรื่องในผู้ให้บริการปัจจุบัน</string>
   <string name="library_full_browse_title_movies">เรียกดูคลังภาพยนตร์ทั้งหมด</string>
   <string name="library_full_browse_title_series">เรียกดูคลังซีรีส์ทั้งหมด</string>
+  <string name="library_full_browse_category_movies">ภาพยนตร์ทั้งหมด</string>
+  <string name="library_full_browse_category_series">ซีรีส์ทั้งหมด</string>
   <string name="library_lens_continue">ดูต่อ</string>
   <string name="library_lens_favorites">รายการโปรดที่บันทึกไว้</string>
   <string name="library_lens_fresh_movies">ภาพยนตร์มาใหม่</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">เล่น · ซีซัน %1$d ตอน %2$d</string>
   <string name="series_detail_resume">เล่นต่อ · ซีซัน %1$d ตอน %2$d · %3$s</string>
   <string name="series_detail_versions">เวอร์ชัน</string>
-  <string name="series_episodes">ตอน (%1$d)</string>
+  <string name="series_episodes">ตอน</string>
   <string name="series_episodes_empty">ยังไม่มีตอนที่พร้อมรับชมสำหรับซีรีส์นี้</string>
   <string name="series_episodes_load_failed">โหลดตอนของซีรีส์นี้ไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
   <string name="series_incorrect_pin">PIN ไม่ถูกต้อง</string>
@@ -443,9 +448,7 @@
   <string name="vod_version_audio">เสียงภาษา%1$s</string>
   <string name="vod_version_subtitles">คำบรรยายภาษา%1$s</string>
   <string name="vod_version_number">เวอร์ชัน %1$d</string>
-  <string name="library_saved_items_count">%1$d รายการ</string>
   <string name="search_hint">ค้นหา...</string>
   <string name="search_ready_title">ค้นหาในคลัง</string>
   <string name="search_results_title">%1$d ผลลัพธ์</string>
-  <string name="series_seasons">ซีซัน</string>
 </resources>

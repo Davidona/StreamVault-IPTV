@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Leverandøren trenger oppmerksomhet</string>
   <string name="dashboard_watch_live">Se direkte</string>
   <string name="download_button_label">Last ned</string>
+  <string name="series_episode_download_cd">Last ned %1$s</string>
   <string name="download_error_no_url">Kunne ikke finne strøm-URL for nedlasting</string>
   <string name="download_failed">Nedlasting mislyktes: %1$s</string>
   <string name="download_started">Nedlasting startet</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Ingen tidsplaninformasjon</string>
   <string name="label_reordering">Ombestilling %1$s</string>
   <string name="library_action_filters_sort">Filtre og sortering</string>
+  <string name="vod_filter_sort_label">Sortering</string>
+  <string name="vod_filter_category_label">Kategori</string>
   <string name="library_action_hide_search">Skjul søk</string>
   <string name="library_browse_all">Bla gjennom alle</string>
   <string name="library_filter_empty">Ingen varer samsvarer med dette filteret.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d titler tilgjengelig i den gjeldende leverandøren</string>
   <string name="library_full_browse_title_movies">Bla gjennom hele filmbiblioteket</string>
   <string name="library_full_browse_title_series">Bla gjennom hele seriens bibliotek</string>
+  <string name="library_full_browse_category_movies">Alle filmer</string>
+  <string name="library_full_browse_category_series">Alle serier</string>
   <string name="library_lens_continue">Fortsett å se</string>
   <string name="library_lens_favorites">Lagrede favoritter</string>
   <string name="library_lens_fresh_movies">Nyeste filmer</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Spill · Sesong %1$d Ep %2$d</string>
   <string name="series_detail_resume">Fortsett · Sesong %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versjoner</string>
-  <string name="series_episodes">Episoder (%1$d)</string>
+  <string name="series_episodes">Episoder</string>
   <string name="series_episodes_empty">Det er ennå ingen episoder tilgjengelig for denne serien.</string>
   <string name="series_episodes_load_failed">Kunne ikke laste episodene for denne serien. Sjekk tilkoblingen og prøv igjen.</string>
   <string name="series_incorrect_pin">Feil PIN-kode</string>
@@ -460,9 +465,7 @@
   <string name="vod_version_audio">%1$s lyd</string>
   <string name="vod_version_subtitles">%1$s undertekster</string>
   <string name="vod_version_number">Versjon %1$d</string>
-  <string name="library_saved_items_count">%1$d varer</string>
   <string name="search_hint">Søk...</string>
   <string name="search_ready_title">Søk i biblioteket</string>
   <string name="search_results_title">%1$d resultater</string>
-  <string name="series_seasons">Årstider</string>
 </resources>

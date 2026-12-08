@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Pružatelj zahtijeva pažnju</string>
   <string name="dashboard_watch_live">Gledaj uživo</string>
   <string name="download_button_label">Preuzmi</string>
+  <string name="series_episode_download_cd">Preuzmi %1$s</string>
   <string name="download_error_no_url">Nije moguće odrediti URL streama za preuzimanje</string>
   <string name="download_failed">Preuzimanje nije uspjelo: %1$s</string>
   <string name="download_started">Preuzimanje je započelo</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Nema informacija o rasporedu</string>
   <string name="label_reordering">Promjena redoslijeda %1$s</string>
   <string name="library_action_filters_sort">Filtri i sortiranje</string>
+  <string name="vod_filter_sort_label">Sortiranje</string>
+  <string name="vod_filter_category_label">Kategorija</string>
   <string name="library_action_hide_search">Sakrij pretragu</string>
   <string name="library_browse_all">Pregledaj sve</string>
   <string name="library_filter_empty">Nijedna stavka ne odgovara ovom filtru.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d naslova dostupno kod trenutnog pružatelja</string>
   <string name="library_full_browse_title_movies">Pregledaj cijelu biblioteku filmova</string>
   <string name="library_full_browse_title_series">Pregledaj cijelu biblioteku serija</string>
+  <string name="library_full_browse_category_movies">Svi filmovi</string>
+  <string name="library_full_browse_category_series">Sve serije</string>
   <string name="library_lens_continue">Nastavi gledati</string>
   <string name="library_lens_favorites">Omiljeno</string>
   <string name="library_lens_fresh_movies">Najnoviji filmovi</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Reproduciraj · Sezona %1$d Ep %2$d</string>
   <string name="series_detail_resume">Nastavi · Sezona %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Verzije</string>
-  <string name="series_episodes">Epizode (%1$d)</string>
+  <string name="series_episodes">Epizode</string>
   <string name="series_episodes_empty">Za ovu seriju još nema dostupnih epizoda.</string>
   <string name="series_episodes_load_failed">Učitavanje epizoda ove serije nije uspjelo. Provjerite vezu i pokušajte ponovno.</string>
   <string name="series_incorrect_pin">Netočan PIN</string>
@@ -449,9 +454,7 @@
   <string name="vod_version_audio">Zvuk na jeziku %1$s</string>
   <string name="vod_version_subtitles">Titlovi na jeziku %1$s</string>
   <string name="vod_version_number">Verzija %1$d</string>
-  <string name="library_saved_items_count">%1$d stavki</string>
   <string name="search_hint">Pretraži...</string>
   <string name="search_ready_title">Pretražite biblioteku</string>
   <string name="search_results_title">%1$d rezultata</string>
-  <string name="series_seasons">Sezone</string>
 </resources>

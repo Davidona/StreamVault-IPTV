@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter-Chips -->
+  <string name="library_chip_all">Alle</string>
+  <string name="library_chip_favorites">Favoriten</string>
+  <string name="library_chip_resume">Fortsetzen</string>
+  <string name="library_chip_unwatched">Nicht angesehen</string>
+  <string name="library_chip_recent">Neu</string>
+  <string name="library_chip_updated">Aktualisiert</string>
+  <string name="library_chip_top_rated">Bestbewertet</string>
+
+  <!-- Sortier-Chips -->
+  <string name="library_chip_sort_library_order">Bibliotheksordnung</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Neueste</string>
+  <string name="library_chip_sort_recently_updated">Kürzlich aktualisiert</string>
+  <string name="library_chip_sort_updated_short">Aktualisiert</string>
+  <string name="library_chip_sort_rating">Bewertung</string>
+  <string name="library_chip_sort_recent_activity">Letzte Aktivität</string>
 
   <!-- Anzahlen unter den Kacheln und in gespeicherten Bereichen -->
   <plurals name="library_count_saved_items">
     <item quantity="one">%d gespeichertes Element</item>
     <item quantity="other">%d gespeicherte Elemente</item>
   </plurals>
+
+  <!-- Meldungen zu Filmen, Serien und Gruppenverwaltung -->
+  <string name="series_detail_error_load_failed">Seriendetails konnten nicht geladen werden</string>
 
   <!-- Meldungen und Bezeichnungen der gespeicherten Bibliothek -->
 </resources>

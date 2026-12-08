@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Vše</string>
+  <string name="library_chip_favorites">Oblíbené</string>
+  <string name="library_chip_resume">Pokračovat</string>
+  <string name="library_chip_unwatched">Nezhlédnuté</string>
+  <string name="library_chip_recent">Nedávné</string>
+  <string name="library_chip_updated">Aktualizované</string>
+  <string name="library_chip_top_rated">Nejlépe hodnocené</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Pořadí knihovny</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Nejnovější</string>
+  <string name="library_chip_sort_recently_updated">Nedávno aktualizováno</string>
+  <string name="library_chip_sort_updated_short">Aktualizováno</string>
+  <string name="library_chip_sort_rating">Hodnocení</string>
+  <string name="library_chip_sort_recent_activity">Nedávná aktivita</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
@@ -8,6 +25,9 @@
     <item quantity="many">%d uložené položky</item>
     <item quantity="other">%d uložených položek</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Podrobnosti o seriálu se nepodařilo načíst</string>
 
   <!-- Saved library messages and labels -->
 </resources>

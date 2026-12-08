@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">سرویس‌دهنده نیاز به توجه دارد</string>
   <string name="dashboard_watch_live">تماشای زنده</string>
   <string name="download_button_label">دانلود</string>
+  <string name="series_episode_download_cd">دانلود %1$s</string>
   <string name="download_error_no_url">نشانی پخش برای دانلود پیدا نشد</string>
   <string name="download_failed">دانلود ناموفق بود: %1$s</string>
   <string name="download_started">دانلود آغاز شد</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">اطلاعات برنامه در دسترس نیست</string>
   <string name="label_reordering">در حال مرتب‌سازی %1$s</string>
   <string name="library_action_filters_sort">فیلترها و مرتب‌سازی</string>
+  <string name="vod_filter_sort_label">مرتب‌سازی</string>
+  <string name="vod_filter_category_label">دسته‌بندی</string>
   <string name="library_action_hide_search">پنهان کردن جست‌وجو</string>
   <string name="library_browse_all">مرور همه</string>
   <string name="library_filter_empty">هیچ موردی با این فیلتر مطابقت ندارد.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d عنوان در سرویس‌دهنده فعلی موجود است</string>
   <string name="library_full_browse_title_movies">مرور کل کتابخانه فیلم</string>
   <string name="library_full_browse_title_series">مرور کل کتابخانه سریال</string>
+  <string name="library_full_browse_category_movies">همه فیلم‌ها</string>
+  <string name="library_full_browse_category_series">همه سریال‌ها</string>
   <string name="library_lens_continue">ادامه تماشا</string>
   <string name="library_lens_favorites">موارد دلخواه ذخیره‌شده</string>
   <string name="library_lens_fresh_movies">جدیدترین فیلم‌ها</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">پخش · فصل %1$d قسمت %2$d</string>
   <string name="series_detail_resume">ادامه · فصل %1$d قسمت %2$d · %3$s</string>
   <string name="series_detail_versions">نسخه‌ها</string>
-  <string name="series_episodes">قسمت‌ها (%1$d)</string>
+  <string name="series_episodes">قسمت‌ها</string>
   <string name="series_episodes_empty">هنوز قسمتی برای این مجموعه در دسترس نیست.</string>
   <string name="series_episodes_load_failed">بارگذاری قسمت‌های این مجموعه ناموفق بود. اتصال خود را بررسی و دوباره تلاش کنید.</string>
   <string name="series_incorrect_pin">PIN نادرست</string>
@@ -446,9 +451,7 @@
   <string name="vod_version_audio">صدای %1$s</string>
   <string name="vod_version_subtitles">زیرنویس %1$s</string>
   <string name="vod_version_number">نسخهٔ %1$d</string>
-  <string name="library_saved_items_count">%1$d مورد</string>
   <string name="search_hint">جست‌وجو...</string>
   <string name="search_ready_title">جست‌وجو در کتابخانه</string>
   <string name="search_results_title">%1$d نتیجه</string>
-  <string name="series_seasons">فصل‌ها</string>
 </resources>

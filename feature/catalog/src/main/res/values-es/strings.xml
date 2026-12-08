@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">El proveedor necesita atención</string>
   <string name="dashboard_watch_live">Ver en vivo</string>
   <string name="download_button_label">Descargar</string>
+  <string name="series_episode_download_cd">Descargar %1$s</string>
   <string name="download_error_no_url">No se pudo resolver la URL de transmisión para la descarga</string>
   <string name="download_failed">Error de descarga: %1$s</string>
   <string name="download_started">Descarga iniciada</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Sin información de programación</string>
   <string name="label_reordering">Reordenando %1$s</string>
   <string name="library_action_filters_sort">Filtrar y ordenar</string>
+  <string name="vod_filter_sort_label">Ordenar</string>
+  <string name="vod_filter_category_label">Categoría</string>
   <string name="library_action_hide_search">Ocultar búsqueda</string>
   <string name="library_browse_all">Explorar todo</string>
   <string name="library_filter_empty">Ningún artículo coincide con este filtro.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d títulos disponibles en el proveedor actual</string>
   <string name="library_full_browse_title_movies">Explorar la biblioteca de películas completa</string>
   <string name="library_full_browse_title_series">Explorar la biblioteca de series completa</string>
+  <string name="library_full_browse_category_movies">Todas las películas</string>
+  <string name="library_full_browse_category_series">Todas las series</string>
   <string name="library_lens_continue">Continuar viendo</string>
   <string name="library_lens_favorites">Favoritos guardados</string>
   <string name="library_lens_fresh_movies">Películas más recientes</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Reproducir · Temporada %1$d Ep %2$d</string>
   <string name="series_detail_resume">Continuar · Temporada %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versiones</string>
-  <string name="series_episodes">Episodios (%1$d)</string>
+  <string name="series_episodes">Episodios</string>
   <string name="series_episodes_empty">Aún no hay episodios disponibles para esta serie.</string>
   <string name="series_episodes_load_failed">No se pudieron cargar los episodios de esta serie. Comprueba tu conexión e inténtalo de nuevo.</string>
   <string name="series_incorrect_pin">PIN incorrecto</string>
@@ -463,9 +468,7 @@
   <string name="vod_version_audio">Audio en %1$s</string>
   <string name="vod_version_subtitles">Subtítulos en %1$s</string>
   <string name="vod_version_number">Versión %1$d</string>
-  <string name="library_saved_items_count">%1$d elementos</string>
   <string name="search_hint">Buscar...</string>
   <string name="search_ready_title">buscar en la biblioteca</string>
   <string name="search_results_title">%1$d resultados</string>
-  <string name="series_seasons">Estaciones</string>
 </resources>

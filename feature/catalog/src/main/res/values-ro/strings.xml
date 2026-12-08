@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Furnizorul are nevoie de atenție</string>
   <string name="dashboard_watch_live">Urmărește în direct</string>
   <string name="download_button_label">Descărcați</string>
+  <string name="series_episode_download_cd">Descarcă %1$s</string>
   <string name="download_error_no_url">Nu s-a putut rezolva URL-ul fluxului pentru descărcare</string>
   <string name="download_failed">Descărcare eșuată: %1$s</string>
   <string name="download_started">Descărcare pornită</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Fără informații despre program</string>
   <string name="label_reordering">Recomandând %1$s</string>
   <string name="library_action_filters_sort">Filtre și Sortare</string>
+  <string name="vod_filter_sort_label">Sortare</string>
+  <string name="vod_filter_category_label">Categorie</string>
   <string name="library_action_hide_search">Ascunde căutarea</string>
   <string name="library_browse_all">Răsfoiți toate</string>
   <string name="library_filter_empty">Niciun articol nu se potrivește cu acest filtru.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d titluri disponibile în furnizorul actual</string>
   <string name="library_full_browse_title_movies">Răsfoiți biblioteca completă de filme</string>
   <string name="library_full_browse_title_series">Răsfoiți biblioteca completă a seriei</string>
+  <string name="library_full_browse_category_movies">Toate filmele</string>
+  <string name="library_full_browse_category_series">Toate serialele</string>
   <string name="library_lens_continue">Continuați vizionarea</string>
   <string name="library_lens_favorites">Favorite salvate</string>
   <string name="library_lens_fresh_movies">Cele mai noi filme</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Redă · Sezon %1$d Ep %2$d</string>
   <string name="series_detail_resume">Continuă · Sezon %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versiuni</string>
-  <string name="series_episodes">Episoade (%1$d)</string>
+  <string name="series_episodes">Episoade</string>
   <string name="series_episodes_empty">Nu există încă episoade disponibile pentru acest serial.</string>
   <string name="series_episodes_load_failed">Nu s-au încărcat episoadele acestui serial. Vă rugăm să vă verificați conexiunea și să încercați din nou.</string>
   <string name="series_incorrect_pin">PIN incorect</string>
@@ -463,9 +468,7 @@
   <string name="vod_version_audio">Audio în %1$s</string>
   <string name="vod_version_subtitles">Subtitrări în %1$s</string>
   <string name="vod_version_number">Versiunea %1$d</string>
-  <string name="library_saved_items_count">%1$d articole</string>
   <string name="search_hint">Cauta...</string>
   <string name="search_ready_title">Caută în bibliotecă</string>
   <string name="search_results_title">%1$d rezultate</string>
-  <string name="series_seasons">anotimpuri</string>
 </resources>

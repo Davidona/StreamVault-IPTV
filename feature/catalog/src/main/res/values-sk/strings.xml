@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Poskytovateľ vyžaduje pozornosť</string>
   <string name="dashboard_watch_live">Sledovať naživo</string>
   <string name="download_button_label">Stiahnuť</string>
+  <string name="series_episode_download_cd">Stiahnuť %1$s</string>
   <string name="download_error_no_url">Nepodarilo sa získať URL streamu na stiahnutie</string>
   <string name="download_failed">Sťahovanie zlyhalo: %1$s</string>
   <string name="download_started">Sťahovanie začalo</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Žiadne informácie o programe</string>
   <string name="label_reordering">Zmena poradia %1$s</string>
   <string name="library_action_filters_sort">Filtre a zoradenie</string>
+  <string name="vod_filter_sort_label">Zoradenie</string>
+  <string name="vod_filter_category_label">Kategória</string>
   <string name="library_action_hide_search">Skryť vyhľadávanie</string>
   <string name="library_browse_all">Prehľadať všetko</string>
   <string name="library_filter_empty">Tomuto filtru nezodpovedajú žiadne položky.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">V aktuálnom poskytovateľovi je k dispozícii %1$d titulov</string>
   <string name="library_full_browse_title_movies">Prehľadať celú knižnicu filmov</string>
   <string name="library_full_browse_title_series">Prehľadať celú knižnicu seriálov</string>
+  <string name="library_full_browse_category_movies">Všetky filmy</string>
+  <string name="library_full_browse_category_series">Všetky seriály</string>
   <string name="library_lens_continue">Pokračovať v sledovaní</string>
   <string name="library_lens_favorites">Uložené obľúbené</string>
   <string name="library_lens_fresh_movies">Najnovšie filmy</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Prehrať · Séria %1$d Ep %2$d</string>
   <string name="series_detail_resume">Pokračovať · Séria %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Verzie</string>
-  <string name="series_episodes">Epizódy (%1$d)</string>
+  <string name="series_episodes">Epizódy</string>
   <string name="series_episodes_empty">Pre tento seriál zatiaľ nie sú k dispozícii žiadne epizódy.</string>
   <string name="series_episodes_load_failed">Nepodarilo sa načítať epizódy tohto seriálu. Skontrolujte pripojenie a skúste to znova.</string>
   <string name="series_incorrect_pin">Nesprávny PIN</string>
@@ -452,9 +457,7 @@
   <string name="vod_version_audio">Zvuk v jazyku %1$s</string>
   <string name="vod_version_subtitles">Titulky v jazyku %1$s</string>
   <string name="vod_version_number">Verzia %1$d</string>
-  <string name="library_saved_items_count">%1$d položiek</string>
   <string name="search_hint">Hľadať...</string>
   <string name="search_ready_title">Prehľadajte knižnicu</string>
   <string name="search_results_title">%1$d výsledkov</string>
-  <string name="series_seasons">Série</string>
 </resources>

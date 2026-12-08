@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Toate</string>
+  <string name="library_chip_favorites">Favorite</string>
+  <string name="library_chip_resume">Reluare</string>
+  <string name="library_chip_unwatched">Nevizionate</string>
+  <string name="library_chip_recent">Recente</string>
+  <string name="library_chip_updated">Actualizate</string>
+  <string name="library_chip_top_rated">Cele mai apreciate</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Ordinea bibliotecii</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Cele mai noi</string>
+  <string name="library_chip_sort_recently_updated">Actualizate recent</string>
+  <string name="library_chip_sort_updated_short">Actualizate</string>
+  <string name="library_chip_sort_rating">Evaluare</string>
+  <string name="library_chip_sort_recent_activity">Activitate recentă</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
@@ -7,6 +24,9 @@
     <item quantity="few">%d elemente salvate</item>
     <item quantity="other">%d de elemente salvate</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Detaliile serialului nu au putut fi încărcate</string>
 
   <!-- Saved library messages and labels -->
 </resources>

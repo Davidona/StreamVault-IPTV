@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">供應商需要注意</string>
   <string name="dashboard_watch_live">觀看直播</string>
   <string name="download_button_label">下載</string>
+  <string name="series_episode_download_cd">下載 %1$s</string>
   <string name="download_error_no_url">無法解析用於下載的串流 URL</string>
   <string name="download_failed">下載失敗：%1$s</string>
   <string name="download_started">已開始下載</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">沒有節目表資訊</string>
   <string name="label_reordering">正在重新排序 %1$s</string>
   <string name="library_action_filters_sort">篩選與排序</string>
+  <string name="vod_filter_sort_label">排序</string>
+  <string name="vod_filter_category_label">類別</string>
   <string name="library_action_hide_search">隱藏搜尋</string>
   <string name="library_browse_all">瀏覽全部</string>
   <string name="library_filter_empty">沒有符合此篩選條件的項目。</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">目前供應商提供 %1$d 個標題</string>
   <string name="library_full_browse_title_movies">瀏覽完整電影庫</string>
   <string name="library_full_browse_title_series">瀏覽完整影集庫</string>
+  <string name="library_full_browse_category_movies">全部電影</string>
+  <string name="library_full_browse_category_series">全部影集</string>
   <string name="library_lens_continue">繼續觀看</string>
   <string name="library_lens_favorites">已儲存的收藏</string>
   <string name="library_lens_fresh_movies">最新電影</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">播放 · 第 %1$d 季 第 %2$d 集</string>
   <string name="series_detail_resume">繼續 · 第 %1$d 季 第 %2$d 集 · %3$s</string>
   <string name="series_detail_versions">版本</string>
-  <string name="series_episodes">集數 (%1$d)</string>
+  <string name="series_episodes">集數</string>
   <string name="series_episodes_empty">此劇尚無可播放的集數。</string>
   <string name="series_episodes_load_failed">無法載入此劇的集數。請檢查您的網路連線並再試一次。</string>
   <string name="series_incorrect_pin">PIN 碼錯誤</string>
@@ -443,9 +448,7 @@
   <string name="vod_version_audio">%1$s音軌</string>
   <string name="vod_version_subtitles">%1$s字幕</string>
   <string name="vod_version_number">版本 %1$d</string>
-  <string name="library_saved_items_count">%1$d 個項目</string>
   <string name="search_hint">搜尋...</string>
   <string name="search_ready_title">搜尋媒體庫</string>
   <string name="search_results_title">%1$d 個結果</string>
-  <string name="series_seasons">季</string>
 </resources>

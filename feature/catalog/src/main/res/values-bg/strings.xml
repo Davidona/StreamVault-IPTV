@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Доставчикът изисква внимание</string>
   <string name="dashboard_watch_live">Гледай на живо</string>
   <string name="download_button_label">Изтегли</string>
+  <string name="series_episode_download_cd">Изтегляне на %1$s</string>
   <string name="download_error_no_url">URL адресът на потока за изтегляне не можа да бъде намерен</string>
   <string name="download_failed">Изтеглянето се провали: %1$s</string>
   <string name="download_started">Изтеглянето започна</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Няма информация за програмата</string>
   <string name="label_reordering">Пренареждане на %1$s</string>
   <string name="library_action_filters_sort">Филтри &amp; сортиране</string>
+  <string name="vod_filter_sort_label">Сортиране</string>
+  <string name="vod_filter_category_label">Категория</string>
   <string name="library_action_hide_search">Скрий търсенето</string>
   <string name="library_browse_all">Разгледай всичко</string>
   <string name="library_filter_empty">Няма елементи, отговарящи на този филтър.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d заглавия, налични при текущия доставчик</string>
   <string name="library_full_browse_title_movies">Разгледай цялата филмова библиотека</string>
   <string name="library_full_browse_title_series">Разгледай цялата библиотека със сериали</string>
+  <string name="library_full_browse_category_movies">Всички филми</string>
+  <string name="library_full_browse_category_series">Всички сериали</string>
   <string name="library_lens_continue">Продължи гледането</string>
   <string name="library_lens_favorites">Запазени любими</string>
   <string name="library_lens_fresh_movies">Най-нови филми</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Пусни · Сезон %1$d Еп %2$d</string>
   <string name="series_detail_resume">Продължи · Сезон %1$d Еп %2$d · %3$s</string>
   <string name="series_detail_versions">Версии</string>
-  <string name="series_episodes">Епизоди (%1$d)</string>
+  <string name="series_episodes">Епизоди</string>
   <string name="series_episodes_empty">Все още няма налични епизоди за този сериал.</string>
   <string name="series_episodes_load_failed">Епизодите на този сериал не можаха да се заредят. Проверете връзката си и опитайте отново.</string>
   <string name="series_incorrect_pin">Неправилен PIN</string>
@@ -446,9 +451,7 @@
   <string name="vod_version_audio">Аудио на %1$s</string>
   <string name="vod_version_subtitles">Субтитри на %1$s</string>
   <string name="vod_version_number">Версия %1$d</string>
-  <string name="library_saved_items_count">%1$d елемента</string>
   <string name="search_hint">Търсене...</string>
   <string name="search_ready_title">Търсете в библиотеката</string>
   <string name="search_results_title">%1$d резултата</string>
-  <string name="series_seasons">Сезони</string>
 </resources>

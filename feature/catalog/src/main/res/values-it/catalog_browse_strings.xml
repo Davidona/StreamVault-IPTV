@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Chip dei filtri -->
+  <string name="library_chip_all">Tutti</string>
+  <string name="library_chip_favorites">Preferiti</string>
+  <string name="library_chip_resume">Riprendi</string>
+  <string name="library_chip_unwatched">Non visti</string>
+  <string name="library_chip_recent">Recenti</string>
+  <string name="library_chip_updated">Aggiornati</string>
+  <string name="library_chip_top_rated">Più votati</string>
+
+  <!-- Chip di ordinamento -->
+  <string name="library_chip_sort_library_order">Ordine libreria</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Più recenti</string>
+  <string name="library_chip_sort_recently_updated">Aggiornati di recente</string>
+  <string name="library_chip_sort_updated_short">Aggiornati</string>
+  <string name="library_chip_sort_rating">Valutazione</string>
+  <string name="library_chip_sort_recent_activity">Attività recente</string>
 
   <!-- Conteggi sotto i riquadri iniziali e nelle sezioni salvate -->
   <plurals name="library_count_saved_items">
     <item quantity="one">%d elemento salvato</item>
     <item quantity="other">%d elementi salvati</item>
   </plurals>
+
+  <!-- Messaggi su film, serie e gestione dei gruppi -->
+  <string name="series_detail_error_load_failed">Impossibile caricare i dettagli della serie</string>
 
   <!-- Messaggi ed etichette della libreria salvata -->
 </resources>

@@ -1,9 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="library_chip_all">सभी</string>
+  <string name="library_chip_favorites">पसंदीदा</string>
+  <string name="library_chip_resume">फिर से शुरू करें</string>
+  <string name="library_chip_unwatched">नहीं देखा गया</string>
+  <string name="library_chip_recent">हाल के</string>
+  <string name="library_chip_updated">अपडेट किए गए</string>
+  <string name="library_chip_top_rated">टॉप रेटेड</string>
+
+  <string name="library_chip_sort_library_order">लाइब्रेरी क्रम</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">नवीनतम</string>
+  <string name="library_chip_sort_recently_updated">हाल ही में अपडेट</string>
+  <string name="library_chip_sort_updated_short">अपडेट किए गए</string>
+  <string name="library_chip_sort_rating">रेटिंग</string>
+  <string name="library_chip_sort_recent_activity">हाल की गतिविधि</string>
 
   <plurals name="library_count_saved_items">
     <item quantity="one">%d सहेजा गया आइटम</item>
     <item quantity="other">%d सहेजे गए आइटम</item>
   </plurals>
+
+  <string name="series_detail_error_load_failed">सीरीज़ का विवरण लोड नहीं हो सका</string>
 
 </resources>

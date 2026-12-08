@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Ο πάροχος χρειάζεται προσοχή</string>
   <string name="dashboard_watch_live">Παρακολούθηση ζωντανά</string>
   <string name="download_button_label">Λήψη</string>
+  <string name="series_episode_download_cd">Λήψη του %1$s</string>
   <string name="download_error_no_url">Δεν ήταν δυνατή η ανάκτηση του URL ροής για λήψη</string>
   <string name="download_failed">Η λήψη απέτυχε: %1$s</string>
   <string name="download_started">Η λήψη ξεκίνησε</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Δεν υπάρχουν πληροφορίες προγράμματος</string>
   <string name="label_reordering">Αλλαγή σειράς %1$s</string>
   <string name="library_action_filters_sort">Φίλτρα &amp; Ταξινόμηση</string>
+  <string name="vod_filter_sort_label">Ταξινόμηση</string>
+  <string name="vod_filter_category_label">Κατηγορία</string>
   <string name="library_action_hide_search">Απόκρυψη αναζήτησης</string>
   <string name="library_browse_all">Περιήγηση σε όλα</string>
   <string name="library_filter_empty">Κανένα στοιχείο δεν ταιριάζει με αυτό το φίλτρο.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">Διαθέσιμοι %1$d τίτλοι στον τρέχοντα πάροχο</string>
   <string name="library_full_browse_title_movies">Περιήγηση σε όλη τη βιβλιοθήκη ταινιών</string>
   <string name="library_full_browse_title_series">Περιήγηση στην πλήρη βιβλιοθήκη σειρών</string>
+  <string name="library_full_browse_category_movies">Όλες οι ταινίες</string>
+  <string name="library_full_browse_category_series">Όλες οι σειρές</string>
   <string name="library_lens_continue">Συνέχεια προβολής</string>
   <string name="library_lens_favorites">Αποθηκευμένα Αγαπημένα</string>
   <string name="library_lens_fresh_movies">Νεότερες ταινίες</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Αναπαραγωγή · Σεζόν %1$d Επ. %2$d</string>
   <string name="series_detail_resume">Συνέχεια · Σεζόν %1$d Επ. %2$d · %3$s</string>
   <string name="series_detail_versions">Εκδόσεις</string>
-  <string name="series_episodes">Επεισόδια (%1$d)</string>
+  <string name="series_episodes">Επεισόδια</string>
   <string name="series_episodes_empty">Δεν υπάρχουν ακόμη διαθέσιμα επεισόδια για αυτή τη σειρά.</string>
   <string name="series_episodes_load_failed">Αποτυχία φόρτωσης των επεισοδίων αυτής της σειράς. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
   <string name="series_incorrect_pin">Λανθασμένο PIN</string>
@@ -460,9 +465,7 @@
   <string name="vod_version_audio">Ήχος στα %1$s</string>
   <string name="vod_version_subtitles">Υπότιτλοι στα %1$s</string>
   <string name="vod_version_number">Έκδοση %1$d</string>
-  <string name="library_saved_items_count">%1$d στοιχεία</string>
   <string name="search_hint">Αναζήτηση...</string>
   <string name="search_ready_title">Αναζήτηση στη βιβλιοθήκη</string>
   <string name="search_results_title">%1$d αποτελέσματα</string>
-  <string name="series_seasons">Σεζόν</string>
 </resources>

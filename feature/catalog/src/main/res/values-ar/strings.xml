@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">مزوّد يحتاج إلى مراجعة</string>
   <string name="dashboard_watch_live">مشاهدة البث المباشر</string>
   <string name="download_button_label">تنزيل</string>
+  <string name="series_episode_download_cd">تنزيل %1$s</string>
   <string name="download_error_no_url">تعذّر استخراج رابط البث للتنزيل</string>
   <string name="download_failed">فشل التنزيل: %1$s</string>
   <string name="download_started">بدأ التنزيل</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">لا توجد معلومات عن الجدول</string>
   <string name="label_reordering">إعادة ترتيب %1$s</string>
   <string name="library_action_filters_sort">الفلاتر والترتيب</string>
+  <string name="vod_filter_sort_label">ترتيب</string>
+  <string name="vod_filter_category_label">الفئة</string>
   <string name="library_action_hide_search">إخفاء البحث</string>
   <string name="library_browse_all">تصفح الكل</string>
   <string name="library_filter_empty">لا توجد عناصر تطابق هذا الفلتر.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d عنوانًا متاحًا لدى المزوّد الحالي</string>
   <string name="library_full_browse_title_movies">تصفّح مكتبة الأفلام الكاملة</string>
   <string name="library_full_browse_title_series">تصفح مكتبة المسلسلات الكاملة</string>
+  <string name="library_full_browse_category_movies">كل الأفلام</string>
+  <string name="library_full_browse_category_series">كل المسلسلات</string>
   <string name="library_lens_continue">متابعة المشاهدة</string>
   <string name="library_lens_favorites">المفضلة المحفوظة</string>
   <string name="library_lens_fresh_movies">أحدث الأفلام</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">تشغيل · الموسم %1$d الحلقة %2$d</string>
   <string name="series_detail_resume">استئناف · الموسم %1$d الحلقة %2$d · %3$s</string>
   <string name="series_detail_versions">النسخ</string>
-  <string name="series_episodes">الحلقات (%1$d)</string>
+  <string name="series_episodes">الحلقات</string>
   <string name="series_episodes_empty">لا توجد حلقات متاحة لهذا المسلسل بعد.</string>
   <string name="series_episodes_load_failed">فشل تحميل حلقات هذا المسلسل. يُرجى التحقق من الاتصال والمحاولة مرة أخرى.</string>
   <string name="series_incorrect_pin">رمز PIN غير صحيح</string>
@@ -472,9 +477,7 @@
   <string name="vod_version_audio">صوت %1$s</string>
   <string name="vod_version_subtitles">ترجمة %1$s</string>
   <string name="vod_version_number">النسخة %1$d</string>
-  <string name="library_saved_items_count">%1$d عناصر</string>
   <string name="search_hint">بحث...</string>
   <string name="search_ready_title">ابحث في المكتبة</string>
   <string name="search_results_title">%1$d نتيجة</string>
-  <string name="series_seasons">المواسم</string>
 </resources>

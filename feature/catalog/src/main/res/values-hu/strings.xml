@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">A szolgáltató figyelmet igényel</string>
   <string name="dashboard_watch_live">Nézd élőben</string>
   <string name="download_button_label">Letöltés</string>
+  <string name="series_episode_download_cd">%1$s letöltése</string>
   <string name="download_error_no_url">A letöltéshez nem sikerült feloldani a stream URL-t</string>
   <string name="download_failed">A letöltés sikertelen: %1$s</string>
   <string name="download_started">A letöltés elindult</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Nincs műsorinformáció</string>
   <string name="label_reordering">%1$s átrendezése</string>
   <string name="library_action_filters_sort">Szűrők és rendezés</string>
+  <string name="vod_filter_sort_label">Rendezés</string>
+  <string name="vod_filter_category_label">Kategória</string>
   <string name="library_action_hide_search">Keresés elrejtése</string>
   <string name="library_browse_all">Összes böngészése</string>
   <string name="library_filter_empty">Egyetlen elem sem felel meg ennek a szűrőnek.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">A jelenlegi szolgáltatóban %1$d cím érhető el</string>
   <string name="library_full_browse_title_movies">Teljes filmkönyvtár böngészése</string>
   <string name="library_full_browse_title_series">Teljes sorozatkönyvtár böngészése</string>
+  <string name="library_full_browse_category_movies">Összes film</string>
+  <string name="library_full_browse_category_series">Összes sorozat</string>
   <string name="library_lens_continue">Folytassa a nézést</string>
   <string name="library_lens_favorites">Mentett kedvencek</string>
   <string name="library_lens_fresh_movies">Legújabb filmek</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Lejátszás · %1$d. évad %2$d. ep</string>
   <string name="series_detail_resume">Folytatás · %1$d. évad %2$d. ep · %3$s</string>
   <string name="series_detail_versions">Verziók</string>
-  <string name="series_episodes">Epizódok (%1$d)</string>
+  <string name="series_episodes">Epizódok</string>
   <string name="series_episodes_empty">Ehhez a sorozathoz még nem érhetők el epizódok.</string>
   <string name="series_episodes_load_failed">Nem sikerült betölteni a sorozat epizódjait. Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
   <string name="series_incorrect_pin">Hibás PIN</string>
@@ -460,9 +465,7 @@
   <string name="vod_version_audio">%1$s hang</string>
   <string name="vod_version_subtitles">%1$s felirat</string>
   <string name="vod_version_number">%1$d. verzió</string>
-  <string name="library_saved_items_count">%1$d elem</string>
   <string name="search_hint">Keresés...</string>
   <string name="search_ready_title">Keressen a könyvtárban</string>
   <string name="search_results_title">%1$d eredmények</string>
-  <string name="series_seasons">Évszakok</string>
 </resources>

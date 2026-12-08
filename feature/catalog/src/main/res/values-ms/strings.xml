@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Penyedia Perlu Perhatian</string>
   <string name="dashboard_watch_live">Tonton Langsung</string>
   <string name="download_button_label">Muat Turun</string>
+  <string name="series_episode_download_cd">Muat turun %1$s</string>
   <string name="download_error_no_url">Tidak dapat menyelesaikan URL strim untuk muat turun</string>
   <string name="download_failed">Muat turun gagal: %1$s</string>
   <string name="download_started">Muat turun dimulakan</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Tiada maklumat jadual</string>
   <string name="label_reordering">Menyusun semula %1$s</string>
   <string name="library_action_filters_sort">Penapis &amp; Susunan</string>
+  <string name="vod_filter_sort_label">Susunan</string>
+  <string name="vod_filter_category_label">Kategori</string>
   <string name="library_action_hide_search">Sembunyikan Carian</string>
   <string name="library_browse_all">Layari Semua</string>
   <string name="library_filter_empty">Tiada item sepadan dengan penapis ini.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d tajuk tersedia dalam penyedia semasa</string>
   <string name="library_full_browse_title_movies">Layari Pustaka Filem Penuh</string>
   <string name="library_full_browse_title_series">Layari Pustaka Siri Penuh</string>
+  <string name="library_full_browse_category_movies">Semua Filem</string>
+  <string name="library_full_browse_category_series">Semua Siri</string>
   <string name="library_lens_continue">Sambung Tontonan</string>
   <string name="library_lens_favorites">Kegemaran Tersimpan</string>
   <string name="library_lens_fresh_movies">Filem Terbaharu</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Main · Musim %1$d Ep %2$d</string>
   <string name="series_detail_resume">Sambung · Musim %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versi</string>
-  <string name="series_episodes">Episod (%1$d)</string>
+  <string name="series_episodes">Episod</string>
   <string name="series_episodes_empty">Belum ada episod tersedia untuk siri ini.</string>
   <string name="series_episodes_load_failed">Gagal memuatkan episod siri ini. Sila periksa sambungan anda dan cuba lagi.</string>
   <string name="series_incorrect_pin">PIN salah</string>
@@ -446,9 +451,7 @@
   <string name="vod_version_audio">Audio %1$s</string>
   <string name="vod_version_subtitles">Sari kata %1$s</string>
   <string name="vod_version_number">Versi %1$d</string>
-  <string name="library_saved_items_count">%1$d item</string>
   <string name="search_hint">Cari...</string>
   <string name="search_ready_title">Cari dalam pustaka</string>
   <string name="search_results_title">%1$d keputusan</string>
-  <string name="series_seasons">Musim</string>
 </resources>

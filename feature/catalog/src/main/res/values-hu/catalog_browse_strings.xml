@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Összes</string>
+  <string name="library_chip_favorites">Kedvencek</string>
+  <string name="library_chip_resume">Folytatás</string>
+  <string name="library_chip_unwatched">Nem megtekintett</string>
+  <string name="library_chip_recent">Legutóbbi</string>
+  <string name="library_chip_updated">Frissítve</string>
+  <string name="library_chip_top_rated">Legjobbra értékelt</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Könyvtár sorrendje</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Legújabb</string>
+  <string name="library_chip_sort_recently_updated">Nemrég frissítve</string>
+  <string name="library_chip_sort_updated_short">Frissítve</string>
+  <string name="library_chip_sort_rating">Értékelés</string>
+  <string name="library_chip_sort_recent_activity">Legutóbbi aktivitás</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
     <item quantity="one">%d mentett elem</item>
     <item quantity="other">%d mentett elem</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">A sorozat részleteinek betöltése sikertelen</string>
 
   <!-- Saved library messages and labels -->
 </resources>

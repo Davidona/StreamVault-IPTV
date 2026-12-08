@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Провайдер требует внимания</string>
   <string name="dashboard_watch_live">Смотреть в прямом эфире</string>
   <string name="download_button_label">Скачать</string>
+  <string name="series_episode_download_cd">Скачать %1$s</string>
   <string name="download_error_no_url">Не удалось определить URL потока для загрузки</string>
   <string name="download_failed">Ошибка загрузки: %1$s</string>
   <string name="download_started">Загрузка начата</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Нет информации о расписании</string>
   <string name="label_reordering">Изменение порядка %1$s</string>
   <string name="library_action_filters_sort">Фильтры и сортировка</string>
+  <string name="vod_filter_sort_label">Сортировка</string>
+  <string name="vod_filter_category_label">Категория</string>
   <string name="library_action_hide_search">Скрыть поиск</string>
   <string name="library_browse_all">Просмотреть всё</string>
   <string name="library_filter_empty">Нет элементов, соответствующих этому фильтру.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">Доступно %1$d названий у текущего провайдера</string>
   <string name="library_full_browse_title_movies">Просмотр полной библиотеки фильмов</string>
   <string name="library_full_browse_title_series">Просмотр полной библиотеки сериалов</string>
+  <string name="library_full_browse_category_movies">Все фильмы</string>
+  <string name="library_full_browse_category_series">Все сериалы</string>
   <string name="library_lens_continue">Продолжить просмотр</string>
   <string name="library_lens_favorites">Сохранённые избранные</string>
   <string name="library_lens_fresh_movies">Новые фильмы</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Играть · Сезон %1$d Эп %2$d</string>
   <string name="series_detail_resume">Продолжить · Сезон %1$d Эп %2$d · %3$s</string>
   <string name="series_detail_versions">Версии</string>
-  <string name="series_episodes">Эпизоды (%1$d)</string>
+  <string name="series_episodes">Эпизоды</string>
   <string name="series_episodes_empty">Для этого сериала пока нет доступных эпизодов.</string>
   <string name="series_episodes_load_failed">Не удалось загрузить эпизоды этого сериала. Проверьте подключение и попробуйте снова.</string>
   <string name="series_incorrect_pin">Неверный PIN</string>
@@ -466,9 +471,7 @@
   <string name="vod_version_audio">Звук на языке %1$s</string>
   <string name="vod_version_subtitles">Субтитры на языке %1$s</string>
   <string name="vod_version_number">Версия %1$d</string>
-  <string name="library_saved_items_count">%1$d элементов</string>
   <string name="search_hint">Поиск...</string>
   <string name="search_ready_title">Поиск по библиотеке</string>
   <string name="search_results_title">%1$d результатов</string>
-  <string name="series_seasons">Сезоны</string>
 </resources>

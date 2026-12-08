@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Kailangan ng Atensyon ang Provider</string>
   <string name="dashboard_watch_live">Manood ng Live</string>
   <string name="download_button_label">I-download</string>
+  <string name="series_episode_download_cd">I-download ang %1$s</string>
   <string name="download_error_no_url">Hindi ma-resolve ang stream URL para sa download</string>
   <string name="download_failed">Nabigo ang download: %1$s</string>
   <string name="download_started">Nagsimula ang download</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Walang impormasyon ng schedule</string>
   <string name="label_reordering">Inaayos ang %1$s</string>
   <string name="library_action_filters_sort">Mga Filter at Pag-aayos</string>
+  <string name="vod_filter_sort_label">Pag-aayos</string>
+  <string name="vod_filter_category_label">Kategorya</string>
   <string name="library_action_hide_search">Itago ang Paghahanap</string>
   <string name="library_browse_all">I-browse Lahat</string>
   <string name="library_filter_empty">Walang item na tumutugma sa filter na ito.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d title ang available sa kasalukuyang provider</string>
   <string name="library_full_browse_title_movies">I-browse ang Buong Library ng Pelikula</string>
   <string name="library_full_browse_title_series">I-browse ang Buong Library ng Serye</string>
+  <string name="library_full_browse_category_movies">Lahat ng Pelikula</string>
+  <string name="library_full_browse_category_series">Lahat ng Serye</string>
   <string name="library_lens_continue">Ipagpatuloy ang Panonood</string>
   <string name="library_lens_favorites">Mga Naka-save na Paborito</string>
   <string name="library_lens_fresh_movies">Mga Pinakabagong Pelikula</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">I-play · Season %1$d Ep %2$d</string>
   <string name="series_detail_resume">Ipagpatuloy · Season %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Mga Bersyon</string>
-  <string name="series_episodes">Mga Episode (%1$d)</string>
+  <string name="series_episodes">Mga Episode</string>
   <string name="series_episodes_empty">Wala pang available na episode para sa seryeng ito.</string>
   <string name="series_episodes_load_failed">Nabigo ang pag-load ng mga episode ng seryeng ito. Mangyaring suriin ang koneksyon at subukan muli.</string>
   <string name="series_incorrect_pin">Maling PIN</string>
@@ -446,9 +451,7 @@
   <string name="vod_version_audio">Audio sa %1$s</string>
   <string name="vod_version_subtitles">Mga subtitle sa %1$s</string>
   <string name="vod_version_number">Bersyon %1$d</string>
-  <string name="library_saved_items_count">%1$d item</string>
   <string name="search_hint">Maghanap...</string>
   <string name="search_ready_title">Maghanap sa library</string>
   <string name="search_results_title">%1$d resulta</string>
-  <string name="series_seasons">Mga Season</string>
 </resources>

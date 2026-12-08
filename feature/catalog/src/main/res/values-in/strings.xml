@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Penyedia Perlu Perhatian</string>
   <string name="dashboard_watch_live">Tonton Langsung</string>
   <string name="download_button_label">Unduh</string>
+  <string name="series_episode_download_cd">Unduh %1$s</string>
   <string name="download_error_no_url">Tidak dapat menyelesaikan URL streaming untuk unduhan</string>
   <string name="download_failed">Unduhan gagal: %1$s</string>
   <string name="download_started">Unduhan dimulai</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Tidak ada informasi jadwal</string>
   <string name="label_reordering">Menyusun ulang %1$s</string>
   <string name="library_action_filters_sort">Filter &amp; Sortir</string>
+  <string name="vod_filter_sort_label">Urutkan</string>
+  <string name="vod_filter_category_label">Kategori</string>
   <string name="library_action_hide_search">Sembunyikan Pencarian</string>
   <string name="library_browse_all">Telusuri Semua</string>
   <string name="library_filter_empty">Tidak ada item yang cocok dengan filter ini.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d judul tersedia di penyedia saat ini</string>
   <string name="library_full_browse_title_movies">Telusuri Perpustakaan Film Lengkap</string>
   <string name="library_full_browse_title_series">Jelajahi Perpustakaan Seri Lengkap</string>
+  <string name="library_full_browse_category_movies">Semua Film</string>
+  <string name="library_full_browse_category_series">Semua Serial</string>
   <string name="library_lens_continue">Lanjutkan Menonton</string>
   <string name="library_lens_favorites">Favorit Tersimpan</string>
   <string name="library_lens_fresh_movies">Film Terbaru</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Putar · Musim %1$d Ep %2$d</string>
   <string name="series_detail_resume">Lanjutkan · Musim %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versi</string>
-  <string name="series_episodes">Episode (%1$d)</string>
+  <string name="series_episodes">Episode</string>
   <string name="series_episodes_empty">Belum ada episode yang tersedia untuk serial ini.</string>
   <string name="series_episodes_load_failed">Gagal memuat episode serial ini. Silakan periksa koneksi Anda dan coba lagi.</string>
   <string name="series_incorrect_pin">PIN salah</string>
@@ -457,9 +462,7 @@
   <string name="vod_version_audio">Audio %1$s</string>
   <string name="vod_version_subtitles">Takarir %1$s</string>
   <string name="vod_version_number">Versi %1$d</string>
-  <string name="library_saved_items_count">%1$d item</string>
   <string name="search_hint">Cari...</string>
   <string name="search_ready_title">Cari di perpustakaan</string>
   <string name="search_results_title">%1$d hasil</string>
-  <string name="series_seasons">Musim</string>
 </resources>

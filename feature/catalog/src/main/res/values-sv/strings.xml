@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Leverantören behöver uppmärksamhet</string>
   <string name="dashboard_watch_live">Se live</string>
   <string name="download_button_label">Ladda ner</string>
+  <string name="series_episode_download_cd">Ladda ner %1$s</string>
   <string name="download_error_no_url">Det gick inte att hämta stream-URL:en för nedladdning</string>
   <string name="download_failed">Nedladdning misslyckades: %1$s</string>
   <string name="download_started">Nedladdning startad</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Ingen schemainformation</string>
   <string name="label_reordering">Ombeställning %1$s</string>
   <string name="library_action_filters_sort">Filter &amp; Sortera</string>
+  <string name="vod_filter_sort_label">Sortera</string>
+  <string name="vod_filter_category_label">Kategori</string>
   <string name="library_action_hide_search">Dölj sökning</string>
   <string name="library_browse_all">Bläddra bland alla</string>
   <string name="library_filter_empty">Inga objekt matchar detta filter.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d titlar tillgängliga hos den aktuella leverantören</string>
   <string name="library_full_browse_title_movies">Bläddra i hela filmbiblioteket</string>
   <string name="library_full_browse_title_series">Bläddra i hela seriens bibliotek</string>
+  <string name="library_full_browse_category_movies">Alla filmer</string>
+  <string name="library_full_browse_category_series">Alla serier</string>
   <string name="library_lens_continue">Fortsätt titta</string>
   <string name="library_lens_favorites">Sparade favoriter</string>
   <string name="library_lens_fresh_movies">Nyaste filmerna</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Spela · Säsong %1$d Avs %2$d</string>
   <string name="series_detail_resume">Fortsätt · Säsong %1$d Avs %2$d · %3$s</string>
   <string name="series_detail_versions">Versioner</string>
-  <string name="series_episodes">Avsnitt (%1$d)</string>
+  <string name="series_episodes">Avsnitt</string>
   <string name="series_episodes_empty">Det finns inga avsnitt tillgängliga för den här serien ännu.</string>
   <string name="series_episodes_load_failed">Det gick inte att ladda avsnitten för den här serien. Kontrollera din anslutning och försök igen.</string>
   <string name="series_incorrect_pin">Felaktig PIN-kod</string>
@@ -460,9 +465,7 @@
   <string name="vod_version_audio">%1$s ljud</string>
   <string name="vod_version_subtitles">%1$s undertexter</string>
   <string name="vod_version_number">Version %1$d</string>
-  <string name="library_saved_items_count">%1$d objekt</string>
   <string name="search_hint">Sök...</string>
   <string name="search_ready_title">Sök i biblioteket</string>
   <string name="search_results_title">%1$d resultat</string>
-  <string name="series_seasons">Årstider</string>
 </resources>

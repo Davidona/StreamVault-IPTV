@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">Nhà cung cấp cần chú ý</string>
   <string name="dashboard_watch_live">Xem trực tiếp</string>
   <string name="download_button_label">Tải xuống</string>
+  <string name="series_episode_download_cd">Tải xuống %1$s</string>
   <string name="download_error_no_url">Không thể xác định URL luồng để tải xuống</string>
   <string name="download_failed">Tải xuống thất bại: %1$s</string>
   <string name="download_started">Đã bắt đầu tải xuống</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">Không có thông tin lịch</string>
   <string name="label_reordering">Đang sắp xếp lại %1$s</string>
   <string name="library_action_filters_sort">Bộ lọc &amp; Sắp xếp</string>
+  <string name="vod_filter_sort_label">Sắp xếp</string>
+  <string name="vod_filter_category_label">Danh mục</string>
   <string name="library_action_hide_search">Ẩn tìm kiếm</string>
   <string name="library_browse_all">Duyệt tất cả</string>
   <string name="library_filter_empty">Không có mục nào khớp với bộ lọc này.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">Có %1$d tựa trong nhà cung cấp hiện tại</string>
   <string name="library_full_browse_title_movies">Duyệt toàn bộ thư viện phim</string>
   <string name="library_full_browse_title_series">Duyệt toàn bộ thư viện series</string>
+  <string name="library_full_browse_category_movies">Tất cả phim</string>
+  <string name="library_full_browse_category_series">Tất cả phim bộ</string>
   <string name="library_lens_continue">Tiếp tục xem</string>
   <string name="library_lens_favorites">Mục yêu thích đã lưu</string>
   <string name="library_lens_fresh_movies">Phim mới nhất</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">Phát · Mùa %1$d Tập %2$d</string>
   <string name="series_detail_resume">Tiếp tục · Mùa %1$d Tập %2$d · %3$s</string>
   <string name="series_detail_versions">Phiên bản</string>
-  <string name="series_episodes">Các tập (%1$d)</string>
+  <string name="series_episodes">Các tập</string>
   <string name="series_episodes_empty">Chưa có tập nào khả dụng cho phim bộ này.</string>
   <string name="series_episodes_load_failed">Không tải được các tập của phim bộ này. Vui lòng kiểm tra kết nối và thử lại.</string>
   <string name="series_incorrect_pin">PIN không đúng</string>
@@ -457,9 +462,7 @@
   <string name="vod_version_audio">Âm thanh tiếng %1$s</string>
   <string name="vod_version_subtitles">Phụ đề tiếng %1$s</string>
   <string name="vod_version_number">Phiên bản %1$d</string>
-  <string name="library_saved_items_count">%1$d mục</string>
   <string name="search_hint">Tìm kiếm...</string>
   <string name="search_ready_title">Tìm kiếm thư viện</string>
   <string name="search_results_title">%1$d kết quả</string>
-  <string name="series_seasons">Mùa</string>
 </resources>

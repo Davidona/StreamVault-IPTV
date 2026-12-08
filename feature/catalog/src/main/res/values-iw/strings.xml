@@ -131,6 +131,7 @@
   <string name="dashboard_warning_title">ספק זקוק לתשומת לב</string>
   <string name="dashboard_watch_live">צפו בשידור חי</string>
   <string name="download_button_label">הורדה</string>
+  <string name="series_episode_download_cd">הורדת %1$s</string>
   <string name="download_error_no_url">לא ניתן לפענח כתובת זרם להורדה</string>
   <string name="download_failed">ההורדה נכשלה: %1$s</string>
   <string name="download_started">ההורדה החלה</string>
@@ -190,6 +191,8 @@
   <string name="label_no_schedule">אין מידע על לוח זמנים</string>
   <string name="label_reordering">מסדר מחדש %1$s</string>
   <string name="library_action_filters_sort">מסננים ומיון</string>
+  <string name="vod_filter_sort_label">מיון</string>
+  <string name="vod_filter_category_label">קטגוריה</string>
   <string name="library_action_hide_search">הסתר חיפוש</string>
   <string name="library_browse_all">עיין בהכל</string>
   <string name="library_filter_empty">אין פריטים שתואמים למסנן זה.</string>
@@ -197,6 +200,8 @@
   <string name="library_full_browse_subtitle">%1$d כותרים זמינים בספק הנוכחי</string>
   <string name="library_full_browse_title_movies">עיין בספריית הסרטים המלאה</string>
   <string name="library_full_browse_title_series">עיין בספריית הסדרה המלאה</string>
+  <string name="library_full_browse_category_movies">כל הסרטים</string>
+  <string name="library_full_browse_category_series">כל הסדרות</string>
   <string name="library_lens_continue">המשך לצפות</string>
   <string name="library_lens_favorites">מועדפים שמורים</string>
   <string name="library_lens_fresh_movies">הסרטים החדשים ביותר</string>
@@ -314,7 +319,7 @@
   <string name="series_detail_play_episode">נגן · עונה %1$d פרק %2$d</string>
   <string name="series_detail_resume">המשך · עונה %1$d פרק %2$d · %3$s</string>
   <string name="series_detail_versions">גרסאות</string>
-  <string name="series_episodes">פרקים (%1$d)</string>
+  <string name="series_episodes">פרקים</string>
   <string name="series_episodes_empty">עדיין אין פרקים זמינים לסדרה הזו.</string>
   <string name="series_episodes_load_failed">טעינת הפרקים של הסדרה הזו נכשלה. אנא בדוק את החיבור שלך ונסה שוב.</string>
   <string name="series_incorrect_pin">PIN שגוי</string>
@@ -463,9 +468,7 @@
   <string name="vod_version_audio">שמע ב%1$s</string>
   <string name="vod_version_subtitles">כתוביות ב%1$s</string>
   <string name="vod_version_number">גרסה %1$d</string>
-  <string name="library_saved_items_count">%1$d פריטים</string>
   <string name="search_hint">חפש...</string>
   <string name="search_ready_title">חפש בספרייה</string>
   <string name="search_results_title">%1$d תוצאות</string>
-  <string name="series_seasons">עונות</string>
 </resources>
