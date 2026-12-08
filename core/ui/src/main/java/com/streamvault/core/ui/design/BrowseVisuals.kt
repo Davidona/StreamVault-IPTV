@@ -266,6 +266,18 @@ fun rememberBrowseFadeBackdrop(): (edgeY: Float) -> Color {
     return remember(top, bottom) { { edgeY -> if (edgeY <= 0f) top else bottom } }
 }
 
+/**
+ * Edge colours for a list that scrolls over a hero image (detail pages): the hero's own top tint where content slides
+ * under the top edge, the page canvas at the bottom, which is opaque below the hero. The tint is 80% opaque, so the
+ * artwork shows through a little at the very top, as it does through the hero gradient.
+ */
+@Composable
+fun rememberHeroPageFadeBackdrop(): (edgeY: Float) -> Color {
+    val top = BrowseColors.HeroTop
+    val bottom = BrowseColors.Canvas
+    return remember(top, bottom) { { edgeY -> if (edgeY <= 0f) top else bottom } }
+}
+
 fun Modifier.browsePanel(shape: RoundedCornerShape = BrowseShapes.Panel): Modifier =
     clip(shape)
         .background(Brush.verticalGradient(listOf(BrowseColors.SurfaceElevated, BrowseColors.Surface)))

@@ -9,7 +9,8 @@ import com.streamvault.core.ui.design.MoreContentFadeHeight
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.enterOnActiveItem
 import com.streamvault.core.ui.design.exitToActiveRows
-import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
+import com.streamvault.core.ui.design.fadeToBackdropVertically
+import com.streamvault.core.ui.design.rememberHeroPageFadeBackdrop
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import android.content.ClipData
@@ -385,9 +386,11 @@ private fun SeriesDetailContent(
         ComfortZoneScrollOnFocus {
             // ComfortZoneScrollOnFocus keeps the focused row far from both edges, well clear of the 32dp fade, so
             // the fade is applied directly instead of through FocusSafeLazyColumn (whose spec would replace it).
+            // Painted strips, not the offscreen mask: the mask re-renders the whole page each frame (+6 ms GPU p50 on the TCL TV).
+            val fadeBackdropAt = rememberHeroPageFadeBackdrop()
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().fadeWhenMoreContentVertically(listState, MoreContentFadeHeight),
+                modifier = Modifier.fillMaxSize().fadeToBackdropVertically(listState, MoreContentFadeHeight, fadeBackdropAt),
                 contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
