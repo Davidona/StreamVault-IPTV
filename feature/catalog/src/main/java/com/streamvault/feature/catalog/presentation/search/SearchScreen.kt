@@ -5,6 +5,7 @@ package com.streamvault.feature.catalog.presentation.search
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.remember
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
@@ -52,7 +53,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -94,6 +97,7 @@ import com.streamvault.feature.catalog.api.CatalogScaffoldContent
 import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.core.ui.design.BrowseColors as AppColors
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.catalog.presentation.catalogMessageText
 import com.streamvault.core.ui.interaction.mouseClickable
@@ -535,7 +539,7 @@ data class SearchUiState(
     val filteredEmpty: Boolean get() = isEmpty && unfilteredTotal > 0
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun SearchScreen(
     initialQuery: String = "",
@@ -691,6 +695,10 @@ fun SearchScreen(
 
     val resultsFocusRequester = remember { FocusRequester() }
     val resultsListState = rememberLazyListState()
+    val tabsListState = rememberLazyListState()
+    val selectedTabFocus = remember { FocusRequester() }
+    val selectedTabTarget = ActiveRowTarget(selectedTabFocus, selectedTab.ordinal, tabsListState)
+    val resultsEndDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
     // A tab is a different page of the same search, so it opens at its top, title included, whatever the last tab was scrolled to.
     LaunchedEffect(selectedTab) { resultsListState.scrollToItem(0) }
     val hasResults = uiState.hasActiveProvider && uiState.queryLength >= 2 && !uiState.isLoading && !uiState.isEmpty
@@ -881,6 +889,8 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         SearchScopeTabs(
+                            listState = tabsListState,
+                            selectedTabFocus = selectedTabFocus,
                             modifier = Modifier
                                 .weight(1f)
                                 .onFocusChanged { tabsFocused = it.hasFocus },
@@ -900,8 +910,9 @@ fun SearchScreen(
                             )
                         }
                     }
-                    // Fades the rows at the edges they scroll under. The list is widened by the focus overflow and padded
-                    // back, so the offscreen layer of the fade does not clip the focus ring of a card at the left edge.
+                    // Fades the rows at the edges they scroll under with backdrop-coloured strips, not an offscreen mask
+                    // over the whole results pane (about 7 ms of TV GPU time on the Movies list in PR 5).
+                    val fadeBackdropAt = rememberBrowseFadeBackdrop()
                     FocusSafeLazyColumn(
                         state = resultsListState,
                         modifier = Modifier
@@ -909,6 +920,20 @@ fun SearchScreen(
                             .bleedHorizontally(FocusOverflowPadding)
                             .focusRequester(resultsFocusRequester)
                             .onFocusChanged { resultsFocused = it.hasFocus }
+                            .focusProperties {
+                                exit = { direction ->
+                                    when (direction) {
+                                        // Up from the top row goes to the selected tab, not to whatever is nearest.
+                                        FocusDirection.Up ->
+                                            if (selectedTabTarget.isComposed()) selectedTabFocus else FocusRequester.Default
+                                        // The results are the last row and the last column of the page: Down and the
+                                        // end side stay put instead of jumping to the recents or to Sort.
+                                        FocusDirection.Down -> FocusRequester.Cancel
+                                        resultsEndDirection -> FocusRequester.Cancel
+                                        else -> FocusRequester.Default
+                                    }
+                                }
+                            }
                             .focusGroup(),
                         verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
                         contentPadding = PaddingValues(
@@ -916,7 +941,8 @@ fun SearchScreen(
                             end = FocusOverflowPadding,
                             bottom = LocalAppSpacing.current.xs
                         ),
-                        fadeHeight = LocalAppSpacing.current.md
+                        fadeHeight = LocalAppSpacing.current.md,
+                        fadeBackdropAt = fadeBackdropAt
                     ) {
                         when {
                             !uiState.hasActiveProvider -> {
@@ -1537,14 +1563,14 @@ private fun SearchRecentRow(
 
 @Composable
 private fun SearchScopeTabs(
+    listState: LazyListState,
+    selectedTabFocus: FocusRequester,
     selectedTab: SearchTab,
     tabCounts: Map<SearchTab, Int>?,
     onTabSelected: (SearchTab) -> Unit,
     selectedStateLabel: String,
     modifier: Modifier = Modifier
 ) {
-    val listState = rememberLazyListState()
-    val selectedTabFocus = remember { FocusRequester() }
     FocusSafeLazyRow(
         state = listState,
         // Entering the tabs lands on the selected scope (focus landing rule).
