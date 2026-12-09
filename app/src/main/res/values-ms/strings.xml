@@ -365,30 +365,4 @@
     <string name="tv_input_setup_source_current">Semasa</string>
     <string name="tv_input_setup_done">Selesai</string>
     <string name="exit_press_back_again">Tekan kembali sekali lagi untuk keluar</string>
-
-
-    <string name="hidden_categories_dialog_title">Kategori tersembunyi</string>
-    <string name="hidden_categories_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
-    <string name="hidden_categories_dialog_unhide_all">Nyahsembunyi semua</string>
-    <string name="hidden_categories_dialog_close">Tutup</string>
-
-
-
-    <string name="category_options_set_default">Tetapkan sebagai Kumpulan Lalai</string>
-    <string name="category_options_unlock">Buka Kunci Kumpulan</string>
-    <string name="category_options_lock">Kunci Kumpulan</string>
-    <string name="category_options_delete">Padam Kumpulan</string>
-    <string name="category_options_hide">Sembunyikan Kategori</string>
-    <string name="category_options_hide_from_live_tv">Sembunyikan daripada TV Langsung</string>
-    <string name="category_options_clear_recent">Kosongkan Semua Terkini</string>
-    <string name="category_options_pin">Sematkan Kategori</string>
-    <string name="category_options_unpin">Nyahsemat Kategori</string>
-    <string name="m3u_organize_items">Susun Item M3U</string>
-    <string name="m3u_series_review_title">Susun siri dalam %1$s</string>
-    <string name="m3u_series_review_subtitle">Semak cadangan automatik atau tetapkan setiap entri kepada siri, musim dan episod.</string>
-    <string name="m3u_episode_unresolved">Nombor episod tidak dapat ditentukan — ia akan kekal ditandakan untuk pembetulan.</string>
-    <string name="add_group_close_cd">Tutup</string>
-
-
-    <string name="multiview_add_to_split">Tambah ke Skrin Berpecah</string>
 </resources>

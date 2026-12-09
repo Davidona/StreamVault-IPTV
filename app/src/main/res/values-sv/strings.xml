@@ -312,23 +312,4 @@
     <string name="tv_input_setup_source_current">Nuvarande</string>
     <string name="tv_input_setup_done">Klart</string>
     <string name="exit_press_back_again">Tryck på tillbaka igen för att avsluta</string>
-    <string name="category_options_set_default">Ställ in som standardgrupp</string>
-    <string name="category_options_unlock">Lås upp grupp</string>
-    <string name="category_options_lock">Lås grupp</string>
-    <string name="category_options_delete">Ta bort grupp</string>
-    <string name="category_options_hide">Dölj kategori</string>
-    <string name="category_options_pin">Fäst kategori</string>
-    <string name="category_options_unpin">Lossa kategori</string>
-    <string name="add_group_close_cd">Stäng</string>
-    <string name="multiview_add_to_split">Lägg till på delad skärm</string>
-    <string name="category_options_clear_recent">Rensa alla senaste</string>
-    <string name="category_options_hide_from_live_tv">Dölj från Live TV</string>
-    <string name="hidden_categories_dialog_title">Dolda kategorier</string>
-    <string name="hidden_categories_dialog_subtitle">Välj de du vill återställa.</string>
-    <string name="hidden_categories_dialog_unhide_all">Visa alla</string>
-    <string name="hidden_categories_dialog_close">Stäng</string>
-    <string name="m3u_organize_items">Organisera M3U-objekt</string>
-    <string name="m3u_series_review_title">Organisera serier i %1$s</string>
-    <string name="m3u_series_review_subtitle">Granska de automatiska förslagen eller tilldela varje post en serie, säsong och ett avsnitt.</string>
-    <string name="m3u_episode_unresolved">Avsnittsnummer ej löst — det förblir flaggat för korrigering.</string>
 </resources>

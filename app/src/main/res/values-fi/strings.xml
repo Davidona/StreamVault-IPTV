@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Nykyinen</string>
     <string name="tv_input_setup_done">Valmis</string>
     <string name="exit_press_back_again">Poistu painamalla takaisin uudelleen</string>
-    <string name="category_options_set_default">Aseta oletusryhmäksi</string>
-    <string name="category_options_unlock">Avaa ryhmän lukitus</string>
-    <string name="category_options_lock">Lukitusryhmä</string>
-    <string name="category_options_delete">Poista ryhmä</string>
-    <string name="category_options_hide">Piilota kategoria</string>
-    <string name="category_options_pin">Kiinnitä kategoria</string>
-    <string name="category_options_unpin">Poista kategorian kiinnitys</string>
-    <string name="add_group_close_cd">Sulje</string>
-    <string name="multiview_add_to_split">Lisää jaettuun näyttöön</string>
-    <string name="category_options_clear_recent">Tyhjennä kaikki viimeisimmät</string>
-    <string name="category_options_hide_from_live_tv">Piilota Live TV:stä</string>
-    <string name="hidden_categories_dialog_title">Piilotetut kategoriat</string>
-    <string name="hidden_categories_dialog_subtitle">Valitse palautettavat.</string>
-    <string name="hidden_categories_dialog_unhide_all">Näytä kaikki</string>
-    <string name="hidden_categories_dialog_close">Sulje</string>
-    <string name="m3u_organize_items">Järjestä M3U-kohteet</string>
-    <string name="m3u_series_review_title">Järjestä sarjat kohteessa %1$s</string>
-    <string name="m3u_series_review_subtitle">Tarkista automaattiset ehdotukset tai määritä jokainen kohde sarjalle, tuotantokaudelle ja jaksolle.</string>
-    <string name="m3u_episode_unresolved">Jakson numeroa ei voitu selvittää — se merkitään edelleen korjattavaksi.</string>
 </resources>

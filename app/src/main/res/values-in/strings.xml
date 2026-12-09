@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Saat ini</string>
     <string name="tv_input_setup_done">Selesai</string>
     <string name="exit_press_back_again">Tekan kembali lagi untuk keluar</string>
-    <string name="category_options_set_default">Tetapkan sebagai Grup Default</string>
-    <string name="category_options_unlock">Buka Kunci Grup</string>
-    <string name="category_options_lock">Grup Kunci</string>
-    <string name="category_options_delete">Hapus Grup</string>
-    <string name="category_options_hide">Sembunyikan Kategori</string>
-    <string name="category_options_pin">Sematkan Kategori</string>
-    <string name="category_options_unpin">Lepas Sematan Kategori</string>
-    <string name="add_group_close_cd">Tutup</string>
-    <string name="multiview_add_to_split">Tambahkan ke Layar Terpisah</string>
-    <string name="category_options_clear_recent">Hapus Semua Terkini</string>
-    <string name="category_options_hide_from_live_tv">Sembunyikan dari Live TV</string>
-    <string name="hidden_categories_dialog_title">Kategori tersembunyi</string>
-    <string name="hidden_categories_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
-    <string name="hidden_categories_dialog_unhide_all">Tampilkan semua</string>
-    <string name="hidden_categories_dialog_close">Tutup</string>
-    <string name="m3u_organize_items">Atur Item M3U</string>
-    <string name="m3u_series_review_title">Atur serial di %1$s</string>
-    <string name="m3u_series_review_subtitle">Tinjau saran otomatis atau tetapkan setiap entri ke serial, musim, dan episode.</string>
-    <string name="m3u_episode_unresolved">Nomor episode belum terselesaikan — akan tetap ditandai untuk koreksi.</string>
 </resources>

@@ -365,30 +365,4 @@
     <string name="tv_input_setup_source_current">Current</string>
     <string name="tv_input_setup_done">Done</string>
     <string name="exit_press_back_again">Press back again to exit</string>
-
-    
-    <string name="hidden_categories_dialog_title">Hidden categories</string>
-    <string name="hidden_categories_dialog_subtitle">Pick the ones to restore.</string>
-    <string name="hidden_categories_dialog_unhide_all">Unhide all</string>
-    <string name="hidden_categories_dialog_close">Close</string>
-
-    
-
-    <string name="category_options_set_default">Set as Default Group</string>
-    <string name="category_options_unlock">Unlock Group</string>
-    <string name="category_options_lock">Lock Group</string>
-    <string name="category_options_delete">Delete Group</string>
-    <string name="category_options_hide">Hide Category</string>
-    <string name="category_options_hide_from_live_tv">Hide from Live TV</string>
-    <string name="category_options_clear_recent">Clear All Recent</string>
-    <string name="category_options_pin">Pin Category</string>
-    <string name="category_options_unpin">Unpin Category</string>
-    <string name="m3u_organize_items">Organize M3U Items</string>
-    <string name="m3u_series_review_title">Organize series in %1$s</string>
-    <string name="m3u_series_review_subtitle">Review the automatic suggestions or assign each entry to a series, season, and episode.</string>
-    <string name="m3u_episode_unresolved">Episode number unresolved — it will remain flagged for correction.</string>
-    <string name="add_group_close_cd">Close</string>
-
-    
-    <string name="multiview_add_to_split">Add to Split Screen</string>
 </resources>

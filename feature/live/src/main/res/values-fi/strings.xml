@@ -50,7 +50,6 @@
     <string name="home_locked_short">LUKITTU</string>
     <string name="home_reorder_channels">Järjestä kanavat uudelleen</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d paikkaa</string>
-    <string name="live_preview_loading">Ladataan esikatselua…</string>
     <string name="live_preview_no_epg">Ei aikataulutietoja</string>
     <string name="live_preview_open_hint">Avaa tämä kanava painamalla OK-painiketta uudelleen</string>
     <string name="live_preview_placeholder_subtitle">Pro-tilassa ensimmäinen napsautus esikatselee streamia ja toinen napsautus avaa koko toiston.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">Etappi %1$d</string>
     <string name="live_sports_session_group_stage">Lohkovaihe</string>
     <string name="live_epg_playlist_source_name">Soittolistan opas %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d osuma</item>
+        <item quantity="other">%d osumaa</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanava</item>
+        <item quantity="other">%d kanavaa</item>
+    </plurals>
 </resources>

@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Actual</string>
     <string name="tv_input_setup_done">Listo</string>
     <string name="exit_press_back_again">Pulsa atrás otra vez para salir</string>
-    <string name="category_options_set_default">Establecer como grupo predeterminado</string>
-    <string name="category_options_unlock">Desbloquear grupo</string>
-    <string name="category_options_lock">Grupo de bloqueo</string>
-    <string name="category_options_delete">Eliminar grupo</string>
-    <string name="category_options_hide">Ocultar categoría</string>
-    <string name="category_options_pin">Fijar categoría</string>
-    <string name="category_options_unpin">Desfijar categoría</string>
-    <string name="add_group_close_cd">Cerrar</string>
-    <string name="multiview_add_to_split">Agregar a pantalla dividida</string>
-    <string name="category_options_clear_recent">Borrar todo el historial</string>
-    <string name="category_options_hide_from_live_tv">Ocultar del TV en vivo</string>
-    <string name="hidden_categories_dialog_title">Categorías ocultas</string>
-    <string name="hidden_categories_dialog_subtitle">Elige las que quieras restaurar.</string>
-    <string name="hidden_categories_dialog_unhide_all">Mostrar todas</string>
-    <string name="hidden_categories_dialog_close">Cerrar</string>
-    <string name="m3u_organize_items">Organizar elementos M3U</string>
-    <string name="m3u_series_review_title">Organizar series en %1$s</string>
-    <string name="m3u_series_review_subtitle">Revisa las sugerencias automáticas o asigna cada entrada a una serie, temporada y episodio.</string>
-    <string name="m3u_episode_unresolved">Número de episodio sin resolver — permanecerá marcado para corrección.</string>
 </resources>

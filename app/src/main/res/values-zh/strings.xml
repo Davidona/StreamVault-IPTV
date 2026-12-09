@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">当前</string>
     <string name="tv_input_setup_done">完成</string>
     <string name="exit_press_back_again">再按一次返回键退出</string>
-    <string name="category_options_set_default">设为默认组</string>
-    <string name="category_options_unlock">解锁组</string>
-    <string name="category_options_lock">锁定组</string>
-    <string name="category_options_delete">删除组</string>
-    <string name="category_options_hide">隐藏分类</string>
-    <string name="category_options_pin">固定分类</string>
-    <string name="category_options_unpin">取消固定分类</string>
-    <string name="add_group_close_cd">关闭</string>
-    <string name="multiview_add_to_split">添加到分屏</string>
-    <string name="category_options_clear_recent">清除所有最近记录</string>
-    <string name="category_options_hide_from_live_tv">从直播电视隐藏</string>
-    <string name="hidden_categories_dialog_title">隐藏的分类</string>
-    <string name="hidden_categories_dialog_subtitle">选择要恢复的项目。</string>
-    <string name="hidden_categories_dialog_unhide_all">全部取消隐藏</string>
-    <string name="hidden_categories_dialog_close">关闭</string>
-    <string name="m3u_organize_items">整理 M3U 项目</string>
-    <string name="m3u_episode_unresolved">剧集编号未解析——将保留标记以便修正。</string>
-    <string name="m3u_series_review_title">在 %1$s 中整理剧集</string>
-    <string name="m3u_series_review_subtitle">查看自动建议，或将每个条目指定到剧集、季和集。</string>
 </resources>

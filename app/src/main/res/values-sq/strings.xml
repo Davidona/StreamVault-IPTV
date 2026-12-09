@@ -364,30 +364,4 @@
     <string name="tv_input_setup_source_current">Aktual</string>
     <string name="tv_input_setup_done">U krye</string>
     <string name="exit_press_back_again">Shtypni përsëri prapa për të dalë</string>
-
-
-    <string name="hidden_categories_dialog_title">Kategoritë e fshehura</string>
-    <string name="hidden_categories_dialog_subtitle">Zgjidh ato që do të rikthesh.</string>
-    <string name="hidden_categories_dialog_unhide_all">Shfaq të gjitha</string>
-    <string name="hidden_categories_dialog_close">Mbyll</string>
-
-
-
-    <string name="category_options_set_default">Cakto si grup të parazgjedhur</string>
-    <string name="category_options_unlock">Zhblloko grupin</string>
-    <string name="category_options_lock">Kyç grupin</string>
-    <string name="category_options_delete">Fshi grupin</string>
-    <string name="category_options_hide">Fshih kategorinë</string>
-    <string name="category_options_hide_from_live_tv">Fshih nga Live TV</string>
-    <string name="category_options_clear_recent">Pastro të gjitha të fundit</string>
-    <string name="category_options_pin">Fikso kategorinë</string>
-    <string name="category_options_unpin">Hiq fiksimin e kategorisë</string>
-    <string name="m3u_organize_items">Organizo elementet M3U</string>
-    <string name="m3u_series_review_title">Organizo serialet në %1$s</string>
-    <string name="m3u_series_review_subtitle">Shqyrto sugjerimet automatike ose cakto çdo zë në një serial, sezon dhe episod.</string>
-    <string name="m3u_episode_unresolved">Numri i episodit nuk u përcaktua — do të mbetet i shënuar për korrigjim.</string>
-    <string name="add_group_close_cd">Mbyll</string>
-
-
-    <string name="multiview_add_to_split">Shto në ekran të ndarë</string>
 </resources>

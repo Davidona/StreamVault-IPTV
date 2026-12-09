@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Текущий</string>
     <string name="tv_input_setup_done">Готово</string>
     <string name="exit_press_back_again">Нажмите «Назад» ещё раз, чтобы выйти</string>
-    <string name="category_options_set_default">Сделать группой по умолчанию</string>
-    <string name="category_options_unlock">Разблокировать группу</string>
-    <string name="category_options_lock">Заблокировать группу</string>
-    <string name="category_options_delete">Удалить группу</string>
-    <string name="category_options_hide">Скрыть категорию</string>
-    <string name="category_options_pin">Закрепить категорию</string>
-    <string name="category_options_unpin">Открепить категорию</string>
-    <string name="add_group_close_cd">Закрыть</string>
-    <string name="multiview_add_to_split">Добавить в разделенный экран</string>
-    <string name="category_options_clear_recent">Очистить недавние</string>
-    <string name="category_options_hide_from_live_tv">Скрыть из прямого ТВ</string>
-    <string name="hidden_categories_dialog_title">Скрытые категории</string>
-    <string name="hidden_categories_dialog_subtitle">Выберите те, что нужно восстановить.</string>
-    <string name="hidden_categories_dialog_unhide_all">Показать все</string>
-    <string name="hidden_categories_dialog_close">Закрыть</string>
-    <string name="m3u_organize_items">Упорядочить элементы M3U</string>
-    <string name="m3u_series_review_title">Упорядочить сериалы в %1$s</string>
-    <string name="m3u_series_review_subtitle">Проверьте автоматические предложения или назначьте каждую запись сериалу, сезону и эпизоду.</string>
-    <string name="m3u_episode_unresolved">Номер эпизода не определён — запись останется помеченной для исправления.</string>
 </resources>

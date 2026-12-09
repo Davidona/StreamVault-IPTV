@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Curentă</string>
     <string name="tv_input_setup_done">Gata</string>
     <string name="exit_press_back_again">Apăsați din nou înapoi pentru a ieși</string>
-    <string name="category_options_set_default">Setați ca grup implicit</string>
-    <string name="category_options_unlock">Deblocați grupul</string>
-    <string name="category_options_lock">Blocare grup</string>
-    <string name="category_options_delete">Șterge grupul</string>
-    <string name="category_options_hide">Ascunde categoria</string>
-    <string name="category_options_pin">Fixează categoria</string>
-    <string name="category_options_unpin">Anulează fixarea categoriei</string>
-    <string name="add_group_close_cd">Închide</string>
-    <string name="multiview_add_to_split">Adăugați la Split Screen</string>
-    <string name="category_options_clear_recent">Șterge tot istoricul recent</string>
-    <string name="category_options_hide_from_live_tv">Ascunde din Live TV</string>
-    <string name="hidden_categories_dialog_title">Categorii ascunse</string>
-    <string name="hidden_categories_dialog_subtitle">Alegeți-le pe cele de restaurat.</string>
-    <string name="hidden_categories_dialog_unhide_all">Afișați toate</string>
-    <string name="hidden_categories_dialog_close">Închide</string>
-    <string name="m3u_organize_items">Organizați elementele M3U</string>
-    <string name="m3u_series_review_title">Organizați serialele în %1$s</string>
-    <string name="m3u_series_review_subtitle">Examinați sugestiile automate sau atribuiți fiecare intrare unei serii, unui sezon și unui episod.</string>
-    <string name="m3u_episode_unresolved">Numărul episodului nerezolvat — va rămâne marcat pentru corectare.</string>
 </resources>

@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Bieżące</string>
     <string name="tv_input_setup_done">Gotowe</string>
     <string name="exit_press_back_again">Naciśnij ponownie Wstecz, aby wyjść</string>
-    <string name="category_options_set_default">Ustaw jako grupę domyślną</string>
-    <string name="category_options_unlock">Odblokuj grupę</string>
-    <string name="category_options_lock">Grupa blokady</string>
-    <string name="category_options_delete">Usuń grupę</string>
-    <string name="category_options_hide">Ukryj kategorię</string>
-    <string name="category_options_pin">Przypnij kategorię</string>
-    <string name="category_options_unpin">Odepnij kategorię</string>
-    <string name="add_group_close_cd">Zamknij</string>
-    <string name="multiview_add_to_split">Dodaj do podzielonego ekranu</string>
-    <string name="category_options_clear_recent">Wyczyść wszystkie ostatnie</string>
-    <string name="category_options_hide_from_live_tv">Ukryj z TV na żywo</string>
-    <string name="hidden_categories_dialog_title">Ukryte kategorie</string>
-    <string name="hidden_categories_dialog_subtitle">Wybierz te do przywrócenia.</string>
-    <string name="hidden_categories_dialog_unhide_all">Pokaż wszystkie</string>
-    <string name="hidden_categories_dialog_close">Zamknij</string>
-    <string name="m3u_episode_unresolved">Numer odcinka nierozwiązany, pozostanie oznaczony do poprawy.</string>
-    <string name="m3u_organize_items">Organizuj elementy M3U</string>
-    <string name="m3u_series_review_title">Organizuj seriale w %1$s</string>
-    <string name="m3u_series_review_subtitle">Przejrzyj automatyczne sugestie lub przypisz każdy wpis do serialu, sezonu i odcinka.</string>
 </resources>

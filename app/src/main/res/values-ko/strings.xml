@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">현재</string>
     <string name="tv_input_setup_done">완료</string>
     <string name="exit_press_back_again">종료하려면 뒤로를 한 번 더 누르세요</string>
-    <string name="category_options_set_default">기본 그룹으로 설정</string>
-    <string name="category_options_unlock">그룹 잠금 해제</string>
-    <string name="category_options_lock">그룹 잠금</string>
-    <string name="category_options_delete">그룹 삭제</string>
-    <string name="category_options_hide">카테고리 숨기기</string>
-    <string name="category_options_pin">카테고리 고정</string>
-    <string name="category_options_unpin">카테고리 고정 해제</string>
-    <string name="add_group_close_cd">닫기</string>
-    <string name="multiview_add_to_split">분할 화면에 추가</string>
-    <string name="category_options_clear_recent">최근 항목 모두 지우기</string>
-    <string name="category_options_hide_from_live_tv">라이브 TV에서 숨기기</string>
-    <string name="hidden_categories_dialog_title">숨긴 카테고리</string>
-    <string name="hidden_categories_dialog_subtitle">복원할 항목을 선택하세요.</string>
-    <string name="hidden_categories_dialog_unhide_all">모두 표시</string>
-    <string name="hidden_categories_dialog_close">닫기</string>
-    <string name="m3u_organize_items">M3U 항목 정리</string>
-    <string name="m3u_series_review_title">%1$s의 시리즈 정리</string>
-    <string name="m3u_series_review_subtitle">자동 제안을 검토하거나 각 항목을 시리즈, 시즌, 에피소드에 지정하세요.</string>
-    <string name="m3u_episode_unresolved">에피소드 번호를 확인할 수 없음 — 수정 필요 표시가 유지됩니다.</string>
 </resources>

@@ -363,30 +363,4 @@
     <string name="tv_input_setup_source_current">Тековен</string>
     <string name="tv_input_setup_done">Готово</string>
     <string name="exit_press_back_again">Притиснете назад повторно за да излезете</string>
-
-
-    <string name="hidden_categories_dialog_title">Скриени категории</string>
-    <string name="hidden_categories_dialog_subtitle">Избери ги оние што сакаш да ги вратиш.</string>
-    <string name="hidden_categories_dialog_unhide_all">Прикажи ги сите</string>
-    <string name="hidden_categories_dialog_close">Затвори</string>
-
-
-
-    <string name="category_options_set_default">Постави како стандардна група</string>
-    <string name="category_options_unlock">Отклучи група</string>
-    <string name="category_options_lock">Заклучи група</string>
-    <string name="category_options_delete">Избриши група</string>
-    <string name="category_options_hide">Скриј категорија</string>
-    <string name="category_options_hide_from_live_tv">Скриј од ТВ во живо</string>
-    <string name="category_options_clear_recent">Исчисти ги сите неодамнешни</string>
-    <string name="category_options_pin">Закачи категорија</string>
-    <string name="category_options_unpin">Откачи категорија</string>
-    <string name="m3u_organize_items">Организирај M3U ставки</string>
-    <string name="m3u_series_review_title">Организирај серии во %1$s</string>
-    <string name="m3u_series_review_subtitle">Прегледај ги автоматските предлози или додели секој запис на серија, сезона и епизода.</string>
-    <string name="m3u_episode_unresolved">Бројот на епизодата е неодреден — ќе остане означен за исправка.</string>
-    <string name="add_group_close_cd">Затвори</string>
-
-
-    <string name="multiview_add_to_split">Додај во поделен екран</string>
 </resources>

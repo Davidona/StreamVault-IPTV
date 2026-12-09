@@ -364,30 +364,4 @@
     <string name="tv_input_setup_source_current">Aktuálny</string>
     <string name="tv_input_setup_done">Hotovo</string>
     <string name="exit_press_back_again">Opätovným stlačením tlačidla Späť aplikáciu ukončíte</string>
-
-
-    <string name="hidden_categories_dialog_title">Skryté kategórie</string>
-    <string name="hidden_categories_dialog_subtitle">Vyberte tie, ktoré chcete obnoviť.</string>
-    <string name="hidden_categories_dialog_unhide_all">Zobraziť všetky</string>
-    <string name="hidden_categories_dialog_close">Zavrieť</string>
-
-
-
-    <string name="category_options_set_default">Nastaviť ako predvolenú skupinu</string>
-    <string name="category_options_unlock">Odomknúť skupinu</string>
-    <string name="category_options_lock">Zamknúť skupinu</string>
-    <string name="category_options_delete">Odstrániť skupinu</string>
-    <string name="category_options_hide">Skryť kategóriu</string>
-    <string name="category_options_hide_from_live_tv">Skryť zo Živej TV</string>
-    <string name="category_options_clear_recent">Vymazať všetky nedávne</string>
-    <string name="category_options_pin">Pripnúť kategóriu</string>
-    <string name="category_options_unpin">Odopnúť kategóriu</string>
-    <string name="m3u_organize_items">Usporiadať položky M3U</string>
-    <string name="m3u_series_review_title">Usporiadať seriály v %1$s</string>
-    <string name="m3u_series_review_subtitle">Skontrolujte automatické návrhy alebo priraďte každú položku k seriálu, sérii a epizóde.</string>
-    <string name="m3u_episode_unresolved">Číslo epizódy nebolo rozpoznané — zostane označené na opravu.</string>
-    <string name="add_group_close_cd">Zavrieť</string>
-
-
-    <string name="multiview_add_to_split">Pridať na rozdelenú obrazovku</string>
 </resources>

@@ -364,30 +364,4 @@
     <string name="tv_input_setup_source_current">Geçerli</string>
     <string name="tv_input_setup_done">Bitti</string>
     <string name="exit_press_back_again">Çıkmak için tekrar geri tuşuna basın</string>
-
-
-    <string name="hidden_categories_dialog_title">Gizli kategoriler</string>
-    <string name="hidden_categories_dialog_subtitle">Geri yüklemek istediklerinizi seçin.</string>
-    <string name="hidden_categories_dialog_unhide_all">Tümünü Göster</string>
-    <string name="hidden_categories_dialog_close">Kapat</string>
-
-
-
-    <string name="category_options_set_default">Varsayılan Yap</string>
-    <string name="category_options_unlock">Grubun Kilidini Aç</string>
-    <string name="category_options_lock">Grubu Kilitle</string>
-    <string name="category_options_delete">Grubu Sil</string>
-    <string name="category_options_hide">Kategoriyi Gizle</string>
-    <string name="category_options_hide_from_live_tv">Canlı TV\'den Gizle</string>
-    <string name="category_options_clear_recent">Geçmişi Temizle</string>
-    <string name="category_options_pin">Kategoriyi Sabitle</string>
-    <string name="category_options_unpin">Sabitlemeyi Kaldır</string>
-    <string name="m3u_organize_items">M3U Öğelerini Düzenle</string>
-    <string name="m3u_series_review_title">%1$s içindeki dizileri düzenle</string>
-    <string name="m3u_series_review_subtitle">Otomatik önerileri inceleyin veya her öğeyi bir dizi, sezon ve bölüme atayın.</string>
-    <string name="m3u_episode_unresolved">Bölüm numarası çözümlenemedi — düzeltilmesi için işaretli kalacak.</string>
-    <string name="add_group_close_cd">Kapat</string>
-
-
-    <string name="multiview_add_to_split">Çoklu Ekrana Ekle</string>
 </resources>

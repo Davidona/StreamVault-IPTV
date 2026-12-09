@@ -364,30 +364,4 @@
     <string name="tv_input_setup_source_current">वर्तमान</string>
     <string name="tv_input_setup_done">हो गया</string>
     <string name="exit_press_back_again">बाहर निकलने के लिए वापस दोबारा दबाएं</string>
-
-
-    <string name="hidden_categories_dialog_title">छिपी श्रेणियाँ</string>
-    <string name="hidden_categories_dialog_subtitle">बहाल करने के लिए इन्हें चुनें।</string>
-    <string name="hidden_categories_dialog_unhide_all">सभी दिखाएँ</string>
-    <string name="hidden_categories_dialog_close">बंद करें</string>
-
-
-
-    <string name="category_options_set_default">डिफ़ॉल्ट समूह के रूप में सेट करें</string>
-    <string name="category_options_unlock">समूह अनलॉक करें</string>
-    <string name="category_options_lock">समूह लॉक करें</string>
-    <string name="category_options_delete">समूह हटाएँ</string>
-    <string name="category_options_hide">श्रेणी छिपाएँ</string>
-    <string name="category_options_hide_from_live_tv">लाइव TV से छिपाएँ</string>
-    <string name="category_options_clear_recent">सभी हाल के साफ़ करें</string>
-    <string name="category_options_pin">श्रेणी पिन करें</string>
-    <string name="category_options_unpin">श्रेणी अनपिन करें</string>
-    <string name="m3u_organize_items">M3U आइटम व्यवस्थित करें</string>
-    <string name="m3u_series_review_title">%1$s में सीरीज़ व्यवस्थित करें</string>
-    <string name="m3u_series_review_subtitle">स्वचालित सुझावों की समीक्षा करें या प्रत्येक प्रविष्टि को सीरीज़, सीज़न और एपिसोड में असाइन करें।</string>
-    <string name="m3u_episode_unresolved">एपिसोड नंबर अनिर्धारित — यह सुधार के लिए चिह्नित रहेगा।</string>
-    <string name="add_group_close_cd">बंद करें</string>
-
-
-    <string name="multiview_add_to_split">स्प्लिट स्क्रीन में जोड़ें</string>
 </resources>

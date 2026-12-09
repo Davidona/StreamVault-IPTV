@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Hiện tại</string>
     <string name="tv_input_setup_done">Xong</string>
     <string name="exit_press_back_again">Nhấn quay lại lần nữa để thoát</string>
-    <string name="category_options_set_default">Đặt làm nhóm mặc định</string>
-    <string name="category_options_unlock">Mở khóa nhóm</string>
-    <string name="category_options_lock">Khóa nhóm</string>
-    <string name="category_options_delete">Xóa nhóm</string>
-    <string name="category_options_hide">Ẩn danh mục</string>
-    <string name="category_options_pin">Ghim danh mục</string>
-    <string name="category_options_unpin">Bỏ ghim danh mục</string>
-    <string name="add_group_close_cd">Đóng</string>
-    <string name="multiview_add_to_split">Thêm vào màn hình chia đôi</string>
-    <string name="category_options_clear_recent">Xóa Tất Cả Gần Đây</string>
-    <string name="category_options_hide_from_live_tv">Ẩn khỏi TV Trực Tiếp</string>
-    <string name="hidden_categories_dialog_title">Danh mục đã ẩn</string>
-    <string name="hidden_categories_dialog_subtitle">Chọn những mục để khôi phục.</string>
-    <string name="hidden_categories_dialog_unhide_all">Bỏ ẩn tất cả</string>
-    <string name="hidden_categories_dialog_close">Đóng</string>
-    <string name="m3u_organize_items">Sắp xếp mục M3U</string>
-    <string name="m3u_series_review_title">Sắp xếp series trong %1$s</string>
-    <string name="m3u_series_review_subtitle">Xem lại các gợi ý tự động hoặc gán từng mục vào series, mùa và tập.</string>
-    <string name="m3u_episode_unresolved">Số tập chưa xác định — mục này sẽ tiếp tục được đánh dấu để chỉnh sửa.</string>
 </resources>

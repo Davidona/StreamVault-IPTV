@@ -333,26 +333,4 @@
     <string name="tv_input_setup_source_current">目前</string>
     <string name="tv_input_setup_done">完成</string>
     <string name="exit_press_back_again">再按一次返回鍵即可退出</string>
-
-    <string name="hidden_categories_dialog_title">隱藏的分類</string>
-    <string name="hidden_categories_dialog_subtitle">選擇要還原的項目。</string>
-    <string name="hidden_categories_dialog_unhide_all">全部取消隱藏</string>
-    <string name="hidden_categories_dialog_close">關閉</string>
-
-    <string name="category_options_set_default">設為預設群組</string>
-    <string name="category_options_unlock">解鎖群組</string>
-    <string name="category_options_lock">鎖定群組</string>
-    <string name="category_options_delete">刪除群組</string>
-    <string name="category_options_hide">隱藏分類</string>
-    <string name="category_options_hide_from_live_tv">從直播電視隱藏</string>
-    <string name="category_options_clear_recent">清除所有最近記錄</string>
-    <string name="category_options_pin">釘選分類</string>
-    <string name="category_options_unpin">取消釘選分類</string>
-    <string name="m3u_organize_items">整理 M3U 項目</string>
-    <string name="m3u_series_review_title">在 %1$s 中整理劇集</string>
-    <string name="m3u_series_review_subtitle">檢視自動建議，或將每個項目指定到劇集、季和集。</string>
-    <string name="m3u_episode_unresolved">集數未解析——將保留標記以便修正。</string>
-    <string name="add_group_close_cd">關閉</string>
-
-    <string name="multiview_add_to_split">新增至分割畫面</string>
 </resources>

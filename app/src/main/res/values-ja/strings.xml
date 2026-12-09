@@ -312,23 +312,4 @@
     <string name="tv_input_setup_source_current">現在</string>
     <string name="tv_input_setup_done">完了</string>
     <string name="exit_press_back_again">もう一度戻るを押すと終了します</string>
-    <string name="category_options_set_default">デフォルトグループに設定</string>
-    <string name="category_options_unlock">グループのロックを解除</string>
-    <string name="category_options_lock">グループをロック</string>
-    <string name="category_options_delete">グループを削除</string>
-    <string name="category_options_hide">カテゴリを非表示</string>
-    <string name="category_options_pin">カテゴリを固定</string>
-    <string name="category_options_unpin">カテゴリの固定を解除</string>
-    <string name="add_group_close_cd">閉じる</string>
-    <string name="multiview_add_to_split">分割画面に追加</string>
-    <string name="category_options_clear_recent">最近をすべてクリア</string>
-    <string name="category_options_hide_from_live_tv">ライブTVから非表示</string>
-    <string name="hidden_categories_dialog_title">非表示のカテゴリ</string>
-    <string name="hidden_categories_dialog_subtitle">復元する項目を選択してください。</string>
-    <string name="hidden_categories_dialog_unhide_all">すべて表示</string>
-    <string name="hidden_categories_dialog_close">閉じる</string>
-    <string name="m3u_organize_items">M3U 項目を整理</string>
-    <string name="m3u_series_review_title">%1$s のシリーズを整理</string>
-    <string name="m3u_series_review_subtitle">自動提案を確認するか、各項目をシリーズ、シーズン、エピソードに割り当ててください。</string>
-    <string name="m3u_episode_unresolved">エピソード番号を特定できませんでした。修正対象としてフラグが残ります。</string>
 </resources>

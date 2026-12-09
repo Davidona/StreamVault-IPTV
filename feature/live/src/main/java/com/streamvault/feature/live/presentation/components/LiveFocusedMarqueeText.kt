@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -26,12 +27,12 @@ fun LiveFocusedMarqueeText(
 ) {
     val ambientLayoutDirection = LocalLayoutDirection.current
     val marqueeLayoutDirection = remember(text, ambientLayoutDirection) {
-        when {
-            hasMixedDirectionalText(text) -> LayoutDirection.Ltr
-            hasStrongRtlText(text) -> LayoutDirection.Rtl
-            else -> ambientLayoutDirection
-        }
+        marqueeDirectionFor(text, ambientLayoutDirection)
     }
+
+    // Latin text in an RTL screen scrolls left to right but still sits on the row's start edge,
+    // so it lines up with the Arabic sub-line, number and logo beside it.
+    val alignToRtlStart = ambientLayoutDirection == LayoutDirection.Rtl && marqueeLayoutDirection == LayoutDirection.Ltr
 
     CompositionLocalProvider(LocalLayoutDirection provides marqueeLayoutDirection) {
         Text(
@@ -40,13 +41,14 @@ fun LiveFocusedMarqueeText(
             color = color,
             fontWeight = fontWeight,
             maxLines = maxLines,
+            textAlign = if (alignToRtlStart) TextAlign.Right else TextAlign.Unspecified,
             overflow = if (isFocused) TextOverflow.Clip else TextOverflow.Ellipsis,
             modifier = modifier.then(
                 if (isFocused) {
                     Modifier.basicMarquee(
                         iterations = Int.MAX_VALUE,
-                        initialDelayMillis = 900,
-                        repeatDelayMillis = 1200,
+                        initialDelayMillis = 1000,
+                        repeatDelayMillis = 2000,
                         velocity = 24.dp,
                     )
                 } else {
@@ -57,28 +59,16 @@ fun LiveFocusedMarqueeText(
     }
 }
 
-private fun hasMixedDirectionalText(text: String): Boolean {
-    var hasStrongLtr = false
+// Any Latin letter makes the string read left to right, so the marquee must scroll that way even
+// inside an RTL screen, otherwise the reader sees the end of the name first.
+private fun marqueeDirectionFor(text: String, ambient: LayoutDirection): LayoutDirection {
     var hasStrongRtl = false
     text.forEach { char ->
         when (Character.getDirectionality(char)) {
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> hasStrongLtr = true
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT,
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> hasStrongRtl = true
-        }
-        if (hasStrongLtr && hasStrongRtl) return true
-    }
-    return false
-}
-
-private fun hasStrongRtlText(text: String): Boolean {
-    var hasStrongRtl = false
-    text.forEach { char ->
-        when (Character.getDirectionality(char)) {
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return LayoutDirection.Ltr
             Character.DIRECTIONALITY_RIGHT_TO_LEFT,
             Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> hasStrongRtl = true
         }
     }
-    return hasStrongRtl
+    return if (hasStrongRtl) LayoutDirection.Rtl else ambient
 }

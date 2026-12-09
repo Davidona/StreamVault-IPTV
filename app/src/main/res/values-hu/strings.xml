@@ -311,23 +311,4 @@
     <string name="tv_input_setup_source_current">Jelenlegi</string>
     <string name="tv_input_setup_done">Kész</string>
     <string name="exit_press_back_again">A kilépéshez nyomja meg még egyszer a Vissza gombot</string>
-    <string name="category_options_set_default">Beállítás alapértelmezett csoportként</string>
-    <string name="category_options_unlock">Csoport feloldása</string>
-    <string name="category_options_lock">Csoport zárolása</string>
-    <string name="category_options_delete">Csoport törlése</string>
-    <string name="category_options_hide">Kategória elrejtése</string>
-    <string name="category_options_pin">Kategória rögzítése</string>
-    <string name="category_options_unpin">Kategória rögzítésének feloldása</string>
-    <string name="add_group_close_cd">Bezárás</string>
-    <string name="multiview_add_to_split">Hozzáadás osztott képernyőhöz</string>
-    <string name="category_options_clear_recent">Összes legutóbbi törlése</string>
-    <string name="category_options_hide_from_live_tv">Elrejtés az élő TV-ből</string>
-    <string name="hidden_categories_dialog_title">Rejtett kategóriák</string>
-    <string name="hidden_categories_dialog_subtitle">Válassza ki a visszaállítandó elemeket.</string>
-    <string name="hidden_categories_dialog_unhide_all">Összes megjelenítése</string>
-    <string name="hidden_categories_dialog_close">Bezárás</string>
-    <string name="m3u_organize_items">M3U-elemek rendezése</string>
-    <string name="m3u_series_review_title">Sorozatok rendezése itt: %1$s</string>
-    <string name="m3u_series_review_subtitle">Tekintse át az automatikus javaslatokat, vagy rendeljen minden bejegyzést sorozathoz, évadhoz és epizódhoz.</string>
-    <string name="m3u_episode_unresolved">Az epizódszám nem azonosítható – javításra jelölve marad.</string>
 </resources>

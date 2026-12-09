@@ -323,23 +323,4 @@
     <string name="tv_input_setup_source_current">Actuelle</string>
     <string name="tv_input_setup_done">Terminé</string>
     <string name="exit_press_back_again">Appuyez de nouveau sur Retour pour quitter</string>
-    <string name="hidden_categories_dialog_title">Catégories masquées</string>
-    <string name="hidden_categories_dialog_subtitle">Choisissez celles à démasquer.</string>
-    <string name="hidden_categories_dialog_unhide_all">Tout démasquer</string>
-    <string name="hidden_categories_dialog_close">Fermer</string>
-    <string name="category_options_set_default">Définir comme groupe par défaut</string>
-    <string name="category_options_unlock">Déverrouiller le groupe</string>
-    <string name="category_options_lock">Groupe de verrouillage</string>
-    <string name="category_options_delete">Supprimer le groupe</string>
-    <string name="category_options_hide">Masquer la catégorie</string>
-    <string name="category_options_pin">Épingler la catégorie</string>
-    <string name="category_options_unpin">Désépingler la catégorie</string>
-    <string name="add_group_close_cd">Fermer</string>
-    <string name="multiview_add_to_split">Ajouter à l’écran partagé</string>
-    <string name="category_options_clear_recent">Effacer tout le récent</string>
-    <string name="category_options_hide_from_live_tv">Masquer de la TV en direct</string>
-    <string name="m3u_organize_items">Organiser les éléments M3U</string>
-    <string name="m3u_series_review_title">Organiser les séries dans %1$s</string>
-    <string name="m3u_series_review_subtitle">Examinez les suggestions automatiques ou attribuez chaque entrée à une série, une saison et un épisode.</string>
-    <string name="m3u_episode_unresolved">Numéro d’épisode non résolu — il restera signalé pour correction.</string>
 </resources>

@@ -50,7 +50,6 @@
     <string name="home_locked_short">GESLOTEN</string>
     <string name="home_reorder_channels">Kanalen opnieuw rangschikken</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slots</string>
-    <string name="live_preview_loading">Voorvertoning laden…</string>
     <string name="live_preview_no_epg">Geen schema-informatie</string>
     <string name="live_preview_open_hint">Druk nogmaals op OK om dit kanaal te openen</string>
     <string name="live_preview_placeholder_subtitle">In de Pro-modus geeft de eerste klik een voorbeeld van de stream weer en de tweede klik opent de volledige weergave.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Groepsfase</string>
     <string name="live_epg_playlist_source_name">Afspeellijstgids %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d resultaat</item>
+        <item quantity="other">%d resultaten</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d zender</item>
+        <item quantity="other">%d zenders</item>
+    </plurals>
 </resources>

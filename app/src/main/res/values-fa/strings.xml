@@ -367,30 +367,4 @@
     <string name="tv_input_setup_source_current">فعلی</string>
     <string name="tv_input_setup_done">تمام</string>
     <string name="exit_press_back_again">برای خروج، دوباره بازگشت را فشار دهید</string>
-
-
-    <string name="hidden_categories_dialog_title">دسته‌های پنهان</string>
-    <string name="hidden_categories_dialog_subtitle">مواردی را که می‌خواهید بازگردانید انتخاب کنید.</string>
-    <string name="hidden_categories_dialog_unhide_all">نمایش همه</string>
-    <string name="hidden_categories_dialog_close">بستن</string>
-
-
-
-    <string name="category_options_set_default">تعیین به‌عنوان گروه پیش‌فرض</string>
-    <string name="category_options_unlock">باز کردن قفل گروه</string>
-    <string name="category_options_lock">قفل کردن گروه</string>
-    <string name="category_options_delete">حذف گروه</string>
-    <string name="category_options_hide">پنهان کردن دسته</string>
-    <string name="category_options_hide_from_live_tv">پنهان از پخش زنده</string>
-    <string name="category_options_clear_recent">پاک کردن همه موارد اخیر</string>
-    <string name="category_options_pin">سنجاق کردن دسته</string>
-    <string name="category_options_unpin">برداشتن سنجاق دسته</string>
-    <string name="m3u_organize_items">سازمان‌دهی موارد M3U</string>
-    <string name="m3u_series_review_title">سازمان‌دهی سریال‌ها در %1$s</string>
-    <string name="m3u_series_review_subtitle">پیشنهادهای خودکار را بررسی کنید یا هر مورد را به یک سریال، فصل و قسمت اختصاص دهید.</string>
-    <string name="m3u_episode_unresolved">شماره قسمت مشخص نشد — برای اصلاح علامت‌گذاری‌شده باقی می‌ماند.</string>
-    <string name="add_group_close_cd">بستن</string>
-
-
-    <string name="multiview_add_to_split">افزودن به صفحه تقسیم‌شده</string>
 </resources>
