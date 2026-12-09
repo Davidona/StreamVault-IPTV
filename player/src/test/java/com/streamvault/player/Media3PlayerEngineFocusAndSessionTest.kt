@@ -168,6 +168,85 @@ class Media3PlayerEngineFocusAndSessionTest {
         assertThat(exo().playbackState).isEqualTo(Player.STATE_IDLE)
     }
 
+    @Test
+    fun `unmute after a focus denial resumes playback once focus is granted`() {
+        audioShadow.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        prepareInternal(autoPlay = true)
+        assertThat(exo().playWhenReady).isFalse()
+        engine.setMuted(true)
+        audioShadow.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+
+        engine.setMuted(false)
+
+        assertThat(exo().playWhenReady).isTrue()
+    }
+
+    @Test
+    fun `unmute after a denial does not resume a user pause`() {
+        audioShadow.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        prepareInternal(autoPlay = true)
+        engine.pause()
+        engine.setMuted(true)
+        audioShadow.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+
+        engine.setMuted(false)
+
+        assertThat(exo().playWhenReady).isFalse()
+    }
+
+    @Test
+    fun `play intent follows the quality gate and focus loss instead of raw playWhenReady`() {
+        prepareInternal(autoPlay = true)
+        val playIntent = Media3PlayerEngine::class.java.getDeclaredMethod("enginePlayIntent")
+            .apply { isAccessible = true }
+        exo().playWhenReady = false
+        focusLossIntentField().setBoolean(engine, false)
+        assertThat(playIntent.invoke(engine)).isEqualTo(false)
+
+        focusLossIntentField().setBoolean(engine, true)
+        assertThat(playIntent.invoke(engine)).isEqualTo(true)
+
+        focusLossIntentField().setBoolean(engine, false)
+        gateFlow().value = PlaybackQualityGateState(
+            candidate = PlayerTrack("v", "1080p", null, TrackType.VIDEO, isSelected = false),
+            limit = com.streamvault.domain.settings.PlaybackQualityLimit(maxVideoHeight = 720),
+            issues = setOf(com.streamvault.domain.settings.VideoQualityIssue.EXCEEDS_HEIGHT_LIMIT)
+        )
+        intentField().setBoolean(engine, true)
+        assertThat(playIntent.invoke(engine)).isEqualTo(true)
+        intentField().setBoolean(engine, false)
+        assertThat(playIntent.invoke(engine)).isEqualTo(false)
+    }
+
+    @Test
+    fun `audio becoming noisy does not pause on a leanback device`() {
+        shadowOf(context.packageManager).setSystemFeature(
+            android.content.pm.PackageManager.FEATURE_LEANBACK,
+            true
+        )
+        val tvEngine = Media3PlayerEngine(
+            context = context,
+            okHttpClient = OkHttpClient(),
+            playbackCompatibilityRepository = NoOpPlaybackCompatibilityRepository,
+            audioCompatibilityMemoryStore = AudioCompatibilityMemoryStore(context),
+            playbackSupportSnapshotStore = PlaybackSupportSnapshotStore(context),
+            livePlaybackByteTap = LivePlaybackByteTap()
+        ).also { it.enableMediaSession = false }
+        try {
+            tvEngine.prepare(stream)
+            val player = Media3PlayerEngine::class.java.getDeclaredField("exoPlayer")
+                .apply { isAccessible = true }.get(tvEngine) as ExoPlayer
+            assertThat(player.playWhenReady).isTrue()
+
+            context.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertThat(player.playWhenReady).isTrue()
+        } finally {
+            tvEngine.release()
+        }
+    }
+
     private object NoOpPlaybackCompatibilityRepository : PlaybackCompatibilityRepository {
         override suspend fun getKnownBadRecords(
             deviceFingerprint: String,

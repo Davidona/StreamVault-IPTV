@@ -80,7 +80,11 @@ class PlayerViewBinder(
      * avoiding a clear-then-reacquire that would resync the HDMI link twice.
      */
     fun attachPlayer(player: androidx.media3.exoplayer.ExoPlayer?, keepRefreshRateVote: Boolean = false) {
-        if (player != null || !keepRefreshRateVote) {
+        // A stop() leaves a deferred clear pending so a zap that supplies a new rate keeps one HDMI
+        // mode; attaching the next player must not turn it into an immediate clear.
+        val deferredClearPending = player != null && displayFrameRate == null &&
+            refreshRateController?.hasPendingDeferredClear == true
+        if (!deferredClearPending && (player != null || !keepRefreshRateVote)) {
             refreshRateController?.update(if (player == null) null else displayFrameRate)
         }
         boundPlayerView?.player = player

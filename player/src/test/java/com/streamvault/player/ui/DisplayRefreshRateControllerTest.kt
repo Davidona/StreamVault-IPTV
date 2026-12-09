@@ -67,6 +67,32 @@ class DisplayRefreshRateControllerTest {
         controller.close()
     }
 
+    @Test fun `attaching the next player keeps a pending deferred clear instead of clearing at once`() = withDisplay { activity, view, target ->
+        val player = ExoPlayer.Builder(activity).build()
+        val binder = PlayerViewBinder(SubtitleStyleController())
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        try {
+            binder.setDisplayFrameRate(25f)
+            binder.bind(view, player, PlayerSurfaceResizeMode.FIT)
+            assertEquals(target, activity.window.attributes.preferredDisplayModeId)
+            binder.clearDisplayFrameRateDeferred()
+            binder.attachPlayer(player)
+            assertEquals(target, activity.window.attributes.preferredDisplayModeId)
+            // A new rate arriving within the window cancels the clear: one HDMI mode throughout.
+            binder.setDisplayFrameRate(25f)
+            looper.idleFor(java.time.Duration.ofMillis(3_000))
+            assertEquals(target, activity.window.attributes.preferredDisplayModeId)
+            // Without a new rate the deferred clear still fires.
+            binder.clearDisplayFrameRateDeferred()
+            binder.attachPlayer(player)
+            looper.idleFor(java.time.Duration.ofMillis(3_000))
+            assertEquals(0, activity.window.attributes.preferredDisplayModeId)
+        } finally {
+            binder.clear()
+            player.release()
+        }
+    }
+
     @Test fun `legacy TV matches and restores on off and disposal`() = withDisplay { activity, view, target ->
         val matcher = DisplayRefreshRateController(view)
         matcher.update(25f)

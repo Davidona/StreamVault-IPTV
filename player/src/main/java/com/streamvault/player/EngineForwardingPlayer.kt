@@ -8,6 +8,12 @@ internal interface EngineTransportControls {
     fun play()
     fun pause()
     fun stop()
+
+    /** Session prepare before play: the engine's play() owns restart and deferred retry. */
+    fun prepare()
+
+    /** Session restart of an ended item. */
+    fun seekToDefaultPosition()
     fun seekTo(positionMs: Long)
     fun seekForward()
     fun seekBack()
@@ -35,6 +41,18 @@ internal class EngineForwardingPlayer(
     }
 
     override fun stop() = controls.stop()
+
+    override fun prepare() = controls.prepare()
+
+    override fun seekToDefaultPosition() = controls.seekToDefaultPosition()
+
+    override fun seekToDefaultPosition(mediaItemIndex: Int) {
+        if (mediaItemIndex == currentMediaItemIndex) {
+            controls.seekToDefaultPosition()
+        } else {
+            super.seekToDefaultPosition(mediaItemIndex)
+        }
+    }
 
     override fun seekTo(positionMs: Long) = controls.seekTo(positionMs)
 
