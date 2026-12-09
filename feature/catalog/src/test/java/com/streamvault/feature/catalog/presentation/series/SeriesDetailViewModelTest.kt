@@ -157,6 +157,7 @@ class SeriesDetailViewModelTest {
         whenever(playbackHistoryRepository.getUnwatchedCount(any(), any())).thenReturn(flowOf(0))
         whenever(externalRatingsRepository.getRatings(any())).thenReturn(Result.success(ExternalRatings.unavailable()))
         return SeriesDetailViewModel(
+            appContext = mock(),
             savedStateHandle = SavedStateHandle(mapOf("seriesId" to series.id)),
             seriesRepository = seriesRepository,
             providerRepository = providerRepository,

@@ -102,6 +102,8 @@ class MoviesViewModelTest {
             playbackHistoryRepository = playbackHistoryRepository,
             favoriteRepository = favoriteRepository,
             getContinueWatching = getContinueWatching,
+            removeContinueWatchingItem = mock(),
+            markAsWatched = mock(),
             getCustomCategories = getCustomCategories,
             parentalControlManager = mock<ParentalControlManager>(defaultAnswer = flowDefaults),
             m3uClassificationRepository = mock<M3uClassificationRepository>(),
