@@ -222,7 +222,8 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
                     containerExtension = ext,
                     expirationTime = resolved.expirationTime,
                     playbackContentKind = contentType.toPlaybackContentKind(),
-                    livePlaybackIdentity = livePlaybackIdentityOrNull(providerId, internalContentId, contentType)
+                    livePlaybackIdentity = livePlaybackIdentityOrNull(providerId, internalContentId, contentType),
+                    sidecarSubtitles = resolved.sidecarSubtitles
                 )
             )
         }
