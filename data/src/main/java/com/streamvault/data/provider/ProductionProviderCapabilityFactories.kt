@@ -7,7 +7,6 @@ import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.remote.http.buildGenericProviderRequestProfile
 import com.streamvault.data.remote.jellyfin.JellyfinPage
-import com.streamvault.data.remote.jellyfin.buildJellyfinAuthorizationHeader
 import com.streamvault.data.remote.jellyfin.jellyfinItemIdOfStreamUrl
 import com.streamvault.data.remote.jellyfin.toJellyfinDirectPlayUrl
 import com.streamvault.data.remote.xtream.XtreamStreamKind
@@ -431,13 +430,7 @@ private class JellyfinCapabilityAdapter(
                 url = playbackUrl,
                 expirationTime = extractStreamExpirationTime(playbackUrl),
                 containerExtension = request.containerExtension,
-                headers = mapOf(
-                    "Authorization" to buildJellyfinAuthorizationHeader(
-                        config.serverUrl,
-                        config.username,
-                        config.password
-                    )
-                ),
+                headers = mapOf("Authorization" to context.client.playbackAuthorizationHeader(config)),
                 sidecarSubtitles = sidecarSubtitles
             )
         )

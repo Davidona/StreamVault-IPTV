@@ -7,9 +7,11 @@ import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.provider.PlayerPlaybackResolutionFailure
 import com.streamvault.domain.provider.PlayerPlaybackResolver
+import com.streamvault.domain.provider.ResolvedPlayback
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
@@ -164,6 +166,41 @@ class PlayerContentResolutionSupportTest {
         )
 
         assertThat(result.streamInfo?.playbackContentKind).isEqualTo(PlaybackContentKind.ON_DEMAND)
+    }
+
+    @Test
+    fun `provider-resolved playback keeps its sidecar subtitles`(): Unit = runBlocking {
+        val url = "https://media.test/Videos/abc123/stream?static=true"
+        val subtitle = SidecarSubtitle(url = "https://media.test/Videos/abc123/abc123/Subtitles/3/Stream.srt", mimeType = "application/x-subrip", language = "ara")
+        val resolver: PlayerPlaybackResolver = mock()
+        whenever(
+            resolver.resolveAndCommitMetadata(
+                url = url,
+                fallbackProviderId = 4L,
+                fallbackStreamId = null,
+                fallbackContentType = ContentType.MOVIE,
+                fallbackContainerExtension = null,
+                preferStableUrl = false
+            )
+        ).thenReturn(Result.success(ResolvedPlayback(url = url, sidecarSubtitles = listOf(subtitle))))
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = url,
+            internalContentId = 0L,
+            providerId = 4L,
+            contentType = ContentType.MOVIE,
+            currentTitle = "Movie",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = mock<SeriesRepository>(),
+            playerPlaybackResolver = resolver,
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
+        )
+
+        assertThat(result.streamInfo?.sidecarSubtitles).containsExactly(subtitle)
     }
 
     @Test

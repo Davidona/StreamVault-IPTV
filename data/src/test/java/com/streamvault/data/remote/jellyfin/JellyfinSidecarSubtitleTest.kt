@@ -29,7 +29,8 @@ class JellyfinSidecarSubtitleTest {
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("")
                     .body(body.toResponseBody("application/json".toMediaType())).build()
             }.build(),
-            Gson()
+            Gson(),
+            JellyfinInstallIdProvider { "test-install" }
         )
 
     @Test
@@ -60,6 +61,16 @@ class JellyfinSidecarSubtitleTest {
     }
 
     @Test
+    fun `playback header carries the access token and the per-install device id`() {
+        val provider = providerReturning(200, "{}")
+
+        val header = provider.playbackAuthorizationHeader(account)
+
+        assertThat(header).contains("Token=\"token\"")
+        assertThat(header).contains("DeviceId=\"${buildJellyfinDeviceId("test-install", account.serverUrl, account.username)}\"")
+    }
+
+    @Test
     fun `server error yields no sidecar tracks`() = runTest {
         assertThat(providerReturning(500, "{}").fetchSidecarSubtitles(account, "item1")).isEmpty()
     }
@@ -68,7 +79,8 @@ class JellyfinSidecarSubtitleTest {
     fun `network failure yields no sidecar tracks`() = runTest {
         val provider = JellyfinProvider(
             OkHttpClient.Builder().addInterceptor { throw IOException("offline") }.build(),
-            Gson()
+            Gson(),
+            JellyfinInstallIdProvider { "test-install" }
         )
 
         assertThat(provider.fetchSidecarSubtitles(account, "item1")).isEmpty()

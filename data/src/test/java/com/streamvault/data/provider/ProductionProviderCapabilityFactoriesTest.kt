@@ -33,8 +33,10 @@ import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.data.remote.xtream.XtreamStreamKind
 import org.junit.Test
 import kotlinx.coroutines.test.runTest
+import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.verifyNoInteractions
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 class ProductionProviderCapabilityFactoriesTest {
@@ -222,6 +224,7 @@ class ProductionProviderCapabilityFactoriesTest {
         val subtitle = SidecarSubtitle(url = "https://media.test/Videos/a/a/Subtitles/0/Stream.srt", mimeType = "application/x-subrip", language = "ara")
         val account = jellyfinAccount()
         whenever(client.fetchSidecarSubtitles(account, "abc123")).thenReturn(listOf(subtitle))
+        whenever(client.playbackAuthorizationHeader(account)).thenReturn("MediaBrowser Token=\"token\"")
         val resolver = jellyfinResolver(client, account)
 
         val resolved = resolver.resolve(
@@ -242,7 +245,7 @@ class ProductionProviderCapabilityFactoriesTest {
         ).getOrNull()!!
 
         assertThat(resolved.sidecarSubtitles).isEmpty()
-        verifyNoInteractions(client)
+        verify(client, never()).fetchSidecarSubtitles(any(), any())
     }
 
     private fun jellyfinAccount() = Provider(

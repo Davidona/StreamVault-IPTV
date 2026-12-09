@@ -268,6 +268,14 @@ class JellyfinProvider @Inject constructor(
     }
 
     /**
+     * The Authorization header for playback and per-item requests of a signed-in account: the
+     * per-install DeviceId plus the stored access token. Kept here so callers outside this class
+     * cannot build it without the install id.
+     */
+    internal fun playbackAuthorizationHeader(provider: Provider): String =
+        buildJellyfinAuthorizationHeader(installIds.installId(), provider.serverUrl, provider.username, provider.password)
+
+    /**
      * Subtitle files stored next to the video. They are not part of the container, so the player
      * cannot discover them; Jellyfin serves each from its own URL. Fails open: a slow or failing
      * lookup must never delay or block playback.
@@ -281,7 +289,7 @@ class JellyfinProvider @Inject constructor(
                     "EnableImages" to "false",
                     "EnableUserData" to "false"
                 )))
-                .header("Authorization", buildJellyfinAuthorizationHeader(provider.serverUrl, provider.username, provider.password))
+                .header("Authorization", playbackAuthorizationHeader(provider))
                 .header("Accept", "application/json")
                 .get()
                 .build()
