@@ -214,12 +214,18 @@ fun LiveEpgScreen(
         reminderBlockedMessage = stringResource(R.string.notification_permission_reminder_required),
         recordingBlockedMessage = stringResource(R.string.notification_permission_recording_alert_required)
     )
-    val returnRoute = remember(uiState.selectedCategoryId, uiState.guideAnchorTime, uiState.showFavoritesOnly) {
+    val returnRoute = remember(
+        uiState.selectedCategoryId,
+        uiState.guideAnchorTime,
+        uiState.isFollowingNow,
+        uiState.showFavoritesOnly
+    ) {
         LiveRoutePatterns.epg(
             // All Channels is encoded explicitly (it is not the "no category" sentinel -1), so a
             // recreated guide does not fall back to the startup default category.
             categoryId = uiState.selectedCategoryId,
-            anchorTime = uiState.guideAnchorTime,
+            // A following guide returns without an anchor so it reopens on "now", not on a stale window.
+            anchorTime = uiState.guideAnchorTime.takeUnless { uiState.isFollowingNow },
             favoritesOnly = uiState.showFavoritesOnly
         )
     }

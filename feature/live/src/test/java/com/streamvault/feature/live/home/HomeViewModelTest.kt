@@ -1494,6 +1494,20 @@ class HomeViewModelTest {
         verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
     }
 
+    @Test fun `now playing loop pauses while the screen is stopped and resumes on start`() = virtualEpgTest {
+        stubEpg()
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isEqualTo("A")
+        viewModel.setEpgScreenActive(false)
+        testDispatcher.scheduler.advanceTimeBy(2 * 60 * minute)
+        testDispatcher.scheduler.runCurrent()
+        // Neither the rollover nor the hourly refetch ran while hidden.
+        verify(epgRepository, times(1)).getResolvedProgramsForChannels(any(), any(), any(), any())
+        viewModel.setEpgScreenActive(true)
+        testDispatcher.scheduler.runCurrent()
+        verify(epgRepository, times(2)).getResolvedProgramsForChannels(any(), any(), any(), any())
+    }
+
     @Test fun `custom order sorts once while paging and searching`() = runTest {
         whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(
             com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.MANUAL,

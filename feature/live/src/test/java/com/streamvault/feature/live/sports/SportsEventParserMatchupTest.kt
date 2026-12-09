@@ -25,6 +25,17 @@ class SportsEventParserMatchupTest {
     }
 
     @Test
+    fun `at and x separate any competitors when a sports signal is present`() {
+        assertThat(SportsEventParser.extractMatchup("Detroit Lions at Chicago Bears", hasSportsSignal = true))
+            .isEqualTo("Detroit Lions" to "Chicago Bears")
+        assertThat(SportsEventParser.extractMatchup("Ceará x Fortaleza", hasSportsSignal = true))
+            .isEqualTo("Ceará" to "Fortaleza")
+        assertThat(SportsEventParser.extractMatchup("Live at the Masters", hasSportsSignal = true)).isNull()
+        assertThat(SportsEventParser.extractMatchup("Golf at Augusta", hasSportsSignal = true)).isNull()
+        assertThat(SportsEventParser.extractMatchup("Detroit Lions at Chicago Bears")).isNull()
+    }
+
+    @Test
     fun `at with only one known team is not a fixture`() {
         assertThat(SportsEventParser.extractMatchup("Brazil at Sunrise")).isNull()
     }

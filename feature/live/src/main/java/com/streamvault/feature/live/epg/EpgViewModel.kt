@@ -61,6 +61,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -136,6 +137,8 @@ data class EpgUiState(
     val lastUpdatedAt: Long? = null,
     val isGuideStale: Boolean = false,
     val guideAnchorTime: Long = DEFAULT_NOW,
+    /** True while the window tracks the clock; navigation then reopens on "now" instead of this anchor. */
+    val isFollowingNow: Boolean = true,
     val guideWindowStart: Long = DEFAULT_NOW - EpgViewModel.LOOKBACK_MS,
     val guideWindowEnd: Long = DEFAULT_NOW + EpgViewModel.LOOKAHEAD_MS,
     val recordingMessage: String? = null,
@@ -366,6 +369,9 @@ class EpgViewModel @Inject constructor(
     private var overrideSearchJob: Job? = null
     private var guideFallbackJob: Job? = null
     private var guideFallbackContext: GuideFallbackContext? = null
+    // Channels waiting for, or already handed to, the running fallback job (main thread only).
+    private val guideFallbackQueue = LinkedHashMap<Long, Channel>()
+    private val guideFallbackRequested = HashSet<Long>()
     private val sessionEmptyGuideKeys = mutableSetOf<GuideCacheKey>()
     private val persistedEmptyGuideKeys = mutableMapOf<Long, Map<String, Long>>()
     private var loadMoreJob: Job? = null
@@ -439,8 +445,8 @@ class EpgViewModel @Inject constructor(
     }
 
     fun updateProgramSearchQuery(query: String) {
+        // The search path loads the programmes it needs itself; do not bulk-load every gap page here.
         programSearchQuery.value = query
-        if (query.isNotBlank()) loadAllPendingGapPages()
     }
 
     fun clearProgramSearch() {
@@ -800,8 +806,8 @@ class EpgViewModel @Inject constructor(
                     current.selectedCategoryId != snapshot.selectedCategoryId ||
                     current.guideWindowStart != snapshot.guideWindowStart ||
                     current.guideWindowEnd != snapshot.guideWindowEnd ||
-                    current.allChannels !== snapshot.allChannels ||
-                    current.visibleChannels !== snapshot.visibleChannels
+                    !sameChannelIds(current.allChannels, snapshot.allChannels) ||
+                    !sameChannelIds(current.visibleChannels, snapshot.visibleChannels)
                 ) return@launch
                 val newVisible = current.allChannels.subList(0, newVisibleEnd).toList()
                 baseGuideSnapshot.update { s ->
@@ -812,13 +818,17 @@ class EpgViewModel @Inject constructor(
                     )
                 }
                 if (isJump) {
-                    if (gapPagesOwner !== snapshot.allChannels) {
+                    // A republish may have replaced the list instance with identical content; own the live one.
+                    val liveChannels = baseGuideSnapshot.value?.allChannels ?: current.allChannels
+                    if (gapPagesOwner !== liveChannels) {
                         pendingGapPages.clear()
                         inFlightGapPages.clear()
-                        gapPagesOwner = snapshot.allChannels
+                        gapPagesOwner = liveChannels
                     }
                     val firstGapPage = (snapshot.visibleChannels.size + MAX_CHANNELS - 1) / MAX_CHANNELS
                     for (page in firstGapPage until programsFrom / MAX_CHANNELS) pendingGapPages.add(page)
+                    // A filter hides rows without programmes, so the skipped pages must load now.
+                    if (isGuideFilterActive()) loadAllPendingGapPages()
                 }
                 // Pages loaded only to feed a filter must not trigger network fallbacks; they are
                 // enriched when the filter is cleared (see observeGuidePresentation).
@@ -834,6 +844,13 @@ class EpgViewModel @Inject constructor(
         }
         loadMoreJob = job
         job.start()
+    }
+
+    private fun sameChannelIds(a: List<Channel>, b: List<Channel>): Boolean {
+        if (a === b) return true
+        if (a.size != b.size) return false
+        for (index in a.indices) if (a[index].id != b[index].id) return false
+        return true
     }
 
     private suspend fun loadGuideProgramsForSnapshot(
@@ -1583,6 +1600,7 @@ class EpgViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     guideAnchorTime = request.anchorTime,
+                    isFollowingNow = followingNow,
                     guideWindowStart = request.windowStart,
                     guideWindowEnd = request.windowEnd,
                     isRefreshing = if (windowShift) it.channels.isNotEmpty() else it.isRefreshing
@@ -1590,8 +1608,8 @@ class EpgViewModel @Inject constructor(
             }
             val visibleChannelLimit = retainedGuideChannelLimit(providerId, request.resolvedCategoryId)
             val visibleChannels = channelSelection.channels.take(visibleChannelLimit)
-            val loadPages = if (windowShift &&
-                visibleChannels.size > MAX_CHANNELS &&
+            // Also applies to a republish that retains a far-jumped list: never reload every row at once.
+            val loadPages = if (visibleChannels.size > MAX_CHANNELS &&
                 !isGuideFilterActive() &&
                 programSearchQuery.value.isBlank()
             ) {
@@ -1936,7 +1954,13 @@ class EpgViewModel @Inject constructor(
         followingNow = followNow
         guideAnchorTime.value = anchorTimeMs
         viewModelScope.launch {
-            preferencesRepository.setGuideAnchorTime(anchorTimeMs)
+            // A following guide has nothing to restore: without a saved anchor it reopens on "now"
+            // however long the app was away.
+            if (followNow) {
+                preferencesRepository.clearGuideAnchorTime()
+            } else {
+                preferencesRepository.setGuideAnchorTime(anchorTimeMs)
+            }
         }
     }
 
@@ -2231,37 +2255,69 @@ class EpgViewModel @Inject constructor(
         channels: List<Channel>,
         existingProgramsByChannel: Map<String, List<Program>>
     ) {
-        if (guideFallbackJob?.isActive == true && guideFallbackContext == snapshotContext) {
+        val previousContext = guideFallbackContext
+        if (guideFallbackJob?.isActive == true && previousContext != null &&
+            previousContext.sameWindowAs(snapshotContext)
+        ) {
+            // Same window, more rows (a gap page or a focus jump): feed the running job instead of
+            // skipping the new channels or cancelling the enrichment already under way.
+            guideFallbackContext = snapshotContext
+            channels.forEach { channel ->
+                if (guideFallbackRequested.add(channel.id)) guideFallbackQueue[channel.id] = channel
+            }
             return
         }
         guideFallbackJob?.cancel()
+        guideFallbackQueue.clear()
+        guideFallbackRequested.clear()
         if (channels.isEmpty()) {
             guideFallbackContext = null
             return
         }
         guideFallbackContext = snapshotContext
+        channels.forEach { channel ->
+            guideFallbackRequested.add(channel.id)
+            guideFallbackQueue[channel.id] = channel
+        }
 
         guideFallbackJob = viewModelScope.launch {
             val fallbackProgramsByChannel = linkedMapOf<String, List<Program>>()
-            channels.groupBy(Channel::providerId).forEach { (providerId, providerChannels) ->
-                val provider = providerRepository.getProvider(providerId) ?: return@forEach
-                val providerPrograms = fetchXtreamGuideFallback(
-                    provider = provider,
-                    providerId = providerId,
-                    channels = providerChannels,
-                    existingProgramsByChannel = existingProgramsByChannel + fallbackProgramsByChannel,
-                    windowStart = snapshotContext.guideWindowStart,
-                    windowEnd = snapshotContext.guideWindowEnd,
-                    onPartial = { partial ->
-                        fallbackProgramsByChannel.putAll(partial)
-                        publishGuideFallbackUpdate(snapshotContext, fallbackProgramsByChannel)
-                    }
-                )
-                fallbackProgramsByChannel.putAll(providerPrograms)
+            // Checking the queue and finishing happen without a suspension in between, so a channel
+            // queued while this job runs is always either picked up here or starts a new job.
+            while (guideFallbackQueue.isNotEmpty()) {
+                val batch = guideFallbackQueue.values.toList()
+                guideFallbackQueue.clear()
+                batch.groupBy(Channel::providerId).forEach { (providerId, providerChannels) ->
+                    val provider = providerRepository.getProvider(providerId) ?: return@forEach
+                    val providerPrograms = fetchXtreamGuideFallback(
+                        provider = provider,
+                        providerId = providerId,
+                        channels = providerChannels,
+                        existingProgramsByChannel =
+                            (baseGuideSnapshot.value?.baseProgramsByChannel ?: existingProgramsByChannel) +
+                                fallbackProgramsByChannel,
+                        windowStart = snapshotContext.guideWindowStart,
+                        windowEnd = snapshotContext.guideWindowEnd,
+                        onPartial = { partial ->
+                            fallbackProgramsByChannel.putAll(partial)
+                            publishGuideFallbackUpdate(guideFallbackContext ?: snapshotContext, fallbackProgramsByChannel)
+                        }
+                    )
+                    fallbackProgramsByChannel.putAll(providerPrograms)
+                }
+                ensureActive()
+                publishGuideFallbackUpdate(guideFallbackContext ?: snapshotContext, fallbackProgramsByChannel)
             }
-            publishGuideFallbackUpdate(snapshotContext, fallbackProgramsByChannel)
         }
     }
+
+    private fun GuideFallbackContext.sameWindowAs(other: GuideFallbackContext): Boolean =
+        providerId == other.providerId &&
+            selectedCategoryId == other.selectedCategoryId &&
+            guideAnchorTime == other.guideAnchorTime &&
+            guideWindowStart == other.guideWindowStart &&
+            guideWindowEnd == other.guideWindowEnd &&
+            guideSourcePolicy == other.guideSourcePolicy
 
     private fun enrichGuideSnapshot(snapshot: GuideBaseSnapshot, channelsToEnrich: List<Channel>? = null) {
         scheduleGuideFallbackEnrichment(
@@ -2420,7 +2476,9 @@ class EpgViewModel @Inject constructor(
             guideAnchorTime == context.guideAnchorTime &&
             guideWindowStart == context.guideWindowStart &&
             guideWindowEnd == context.guideWindowEnd &&
-            visibleChannels.map(Channel::id) == context.visibleChannelIds
+            // Rows may have been appended since the context was captured; the earlier ones still match.
+            visibleChannels.size >= context.visibleChannelIds.size &&
+            context.visibleChannelIds.indices.all { visibleChannels[it].id == context.visibleChannelIds[it] }
 
     private suspend fun buildGuideDisplaySnapshot(
         baseSnapshot: GuideBaseSnapshot,

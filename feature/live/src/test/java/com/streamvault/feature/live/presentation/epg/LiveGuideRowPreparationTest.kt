@@ -39,10 +39,25 @@ class LiveGuideRowPreparationTest {
     }
 
     @Test
-    fun `fully swallowed programme is dropped and edges are clamped`() {
+    fun `longer earlier programme is clipped so later programmes stay visible`() {
         val cells = prepareLiveGuideRowCells(
-            listOf(p("long", 900, 2_500), p("inside", 1_200, 1_400)), ws, we
+            listOf(p("long", 900, 2_500), p("inside", 1_200, 1_400), p("later", 1_600, 1_900)), ws, we
         )
+        assertThat(cells.map { it.program.title }).containsExactly("long", "inside", "later").inOrder()
+        assertThat(cells.map { it.visibleStart to it.visibleEnd })
+            .containsExactly(1_000L to 1_200L, 1_200L to 1_400L, 1_600L to 1_900L).inOrder()
+    }
+
+    @Test
+    fun `programmes sharing a start do not collapse to zero width`() {
+        val cells = prepareLiveGuideRowCells(listOf(p("a", 1_200, 1_500), p("b", 1_200, 1_800)), ws, we)
+        assertThat(cells.map { it.visibleStart to it.visibleEnd })
+            .containsExactly(1_200L to 1_500L, 1_500L to 1_800L).inOrder()
+    }
+
+    @Test
+    fun `programme swallowed by a longer one after clipping is dropped and edges are clamped`() {
+        val cells = prepareLiveGuideRowCells(listOf(p("long", 900, 2_500)), ws, we)
         assertThat(cells.map { it.program.title }).containsExactly("long")
         assertThat(cells[0].visibleStart).isEqualTo(1_000L)
         assertThat(cells[0].visibleEnd).isEqualTo(2_000L)
