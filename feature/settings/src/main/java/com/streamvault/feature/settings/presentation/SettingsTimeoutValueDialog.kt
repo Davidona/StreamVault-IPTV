@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
@@ -129,7 +130,7 @@ private fun NumericSettingsTextField(
 
     LaunchedEffect(acceptsInput, pendingInputActivation) {
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) return@LaunchedEffect
-        focusRequester.requestFocus()
+        focusRequester.requestFocusSafely()
         keyboardController?.show()
         pendingInputActivation = false
     }

@@ -914,7 +914,7 @@ internal class StalkerCatalogSyncExecutor(
         }
 
         suspend fun fetchAndStage(category: XtreamCategory): TimedCategoryOutcome<Channel> {
-            val startedAt = System.currentTimeMillis()
+            val startedAt = System.nanoTime()
             val categoryId = category.categoryId.toLongOrNull()
             var attempt = newStage()
             var outcome: CategoryFetchOutcome<Channel>
@@ -1001,7 +1001,7 @@ internal class StalkerCatalogSyncExecutor(
                 completedStages.remove(category.categoryId)
                 outcome = CategoryFetchOutcome.Failure(category.categoryName, error)
             }
-            return TimedCategoryOutcome(category, outcome, System.currentTimeMillis() - startedAt)
+            return TimedCategoryOutcome(category, outcome, (System.nanoTime() - startedAt) / 1_000_000L)
         }
 
         suspend fun mergeCategoryStage(category: XtreamCategory): Boolean {

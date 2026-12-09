@@ -19,6 +19,7 @@ import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseVisualStyle
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.interaction.TvTertiaryButton
@@ -101,7 +102,7 @@ fun LiveCompactGuideProgramDialog(
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }
     val primaryFocusRequester = remember { FocusRequester() }
     val spacing = LocalAppSpacing.current
-    LaunchedEffect(Unit) { primaryFocusRequester.requestFocus() }
+    LaunchedEffect(Unit) { primaryFocusRequester.requestFocusSafely() }
 
     LiveCompactGuideModal(onDismiss = onDismiss) {
         BrowseVisualStyle {

@@ -2,6 +2,7 @@ package com.streamvault.feature.live.epg
 
 import com.streamvault.core.ui.design.BrowseShapes
 import android.view.inputmethod.InputMethodManager
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.playback.ArchiveReplayMechanism
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.playback.isArchivePlayable
@@ -319,7 +320,7 @@ fun LiveEpgScreen(
 
     uiState.pendingRecordingConflict?.let { conflict ->
         val replaceFocusRequester = remember { FocusRequester() }
-        LaunchedEffect(Unit) { replaceFocusRequester.requestFocus() }
+        LaunchedEffect(Unit) { replaceFocusRequester.requestFocusSafely() }
         BrowseVisualStyle {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { viewModel.dismissRecordingConflict() },

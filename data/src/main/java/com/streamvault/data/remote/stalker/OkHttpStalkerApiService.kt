@@ -1378,7 +1378,7 @@ class OkHttpStalkerApiService @Inject constructor(
             ?.trim()
             ?.takeIf { it.isNotBlank() }
             ?.let { resolved ->
-                val playbackUrl = if (kind == StalkerStreamKind.ARCHIVE) {
+                val rawPlaybackUrl = if (kind == StalkerStreamKind.ARCHIVE) {
                     appendArchiveWindow(
                         url = resolved,
                         startSeconds = archiveStartSeconds,
@@ -1387,6 +1387,9 @@ class OkHttpStalkerApiService @Inject constructor(
                 } else {
                     resolved
                 }
+                // Portals may return unescaped spaces/brackets; encode before validating so such
+                // links are kept instead of rejected.
+                val playbackUrl = StreamEntryUrlPolicy.encodeIllegalCharacters(rawPlaybackUrl)
                 if (!StreamEntryUrlPolicy.isAllowed(playbackUrl)) {
                     throw StalkerApiError.UnsupportedProtocol(
                         "Portal returned an unsupported playback URL scheme."
@@ -1759,14 +1762,14 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private suspend fun executeJsonRequest(request: Request, action: String?, profile: StalkerDeviceProfile): JsonElement {
         profile.discoveryRuntime.consumeRequest()
-        val startedAt = System.currentTimeMillis()
+        val startedAt = System.nanoTime()
         return withTransportAwareStalkerCall(request, profile) { response ->
             if (!response.isSuccessful) {
                 StalkerTelemetry.httpResponse(
                     providerId = profile.providerId,
                     endpointFamily = endpointFamily(request),
                     action = action,
-                    durationMillis = System.currentTimeMillis() - startedAt,
+                    durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
                     responseBytes = response.body?.contentLength()?.coerceAtLeast(0L) ?: 0L,
                     status = response.code,
                     outcome = "HTTP_ERROR"
@@ -1811,7 +1814,7 @@ class OkHttpStalkerApiService @Inject constructor(
                     providerId = profile.providerId,
                     endpointFamily = endpointFamily(request),
                     action = action,
-                    durationMillis = System.currentTimeMillis() - startedAt,
+                    durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
                     responseBytes = responseBody.contentLength().coerceAtLeast(0L),
                     status = response.code,
                     outcome = "SUCCESS"
@@ -1835,7 +1838,7 @@ class OkHttpStalkerApiService @Inject constructor(
                 providerId = profile.providerId,
                 endpointFamily = endpointFamily(request),
                 action = action,
-                durationMillis = System.currentTimeMillis() - startedAt,
+                durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
                 // Avoid re-encoding the whole body just for telemetry (large catalogs are several MB).
                 responseBytes = responseBody.contentLength().takeIf { it >= 0L } ?: raw.length.toLong(),
                 status = response.code,
@@ -1979,7 +1982,7 @@ class OkHttpStalkerApiService @Inject constructor(
         onItem: suspend (StalkerItemRecord) -> Unit
     ): Int {
         profile.discoveryRuntime.consumeRequest()
-        val startedAt = System.currentTimeMillis()
+        val startedAt = System.nanoTime()
         return withTransportAwareStalkerCall(request, profile) { response ->
             if (!response.isSuccessful) {
                 throw response.toStalkerHttpError()
@@ -1999,7 +2002,7 @@ class OkHttpStalkerApiService @Inject constructor(
                         providerId = profile.providerId,
                         endpointFamily = endpointFamily(request),
                         action = action,
-                        durationMillis = System.currentTimeMillis() - startedAt,
+                        durationMillis = (System.nanoTime() - startedAt) / 1_000_000L,
                         responseBytes = body.contentLength().coerceAtLeast(0L),
                         status = response.code,
                         outcome = if (itemCount > 0) "SUCCESS" else "EMPTY"
@@ -2603,7 +2606,9 @@ class OkHttpStalkerApiService @Inject constructor(
     }
 
     private fun String.isResolvedPlaybackUrl(): Boolean {
-        val candidate = trim().substringAfter(' ', missingDelimiterValue = trim()).trim()
+        val candidate = StreamEntryUrlPolicy.encodeIllegalCharacters(
+            trim().substringAfter(' ', missingDelimiterValue = trim()).trim()
+        )
         if (!StreamEntryUrlPolicy.isAllowed(candidate)) return false
         val uri = runCatching { URI(candidate) }.getOrNull() ?: return false
         val host = uri.host.orEmpty().lowercase(Locale.ROOT)

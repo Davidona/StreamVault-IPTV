@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.core.ui.theme.*
@@ -86,7 +87,7 @@ public fun SettingsNavigationRail(
     val colors = SettingsDesignTokens.colors(AppColors.current)
     var selectedEntryPlaced by remember(compact, selectedCategory) { mutableStateOf(false) }
     LaunchedEffect(compact, selectedCategory, selectedEntryPlaced) {
-        if (compact && selectedEntryPlaced) focusRequester.requestFocus()
+        if (compact && selectedEntryPlaced) focusRequester.requestFocusSafely()
     }
     val entry: @Composable (SettingsCategory) -> Unit = { category ->
         val isSelected = selectedCategory == category.legacyId

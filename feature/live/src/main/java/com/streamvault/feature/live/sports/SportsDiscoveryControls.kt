@@ -39,6 +39,7 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextOverflow
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.feature.live.R
@@ -59,7 +60,7 @@ internal fun SportsDiscoverySearch(
     LaunchedEffect(acceptsInput) {
         if (acceptsInput) {
             withFrameNanos { }
-            inputFocusRequester.requestFocus()
+            inputFocusRequester.requestFocusSafely()
             keyboardController?.show()
         }
     }

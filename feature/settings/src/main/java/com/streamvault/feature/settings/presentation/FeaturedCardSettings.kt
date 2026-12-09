@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.VodFeaturedMode
 import com.streamvault.feature.settings.R
 
@@ -48,7 +49,7 @@ internal fun FeaturedCardSettings(uiState: SettingsUiState, viewModel: SettingsV
                     onSelect = { viewModel.setVodFeaturedMode(series, option); editing = null },
                 )
             }
-            LaunchedEffect(Unit) { focus.requestFocus() }
+            LaunchedEffect(Unit) { focus.requestFocusSafely() }
         }
     }
 }

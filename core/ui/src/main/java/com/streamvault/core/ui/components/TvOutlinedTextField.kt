@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 
@@ -65,7 +66,7 @@ fun TvOutlinedTextField(
 
     LaunchedEffect(isTelevisionDevice, enabled, pendingInputActivation) {
         if (!isTelevisionDevice || !enabled || !pendingInputActivation) return@LaunchedEffect
-        inputFocusRequester.requestFocus()
+        inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         pendingInputActivation = false
     }

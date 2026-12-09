@@ -903,10 +903,10 @@ class HomeViewModelTest {
         whenever(liveChannelOrderRepository.observe(any())).thenReturn(order)
         val (_, channels) = prepareProviderReorder(2000)
         assertThat(viewModel.uiState.value.filteredChannels).hasSize(200)
-        assertThat(viewModel.uiState.value.filteredChannels.first().id).isEqualTo(999L)
+        assertThat(viewModel.uiState.value.filteredChannels.first().id).isEqualTo(2000L)
         defaultMode.value = com.streamvault.domain.model.LiveChannelOrderMode.TITLE_ASC
         advanceUntilIdle()
-        assertThat(viewModel.uiState.value.filteredChannels.take(2).map { it.id }).containsExactly(1L, 10L).inOrder()
+        assertThat(viewModel.uiState.value.filteredChannels.take(2).map { it.id }).containsExactly(1L, 2L).inOrder()
         order.value = com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.PROVIDER)
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels.take(200))

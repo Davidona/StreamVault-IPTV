@@ -25,6 +25,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
 import com.streamvault.core.ui.components.shell.UiDestination
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.isTelevisionDevice
 import java.io.File
 import com.streamvault.core.ui.theme.*
@@ -520,7 +521,7 @@ public fun SettingsScreen(
 
     LaunchedEffect(searchVisible, returnFocusToSearch, searchButtonPlaced) {
         if (!searchVisible && returnFocusToSearch && searchButtonPlaced) {
-            settingsSearchFocusRequester.requestFocus()
+            settingsSearchFocusRequester.requestFocusSafely()
             returnFocusToSearch = false
         }
     }

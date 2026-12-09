@@ -383,4 +383,47 @@ class ArchivePlaybackTest {
         assertThat(capability.canBuildReplayCandidate).isTrue()
         assertThat(capability.windowDays).isEqualTo(3)
     }
+
+    private val day = 86_400_000L
+
+    private fun xtreamChannel(catchUpDays: Int) = Channel(
+        id = 42L, name = "News", providerId = 7L, catchUpSupported = true, catchUpDays = catchUpDays,
+        streamUrl = "xtream://7/live/42", streamId = 42L
+    )
+
+    @Test
+    fun `missing archive duration does not allow three month old program without archive flag`() {
+        val now = 100 * day
+        val program = Program(
+            channelId = "news", title = "Old", startTime = now - 90 * day,
+            endTime = now - 90 * day + 60_000L, hasArchive = true
+        )
+        // The provider's per-program archive flag is trusted when the channel window is unknown.
+        assertThat(xtreamChannel(catchUpDays = 0).isArchivePlayable(program, now)).isTrue()
+        assertThat(xtreamChannel(catchUpDays = 0).isArchivePlayable(program.copy(hasArchive = false), now)).isFalse()
+        // A known window still bounds flagged programs.
+        assertThat(xtreamChannel(catchUpDays = 7).isArchivePlayable(program, now)).isFalse()
+    }
+
+    @Test
+    fun `missing archive duration allows past program within default window`() {
+        val now = 100 * day
+        val program = Program(
+            channelId = "news", title = "Recent", startTime = now - 3 * day,
+            endTime = now - 3 * day + 60_000L
+        )
+        assertThat(xtreamChannel(catchUpDays = 0).isArchivePlayable(program, now)).isTrue()
+        assertThat(xtreamChannel(catchUpDays = 0).isArchivePlayable(program.copy(hasArchive = true), now)).isTrue()
+    }
+
+    @Test
+    fun `explicit longer duration is not capped by the default window`() {
+        val now = 100 * day
+        val program = Program(
+            channelId = "news", title = "Ten days", startTime = now - 10 * day,
+            endTime = now - 10 * day + 60_000L
+        )
+        assertThat(xtreamChannel(catchUpDays = 14).isArchivePlayable(program, now)).isTrue()
+        assertThat(xtreamChannel(catchUpDays = 0).isArchivePlayable(program, now)).isFalse()
+    }
 }

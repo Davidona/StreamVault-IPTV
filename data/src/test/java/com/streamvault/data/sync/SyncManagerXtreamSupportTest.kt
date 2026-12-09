@@ -164,4 +164,17 @@ class SyncManagerXtreamSupportTest {
         assertThat(support.isTransientRetryable(paced)).isFalse()
         assertThat(support.isTransientRetryable(emptyGuide)).isFalse()
     }
+
+    @Test
+    fun `transient retry is decided by exception type not message text`() {
+        assertThat(support.isTransientRetryable(java.net.ConnectException("refused"))).isTrue()
+        assertThat(support.isTransientRetryable(java.net.SocketTimeoutException("slow"))).isTrue()
+        assertThat(support.isTransientRetryable(java.net.UnknownHostException("host"))).isTrue()
+        assertThat(support.isTransientRetryable(javax.net.ssl.SSLHandshakeException("handshake"))).isTrue()
+        assertThat(support.isTransientRetryable(IllegalStateException("wrapped", java.net.ConnectException()))).isTrue()
+        assertThat(support.isTransientRetryable(IllegalStateException("client disconnected"))).isFalse()
+        assertThat(support.isTransientRetryable(IllegalStateException("network on main thread"))).isFalse()
+        assertThat(support.isTransientRetryable(IllegalStateException("Connection pool shut down"))).isFalse()
+        assertThat(support.isTransientRetryable(RuntimeException("request timed out"))).isFalse()
+    }
 }

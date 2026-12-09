@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseColors
@@ -149,7 +150,7 @@ fun SearchInput(
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) {
             return@LaunchedEffect
         }
-        inputFocusRequester.requestFocus()
+        inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         requestBringIntoView(120)
         pendingInputActivation = false

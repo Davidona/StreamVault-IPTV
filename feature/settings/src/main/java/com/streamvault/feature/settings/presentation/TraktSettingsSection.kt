@@ -40,6 +40,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -60,8 +61,11 @@ class TraktSettingsViewModel @Inject constructor(private val account: TraktAccou
     private val preferences: TraktFeaturePreferences,
     private val favoriteImporter: TraktFavoriteImporter) : ViewModel() {
     val state = account.state
-    val scrobblingEnabled = preferences.scrobblingEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    val historySyncEnabled = preferences.historySyncEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    /** `null` until the stored preference has loaded; the UI must not show or toggle a placeholder. */
+    val scrobblingEnabled: StateFlow<Boolean?> =
+        preferences.scrobblingEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val historySyncEnabled: StateFlow<Boolean?> =
+        preferences.historySyncEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val mutableBusy = MutableStateFlow(false)
     val busy = mutableBusy.asStateFlow()
     private val mutableFailed = MutableStateFlow(false)
@@ -124,6 +128,15 @@ class TraktSettingsViewModel @Inject constructor(private val account: TraktAccou
     }
     fun setHistorySyncEnabled(enabled: Boolean) {
         viewModelScope.launch { preferences.setHistorySyncEnabled(enabled) }
+    }
+    /** Writes the inverse of the loaded value; ignored while the preference is still loading. */
+    fun toggleScrobbling() {
+        val current = scrobblingEnabled.value ?: return
+        setScrobblingEnabled(!current)
+    }
+    fun toggleHistorySync() {
+        val current = historySyncEnabled.value ?: return
+        setHistorySyncEnabled(!current)
     }
     fun syncHistory() = perform {
         mutableSyncResult.value = null
@@ -276,17 +289,21 @@ internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: Trak
             TraktSettingsPanel {
                 SwitchSettingsRow(
                     label = stringResource(R.string.trakt_scrobbling_setting),
-                    value = stringResource(if (scrobblingEnabled) R.string.trakt_setting_enabled else R.string.trakt_setting_disabled),
-                    checked = scrobblingEnabled,
-                    onCheckedChange = viewModel::setScrobblingEnabled,
-                    enabled = !busy,
+                    value = scrobblingEnabled?.let {
+                        stringResource(if (it) R.string.trakt_setting_enabled else R.string.trakt_setting_disabled)
+                    }.orEmpty(),
+                    checked = scrobblingEnabled == true,
+                    onCheckedChange = { viewModel.toggleScrobbling() },
+                    enabled = !busy && scrobblingEnabled != null,
                 )
                 SwitchSettingsRow(
                     label = stringResource(R.string.trakt_history_sync_setting),
-                    value = stringResource(if (historySyncEnabled) R.string.trakt_setting_enabled else R.string.trakt_setting_disabled),
-                    checked = historySyncEnabled,
-                    onCheckedChange = viewModel::setHistorySyncEnabled,
-                    enabled = !busy,
+                    value = historySyncEnabled?.let {
+                        stringResource(if (it) R.string.trakt_setting_enabled else R.string.trakt_setting_disabled)
+                    }.orEmpty(),
+                    checked = historySyncEnabled == true,
+                    onCheckedChange = { viewModel.toggleHistorySync() },
+                    enabled = !busy && historySyncEnabled != null,
                 )
             }
 
@@ -295,7 +312,7 @@ internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: Trak
                 TraktSettingsAction(
                     label = stringResource(R.string.trakt_sync_now),
                     onClick = viewModel::syncHistory,
-                    enabled = !busy && historySyncEnabled,
+                    enabled = !busy && historySyncEnabled == true,
                     emphasized = true,
                 )
                 when (val result = syncResult) {

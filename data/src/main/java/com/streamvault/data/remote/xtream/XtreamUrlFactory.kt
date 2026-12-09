@@ -481,6 +481,8 @@ object XtreamUrlFactory {
         if (trimmed.length > 8192) return null
         // Validate the value is a permitted stream URL; rejected values are dropped here
         // rather than surfaced as a playback error later.
-        return trimmed.takeIf { StreamEntryUrlPolicy.isAllowed(it) }
+        // Percent-encode unescaped spaces, brackets etc. (common in CDN file names) so the URL is
+        // stored encoded rather than dropped; scheme and control-separator checks still apply.
+        return StreamEntryUrlPolicy.encodeIllegalCharacters(trimmed).takeIf { StreamEntryUrlPolicy.isAllowed(it) }
     }
 }

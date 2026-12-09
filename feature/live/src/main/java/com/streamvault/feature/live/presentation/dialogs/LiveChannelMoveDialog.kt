@@ -29,6 +29,7 @@ import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.domain.model.Channel
 import com.streamvault.feature.live.R
@@ -66,7 +67,7 @@ fun LiveChannelMoveDialog(
             Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(max = 460.dp)
                 .verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!showActions) {
-                    LaunchedEffect(Unit) { searchFocus.requestFocus() }
+                    LaunchedEffect(Unit) { searchFocus.requestFocusSafely() }
                     Text(destinationAfter?.let { stringResource(if (it) R.string.live_order_after else R.string.live_order_before) }
                         ?: title, color = OnSurface)
                     TvOutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,

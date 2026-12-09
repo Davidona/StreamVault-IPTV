@@ -75,7 +75,7 @@ private fun systemLocaleCandidates(configuration: Configuration): List<Locale> {
     return if (locales.isNotEmpty()) locales else listOf(Locale.getDefault())
 }
 
-private fun matchSupportedLocale(locale: Locale): Locale? {
+internal fun matchSupportedLocale(locale: Locale): Locale? {
     val candidates = buildList {
         locale.toLanguageTag().takeIf { it.isNotBlank() }?.let(::add)
         locale.language.takeIf { it.isNotBlank() }?.let(::add)
@@ -94,7 +94,7 @@ private fun matchSupportedLocale(locale: Locale): Locale? {
     return Locale.forLanguageTag(matchedTag)
 }
 
-private fun canonicalLanguageTag(languageTag: String): String {
+internal fun canonicalLanguageTag(languageTag: String): String {
     val normalized = languageTag.trim().lowercase(Locale.ROOT)
     return when {
         normalized.startsWith("iw") || normalized.startsWith("he") -> "he"
@@ -103,6 +103,10 @@ private fun canonicalLanguageTag(languageTag: String): String {
             normalized.startsWith("zh-hant") ||
             normalized.startsWith("zh-hk") ||
             normalized.startsWith("zh-mo") -> "zh-tw"
+        // Some OEM/TV builds report Norwegian as "no" (macrolanguage) or "nn"; we ship "nb".
+        normalized.substringBefore('-') in setOf("no", "nn", "nb") -> "nb"
+        // Tagalog is "tl" on older Android/Java; the shipped Filipino resources are "fil".
+        normalized.substringBefore('-') in setOf("tl", "fil") -> "fil"
         else -> normalized.substringBefore('-')
     }
 }

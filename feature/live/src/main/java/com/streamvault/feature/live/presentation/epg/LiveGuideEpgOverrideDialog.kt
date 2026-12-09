@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.live.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -131,7 +132,7 @@ fun LiveGuideEpgOverrideDialog(
     )
 
     val searchFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { searchFocusRequester.requestFocus() }
+    LaunchedEffect(Unit) { searchFocusRequester.requestFocusSafely() }
 
     LiveGuideModalDialog(onDismiss = onDismiss) {
         Surface(

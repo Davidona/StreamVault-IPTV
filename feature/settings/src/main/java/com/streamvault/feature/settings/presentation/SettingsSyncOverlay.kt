@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.remember
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.progress.extractProgressFraction
 import com.streamvault.core.ui.theme.OnSurface
@@ -59,7 +60,7 @@ public fun SyncingOverlay(
         val cancelFocusRequester = remember { FocusRequester() }
         LaunchedEffect(onCancel) {
             if (onCancel != null) {
-                cancelFocusRequester.requestFocus()
+                cancelFocusRequester.requestFocusSafely()
             }
         }
 

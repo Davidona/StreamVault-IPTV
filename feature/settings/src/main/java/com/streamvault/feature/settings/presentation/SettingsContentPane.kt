@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -159,7 +160,7 @@ public fun SettingsContentPane(
                 val intent = focusCoordinator.next(activeSearchTarget.itemId)
                 withFrameNanos { }
                 if (focusCoordinator.canApply(intent, activeSearchTarget.itemId)) {
-                    searchTargetFocus.requestFocus()
+                    searchTargetFocus.requestFocusSafely()
                 }
             }
             page != null && pageHeaderPlaced -> {
@@ -167,7 +168,7 @@ public fun SettingsContentPane(
                 val intent = focusCoordinator.next(targetId)
                 withFrameNanos { }
                 if (focusCoordinator.canApply(intent, targetId)) {
-                    pageHeaderFocus.requestFocus()
+                    pageHeaderFocus.requestFocusSafely()
                     withFrameNanos { }
                     if (focusCoordinator.canApply(intent, targetId)) {
                         focusManager.moveFocus(FocusDirection.Down)
@@ -178,13 +179,13 @@ public fun SettingsContentPane(
                 val targetId = "page.${lastPage!!.name.lowercase()}"
                 val intent = focusCoordinator.next(targetId)
                 withFrameNanos { }
-                if (focusCoordinator.canApply(intent, targetId)) returnFocus.requestFocus()
+                if (focusCoordinator.canApply(intent, targetId)) returnFocus.requestFocusSafely()
             }
             page == null && lastPage == null && overviewEntryPlaced -> {
                 val targetId = "category.${category.name.lowercase()}.first"
                 val intent = focusCoordinator.next(targetId)
                 withFrameNanos { }
-                if (focusCoordinator.canApply(intent, targetId)) overviewEntryFocus.requestFocus()
+                if (focusCoordinator.canApply(intent, targetId)) overviewEntryFocus.requestFocusSafely()
             }
         }
     }

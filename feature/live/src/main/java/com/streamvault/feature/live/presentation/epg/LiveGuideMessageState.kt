@@ -17,6 +17,7 @@ import androidx.compose.ui.focus.focusRequester
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseVisualStyle
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 
 @Composable
@@ -39,7 +40,7 @@ fun LiveGuideMessageState(
             }
             if (actionLabel != null && onAction != null) {
                 val actionFocusRequester = remember { FocusRequester() }
-                LaunchedEffect(Unit) { actionFocusRequester.requestFocus() }
+                LaunchedEffect(Unit) { actionFocusRequester.requestFocusSafely() }
                 BrowseVisualStyle {
                     TvPrimaryButton(
                         onClick = onAction,

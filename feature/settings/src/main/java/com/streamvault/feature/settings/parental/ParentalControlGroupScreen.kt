@@ -160,7 +160,7 @@ fun ParentalControlGroupScreen(
             val intent = focusCoordinator.next(targetId)
             withFrameNanos { }
             if (focusCoordinator.canApply(intent, targetId)) {
-                firstContentFocusRequester.requestFocus()
+                firstContentFocusRequester.requestFocusSafely()
             }
         }
     }

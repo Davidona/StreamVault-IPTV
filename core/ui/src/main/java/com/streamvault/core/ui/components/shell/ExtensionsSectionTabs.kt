@@ -27,6 +27,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseFocusSpec
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
 
 @Composable
@@ -68,7 +69,7 @@ fun ExtensionsSectionTabs(
     }
     LaunchedEffect(selectedIndex) {
         if (needsEntryFocus) {
-            selectedTabFocus.requestFocus()
+            selectedTabFocus.requestFocusSafely()
             needsEntryFocus = false
         }
     }

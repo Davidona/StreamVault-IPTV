@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.live.sports
 
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import com.streamvault.core.ui.layout.isPortraitLayout
@@ -743,7 +744,7 @@ private fun SportsEventDetailsDialog(
     var extraDetailsLoading by remember(event.id) { mutableStateOf(false) }
     var extraDetailsRequested by remember(event.id) { mutableStateOf(false) }
     LaunchedEffect(event.id) {
-        if (displayBroadcasts.isNotEmpty()) firstChannelFocusRequester.requestFocus()
+        if (displayBroadcasts.isNotEmpty()) firstChannelFocusRequester.requestFocusSafely()
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(
         usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false,
@@ -1097,8 +1098,8 @@ private fun SportsManualChannelPickerDialog(
     LaunchedEffect(event.id, isSearching, results.size) {
         if (isSearching || hasRequestedInitialFocus) return@LaunchedEffect
         hasRequestedInitialFocus = true
-        if (results.isEmpty()) searchFocusRequester.requestFocus()
-        else firstResultFocusRequester.requestFocus()
+        if (results.isEmpty()) searchFocusRequester.requestFocusSafely()
+        else firstResultFocusRequester.requestFocusSafely()
     }
     Dialog(
         onDismissRequest = onDismiss,

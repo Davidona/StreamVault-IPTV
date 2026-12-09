@@ -32,6 +32,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.domain.model.Channel
@@ -69,7 +70,7 @@ fun ChannelListOverlay(
             listState.scrollToItem((currentIndex - 2).coerceAtLeast(0) + recentItemCount)
         }
         withFrameNanos { }
-        if (channels.isEmpty()) categoriesFocus.requestFocus()
+        if (channels.isEmpty()) categoriesFocus.requestFocusSafely()
         else runCatching { overlayFocusRequester.requestFocus() }
     }
     BackHandler(onBack = onDismiss)

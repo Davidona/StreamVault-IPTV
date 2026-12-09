@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.presentation.epg
 
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseColors
@@ -231,7 +232,7 @@ fun LiveGuideSearchField(
 
     LaunchedEffect(autoRequestFocus) {
         if (autoRequestFocus) {
-            focusRequester.requestFocus()
+            focusRequester.requestFocusSafely()
         }
     }
 
@@ -243,7 +244,7 @@ fun LiveGuideSearchField(
 
     LaunchedEffect(pendingKeyboardRequest) {
         if (!isTelevisionDevice || pendingKeyboardRequest <= 0) return@LaunchedEffect
-        inputFocusRequester.requestFocus()
+        inputFocusRequester.requestFocusSafely()
         delay(80)
         view.post {
             val focusedView = view.findFocus() ?: view

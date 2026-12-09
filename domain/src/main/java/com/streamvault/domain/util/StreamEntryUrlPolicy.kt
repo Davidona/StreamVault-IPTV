@@ -108,7 +108,8 @@ object StreamEntryUrlPolicy {
                 .replace("%0A", "\n", ignoreCase = true)
                 .replace("%0D", "\r", ignoreCase = true)
                 .replace("%09", "\t", ignoreCase = true)
+                .replace("%00", "\u0000", ignoreCase = true)
         }
-        return decoded.any { it == '\n' || it == '\r' || it == '\t' }
+        return decoded.any { it == '\n' || it == '\r' || it == '\t' || it == '\u0000' }
     }
 }

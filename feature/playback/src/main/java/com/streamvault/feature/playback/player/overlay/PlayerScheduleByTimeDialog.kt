@@ -33,6 +33,7 @@ import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.time.LocalUiTimeFormat
 import com.streamvault.core.ui.time.createTimeFormat
@@ -79,7 +80,7 @@ fun PlayerScheduleByTimeDialog(
     val startMs = now + startOffsetMinutes * 60_000L
     val endMs = startMs + durationMinutes * 60_000L
     val confirmFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { confirmFocusRequester.requestFocus() }
+    LaunchedEffect(Unit) { confirmFocusRequester.requestFocusSafely() }
 
     Dialog(
         onDismissRequest = onDismiss,

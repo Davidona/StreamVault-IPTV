@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.parental.ParentalPinLockoutViewModel
 import com.streamvault.feature.settings.parental.parentalPinRejectedMessage
 import androidx.compose.runtime.rememberCoroutineScope
@@ -451,7 +452,7 @@ public fun SettingsScreenDialogs(
         val canScrollDown by remember { derivedStateOf { scrollState.value < scrollState.maxValue } }
 
         LaunchedEffect(report.fileName, report.timestamp) {
-            focusRequester.requestFocus()
+            focusRequester.requestFocusSafely()
         }
 
         AlertDialog(

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.*
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
@@ -120,7 +121,7 @@ internal fun ProviderTextField(
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) {
             return@LaunchedEffect
         }
-        inputFocusRequester.requestFocus()
+        inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         coroutineScope.launch {
             delay(120)

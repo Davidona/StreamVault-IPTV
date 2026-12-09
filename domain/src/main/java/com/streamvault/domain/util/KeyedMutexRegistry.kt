@@ -1,7 +1,9 @@
 package com.streamvault.domain.util
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Per-key serialization without retaining every key for the process lifetime.
@@ -12,7 +14,7 @@ import kotlinx.coroutines.sync.withLock
 class KeyedMutexRegistry<K> {
     private data class Entry(val mutex: Mutex = Mutex(), var users: Int = 0)
 
-    private val registryMutex = Mutex()
+    internal val registryMutex = Mutex()
     private val entries = mutableMapOf<K, Entry>()
 
     suspend fun <T> withLock(key: K, block: suspend () -> T): T {
@@ -22,10 +24,7 @@ class KeyedMutexRegistry<K> {
         return try {
             entry.mutex.withLock { block() }
         } finally {
-            registryMutex.withLock {
-                entry.users--
-                if (entry.users == 0 && !entry.mutex.isLocked) entries.remove(key, entry)
-            }
+            releaseEntry(key, entry)
         }
     }
 
@@ -45,6 +44,16 @@ class KeyedMutexRegistry<K> {
                 }
             }
         } finally {
+            releaseEntry(key, entry)
+        }
+    }
+
+    /**
+     * Bookkeeping must survive cancellation: a cancelled caller that waits on a contended
+     * [registryMutex] would otherwise throw before decrementing `users` and leak the entry.
+     */
+    private suspend fun releaseEntry(key: K, entry: Entry) {
+        withContext(NonCancellable) {
             registryMutex.withLock {
                 entry.users--
                 if (entry.users == 0 && !entry.mutex.isLocked) entries.remove(key, entry)

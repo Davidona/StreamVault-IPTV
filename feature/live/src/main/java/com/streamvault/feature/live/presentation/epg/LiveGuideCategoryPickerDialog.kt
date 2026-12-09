@@ -40,6 +40,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -229,7 +230,7 @@ fun LiveGuideCategoryPickerDialog(
 
     LaunchedEffect(filteredCategories, shouldFocusFirstCategory) {
         if (shouldFocusFirstCategory && filteredCategories.isNotEmpty()) {
-            firstCategoryFocusRequester.requestFocus()
+            firstCategoryFocusRequester.requestFocusSafely()
             shouldFocusFirstCategory = false
         }
     }

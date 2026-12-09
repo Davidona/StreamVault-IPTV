@@ -29,6 +29,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 
 data class LiveGuideOptionsLabels(
     val title: String,
@@ -107,7 +108,7 @@ fun LiveGuideOptionsOverlay(
 ) {
     val optionsFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
-        optionsFocusRequester.requestFocus()
+        optionsFocusRequester.requestFocusSafely()
     }
     LiveGuideModalDialog(onDismiss = onDismiss) {
         Surface(

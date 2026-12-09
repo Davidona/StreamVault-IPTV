@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -72,11 +73,37 @@ class TraktSettingsViewModelTest {
             advanceUntilIdle()
             viewModel.syncHistory()
             advanceUntilIdle()
-            assertFalse(viewModel.historySyncEnabled.value)
-            assertFalse(viewModel.scrobblingEnabled.value)
+            assertEquals(false, viewModel.historySyncEnabled.value)
+            assertEquals(false, viewModel.scrobblingEnabled.value)
             assertEquals(0, calls)
         } finally { Dispatchers.resetMain() }
     }
+    @Test fun `preferences start loading then keep a stored false and toggle before load is ignored`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val preferences = FeaturePreferences(initialScrobbling = false, initialHistory = false, deferEmission = true)
+            val viewModel = TraktSettingsViewModel(Account(), historySync, preferences, favoriteImporter)
+            assertNull(viewModel.scrobblingEnabled.value)
+            assertNull(viewModel.historySyncEnabled.value)
+            viewModel.toggleScrobbling()
+            viewModel.toggleHistorySync()
+            advanceUntilIdle()
+            assertEquals(0, preferences.writes)
+            assertNull(viewModel.scrobblingEnabled.value)
+
+            preferences.load()
+            advanceUntilIdle()
+            assertEquals(false, viewModel.scrobblingEnabled.value)
+            assertEquals(false, viewModel.historySyncEnabled.value)
+
+            viewModel.toggleScrobbling()
+            advanceUntilIdle()
+            assertEquals(true, viewModel.scrobblingEnabled.value)
+            assertEquals(false, viewModel.historySyncEnabled.value)
+            assertEquals(1, preferences.writes)
+        } finally { Dispatchers.resetMain() }
+    }
+
     private class Account : TraktAccount {
         override val state = MutableStateFlow(TraktAccountState(configured = true))
         var cancellations = 0
@@ -94,13 +121,20 @@ class TraktSettingsViewModelTest {
         override suspend fun refreshProfile() = Unit
     }
 
-    private class FeaturePreferences : TraktFeaturePreferences {
-        private val scrobbling = MutableStateFlow(true)
-        private val history = MutableStateFlow(true)
-        override val scrobblingEnabled: Flow<Boolean> = scrobbling
-        override val historySyncEnabled: Flow<Boolean> = history
-        override suspend fun setScrobblingEnabled(enabled: Boolean) { scrobbling.value = enabled }
-        override suspend fun setHistorySyncEnabled(enabled: Boolean) { history.value = enabled }
+    private class FeaturePreferences(
+        private val initialScrobbling: Boolean = true,
+        private val initialHistory: Boolean = true,
+        deferEmission: Boolean = false,
+    ) : TraktFeaturePreferences {
+        // Null models "DataStore has not emitted yet"; the flows below emit nothing until loaded.
+        private val scrobbling = MutableStateFlow<Boolean?>(if (deferEmission) null else initialScrobbling)
+        private val history = MutableStateFlow<Boolean?>(if (deferEmission) null else initialHistory)
+        var writes = 0
+        fun load() { scrobbling.value = initialScrobbling; history.value = initialHistory }
+        override val scrobblingEnabled: Flow<Boolean> = scrobbling.filterNotNull()
+        override val historySyncEnabled: Flow<Boolean> = history.filterNotNull()
+        override suspend fun setScrobblingEnabled(enabled: Boolean) { writes++; scrobbling.value = enabled }
+        override suspend fun setHistorySyncEnabled(enabled: Boolean) { writes++; history.value = enabled }
     }
 
     @Test fun `missing browser cancels pending login and allows retry after browser is installed`() = runTest {

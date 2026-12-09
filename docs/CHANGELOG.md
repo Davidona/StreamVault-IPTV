@@ -281,6 +281,16 @@ All notable product changes are recorded in this document.
 - App updates: a stopped update check is no longer recorded as a failure, and a check that keeps failing (for example on a network that blocks GitHub) stops retrying after 4 tries until the next app start.
 - Trakt: scrobbles (start, pause, stop) are no longer held up by a running Trakt sync or by another scrobble waiting after a rate limit, and only one token refresh runs at a time.
 - Trakt: if the app is closed in the middle of refreshing your Trakt sign-in, you are no longer signed out unless Trakt really ended the session.
+- Sorting channels and categories by name now follows your language's alphabet (accented and Turkish letters sort where you expect them) and orders numbers naturally, so "Channel 2" comes before "Channel 10".
+- Replay ("watch from start") is no longer offered for programs older than 7 days on channels whose provider does not say how long its archive is, unless the provider marks that program as archived.
+- Xtream movies and episodes whose direct link contains spaces or brackets (for example "My Movie (2020).mkv") now keep that link instead of silently falling back to the panel URL; Stalker playback links get the same treatment.
+- Devices set to Norwegian ("no", "nn") or Tagalog ("tl") as the system language now get the Norwegian Bokmål and Filipino translations instead of English.
+- Trakt settings: the scrobbling and history-sync switches no longer flash "on" before your saved setting loads, and cannot be toggled until it has.
+- Sync retries are now decided by the kind of error rather than by words in the error message, so unrelated failures that mention "connect", "network" or "full" are no longer retried as if they were network or busy-database problems.
+- Recording waits and short-lived caches now use a clock that is not affected by the TV box correcting its time after boot, so a clock jump can no longer stretch or cut short a recording handover wait or a cache lifetime. A slow cache build no longer blocks unrelated lookups.
+- Fixed a small memory leak when many per-item loads were cancelled at once (for example leaving a Stalker screen while categories were loading).
+- Opening a dialog or overlay whose initial focus target is not ready yet no longer crashes the app; this covers the TV Guide dialogs, player overlays, multiview, Settings panels, search fields and the startup retry screen.
+- Internal: the movie-variant quality score now matches whole tags only ("Wednesday" no longer counts as SD); it currently has no caller in the app.
 
 ## [1.2.8] Quick-fix
 

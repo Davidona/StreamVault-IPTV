@@ -209,9 +209,9 @@ class EpgViewModelTest {
         whenever(liveChannelOrderRepository.observe(any())).thenReturn(saved)
         val viewModel = createViewModel()
         waitForUiState { viewModel.uiState.value.channels.size == 60 }
-        assertThat(viewModel.uiState.value.channels.first().id).isEqualTo(99L)
-        saved.value = com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.MANUAL, listOf("stream:200"))
-        waitForUiState { viewModel.uiState.value.channels.firstOrNull()?.id == 200L }
+        assertThat(viewModel.uiState.value.channels.first().id).isEqualTo(200L)
+        saved.value = com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.MANUAL, listOf("stream:150"))
+        waitForUiState { viewModel.uiState.value.channels.firstOrNull()?.id == 150L }
         assertThat(viewModel.uiState.value.channels).hasSize(60)
     }
 

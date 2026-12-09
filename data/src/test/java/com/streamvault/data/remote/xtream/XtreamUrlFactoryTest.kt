@@ -54,4 +54,31 @@ class XtreamUrlFactoryTest {
 
         assertThat(url).isEqualTo("http://host/live/u/p/5.ts")
     }
+
+    @Test
+    fun `direct source with spaces is kept percent-encoded`() {
+        val internal = XtreamUrlFactory.buildInternalStreamUrl(
+            providerId = 1L,
+            kind = XtreamStreamKind.MOVIE,
+            streamId = 9L,
+            directSource = "http://cdn/x/My Movie (2020).mkv"
+        )
+        val token = XtreamUrlFactory.parseInternalStreamUrl(internal)
+        assertThat(token?.directSource).isEqualTo("http://cdn/x/My%20Movie%20(2020).mkv")
+    }
+
+    @Test
+    fun `direct source with disallowed scheme or control characters is still dropped`() {
+        listOf(
+            "javascript:alert(1)",
+            "data:text/plain,hi",
+            "ftp://cdn/a b.mkv",
+            "http://cdn/a\nb.mkv",
+            "http://cdn/a\r\nHost: x",
+            "http://cdn/a%0Ab.mkv"
+        ).forEach { source ->
+            val internal = XtreamUrlFactory.buildInternalStreamUrl(1L, XtreamStreamKind.MOVIE, 9L, directSource = source)
+            assertThat(XtreamUrlFactory.parseInternalStreamUrl(internal)?.directSource).isNull()
+        }
+    }
 }

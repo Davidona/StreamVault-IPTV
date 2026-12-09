@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.multiview
 
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.layout.isPortraitLayout
 
 import com.streamvault.core.ui.design.BrowseShapes
@@ -121,22 +122,16 @@ fun MultiViewScreen(
 
     // initSlots() is driven by the ON_START lifecycle observer below; do not call it here.
     LaunchedEffect(Unit) {
-        try {
-            kotlinx.coroutines.delay(100)
-            firstSlotFocusRequester.requestFocus()
-        } catch (_: Exception) {
-            // No-op: focus request can fail during composition transitions.
-        }
+        kotlinx.coroutines.delay(100)
+        // No-op on failure: focus request can fail during composition transitions.
+        firstSlotFocusRequester.requestFocusSafely()
     }
 
     LaunchedEffect(showControls) {
         if (showControls) {
-            try {
-                kotlinx.coroutines.delay(60)
-                firstControlFocusRequester.requestFocus()
-            } catch (_: Exception) {
-                // No-op: focus handoff can fail during composition transitions.
-            }
+            kotlinx.coroutines.delay(60)
+            // No-op on failure: focus handoff can fail during composition transitions.
+            firstControlFocusRequester.requestFocusSafely()
         }
     }
 

@@ -396,15 +396,11 @@ internal class SyncManagerXtreamSupport(
         if (error is XtreamParsingException) return false
         if (error is XtreamRequestException) return false
         if (error is XtreamNetworkException) return true
-        if (error is IOException) return true
-
-        val message = error.message.orEmpty().lowercase()
-        return message.contains("timeout") ||
-            message.contains("timed out") ||
-            message.contains("unable to resolve host") ||
-            message.contains("connection reset") ||
-            message.contains("connect") ||
-            message.contains("network")
+        // Classify by type only. java.net.ConnectException, SocketTimeoutException,
+        // UnknownHostException and SSL failures are all IOExceptions, as are request timeouts
+        // (wrapped by withRequestTimeout). Message substrings such as "connect" or "network"
+        // wrongly matched "disconnected" or "network on main thread".
+        return error is IOException
     }
 
     /**

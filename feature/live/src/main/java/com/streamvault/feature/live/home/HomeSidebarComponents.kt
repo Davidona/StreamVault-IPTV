@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
@@ -394,7 +395,7 @@ fun ReorderSidePanel(
     val panelFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
-        panelFocusRequester.requestFocus()
+        panelFocusRequester.requestFocusSafely()
     }
 
     Box(

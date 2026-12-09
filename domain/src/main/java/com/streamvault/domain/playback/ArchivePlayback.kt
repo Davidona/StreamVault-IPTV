@@ -5,6 +5,9 @@ import com.streamvault.domain.model.Program
 import java.util.Locale
 
 private const val MILLIS_PER_DAY = 86_400_000L
+
+/** Conservative replay window used when the provider omits (or zeroes) its archive duration. */
+const val DEFAULT_ARCHIVE_WINDOW_DAYS = 7
 private const val XTREAM_INTERNAL_PREFIX = "xtream://"
 private const val STALKER_INTERNAL_PREFIX = "stalker://"
 
@@ -100,11 +103,17 @@ fun Channel.isArchivePlayable(
     // must not make future or out-of-window programs replayable. A program in progress
     // (startTime <= now) stays eligible so restart of the current program works.
     if (program.startTime > now) return false
-    val windowDays = capability.windowDays?.takeIf { it > 0 }
-    if (windowDays != null && program.startTime < now - (windowDays.toLong() * MILLIS_PER_DAY)) return false
+    val knownWindowDays = capability.windowDays?.takeIf { it > 0 }
+    if (knownWindowDays != null && program.startTime < now - (knownWindowDays.toLong() * MILLIS_PER_DAY)) return false
+    // The provider's per-program archive flag is authoritative when no channel window is known.
     if (program.hasArchive) return true
+    // Without that flag, an unknown duration (catchUpDays == 0) must not mean "unbounded":
+    // fall back to a conservative default window.
+    if (knownWindowDays == null &&
+        program.startTime < now - (DEFAULT_ARCHIVE_WINDOW_DAYS.toLong() * MILLIS_PER_DAY)
+    ) return false
     if (!catchUpSupported || program.endTime > now) return false
-    return windowDays != null ||
+    return knownWindowDays != null ||
         capability.mechanism == ArchiveReplayMechanism.XTREAM_STREAM_ID ||
         capability.mechanism == ArchiveReplayMechanism.M3U_TEMPLATE
 }

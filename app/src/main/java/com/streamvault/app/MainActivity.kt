@@ -1,5 +1,6 @@
 package com.streamvault.app
 
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.AppTextSize
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -586,7 +587,7 @@ private fun DatabaseStartupScreen(
     val isFailed = state is DatabaseStartupState.Failed
     LaunchedEffect(isFailed) {
         // Rule 17: initial focus goes to the primary CTA via an explicit requester.
-        if (isFailed) retryFocusRequester.requestFocus()
+        if (isFailed) retryFocusRequester.requestFocusSafely()
     }
     BrowseVisualStyle {
     Surface(modifier = Modifier.fillMaxSize()) {

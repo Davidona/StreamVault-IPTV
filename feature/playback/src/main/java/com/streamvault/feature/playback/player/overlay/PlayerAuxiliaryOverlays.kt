@@ -61,6 +61,7 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Border
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.components.shell.StatusPill
@@ -423,7 +424,7 @@ fun DiagnosticsOverlay(
     val canScrollDown by remember { derivedStateOf { scrollState.value < scrollState.maxValue } }
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        focusRequester.requestFocusSafely()
     }
 
     PlayerOverlayPanel(modifier = modifier.width(680.dp)) {

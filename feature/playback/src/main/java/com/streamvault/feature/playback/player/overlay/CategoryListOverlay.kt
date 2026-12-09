@@ -25,6 +25,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Category
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.playerCategoryOverlayItemKey
@@ -50,7 +51,7 @@ fun CategoryListOverlay(
     LaunchedEffect(currentCategoryId, hasCategories) {
         if (categories.isNotEmpty()) listState.scrollToItem((currentIndex - 2).coerceAtLeast(0))
         withFrameNanos { }
-        if (categories.isEmpty()) backFocus.requestFocus()
+        if (categories.isEmpty()) backFocus.requestFocusSafely()
         else runCatching { overlayFocusRequester.requestFocus() }
     }
     BackHandler(onBack = onDismiss)

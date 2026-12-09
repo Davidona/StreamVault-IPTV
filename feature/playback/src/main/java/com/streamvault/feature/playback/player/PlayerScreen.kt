@@ -312,7 +312,7 @@ fun PlayerScreen(
     }
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        focusRequester.requestFocusSafely()
     }
 
     LaunchedEffect(traktTrackingStatus) {

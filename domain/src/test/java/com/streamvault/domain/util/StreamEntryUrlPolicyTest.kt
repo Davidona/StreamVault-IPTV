@@ -51,4 +51,17 @@ class StreamEntryUrlPolicyTest {
         assertThat(StreamEntryUrlPolicy.isAllowedScheme("acestream")).isFalse()
         assertThat(StreamEntryUrlPolicy.isAllowedScheme("RTSP")).isTrue()
     }
+
+    @Test
+    fun `unencoded urls are accepted once encoded at the boundary while strict checks stay`() {
+        val encoded = StreamEntryUrlPolicy.encodeIllegalCharacters("http://cdn/x/My Movie (2020)|[1].mkv")
+        assertThat(encoded).isEqualTo("http://cdn/x/My%20Movie%20(2020)%7C%5B1%5D.mkv")
+        assertThat(StreamEntryUrlPolicy.isAllowed(encoded)).isTrue()
+        listOf("javascript:alert(1)", "data:text/plain,a b", "ftp://h/a b", "//host/a b", "a b").forEach {
+            assertThat(StreamEntryUrlPolicy.isAllowed(StreamEntryUrlPolicy.encodeIllegalCharacters(it))).isFalse()
+        }
+        listOf("http://h/a\n" + "b", "http://h/a\r\nb", "http://h/a\u0000b", "http://h/a%0Ab").forEach {
+            assertThat(StreamEntryUrlPolicy.isAllowed(StreamEntryUrlPolicy.encodeIllegalCharacters(it))).isFalse()
+        }
+    }
 }

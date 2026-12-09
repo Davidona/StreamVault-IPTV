@@ -30,6 +30,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.RemoteColorButton
 import com.streamvault.domain.model.RemoteShortcutProfile
 import com.streamvault.feature.settings.R
@@ -72,8 +73,8 @@ internal fun SettingsSearchSurface(
     }
     LaunchedEffect(returnResultId, searchPlaced, resultPlaced) {
         when {
-            returnResultId != null && resultPlaced -> resultFocusRequester.requestFocus()
-            returnResultId == null && searchPlaced -> searchFocusRequester.requestFocus()
+            returnResultId != null && resultPlaced -> resultFocusRequester.requestFocusSafely()
+            returnResultId == null && searchPlaced -> searchFocusRequester.requestFocusSafely()
         }
     }
 
