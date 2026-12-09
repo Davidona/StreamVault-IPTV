@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -264,6 +265,7 @@ fun PlayerTransparentGuideOverlay(
         }
 
         if (showCategoryPicker) {
+            val resources = LocalContext.current.resources
             LiveGuideCategoryPickerDialog(
                 categories = uiState.categories,
                 selectedCategoryId = selectedPickerCategoryId,
@@ -274,8 +276,8 @@ fun PlayerTransparentGuideOverlay(
                     searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                     clearSearch = stringResource(R.string.epg_clear_search),
                     parentalControl = stringResource(R.string.settings_parental_control),
-                    matchesCount = { count -> "$count matches" },
-                    channelCount = { count -> if (count == 1) "1 channel" else "$count channels" },
+                    matchesCount = { count -> resources.getQuantityString(R.plurals.epg_picker_matches_count, count, count) },
+                    channelCount = { count -> resources.getQuantityString(R.plurals.epg_picker_channels_count, count, count) },
                     jumpNow = stringResource(R.string.epg_jump_now)
                 ),
                 isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },
