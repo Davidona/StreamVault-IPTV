@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">ทั้งหมด</string>
+  <string name="library_chip_favorites">รายการโปรด</string>
+  <string name="library_chip_resume">เล่นต่อ</string>
+  <string name="library_chip_unwatched">ยังไม่ได้ดู</string>
+  <string name="library_chip_recent">ล่าสุด</string>
+  <string name="library_chip_updated">อัปเดตแล้ว</string>
+  <string name="library_chip_top_rated">คะแนนสูงสุด</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">ลำดับคลัง</string>
+  <string name="library_chip_sort_title">ก-ฮ</string>
+  <string name="library_chip_sort_newest">ใหม่ล่าสุด</string>
+  <string name="library_chip_sort_recently_updated">อัปเดตล่าสุด</string>
+  <string name="library_chip_sort_updated_short">อัปเดตแล้ว</string>
+  <string name="library_chip_sort_rating">คะแนน</string>
+  <string name="library_chip_sort_recent_activity">กิจกรรมล่าสุด</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
     <item quantity="other">%d รายการที่บันทึก</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">โหลดรายละเอียดซีรีส์ไม่สำเร็จ</string>
 
   <!-- Saved library messages and labels -->
 </resources>

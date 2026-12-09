@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="library_chip_all">Semua</string>
+  <string name="library_chip_favorites">Kegemaran</string>
+  <string name="library_chip_resume">Sambung</string>
+  <string name="library_chip_unwatched">Belum Ditonton</string>
+  <string name="library_chip_recent">Terkini</string>
+  <string name="library_chip_updated">Dikemas Kini</string>
+  <string name="library_chip_top_rated">Penilaian Tertinggi</string>
+
+  <string name="library_chip_sort_library_order">Susunan Pustaka</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Terbaharu</string>
+  <string name="library_chip_sort_recently_updated">Baru Dikemas Kini</string>
+  <string name="library_chip_sort_updated_short">Dikemas Kini</string>
+  <string name="library_chip_sort_rating">Penilaian</string>
+  <string name="library_chip_sort_recent_activity">Aktiviti Terkini</string>
 
   <plurals name="library_count_saved_items">
     <item quantity="other">%d item disimpan</item>
   </plurals>
+
+  <string name="series_detail_error_load_failed">Gagal memuatkan butiran siri</string>
 
 </resources>

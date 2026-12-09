@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Wszystkie</string>
+  <string name="library_chip_favorites">Ulubione</string>
+  <string name="library_chip_resume">Wznów</string>
+  <string name="library_chip_unwatched">Nieobejrzane</string>
+  <string name="library_chip_recent">Ostatnie</string>
+  <string name="library_chip_updated">Zaktualizowane</string>
+  <string name="library_chip_top_rated">Najwyżej oceniane</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Kolejność biblioteki</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Najnowsze</string>
+  <string name="library_chip_sort_recently_updated">Ostatnio zaktualizowane</string>
+  <string name="library_chip_sort_updated_short">Zaktualizowane</string>
+  <string name="library_chip_sort_rating">Ocena</string>
+  <string name="library_chip_sort_recent_activity">Ostatnia aktywność</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
@@ -8,6 +25,9 @@
     <item quantity="many">%d zapisanych elementów</item>
     <item quantity="other">%d zapisanego elementu</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Nie udało się wczytać szczegółów serialu</string>
 
   <!-- Saved library messages and labels -->
 </resources>

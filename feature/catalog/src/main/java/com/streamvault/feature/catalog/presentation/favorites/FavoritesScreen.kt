@@ -2,6 +2,7 @@ package com.streamvault.feature.catalog.presentation.favorites
 
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -419,11 +420,13 @@ fun FavoritesScreen(
 
                 else -> {
                     Box(modifier = Modifier.fillMaxSize()) {
+                        val fadeBackdropAt = rememberBrowseFadeBackdrop()
                         FocusSafeLazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(bottom = 32.dp - FocusOverflowPadding),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            fadeBackdropAt = fadeBackdropAt
                         ) {
                         item(key = "summary") {
                             SavedLibrarySummaryCard(

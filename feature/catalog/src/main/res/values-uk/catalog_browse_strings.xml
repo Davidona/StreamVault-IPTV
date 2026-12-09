@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Фільтри -->
+  <string name="library_chip_all">Усі</string>
+  <string name="library_chip_favorites">Улюблені</string>
+  <string name="library_chip_resume">Продовжити</string>
+  <string name="library_chip_unwatched">Не переглянуто</string>
+  <string name="library_chip_recent">Нещодавні</string>
+  <string name="library_chip_updated">Оновлені</string>
+  <string name="library_chip_top_rated">Найвищий рейтинг</string>
+
+  <!-- Сортування -->
+  <string name="library_chip_sort_library_order">Порядок бібліотеки</string>
+  <string name="library_chip_sort_title">А-Я</string>
+  <string name="library_chip_sort_newest">Найновіші</string>
+  <string name="library_chip_sort_recently_updated">Нещодавно оновлено</string>
+  <string name="library_chip_sort_updated_short">Оновлені</string>
+  <string name="library_chip_sort_rating">Рейтинг</string>
+  <string name="library_chip_sort_recent_activity">Остання активність</string>
 
   <!-- Лічильники під плитками та в збережених розділах -->
   <plurals name="library_count_saved_items">
@@ -8,6 +25,9 @@
     <item quantity="many">%d збережених елементів</item>
     <item quantity="other">%d збереженого елемента</item>
   </plurals>
+
+  <!-- Повідомлення про фільми, серіали та керування групами -->
+  <string name="series_detail_error_load_failed">Не вдалося завантажити відомості про серіал</string>
 
   <!-- Повідомлення та підписи збереженої бібліотеки -->
 </resources>

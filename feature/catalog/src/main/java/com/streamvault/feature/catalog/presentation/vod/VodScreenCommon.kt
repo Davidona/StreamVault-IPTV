@@ -14,11 +14,12 @@ import com.streamvault.domain.trakt.TraktDiscoveryCategory
 import com.streamvault.domain.trakt.TraktDiscoveryKind
 import com.streamvault.domain.trakt.TraktDiscoveryMedia
 import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.localization.providerCategoryName
 import kotlinx.coroutines.launch
 
 /**
  * Display text for a browse category. Reserved keys get a localized label; provider and
- * user categories show [label] (their own name) as-is.
+ * user categories show [label] (their own name), with the sync placeholder "Category <id>" localized.
  */
 @Composable
 fun vodCategoryDisplayName(key: VodCategoryKey, label: String?): String =
@@ -26,7 +27,7 @@ fun vodCategoryDisplayName(key: VodCategoryKey, label: String?): String =
         VodBrowseDefaults.FAVORITES_CATEGORY ->
             "★ " + stringResource(R.string.library_filter_option_favorites)
         VodBrowseDefaults.UNCATEGORIZED_CATEGORY -> stringResource(R.string.vod_category_uncategorized)
-        else -> label ?: ""
+        else -> label?.let { providerCategoryName(it) } ?: ""
     }
 
 /**
@@ -42,12 +43,15 @@ fun rememberVodCategoryNamer(
 ): (VodCategoryKey) -> String {
     val favoritesLabel = vodCategoryDisplayName(VodBrowseDefaults.FAVORITES_CATEGORY, null)
     val uncategorizedLabel = vodCategoryDisplayName(VodBrowseDefaults.UNCATEGORIZED_CATEGORY, null)
-    return remember(favoritesLabel, uncategorizedLabel, snapshotLabels, providerCategories, customCategories) {
+    val resources = LocalContext.current.resources
+    return remember(favoritesLabel, uncategorizedLabel, resources, snapshotLabels, providerCategories, customCategories) {
         { key ->
             when (key) {
                 VodBrowseDefaults.FAVORITES_CATEGORY -> favoritesLabel
                 VodBrowseDefaults.UNCATEGORIZED_CATEGORY -> uncategorizedLabel
-                else -> vodCategoryLabel(key, snapshotLabels, providerCategories, customCategories).orEmpty()
+                else -> vodCategoryLabel(key, snapshotLabels, providerCategories, customCategories)
+                    ?.let { providerCategoryName(resources, it) }
+                    .orEmpty()
             }
         }
     }

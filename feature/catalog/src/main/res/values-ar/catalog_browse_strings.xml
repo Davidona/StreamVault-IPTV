@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="library_chip_all">الكل</string>
+  <string name="library_chip_favorites">المفضلة</string>
+  <string name="library_chip_resume">استئناف</string>
+  <string name="library_chip_unwatched">لم تتم مشاهدته</string>
+  <string name="library_chip_recent">الأخيرة</string>
+  <string name="library_chip_updated">المحدّثة</string>
+  <string name="library_chip_top_rated">الأعلى تقييماً</string>
+
+  <string name="library_chip_sort_library_order">ترتيب المكتبة</string>
+  <string name="library_chip_sort_title">أ-ي</string>
+  <string name="library_chip_sort_newest">الأحدث</string>
+  <string name="library_chip_sort_recently_updated">تم التحديث مؤخراً</string>
+  <string name="library_chip_sort_updated_short">المحدّثة</string>
+  <string name="library_chip_sort_rating">التقييم</string>
+  <string name="library_chip_sort_recent_activity">النشاط الأخير</string>
 
   <plurals name="library_count_saved_items">
     <item quantity="zero">%d عنصر محفوظ</item>
@@ -9,5 +24,7 @@
     <item quantity="many">%d عنصرًا محفوظًا</item>
     <item quantity="other">%d عنصر محفوظ</item>
   </plurals>
+
+  <string name="series_detail_error_load_failed">تعذّر تحميل تفاصيل المسلسل</string>
 
 </resources>

@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">全部</string>
+  <string name="library_chip_favorites">收藏</string>
+  <string name="library_chip_resume">繼續</string>
+  <string name="library_chip_unwatched">未觀看</string>
+  <string name="library_chip_recent">最近</string>
+  <string name="library_chip_updated">已更新</string>
+  <string name="library_chip_top_rated">最高評分</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">媒體庫順序</string>
+  <string name="library_chip_sort_title">名稱</string>
+  <string name="library_chip_sort_newest">最新</string>
+  <string name="library_chip_sort_recently_updated">最近更新</string>
+  <string name="library_chip_sort_updated_short">已更新</string>
+  <string name="library_chip_sort_rating">評分</string>
+  <string name="library_chip_sort_recent_activity">最近活動</string>
 
   <!-- Counts under landing tiles and saved sections -->
   <plurals name="library_count_saved_items">
     <item quantity="other">%d 個已儲存項目</item>
   </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">無法載入影集詳細資料</string>
 
   <!-- Saved library messages and labels -->
 </resources>

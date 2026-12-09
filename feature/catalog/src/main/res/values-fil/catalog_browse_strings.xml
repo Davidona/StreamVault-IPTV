@@ -1,9 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="library_chip_all">Lahat</string>
+  <string name="library_chip_favorites">Mga Paborito</string>
+  <string name="library_chip_resume">Ituloy</string>
+  <string name="library_chip_unwatched">Hindi pa napanood</string>
+  <string name="library_chip_recent">Kamakailan</string>
+  <string name="library_chip_updated">Na-update</string>
+  <string name="library_chip_top_rated">Mataas ang Rating</string>
+
+  <string name="library_chip_sort_library_order">Ayos ng Library</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Pinakabago</string>
+  <string name="library_chip_sort_recently_updated">Kamakailang Na-update</string>
+  <string name="library_chip_sort_updated_short">Na-update</string>
+  <string name="library_chip_sort_rating">Rating</string>
+  <string name="library_chip_sort_recent_activity">Kamakailang Aktibidad</string>
 
   <plurals name="library_count_saved_items">
     <item quantity="one">%d naka-save na item</item>
     <item quantity="other">%d na naka-save na item</item>
   </plurals>
+
+  <string name="series_detail_error_load_failed">Hindi na-load ang mga detalye ng serye</string>
 
 </resources>
