@@ -6,9 +6,11 @@ import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.domain.util.shouldRethrowDomainFlowFailure
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.util.logging.Level
@@ -53,9 +55,7 @@ class GetContinueWatching @Inject constructor(
             return flowOf(ContinueWatchingResult.Items(emptyList()))
         }
 
-        return playbackHistoryRepository
-            .getContinueWatchingCandidates(normalizedProviderIds, candidateWindow(limit))
-            .map { rows -> rows.toContinueWatching(limit, scope, requireResumePosition) }
+        return candidateItems(normalizedProviderIds, limit, scope, requireResumePosition, candidateWindow(limit))
             .distinctUntilChanged()
             .map<List<PlaybackHistory>, ContinueWatchingResult> { items -> ContinueWatchingResult.Items(items) }
             .catch { error ->
@@ -66,6 +66,31 @@ class GetContinueWatching @Inject constructor(
                 emit(ContinueWatchingResult.Degraded)
             }
     }
+
+    /**
+     * Scope filtering, completion and per-series de-duplication run after the SQL window, so a full
+     * window that yields fewer than [limit] items is widened (bounded by [MAX_CANDIDATE_WINDOW]).
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun candidateItems(
+        providerIds: Set<Long>,
+        limit: Int,
+        scope: ContinueWatchingScope,
+        requireResumePosition: Boolean,
+        window: Int
+    ): Flow<List<PlaybackHistory>> = playbackHistoryRepository
+        .getContinueWatchingCandidates(providerIds, window)
+        .flatMapLatest { rows ->
+            val items = rows.toContinueWatching(limit, scope, requireResumePosition)
+            if (items.size < limit && rows.size >= window && window < MAX_CANDIDATE_WINDOW) {
+                candidateItems(
+                    providerIds, limit, scope, requireResumePosition,
+                    (window.toLong() * WIDEN_FACTOR).coerceAtMost(MAX_CANDIDATE_WINDOW.toLong()).toInt()
+                )
+            } else {
+                flowOf(items)
+            }
+        }
 
     /**
      * The repository already drops LIVE and clearly finished rows in SQL, so one bounded live query
@@ -119,6 +144,7 @@ class GetContinueWatching @Inject constructor(
 
     private companion object {
         const val CANDIDATE_WINDOW_FACTOR = 8
+        const val WIDEN_FACTOR = 4
         const val MIN_CANDIDATE_WINDOW = 200
         const val MAX_CANDIDATE_WINDOW = 2_000
     }

@@ -589,6 +589,8 @@ class SeriesViewModel @Inject constructor(
                         )
                     }
                 }
+                // Count-only snapshot changes (every sync batch) must not cancel and restart the grid query.
+                .distinctUntilChanged()
                 .flatMapLatest { request ->
                     flow {
                         emit(loadSelectedCategoryItems(request))

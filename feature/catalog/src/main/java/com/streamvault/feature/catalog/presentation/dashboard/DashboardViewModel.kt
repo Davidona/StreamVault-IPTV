@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import com.streamvault.domain.util.AdultContentVisibilityPolicy
@@ -83,7 +84,8 @@ class DashboardViewModel @Inject constructor(
     private val traktWatchlist: TraktWatchlist
 ) : ViewModel() {
     private companion object {
-        const val FAVORITE_CHANNEL_LIMIT = 12
+        // Candidates loaded before the parental filter so protected favourites don't starve the shelf.
+        const val FAVORITE_CHANNEL_CANDIDATE_LIMIT = 200
         const val RECENT_CHANNEL_LIMIT = 12
         const val CONTINUE_WATCHING_LIMIT = 12
         const val MOVIE_SHELF_LIMIT = 12
@@ -503,6 +505,19 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
+    /** True when opening [channel] from Home must first be unlocked with the parental PIN. */
+    suspend fun channelRequiresPin(channel: Channel): Boolean =
+        (channel.isAdult || channel.isUserProtected) &&
+            AdultContentVisibilityPolicy.requiresPin(preferencesRepository.parentalControlLevel.first())
+
+    suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
+
+    suspend fun explainRejectedPin(): com.streamvault.domain.usecase.ParentalPinRejection =
+        com.streamvault.domain.usecase.parentalPinRejection(
+            hasParentalPin = preferencesRepository.hasParentalPin.first(),
+            lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+        )
+
     private fun observeFavoriteChannels(providerIds: List<Long>): Flow<List<Channel>> =
         observeLiveFavorites(providerIds)
             .map { favorites ->
@@ -510,7 +525,7 @@ class DashboardViewModel @Inject constructor(
                     .filter { it.groupId == null }
                     .sortedBy { it.position }
                     .map { it.contentId }
-                    .take(FAVORITE_CHANNEL_LIMIT)
+                    .take(FAVORITE_CHANNEL_CANDIDATE_LIMIT)
             }
             .flatMapLatest(::loadChannelsByOrderedIds)
             .combine(preferencesRepository.parentalControlLevel) { channels, level ->
@@ -1082,10 +1097,14 @@ enum class DashboardShortcutType {
     CUSTOM_GROUP
 }
 
+internal const val FAVORITE_CHANNEL_LIMIT = 12
+
 /**
  * Favourite channels shelf follows the same aggregated-surface rule as recent channels: adult or
- * user-protected channels are hidden from Home unless the parental level allows them. (The player
- * still enforces its own PIN lock for any channel that is shown and later gets locked.)
+ * user-protected channels are hidden from Home unless the parental level allows them. At levels
+ * that show them (see [DashboardViewModel.channelRequiresPin]) a click asks for the PIN first. The
+ * limit is applied after the filter so protected favourites cannot empty the shelf.
  */
 internal fun filterFavoriteChannelsForHome(channels: List<Channel>, level: Int): List<Channel> =
     AdultContentVisibilityPolicy.filterForAggregatedSurface(channels, level) { isAdult || isUserProtected }
+        .take(FAVORITE_CHANNEL_LIMIT)

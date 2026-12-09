@@ -59,6 +59,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Star
 import androidx.tv.material3.*
+import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.parentalPinRejectedMessage
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
@@ -224,7 +225,7 @@ class SearchViewModel @Inject constructor(
         val unlockedIds = params.unlockedCategoryIds
 
         val trimmedQueryLength = query.trim().length
-        if (provider == null || trimmedQueryLength < 2) {
+        if (provider == null || !SearchQueryRules.isSearchable(query)) {
             flowOf(
                 SearchUiState(
                     parentalControlLevel = level,
@@ -264,6 +265,7 @@ class SearchViewModel @Inject constructor(
                     parentalControlLevel = level,
                     hasActiveProvider = true,
                     queryLength = trimmedQueryLength,
+                    isQuerySearchable = true,
                     unlockedCategoryIds = unlockedIds
                 )
             }.onStart {
@@ -274,6 +276,7 @@ class SearchViewModel @Inject constructor(
                         parentalControlLevel = level,
                         hasActiveProvider = true,
                         queryLength = trimmedQueryLength,
+                        isQuerySearchable = true,
                         unlockedCategoryIds = unlockedIds
                     )
                 )
@@ -287,7 +290,7 @@ class SearchViewModel @Inject constructor(
 
     fun onSearchSubmitted() {
         val normalizedQuery = _query.value.trim()
-        if (normalizedQuery.length < 2) return
+        if (!SearchQueryRules.isSearchable(normalizedQuery)) return
 
         _query.value = normalizedQuery
         viewModelScope.launch {
@@ -306,7 +309,7 @@ class SearchViewModel @Inject constructor(
 
     fun submitExternalQuery(query: String) {
         val normalizedQuery = query.trim()
-        if (normalizedQuery.length < 2) return
+        if (!SearchQueryRules.isSearchable(normalizedQuery)) return
 
         _query.value = normalizedQuery
         onSearchSubmitted()
@@ -462,6 +465,7 @@ data class SearchUiState(
     val parentalControlLevel: Int = 0,
     val hasActiveProvider: Boolean = false,
     val queryLength: Int = 0,
+    val isQuerySearchable: Boolean = false,
     val unlockedCategoryIds: Set<Long> = emptySet(),
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE
 ) {
@@ -713,7 +717,7 @@ fun SearchScreen(
                     }
                 }
 
-                uiState.queryLength < 2 -> {
+                !uiState.isQuerySearchable -> {
                     item {
                         SearchMessageState(
                             title = stringResource(R.string.search_ready_title),
@@ -1001,12 +1005,12 @@ private fun SearchHeroPanel(
                 }
 
                 SearchStatusCard(
-                    title = if (query.length >= 2) {
+                    title = if (SearchQueryRules.isSearchable(query)) {
                         stringResource(R.string.search_results_title, totalResults)
                     } else {
                         stringResource(R.string.search_ready_title)
                     },
-                    body = if (query.length >= 2) {
+                    body = if (SearchQueryRules.isSearchable(query)) {
                         stringResource(R.string.search_screen_subtitle)
                     } else {
                         stringResource(R.string.search_type_to_search)

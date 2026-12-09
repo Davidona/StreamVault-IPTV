@@ -16,7 +16,7 @@ object ChannelNormalizer {
         // Only known country/language codes count as a prefix; otherwise "CBS - News" and
         // "NBC - News" would both collapse to "news".
         val codes = (
-            Locale.getISOCountries().toList() + Locale.getISOLanguages().toList() + extraRegionPrefixCodes
+            Locale.getISOCountries().toList() + Locale.getISOLanguages().filter { it.length == 2 } + extraRegionPrefixCodes
             ).map { it.lowercase(Locale.ROOT) }.filter { it.length in 2..3 }.distinct()
         Regex("""^\s*(${codes.joinToString("|") { Regex.escape(it) }})\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
     }
@@ -218,7 +218,8 @@ object ChannelNormalizer {
     private fun String.toLogicalKey(): String {
         val decomposed = Normalizer.normalize(this, Normalizer.Form.NFD)
         val out = StringBuilder(decomposed.length)
-        var previousBaseWasLatin = false
+        // True only when the previous base was a kept non-Latin letter/digit, the only place marks matter.
+        var previousBaseKeepsMarks = false
         var index = 0
         while (index < decomposed.length) {
             val cp = decomposed.codePointAt(index)
@@ -228,16 +229,20 @@ object ChannelNormalizer {
                 type == Character.COMBINING_SPACING_MARK.toInt() ||
                 type == Character.ENCLOSING_MARK.toInt()
             if (isMark) {
-                if (!previousBaseWasLatin) out.appendCodePoint(cp)
+                // Variation selectors and enclosing marks (keycap, circles) are decoration, never identity.
+                val isDecoration = type == Character.ENCLOSING_MARK.toInt() ||
+                    cp in 0xFE00..0xFE0F || cp in 0xE0100..0xE01EF
+                if (previousBaseKeepsMarks && !isDecoration) out.appendCodePoint(cp)
                 continue
             }
             val isLatin = Character.UnicodeScript.of(cp) == Character.UnicodeScript.LATIN
-            previousBaseWasLatin = isLatin
+            previousBaseKeepsMarks = false
             if (cp < 128) {
                 val lower = Character.toLowerCase(cp)
                 if ((lower in 'a'.code..'z'.code) || (lower in '0'.code..'9'.code)) out.appendCodePoint(lower)
             } else if (!isLatin && (Character.isLetter(cp) || type == Character.DECIMAL_DIGIT_NUMBER.toInt())) {
                 out.appendCodePoint(Character.toLowerCase(cp))
+                previousBaseKeepsMarks = true
             }
         }
         return out.toString()
