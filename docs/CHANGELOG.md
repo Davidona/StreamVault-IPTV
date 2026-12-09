@@ -8,6 +8,7 @@ All notable product changes are recorded in this document.
 - Jellyfin: subtitle files stored next to a movie or episode on the server (.srt, .vtt, .ass) now appear in the subtitle menu, listed first and marked "(External)". If the server is slow or the lookup fails, playback starts as usual without them. Movies and episodes saved by older versions also play the original file, with the full duration, every audio and subtitle track, and chapters. Thanks @DefiniteCoding (#387).
 
 ### Changed
+- New look for dialogs, buttons, chips, search and text fields across the app, with a clearer focus highlight and checked contrast in all nine themes. Dialogs fade in over one shared backdrop, and times use your language's digits (for example Persian or Arabic numerals). The close-app button is no longer in the top bar or the Settings header. Thanks @DefiniteCoding (#388).
 - Large movie and series libraries (up to 256 MB, such as providers with 200,000+ movies) now download in one request instead of falling back to loading every category one by one, so syncing large providers finishes much sooner.
 - The provider TV guide now downloads as soon as live channels are saved, instead of waiting for movies and series to finish loading.
 - "Check connection" no longer reports a provider as Unavailable just because it answered slowly while a sync was running. During a sync it waits longer and shows Unknown if the provider still doesn't answer.
