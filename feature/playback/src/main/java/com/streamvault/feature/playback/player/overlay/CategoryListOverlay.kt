@@ -2,7 +2,6 @@ package com.streamvault.feature.playback.player.overlay
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -20,14 +19,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Category
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.playerCategoryOverlayItemKey
+import com.streamvault.feature.playback.ui.localizedName
 
 @Composable
 fun CategoryListOverlay(
@@ -79,7 +81,8 @@ fun CategoryListOverlay(
                 modifier = Modifier.weight(1f)
             )
         }
-        LazyColumn(
+        FocusSafeLazyColumn(
+            fadeHeight = 0.dp,
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(spacing.xs),
@@ -101,7 +104,7 @@ fun CategoryListOverlay(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            category.name,
+                            category.localizedName(),
                             style = MaterialTheme.typography.titleMedium,
                             color = AppColors.TextPrimary,
                             maxLines = 2,

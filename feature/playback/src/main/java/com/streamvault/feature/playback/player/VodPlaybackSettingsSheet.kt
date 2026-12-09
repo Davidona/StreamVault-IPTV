@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import com.streamvault.core.ui.design.AppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.overlay.formatPlaybackSpeedLabel
 import com.streamvault.feature.playback.player.overlay.formatTimerPresetLabel
@@ -68,7 +69,8 @@ internal fun VodPlaybackSettingsSheet(
     var page by remember { mutableStateOf<VodSettingsPage?>(null) }
     // After a page closes, focus goes back to the row that opened it instead of the first row.
     var returnRow by remember { mutableStateOf<VodSettingsRow?>(null) }
-    val rows = remember(state) { buildVodSettingsRows(state) }
+    val isTelevisionDevice = rememberIsTelevisionDevice()
+    val rows = remember(state, isTelevisionDevice) { buildVodSettingsRows(state, isTelevisionDevice) }
     val pageFocus = remember { FocusRequester() }
     val startKey = startSideKey()
     val closePage = { returnRow = page?.row; page = null }

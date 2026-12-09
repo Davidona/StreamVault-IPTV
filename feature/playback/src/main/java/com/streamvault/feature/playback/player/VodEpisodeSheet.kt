@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.layout.ContentScale
@@ -37,7 +36,9 @@ import coil3.compose.AsyncImage
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.AppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Episode
@@ -144,8 +145,8 @@ private fun SeasonChips(
     FocusSafeLazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            // Coming back up from the episodes lands on the last chip used, the chosen season at first.
-            .focusRestorer(selectedChipFocus),
+            // Coming back up from the episodes lands on the chosen season (focus landing rule).
+            .enterOnActiveItem(ActiveRowTarget(selectedChipFocus, selectedIndex, rowState)),
         state = rowState,
         horizontalArrangement = Arrangement.spacedBy(AppSpacing().sm),
     ) {
