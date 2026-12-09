@@ -4,6 +4,9 @@ All notable product changes are recorded in this document.
 
 ## [1.2.9]
 
+### Added
+- Jellyfin: subtitle files stored next to a movie or episode on the server (.srt, .vtt, .ass) now appear in the subtitle menu, listed first and marked "(External)". If the server is slow or the lookup fails, playback starts as usual without them. Movies and episodes saved by older versions also play the original file, with the full duration, every audio and subtitle track, and chapters. Thanks @DefiniteCoding (#387).
+
 ### Changed
 - Large movie and series libraries (up to 256 MB, such as providers with 200,000+ movies) now download in one request instead of falling back to loading every category one by one, so syncing large providers finishes much sooner.
 - The provider TV guide now downloads as soon as live channels are saved, instead of waiting for movies and series to finish loading.
