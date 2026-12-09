@@ -768,11 +768,9 @@ private fun SeasonEpisodeRow(
         edgeGutterStart = edgeGutter,
         edgeGutterEnd = edgeGutter
     ) {
-        // Grouped duplicates share an id across versions, so the slot is the stable key.
-        items(
-            season.episodes,
-            key = { it.slot()?.let { s -> "episode/${s.seasonNumber}/${s.episodeNumber}" } ?: "row/${it.id}" }
-        ) { episode ->
+        // Grouped versions share a slot; ungrouped duplicates get a row suffix so the keys stay unique.
+        val rowKeys = episodeRowKeys(season.episodes)
+        itemsIndexed(season.episodes, key = { index, _ -> rowKeys[index] }) { _, episode ->
             // The column bounds the version selector: its LazyRow would crash with infinite width
             // inside this horizontal row.
             Column(
