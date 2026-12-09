@@ -942,6 +942,59 @@ class ProviderSetupViewModelTest {
         ).isTrue()
     }
 
+    @Test
+    fun `late progress after cancel does not bring the progress dialog back`() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val blocked = CompletableDeferred<ValidateAndAddProviderResult>()
+        lateinit var onProgress: (com.streamvault.domain.provider.ProviderSetupProgress) -> Unit
+        whenever(validateAndAddProvider.loginXtream(any(), any())).doSuspendableAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            onProgress = invocation.arguments[1] as (com.streamvault.domain.provider.ProviderSetupProgress) -> Unit
+            started.complete(Unit)
+            blocked.await()
+        }
+        val viewModel = newViewModel()
+
+        viewModel.loginXtream("http://10.255.255.1:8080", "alice", "secret", "Slow", "", "")
+        runCurrent()
+        assertThat(started.isCompleted).isTrue()
+
+        viewModel.cancelProviderSetup()
+        runCurrent()
+        onProgress(
+            com.streamvault.domain.provider.ProviderSetupProgress.Step(
+                com.streamvault.domain.provider.ProviderSetupStep.AUTHENTICATING
+            )
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.syncProgress).isNull()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+    }
+
+    @Test
+    fun `completed phone pairing is consumed once and ignored while editing`() = runTest {
+        val complete = ProviderQrPairingState(
+            status = com.streamvault.feature.provider.pairing.ProviderQrPairingStatus.COMPLETE,
+            createdProviderId = 4L,
+            createdProviderName = "Phone"
+        )
+        val viewModel = newViewModel()
+        viewModel.completePhonePairing(complete)
+        advanceUntilIdle()
+        verify(providerQrPairingManager).consumeCompletion()
+        assertThat(viewModel.uiState.value.createdProviderId).isEqualTo(4L)
+
+        val editing = newViewModel()
+        val field = ProviderSetupViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val stateFlow = field.get(editing) as MutableStateFlow<ProviderSetupState>
+        stateFlow.value = stateFlow.value.copy(isEditing = true)
+        editing.completePhonePairing(complete)
+        advanceUntilIdle()
+        assertThat(editing.uiState.value.createdProviderId).isNull()
+    }
+
     private fun importViewModel(plan: BackupImportPlan = BackupImportPlan()): ProviderSetupViewModel {
         val viewModel = ProviderSetupViewModel(
             appContext = fakeStringContext(),

@@ -132,6 +132,8 @@ fun ProviderSetupScreen(
     val coroutineScope = rememberCoroutineScope()
 
     DisposableEffect(viewModel) {
+        // A phone add that outlived the previous screen is attached to this one again.
+        viewModel.attachPhonePairing()
         onDispose { viewModel.stopPhonePairing() }
     }
 

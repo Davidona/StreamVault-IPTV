@@ -158,6 +158,20 @@ class ProviderQrPairingManager @Inject constructor(
         }
     }
 
+    /** A screen started observing the session again, so a detached submission is attached to it. */
+    fun attachScreen() {
+        synchronized(stateLock) { activeSession?.lease?.reattachIfSubmitting() }
+    }
+
+    /** Drops a COMPLETE result once a screen has handled it, so the next setup screen starts clean. */
+    fun consumeCompletion() {
+        synchronized(stateLock) {
+            if (_state.value.status == ProviderQrPairingStatus.COMPLETE) {
+                _state.value = ProviderQrPairingState()
+            }
+        }
+    }
+
     fun stopPairing() {
         scope.launch { stopPairingSession() }
     }
@@ -333,14 +347,17 @@ class ProviderQrPairingManager @Inject constructor(
 
                         when (result) {
                             is ProviderPairingSubmitResult.Added -> {
-                                writeHtml(
-                                    client.getOutputStream(),
-                                    200,
-                                    successPage(
-                                        phoneContext,
-                                        result.warning?.let { phoneContext.getString(R.string.setup_provider_saved_resume) },
-                                    ),
-                                )
+                                // The phone may have dropped the connection; the TV state must still advance.
+                                runCatching {
+                                    writeHtml(
+                                        client.getOutputStream(),
+                                        200,
+                                        successPage(
+                                            phoneContext,
+                                            result.warning?.let { phoneContext.getString(R.string.setup_provider_saved_resume) },
+                                        ),
+                                    )
+                                }
                                 stopSession(
                                     session,
                                     ProviderQrPairingState(
@@ -375,7 +392,7 @@ class ProviderQrPairingManager @Inject constructor(
                             }
 
                             is ProviderPairingSubmitResult.Failed -> {
-                                writeHtml(client.getOutputStream(), 400, errorPage(phoneContext, result.message))
+                                runCatching { writeHtml(client.getOutputStream(), 400, errorPage(phoneContext, result.message)) }
                                 if (session.lease.isDetached()) {
                                     // The screen left while this was running; nobody is waiting
                                     // for a retry. Close the session and keep the error visible.

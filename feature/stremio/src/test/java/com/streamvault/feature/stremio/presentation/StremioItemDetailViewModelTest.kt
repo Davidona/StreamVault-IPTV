@@ -362,6 +362,30 @@ class StremioItemDetailViewModelTest {
     }
 
     @Test
+    fun `relock after a PIN unlock requires the PIN again`() = runTest(dispatcher) {
+        val repository = ItemRepositoryFake(addon(11L)).apply {
+            meta = StremioMetaDetail(
+                id = "tt1", type = StremioMediaType.MOVIE, name = "Film",
+                genres = listOf("Adult"), defaultVideoId = "tt1"
+            )
+        }
+        val parental = lockedAdultParental()
+        val viewModel = viewModel(repository, "movie", "tt1", parentalAccess = parental)
+        advanceUntilIdle()
+        viewModel.unlockParental()
+        advanceUntilIdle()
+        assertThat(repository.streamCalls).hasSize(1)
+
+        parental.mutableGeneration.value = 1L
+        advanceUntilIdle()
+        viewModel.loadStreams("tt1")
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.parentalPinRequired).isTrue()
+        assertThat(repository.streamCalls).hasSize(1)
+    }
+
+    @Test
     fun `dismissing the PIN prompt keeps streams unresolved`() = runTest(dispatcher) {
         val repository = ItemRepositoryFake(addon(11L)).apply {
             meta = StremioMetaDetail(
