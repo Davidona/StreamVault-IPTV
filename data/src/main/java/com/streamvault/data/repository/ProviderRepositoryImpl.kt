@@ -376,6 +376,14 @@ class ProviderRepositoryImpl @Inject constructor(
     override suspend fun deleteProvider(
         id: Long,
         onProgress: ((ProviderDeleteProgress) -> Unit)?
+    ): Result<ProviderDeleteOutcome> =
+        // The delete is many chunk transactions with the provider row written last, so a cancelled
+        // caller (leaving Settings) would leave a half-deleted provider. Run it to completion.
+        withContext(NonCancellable) { deleteProviderToCompletion(id, onProgress) }
+
+    private suspend fun deleteProviderToCompletion(
+        id: Long,
+        onProgress: ((ProviderDeleteProgress) -> Unit)?
     ): Result<ProviderDeleteOutcome> = try {
         val estimatedRecordingRunIds = recordingRunDao.getIdsByProvider(id)
         val estimatedReminderIds = programReminderDao.getIdsByProvider(id)
@@ -417,6 +425,8 @@ class ProviderRepositoryImpl @Inject constructor(
             completedWeight += it
             reportProgress("Removing $programCount guide entries...", ProviderDeleteStep.REMOVING_GUIDE_ENTRIES, programCount)
         }
+        // Staging rows of an interrupted guide import live under -providerId.
+        deleteInChunks({ programDao.deleteByProviderChunk(-id, PROVIDER_DELETE_CHUNK_ROWS) }) {}
 
         if (channelCount > 0) reportProgress("Removing $channelCount channels...", ProviderDeleteStep.REMOVING_CHANNELS, channelCount)
         deleteInChunks({ channelDao.deleteByProviderChunk(id, PROVIDER_DELETE_CHUNK_ROWS) }) {

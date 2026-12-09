@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Et annet opptak overlapper med dette.</string>
     <string name="recording_failure_provider_limit">Leverandørens tilkoblingsgrense er nådd.</string>
     <string name="recording_failure_unknown">Opptaket stoppet på grunn av en uventet feil.</string>
+    <string name="recording_failure_background_start">Android hindret at denne opptaket startet i bakgrunnen. Tillat nøyaktige alarmer for StreamVault i systeminnstillingene.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Pågående opptak: %1$d</string>
     <string name="recording_service_starting">Starter opptakstjenesten</string>

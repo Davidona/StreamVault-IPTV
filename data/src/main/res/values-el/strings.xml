@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Μια άλλη εγγραφή επικαλύπτεται με αυτή.</string>
     <string name="recording_failure_provider_limit">Συμπληρώθηκε το όριο συνδέσεων του παρόχου.</string>
     <string name="recording_failure_unknown">Η εγγραφή σταμάτησε λόγω μη αναμενόμενου σφάλματος.</string>
+    <string name="recording_failure_background_start">Το Android απέτρεψε την έναρξη αυτής της εγγραφής στο παρασκήνιο. Επιτρέψτε τους ακριβείς συναγερμούς για το StreamVault στις ρυθμίσεις του συστήματος.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Εγγραφές σε εξέλιξη: %1$d</string>
     <string name="recording_service_starting">Έναρξη της υπηρεσίας εγγραφής</string>

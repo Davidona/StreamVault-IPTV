@@ -299,8 +299,8 @@ class SyncManagerM3uImporterGuardsTest {
     @Test
     fun `xtream series episode urls are not imported as movies`() = runTest {
         val body = ("#EXTM3U\n" +
-            "#EXTINF:-1 group-title=\"Shows\",Show S01E01\nhttps://h.example.com/series/u/p/123.mkv\n" +
-            "#EXTINF:-1 group-title=\"Movies\",Real Movie\nhttps://h.example.com/movie/u/p/9.mkv\n").toByteArray()
+            "#EXTINF:-1 group-title=\"Movies\",Real Movie\nhttps://h.example.com/movie/u/p/9.mkv\n" +
+            "#EXTINF:-1 group-title=\"Shows\",Show S01E01\nhttps://h.example.com/series/u/p/123.mkv\n").toByteArray()
 
         val stats = fixture(body = body).importer.importPlaylist(
             provider().copy(m3uVodClassificationEnabled = true),
@@ -311,6 +311,39 @@ class SyncManagerM3uImporterGuardsTest {
         assertThat(stats.liveCount).isEqualTo(0)
         // The skipped episodes are reported to the user instead of disappearing silently.
         assertThat(stats.warnings).contains(
+            com.streamvault.domain.sync.SyncMessages.encode(
+                com.streamvault.domain.sync.SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, 1
+            )
+        )
+    }
+
+    @Test
+    fun `series-first playlist from a get-php source still excludes xtream episodes`() = runTest {
+        val body = ("#EXTM3U\n" +
+            "#EXTINF:-1 group-title=\"Shows\",Show S01E01\nhttps://h.example.com/series/u/p/123.mkv\n" +
+            "#EXTINF:-1 group-title=\"Movies\",Real Movie\nhttps://h.example.com/movie/u/p/9.mkv\n").toByteArray()
+
+        val stats = fixture(body = body).importer.importPlaylist(
+            provider(url = "https://h.example.com/get.php?username=u&password=p&type=m3u_plus")
+                .copy(m3uVodClassificationEnabled = true),
+            null
+        )
+
+        assertThat(stats.movieCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `a series folder on a plain file server is imported as ordinary files`() = runTest {
+        val body = ("#EXTM3U\n" +
+            "#EXTINF:-1 group-title=\"Shows\",Friends 01\nhttps://nas.example.com/series/Friends/S01/01.mkv\n").toByteArray()
+
+        val stats = fixture(body = body).importer.importPlaylist(
+            provider().copy(m3uVodClassificationEnabled = true),
+            null
+        )
+
+        assertThat(stats.movieCount).isEqualTo(1)
+        assertThat(stats.warnings).doesNotContain(
             com.streamvault.domain.sync.SyncMessages.encode(
                 com.streamvault.domain.sync.SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES, 1
             )

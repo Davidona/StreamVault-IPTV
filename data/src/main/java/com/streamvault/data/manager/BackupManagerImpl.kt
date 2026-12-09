@@ -262,7 +262,9 @@ class BackupManagerImpl @Inject constructor(
     private val legacyCombinedIdentityMigrator: com.streamvault.data.repository.LegacyCombinedIdentityMigrator? = null,
     // Backup export/import must outlive the screen that started it (SET-11). When absent (unit
     // tests) the work simply runs in the caller's coroutine.
-    private val applicationScope: CoroutineScope? = null
+    private val applicationScope: CoroutineScope? = null,
+    // A committed password change must drop the learned portal session, as ProviderRepositoryImpl does.
+    private val stalkerPortalStateStore: com.streamvault.data.remote.stalker.StalkerPortalStateStore? = null
 ) : BackupManager {
 
     internal suspend fun automaticSyncPreferenceBackup(providerEntities: List<ProviderEntity>): Map<String, String> {
@@ -5291,10 +5293,11 @@ class BackupManagerImpl @Inject constructor(
             resolvedProviders.forEach { (reference, provider) ->
                 val entry = portable.epgTimeShifts.firstOrNull { it.provider == reference }
                 preferencesRepository.setEpgTimeShiftMinutes(provider.id, entry?.minutes ?: 0)
-                preferencesRepository.setEpgTimezoneId(
-                    provider.id,
-                    entry?.timezoneId?.takeIf { lookupXmltvZone(it) != null }
-                )
+                // Backups from before 1.2.9 never carry a time zone: leave the provider's own zone alone
+                // unless the entry actually carries a valid one.
+                entry?.timezoneId?.takeIf { lookupXmltvZone(it) != null }?.let { zoneId ->
+                    preferencesRepository.setEpgTimezoneId(provider.id, zoneId)
+                }
             }
         }
         if (portable.liveVariantSelectionsSpecified) {
@@ -7137,7 +7140,12 @@ class BackupManagerImpl @Inject constructor(
             }
             var committedAny = false
             targets.forEach { provider ->
-                if (persistProviderPassword(provider, credential.password)) committedAny = true
+                if (persistProviderPassword(provider, credential.password)) {
+                    committedAny = true
+                    if (provider.type == ProviderType.STALKER_PORTAL) {
+                        stalkerPortalStateStore?.invalidate(provider.id)
+                    }
+                }
             }
             if (committedAny) applied++ else unmatched++
         }

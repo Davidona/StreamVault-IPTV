@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">別の録画とこの録画が重複しています。</string>
     <string name="recording_failure_provider_limit">プロバイダーの接続数の上限に達しました。</string>
     <string name="recording_failure_unknown">予期しないエラーのため録画が停止しました。</string>
+    <string name="recording_failure_background_start">Android がこの録画のバックグラウンドでの開始をブロックしました。システム設定で StreamVault の正確なアラームを許可してください。</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">録画中: %1$d 件</string>
     <string name="recording_service_starting">録画サービスを開始しています</string>

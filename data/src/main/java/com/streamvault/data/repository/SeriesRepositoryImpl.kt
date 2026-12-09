@@ -1748,8 +1748,18 @@ class SeriesRepositoryImpl @Inject constructor(
         rawQuery: String
     ): Flow<List<SeriesBrowseEntity>> = flow {
         if (rawQuery.requiresNormalizedSearch()) {
-            // FTS cannot unify Arabic/Greek/Cyrillic spelling variants; use the normalized scan directly.
-            emitAll(fallback())
+            // FTS cannot unify Arabic/Greek/Cyrillic spelling variants: FTS is the first pass and the
+            // normalized scan is bounded (see SCRIPT_FALLBACK_MAX_SCAN_ROWS) instead of walking the catalog.
+            emitAll(
+                ftsThenBoundedNormalizedSearch(
+                    source = source,
+                    fallback = fallback,
+                    rowId = { it.id },
+                    onFtsError = { error ->
+                        Log.w(TAG, "FTS series search failed for queryLength=${rawQuery.length}; using normalized search only", error)
+                    }
+                )
+            )
             return@flow
         }
         try {

@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
+import kotlinx.coroutines.flow.toList
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
@@ -161,6 +162,39 @@ class SearchFallbackKeysetTest {
         assertThat(result).hasSize(1200)
         assertThat(result.map { it.name }).isInStrictOrder()
         verify(dao, times(3)).getBrowseByIds(any(), any())
+    }
+
+    @Test
+    fun `normalized fallback for scripts FTS cannot unify stops after the scan budget`() = runTest {
+        var fetched = 0
+        val result = keysetSearchFallback(
+            query = "أحمد", limit = 5, pageSize = 1_000,
+            candidateId = { c: Pair<Long, String> -> c.first },
+            candidateName = { it.second },
+            candidateTexts = { listOf(it.second) },
+            fetchCandidates = { last, n ->
+                val start = if (last == Long.MIN_VALUE) 1L else last + 1
+                (start until start + n).map { it to "none $it" }.also { fetched += it.size }
+            },
+            fetchRows = { ids -> ids.map { it to "row" } },
+            rowId = { it.first }
+        )
+        assertThat(result).isEmpty()
+        assertThat(fetched).isEqualTo(SCRIPT_FALLBACK_MAX_SCAN_ROWS)
+
+        // Latin queries keep the exhaustive scan semantics (budget is not applied).
+        assertThat(normalizedFallbackScanBudget("cafe")).isEqualTo(Int.MAX_VALUE)
+    }
+
+    @Test
+    fun `fts first pass is merged with the bounded fallback without duplicates`() = runTest {
+        val emissions = ftsThenBoundedNormalizedSearch(
+            source = kotlinx.coroutines.flow.flowOf(listOf(1L, 2L)),
+            fallback = { kotlinx.coroutines.flow.flowOf(listOf(2L, 3L)) },
+            rowId = { it },
+            onFtsError = {}
+        ).toList()
+        assertThat(emissions).containsExactly(listOf(1L, 2L), listOf(1L, 2L, 3L)).inOrder()
     }
 
     @Test

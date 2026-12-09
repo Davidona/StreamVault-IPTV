@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Eine andere Aufnahme überschneidet sich mit dieser.</string>
     <string name="recording_failure_provider_limit">Das Verbindungslimit des Anbieters wurde erreicht.</string>
     <string name="recording_failure_unknown">Die Aufnahme wurde wegen eines unerwarteten Fehlers beendet.</string>
+    <string name="recording_failure_background_start">Android hat den Start dieser Aufnahme im Hintergrund blockiert. Erlaube StreamVault in den Systemeinstellungen exakte Alarme.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Laufende Aufnahmen: %1$d</string>
     <string name="recording_service_starting">Aufnahmedienst wird gestartet</string>

@@ -51,6 +51,7 @@ import com.streamvault.data.manager.recording.encodeEncrypted
 import com.streamvault.data.manager.recording.encryptedSmbCredentials
 import com.streamvault.data.manager.recording.headersFromJson
 import com.streamvault.data.manager.recording.headersToJson
+import com.streamvault.data.manager.recording.BACKGROUND_START_REFUSED_REASON
 import com.streamvault.data.manager.recording.STREAM_ENDED_EARLY_REASON
 import com.streamvault.data.manager.recording.inferFailureCategory
 import com.streamvault.data.manager.recording.recordingFailureNotificationTextRes
@@ -436,6 +437,21 @@ class RecordingManagerImpl @Inject constructor(
                 notifyFailure = false
             )
             postTimeLimitNotification(run.id, run.channelName, run.programTitle, keptPart = false)
+            Result.success(Unit)
+        }
+
+    override suspend fun failScheduledRecordingBackgroundStartRefused(recordingId: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            val run = recordingRunDao.getById(recordingId)
+                ?: return@withContext Result.error("Recording not found")
+            if (run.status != RecordingStatus.SCHEDULED || recordingId in promotingRecordingIds) {
+                return@withContext Result.success(Unit)
+            }
+            markRunFailedGuarded(
+                recordingId = recordingId,
+                reason = BACKGROUND_START_REFUSED_REASON,
+                category = RecordingFailureCategory.UNKNOWN
+            )
             Result.success(Unit)
         }
 

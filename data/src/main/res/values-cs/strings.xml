@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Jiné nahrávání se překrývá s tímto.</string>
     <string name="recording_failure_provider_limit">Byl dosažen limit připojení poskytovatele.</string>
     <string name="recording_failure_unknown">Nahrávání se zastavilo kvůli neočekávané chybě.</string>
+    <string name="recording_failure_background_start">Android zabránil spuštění tohoto nahrávání na pozadí. Povolte pro StreamVault přesné budíky v nastavení systému.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Probíhající nahrávání: %1$d</string>
     <string name="recording_service_starting">Spouští se služba nahrávání</string>

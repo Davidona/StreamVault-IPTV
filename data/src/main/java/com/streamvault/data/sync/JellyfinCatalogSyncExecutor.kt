@@ -67,7 +67,8 @@ internal class JellyfinCatalogSyncExecutor(
                             syncCatalogStore.stageMovieBatch(provider.id, checkpoint.movieSessionId, page.items)
                             checkpoint = checkpoint.afterMoviePage(
                                 reportedTotal = page.totalRecordCount,
-                                pageItemCount = page.items.size,
+                                pageItemCount = page.rawCount,
+                                acceptedCount = page.items.size,
                                 stagedCount = catalogSyncDao.countMovieStages(provider.id, checkpoint.movieSessionId)
                             )
                             saveCheckpoint(provider.id, checkpoint)
@@ -89,7 +90,8 @@ internal class JellyfinCatalogSyncExecutor(
                             syncCatalogStore.stageSeriesBatch(provider.id, checkpoint.seriesSessionId, page.items)
                             checkpoint = checkpoint.afterSeriesPage(
                                 reportedTotal = page.totalRecordCount,
-                                pageItemCount = page.items.size,
+                                pageItemCount = page.rawCount,
+                                acceptedCount = page.items.size,
                                 stagedCount = catalogSyncDao.countSeriesStages(provider.id, checkpoint.seriesSessionId)
                             )
                             saveCheckpoint(provider.id, checkpoint)
@@ -104,17 +106,59 @@ internal class JellyfinCatalogSyncExecutor(
             // An empty snapshot (library mid-rescan, permission revoked) must not replace a real catalog.
             val stagedMovies = catalogSyncDao.countMovieStages(provider.id, checkpoint.movieSessionId)
             val stagedSeries = catalogSyncDao.countSeriesStages(provider.id, checkpoint.seriesSessionId)
-            if (stagedMovies + stagedSeries == 0 &&
-                movieDao.getCount(provider.id).first() + seriesDao.getCount(provider.id).first() > 0
-            ) {
-                withContext(NonCancellable) {
-                    syncCatalogStore.discardStagedImport(provider.id, checkpoint.movieSessionId)
-                    if (checkpoint.seriesSessionId != checkpoint.movieSessionId) {
+            // Per section, as in syncMovies/syncSeries: one section returning nothing while it has
+            // committed rows (one library rescanning) must not wipe that section. The other
+            // section is still applied.
+            val preserveMovies = stagedMovies == 0 && movieDao.getCount(provider.id).first() > 0
+            val preserveSeries = stagedSeries == 0 && seriesDao.getCount(provider.id).first() > 0
+            if (preserveMovies || preserveSeries) {
+                val movieCategory = CategoryEntity(
+                    providerId = provider.id,
+                    categoryId = 1L,
+                    name = "Movies",
+                    type = ContentType.MOVIE
+                )
+                val seriesCategory = CategoryEntity(
+                    providerId = provider.id,
+                    categoryId = 2L,
+                    name = "Series",
+                    type = ContentType.SERIES
+                )
+                if (preserveMovies) {
+                    withContext(NonCancellable) {
+                        syncCatalogStore.discardStagedImport(provider.id, checkpoint.movieSessionId)
+                    }
+                }
+                if (preserveSeries && checkpoint.seriesSessionId != checkpoint.movieSessionId) {
+                    withContext(NonCancellable) {
                         syncCatalogStore.discardStagedImport(provider.id, checkpoint.seriesSessionId)
                     }
-                    saveCheckpoint(provider.id, null)
                 }
-                return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+                if (preserveMovies && preserveSeries) {
+                    withContext(NonCancellable) { saveCheckpoint(provider.id, null) }
+                    return SyncOutcome(activation = SyncActivation.PRESERVED_ACTIVE_CATALOG)
+                }
+                progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_IMPORTING))
+                if (preserveMovies) {
+                    syncCatalogStore.applyStagedSeriesCatalog(
+                        providerId = provider.id,
+                        sessionId = checkpoint.seriesSessionId,
+                        categories = listOf(seriesCategory),
+                        afterCatalogApply = afterCatalogApply
+                    )
+                } else {
+                    syncCatalogStore.applyStagedMovieCatalog(
+                        providerId = provider.id,
+                        sessionId = checkpoint.movieSessionId,
+                        categories = listOf(movieCategory),
+                        afterCatalogApply = afterCatalogApply
+                    )
+                }
+                saveCheckpoint(provider.id, null)
+                return SyncOutcome(
+                    stagedMutations = stagedMovies + stagedSeries,
+                    activation = SyncActivation.ACTIVATED_CATALOG
+                )
             }
             progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_JELLYFIN_IMPORTING))
             syncCatalogStore.applyStagedJellyfinCatalog(
@@ -139,7 +183,7 @@ internal class JellyfinCatalogSyncExecutor(
                 ),
                 afterCatalogApply = afterCatalogApply
             )
-            val activatedMutations = checkpoint.movieStartIndex + checkpoint.seriesStartIndex
+            val activatedMutations = checkpoint.movieStagedCount + checkpoint.seriesStagedCount
             saveCheckpoint(provider.id, null)
             return SyncOutcome(
                 stagedMutations = activatedMutations,

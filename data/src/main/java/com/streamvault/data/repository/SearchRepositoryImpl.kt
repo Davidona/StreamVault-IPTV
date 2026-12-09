@@ -197,7 +197,48 @@ class SearchRepositoryImpl @Inject constructor(
                     }
                     is SearchLookupState.FtsResult -> {
                         val hits = lookupState.hits
-                        if (hits.isEmpty()) {
+                        val saturated = if (hits.isEmpty()) emptySet() else saturatedSections(
+                            ftsQuery, includeLive, includeMovies, includeSeries
+                        )
+                        if (saturated.isNotEmpty()) {
+                            // The short-query FTS cap kept the lowest docids of every provider, so a saturated
+                            // section may have lost this provider's matches: search just those sections the
+                            // provider-filtered way and hydrate the rest from the unified hits.
+                            val liveSaturated = LIVE_TYPE in saturated
+                            val movieSaturated = MOVIE_TYPE in saturated
+                            val seriesSaturated = SERIES_TYPE in saturated
+                            combine(
+                                hydrateHits(
+                                    hits,
+                                    includeLive && !liveSaturated,
+                                    includeMovies && !movieSaturated,
+                                    includeSeries && !seriesSaturated
+                                ),
+                                legacySearchContent(
+                                    providerId = providerId,
+                                    query = normalizedQuery,
+                                    includeLive = includeLive && liveSaturated,
+                                    includeMovies = includeMovies && movieSaturated,
+                                    includeSeries = includeSeries && seriesSaturated,
+                                    maxResultsPerSection = vodCandidateLimit
+                                )
+                            ) { fromHits, fromSections ->
+                                SearchRepositoryResult(
+                                    channels = if (liveSaturated) fromSections.channels else fromHits.channels,
+                                    movies = if (movieSaturated) fromSections.movies else fromHits.movies,
+                                    series = if (seriesSaturated) fromSections.series else fromHits.series
+                                )
+                            }.onEach { result ->
+                                logSearchResult(
+                                    source = "unified-fts-capped-section-fallback",
+                                    providerId = providerId,
+                                    queryLength = normalizedQuery.length,
+                                    scopeLabel = scopeLabel,
+                                    startedAtNanos = startedAtNanos,
+                                    result = result
+                                )
+                            }
+                        } else if (hits.isEmpty()) {
                             // FTS found nothing (e.g. a CJK substring that is not a token prefix): reuse the
                             // section searches, whose channel path runs the bounded normalized keyset scan.
                             legacySearchContent(
@@ -402,6 +443,22 @@ class SearchRepositoryImpl @Inject constructor(
                         }
                     }
             else -> flowOf(emptyList())
+        }
+    }
+
+    /** Included sections whose short-query FTS candidate cap was reached (empty for uncapped queries). */
+    private suspend fun saturatedSections(
+        ftsQuery: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean
+    ): Set<String> {
+        val cap = ftsQuery.ftsCandidateCap()
+        if (cap == SearchDao.UNBOUNDED_FTS_CANDIDATES) return emptySet()
+        return buildSet {
+            if (includeLive && searchDao.countChannelFtsCandidates(ftsQuery, cap) >= cap) add(LIVE_TYPE)
+            if (includeMovies && searchDao.countMovieFtsCandidates(ftsQuery, cap) >= cap) add(MOVIE_TYPE)
+            if (includeSeries && searchDao.countSeriesFtsCandidates(ftsQuery, cap) >= cap) add(SERIES_TYPE)
         }
     }
 

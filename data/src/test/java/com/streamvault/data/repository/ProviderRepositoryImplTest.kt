@@ -79,6 +79,7 @@ import com.streamvault.domain.repository.LiveChannelOrderRepository
 import com.streamvault.domain.repository.ProviderSetupRequest
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -528,6 +529,9 @@ class ProviderRepositoryImplTest {
             "transaction:start",
             "programs:delete",
             "transaction:end",
+            // staging guide rows (-providerId) of an interrupted import
+            "transaction:start",
+            "transaction:end",
             "transaction:start",
             "transaction:end",
             "transaction:start",
@@ -578,6 +582,34 @@ class ProviderRepositoryImplTest {
         assertThat(events.indexOf("provider:delete")).isGreaterThan(events.lastIndexOf("programs:10"))
         assertThat(events.last()).isEqualTo("checkpoint")
         assertThat(fractions.toSet().size).isGreaterThan(3)
+    }
+
+    @Test
+    fun `deleteProvider runs to completion when its caller is cancelled and clears the staging guide rows`() = runTest {
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        val chunk = 5_000
+        lateinit var deleteJob: kotlinx.coroutines.Job
+        var firstChunk = true
+        val chunkedProviderIds = mutableListOf<Long>()
+        doAnswer { invocation ->
+            chunkedProviderIds += invocation.getArgument<Long>(0)
+            if (firstChunk) {
+                firstChunk = false
+                deleteJob.cancel()
+                chunk // a full chunk, so the loop yields and continues
+            } else {
+                0
+            }
+        }.whenever(programDao).deleteByProviderChunk(any(), any())
+        var providerRowDeleted = false
+        doAnswer { providerRowDeleted = true; Unit }.whenever(providerDao).delete(7L)
+
+        deleteJob = launch { repository.deleteProvider(7L) }
+        deleteJob.join()
+
+        assertThat(providerRowDeleted).isTrue()
+        assertThat(chunkedProviderIds).contains(-7L)
     }
 
     @Test

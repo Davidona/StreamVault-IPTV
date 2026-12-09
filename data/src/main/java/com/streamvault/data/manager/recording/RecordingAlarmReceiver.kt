@@ -30,20 +30,47 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
     }
 
     /**
-     * Exact start alarms may start the foreground service. If the system refuses anyway (for example
-     * the exact-alarm exemption was lost), hand the work to the reconcile worker so the run is not
-     * left SCHEDULED without any further attempt.
+     * Exact start alarms may start the foreground service. An inexact alarm (no exact-alarm access)
+     * is not exempt from the Android 12+ background foreground-service start ban, so a refusal there
+     * fails the run once with a notification: re-arming the same past alarm would only be refused
+     * again until the window expires. If an exact alarm is refused anyway (for example the exemption
+     * was lost), hand the work to the reconcile worker.
      */
     private fun startCaptureOrFallBack(context: Context, recordingId: String) {
         try {
             RecordingForegroundService.startCapture(context, recordingId)
         } catch (error: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException extends IllegalStateException.
-            Log.w(TAG, "Recording start refused, falling back to reconcile (${error.javaClass.simpleName})")
-            enqueueReconcile(context)
+            Log.w(TAG, "Recording start refused (${error.javaClass.simpleName})")
+            handleRefusedStart(context, recordingId)
         } catch (error: SecurityException) {
-            Log.w(TAG, "Recording start refused, falling back to reconcile (${error.javaClass.simpleName})")
-            enqueueReconcile(context)
+            Log.w(TAG, "Recording start refused (${error.javaClass.simpleName})")
+            handleRefusedStart(context, recordingId)
+        }
+    }
+
+    private fun handleRefusedStart(context: Context, recordingId: String) {
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val manager = EntryPointAccessors.fromApplication(
+                    appContext,
+                    RecordingReconcileWorker.RecordingWorkerEntryPoint::class.java
+                ).recordingManager()
+                if (manager.canScheduleExactAlarms()) {
+                    enqueueReconcile(appContext)
+                } else {
+                    manager.failScheduledRecordingBackgroundStartRefused(recordingId)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                Log.e(TAG, "Recording refused-start handling failed (${error.javaClass.simpleName})")
+                runCatching { enqueueReconcile(appContext) }
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 

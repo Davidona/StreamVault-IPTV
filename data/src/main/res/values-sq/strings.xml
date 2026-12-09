@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Një regjistrim tjetër mbivendoset me këtë.</string>
     <string name="recording_failure_provider_limit">U arrit kufiri i lidhjeve të ofruesit.</string>
     <string name="recording_failure_unknown">Regjistrimi u ndal për shkak të një gabimi të papritur.</string>
+    <string name="recording_failure_background_start">Android bllokoi nisjen e këtij regjistrimi në sfond. Lejoni alarmet e sakta për StreamVault te cilësimet e sistemit.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Regjistrime në vazhdim: %1$d</string>
     <string name="recording_service_starting">Po niset shërbimi i regjistrimit</string>

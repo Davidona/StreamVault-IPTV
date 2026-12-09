@@ -3,6 +3,7 @@ package com.streamvault.data.repository
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ChannelSearchCandidate
 import com.streamvault.data.local.entity.ChannelBrowseEntity
+import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.util.SearchTextNormalizer
 
@@ -31,13 +32,16 @@ internal object ChannelSearchFallback {
 
         val matches = sortedSetOf(compareBy<ChannelSearchCandidate> { it.name }.thenBy { it.id })
         var lastId = Long.MIN_VALUE
-        while (true) {
+        var scanned = 0
+        val scanBudget = normalizedFallbackScanBudget(query)
+        while (scanned < scanBudget) {
             val page = if (categoryId == ChannelRepository.ALL_CHANNELS_ID) {
                 channelDao.getSearchCandidatesByProviderAfter(providerId, lastId, pageSize)
             } else {
                 channelDao.getSearchCandidatesByCategoryAfter(providerId, categoryId, lastId, pageSize)
             }
             if (page.isEmpty()) break
+            scanned += page.size
 
             page.forEach { candidate ->
                 val matchesQuery = sequenceOf(candidate.name, candidate.groupTitle, candidate.categoryName)

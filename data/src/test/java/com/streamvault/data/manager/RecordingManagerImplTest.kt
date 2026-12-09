@@ -611,6 +611,36 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `failScheduledRecordingBackgroundStartRefused fails a scheduled run once and does not re-arm it`(): Unit = runBlocking {
+        val run = scheduledRun(id = "bg-refused")
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        val result = createManager().failScheduledRecordingBackgroundStartRefused(run.id)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao).update(
+            argThat {
+                id == run.id &&
+                    status == RecordingStatus.FAILED &&
+                    failureReason == com.streamvault.data.manager.recording.BACKGROUND_START_REFUSED_REASON
+            }
+        )
+        verify(alarmScheduler).cancel(run.id)
+        verify(alarmScheduler, never()).scheduleStart(eq(run.id), any())
+    }
+
+    @Test
+    fun `failScheduledRecordingBackgroundStartRefused leaves a recording run untouched`(): Unit = runBlocking {
+        val run = scheduledRun(id = "bg-already-recording", status = RecordingStatus.RECORDING)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        val result = createManager().failScheduledRecordingBackgroundStartRefused(run.id)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao, never()).update(any())
+    }
+
+    @Test
     fun `failScheduledRecordingForegroundUnavailable leaves a recording run untouched`(): Unit = runBlocking {
         val run = scheduledRun(id = "already-recording", status = RecordingStatus.RECORDING)
         whenever(recordingRunDao.getById(run.id)).thenReturn(run)

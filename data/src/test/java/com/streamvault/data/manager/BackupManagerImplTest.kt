@@ -5209,6 +5209,7 @@ class BackupManagerImplTest {
         liveChannelOrderRepository: LiveChannelOrderRepository? = null,
         applicationScope: kotlinx.coroutines.CoroutineScope? = null,
         providerSnapshotDao: ProviderSnapshotDao = acceptingSnapshotDao(),
+        stalkerPortalStateStore: com.streamvault.data.remote.stalker.StalkerPortalStateStore? = null,
     ): BackupManagerImpl {
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(null))
         whenever(preferencesRepository.hideStremioAddons).thenReturn(flowOf(false))
@@ -5257,7 +5258,8 @@ class BackupManagerImplTest {
             combinedM3uProfileDao = combinedM3uProfileDao,
             combinedM3uProfileMemberDao = combinedM3uProfileMemberDao,
             liveChannelOrderRepository = liveChannelOrderRepository,
-            applicationScope = applicationScope
+            applicationScope = applicationScope,
+            stalkerPortalStateStore = stalkerPortalStateStore
         )
     }
 
@@ -5506,6 +5508,7 @@ class BackupManagerImplTest {
         val providerDao: ProviderDao = mock()
         val credentialCrypto: CredentialCrypto = mock()
         val snapshotDao = acceptingSnapshotDao()
+        val stalkerState: com.streamvault.data.remote.stalker.StalkerPortalStateStore = mock()
         whenever(credentialCrypto.encryptIfNeeded(any())).thenReturn("enc")
         val xtream = Provider(id = 1L, name = "X", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.com", username = "alice")
         val stalker = Provider(
@@ -5536,7 +5539,8 @@ class BackupManagerImplTest {
             providerDao = providerDao,
             credentialCrypto = credentialCrypto,
             storedProviders = listOf(xtream, stalker),
-            providerSnapshotDao = snapshotDao
+            providerSnapshotDao = snapshotDao,
+            stalkerPortalStateStore = stalkerState
         ).importConfig(
             "content://creds",
             preferencesOnlyPlan().copy(importProviders = true, providerCredentials = credentials)
@@ -5549,6 +5553,56 @@ class BackupManagerImplTest {
         val committed = argumentCaptor<com.streamvault.data.local.entity.ProviderConfigEntity>()
         verify(snapshotDao, org.mockito.kotlin.times(2)).commitConfiguration(committed.capture())
         assertThat(committed.allValues.map { it.providerId }).containsExactly(1L, 2L)
+        // Only the Stalker provider's learned portal state is dropped after its password changed.
+        verify(stalkerState).invalidate(2L)
+        verify(stalkerState, never()).invalidate(1L)
+        Unit
+    }
+
+    @Test
+    fun `restoring an EPG time shift entry without a time zone leaves the provider zone alone`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val preferences: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val reference = BackupProviderReference("https://example.com", "user")
+        val provider = Provider(
+            id = 7L, name = "Target", type = ProviderType.XTREAM_CODES,
+            serverUrl = reference.serverUrl, username = reference.username
+        )
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(providerDao.getAllSync()).thenReturn(listOf(provider.toEntity()))
+        whenever(categoryRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        whenever(resolver.openInputStream(Uri.parse("content://old-epg-shift"))).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(
+                    BackupData(
+                        portableProviderPreferences = PortableProviderPreferencesBackup(
+                            providers = listOf(reference),
+                            epgTimeShifts = listOf(
+                                com.streamvault.domain.manager.PortableEpgTimeShiftReference(reference, 30),
+                                com.streamvault.domain.manager.PortableEpgTimeShiftReference(
+                                    BackupProviderReference("https://other.example", "user"), 5, "Europe/Amsterdam"
+                                )
+                            ),
+                            epgTimeShiftsSpecified = true
+                        )
+                    )
+                ).toByteArray()
+            )
+        )
+
+        backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferences,
+            providerDao = providerDao,
+            categoryRepository = categoryRepository,
+            storedProviders = listOf(provider)
+        ).importConfig("content://old-epg-shift", preferencesOnlyPlan())
+
+        verify(preferences).setEpgTimeShiftMinutes(7L, 30)
+        verify(preferences, never()).setEpgTimezoneId(any(), anyOrNull())
         Unit
     }
 }

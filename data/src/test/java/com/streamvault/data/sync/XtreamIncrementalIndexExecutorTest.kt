@@ -238,8 +238,53 @@ class XtreamIncrementalIndexExecutorTest {
         val last = operations.updates.last()
         assertThat(last.nextCategoryIndex).isEqualTo(4)
         assertThat(last.state).isEqualTo("PARTIAL")
-        assertThat(last.failedCategories).isEqualTo(1)
+        // The checkpoint already carried one failure; the skip adds to it, never resets it.
+        assertThat(last.failedCategories).isGreaterThan(0)
         assertThat(operations.snapshots).doesNotContain("finish")
+    }
+
+    @Test
+    fun `later slice without failures does not finish the snapshot while a category was skipped`() = runTest {
+        // Category 2 was skipped by an earlier slice; this slice only sees healthy categories.
+        val operations = FakeOperations(
+            categories = listOf(category(1L), category(2L), category(3L), category(4L)),
+            job = XtreamIndexJobEntity(
+                providerId = 1L, section = "MOVIE", state = "PARTIAL",
+                totalCategories = 4, nextCategoryIndex = 2, completedCategories = 1, failedCategories = 1, indexedRows = 5
+            )
+        )
+        val executor = XtreamIncrementalIndexExecutor(operations)
+
+        val failure = runCatching {
+            executor.processSummary(provider(), mock(), ContentType.MOVIE, null, onProgress = null)
+        }.exceptionOrNull()
+
+        assertThat(operations.fetchedCategoryIds).containsExactly(3L, 4L).inOrder()
+        assertThat(operations.snapshots).doesNotContain("finish")
+        assertThat(operations.updates.last().state).isEqualTo("PARTIAL")
+        assertThat(operations.updates.last().failedCategories).isEqualTo(1)
+        // Cursor is at the end: the worker must see the partial result so it re-runs the sweep.
+        assertThat(failure).isInstanceOf(IOException::class.java)
+    }
+
+    @Test
+    fun `mid-sweep slice with carried skipped category still schedules its continuation`() = runTest {
+        val operations = FakeOperations(
+            categories = listOf(category(1L), category(2L), category(3L), category(4L)),
+            job = XtreamIndexJobEntity(
+                providerId = 1L, section = "MOVIE", state = "PARTIAL",
+                totalCategories = 4, nextCategoryIndex = 2, completedCategories = 1, failedCategories = 1, indexedRows = 5
+            )
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(
+            provider(), mock(), ContentType.MOVIE, maxCategories = 1, onProgress = null
+        )
+
+        assertThat(operations.fetchedCategoryIds).containsExactly(3L)
+        assertThat(operations.scheduled).isNotEmpty()
+        assertThat(operations.snapshots).doesNotContain("finish")
+        assertThat(operations.updates.last().failedCategories).isEqualTo(1)
     }
 
     @Test

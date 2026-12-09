@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Başka bir kayıt bununla çakışıyor.</string>
     <string name="recording_failure_provider_limit">Sağlayıcının bağlantı sınırına ulaşıldı.</string>
     <string name="recording_failure_unknown">Beklenmeyen bir hata nedeniyle kayıt durdu.</string>
+    <string name="recording_failure_background_start">Android bu kaydın arka planda başlamasını engelledi. Sistem ayarlarında StreamVault için tam zamanlı alarmlara izin verin.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Devam eden kayıtlar: %1$d</string>
     <string name="recording_service_starting">Kayıt hizmeti başlatılıyor</string>

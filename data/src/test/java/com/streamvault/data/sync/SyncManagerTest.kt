@@ -5245,6 +5245,8 @@ class SyncManagerTest {
             #EXTM3U
             #EXTINF:-1 group-title="News",Channel
             https://live.example.com/channel.ts
+            #EXTINF:-1 group-title="News",Xtream Channel
+            https://h.example.com/u/p/101
             #EXTINF:-1 group-title="Shows",Show S01E01
             https://h.example.com/series/u/p/123.mkv
             #EXTINF:-1 group-title="Shows",Show S01E02

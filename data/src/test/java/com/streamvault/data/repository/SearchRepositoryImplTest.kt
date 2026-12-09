@@ -79,6 +79,32 @@ class SearchRepositoryImplTest {
     }
 
     @Test
+    fun `a section whose short-query FTS cap was saturated falls back to the provider-filtered section search`() = runTest {
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
+            .thenReturn(flowOf(listOf(hit(contentType = "LIVE", contentId = 5L, title = "UK One", matchRank = 0))))
+        val cap = SearchDao.SHORT_QUERY_FTS_CANDIDATE_CAP
+        whenever(searchDao.countChannelFtsCandidates(any(), eq(cap))).thenReturn(10)
+        whenever(searchDao.countMovieFtsCandidates(any(), eq(cap))).thenReturn(cap)
+        whenever(searchDao.countSeriesFtsCandidates(any(), eq(cap))).thenReturn(0)
+        whenever(channelRepository.getChannelsByIds(listOf(5L))).thenReturn(flowOf(listOf(Channel(id = 5L, name = "UK One"))))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "uk")).thenReturn(flowOf(listOf(Movie(id = 9L, name = "UK Movie"))))
+
+        val result = repository.searchContent(
+            providerId = PROVIDER_ID,
+            query = "uk",
+            includeLive = true,
+            includeMovies = true,
+            includeSeries = true,
+            maxResultsPerSection = LIMIT
+        ).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(5L)
+        assertThat(result.movies.map { it.id }).containsExactly(9L)
+        verify(channelRepository, never()).searchChannels(any(), any())
+        verify(movieRepository).searchMovies(PROVIDER_ID, "uk")
+    }
+
+    @Test
     fun `unified FTS failure falls back to legacy section search`() = runTest {
         whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
             .thenReturn(flow { throw SQLiteException("fts unavailable") })

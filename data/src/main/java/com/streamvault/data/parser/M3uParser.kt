@@ -579,6 +579,7 @@ class M3uParser {
         val title = if (commaIndex < 0) "" else payload.substring(commaIndex + 1).trim()
 
         val attributes = parseAttributes(metadata, findAttributeStart(metadata))
+        val legacy = legacyIdentityExternalId(payload, line)
         val name = title
             .ifEmpty { attributes["tvg-name"]?.trim().orEmpty() }
             .ifEmpty { attributes["tvg-id"]?.trim().orEmpty() }
@@ -602,9 +603,28 @@ class M3uParser {
             rating = attributes["rating"],
             year = attributes["year"],
             genre = attributes["genre"],
-            identityExternalId = attributes["tvg-id"] ?: attributes["tvg-name"]
+            identityExternalId = if (legacy != null) legacy.value else attributes["tvg-id"] ?: attributes["tvg-name"]
         )
     }
+
+    /**
+     * `tvg-id ?: tvg-name` exactly as the 1.2.8 parser produced it, or null when that parser
+     * reads this line the same way as the current one (the caller then uses the current value).
+     * Stored M3U identities are derived from this input, so a line whose reading changed (the
+     * first token of an attribute-first `#EXTINF:tvg-id="x" ...` was dropped, a backslash
+     * consumed the next character) must keep the 1.2.8 value, otherwise an upgrade re-keys it.
+     */
+    private fun legacyIdentityExternalId(payload: String, line: String): LegacyIdentity? {
+        val firstTokenEnd = payload.indexOfFirst(0) { it.isWhitespace() }.let { if (it < 0) payload.length else it }
+        val attributeFirst = !DURATION_TOKEN.matches(payload.substring(0, firstTokenEnd))
+        if (!attributeFirst && line.indexOf('\\') < 0) return null
+        val commaIndex = findFirstUnquotedComma(payload, legacyEscapes = true)
+        val metadata = if (commaIndex < 0) payload else payload.substring(0, commaIndex).trim()
+        val attributes = parseAttributes(metadata, legacyFindAttributeStart(metadata), legacyEscapes = true)
+        return LegacyIdentity(attributes["tvg-id"] ?: attributes["tvg-name"])
+    }
+
+    private class LegacyIdentity(val value: String?)
 
     private fun String?.nullIfBlank(): String? = this?.takeIf { it.isNotBlank() }
 
@@ -634,11 +654,21 @@ class M3uParser {
         return if (index < length) index else -1
     }
 
-    private fun findFirstUnquotedComma(value: String): Int {
+    private fun legacyFindAttributeStart(metadata: String): Int {
+        val length = metadata.length
+        var index = 0
+        while (index < length && !metadata[index].isWhitespace()) index++
+        while (index < length && metadata[index].isWhitespace()) index++
+        return if (index < length) index else -1
+    }
+
+    private fun findFirstUnquotedComma(value: String, legacyEscapes: Boolean = false): Int {
         var inQuotes = false
         var i = 0
         while (i < value.length) {
             when {
+                // 1.2.8 reading, identity only: a backslash inside quotes skips the next char.
+                legacyEscapes && value[i] == '\\' && inQuotes && i + 1 < value.length -> i++
                 // A quote preceded by a backslash is an escaped quote unless it ends the value.
                 value[i] == '"' && inQuotes && i > 0 && value[i - 1] == '\\' &&
                     !backslashQuoteEndsValue(value, i) -> Unit
@@ -676,7 +706,11 @@ class M3uParser {
         return -1
     }
 
-    private fun parseAttributes(content: String, startIndex: Int): Map<String, String> {
+    private fun parseAttributes(
+        content: String,
+        startIndex: Int,
+        legacyEscapes: Boolean = false
+    ): Map<String, String> {
         val attributes = mutableMapOf<String, String>()
         if (startIndex < 0 || startIndex >= content.length) {
             return attributes
@@ -724,6 +758,14 @@ class M3uParser {
                 val sb = StringBuilder()
                 while (index < length) {
                     val c = content[index]
+                    if (legacyEscapes) {
+                        // 1.2.8 reading, identity only: a backslash consumes the next character.
+                        if (c == '"') break
+                        if (c == '\\' && index + 1 < length) index++
+                        sb.append(content[index])
+                        index++
+                        continue
+                    }
                     if (c == '"') {
                         if (sb.isNotEmpty() && sb.last() == '\\' && !backslashQuoteEndsValue(content, index)) {
                             // Escaped quote: drop the escaping backslash, keep the quote.

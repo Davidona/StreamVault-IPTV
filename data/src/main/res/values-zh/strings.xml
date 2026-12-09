@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">另一项录制与此录制时间重叠。</string>
     <string name="recording_failure_provider_limit">已达到提供商的连接数上限。</string>
     <string name="recording_failure_unknown">由于意外错误，录制已停止。</string>
+    <string name="recording_failure_background_start">Android 阻止了此录制在后台启动。请在系统设置中允许 StreamVault 使用精确闹钟。</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">正在进行的录制：%1$d</string>
     <string name="recording_service_starting">正在启动录制服务</string>

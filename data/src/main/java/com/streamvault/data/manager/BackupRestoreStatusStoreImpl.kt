@@ -53,7 +53,7 @@ class BackupRestoreStatusStoreImpl @Inject constructor(
         }
 
     override suspend fun retryProviders(providerIds: Set<Long>) {
-        providerIds.forEach { coordinator.applyForProvider(it) }
+        providerIds.forEach { coordinator.applyForProvider(it, countAttempt = true) }
     }
 
     override suspend fun dismissItem(itemId: Long) {

@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">มีการบันทึกอื่นที่ซ้อนทับกับรายการนี้</string>
     <string name="recording_failure_provider_limit">ถึงขีดจำกัดการเชื่อมต่อของผู้ให้บริการแล้ว</string>
     <string name="recording_failure_unknown">การบันทึกหยุดเนื่องจากข้อผิดพลาดที่ไม่คาดคิด</string>
+    <string name="recording_failure_background_start">Android บล็อกไม่ให้การบันทึกนี้เริ่มทำงานในเบื้องหลัง โปรดอนุญาตการปลุกที่ตรงเวลาสำหรับ StreamVault ในการตั้งค่าระบบ</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">กำลังบันทึก: %1$d รายการ</string>
     <string name="recording_service_starting">กำลังเริ่มบริการบันทึก</string>

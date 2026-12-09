@@ -12,10 +12,22 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Remembers the zone the pending recurring runs' wall-clock times were last computed in. */
 interface RecordingZoneStore {
     var lastZoneId: String?
+
+    /**
+     * Zone a pending run was already rebased into during a pass that has not finished (a cut-short
+     * or failed pass). The next pass skips the shift for such a run so it is never moved twice.
+     */
+    fun rowZoneId(runId: String): String?
+    fun setRowZoneId(runId: String, zoneId: String)
+    fun clearRowZoneIds()
 }
 
 class PrefsRecordingZoneStore(context: Context) : RecordingZoneStore {
@@ -28,8 +40,22 @@ class PrefsRecordingZoneStore(context: Context) : RecordingZoneStore {
             prefs.edit().putString(KEY_ZONE_ID, value).apply()
         }
 
+    override fun rowZoneId(runId: String): String? = prefs.getString(ROW_PREFIX + runId, null)
+
+    override fun setRowZoneId(runId: String, zoneId: String) {
+        // Synchronous: the marker must survive a process death right after the row was moved.
+        prefs.edit().putString(ROW_PREFIX + runId, zoneId).commit()
+    }
+
+    override fun clearRowZoneIds() {
+        val editor = prefs.edit()
+        prefs.all.keys.filter { it.startsWith(ROW_PREFIX) }.forEach(editor::remove)
+        editor.commit()
+    }
+
     private companion object {
         const val KEY_ZONE_ID = "last_zone_id"
+        const val ROW_PREFIX = "row_zone_"
     }
 }
 
@@ -47,6 +73,9 @@ class RecordingTimeZoneRebaser internal constructor(
     private val currentZone: () -> ZoneId,
     private val nowMs: () -> Long
 ) {
+    /** One pass at a time, shared by the zone worker and the reconcile worker. */
+    private val passMutex = Mutex()
+
     @Inject
     constructor(
         @dagger.hilt.android.qualifiers.ApplicationContext context: Context,
@@ -66,51 +95,74 @@ class RecordingTimeZoneRebaser internal constructor(
     }
 
     /** Returns the number of runs moved. Safe to call at any time; a no-op when the zone is unchanged. */
-    suspend fun rebaseIfZoneChanged(): Int {
+    suspend fun rebaseIfZoneChanged(): Int = passMutex.withLock { rebasePass() }
+
+    private suspend fun rebasePass(): Int {
         val newZone = currentZone()
         val oldZone = zoneStore.lastZoneId
             ?.let { runCatching { ZoneId.of(it) }.getOrNull() }
         if (oldZone == null) {
             zoneStore.lastZoneId = newZone.id
+            zoneStore.clearRowZoneIds()
             return 0
         }
-        if (oldZone.id == newZone.id) return 0
+        if (oldZone.id == newZone.id) {
+            zoneStore.clearRowZoneIds()
+            return 0
+        }
         var moved = 0
         var failed = false
         val now = nowMs()
         for (run in recordingRunDao.getAlarmManagedScheduledRuns()) {
             if (run.recurrence == RecordingRecurrence.NONE || run.recurringRuleId.isNullOrBlank()) continue
-            val window = rebaseRecurringWindow(
-                run.scheduledStartMs, run.scheduledEndMs, run.recurrence, oldZone, newZone, now
-            ) ?: continue
-            if (window.first == run.scheduledStartMs) continue
+            // A run moved by an earlier cut-short or failed pass is already in the new zone: never shift it
+            // again, only make sure its alarm is armed.
+            val alreadyMoved = zoneStore.rowZoneId(run.id) == newZone.id
+            val window = if (alreadyMoved) {
+                run.scheduledStartMs to run.scheduledEndMs
+            } else {
+                rebaseRecurringWindow(
+                    run.scheduledStartMs, run.scheduledEndMs, run.recurrence, oldZone, newZone, now
+                ) ?: continue
+            }
+            if (!alreadyMoved && window.first == run.scheduledStartMs) continue
             try {
-                // Re-read: the run may have started or been cancelled while we iterated.
-                val fresh = recordingRunDao.getById(run.id)
-                    ?.takeIf { it.status == RecordingStatus.SCHEDULED && it.scheduledStartMs == run.scheduledStartMs }
-                    ?: continue
-                recordingRunDao.update(
-                    fresh.copy(
-                        scheduledStartMs = window.first,
-                        scheduledEndMs = window.second,
-                        alarmStartAtMs = window.first,
-                        updatedAt = now
-                    )
-                )
-                if (fresh.scheduleEnabled) {
-                    when (alarmScheduler.scheduleStart(fresh.id, window.first)) {
-                        is Result.Error -> failed = true
-                        else -> recordingRunDao.setExactAlarmArmed(fresh.id, true)
+                // The row write and its marker must not be split by a cancellation (REPLACE of the worker).
+                val rowMoved = withContext(NonCancellable) {
+                    // Re-read: the run may have started or been cancelled while we iterated.
+                    val fresh = recordingRunDao.getById(run.id)
+                        ?.takeIf { it.status == RecordingStatus.SCHEDULED && it.scheduledStartMs == run.scheduledStartMs }
+                        ?: return@withContext false
+                    if (!alreadyMoved) {
+                        recordingRunDao.update(
+                            fresh.copy(
+                                scheduledStartMs = window.first,
+                                scheduledEndMs = window.second,
+                                alarmStartAtMs = window.first,
+                                updatedAt = now
+                            )
+                        )
+                        zoneStore.setRowZoneId(fresh.id, newZone.id)
                     }
+                    if (fresh.scheduleEnabled) {
+                        when (alarmScheduler.scheduleStart(fresh.id, window.first)) {
+                            is Result.Error -> failed = true
+                            else -> recordingRunDao.setExactAlarmArmed(fresh.id, true)
+                        }
+                    }
+                    !alreadyMoved
                 }
-                moved++
+                if (rowMoved) moved++
             } catch (error: Throwable) {
                 error.rethrowIfCancellation()
                 failed = true
             }
         }
-        // Keep the old zone on failure so the next worker run retries.
-        if (!failed) zoneStore.lastZoneId = newZone.id
+        // Keep the old zone on failure so the next worker run retries (moved rows are marked and skipped).
+        if (!failed) {
+            zoneStore.lastZoneId = newZone.id
+            zoneStore.clearRowZoneIds()
+        }
         return moved
     }
 }

@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Drugo snimanje preklapa se s ovim.</string>
     <string name="recording_failure_provider_limit">Dosegnuto je ograničenje veza pružatelja.</string>
     <string name="recording_failure_unknown">Snimanje je zaustavljeno zbog neočekivane pogreške.</string>
+    <string name="recording_failure_background_start">Android je blokirao pokretanje ovog snimanja u pozadini. Dopustite točne alarme za StreamVault u postavkama sustava.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Snimanja u tijeku: %1$d</string>
     <string name="recording_service_starting">Pokretanje usluge snimanja</string>

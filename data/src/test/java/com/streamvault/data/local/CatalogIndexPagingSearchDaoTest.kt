@@ -115,5 +115,9 @@ class CatalogIndexPagingSearchDaoTest {
         // A cap at or above the match count returns the same rows as the unbounded query.
         val large = dao.searchMovies(1L, "th*", "th", "th%", 100, SearchDao.SHORT_QUERY_FTS_CANDIDATE_CAP).first()
         assertEquals(unbounded.map { it.contentId }, large.map { it.contentId })
+
+        // The saturation probe the repository uses to fall back per section.
+        assertEquals(10, dao.countMovieFtsCandidates("th*", 10))
+        assertEquals(60, dao.countMovieFtsCandidates("th*", SearchDao.SHORT_QUERY_FTS_CANDIDATE_CAP))
     }
 }

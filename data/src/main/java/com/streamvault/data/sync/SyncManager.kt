@@ -549,7 +549,7 @@ class SyncManager @Inject constructor(
             stalkerRequestCoordinator = stalkerRequestCoordinator,
             createStalkerProvider = ::createStalkerSyncProvider,
             xtreamSupport = xtreamSupport,
-            progress = ::progress,
+            progress = ::guideProgress,
             sanitizeThrowableMessage = ::sanitizeThrowableMessage
         )
     }
@@ -1469,7 +1469,7 @@ class SyncManager @Inject constructor(
                 }
                 val restoreStartedAt = System.currentTimeMillis()
                 progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
-                pendingBackupRestoreCoordinator?.applyForProvider(providerId)
+                pendingBackupRestoreCoordinator?.applyForProvider(providerId, countAttempt = true)
                 Log.i(TAG, "backup restore resolution provider=$providerId took=${System.currentTimeMillis() - restoreStartedAt}ms")
                 publishSyncState(providerId, if (outcome.requiresPartialActivation) {
                     SyncState.Partial("Sync completed with warnings", outcome.warnings)
@@ -1775,7 +1775,7 @@ class SyncManager @Inject constructor(
                 status = if (outcome.requiresPartialActivation) "PARTIAL" else "SUCCESS"
             )
             progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
-            pendingBackupRestoreCoordinator?.applyForProvider(providerId)
+            pendingBackupRestoreCoordinator?.applyForProvider(providerId, countAttempt = true)
             publishSyncState(
                 providerId,
                 if (outcome.requiresPartialActivation) {
@@ -2744,6 +2744,10 @@ class SyncManager @Inject constructor(
 
     private fun progress(providerId: Long, callback: ((String) -> Unit)?, message: String) {
         syncStatusPublicationCoordinator.progress(providerId, callback, message)
+    }
+
+    private fun guideProgress(providerId: Long, callback: ((String) -> Unit)?, message: String) {
+        syncStatusPublicationCoordinator.guideProgress(providerId, callback, message)
     }
 
     private fun emitCatalogSyncProgress(

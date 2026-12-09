@@ -57,6 +57,14 @@ interface RecordingManager {
      */
     suspend fun failScheduledRecordingForegroundUnavailable(recordingId: String): Result<Unit> =
         Result.error("Foreground failure handling is not supported by this recording manager.")
+
+    /**
+     * Fails a SCHEDULED run whose start alarm fired without exact-alarm access and whose foreground
+     * service Android refused to start from the background. The run is failed once with a
+     * notification instead of being re-armed; a run that is not SCHEDULED is left alone.
+     */
+    suspend fun failScheduledRecordingBackgroundStartRefused(recordingId: String): Result<Unit> =
+        Result.error("Background start failure handling is not supported by this recording manager.")
     suspend fun cancelRecording(recordingId: String): Result<Unit>
 
     /**

@@ -64,7 +64,12 @@ class RecordingTimeZoneRebaserTest {
         assertThat(rebaseRecurringWindow(5, 5, RecordingRecurrence.DAILY, tokyo, london, 0)).isNull()
     }
 
-    private class FakeStore(override var lastZoneId: String?) : RecordingZoneStore
+    private class FakeStore(override var lastZoneId: String?) : RecordingZoneStore {
+        val rows = mutableMapOf<String, String>()
+        override fun rowZoneId(runId: String): String? = rows[runId]
+        override fun setRowZoneId(runId: String, zoneId: String) { rows[runId] = zoneId }
+        override fun clearRowZoneIds() = rows.clear()
+    }
 
     private fun run(id: String, start: Long, recurrence: RecordingRecurrence = RecordingRecurrence.DAILY,
                     status: RecordingStatus = RecordingStatus.SCHEDULED) = RecordingRunEntity(
@@ -142,5 +147,40 @@ class RecordingTimeZoneRebaserTest {
         val store = FakeStore(tokyo.id)
         RecordingTimeZoneRebaser(dao, alarms, store, { london }, { ms(tokyo, 2026, 1, 1, 0) }).rebaseIfZoneChanged()
         assertThat(store.lastZoneId).isEqualTo(tokyo.id)
+    }
+
+    @Test
+    fun `retry after a failed pass does not shift an already moved run again`() = runBlocking<Unit> {
+        val now = ms(tokyo, 2026, 1, 1, 0)
+        val first = run("a", ms(tokyo, 2026, 1, 10, 20))
+        val second = run("b", ms(tokyo, 2026, 1, 10, 20))
+        val moved = first.copy(scheduledStartMs = ms(london, 2026, 1, 10, 20), scheduledEndMs = ms(london, 2026, 1, 10, 20) + hour)
+        val dao = mock<RecordingRunDao>()
+        val alarms = mock<RecordingAlarmScheduler>()
+        // Pass one moves "a" and then fails on "b"'s alarm.
+        whenever(dao.getAlarmManagedScheduledRuns()).thenReturn(listOf(first, second))
+        whenever(dao.getById("a")).thenReturn(first)
+        whenever(dao.getById("b")).thenReturn(second)
+        whenever(alarms.scheduleStart(eq("a"), any())).thenReturn(Result.success(Unit))
+        whenever(alarms.scheduleStart(eq("b"), any())).thenReturn(Result.error("nope"))
+        val store = FakeStore(tokyo.id)
+        val rebaser = RecordingTimeZoneRebaser(dao, alarms, store, { london }, { now })
+        rebaser.rebaseIfZoneChanged()
+        assertThat(store.lastZoneId).isEqualTo(tokyo.id)
+
+        // Pass two sees "a" at its already-moved time and must leave it there.
+        whenever(dao.getAlarmManagedScheduledRuns()).thenReturn(listOf(moved, second))
+        whenever(dao.getById("a")).thenReturn(moved)
+        whenever(alarms.scheduleStart(eq("b"), any())).thenReturn(Result.success(Unit))
+        val movedAgain = rebaser.rebaseIfZoneChanged()
+
+        // Both runs were already moved by pass one; pass two only re-arms the alarm of "b".
+        assertThat(movedAgain).isEqualTo(0)
+        val captor = argumentCaptor<RecordingRunEntity>()
+        verify(dao, org.mockito.kotlin.times(2)).update(captor.capture())
+        assertThat(captor.allValues.count { it.id == "a" }).isEqualTo(1)
+        verify(alarms, org.mockito.kotlin.times(2)).scheduleStart(eq("b"), any())
+        assertThat(store.lastZoneId).isEqualTo(london.id)
+        assertThat(store.rows).isEmpty()
     }
 }

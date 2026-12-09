@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">May ibang recording na nagsasapawan sa isang ito.</string>
     <string name="recording_failure_provider_limit">Naabot na ang limitasyon ng koneksyon ng provider.</string>
     <string name="recording_failure_unknown">Huminto ang recording dahil sa hindi inaasahang error.</string>
+    <string name="recording_failure_background_start">Hinarang ng Android ang pagsisimula ng recording na ito sa background. Payagan ang mga eksaktong alarm para sa StreamVault sa mga setting ng system.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Mga kasalukuyang recording: %1$d</string>
     <string name="recording_service_starting">Sinisimulan ang serbisyo ng recording</string>
