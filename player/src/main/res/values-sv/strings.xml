@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Uppspelningen kunde inte starta. Prova en annan ström.</string>
     <string name="player_track_closed_captions">Dolda undertexter</string>
     <string name="player_track_closed_captions_numbered">Dolda undertexter %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (extern)</string>
     <string name="player_error_timeout">Anslutningen avbröts på grund av timeout.</string>
     <string name="player_error_server_not_found">Servern hittades inte. Kontrollera nätverksanslutningen.</string>
     <string name="player_error_connect_failed">Det gick inte att ansluta till servern.</string>

@@ -25,6 +25,7 @@ import com.streamvault.player.DEVICE_SUBTITLE_TRACK_ID
 import com.streamvault.player.ONLINE_SUBTITLE_TRACK_ID
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SIDECAR_SUBTITLE_TRACK_ID_PREFIX
 import com.streamvault.player.R
 import com.streamvault.player.getLocalizedPlayerString
 import com.streamvault.player.SubtitleTrackSource
@@ -45,6 +46,9 @@ internal fun externalSubtitleSourceOf(formatId: String?): SubtitleTrackSource? =
         STREMIO_SUBTITLE_TRACK_ID -> SubtitleTrackSource.STREMIO
         else -> null
     }
+
+internal fun isSidecarSubtitleFormatId(formatId: String?): Boolean =
+    formatId?.replace(MERGED_ID_PREFIX, "")?.startsWith(SIDECAR_SUBTITLE_TRACK_ID_PREFIX) == true
 
 class PlayerTrackController(
     private val context: Context
@@ -384,6 +388,7 @@ class PlayerTrackController(
     fun onTracksChanged(tracks: Tracks) {
         val audioTracks = mutableListOf<PlayerTrack>()
         val subtitleTracks = mutableListOf<PlayerTrack>()
+        val sidecarSubtitleTrackIds = mutableSetOf<String>()
         val videoTracks = mutableListOf<PlayerTrack>()
 
         for (group in tracks.groups) {
@@ -423,6 +428,7 @@ class PlayerTrackController(
                         videoHeight = format.height.takeIf { isVideo && it > 0 },
                         videoBitrateBps = format.bitrate.takeIf { isVideo && it > 0 }?.toLong(),
                     )
+                    if (isText && isSidecarSubtitleFormatId(format.id)) sidecarSubtitleTrackIds += id
                     when {
                         isAudio && group.isTrackSupported(index, false) -> audioTracks += track
                         isText && group.isTrackSupported(index, false) -> subtitleTracks += track
@@ -441,11 +447,13 @@ class PlayerTrackController(
         }
 
         _availableAudioTracks.value = audioTracks
+        // Files the user keeps beside the video come before embedded tracks; sortedBy is stable,
+        // so the pinned-language order is kept within each group.
         _availableSubtitleTracks.value = SubtitleLanguageOrdering.sortByPinned(
             pinnedTags = pinnedSubtitleLanguages,
             items = subtitleTracks,
             languageOf = PlayerTrack::language
-        )
+        ).sortedBy { it.id !in sidecarSubtitleTrackIds }
         _availableVideoTracks.value = when {
             videoTracks.size > 1 -> listOf(
                 PlayerTrack(
@@ -812,6 +820,15 @@ class PlayerTrackController(
     }
 
     private fun buildTrackName(format: Format, trackType: Int, index: Int, captionNumber: Int?): String {
+        val name = buildBaseTrackName(format, trackType, index, captionNumber)
+        return if (trackType == C.TRACK_TYPE_TEXT && isSidecarSubtitleFormatId(format.id)) {
+            context.getString(R.string.player_track_external_subtitle, name)
+        } else {
+            name
+        }
+    }
+
+    private fun buildBaseTrackName(format: Format, trackType: Int, index: Int, captionNumber: Int?): String {
         if (trackType == C.TRACK_TYPE_VIDEO) return buildVideoTrackName(format, index)
 
         val explicitLabel = format.label

@@ -17,6 +17,7 @@ import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderSnapshot
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StalkerDeviceIdentity
 import com.streamvault.domain.model.StalkerObservation
@@ -33,6 +34,7 @@ import com.streamvault.data.remote.xtream.XtreamStreamKind
 import org.junit.Test
 import kotlinx.coroutines.test.runTest
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 class ProductionProviderCapabilityFactoriesTest {
@@ -213,6 +215,51 @@ class ProductionProviderCapabilityFactoriesTest {
 
         assertThat(set.liveCatalog()).isInstanceOf(CapabilityResolution.Available::class.java)
         assertThat(set.seriesCatalog()).isInstanceOf(CapabilityResolution.Restricted::class.java)
+    }
+
+    @Test fun `Jellyfin playback upgrades a stored stream url to direct play and attaches sidecar subtitles`() = runTest {
+        val client = mock<JellyfinProvider>()
+        val subtitle = SidecarSubtitle(url = "https://media.test/Videos/a/a/Subtitles/0/Stream.srt", mimeType = "application/x-subrip", language = "ara")
+        val account = jellyfinAccount()
+        whenever(client.fetchSidecarSubtitles(account, "abc123")).thenReturn(listOf(subtitle))
+        val resolver = jellyfinResolver(client, account)
+
+        val resolved = resolver.resolve(
+            PlaybackRequest("https://media.test/Videos/abc123/stream", ProviderContentReference(4L, streamId = 1L), ContentType.MOVIE)
+        ).getOrNull()!!
+
+        assertThat(resolved.url).isEqualTo("https://media.test/Videos/abc123/stream?static=true&MediaSourceId=abc123")
+        assertThat(resolved.sidecarSubtitles).containsExactly(subtitle)
+        assertThat(resolved.headers["Authorization"]).contains("Token=\"token\"")
+    }
+
+    @Test fun `Jellyfin playback of a non stream url skips the subtitle lookup`() = runTest {
+        val client = mock<JellyfinProvider>()
+        val resolver = jellyfinResolver(client, jellyfinAccount())
+
+        val resolved = resolver.resolve(
+            PlaybackRequest("https://media.test/Items/abc123/File", ProviderContentReference(4L, streamId = 1L), ContentType.MOVIE)
+        ).getOrNull()!!
+
+        assertThat(resolved.sidecarSubtitles).isEmpty()
+        verifyNoInteractions(client)
+    }
+
+    private fun jellyfinAccount() = Provider(
+        id = 4L,
+        name = "Jellyfin",
+        type = ProviderType.JELLYFIN,
+        serverUrl = "https://media.test",
+        username = "alice",
+        password = "token"
+    )
+
+    private fun jellyfinResolver(client: JellyfinProvider, account: Provider): PlaybackResolver {
+        val jellyfin = snapshot(ProviderType.JELLYFIN, JellyfinConfig("https://media.test", "alice", "token"))
+        whenever(clients.jellyfin(jellyfin)).thenReturn(
+            CapabilityResolution.Available(JellyfinClientContext(client, account))
+        )
+        return (availableSet(registry().resolve(jellyfin)).playback() as CapabilityResolution.Available).capability
     }
 
     private fun registry() = DefaultProviderCapabilityRegistry(

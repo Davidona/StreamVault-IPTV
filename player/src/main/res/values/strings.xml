@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Playback could not start. Try another stream.</string>
     <string name="player_track_closed_captions">Closed Captions</string>
     <string name="player_track_closed_captions_numbered">Closed Captions %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (External)</string>
     <string name="player_error_timeout">Connection timed out.</string>
     <string name="player_error_server_not_found">Server not found. Check your network connection.</string>
     <string name="player_error_connect_failed">Could not connect to the server.</string>

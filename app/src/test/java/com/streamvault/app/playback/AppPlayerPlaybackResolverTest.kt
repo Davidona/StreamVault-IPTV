@@ -6,6 +6,7 @@ import com.streamvault.data.remote.xtream.ProviderPlaybackResolver
 import com.streamvault.data.remote.xtream.ResolvedStreamUrl
 import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.provider.PlayerCredentialFailure
 import com.streamvault.domain.provider.PlayerPlaybackResolutionFailure
 import kotlinx.coroutines.test.runTest
@@ -40,6 +41,17 @@ class AppPlayerPlaybackResolverTest {
                 )
             )
         )
+    }
+
+    @Test
+    fun `maps sidecar subtitles to domain playback`() = runTest {
+        val subtitle = SidecarSubtitle(url = "https://media.test/Videos/a/a/Subtitles/0/Stream.srt", mimeType = "application/x-subrip", language = "ara")
+        whenever(delegate.resolveAndCommitMetadata("logical", null, null, null, null, false))
+            .thenReturn(ResolvedStreamUrl(url = "https://example.test/movie.mkv", sidecarSubtitles = listOf(subtitle)))
+
+        val result = AppPlayerPlaybackResolver(delegate).resolveAndCommitMetadata("logical")
+
+        assertThat((result as Result.Success).data?.sidecarSubtitles).containsExactly(subtitle)
     }
 
     @Test

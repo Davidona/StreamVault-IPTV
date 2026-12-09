@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Prehrávanie sa nepodarilo spustiť. Skúste iný stream.</string>
     <string name="player_track_closed_captions">Skryté titulky</string>
     <string name="player_track_closed_captions_numbered">Skryté titulky %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externé)</string>
     <string name="player_error_timeout">Časový limit pripojenia vypršal.</string>
     <string name="player_error_server_not_found">Server sa nenašiel. Skontrolujte sieťové pripojenie.</string>
     <string name="player_error_connect_failed">Nepodarilo sa pripojiť k serveru.</string>

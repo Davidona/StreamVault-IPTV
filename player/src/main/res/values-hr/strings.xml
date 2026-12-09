@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Reprodukcija se nije mogla pokrenuti. Pokušajte s drugim prijenosom.</string>
     <string name="player_track_closed_captions">Skriveni titlovi</string>
     <string name="player_track_closed_captions_numbered">Skriveni titlovi %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (vanjski)</string>
     <string name="player_error_timeout">Isteklo je vrijeme povezivanja.</string>
     <string name="player_error_server_not_found">Poslužitelj nije pronađen. Provjerite mrežnu vezu.</string>
     <string name="player_error_connect_failed">Povezivanje s poslužiteljem nije uspjelo.</string>

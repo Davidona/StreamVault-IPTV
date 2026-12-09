@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">재생을 시작할 수 없습니다. 다른 스트림을 시도해 보세요.</string>
     <string name="player_track_closed_captions">폐쇄 자막</string>
     <string name="player_track_closed_captions_numbered">폐쇄 자막 %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (외부)</string>
     <string name="player_error_timeout">연결 시간이 초과되었습니다.</string>
     <string name="player_error_server_not_found">서버를 찾을 수 없습니다. 네트워크 연결을 확인해 주세요.</string>
     <string name="player_error_connect_failed">서버에 연결할 수 없습니다.</string>

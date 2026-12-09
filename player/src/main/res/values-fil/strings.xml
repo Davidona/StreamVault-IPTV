@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Hindi masimulan ang pag-play. Subukan ang ibang stream.</string>
     <string name="player_track_closed_captions">Mga closed caption</string>
     <string name="player_track_closed_captions_numbered">Mga closed caption %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (panlabas)</string>
     <string name="player_error_timeout">Nag-time out ang koneksyon.</string>
     <string name="player_error_server_not_found">Hindi nahanap ang server. Suriin ang iyong koneksyon sa network.</string>
     <string name="player_error_connect_failed">Hindi makakonekta sa server.</string>

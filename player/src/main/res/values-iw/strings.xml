@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">לא ניתן להתחיל את הניגון. נסו שידור אחר.</string>
     <string name="player_track_closed_captions">כתוביות מוסתרות</string>
     <string name="player_track_closed_captions_numbered">כתוביות מוסתרות %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (חיצוניות)</string>
     <string name="player_error_timeout">תם הזמן הקצוב לחיבור.</string>
     <string name="player_error_server_not_found">השרת לא נמצא. בדקו את חיבור הרשת שלכם.</string>
     <string name="player_error_connect_failed">לא ניתן להתחבר לשרת.</string>

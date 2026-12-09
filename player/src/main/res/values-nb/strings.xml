@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Avspillingen kunne ikke starte. Prøv en annen strøm.</string>
     <string name="player_track_closed_captions">Lukkede tekster</string>
     <string name="player_track_closed_captions_numbered">Lukkede tekster %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (ekstern)</string>
     <string name="player_error_timeout">Tilkoblingen ble tidsavbrutt.</string>
     <string name="player_error_server_not_found">Finner ikke serveren. Sjekk nettverkstilkoblingen.</string>
     <string name="player_error_connect_failed">Kunne ikke koble til serveren.</string>

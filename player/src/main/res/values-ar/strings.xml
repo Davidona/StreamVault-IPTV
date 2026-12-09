@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">تعذر بدء التشغيل. جرّب بثًا آخر.</string>
     <string name="player_track_closed_captions">التسميات التوضيحية</string>
     <string name="player_track_closed_captions_numbered">التسميات التوضيحية %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (خارجية)</string>
     <string name="player_error_timeout">انتهت مهلة الاتصال.</string>
     <string name="player_error_server_not_found">تعذر العثور على الخادم. تحقق من اتصالك بالشبكة.</string>
     <string name="player_error_connect_failed">تعذر الاتصال بالخادم.</string>

@@ -1,6 +1,7 @@
 package com.streamvault.player
 
 import android.net.Uri
+import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
@@ -14,7 +15,10 @@ import androidx.media3.extractor.text.DefaultSubtitleParserFactory
 import androidx.media3.extractor.text.SubtitleExtractor
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.streamvault.domain.model.SidecarSubtitle
 import java.io.IOException
+
+private const val TAG = "ExternalSubtitle"
 
 internal data class ExternalSubtitlePlaybackTransition(
     val resumePositionMs: Long,
@@ -55,6 +59,22 @@ internal fun buildExternalSubtitleConfiguration(
         .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
         .build()
 }
+
+/**
+ * Sidecar tracks get their own ids because several can exist at once, and no selection flag
+ * because the user's subtitle preference, not the file's presence, decides what is shown.
+ */
+internal fun buildSidecarSubtitleConfiguration(
+    subtitle: SidecarSubtitle,
+    position: Int
+): MediaItem.SubtitleConfiguration =
+    MediaItem.SubtitleConfiguration.Builder(Uri.parse(subtitle.url))
+        .setId("$SIDECAR_SUBTITLE_TRACK_ID_PREFIX$position")
+        .setMimeType(subtitle.mimeType)
+        .setLanguage(subtitle.language)
+        .setLabel(subtitle.label?.takeIf(String::isNotBlank))
+        .setSelectionFlags(0)
+        .build()
 
 private fun externalSubtitleMimeType(uri: Uri): String = when (
     uri.lastPathSegment.orEmpty().substringAfterLast('.', "").lowercase()
@@ -109,8 +129,9 @@ private class OptionalExternalSubtitleDataSource(
         reachedOptionalEnd = false
         return try {
             delegate.open(dataSpec)
-        } catch (_: IOException) {
+        } catch (error: IOException) {
             reachedOptionalEnd = true
+            Log.w(TAG, "external subtitle unavailable: ${error.message}")
             0L
         }
     }

@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">No se pudo iniciar la reproducción. Prueba otra transmisión.</string>
     <string name="player_track_closed_captions">Subtítulos ocultos</string>
     <string name="player_track_closed_captions_numbered">Subtítulos ocultos %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externos)</string>
     <string name="player_error_timeout">Se agotó el tiempo de conexión.</string>
     <string name="player_error_server_not_found">No se encontró el servidor. Comprueba tu conexión de red.</string>
     <string name="player_error_connect_failed">No se pudo conectar con el servidor.</string>

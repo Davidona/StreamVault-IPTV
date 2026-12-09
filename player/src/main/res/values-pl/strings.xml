@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Nie udało się rozpocząć odtwarzania. Spróbuj innego strumienia.</string>
     <string name="player_track_closed_captions">Napisy dla niesłyszących</string>
     <string name="player_track_closed_captions_numbered">Napisy dla niesłyszących %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (zewnętrzne)</string>
     <string name="player_error_timeout">Przekroczono limit czasu połączenia.</string>
     <string name="player_error_server_not_found">Nie znaleziono serwera. Sprawdź połączenie sieciowe.</string>
     <string name="player_error_connect_failed">Nie można połączyć się z serwerem.</string>

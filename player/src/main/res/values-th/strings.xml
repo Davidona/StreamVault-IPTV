@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">ไม่สามารถเริ่มเล่นได้ โปรดลองสตรีมอื่น</string>
     <string name="player_track_closed_captions">คำบรรยายแบบปิด</string>
     <string name="player_track_closed_captions_numbered">คำบรรยายแบบปิด %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (ภายนอก)</string>
     <string name="player_error_timeout">การเชื่อมต่อหมดเวลา</string>
     <string name="player_error_server_not_found">ไม่พบเซิร์ฟเวอร์ โปรดตรวจสอบการเชื่อมต่อเครือข่ายของคุณ</string>
     <string name="player_error_connect_failed">ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้</string>

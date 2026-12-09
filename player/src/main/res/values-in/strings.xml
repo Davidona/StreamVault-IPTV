@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Pemutaran tidak dapat dimulai. Coba siaran lain.</string>
     <string name="player_track_closed_captions">Teks tertutup</string>
     <string name="player_track_closed_captions_numbered">Teks tertutup %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (eksternal)</string>
     <string name="player_error_timeout">Waktu koneksi habis.</string>
     <string name="player_error_server_not_found">Server tidak ditemukan. Periksa koneksi jaringan Anda.</string>
     <string name="player_error_connect_failed">Tidak dapat terhubung ke server.</string>

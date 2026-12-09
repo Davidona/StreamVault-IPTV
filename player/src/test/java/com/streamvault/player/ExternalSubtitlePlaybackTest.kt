@@ -10,6 +10,7 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.SidecarSubtitle
 import java.io.IOException
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -125,5 +126,24 @@ class ExternalSubtitlePlaybackTest {
         source.open(DataSpec(Uri.parse("https://example.test/interrupted.srt")))
 
         assertThat(source.read(ByteArray(8), 0, 8)).isEqualTo(C.RESULT_END_OF_INPUT)
+    }
+
+    @Test
+    fun `sidecar subtitle configurations get unique ids and are not auto selected`() {
+        val first = buildSidecarSubtitleConfiguration(
+            SidecarSubtitle(url = "https://media.test/Videos/a/s/Subtitles/3/Stream.srt", mimeType = MimeTypes.APPLICATION_SUBRIP, language = "eng", label = "English SDH"),
+            position = 0
+        )
+        val second = buildSidecarSubtitleConfiguration(
+            SidecarSubtitle(url = "https://media.test/Videos/a/s/Subtitles/4/Stream.ass", mimeType = MimeTypes.TEXT_SSA),
+            position = 1
+        )
+
+        assertThat(first.id).isNotEqualTo(second.id)
+        assertThat(first.selectionFlags).isEqualTo(0)
+        assertThat(first.language).isEqualTo("eng")
+        assertThat(first.label).isEqualTo("English SDH")
+        assertThat(second.mimeType).isEqualTo(MimeTypes.TEXT_SSA)
+        assertThat(second.language).isNull()
     }
 }

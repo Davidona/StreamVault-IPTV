@@ -18,7 +18,8 @@ data class ResolvedStreamUrl(
     val allowInvalidSsl: Boolean = false,
     val proxyHost: String = "",
     val proxyPort: Int? = null,
-    val observations: List<com.streamvault.domain.provider.PlaybackObservation> = emptyList()
+    val observations: List<com.streamvault.domain.provider.PlaybackObservation> = emptyList(),
+    val sidecarSubtitles: List<com.streamvault.domain.model.SidecarSubtitle> = emptyList()
 )
 
 /** Provider-neutral playback entry point. Provider selection is owned by the capability registry. */

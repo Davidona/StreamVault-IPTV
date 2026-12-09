@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Không thể bắt đầu phát. Hãy thử luồng khác.</string>
     <string name="player_track_closed_captions">Phụ đề ẩn</string>
     <string name="player_track_closed_captions_numbered">Phụ đề ẩn %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (bên ngoài)</string>
     <string name="player_error_timeout">Hết thời gian kết nối.</string>
     <string name="player_error_server_not_found">Không tìm thấy máy chủ. Hãy kiểm tra kết nối mạng của bạn.</string>
     <string name="player_error_connect_failed">Không thể kết nối với máy chủ.</string>

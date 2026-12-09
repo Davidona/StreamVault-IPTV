@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Δεν ήταν δυνατή η έναρξη της αναπαραγωγής. Δοκιμάστε άλλη ροή.</string>
     <string name="player_track_closed_captions">Κλειστές λεζάντες</string>
     <string name="player_track_closed_captions_numbered">Κλειστές λεζάντες %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (εξωτερικά)</string>
     <string name="player_error_timeout">Λήξη χρονικού ορίου σύνδεσης.</string>
     <string name="player_error_server_not_found">Δεν βρέθηκε ο διακομιστής. Ελέγξτε τη σύνδεση δικτύου σας.</string>
     <string name="player_error_connect_failed">Δεν ήταν δυνατή η σύνδεση με τον διακομιστή.</string>

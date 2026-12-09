@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">پخش شروع نشد. جریان دیگری را امتحان کنید.</string>
     <string name="player_track_closed_captions">زیرنویس‌های بسته</string>
     <string name="player_track_closed_captions_numbered">زیرنویس‌های بسته %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (خارجی)</string>
     <string name="player_error_timeout">مهلت اتصال به پایان رسید.</string>
     <string name="player_error_server_not_found">سرور پیدا نشد. اتصال شبکه خود را بررسی کنید.</string>
     <string name="player_error_connect_failed">اتصال به سرور برقرار نشد.</string>

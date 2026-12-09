@@ -2,6 +2,7 @@ package com.streamvault.data.remote.jellyfin
 
 import android.content.Context
 import java.io.File
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -62,4 +63,26 @@ class FileJellyfinInstallIdProvider(directory: File) : JellyfinInstallIdProvider
         }
         return created
     }
+}
+
+/**
+ * Without `static=true` Jellyfin answers /Videos/{id}/stream with a live-muxed stream: no
+ * duration, one audio track, no subtitle tracks. Direct play serves the original container,
+ * so the player sees the full timeline and every embedded track. Idempotent, so it also
+ * upgrades URLs stored before this was added.
+ */
+internal fun toJellyfinDirectPlayUrl(streamUrl: String): String {
+    val url = streamUrl.toHttpUrlOrNull() ?: return streamUrl
+    val itemId = jellyfinItemIdOfStreamUrl(streamUrl) ?: return streamUrl
+    val builder = url.newBuilder()
+    if (url.queryParameter("static") == null) builder.addQueryParameter("static", "true")
+    if (url.queryParameter("MediaSourceId") == null) builder.addQueryParameter("MediaSourceId", itemId)
+    return builder.build().toString()
+}
+
+/** The item id of a `/Videos/{id}/stream` URL, or null for any other URL. */
+internal fun jellyfinItemIdOfStreamUrl(streamUrl: String): String? {
+    val segments = streamUrl.toHttpUrlOrNull()?.pathSegments ?: return null
+    if (segments.lastOrNull() != "stream") return null
+    return segments.dropLast(1).lastOrNull()?.takeIf { it.isNotBlank() }
 }

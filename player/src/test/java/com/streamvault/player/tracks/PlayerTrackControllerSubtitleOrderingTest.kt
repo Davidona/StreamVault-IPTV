@@ -6,6 +6,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.Tracks
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.player.SIDECAR_SUBTITLE_TRACK_ID_PREFIX
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -73,5 +74,41 @@ class PlayerTrackControllerSubtitleOrderingTest {
 
         assertThat(controller.availableSubtitleTracks.value.map { it.language })
             .containsExactly("ru", "fr", "en").inOrder()
+    }
+
+    @Test
+    fun `sidecar subtitles are listed first and named as external`() {
+        val sidecar = Format.Builder()
+            .setId("1:${SIDECAR_SUBTITLE_TRACK_ID_PREFIX}0")
+            .setSampleMimeType("application/x-subrip")
+            .setLanguage("ara")
+            .build()
+        val withSidecar = Tracks(
+            listOf(
+                tracks.groups.single(),
+                Tracks.Group(
+                    TrackGroup("sidecar", sidecar),
+                    /* adaptiveSupported= */ false,
+                    /* trackSupport= */ intArrayOf(C.FORMAT_HANDLED),
+                    /* trackSelected= */ booleanArrayOf(false)
+                )
+            )
+        )
+        controller.setPinnedSubtitleLanguages(listOf("ru"))
+
+        controller.onTracksChanged(withSidecar)
+
+        val listed = controller.availableSubtitleTracks.value
+        assertThat(listed.first().name).isEqualTo("Arabic (External)")
+        assertThat(listed.drop(1).map { it.language }).containsExactly("ru", "fr", "en").inOrder()
+        assertThat(listed.drop(1).none { it.name.contains("External") }).isTrue()
+    }
+
+    @Test
+    fun `sidecar format ids are recognised with and without a merge prefix`() {
+        assertThat(isSidecarSubtitleFormatId("${SIDECAR_SUBTITLE_TRACK_ID_PREFIX}2")).isTrue()
+        assertThat(isSidecarSubtitleFormatId("1:${SIDECAR_SUBTITLE_TRACK_ID_PREFIX}2")).isTrue()
+        assertThat(isSidecarSubtitleFormatId("streamvault-device-subtitle")).isFalse()
+        assertThat(isSidecarSubtitleFormatId(null)).isFalse()
     }
 }

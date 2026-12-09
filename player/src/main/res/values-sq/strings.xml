@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Riprodhimi nuk mund të fillonte. Provoni një transmetim tjetër.</string>
     <string name="player_track_closed_captions">Titra të mbyllura</string>
     <string name="player_track_closed_captions_numbered">Titra të mbyllura %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (të jashtme)</string>
     <string name="player_error_timeout">Lidhja skadoi.</string>
     <string name="player_error_server_not_found">Serveri nuk u gjet. Kontrolloni lidhjen e rrjetit.</string>
     <string name="player_error_connect_failed">Nuk u lidh dot me serverin.</string>

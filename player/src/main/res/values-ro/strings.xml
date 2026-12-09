@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Redarea nu a putut începe. Încercați alt flux.</string>
     <string name="player_track_closed_captions">Subtitrări închise</string>
     <string name="player_track_closed_captions_numbered">Subtitrări închise %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externe)</string>
     <string name="player_error_timeout">Conexiunea a expirat.</string>
     <string name="player_error_server_not_found">Serverul nu a fost găsit. Verificați conexiunea la rețea.</string>
     <string name="player_error_connect_failed">Nu s-a putut stabili conexiunea cu serverul.</string>

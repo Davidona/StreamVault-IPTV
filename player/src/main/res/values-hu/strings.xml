@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">A lejátszás nem indult el. Próbáljon másik adatfolyamot.</string>
     <string name="player_track_closed_captions">Zárt feliratok</string>
     <string name="player_track_closed_captions_numbered">Zárt feliratok %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (külső)</string>
     <string name="player_error_timeout">A kapcsolat időtúllépés miatt megszakadt.</string>
     <string name="player_error_server_not_found">A kiszolgáló nem található. Ellenőrizze a hálózati kapcsolatot.</string>
     <string name="player_error_connect_failed">Nem sikerült kapcsolódni a kiszolgálóhoz.</string>
