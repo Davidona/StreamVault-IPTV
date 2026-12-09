@@ -49,8 +49,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseVisualStyle
@@ -63,6 +68,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -514,7 +520,9 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     }
 
     private fun supportsPictureInPicture(): Boolean {
+        // Android TV has no PiP use case here: Home should leave the app, not shrink the player.
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !isTelevisionDevice() &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
     }
 
@@ -596,6 +604,15 @@ private fun DatabaseStartupScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // The artwork carries its own navy ground, so the white wordmark stays legible in every theme.
+            Image(
+                painter = painterResource(R.drawable.startup_logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier
+                    .width(StartupLogoWidth)
+                    .padding(bottom = spacing.xl)
+                    .clip(RoundedCornerShape(16.dp))
+            )
             when (state) {
                 DatabaseStartupState.Opening -> {
                     CircularProgressIndicator()
@@ -658,3 +675,5 @@ private fun DatabaseStartupScreen(
     }
     }
 }
+
+private val StartupLogoWidth = 300.dp

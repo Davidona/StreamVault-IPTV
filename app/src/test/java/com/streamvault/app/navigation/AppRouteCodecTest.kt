@@ -77,6 +77,29 @@ class AppRouteCodecTest {
     }
 
     @Test
+    fun settingsRouteRoundTripsOpenTraktAlongsideOtherFlags() {
+        val cases = mapOf(
+            AppDestination.Settings() to "settings",
+            AppDestination.Settings(openTrakt = true) to "settings?openTrakt=true",
+            AppDestination.Settings(openOpenSubtitlesSignIn = true, openTrakt = true) to
+                "settings?openOpenSubtitlesSignIn=true&openTrakt=true",
+            AppDestination.Settings(backupUri = "content://backup/1", openTrakt = true) to
+                "settings?backupUri=content%3A%2F%2Fbackup%2F1&openTrakt=true"
+        )
+
+        cases.forEach { (destination, route) ->
+            assertThat(AppRouteCodec.encode(destination)).isEqualTo(route)
+            assertThat(AppRouteCodec.decode(route)).isEqualTo(destination)
+        }
+    }
+
+    @Test
+    fun settingsRouteTreatsAMalformedOpenTraktFlagAsOff() {
+        assertThat(AppRouteCodec.decode("settings?openTrakt=yes"))
+            .isEqualTo(AppDestination.Settings(openTrakt = false))
+    }
+
+    @Test
     fun registeredRoutePatternsDecodeOnceFilledWithEntryArguments() {
         // NavDestination.route is the pattern; decoding it directly yields null (finding 09#3).
         assertThat(AppRouteCodec.decode(AppRoutePatterns.LIVE_TV_DESTINATION)).isNull()
