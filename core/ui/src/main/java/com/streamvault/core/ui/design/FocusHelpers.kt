@@ -4,36 +4,46 @@ import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animate
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.Stable
+import kotlinx.coroutines.CoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.MutatePriority
-import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -41,13 +51,21 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -65,12 +83,80 @@ fun FocusRequester.requestFocusSafely(tag: String = FOCUS_TAG, target: String = 
 }
 
 /**
- * Modifier for an initial-focus target inside a lazy list. Focus is requested only after the node's first
+ * Sends Down from anything inside this node to [target]. Compose weighs 2D focus moves by the distance between item
+ * centers, so a narrow, start-aligned chip above a full-width field loses to a card that sits nearly under it and
+ * Down skips the field. A null [target] leaves the default search.
+ */
+fun Modifier.focusDownTo(target: FocusRequester?): Modifier =
+    if (target == null) this else onPreviewKeyEvent { event ->
+        val isDown = event.key == Key.DirectionDown && event.type == KeyEventType.KeyDown
+        isDown && target.requestFocusSafely(target = "Down target")
+    }
+
+/**
+ * Entering this row (from any direction) lands on the active item, the app-wide focus landing rule. With no active
+ * item ([active] null) it restores the last focused one, and only then the first. Not [focusRestorer] alone: with an
+ * active item it would override this route with the last focused child. If the active item is not composed the
+ * route steps aside for the default search, because a route to an unattached requester cancels the move.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.enterOnActiveItem(active: ActiveRowTarget?): Modifier =
+    if (active == null) {
+        focusRestorer()
+    } else {
+        focusProperties { enter = { if (active.isComposed()) active.requester else FocusRequester.Default } }
+    }
+
+/**
+ * [enterOnActiveItem] for a group that holds more than its items (a search field above a list), where [focusRestorer]
+ * restores the wrong child. [target] runs on each entry, so the caller can fall back from the active item to the last
+ * focused one without recomposing; null leaves the default search.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.enterOnItem(target: () -> ActiveRowTarget?): Modifier =
+    focusProperties {
+        enter = { target()?.takeIf { it.isComposed() }?.requester ?: FocusRequester.Default }
+    }
+
+/** The active item of a lazy row, as a focus target for a neighbouring group that routes to it. */
+class ActiveRowTarget(
+    val requester: FocusRequester,
+    private val activeIndex: Int,
+    private val state: LazyListState
+) {
+    // A requester whose item is not composed cancels the move, so the route is off unless the item is on screen.
+    fun isComposed(): Boolean =
+        isActiveItemComposed(activeIndex, state.layoutInfo.visibleItemsInfo.map { it.index })
+}
+
+internal fun isActiveItemComposed(activeIndex: Int, visibleIndices: Iterable<Int>): Boolean =
+    activeIndex >= 0 && visibleIndices.any { it == activeIndex }
+
+/**
+ * Leaving this group Down or Up lands on the active item of the row beyond it, not on the nearest item. Spatial search
+ * alone skips a row that is not horizontally above the source, and a plain `down =` on a parent is ignored, so the
+ * route is an `exit` on a focus group. A null target keeps the default search for that direction.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.exitToActiveRows(down: ActiveRowTarget?, up: ActiveRowTarget?): Modifier = this
+    .focusProperties {
+        exit = { direction ->
+            when {
+                direction == FocusDirection.Down && down?.isComposed() == true -> down.requester
+                direction == FocusDirection.Up && up?.isComposed() == true -> up.requester
+                else -> FocusRequester.Default
+            }
+        }
+    }
+    .focusGroup()
+
+/**
+ * Marks this node as the initial-focus target inside a lazy list. Focus is requested only after the node's first
  * placement: lazy items attach during layout, and a request before placement makes the enclosing list
  * scroll to a rect that is not final yet (the page jumped down on screen entry).
  */
 @Composable
-fun rememberInitialFocusModifier(
+fun Modifier.initialFocusTarget(
     key: Any?,
     enabled: Boolean = true,
     tag: String = FOCUS_TAG,
@@ -83,7 +169,7 @@ fun rememberInitialFocusModifier(
             focusRequester.requestFocusSafely(tag = tag, target = target)
         }
     }
-    return Modifier
+    return this
         .focusRequester(focusRequester)
         .onGloballyPositioned { placed = true }
 }
@@ -96,7 +182,7 @@ fun rememberInitialFocusModifier(
  * edge while moving down, so the zone keeps a margin on both sides.
  */
 @OptIn(ExperimentalFoundationApi::class)
-private object ComfortZoneBringIntoViewSpec : BringIntoViewSpec {
+internal object ComfortZoneBringIntoViewSpec : BringIntoViewSpec {
     private const val MARGIN_FRACTION = 0.2f
 
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
@@ -114,10 +200,142 @@ private object ComfortZoneBringIntoViewSpec : BringIntoViewSpec {
     }
 }
 
+/** Scrolls a focused item into a comfort zone instead of the nearest edge; see [ComfortZoneBringIntoViewSpec]. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ComfortZoneScrollOnFocus(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalBringIntoViewSpec provides ComfortZoneBringIntoViewSpec, content = content)
+}
+
+/**
+ * Scrolls [state] back to its first item whenever focus enters this node. The comfort zone leaves a focused item
+ * alone while it is inside the viewport, so the top CTA of a detail page can sit in view with the title above it
+ * clipped, and nothing focusable above it to pull the list further up.
+ */
+@Composable
+fun Modifier.scrollListToTopOnFocus(state: LazyListState): Modifier {
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val minPxPerMs = remember(density) { with(density) { GRID_TO_TOP_MIN_SPEED.toPx() } }
+    val unseenItemPx = remember(density) { with(density) { GRID_TO_TOP_UNSEEN_ITEM.toPx() } }
+    return onFocusChanged { focus ->
+        if (focus.hasFocus && state.canScrollBackward) scope.launch { state.animateToTop(minPxPerMs, unseenItemPx) }
+    }
+}
+
+/**
+ * Scrolls a grid back to its start with an animation, so the non-focusable title above its focusable rows is not
+ * left half cut off. One instance serves every item of a grid, so per-item modifiers share one coroutine scope.
+ */
+@Stable
+class GridToTopScroller internal constructor(
+    private val state: LazyGridState,
+    private val scope: CoroutineScope,
+    private val minPxPerMs: Float,
+    private val unseenItemPx: Float
+) {
+    fun scrollToTop() {
+        if (state.canScrollBackward) scope.launch { state.animateToTop(minPxPerMs, unseenItemPx) }
+    }
+
+    /**
+     * Scrolls to the top only when the item is in the first row of the consecutive items that follow the header.
+     * That row starts at position 0 in column 0, so an item sits in it exactly when its column equals its position.
+     * The column count is unknown to the caller because adaptive grids derive it from the width.
+     */
+    fun scrollToTopFromFirstRow(itemKey: Any, positionInItems: Int) {
+        val column = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == itemKey }?.column ?: return
+        if (column == positionInItems) scrollToTop()
+    }
+}
+
+@Composable
+fun rememberGridToTopScroller(state: LazyGridState): GridToTopScroller {
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    return remember(state, scope, density) {
+        with(density) { GridToTopScroller(state, scope, GRID_TO_TOP_MIN_SPEED.toPx(), GRID_TO_TOP_UNSEEN_ITEM.toPx()) }
+    }
+}
+
+/**
+ * Grid counterpart of [scrollListToTopOnFocus]: when focus enters the first focusable row of a grid, scrolls the grid
+ * back to its start with an animation, so the non-focusable title above that row is not left half cut off.
+ */
+@Composable
+fun Modifier.scrollGridToTopOnFocus(state: LazyGridState): Modifier {
+    val scroller = rememberGridToTopScroller(state)
+    return onFocusChanged { focus -> if (focus.hasFocus) scroller.scrollToTop() }
+}
+
+/**
+ * For the items that follow a header block with focusable rows (chips, search): the comfort zone leaves the first item
+ * row alone while it is in view, so the header above it stays cut off. Restores the top when focus enters that row.
+ * See [GridToTopScroller.scrollToTopFromFirstRow] for the position contract.
+ */
+fun Modifier.scrollGridToTopOnFirstRowFocus(
+    scroller: GridToTopScroller,
+    itemKey: Any,
+    positionInItems: Int
+): Modifier = onFocusChanged { focus ->
+    if (focus.hasFocus) scroller.scrollToTopFromFirstRow(itemKey, positionInItems)
+}
+
+// Floor on the scroll speed, in dp per millisecond, so the tail of the ease-out does not crawl.
+private val GRID_TO_TOP_MIN_SPEED = 0.3.dp
+
+// Height of an item scrolled out of composition is unknown, so it is estimated; the scroll clamps at the start.
+private val GRID_TO_TOP_UNSEEN_ITEM = 56.dp
+
+private const val GRID_TO_TOP_TAU_MS = 90f
+
+// Eases out by elapsed time, not per frame, so a slow frame rate does not stretch it. Runs at UserInput priority for
+// the same reason as the list version: the bring-into-view that follows the focus change would cancel a
+// default-priority animation.
+private suspend fun LazyGridState.animateToTop(minPxPerMs: Float, unseenItemPx: Float) {
+    scroll(MutatePriority.UserInput) {
+        var lastNanos = withFrameNanos { it }
+        while (firstVisibleItemIndex > 0 || firstVisibleItemScrollOffset > 0) {
+            val nowNanos = withFrameNanos { it }
+            val elapsedMs = (nowNanos - lastNanos) / 1_000_000f
+            lastNanos = nowNanos
+            val remaining = firstVisibleItemScrollOffset + firstVisibleItemIndex * unseenItemPx
+            val eased = remaining * (1f - kotlin.math.exp(-elapsedMs / GRID_TO_TOP_TAU_MS))
+            if (scrollBy(-maxOf(eased, minPxPerMs * elapsedMs)) == 0f) break
+        }
+    }
+}
+
+private const val SCROLL_TO_TOP_MILLIS = 350
+
+// A list item scrolled out of composition has no measured height, so the distance back to the top is unknown. While
+// the first item is composed (index 0) the distance is its scroll offset, a tween can be sized to it. Farther away
+// the distance is estimated, one [GRID_TO_TOP_UNSEEN_ITEM] per unseen item, and covered by the same time-based
+// ease-out the grid uses, until the first item is back in composition.
+internal fun isFirstItemOffscreen(firstVisibleItemIndex: Int): Boolean = firstVisibleItemIndex > 0
+
+// UserInput priority: the focus-driven bring-into-view that follows the focus change takes the same scroll lock at
+// default priority and would cancel a default-priority animation after its first frame. A scrollToItem call would
+// take that lock at default priority too, from inside this block it is refused, so the whole way is animated.
+private suspend fun LazyListState.animateToTop(minPxPerMs: Float, unseenItemPx: Float) {
+    scroll(MutatePriority.UserInput) {
+        if (isFirstItemOffscreen(firstVisibleItemIndex)) {
+            var lastNanos = withFrameNanos { it }
+            while (isFirstItemOffscreen(firstVisibleItemIndex)) {
+                val nowNanos = withFrameNanos { it }
+                val elapsedMs = (nowNanos - lastNanos) / 1_000_000f
+                lastNanos = nowNanos
+                val remaining = firstVisibleItemScrollOffset + firstVisibleItemIndex * unseenItemPx
+                val eased = remaining * (1f - kotlin.math.exp(-elapsedMs / GRID_TO_TOP_TAU_MS))
+                if (scrollBy(-maxOf(eased, minPxPerMs * elapsedMs)) == 0f) break
+            }
+        }
+        var previous = 0f
+        animate(0f, -firstVisibleItemScrollOffset.toFloat(), animationSpec = tween(SCROLL_TO_TOP_MILLIS)) { value, _ ->
+            scrollBy(value - previous)
+            previous = value
+        }
+    }
 }
 
 @Composable
@@ -174,37 +392,6 @@ fun FocusRestoreHost(
 }
 
 /**
- * Scrolls [state] back to its first item whenever focus enters this node. The comfort zone leaves a focused item
- * alone while it is inside the viewport, so the top CTA of a detail page can sit in view with the title above it
- * clipped, and nothing focusable above it to pull the list further up.
- */
-@Composable
-fun Modifier.scrollListToTopOnFocus(state: LazyListState): Modifier {
-    val scope = rememberCoroutineScope()
-    return onFocusChanged { focus ->
-        if (focus.hasFocus && state.canScrollBackward) scope.launch { state.animateToTop() }
-    }
-}
-
-private const val SCROLL_TO_TOP_MILLIS = 350
-
-// UserInput priority: the focus-driven bring-into-view that follows the focus change takes the same scroll lock at
-// default priority and would cancel a default-priority animation after its first frame.
-private suspend fun LazyListState.animateToTop() {
-    scroll(MutatePriority.UserInput) {
-        if (firstVisibleItemIndex > 0) {
-            scrollToItem(0)
-            return@scroll
-        }
-        var previous = 0f
-        animate(0f, -firstVisibleItemScrollOffset.toFloat(), animationSpec = tween(SCROLL_TO_TOP_MILLIS)) { value, _ ->
-            scrollBy(value - previous)
-            previous = value
-        }
-    }
-}
-
-/**
  * Room a focused item needs outside its own bounds: the 3dp focus ring is drawn outside the item and the focus
  * scale (1.035) grows it further. A scrolling row clips along its scroll axis, so the first and last item lose
  * that overflow unless the row has padding for it.
@@ -250,8 +437,13 @@ fun FocusSafeLazyRow(
     // A focused card stays where the row rests: scrolled to the viewport edge, the first card would lose its focus
     // ring to the clip of the row, because the overflow room only exists beside the resting position.
     val density = LocalDensity.current
+    // The zone a focused card is scrolled clear of must also cover the fade, or a row with little padding (a search
+    // rail that lines up with the tabs above) leaves the focused card half faded at the edge it scrolls toward.
+    val fadeClearPx = with(density) { if (fadeWidth > 0.dp) (FocusOverflowPadding + fadeWidth).toPx() else 0f }
     val leftRoomPx = with(density) { (if (direction == LayoutDirection.Ltr) startPadding else endPadding).toPx() }
+        .coerceAtLeast(fadeClearPx)
     val rightRoomPx = with(density) { (if (direction == LayoutDirection.Ltr) endPadding else startPadding).toPx() }
+        .coerceAtLeast(fadeClearPx)
     val bringIntoViewSpec = remember(leftRoomPx, rightRoomPx) { ClearOfFadeBringIntoViewSpec(leftRoomPx, rightRoomPx) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyRow(
@@ -280,13 +472,19 @@ val MoreContentFadeHeight = 32.dp
 
 /**
  * A [LazyColumn] for lists of focusable rows, with the two fixes a vertical list needs on TV:
- *  - The first and last row keep their focus ring: [FocusOverflowPadding] is added above and below, because a
+ *  - The first and last row keep their focus ring: [FocusOverflowPadding] is added around the rows (bled out of the layout), because a
  *    scrolling list clips along its scroll axis.
  *  - While more rows exist past an edge, the list fades out over [fadeHeight] at that edge instead of cutting a row
  *    in half. The focused row is scrolled clear of the fade zone, so the fade never covers the row being acted on.
  *
  * The fade is an offscreen mask, used only while the list can scroll. Pass a [fadeHeight] of 0 to skip it, with no
  * modifier and no offscreen layer.
+ *
+ * A list that scrolls under a floating bar passes the bar's height as [topClearance]: a focused row is then kept
+ * below the bar and not only below the fade.
+ *
+ * [edgeBleed] widens the list (and its clip) by that much on each side while the rows keep their width and position,
+ * so an item can draw edge to edge across a parent that pads its content.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -296,18 +494,59 @@ fun FocusSafeLazyColumn(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     fadeHeight: Dp = MoreContentFadeHeight,
+    topClearance: Dp = 0.dp,
+    edgeBleed: Dp = 0.dp,
     content: LazyListScope.() -> Unit
 ) {
     val direction = LocalLayoutDirection.current
-    val fadePx = with(LocalDensity.current) { fadeHeight.toPx() }
-    val bringIntoViewSpec = remember(fadePx) { ClearOfFadeBringIntoViewSpec(fadePx) }
+    val density = LocalDensity.current
+    val fadePx = with(density) { fadeHeight.toPx() }
+    val topClearancePx = with(density) { topClearance.toPx() }
+    val bringIntoViewSpec = remember(fadePx, topClearancePx) {
+        ClearOfFadeBringIntoViewSpec(startInsetPx = maxOf(fadePx, topClearancePx), endInsetPx = fadePx)
+    }
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyColumn(
+            // The ring room beside the rows is bled out of the layout, so the rows keep their width and position.
+            modifier = modifier.bleed(start = FocusOverflowPadding + edgeBleed, end = FocusOverflowPadding + edgeBleed, vertical = 0.dp).then(
+                if (fadeHeight > 0.dp) Modifier.fadeWhenMoreContentVertically(state, fadeHeight) else Modifier
+            ),
+            state = state,
+            contentPadding = contentPadding.withFocusOverflow(direction, horizontal = FocusOverflowPadding + edgeBleed),
+            verticalArrangement = verticalArrangement,
+            content = content
+        )
+    }
+}
+
+/**
+ * A [LazyVerticalGrid] that fades out over [fadeHeight] at each edge with more rows behind it, and scrolls a focused
+ * card clear of that zone so the fade never covers the card being acted on. Unlike [FocusSafeLazyColumn] it adds no
+ * ring room of its own: the caller's [contentPadding] already leaves it, so the grid's layout does not move.
+ *
+ * The fade is an offscreen mask, used only while the grid can scroll. Pass a [fadeHeight] of 0 to skip it.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun FocusSafeLazyVerticalGrid(
+    columns: GridCells,
+    modifier: Modifier = Modifier,
+    state: LazyGridState = rememberLazyGridState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    fadeHeight: Dp = MoreContentFadeHeight,
+    content: LazyGridScope.() -> Unit
+) {
+    ProvideClearOfFadeBringIntoView(fadeHeight) {
+        LazyVerticalGrid(
+            columns = columns,
             modifier = modifier.then(
                 if (fadeHeight > 0.dp) Modifier.fadeWhenMoreContentVertically(state, fadeHeight) else Modifier
             ),
             state = state,
-            contentPadding = contentPadding.withFocusOverflow(direction),
+            contentPadding = contentPadding,
+            horizontalArrangement = horizontalArrangement,
             verticalArrangement = verticalArrangement,
             content = content
         )
@@ -349,6 +588,39 @@ fun ProvideClearOfFadeBringIntoView(fadeHeight: Dp, content: @Composable () -> U
 }
 
 /**
+ * Edge fade for a scroller that sits on a known backdrop: paints [fadeHeight] strips from the backdrop colour to
+ * transparent over the scrolled content, on the edges that have more content behind them. [backdropAt] gets the
+ * strip's outer edge as a y offset inside this node and returns the colour behind it.
+ *
+ * [fadeWhenMoreContentVertically] masks the content in an offscreen layer instead, which re-renders the whole
+ * scroller each frame; in a dialog list that cost about 2 to 5 ms of GPU p50 on the TV (13.2 ms before the redesign,
+ * 15.4 without the fade, 17.6 to 20.0 with it, a focus move per frame). A strip is a few thousand pixels and needs no layer, but only works where the backdrop is opaque.
+ */
+fun Modifier.fadeToBackdropVertically(
+    state: ScrollableState,
+    fadeHeight: Dp,
+    backdropAt: (edgeY: Float) -> Color,
+): Modifier = drawWithContent {
+    drawContent()
+    val fade = fadeHeight.toPx().coerceAtMost(size.height / 2f)
+    if (state.canScrollBackward) {
+        val color = backdropAt(0f)
+        drawRect(
+            brush = Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), startY = 0f, endY = fade),
+            size = Size(size.width, fade),
+        )
+    }
+    if (state.canScrollForward) {
+        val color = backdropAt(size.height)
+        drawRect(
+            brush = Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = size.height - fade, endY = size.height),
+            topLeft = Offset(0f, size.height - fade),
+            size = Size(size.width, fade),
+        )
+    }
+}
+
+/**
  * Masks the column to transparent over [fadeHeight] at each edge that has more items behind it. State is read in
  * the draw phase, so scrolling never recomposes. Without more content nothing is masked and the layer is not
  * offscreen.
@@ -381,7 +653,6 @@ fun Modifier.fadeWhenMoreContentVertically(state: ScrollableState, fadeHeight: D
             )
         }
     }
-
 
 /**
  * Grows the node by [start], [end] and [vertical] on each side while reporting its original size, so the room
@@ -455,10 +726,10 @@ private fun ScrollableState.backwardFadeStrength(fadePx: Float): Float = when {
 }
 
 // PaddingValues(start, end) already follows the layout direction, so feed it start and end, not left and right.
-internal fun PaddingValues.withFocusOverflow(direction: LayoutDirection): PaddingValues = PaddingValues(
-    start = calculateStart(direction),
+internal fun PaddingValues.withFocusOverflow(direction: LayoutDirection, horizontal: Dp = 0.dp): PaddingValues = PaddingValues(
+    start = calculateStart(direction) + horizontal,
     top = calculateTopPadding() + FocusOverflowPadding,
-    end = calculateEnd(direction),
+    end = calculateEnd(direction) + horizontal,
     bottom = calculateBottomPadding() + FocusOverflowPadding
 )
 

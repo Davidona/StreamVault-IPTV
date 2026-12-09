@@ -227,7 +227,6 @@ public fun SettingsContentPane(
                     },
                     onBack = headerBack,
                     onSearch = onSearch,
-                    onExit = onExit,
                     searchModifier = searchModifier,
                     backModifier = Modifier
                         .focusRequester(pageHeaderFocus)

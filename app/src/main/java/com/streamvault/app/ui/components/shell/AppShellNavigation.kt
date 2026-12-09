@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.streamvault.app.R
 import com.streamvault.app.navigation.Routes
-import com.streamvault.core.ui.components.shell.AppTopBarCloseAction
 import com.streamvault.core.ui.components.shell.CoreAppScreenScaffold
 import com.streamvault.core.ui.components.shell.NavigationChrome
 import com.streamvault.core.ui.components.shell.UiDestination
@@ -68,8 +67,6 @@ fun AppScreenScaffold(
             configuredDestinations = AppTopLevelDestination.defaultOrder,
             catalogLayout = CatalogLayout.SPLIT
         )
-    val closeAppAction = LocalAppCloseAction.current
-    val closeAppLabel = stringResource(R.string.nav_close_app)
 
     CoreAppScreenScaffold(
         currentDestinationId = selectedNavigationDestinationId(currentRoute, navigationDestinations),
@@ -86,15 +83,7 @@ fun AppScreenScaffold(
         compactHeader = compactHeader,
         showScreenHeader = showScreenHeader,
         header = header,
-        topBarActions = {
-            topBarActions?.invoke(this)
-            if (closeAppAction != null) {
-                AppTopBarCloseAction(
-                    onClick = closeAppAction,
-                    contentDescription = closeAppLabel
-                )
-            }
-        },
+        topBarActions = topBarActions,
         contentPadding = contentPadding,
         content = content
     )

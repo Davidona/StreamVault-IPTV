@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Enter is a Compose fade (a window animation can only be set after the window exists); exit is the window's own, so it runs after the dialog leaves composition. -->
+    <style name="AppDialogWindowAnimation">
+        <item name="android:windowExitAnimation">@anim/app_dialog_fade_out</item>
+    </style>
+</resources>

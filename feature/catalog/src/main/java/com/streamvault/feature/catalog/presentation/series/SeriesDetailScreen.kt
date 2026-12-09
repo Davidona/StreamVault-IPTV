@@ -2,7 +2,7 @@ package com.streamvault.feature.catalog.presentation.series
 
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.ComfortZoneScrollOnFocus
-import com.streamvault.core.ui.design.rememberInitialFocusModifier
+import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.selectableFocusBorder
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -281,14 +281,14 @@ private fun SeriesDetailContent(
             copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode))
         }
     }
-    val playButtonModifier = rememberInitialFocusModifier(
+    val playButtonModifier = Modifier.initialFocusTarget(
         key = series.id,
         enabled = resumeEpisode != null,
         tag = "SeriesDetailScreen",
         target = "Play button"
     )
     // Without a playable episode there is no primary CTA, so initial focus goes to the first action.
-    val fallbackFocusModifier = rememberInitialFocusModifier(
+    val fallbackFocusModifier = Modifier.initialFocusTarget(
         key = series.id,
         enabled = resumeEpisode == null,
         tag = "SeriesDetailScreen",

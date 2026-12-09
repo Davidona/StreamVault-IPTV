@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonDefaults
@@ -35,15 +36,17 @@ fun TvSecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 7.dp),
+    minHeight: Dp = 44.dp,
+    shape: RoundedCornerShape? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val palette = buttonPalette()
-    val shape = if (LocalBrowseVisuals.current) BrowseShapes.Control else DefaultButtonShape
+    val resolvedShape = shape ?: if (LocalBrowseVisuals.current) BrowseShapes.Control else DefaultButtonShape
     TvButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 44.dp),
+        modifier = modifier.heightIn(min = minHeight),
         enabled = enabled,
-        shape = ButtonDefaults.shape(shape),
+        shape = ButtonDefaults.shape(resolvedShape),
         colors = ButtonDefaults.colors(
             containerColor = palette.surfaceElevated,
             contentColor = palette.textPrimary,
@@ -55,7 +58,7 @@ fun TvSecondaryButton(
         border = ButtonDefaults.border(
             focusedBorder = Border(
                 border = BorderStroke(FocusSpec.BorderWidth, palette.focus),
-                shape = shape,
+                shape = resolvedShape,
             ),
         ),
         scale = ButtonDefaults.scale(focusedScale = 1.035f, pressedScale = 0.98f),

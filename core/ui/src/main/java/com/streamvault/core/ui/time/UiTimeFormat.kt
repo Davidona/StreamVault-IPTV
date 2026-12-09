@@ -6,6 +6,7 @@ import androidx.compose.runtime.compositionLocalOf
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.time.format.FormatStyle
 import java.util.Locale
 
@@ -73,7 +74,7 @@ fun UiTimeFormat.createTimeFormatter(
         else DateTimeFormatter.ofPattern(systemTimePattern(locale, is24Hour), locale)
     UiTimeFormat.TWELVE_HOUR -> DateTimeFormatter.ofPattern("h:mm a", locale)
     UiTimeFormat.TWENTY_FOUR_HOUR -> DateTimeFormatter.ofPattern("HH:mm", locale)
-}
+}.withDecimalStyle(DecimalStyle.of(locale))
 
 /** Convenience for non-Compose callers (workers, notifications) holding a Context. */
 fun UiTimeFormat.createTimeFormat(context: Context, locale: Locale = Locale.getDefault()): DateFormat =
