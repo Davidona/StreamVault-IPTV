@@ -568,7 +568,7 @@ fun DashboardScreen(
         ActionMenuDialog(
             title = channel.name,
             entries = listOf(
-                ActionMenuEntry(openLabel) { onRecentChannelClick(channel, uiState.currentCombinedProfileId) },
+                ActionMenuEntry(openLabel) { requestChannelPlay(channel, false) },
                 ActionMenuEntry(favoriteLabel) { viewModel.onToggleChannelFavorite(channel, isFavorite) },
                 ActionMenuEntry(removeLabel) {
                     val recent = uiState.recentChannels
