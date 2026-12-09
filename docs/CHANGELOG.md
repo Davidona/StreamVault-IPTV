@@ -9,12 +9,14 @@ All notable product changes are recorded in this document.
 
 ### Changed
 - New look for dialogs, buttons, chips, search and text fields across the app, with a clearer focus highlight and checked contrast in all nine themes. Dialogs fade in over one shared backdrop, and times use your language's digits (for example Persian or Arabic numerals). The close-app button is no longer in the top bar or the Settings header. Thanks @DefiniteCoding (#388).
+- New top bar across the app, and a StreamVault logo while the app starts. To leave the app, press Back on Home and then press Back again within two seconds. On Android TV, pressing Home during playback now leaves the app instead of shrinking the video into picture-in-picture. Thanks @DefiniteCoding (#390).
 - Large movie and series libraries (up to 256 MB, such as providers with 200,000+ movies) now download in one request instead of falling back to loading every category one by one, so syncing large providers finishes much sooner.
 - The provider TV guide now downloads as soon as live channels are saved, instead of waiting for movies and series to finish loading.
 - "Check connection" no longer reports a provider as Unavailable just because it answered slowly while a sync was running. During a sync it waits longer and shows Unknown if the provider still doesn't answer.
 - When a TV guide sync fails or only partly completes, the provider's details in Settings now show the reason (for example a timeout or a dropped connection). This now covers Stalker portal guides too.
 
 ### Fixed
+- Fixed links that open Settings with more than one option at once (for example a backup file together with the Trakt page) losing every option after the first. Thanks @DefiniteCoding (#390).
 - Fixed the full TV guide never downloading after you browsed the guide or watched channels on Xtream and Stalker providers. Programmes fetched on demand for the channels on screen marked the guide as freshly synced, so only a few hundred programmes showed up instead of the provider's full guide.
 - Fixed guide downloads that failed with a provider server error (HTTP 5xx) or a dropped connection not being retried during the sync.
 - Fixed a channel occasionally losing most of its guide right after a full guide download. If you opened the channel just as the download finished, the few programmes fetched for it on demand could replace its full guide until the next sync.
