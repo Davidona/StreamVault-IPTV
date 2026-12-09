@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <plurals name="library_count_saved_items">
+    <item quantity="zero">%d عنصر محفوظ</item>
+    <item quantity="one">%d عنصر محفوظ</item>
+    <item quantity="two">%d عنصران محفوظان</item>
+    <item quantity="few">%d عناصر محفوظة</item>
+    <item quantity="many">%d عنصرًا محفوظًا</item>
+    <item quantity="other">%d عنصر محفوظ</item>
+  </plurals>
+
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Antal under startrutorna och i sparade avsnitt -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d sparat objekt</item>
+    <item quantity="other">%d sparade objekt</item>
+  </plurals>
+
+  <!-- Meddelanden och etiketter för det sparade biblioteket -->
+</resources>

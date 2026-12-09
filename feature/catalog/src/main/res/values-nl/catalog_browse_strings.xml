@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Aantallen onder de tegels en in opgeslagen secties -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d opgeslagen item</item>
+    <item quantity="other">%d opgeslagen items</item>
+  </plurals>
+
+  <!-- Meldingen en labels van de opgeslagen bibliotheek -->
+</resources>

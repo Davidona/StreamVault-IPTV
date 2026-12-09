@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Лічильники під плитками та в збережених розділах -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d збережений елемент</item>
+    <item quantity="few">%d збережені елементи</item>
+    <item quantity="many">%d збережених елементів</item>
+    <item quantity="other">%d збереженого елемента</item>
+  </plurals>
+
+  <!-- Повідомлення та підписи збереженої бібліотеки -->
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Compteurs sous les tuiles d\'accueil et dans les sections enregistrées -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d élément enregistré</item>
+    <item quantity="other">%d éléments enregistrés</item>
+  </plurals>
+
+  <!-- Messages et libellés de la bibliothèque enregistrée -->
+</resources>

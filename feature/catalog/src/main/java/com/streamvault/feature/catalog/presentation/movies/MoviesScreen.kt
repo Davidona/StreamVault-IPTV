@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
+import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRemovalDialog
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.TraktRatingSummary
@@ -730,7 +731,10 @@ private fun MoviesVodContent(
                 ContinueWatchingRow(
                         items = continueWatching,
                         onItemClick = onContinueWatchingPlay,
-                        onRemoveFromContinueWatching = onRemoveFromContinueWatching
+                        menu = ContinueWatchingMenuActions(
+                            onResume = onContinueWatchingPlay,
+                            onRemove = onRemoveFromContinueWatching
+                        )
                     )
             }
             }

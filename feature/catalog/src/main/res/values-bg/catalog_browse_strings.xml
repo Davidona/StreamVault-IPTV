@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Броячи под плочките и в запазените секции -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d запазен елемент</item>
+    <item quantity="other">%d запазени елемента</item>
+  </plurals>
+
+  <!-- Съобщения и етикети за запазената библиотека -->
+</resources>

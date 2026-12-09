@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d zapisany element</item>
+    <item quantity="few">%d zapisane elementy</item>
+    <item quantity="many">%d zapisanych elementów</item>
+    <item quantity="other">%d zapisanego elementu</item>
+  </plurals>
+
+  <!-- Saved library messages and labels -->
+</resources>

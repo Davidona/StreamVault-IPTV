@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d uložená položka</item>
+    <item quantity="few">%d uložené položky</item>
+    <item quantity="many">%d uložené položky</item>
+    <item quantity="other">%d uložených položek</item>
+  </plurals>
+
+  <!-- Saved library messages and labels -->
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Antall under flisene og i lagrede seksjoner -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d lagret element</item>
+    <item quantity="other">%d lagrede elementer</item>
+  </plurals>
+
+  <!-- Meldinger og etiketter for det lagrede biblioteket -->
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingQuantity">
+
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d פריט שמור</item>
+    <item quantity="two">%d פריטים שמורים</item>
+    <item quantity="other">%d פריטים שמורים</item>
+  </plurals>
+
+</resources>

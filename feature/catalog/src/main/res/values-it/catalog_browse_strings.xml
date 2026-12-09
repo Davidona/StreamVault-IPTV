@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Conteggi sotto i riquadri iniziali e nelle sezioni salvate -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d elemento salvato</item>
+    <item quantity="other">%d elementi salvati</item>
+  </plurals>
+
+  <!-- Messaggi ed etichette della libreria salvata -->
+</resources>

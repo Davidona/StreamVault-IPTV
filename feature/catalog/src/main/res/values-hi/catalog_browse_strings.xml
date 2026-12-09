@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d सहेजा गया आइटम</item>
+    <item quantity="other">%d सहेजे गए आइटम</item>
+  </plurals>
+
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <!-- Numëruesit nën pllakat dhe në seksionet e ruajtura -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d element i ruajtur</item>
+    <item quantity="other">%d elemente të ruajtura</item>
+  </plurals>
+
+  <!-- Mesazhe dhe etiketa të bibliotekës së ruajtur -->
+</resources>

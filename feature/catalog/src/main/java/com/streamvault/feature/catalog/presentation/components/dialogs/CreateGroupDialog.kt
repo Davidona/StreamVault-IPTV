@@ -1,6 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components.dialogs
 
-import com.streamvault.core.ui.design.browsePrimaryButtonColors
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,19 +31,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.feature.catalog.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
-import com.streamvault.core.ui.interaction.mouseClickable
+import com.streamvault.core.ui.components.TvOutlinedTextField
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceElevated
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @Composable
 fun CreateGroupDialog(
@@ -59,7 +59,8 @@ fun CreateGroupDialog(
 
     LaunchedEffect(Unit) {
         runCatching { focusRequester.requestFocus() }
-        keyboardController?.show()
+        // On TV the field starts in D-pad mode and opens the keyboard on Center, so Down can reach the buttons.
+        if (!isTelevisionDevice) keyboardController?.show()
         kotlinx.coroutines.delay(500)
         canInteract = true
     }
@@ -95,12 +96,7 @@ fun CreateGroupDialog(
                     style = MaterialTheme.typography.headlineMedium,
                     color = OnSurface
                 )
-                Text(
-                    text = stringResource(R.string.library_saved_manage_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurfaceDim
-                )
-                OutlinedTextField(
+                TvOutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
                     modifier = Modifier
@@ -108,17 +104,7 @@ fun CreateGroupDialog(
                         .focusRequester(focusRequester),
                     singleLine = true,
                     label = { Text(stringResource(R.string.add_group_name_hint)) },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = OnSurface,
-                        unfocusedTextColor = OnSurface,
-                        cursorColor = Primary,
-                        focusedBorderColor = Primary,
-                        unfocusedBorderColor = Primary.copy(alpha = 0.55f),
-                        focusedLabelColor = Primary,
-                        unfocusedLabelColor = OnSurfaceDim,
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    ),
+                    colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
                         onDone = {
@@ -131,7 +117,7 @@ fun CreateGroupDialog(
                     )
                 )
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().dialogFooter(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val cancelHandler = {
@@ -147,24 +133,12 @@ fun CreateGroupDialog(
                             onConfirm(normalized)
                         }
                     }
-                    Button(
-                        onClick = cancelHandler,
-                        modifier = Modifier.mouseClickable(onClick = cancelHandler),
-                        colors = ButtonDefaults.colors(
-                            containerColor = Color.White.copy(alpha = 0.08f),
-                            contentColor = OnSurface
-                        )
-                    ) {
+                    TvSecondaryButton(onClick = cancelHandler) {
                         Text(stringResource(R.string.add_group_cancel))
                     }
-                    Button(
+                    TvPrimaryButton(
                         onClick = createHandler,
-                        enabled = canInteract && value.trim().isNotEmpty(),
-                        modifier = Modifier.mouseClickable(
-                            enabled = canInteract && value.trim().isNotEmpty(),
-                            onClick = createHandler
-                        ),
-                        colors = browsePrimaryButtonColors()
+                        enabled = canInteract && value.trim().isNotEmpty()
                     ) {
                         Text(stringResource(R.string.add_group_create))
                     }
