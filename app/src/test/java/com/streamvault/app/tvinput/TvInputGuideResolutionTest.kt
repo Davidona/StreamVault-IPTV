@@ -55,14 +55,21 @@ class TvInputGuideResolutionTest {
     }
 
     @Test
-    fun failingResolvedLookupStillUsesProviderGuide() = runBlocking {
-        val native = listOf(program(4))
-        val result = resolveTvChannelPrograms(
-            channels = listOf(channel(1, epg = "e1")),
-            loadResolved = { error("boom") },
-            loadProviderNative = { mapOf("e1" to native) }
-        )
-        assertEquals(mapOf(1L to native), result)
+    fun failingResolvedLookupPropagatesSoChannelsWithoutEpgIdAreNotWiped() {
+        var nativeCalled = false
+        try {
+            runBlocking {
+                resolveTvChannelPrograms(
+                    channels = listOf(channel(1, streamId = 5, epg = null)),
+                    loadResolved = { error("boom") },
+                    loadProviderNative = { nativeCalled = true; emptyMap() }
+                )
+            }
+            fail("expected failure")
+        } catch (expected: IllegalStateException) {
+            assertEquals("boom", expected.message)
+        }
+        assertTrue(!nativeCalled)
     }
 
     @Test

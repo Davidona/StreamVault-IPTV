@@ -82,6 +82,51 @@ class TvInputLogosTest {
         assertNull(readCapped(ByteArrayInputStream(ByteArray(0)), 10))
     }
 
+    private class FakeSink(val exported: List<String>? = null, val hang: Boolean = false) : TvLogoSink {
+        val calls = mutableListOf<String>()
+        var saves = 0
+        var savedSizes = mutableListOf<Int>()
+        override suspend fun exportLogo(url: String, channelRowId: Long): Boolean {
+            if (hang) kotlinx.coroutines.awaitCancellation()
+            calls += url
+            return true
+        }
+        override suspend fun saveRecord(record: TvLogoRecord) {
+            saves++
+            savedSizes += record.size
+        }
+    }
+
+    private fun runWith(sink: TvLogoSink, count: Int, record: TvLogoRecord): TvLogoRun {
+        val run = TvLogoRun(sink, record, now = today * 24L * 60L * 60L * 1000L, log = {})
+        repeat(count) { run.consider("k$it", "https://x/$it.png", rowInserted = true) }
+        return run
+    }
+
+    @Test
+    fun publishSavesTheRecordAfterEachBatch() = kotlinx.coroutines.runBlocking {
+        val sink = FakeSink()
+        val record = TvLogoRecord()
+        val run = runWith(sink, 45, record)
+        run.publish((0 until 45).associate { "k$it" to it.toLong() })
+        assertEquals(45, sink.calls.size)
+        // 3 batches of 20/20/5 plus the final save; sizes grow batch by batch.
+        assertEquals(listOf(20, 40, 45, 45), sink.savedSizes)
+    }
+
+    @Test
+    fun publishStopsAtTheDeadlineButKeepsEarlierBatches() = kotlinx.coroutines.runBlocking {
+        val sink = FakeSink(hang = true)
+        val record = TvLogoRecord()
+        val run = runWith(sink, 5, record)
+        val startedAt = System.nanoTime()
+        run.publish((0 until 5).associate { "k$it" to it.toLong() }, deadlineMs = 100L)
+        assertTrue((System.nanoTime() - startedAt) / 1_000_000L < 5_000L)
+        assertEquals(0, record.size)
+        // The pruned record is still persisted once.
+        assertEquals(1, sink.saves)
+    }
+
     @Test
     fun urlHashIsStableAndTrimmed() {
         assertEquals(tvLogoUrlHash("https://x/a.png"), tvLogoUrlHash(" https://x/a.png "))

@@ -53,8 +53,10 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var preferencesRepository: PreferencesRepository
 
+    // Lazy: constructing the manager reads the unlock session through EncryptedSharedPreferences
+    // (Keystore/Tink), which must not run on the main thread during Application.onCreate.
     @Inject
-    lateinit var parentalControlManager: ParentalControlManager
+    lateinit var parentalControlManager: dagger.Lazy<ParentalControlManager>
 
     private val imageOkHttpClient: OkHttpClient by lazy {
         okHttpClient.get().newBuilder()
@@ -85,7 +87,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
                 .collect { languageTag -> AppLanguage.apply(resources, languageTag) }
         }
         // Unlocked parental categories re-lock when the whole app leaves the foreground.
-        ProcessLifecycleOwner.get().lifecycle.addObserver(ParentalRelockObserver(parentalControlManager))
+        ProcessLifecycleOwner.get().lifecycle.addObserver(ParentalRelockObserver { parentalControlManager.get() })
         runtimeDiagnosticsManager.start()
         // Open Room once the process has completed lightweight setup, then admit
         // database-backed maintenance through the Phase 5 startup coordinator.
