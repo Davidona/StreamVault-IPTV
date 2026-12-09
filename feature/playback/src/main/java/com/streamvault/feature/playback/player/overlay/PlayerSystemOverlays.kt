@@ -424,7 +424,7 @@ fun PlayerTrackSelectionDialog(
                     )
                 }
 
-                FocusSafeLazyColumn(state = trackListState, fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(state = trackListState, fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (trackType == TrackType.TEXT) {
                         item {
                             TrackSelectionItem(
@@ -831,7 +831,7 @@ fun ChannelVariantSelectionDialog(
                     ?.rawChannelId
                     ?: channel.variants.firstOrNull()?.rawChannelId
 
-                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(variants, key = { _, variant -> variant.rawChannelId }) { index, variant ->
                         TrackSelectionItem(
                             name = buildVariantSelectionLabel(variant),
@@ -923,7 +923,7 @@ fun StreamFormatSelectionDialog(
                     modifier = Modifier.padding(top = 6.dp, bottom = 16.dp)
                 )
 
-                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(formatOptions, key = { _, option -> option.url!! }) { index, option ->
                         TrackSelectionItem(
                             name = option.label,
@@ -1006,7 +1006,7 @@ fun PlayerSpeedSelectionDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(speedOptions, key = { it }) { speed ->
                         TrackSelectionItem(
                             name = formatPlaybackSpeedLabel(speed),
@@ -1090,7 +1090,7 @@ fun PlayerSleepTimerDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(options, key = { it }) { minutes ->
                         TrackSelectionItem(
                             name = formatTimerPresetLabel(minutes),
@@ -1233,7 +1233,7 @@ fun PlayerAudioVideoOffsetDialog(
                     modifier = Modifier.padding(top = 6.dp, bottom = 16.dp)
                 )
 
-                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         TrackSelectionItem(
                             name = stringResource(R.string.player_av_sync_minus_50),
@@ -1367,7 +1367,7 @@ fun PlayerSubtitleOffsetDialog(
                     modifier = Modifier.padding(top = 12.dp, bottom = 16.dp)
                 )
 
-                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeBackdropAt = rememberPlayerFadeBackdrop(SurfaceElevated), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         TrackSelectionItem(
                             name = stringResource(R.string.player_subtitle_delay_earlier, SUBTITLE_OFFSET_STEP_MS),

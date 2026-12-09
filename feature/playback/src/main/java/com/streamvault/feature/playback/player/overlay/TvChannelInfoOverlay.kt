@@ -1729,7 +1729,7 @@ private fun TvSideSheetContent(
                 subtitle()
             }
             FocusSafeLazyColumn(
-                fadeHeight = 0.dp,
+                fadeBackdropAt = rememberPlayerFadeBackdrop(AppColors.Canvas),
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusGroup()

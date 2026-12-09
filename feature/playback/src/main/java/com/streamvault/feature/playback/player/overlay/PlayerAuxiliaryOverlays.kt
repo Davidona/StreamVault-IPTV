@@ -64,6 +64,8 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.fadeToBackdropVertically
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.contentOnColor
@@ -163,7 +165,8 @@ fun EpgOverlay(
         PlayerBrowsePanel {
             androidx.compose.foundation.lazy.LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().weight(1f)
+                    .fadeToBackdropVertically(listState, MoreContentFadeHeight, rememberPlayerFadeBackdrop(AppColors.Canvas)),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {

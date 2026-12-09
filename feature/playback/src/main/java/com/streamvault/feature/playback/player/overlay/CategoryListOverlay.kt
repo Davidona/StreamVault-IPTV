@@ -82,7 +82,7 @@ fun CategoryListOverlay(
             )
         }
         FocusSafeLazyColumn(
-            fadeHeight = 0.dp,
+            fadeBackdropAt = rememberPlayerFadeBackdrop(AppColors.Canvas),
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(spacing.xs),
