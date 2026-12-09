@@ -120,12 +120,22 @@ class StremioItemDetailViewModel @Inject constructor(
     private var streamJob: Job? = null
     private var streamGeneration = 0L
     private var parentalUnlocked = false
+    private var seenRelockGeneration = parentalAccess.relockGeneration.value
     private var pendingStreamVideoId: String? = null
 
     private enum class ParentalGate { OPEN, WAIT, LOCKED }
 
     init {
         loadMetadata()
+        viewModelScope.launch {
+            parentalAccess.relockGeneration.collect { generation ->
+                if (generation != seenRelockGeneration) {
+                    // Every PIN unlock was dropped: this item's local unlock must not keep granting access.
+                    seenRelockGeneration = generation
+                    parentalUnlocked = false
+                }
+            }
+        }
         viewModelScope.launch {
             parentalAccess.state.collect { if (pendingStreamVideoId != null) resumePendingStreams() }
         }

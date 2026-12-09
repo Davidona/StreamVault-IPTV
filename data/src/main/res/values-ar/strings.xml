@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">يتداخل تسجيل آخر مع هذا التسجيل.</string>
     <string name="recording_failure_provider_limit">تم بلوغ حد الاتصالات لدى المزوّد.</string>
     <string name="recording_failure_unknown">توقف التسجيل بسبب خطأ غير متوقع.</string>
+    <string name="recording_failure_background_start">منع Android بدء هذا التسجيل في الخلفية. اسمح بالمنبهات الدقيقة لتطبيق StreamVault في إعدادات النظام.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">التسجيلات الجارية: %1$d</string>
     <string name="recording_service_starting">جارٍ بدء خدمة التسجيل</string>

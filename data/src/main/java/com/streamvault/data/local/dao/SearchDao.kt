@@ -26,6 +26,19 @@ abstract class SearchDao {
         const val SHORT_QUERY_FTS_CANDIDATE_CAP = 5000
     }
 
+    /**
+     * Number of raw FTS candidates (at most [cap]) for [ftsQuery]. A result equal to [cap] means the
+     * capped search of that table was saturated and may have dropped this provider's matches.
+     */
+    @Query("SELECT COUNT(*) FROM (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery LIMIT :cap)")
+    abstract suspend fun countChannelFtsCandidates(ftsQuery: String, cap: Int): Int
+
+    @Query("SELECT COUNT(*) FROM (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery LIMIT :cap)")
+    abstract suspend fun countMovieFtsCandidates(ftsQuery: String, cap: Int): Int
+
+    @Query("SELECT COUNT(*) FROM (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery LIMIT :cap)")
+    abstract suspend fun countSeriesFtsCandidates(ftsQuery: String, cap: Int): Int
+
     @Query(
         """
         SELECT * FROM (

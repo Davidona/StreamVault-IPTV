@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Другая запись пересекается с этой.</string>
     <string name="recording_failure_provider_limit">Достигнут лимит подключений поставщика.</string>
     <string name="recording_failure_unknown">Запись остановлена из-за непредвиденной ошибки.</string>
+    <string name="recording_failure_background_start">Android не позволил начать эту запись в фоновом режиме. Разрешите StreamVault точные будильники в настройках системы.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Идёт записей: %1$d</string>
     <string name="recording_service_starting">Запуск службы записи</string>

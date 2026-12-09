@@ -137,6 +137,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 val audioMode = request.requestedAudioDecoderMode.softwareRecoveryMode()
                 val videoMode = request.requestedVideoDecoderMode.softwareRecoveryMode()
                 port.recoveryState.retriedWithSoftwareDecoder = true
+                port.recoveryState.softwareDecoderOverrideActive = true
                 logWarning("Decoder error detected. Retrying with software decoder mode.")
                 port.playerEngine.setDecoderModes(
                     audioMode = audioMode,

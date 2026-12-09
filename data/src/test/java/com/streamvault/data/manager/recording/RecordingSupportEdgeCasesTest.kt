@@ -225,6 +225,14 @@ class RecordingSupportEdgeCasesTest {
     }
 
     @Test
+    fun `the background start refused reason has its own notification text`() {
+        RecordingFailureCategory.values().forEach { category ->
+            assertThat(recordingFailureNotificationTextRes(category, BACKGROUND_START_REFUSED_REASON))
+                .isEqualTo(R.string.recording_failure_background_start)
+        }
+    }
+
+    @Test
     fun `categories map to distinct notification groups`() {
         fun res(category: RecordingFailureCategory) = recordingFailureNotificationTextRes(category, null)
 

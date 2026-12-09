@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Một bản ghi khác trùng thời gian với bản ghi này.</string>
     <string name="recording_failure_provider_limit">Đã đạt giới hạn kết nối của nhà cung cấp.</string>
     <string name="recording_failure_unknown">Bản ghi đã dừng do lỗi không mong muốn.</string>
+    <string name="recording_failure_background_start">Android đã chặn bản ghi này bắt đầu ở chế độ nền. Hãy cho phép báo thức chính xác cho StreamVault trong cài đặt hệ thống.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Bản ghi đang chạy: %1$d</string>
     <string name="recording_service_starting">Đang khởi động dịch vụ ghi</string>

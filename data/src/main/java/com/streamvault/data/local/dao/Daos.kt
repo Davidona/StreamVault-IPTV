@@ -6,6 +6,13 @@ import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import kotlinx.coroutines.flow.Flow
 
+/** Id, name and stored sort key of a catalog row, used to re-key legacy `sort_name` values. */
+data class SortKeyRekeyRow(
+    val id: Long,
+    val name: String,
+    @ColumnInfo(name = "sort_name") val sortName: String
+)
+
 data class RemoteIdMapping(
     @ColumnInfo(name = "id") val id: Long,
     @ColumnInfo(name = "remote_id") val remoteId: Long
@@ -1167,6 +1174,20 @@ interface TmdbIdentityDao {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface MovieDao : UserContentBindingQueries {
+    /**
+     * Rows whose `sort_name` may still hold the migration 98->99 ASCII-only `lower(name)` backfill: only
+     * names with a non-printable-ASCII character or edge spaces can differ from `catalogSortKey(name)`.
+     * Keyset page by id.
+     */
+    @Query(
+        "SELECT id, name, sort_name FROM movies WHERE id > :lastId " +
+            "AND (name GLOB '*[^ -~]*' OR name <> TRIM(name)) ORDER BY id ASC LIMIT :limit"
+    )
+    suspend fun getSortKeyRekeyCandidates(lastId: Long, limit: Int): List<SortKeyRekeyRow>
+
+    @Query("UPDATE movies SET sort_name = :sortName WHERE id = :id AND sort_name <> :sortName")
+    suspend fun updateSortName(id: Long, sortName: String): Int
+
     @Query(
         """
         SELECT id, name, category_id, tmdb_id, release_date, year, duration_seconds, NULL AS episode_run_time
@@ -2156,6 +2177,20 @@ interface MovieDao : UserContentBindingQueries {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface SeriesDao : UserContentBindingQueries {
+    /**
+     * Rows whose `sort_name` may still hold the migration 98->99 ASCII-only `lower(name)` backfill: only
+     * names with a non-printable-ASCII character or edge spaces can differ from `catalogSortKey(name)`.
+     * Keyset page by id.
+     */
+    @Query(
+        "SELECT id, name, sort_name FROM series WHERE id > :lastId " +
+            "AND (name GLOB '*[^ -~]*' OR name <> TRIM(name)) ORDER BY id ASC LIMIT :limit"
+    )
+    suspend fun getSortKeyRekeyCandidates(lastId: Long, limit: Int): List<SortKeyRekeyRow>
+
+    @Query("UPDATE series SET sort_name = :sortName WHERE id = :id AND sort_name <> :sortName")
+    suspend fun updateSortName(id: Long, sortName: String): Int
+
     @Query(
         """
         SELECT id, name, category_id, tmdb_id, release_date, NULL AS year, 0 AS duration_seconds, episode_run_time
@@ -3722,6 +3757,14 @@ interface ProgramDao {
     /** Ids of every provider row; retention walks them one at a time to use the (provider_id, end_time, ...) index. */
     @Query("SELECT id FROM providers")
     suspend fun getAllProviderIds(): List<Long>
+
+    /**
+     * Every distinct provider_id present in programs, including negative staging ids of crashed
+     * imports and ids of deleted providers (programs has no provider FK). Retention uses this so
+     * those rows expire too.
+     */
+    @Query("SELECT DISTINCT provider_id FROM programs")
+    suspend fun getAllProgramProviderIds(): List<Long>
 
     /** Deletes at most [limit] expired rows of [providerId]; callers loop until it returns less than [limit]. */
     @Query(

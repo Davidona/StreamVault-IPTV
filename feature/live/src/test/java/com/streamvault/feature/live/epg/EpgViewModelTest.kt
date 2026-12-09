@@ -500,6 +500,103 @@ class EpgViewModelTest {
         assertThat(viewModel.uiState.value.programsByChannel.values.flatten().none { it.title == "STALE" }).isTrue()
     }
 
+    @Test
+    fun `typing a guide search does not bulk load pending gap pages`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+        assertThat(viewModel.requestChannelWindow(700L)).isTrue()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 720 && !viewModel.uiState.value.isLoadingMoreChannels }
+
+        val before = programQueryCount()
+        viewModel.updateProgramSearchQuery("n")
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(programQueryCount() - before).isEqualTo(0)
+    }
+
+    @Test
+    fun `gap pages of a focus jump load immediately while a guide filter is active`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+        viewModel.toggleScheduledOnly()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.requestChannelWindow(700L)).isTrue()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 720 && !viewModel.uiState.value.isLoadingMoreChannels }
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Without the fix the skipped pages (ids 61..660) stay unloaded until the filter is toggled.
+        assertThat(programQueryIds().flatten()).containsAtLeastElementsIn((61L..660L).toList())
+    }
+
+    @Test
+    fun `a republish that retains a far jumped list reloads only a capped window`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+        assertThat(viewModel.requestChannelWindow(700L)).isTrue()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 720 && !viewModel.uiState.value.isLoadingMoreChannels }
+
+        val before = programQueryCount()
+        viewModel.refresh()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(programQueryCount()).isGreaterThan(before)
+        assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(720)
+        assertThat(programQueryIds().drop(before).maxOf { it.size }).isAtMost(3 * EpgViewModel.MAX_CHANNELS)
+    }
+
+    @Test
+    fun `a following guide saves no anchor and a user jump saves one`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..10L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 10 }
+        assertThat(viewModel.uiState.value.isFollowingNow).isTrue()
+
+        viewModel.jumpForwardHalfHour()
+        waitForUiState { !viewModel.uiState.value.isFollowingNow }
+        verify(preferencesRepository).setGuideAnchorTime(any())
+
+        viewModel.jumpToNow()
+        waitForUiState { viewModel.uiState.value.isFollowingNow }
+        verify(preferencesRepository).clearGuideAnchorTime()
+    }
+
+    @Test
+    fun `a focus jump does not cancel or skip fallback enrichment of earlier rows`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.XTREAM_CODES, serverUrl = "https://provider.example.com")
+        val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it, epgChannelId = "epg.$it") }
+        configureGuide(provider, channels)
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(preferencesRepository.getEmptyGuideKeys(provider.id)).thenReturn(emptyMap())
+        whenever(providerRepository.getProgramsForLiveStreams(eq(provider.id), any(), any())).doSuspendableAnswer { invocation ->
+            kotlinx.coroutines.delay(5_000L)
+            val requests: List<LiveStreamProgramRequest> = invocation.getArgument(1)
+            requests.associateWith { request ->
+                com.streamvault.domain.model.Result.success(listOf(Program(id = request.streamId, channelId = request.epgChannelId.orEmpty(), title = "Program ${request.streamId}",
+                    startTime = System.currentTimeMillis() - 60_000L, endTime = System.currentTimeMillis() + 60_000L, providerId = provider.id)))
+            }
+        }
+        val viewModel = createViewModel()
+        testDispatcher.scheduler.advanceTimeBy(1_000L)
+        waitForUiStateWithoutIdle { viewModel.uiState.value.loadedChannelCount == 60 }
+        assertThat(viewModel.requestChannelWindow(700L)).isTrue()
+        waitForUiState { viewModel.uiState.value.programsByChannel["700"].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1"].orEmpty().isNotEmpty() }
+    }
+
+    private fun waitForUiStateWithoutIdle(condition: () -> Boolean) {
+        assertWithMessage(createdViewModels.lastOrNull()?.uiState?.value.toString()).that(condition()).isTrue()
+    }
+
     private fun programQueryCount(): Int = org.mockito.Mockito.mockingDetails(epgRepository).invocations
         .count { it.method.name == "getResolvedProgramsForChannels" }
 

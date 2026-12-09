@@ -169,6 +169,8 @@ class HomeViewModel @Inject constructor(
     private val _visibleChannelWindow = MutableStateFlow<Set<Long>>(emptySet())
     private val _epgProgramMap = MutableStateFlow<Map<String, Program>>(emptyMap())
     private var epgJob: Job? = null
+    private var epgChannels: List<Channel> = emptyList()
+    private var epgScreenActive = true
     private data class EpgChannelKey(
         val id: Long, val providerId: Long, val streamId: Long, val epgChannelId: String?
     )
@@ -376,6 +378,7 @@ class HomeViewModel @Inject constructor(
                 val channels = _uiState.value.filteredChannels
                 if (channels.isEmpty()) {
                     epgJob?.cancel()
+                    epgChannels = emptyList()
                     _epgProgramMap.value = emptyMap()
                     return@collectLatest
                 }
@@ -1389,8 +1392,26 @@ class HomeViewModel @Inject constructor(
     private fun currentProgramAt(programs: List<Program>, now: Long): Program? =
         programs.firstOrNull { it.startTime <= now && it.endTime > now }
 
+    /**
+     * Pauses or resumes the now-playing rollover loop with the screen's lifecycle, so a hidden Live TV
+     * screen neither wakes at programme boundaries nor refetches the EPG window hourly.
+     */
+    fun setEpgScreenActive(active: Boolean) {
+        if (epgScreenActive == active) return
+        epgScreenActive = active
+        if (!active) {
+            epgJob?.cancel()
+            epgJob = null
+        } else if (epgChannels.isNotEmpty() && epgJob?.isActive != true) {
+            fetchEpgForChannels(epgChannels)
+        }
+    }
+
     private fun fetchEpgForChannels(channels: List<Channel>) {
         epgJob?.cancel()
+        epgJob = null
+        epgChannels = channels
+        if (!epgScreenActive) return
         val lookupKeys = channels.mapNotNull(Channel::guideLookupKey).distinct().toSet()
 
         epgJob = viewModelScope.launch {

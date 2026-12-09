@@ -3,7 +3,6 @@ package com.streamvault.app.tvinput
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.feature.live.presentation.model.guideLookupKey
-import kotlinx.coroutines.CancellationException
 
 /** Provider-native lookup keys, in the same order the in-app Live guide uses for its fallback query. */
 internal fun Channel.tvProviderProgramLookupKeys(): List<String> = buildList {
@@ -17,9 +16,9 @@ internal fun Channel.tvProviderProgramLookupKeys(): List<String> = buildList {
  * keyed by [guideLookupKey]; channels it does not cover fall back to the provider-native guide
  * rows, exactly as the Live guide does. Returns programmes per internal channel id.
  *
- * A failing resolved lookup is treated as "not covered" (the native fallback still runs);
- * a failing native lookup propagates so the caller never mistakes it for an empty guide and
- * deletes the programmes it already published.
+ * A failing resolved or native lookup propagates, so the caller never mistakes it for an empty
+ * guide and deletes the programmes it already published (channels without an EPG id would
+ * otherwise look "empty" and be wiped when only the resolved lookup failed).
  */
 internal suspend fun resolveTvChannelPrograms(
     channels: List<Channel>,
@@ -27,13 +26,7 @@ internal suspend fun resolveTvChannelPrograms(
     loadProviderNative: suspend (providerKeys: List<String>) -> Map<String, List<Program>>
 ): Map<Long, List<Program>> {
     if (channels.isEmpty()) return emptyMap()
-    val resolved = try {
-        loadResolved(channels.map { it.id })
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (_: Exception) {
-        emptyMap()
-    }
+    val resolved = loadResolved(channels.map { it.id })
 
     val result = LinkedHashMap<Long, List<Program>>()
     val unresolved = ArrayList<Channel>()

@@ -266,16 +266,10 @@ internal class M3uCatalogSyncExecutor(
                     warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_REMOVE_FAILED, sanitizeThrowableMessage(e))
                 }
             }
-        // Unassigned PLAYLIST sources that nobody references any more are dead weight (their
-        // channels and programmes would otherwise live forever); best-effort, maintenance retries.
-        try {
-            epgSourceRepository.cleanupOrphanedSources()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w("M3uCatalogSync", "Orphaned playlist EPG source cleanup failed", e)
+        if (skipProviderGuide) {
+            cleanupOrphanedPlaylistSources()
+            return
         }
-        if (skipProviderGuide) return
         stats.header.tvgUrls.forEachIndexed { priority, url ->
             try {
                 val source = existingSourcesByUrl[url] ?: when (
@@ -305,6 +299,21 @@ internal class M3uCatalogSyncExecutor(
             } catch (e: Exception) {
                 warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_CONFIGURE_FAILED, priority + 1, sanitizeThrowableMessage(e))
             }
+        }
+        // Runs only after every header URL has been reused/assigned: the sources were snapshotted
+        // by URL above, so cleaning up earlier would delete an orphan this sync is about to reuse.
+        cleanupOrphanedPlaylistSources()
+    }
+
+    private suspend fun cleanupOrphanedPlaylistSources() {
+        // Unassigned PLAYLIST sources that nobody references any more are dead weight (their
+        // channels and programmes would otherwise live forever); best-effort, maintenance retries.
+        try {
+            epgSourceRepository.cleanupOrphanedSources()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("M3uCatalogSync", "Orphaned playlist EPG source cleanup failed", e)
         }
     }
 

@@ -280,6 +280,16 @@ internal companion object {
      */
     private suspend fun invalidateIfCurrent(failedToken: String): Boolean =
         sharedAuthMutexes.withLock(authMutexKey()) {
+            val shared = sharedAuthCache[authCacheKey()]
+            if (shared != null && shared.session.token != failedToken && !shared.session.isExpired()) {
+                // Another instance already negotiated a newer session: adopt it instead of wiping it.
+                if (sessionCache?.token != shared.session.token) {
+                    sessionCache = shared.session
+                    accountProfileCache = shared.profile
+                    api.restoreSession(shared.session, currentDeviceProfile())
+                }
+                return@withLock false
+            }
             if (sessionCache?.token != failedToken) return@withLock false
             clearAuthenticationLocked()
             true

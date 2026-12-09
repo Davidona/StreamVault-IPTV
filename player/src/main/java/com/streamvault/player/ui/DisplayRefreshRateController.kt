@@ -44,14 +44,20 @@ internal class DisplayRefreshRateController(private val view: PlayerView) :
     private val mainHandler = Handler(Looper.getMainLooper())
     private val deferredClear = Runnable { update(null) }
 
+    /** True while a [clearDeferred] is waiting to fire; [update] cancels it. */
+    var hasPendingDeferredClear = false
+        private set
+
     /** Clears the vote after [CLEAR_DEFER_MS] unless [update] supplies a new rate first. */
     fun clearDeferred() {
         mainHandler.removeCallbacks(deferredClear)
+        hasPendingDeferredClear = true
         mainHandler.postDelayed(deferredClear, CLEAR_DEFER_MS)
     }
 
     fun update(frameRate: Float?) {
         mainHandler.removeCallbacks(deferredClear)
+        hasPendingDeferredClear = false
         rate = frameRate?.takeIf(DisplayRefreshRatePolicy::validRate)
         if (rate != null && view.isAttachedToWindow && !listening) {
             runCatching {

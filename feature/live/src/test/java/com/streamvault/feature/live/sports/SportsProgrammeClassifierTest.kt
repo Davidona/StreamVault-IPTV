@@ -307,6 +307,18 @@ class SportsProgrammeClassifierTest {
     }
 
     @Test
+    fun `at and x fixtures between unlisted teams classify on a sports channel only`() {
+        val nfl = classify(title = "Detroit Lions at Chicago Bears", channel = channel("NFL Network"))
+        assertThat(nfl.competitors).containsExactly("Detroit Lions", "Chicago Bears").inOrder()
+        val brazil = classify(title = "Ceará x Fortaleza", channel = channel("SPORTV [FHD]"))
+        assertThat(brazil.competitors).containsExactly("Ceará", "Fortaleza").inOrder()
+        val masters = classify(title = "Live at the Masters", channel = channel("SPORTV [FHD]"))
+        assertThat(masters.competitors).isEmpty()
+        val noSignal = classify(title = "Detroit Lions at Chicago Bears", channel = channel("Daily Drama"))
+        assertThat(noSignal.competitors).isEmpty()
+    }
+
+    @Test
     fun `brazilian sports channel names are recognized without guide text`() {
         val event = classify(title = "Botafogo x Palmeiras", channel = channel("SPORTV [FHD]"))
 

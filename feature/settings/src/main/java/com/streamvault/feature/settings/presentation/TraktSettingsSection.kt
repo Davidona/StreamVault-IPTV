@@ -44,6 +44,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.remember
@@ -66,6 +68,7 @@ class TraktSettingsViewModel @Inject constructor(private val account: TraktAccou
         preferences.scrobblingEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val historySyncEnabled: StateFlow<Boolean?> =
         preferences.historySyncEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val toggleLock = Mutex()
     private val mutableBusy = MutableStateFlow(false)
     val busy = mutableBusy.asStateFlow()
     private val mutableFailed = MutableStateFlow(false)
@@ -129,14 +132,22 @@ class TraktSettingsViewModel @Inject constructor(private val account: TraktAccou
     fun setHistorySyncEnabled(enabled: Boolean) {
         viewModelScope.launch { preferences.setHistorySyncEnabled(enabled) }
     }
-    /** Writes the inverse of the loaded value; ignored while the preference is still loading. */
+    /**
+     * Writes the inverse of the stored value; ignored while the preference is still loading. The
+     * stored value is read under a lock, so two quick presses flip it twice instead of writing
+     * the same inverse of a stale snapshot.
+     */
     fun toggleScrobbling() {
-        val current = scrobblingEnabled.value ?: return
-        setScrobblingEnabled(!current)
+        if (scrobblingEnabled.value == null) return
+        viewModelScope.launch {
+            toggleLock.withLock { preferences.setScrobblingEnabled(!preferences.scrobblingEnabled.first()) }
+        }
     }
     fun toggleHistorySync() {
-        val current = historySyncEnabled.value ?: return
-        setHistorySyncEnabled(!current)
+        if (historySyncEnabled.value == null) return
+        viewModelScope.launch {
+            toggleLock.withLock { preferences.setHistorySyncEnabled(!preferences.historySyncEnabled.first()) }
+        }
     }
     fun syncHistory() = perform {
         mutableSyncResult.value = null

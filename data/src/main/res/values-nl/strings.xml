@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Een andere opname overlapt met deze.</string>
     <string name="recording_failure_provider_limit">De verbindingslimiet van de aanbieder is bereikt.</string>
     <string name="recording_failure_unknown">De opname is gestopt door een onverwachte fout.</string>
+    <string name="recording_failure_background_start">Android heeft het starten van deze opname op de achtergrond geblokkeerd. Sta nauwkeurige alarmen toe voor StreamVault in de systeeminstellingen.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Lopende opnamen: %1$d</string>
     <string name="recording_service_starting">Opnameservice wordt gestart</string>

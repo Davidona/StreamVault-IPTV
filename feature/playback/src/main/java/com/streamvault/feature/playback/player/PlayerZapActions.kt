@@ -244,7 +244,9 @@ fun PlayerViewModel.stepLiveChannelFromKey(direction: Int, isRepeat: Boolean) {
             // Playback never left the outgoing channel during the hold: show it again before the
             // zap, so a deferred zap (connection check) or a vanished target leaves a true banner.
             restoreBannerToPlayingChannel(zapRepeatDebouncer.outgoingChannel)
-            if (index in channelList.indices) changeChannel(index)
+            // Holding the key on a single-channel list resolves back to the playing channel;
+            // re-tuning it would restart the stream and drop the timeshift buffer.
+            if (index in channelList.indices && !isNoOpLiveStep(index, currentChannelIndex)) changeChannel(index)
         }
     )
 }
@@ -556,6 +558,7 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
     // A failed resolution of the previous item must not cover (and hide errors of) this channel.
     clearPlaybackResolutionFailure()
     restorePreferredDecoderModesAfterSoftwareFallback()
+    livePlaybackReadySinceLastZap = false
     val requestVersion = beginPlaybackSession()
     releaseOutgoingLiveZapPlayback(
         stopPlayback = playerEngine::stop,

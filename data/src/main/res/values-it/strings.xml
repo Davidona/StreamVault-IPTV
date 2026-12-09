@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Un\'altra registrazione si sovrappone a questa.</string>
     <string name="recording_failure_provider_limit">È stato raggiunto il limite di connessioni del fornitore.</string>
     <string name="recording_failure_unknown">La registrazione si è interrotta a causa di un errore imprevisto.</string>
+    <string name="recording_failure_background_start">Android ha impedito l\'avvio di questa registrazione in background. Consenti le sveglie esatte per StreamVault nelle impostazioni di sistema.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Registrazioni in corso: %1$d</string>
     <string name="recording_service_starting">Avvio del servizio di registrazione</string>

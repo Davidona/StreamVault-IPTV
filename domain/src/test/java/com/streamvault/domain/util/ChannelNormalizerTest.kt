@@ -204,4 +204,20 @@ class ChannelNormalizerTest {
         assertThat(ChannelNormalizer.isHashWrappedHeader("#EXTINF:-1")).isFalse()
         assertThat(ChannelNormalizer.isHashWrappedHeader("Channel #1")).isFalse()
     }
+
+    @Test
+    fun `emoji variation selectors and keycap marks do not split a channel`() {
+        val plain = ChannelNormalizer.getLogicalGroupId("BBC One", 1L)
+        assertThat(ChannelNormalizer.getLogicalGroupId("⭐️ BBC One", 1L)).isEqualTo(plain)
+        assertThat(ChannelNormalizer.getLogicalGroupId("⭐ BBC One", 1L)).isEqualTo(plain)
+        assertThat(ChannelNormalizer.getLogicalGroupId("1️⃣ Sport", 1L))
+            .isEqualTo(ChannelNormalizer.getLogicalGroupId("1 Sport", 1L))
+    }
+
+    @Test
+    fun `three letter language codes are not region prefixes`() {
+        assertThat(ChannelNormalizer.getLogicalGroupId("NEW - Wrestling", 1L)).isEqualTo("1_newwrestling")
+        assertThat(ChannelNormalizer.getLogicalGroupId("SAT: Movies", 1L)).isEqualTo("1_satmovies")
+        assertThat(ChannelNormalizer.getLogicalGroupId("UK - Movies", 1L)).isEqualTo("1_movies")
+    }
 }

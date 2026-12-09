@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Rekaman lain tumpang tindih dengan rekaman ini.</string>
     <string name="recording_failure_provider_limit">Batas koneksi penyedia telah tercapai.</string>
     <string name="recording_failure_unknown">Rekaman berhenti karena terjadi kesalahan tak terduga.</string>
+    <string name="recording_failure_background_start">Android memblokir perekaman ini agar tidak dimulai di latar belakang. Izinkan alarm tepat waktu untuk StreamVault di pengaturan sistem.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Rekaman berlangsung: %1$d</string>
     <string name="recording_service_starting">Memulai layanan rekaman</string>

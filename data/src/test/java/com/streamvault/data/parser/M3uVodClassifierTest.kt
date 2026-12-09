@@ -160,6 +160,43 @@ class M3uVodClassifierTest {
     }
 
     @Test
+    fun `series folder on a plain file server is not an xtream episode when accounts are tracked`() {
+        val accounts = M3uXtreamAccounts()
+        val nas = entry(url = "http://nas/series/Friends/S01/01.mkv")
+        accounts.observe(nas.url)
+
+        val result = classifier.classify(nas, xtreamAccounts = accounts)
+
+        assertThat(result.isXtreamSeriesEpisode).isFalse()
+        assertThat(result.kind).isEqualTo(M3uMediaKind.VOD)
+    }
+
+    @Test
+    fun `series url is an episode when its credentials match a live or movie entry or the source url`() {
+        val accounts = M3uXtreamAccounts("http://h.example.com:8080/get.php?username=user&password=pass&type=m3u_plus")
+        val episode = entry(url = "http://h.example.com:8080/series/user/pass/123.mkv")
+        assertThat(classifier.classify(episode, xtreamAccounts = accounts).isXtreamSeriesEpisode).isTrue()
+
+        val learned = M3uXtreamAccounts()
+        learned.observe("http://x.example.com/live/bob/secret/9.ts")
+        val other = entry(url = "http://x.example.com/series/bob/secret/55.mkv")
+        assertThat(classifier.classify(other, xtreamAccounts = learned).isXtreamSeriesEpisode).isTrue()
+        val stranger = entry(url = "http://x.example.com/series/Friends/S01/01.mkv")
+        assertThat(classifier.classify(stranger, xtreamAccounts = learned).isXtreamSeriesEpisode).isFalse()
+    }
+
+    @Test
+    fun `bare xtream live links teach the account but plain media files do not`() {
+        val accounts = M3uXtreamAccounts()
+        accounts.observe("http://h.example.com:8080/user/pass/101")
+        accounts.observe("http://nas/Friends/S01/01.mkv")
+        val episode = entry(url = "http://h.example.com:8080/series/user/pass/123.mkv")
+        assertThat(classifier.classify(episode, xtreamAccounts = accounts).isXtreamSeriesEpisode).isTrue()
+        val nasEpisode = entry(url = "http://nas/series/Friends/S01/02.mkv")
+        assertThat(classifier.classify(nasEpisode, xtreamAccounts = accounts).isXtreamSeriesEpisode).isFalse()
+    }
+
+    @Test
     fun `explicit override beats the xtream series rule`() {
         val result = classifier.classify(
             entry(url = "http://h.example.com/series/u/p/1.mkv"),

@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Egy másik felvétel átfedésben van ezzel.</string>
     <string name="recording_failure_provider_limit">Elérte a szolgáltató kapcsolatkorlátját.</string>
     <string name="recording_failure_unknown">A felvétel váratlan hiba miatt leállt.</string>
+    <string name="recording_failure_background_start">Az Android letiltotta a felvétel háttérben történő indítását. Engedélyezd a pontos riasztásokat a StreamVault számára a rendszerbeállításokban.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Folyamatban lévő felvételek: %1$d</string>
     <string name="recording_service_starting">Felvételi szolgáltatás indítása</string>

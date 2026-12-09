@@ -10,9 +10,9 @@ import com.streamvault.domain.manager.ParentalControlManager
  * the process lifecycle, so they do not trigger this.
  */
 internal class ParentalRelockObserver(
-    private val parentalControlManager: ParentalControlManager
+    private val parentalControlManager: () -> ParentalControlManager
 ) : DefaultLifecycleObserver {
     override fun onStop(owner: LifecycleOwner) {
-        parentalControlManager.clearUnlockedCategories()
+        parentalControlManager().clearUnlockedCategories()
     }
 }

@@ -99,6 +99,44 @@ class DatabaseMaintenanceManagerTest {
         assertThat(db.programDao().countByProvider(PROVIDER)).isEqualTo(1)
     }
 
+    @Test
+    fun `retention also expires staging rows and rows of deleted providers`() = runBlocking<Unit> {
+        val deletedProvider = PROVIDER + 50
+        db.programDao().insertAll(
+            (0 until 3).map { programEntity(-PROVIDER, "s$it", end = 1L) } +
+                (0 until 2).map { programEntity(deletedProvider, "d$it", end = 1L) } +
+                programEntity(-PROVIDER, "keep", end = now + DAY)
+        )
+
+        val report = completedReport()
+
+        assertThat(report.deletedPrograms).isEqualTo(5)
+        assertThat(db.programDao().countByProvider(-PROVIDER)).isEqualTo(1)
+        assertThat(db.programDao().countByProvider(deletedProvider)).isEqualTo(0)
+    }
+
+    @Test
+    fun `maintenance re-keys legacy ascii-lowercased sort names to the catalog sort key`() = runBlocking<Unit> {
+        val movieId = db.movieDao().insert(MovieEntity(name = "Élite Movie", streamId = 1, providerId = PROVIDER))
+        val plainId = db.movieDao().insert(MovieEntity(name = "Plain Movie", streamId = 2, providerId = PROVIDER))
+        val seriesId = db.seriesDao().insert(com.streamvault.data.local.entity.SeriesEntity(name = "Élite Series", seriesId = 1, providerId = PROVIDER))
+        val sql = db.openHelper.writableDatabase
+        // What migration 98->99 wrote on a device: SQLite lower() is ASCII-only, so a name with an
+        // accented capital keeps it (Robolectric's SQLite lowercases Unicode, so spell that out).
+        for (table in listOf("movies", "series")) {
+            sql.execSQL("UPDATE $table SET sort_name = CASE WHEN name GLOB '*[^ -~]*' THEN name ELSE lower(name) END")
+        }
+        fun sortName(table: String, id: Long): String =
+            sql.query("SELECT sort_name FROM $table WHERE id = $id").use { it.moveToFirst(); it.getString(0) }
+        assertThat(sortName("movies", movieId)).isEqualTo("Élite Movie")
+
+        completedReport()
+
+        assertThat(sortName("movies", movieId)).isEqualTo("elite movie")
+        assertThat(sortName("movies", plainId)).isEqualTo("plain movie")
+        assertThat(sortName("series", seriesId)).isEqualTo("elite series")
+    }
+
     private fun programEntity(provider: Long, channel: String, end: Long) =
         com.streamvault.data.local.entity.ProgramEntity(providerId = provider, channelId = channel, title = "t", startTime = end - 1, endTime = end)
 

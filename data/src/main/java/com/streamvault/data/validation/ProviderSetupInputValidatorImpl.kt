@@ -366,7 +366,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         val uri = runCatching { java.net.URI(withScheme) }.getOrNull() ?: return XtreamServerInput(withScheme)
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return XtreamServerInput(withScheme)
-        if (!XtreamPlaylistLink.isGetPhpPath(uri)) return XtreamServerInput(withScheme)
+        val playerApi = isPlayerApiPhpPath(uri)
+        if (!playerApi && !XtreamPlaylistLink.isGetPhpPath(uri)) return XtreamServerInput(withScheme)
         val query = XtreamPlaylistLink.parseQuery(uri.rawQuery)
         val linkUser = query["username"]?.takeIf { it.isNotBlank() }
         val linkPassword = query["password"]?.takeIf { it.isNotBlank() }
@@ -374,10 +375,19 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
             return XtreamServerInput(withScheme)
         }
         val authority = uri.rawAuthority?.takeIf { it.isNotBlank() } ?: return XtreamServerInput(withScheme)
-        return XtreamServerInput("$scheme://$authority${XtreamPlaylistLink.pathPrefix(uri)}", linkUser, linkPassword)
+        val prefix = if (playerApi) {
+            uri.rawPath.orEmpty().dropLast(PLAYER_API_SUFFIX.length).trimEnd('/')
+        } else {
+            XtreamPlaylistLink.pathPrefix(uri)
+        }
+        return XtreamServerInput("$scheme://$authority$prefix", linkUser, linkPassword)
     }
 
+    private fun isPlayerApiPhpPath(uri: java.net.URI): Boolean =
+        uri.rawPath.orEmpty().lowercase().endsWith(PLAYER_API_SUFFIX)
+
     private companion object {
+        private const val PLAYER_API_SUFFIX = "/player_api.php"
         private val SCHEME_PREFIX_REGEX = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
         private val LOCAL_SCHEME_REGEX = Regex("^(content|file):", RegexOption.IGNORE_CASE)
         private val WINDOWS_PATH_REGEX = Regex("^[A-Za-z]:[\\\\/]")

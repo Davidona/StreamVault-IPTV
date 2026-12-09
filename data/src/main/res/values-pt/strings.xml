@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Outra gravação sobrepõe-se a esta.</string>
     <string name="recording_failure_provider_limit">Foi atingido o limite de ligações do fornecedor.</string>
     <string name="recording_failure_unknown">A gravação parou devido a um erro inesperado.</string>
+    <string name="recording_failure_background_start">O Android bloqueou o início desta gravação em segundo plano. Permita alarmes exatos para o StreamVault nas definições do sistema.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Gravações em curso: %1$d</string>
     <string name="recording_service_starting">A iniciar o serviço de gravação</string>

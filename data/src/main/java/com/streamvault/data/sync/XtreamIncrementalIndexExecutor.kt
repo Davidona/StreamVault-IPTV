@@ -158,6 +158,10 @@ internal class XtreamIncrementalIndexExecutor(
             resumeJob?.nextCategoryIndex?.coerceIn(0, indexedCategories.size) ?: 0
         }
         var restoreMovieWatchProgressPending = false
+        // Categories skipped earlier in this sweep (persisted as the job's failedCategories). They
+        // are carried across slices: a later slice with no failures of its own must not finish
+        // (and prune) the snapshot while a skipped category's rows were never refreshed.
+        var skippedCategories = if (restartSweep) 0 else resumeJob?.failedCategories ?: 0
         try {
             if (shouldAttemptFullStream(resumeJob, priorityCategoryId)) {
                 operations.beginSnapshot(provider.id, contentType)
@@ -198,6 +202,7 @@ internal class XtreamIncrementalIndexExecutor(
                             lastError = streamed.message
                         )
                         nextCategoryIndex = 0
+                        skippedCategories = 0
                     }
                     Result.Loading -> Unit
                 }
@@ -211,7 +216,7 @@ internal class XtreamIncrementalIndexExecutor(
                 totalCategories = indexedCategories.size,
                 completedCategories = if (restartSweep) 0 else resumeJob?.completedCategories ?: 0,
                 nextCategoryIndex = nextCategoryIndex,
-                failedCategories = 0,
+                failedCategories = skippedCategories,
                 indexedRows = if (restartSweep) 0 else resumeJob?.indexedRows ?: 0,
                 skippedMalformedRows = if (restartSweep) 0 else resumeJob?.skippedMalformedRows ?: 0,
                 lastAttemptAt = now,
@@ -345,6 +350,7 @@ internal class XtreamIncrementalIndexExecutor(
                             operations.log(
                                 "Skipping ${contentType.name} category ${category.categoryId} for provider ${provider.id} after $failureCount consecutive failures"
                             )
+                            skippedCategories++
                             if (workItem.advancesCursor) {
                                 nextCategoryIndex = requireNotNull(workItem.cursorAfterSuccess)
                             } else if (category.categoryId == priorityCategoryId) {
@@ -365,12 +371,12 @@ internal class XtreamIncrementalIndexExecutor(
                 upsertJob(
                     providerId = provider.id,
                     section = contentType.name,
-                    state = if (failedCategories > 0) "PARTIAL" else "RUNNING",
+                    state = if (failedCategories > 0 || skippedCategories > 0) "PARTIAL" else "RUNNING",
                     now = System.currentTimeMillis(),
                     totalCategories = indexedCategories.size,
                     completedCategories = completedCategories,
                     nextCategoryIndex = nextCategoryIndex,
-                    failedCategories = failedCategories,
+                    failedCategories = skippedCategories,
                     indexedRows = indexedRows,
                     skippedMalformedRows = skippedMalformedRows,
                     lastAttemptAt = now,
@@ -391,7 +397,7 @@ internal class XtreamIncrementalIndexExecutor(
             val finishedAt = System.currentTimeMillis()
             val hasMoreCategories = nextCategoryIndex < indexedCategories.size
             val finalState = when {
-                failedCategories > 0 -> "PARTIAL"
+                failedCategories > 0 || skippedCategories > 0 -> "PARTIAL"
                 hasMoreCategories -> "QUEUED"
                 skippedMalformedRows > 0 -> "PARTIAL"
                 else -> "SUCCESS"
@@ -407,7 +413,7 @@ internal class XtreamIncrementalIndexExecutor(
                 totalCategories = indexedCategories.size,
                 completedCategories = completedCategories,
                 nextCategoryIndex = nextCategoryIndex,
-                failedCategories = failedCategories,
+                failedCategories = skippedCategories,
                 indexedRows = indexedRows,
                 skippedMalformedRows = skippedMalformedRows,
                 clearPriority = finalState == "SUCCESS" || priorityWasNotPresent || priorityHandled,
@@ -419,7 +425,9 @@ internal class XtreamIncrementalIndexExecutor(
             if (hasMoreCategories && failedCategories == 0) {
                 operations.scheduleIndex(provider.id, contentType)
             }
-            if (failedCategories > 0) {
+            // Earlier skipped categories keep the section PARTIAL; once the cursor reaches the end
+            // the worker must see the failure so its backoff re-runs the repair sweep.
+            if (failedCategories > 0 || (skippedCategories > 0 && !hasMoreCategories)) {
                 // Keep the durable cursor at the failed category and let the owning
                 // worker apply its retry backoff instead of reporting success.
                 throw java.io.IOException(

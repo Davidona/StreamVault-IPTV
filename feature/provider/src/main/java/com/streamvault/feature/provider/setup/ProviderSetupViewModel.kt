@@ -47,6 +47,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -180,7 +181,15 @@ class ProviderSetupViewModel @Inject constructor(
         }
     }
 
+    /** The screen is observing pairing again: a submission that outlived the previous screen is re-attached. */
+    fun attachPhonePairing() {
+        providerQrPairingManager.attachScreen()
+    }
+
     fun completePhonePairing(pairingState: ProviderQrPairingState) {
+        // Handle a COMPLETE result once: it must not take over a later setup screen.
+        providerQrPairingManager.consumeCompletion()
+        if (_uiState.value.isEditing) return
         val providerId = pairingState.createdProviderId ?: return
         viewModelScope.launch {
             val activeCombinedProfileId = if (pairingState.offerCombinedAttach) {
@@ -574,8 +583,11 @@ class ProviderSetupViewModel @Inject constructor(
             val setupResult = validateAndAddProvider.loginStalker(
                 command,
                 onProgress = { progress ->
-                    val text = ProviderSetupProgressMessages.format(appContext, progress)
-                    _uiState.update { it.copy(syncProgress = text) }
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
                 }
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
@@ -694,8 +706,11 @@ class ProviderSetupViewModel @Inject constructor(
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
-                    val text = ProviderSetupProgressMessages.format(appContext, progress)
-                    _uiState.update { it.copy(syncProgress = text) }
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
                 }
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
@@ -794,8 +809,11 @@ class ProviderSetupViewModel @Inject constructor(
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
-                    val text = ProviderSetupProgressMessages.format(appContext, progress)
-                    _uiState.update { it.copy(syncProgress = text) }
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
                 }
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
@@ -916,8 +934,11 @@ class ProviderSetupViewModel @Inject constructor(
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
-                    val text = ProviderSetupProgressMessages.format(appContext, progress)
-                    _uiState.update { it.copy(syncProgress = text) }
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
                 }
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.
@@ -1006,13 +1027,16 @@ class ProviderSetupViewModel @Inject constructor(
                     existingProviderId = existingId
                 ),
                 onCode = { code ->
-                    _uiState.update {
+                    if (isActive) _uiState.update {
                         it.copy(jellyfinQuickConnectCode = code, syncProgress = appContext.getString(R.string.setup_jellyfin_waiting_approval), isLoading = false)
                     }
                 },
                 onProgress = { progress ->
-                    val text = ProviderSetupProgressMessages.format(appContext, progress)
-                    _uiState.update { it.copy(syncProgress = text) }
+                    // A late callback from a cancelled or replaced job must not revive the progress dialog.
+                    if (isActive) {
+                        val text = ProviderSetupProgressMessages.format(appContext, progress)
+                        _uiState.update { it.copy(syncProgress = text) }
+                    }
                 }
             )
             // A user Cancel (or a replaced submit) must not surface as a setup error.

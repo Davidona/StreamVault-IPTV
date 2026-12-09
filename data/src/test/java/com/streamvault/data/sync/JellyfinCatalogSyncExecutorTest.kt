@@ -91,6 +91,21 @@ class JellyfinCatalogSyncExecutorTest {
     }
 
     @Test
+    fun `full sync with one empty section keeps that section and applies the other`() = runTest {
+        val executor = executor(previousMovies = 5, previousSeries = 2)
+        // Series staging reads: once for the page check (nothing staged yet), then the final count.
+        whenever(catalogDao.countSeriesStages(any(), any())).thenReturn(0, 3)
+
+        val outcome = executor.syncFull(provider, force = true, onProgress = null)
+
+        assertThat(outcome.activation).isEqualTo(SyncActivation.ACTIVATED_CATALOG)
+        verify(store, never()).applyStagedJellyfinCatalog(any(), any(), any(), any(), any(), any())
+        verify(store, never()).applyStagedMovieCatalog(any(), any(), anyOrNull(), any())
+        verify(store).applyStagedSeriesCatalog(any(), any(), anyOrNull(), any())
+        verify(store).discardStagedImport(any(), any())
+    }
+
+    @Test
     fun `empty response is applied when there was no previous catalog`() = runTest {
         val outcome = executor(previousMovies = 0, previousSeries = 0).syncMovies(provider, null)
 

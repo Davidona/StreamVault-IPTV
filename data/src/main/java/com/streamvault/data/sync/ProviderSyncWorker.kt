@@ -23,6 +23,8 @@ import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderConfigRevisionDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.CategoryDao
+import com.streamvault.data.local.dao.MovieDao
+import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.data.local.dao.XtreamLiveOnboardingDao
 import com.streamvault.data.local.DatabaseTransactionRunner
@@ -71,7 +73,9 @@ internal suspend fun reconcileTargetedProviderStatus(
     provider: com.streamvault.data.local.entity.ProviderEntity,
     result: com.streamvault.domain.model.Result<Unit>,
     activateOnSuccess: Boolean = true,
-    currentTimeMillis: Long = System.currentTimeMillis()
+    currentTimeMillis: Long = System.currentTimeMillis(),
+    movieDao: MovieDao? = null,
+    seriesDao: SeriesDao? = null
 ) {
     // Only targeted column writes below: `provider` was read before the sync started, so a
     // full-row update would overwrite a rename/URL edit made while a long sync ran.
@@ -108,7 +112,7 @@ internal suspend fun reconcileTargetedProviderStatus(
         is com.streamvault.domain.model.Result.Error -> {
             val currentProvider = providerDao.getById(provider.id) ?: provider
             if (currentProvider.status != ProviderStatus.PARTIAL) {
-                if (hasCommittedCatalog(provider, channelDao, categoryDao, syncMetadataRepository)) {
+                if (hasCommittedCatalog(provider, channelDao, categoryDao, syncMetadataRepository, movieDao, seriesDao)) {
                     // The previously committed catalog is intact: a transient failure (DNS, 5xx)
                     // must not deselect the user's provider. Record the error status only.
                     providerDao.updateStatus(provider.id, ProviderStatus.ERROR)
@@ -128,9 +132,14 @@ internal suspend fun hasCommittedCatalog(
     provider: ProviderEntity,
     channelDao: ChannelDao,
     categoryDao: CategoryDao,
-    syncMetadataRepository: SyncMetadataRepository
+    syncMetadataRepository: SyncMetadataRepository,
+    movieDao: MovieDao? = null,
+    seriesDao: SeriesDao? = null
 ): Boolean {
     if (channelDao.getCount(provider.id).first() > 0) return true
+    // Jellyfin and VOD-only M3U catalogs have movies/series but may have no channels.
+    if (movieDao != null && movieDao.getCount(provider.id).first() > 0) return true
+    if (seriesDao != null && seriesDao.getCount(provider.id).first() > 0) return true
     if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) {
         return false
     }
@@ -263,6 +272,8 @@ class ProviderSyncWorker(
         fun providerDao(): ProviderDao
         fun channelDao(): ChannelDao
         fun categoryDao(): CategoryDao
+        fun movieDao(): MovieDao
+        fun seriesDao(): SeriesDao
         fun syncCommands(): ProviderSyncCommands
         fun syncMetadataRepository(): SyncMetadataRepository
         fun providerConfigRevisionDao(): ProviderConfigRevisionDao
@@ -516,6 +527,8 @@ class ProviderSyncWorker(
                 categoryDao = entryPoint.categoryDao(),
                 syncMetadataRepository = entryPoint.syncMetadataRepository(),
                 syncManager = entryPoint.syncCommands(),
+                movieDao = entryPoint.movieDao(),
+                seriesDao = entryPoint.seriesDao(),
                 provider = provider,
                 result = result,
                 activateOnSuccess = activateOnSuccess &&
@@ -882,6 +895,8 @@ class ProviderSyncWorker(
             categoryDao = entryPoint.categoryDao(),
             syncMetadataRepository = entryPoint.syncMetadataRepository(),
             syncManager = entryPoint.syncCommands(),
+            movieDao = entryPoint.movieDao(),
+            seriesDao = entryPoint.seriesDao(),
             provider = provider,
             result = result
         )

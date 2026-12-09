@@ -67,6 +67,28 @@ class GetContinueWatchingWindowTest {
     }
 
     @Test
+    fun `movies scope widens the window past many newer episodes`() = runTest {
+        val episodes = (1L..450L).map {
+            movie(contentId = it, lastWatchedAt = 100_000L - it).copy(
+                contentType = ContentType.SERIES_EPISODE,
+                seriesId = it
+            )
+        }
+        val repository = RecordingRepository(episodes + movie(contentId = 9_000L, lastWatchedAt = 1L))
+
+        val result = GetContinueWatching(repository)(
+            providerId = 1L,
+            limit = 2,
+            scope = ContinueWatchingScope.MOVIES
+        ).items()
+
+        assertThat(result.map { it.contentId }).containsExactly(9_000L)
+        assertThat(repository.requestedLimits.first()).isEqualTo(200)
+        assertThat(repository.requestedLimits.size).isGreaterThan(1)
+        assertThat(repository.requestedLimits.max()).isAtMost(2_000)
+    }
+
+    @Test
     fun `completed movies are skipped`() = runTest {
         val finished = (1L..6L).map {
             movie(contentId = it, lastWatchedAt = 1_000L - it, resume = 118_000L)

@@ -9,6 +9,7 @@ import com.streamvault.data.parser.M3uPlaybackMetadataCodec
 import com.streamvault.data.parser.M3uMediaKind
 import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.parser.M3uVodClassifier
+import com.streamvault.data.parser.M3uXtreamAccounts
 import com.streamvault.data.remote.http.HttpRequestProfile
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.data.remote.http.safeRequestIdentitySummary
@@ -130,6 +131,7 @@ internal class SyncManagerM3uImporter(
         val sessionId = syncCatalogStore.newSessionId()
         val stableLongHasher = StableLongHasher()
         var identityCollisions = M3uSourceIdentity.CollisionResolver(provider.id)
+        var xtreamAccounts = M3uXtreamAccounts(provider.m3uUrl.ifBlank { provider.serverUrl })
         var liveCategories = CategoryAccumulator(provider.id, ContentType.LIVE, stableLongHasher)
         var movieCategories = CategoryAccumulator(provider.id, ContentType.MOVIE, stableLongHasher)
         val channelBatch = ArrayList<ChannelEntity>(batchSize)
@@ -193,6 +195,7 @@ internal class SyncManagerM3uImporter(
             liveCategories = CategoryAccumulator(provider.id, ContentType.LIVE, stableLongHasher)
             movieCategories = CategoryAccumulator(provider.id, ContentType.MOVIE, stableLongHasher)
             identityCollisions = M3uSourceIdentity.CollisionResolver(provider.id)
+            xtreamAccounts = M3uXtreamAccounts(provider.m3uUrl.ifBlank { provider.serverUrl })
             channelBatch.clear()
             movieBatch.clear()
             seriesCategoryIds.clear()
@@ -296,7 +299,7 @@ internal class SyncManagerM3uImporter(
                         val safeCatchUpSource = sanitizeCatchUpSource(entry.catchUpSource, entry.catchUpType)
                         val playbackMetadataJson = entry.playbackMetadata?.let(M3uPlaybackMetadataCodec::encode)
 
-                        val ids = identityCollisions.resolve(entry)
+                        val ids = identityCollisions.peek(entry)
                         val sourceKey = ids.sourceKey
                         val sourceStableId = ids.sourceStableId
                         val movieSourceKey = ids.movieSourceKey
@@ -307,6 +310,7 @@ internal class SyncManagerM3uImporter(
                             ?.let { target -> runCatching { M3uClassificationTarget.valueOf(target) }.getOrNull() }
                         if (manualTarget == M3uClassificationTarget.SERIES) {
                             if (!includeLive) return@parseStreaming
+                            identityCollisions.claim(entry, asMovie = false)
                             val groupTitle = entry.groupTitle.ifBlank { "Uncategorized" }
                             val stableStreamId = override?.streamId
                                 ?: sourceStableId
@@ -341,8 +345,10 @@ internal class SyncManagerM3uImporter(
                             return@parseStreaming
                         }
 
+                        xtreamAccounts.observe(entry.url)
                         val mediaClassification = vodClassifier.classify(
                             entry = entry,
+                            xtreamAccounts = xtreamAccounts,
                             override = when {
                                 manualTarget == M3uClassificationTarget.MOVIE -> M3uMediaKind.VOD
                                 manualTarget == M3uClassificationTarget.LIVE -> M3uMediaKind.LIVE
@@ -360,6 +366,7 @@ internal class SyncManagerM3uImporter(
                         }
                         if (mediaClassification.isVod) {
                             if (!includeMovies) return@parseStreaming
+                            identityCollisions.claim(entry, asMovie = true)
                             val groupTitle = if (manualTarget == M3uClassificationTarget.MOVIE) {
                                 "Movies"
                             } else {
@@ -398,6 +405,7 @@ internal class SyncManagerM3uImporter(
                             }
                         } else {
                             if (!includeLive) return@parseStreaming
+                            identityCollisions.claim(entry, asMovie = false)
                             val groupTitle = entry.groupTitle.ifBlank { "Uncategorized" }
                             val stableStreamId = override?.streamId
                                 ?: sourceStableId

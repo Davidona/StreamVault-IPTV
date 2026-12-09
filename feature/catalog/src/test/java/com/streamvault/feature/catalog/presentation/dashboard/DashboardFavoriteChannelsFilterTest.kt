@@ -21,4 +21,15 @@ class DashboardFavoriteChannelsFilterTest {
         assertThat(filterFavoriteChannelsForHome(all, 2)).containsExactly(plain)
         assertThat(filterFavoriteChannelsForHome(all, 3)).containsExactly(plain)
     }
+
+    @Test
+    fun `limit applies after the filter so leading protected favourites do not empty the shelf`() {
+        val locked = (100L..111L).map { Channel(id = it, name = "Locked $it", isUserProtected = true) }
+        val visible = (200L..219L).map { Channel(id = it, name = "Open $it") }
+
+        val result = filterFavoriteChannelsForHome(locked + visible, 2)
+
+        assertThat(result).hasSize(12)
+        assertThat(result.map { it.id }).containsExactlyElementsIn((200L..211L).toList()).inOrder()
+    }
 }

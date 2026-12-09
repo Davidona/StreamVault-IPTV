@@ -3,6 +3,8 @@ package com.streamvault.data.sync
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.ChannelDao
+import com.streamvault.data.local.dao.MovieDao
+import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.XtreamLiveOnboardingDao
 import com.streamvault.data.local.entity.CategoryEntity
@@ -322,6 +324,67 @@ class ProviderSyncWorkerTest {
         verify(providerDao).updateStatusAndSyncTime(9L, ProviderStatus.ACTIVE, 456L)
         verify(providerDao).setActive(9L)
         verify(providerDao, never()).update(any())
+    }
+
+    @Test
+    fun `targeted resume failure of a jellyfin provider with only movies and series keeps it selected`() = runTest {
+        val provider = ProviderEntity(
+            id = 9L,
+            name = "Jellyfin",
+            type = ProviderType.JELLYFIN,
+            isActive = true,
+            status = ProviderStatus.ACTIVE
+        )
+        val movieDao: MovieDao = mock()
+        val seriesDao: SeriesDao = mock()
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(movieDao.getCount(9L)).thenReturn(flowOf(5000))
+        whenever(seriesDao.getCount(9L)).thenReturn(flowOf(0))
+
+        reconcileTargetedProviderStatus(
+            providerDao = providerDao,
+            channelDao = channelDao,
+            categoryDao = categoryDao,
+            syncMetadataRepository = syncMetadataRepository,
+            syncManager = syncManager,
+            provider = provider,
+            result = Result.error("DNS failure"),
+            movieDao = movieDao,
+            seriesDao = seriesDao
+        )
+
+        verify(providerDao).updateStatus(9L, ProviderStatus.ERROR)
+        verify(providerDao, never()).updateStatusAndDeactivate(any(), any())
+    }
+
+    @Test
+    fun `targeted resume failure of a jellyfin provider with no content at all is deactivated`() = runTest {
+        val provider = ProviderEntity(
+            id = 9L,
+            name = "Jellyfin",
+            type = ProviderType.JELLYFIN,
+            isActive = true,
+            status = ProviderStatus.ACTIVE
+        )
+        val movieDao: MovieDao = mock()
+        val seriesDao: SeriesDao = mock()
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(movieDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(seriesDao.getCount(9L)).thenReturn(flowOf(0))
+
+        reconcileTargetedProviderStatus(
+            providerDao = providerDao,
+            channelDao = channelDao,
+            categoryDao = categoryDao,
+            syncMetadataRepository = syncMetadataRepository,
+            syncManager = syncManager,
+            provider = provider,
+            result = Result.error("DNS failure"),
+            movieDao = movieDao,
+            seriesDao = seriesDao
+        )
+
+        verify(providerDao).updateStatusAndDeactivate(9L, ProviderStatus.ERROR)
     }
 
     @Test

@@ -22,6 +22,8 @@ class EngineForwardingPlayerTest {
         override fun play() { calls += "play" }
         override fun pause() { calls += "pause" }
         override fun stop() { calls += "stop" }
+        override fun prepare() { calls += "prepare" }
+        override fun seekToDefaultPosition() { calls += "seekDefault" }
         override fun seekTo(positionMs: Long) { calls += "seek:$positionMs" }
         override fun seekForward() { calls += "fwd" }
         override fun seekBack() { calls += "back" }
@@ -47,6 +49,16 @@ class EngineForwardingPlayerTest {
         ).inOrder()
         assertThat(raw.playWhenReady).isFalse()
         assertThat(raw.currentPosition).isEqualTo(0L)
+    }
+
+    @Test
+    fun `prepare and seek to default position go to the engine`() {
+        forwarding.prepare()
+        forwarding.seekToDefaultPosition()
+        forwarding.seekToDefaultPosition(forwarding.currentMediaItemIndex)
+
+        assertThat(calls).containsExactly("prepare", "seekDefault", "seekDefault").inOrder()
+        assertThat(raw.playbackState).isEqualTo(androidx.media3.common.Player.STATE_IDLE)
     }
 
     @Test

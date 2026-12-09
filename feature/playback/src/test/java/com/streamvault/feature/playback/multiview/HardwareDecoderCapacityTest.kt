@@ -5,18 +5,18 @@ import org.junit.Test
 
 class HardwareDecoderCapacityTest {
     @Test
-    fun `takes best hardware decoder per codec then the minimum across codecs`() {
-        assertThat(conservativeDecoderCapacity(listOf(2, 8), listOf(4))).isEqualTo(4)
+    fun `takes the best AVC hardware decoder and is not capped by a scarce HEVC decoder`() {
+        assertThat(decoderCapacityForCodecs(listOf(2, 8), listOf(1))).isEqualTo(8)
     }
 
     @Test
-    fun `codec without hardware decoder is ignored`() {
-        assertThat(conservativeDecoderCapacity(listOf(3), emptyList())).isEqualTo(3)
+    fun `falls back to HEVC when there is no hardware AVC decoder`() {
+        assertThat(decoderCapacityForCodecs(emptyList(), listOf(3, 2))).isEqualTo(3)
     }
 
     @Test
     fun `no hardware decoders yields null`() {
-        assertThat(conservativeDecoderCapacity(emptyList(), emptyList())).isNull()
+        assertThat(decoderCapacityForCodecs(emptyList(), emptyList())).isNull()
     }
 
     @Test
@@ -30,6 +30,6 @@ class HardwareDecoderCapacityTest {
 
     @Test
     fun `floors at one`() {
-        assertThat(conservativeDecoderCapacity(listOf(0), listOf(2))).isEqualTo(1)
+        assertThat(decoderCapacityForCodecs(listOf(0), listOf(2))).isEqualTo(1)
     }
 }

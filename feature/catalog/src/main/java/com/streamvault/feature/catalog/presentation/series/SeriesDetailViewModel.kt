@@ -237,7 +237,14 @@ class SeriesDetailViewModel @Inject constructor(
                 null
             }
             _uiState.update { current ->
-                if (current.series?.id != series.id) current
+                if (current.series?.id != series.id) {
+                    // The user switched series versions while the lookup ran: drop the stale result, but
+                    // release the pending flag and the lookup id (unless a newer lookup owns them).
+                    if (traktLookupSeriesId == series.id) {
+                        traktLookupSeriesId = null
+                        current.copy(traktLookupPending = false)
+                    } else current
+                }
                 else current.copy(
                     traktLookupPending = false,
                     traktLookupFailed = resolved == null,

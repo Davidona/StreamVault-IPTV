@@ -111,18 +111,25 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     /** Wall clock, replaceable in tests. */
     internal var clock: () -> Long = System::currentTimeMillis
 
-    suspend fun applyForProvider(providerId: Long): RestoreResolutionSummary {
+    /**
+     * [countAttempt] is true only for a completed full provider sync or a manual retry. Incidental
+     * passes (category hydration, Stalker sections, app start, the restore itself) leave the
+     * attempt counter alone so [MAX_RESTORE_ATTEMPTS] is not used up by them; those items are
+     * still bounded by [MAX_RESTORE_AGE_MS]. Global items never count here: one provider sync
+     * must not spend an attempt of a record that spans every provider.
+     */
+    suspend fun applyForProvider(providerId: Long, countAttempt: Boolean = false): RestoreResolutionSummary {
         val providerSummary = providerLocks.getOrPut(providerId) { Mutex() }.withLock {
             providerDao.getById(providerId) ?: return@withLock RestoreResolutionSummary()
-            applyItems(retryableItemsForProvider(providerId), providerId)
+            applyItems(retryableItemsForProvider(providerId), providerId, countAttempt)
         }
         // Global records such as multiview presets can span providers. Retry them after every
         // provider commit so the final required catalog becoming available applies the preset.
         return providerSummary + applyGlobal()
     }
 
-    suspend fun applyGlobal(): RestoreResolutionSummary = providerLocks.getOrPut(0L) { Mutex() }.withLock {
-        applyItems(ledgerDao.getRetryableItems(GLOBAL_PROVIDER_KEY).orEmpty(), providerId = 0L)
+    suspend fun applyGlobal(countAttempt: Boolean = false): RestoreResolutionSummary = providerLocks.getOrPut(0L) { Mutex() }.withLock {
+        applyItems(ledgerDao.getRetryableItems(GLOBAL_PROVIDER_KEY).orEmpty(), providerId = 0L, countAttempt = countAttempt)
     }
 
     suspend fun applyAllAvailable() {
@@ -175,8 +182,10 @@ class PendingBackupRestoreCoordinator @Inject constructor(
 
     private suspend fun applyItems(
         items: List<BackupRestoreItemEntity>,
-        providerId: Long
+        providerId: Long,
+        countAttempt: Boolean
     ): RestoreResolutionSummary = withContext(RestorePassCache()) {
+        val attemptIncrement = if (countAttempt) 1 else 0
         var applied = 0
         var unresolved = 0
         var failed = 0
@@ -189,7 +198,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
             affectedJobs += item.jobId
             val now = clock()
             // The last allowed attempt: whatever still cannot be applied is given up on.
-            val finalAttempt = isFinalAttempt(item, now)
+            val finalAttempt = isFinalAttempt(item, now, countAttempt)
             try {
                 val didApply = applyItem(item, providerId, itemsAppliedByScopeMarker, itemsDroppedByScopeMarker, finalAttempt)
                 if (didApply) {
@@ -198,7 +207,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         item.id,
                         BackupRestoreItemEntity.STATUS_APPLIED,
                         providerId.takeIf { it != 0L },
-                        1,
+                        attemptIncrement,
                         null,
                         now
                     )
@@ -208,7 +217,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         item.id,
                         BackupRestoreItemEntity.STATUS_ABANDONED,
                         providerId.takeIf { it != 0L },
-                        1,
+                        attemptIncrement,
                         "Abandoned: catalog identity was not found within the retry limit",
                         now
                     )
@@ -218,7 +227,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         item.id,
                         BackupRestoreItemEntity.STATUS_UNRESOLVED,
                         providerId.takeIf { it != 0L },
-                        1,
+                        attemptIncrement,
                         "Catalog identity is not available yet",
                         now
                     )
@@ -233,7 +242,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         item.id,
                         BackupRestoreItemEntity.STATUS_ABANDONED,
                         providerId.takeIf { it != 0L },
-                        1,
+                        attemptIncrement,
                         "Abandoned after repeated failures: $message",
                         now
                     )
@@ -243,7 +252,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
                         item.id,
                         BackupRestoreItemEntity.STATUS_FAILED_RETRYABLE,
                         providerId.takeIf { it != 0L },
-                        1,
+                        attemptIncrement,
                         message,
                         now
                     )
@@ -256,8 +265,8 @@ class PendingBackupRestoreCoordinator @Inject constructor(
     }
 
     /** True when this attempt is the last one an item gets: attempt cap reached or too old. */
-    private fun isFinalAttempt(item: BackupRestoreItemEntity, now: Long): Boolean =
-        item.attemptCount + 1 >= MAX_RESTORE_ATTEMPTS || now - item.createdAt >= MAX_RESTORE_AGE_MS
+    private fun isFinalAttempt(item: BackupRestoreItemEntity, now: Long, countAttempt: Boolean): Boolean =
+        (countAttempt && item.attemptCount + 1 >= MAX_RESTORE_ATTEMPTS) || now - item.createdAt >= MAX_RESTORE_AGE_MS
 
     private suspend fun applyItem(
         item: BackupRestoreItemEntity,
@@ -998,9 +1007,9 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         const val FINISHED_JOB_RETENTION_MS = 30L * 24 * 60 * 60 * 1000
 
         /**
-         * Retry caps for queued restore items. The 10th attempt (one per provider sync or manual
-         * retry) is the last, and an item older than 14 days gets its last attempt on the next
-         * pass. A Replace marker that reaches either cap applies with the targets that resolve.
+         * Retry caps for queued restore items. The 10th attempt (counted once per completed full
+         * provider sync or manual retry, not per incidental pass) is the last, and an item older
+         * than 14 days gets its last attempt on the next pass. A Replace marker that reaches either cap applies with the targets that resolve.
          */
         const val MAX_RESTORE_ATTEMPTS = 10
         const val MAX_RESTORE_AGE_MS = 14L * 24 * 60 * 60 * 1000

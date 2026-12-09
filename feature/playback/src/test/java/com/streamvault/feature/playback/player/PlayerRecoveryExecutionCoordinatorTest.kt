@@ -56,6 +56,7 @@ class PlayerRecoveryExecutionCoordinatorTest {
         advanceUntilIdle()
 
         assertThat(port.recoveryState.retriedWithSoftwareDecoder).isTrue()
+        assertThat(port.recoveryState.softwareDecoderOverrideActive).isTrue()
         assertThat(port.notices.single().recoveryType).isEqualTo(PlayerRecoveryType.DECODER)
         assertThat(port.notices.single().message).isEqualTo("res:${R.string.player_recovery_software_decoding}")
         verify(port.playerEngine).setDecoderModes(DecoderMode.SOFTWARE, DecoderMode.SOFTWARE)

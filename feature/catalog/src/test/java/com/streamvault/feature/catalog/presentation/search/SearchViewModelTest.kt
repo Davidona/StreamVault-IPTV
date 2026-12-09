@@ -99,6 +99,26 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `single character CJK query is submitted but a single latin letter is not`() = runTest {
+        viewModel.onQueryChange("a")
+        viewModel.onSearchSubmitted()
+        advanceUntilIdle()
+        verify(preferencesRepository, org.mockito.kotlin.never()).recordRecentSearchQuery(
+            query = any(), scope = any(), providerId = any(), usedAt = any()
+        )
+
+        viewModel.onQueryChange("猫")
+        viewModel.onSearchSubmitted()
+        advanceUntilIdle()
+        verify(preferencesRepository).recordRecentSearchQuery(
+            query = eq("猫"),
+            scope = eq(SearchHistoryScope.ALL),
+            providerId = eq(null),
+            usedAt = any()
+        )
+    }
+
+    @Test
     fun `clearRecentQueries removes all stored search shortcuts`() = runTest {
         viewModel.clearRecentQueries()
         advanceUntilIdle()

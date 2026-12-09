@@ -2,6 +2,7 @@ package com.streamvault.player
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -448,7 +449,7 @@ class Media3PlayerEngine @Inject constructor(
         context = context,
         applyVolume = { volume -> exoPlayer?.volume = volume },
         setPlayWhenReady = { playWhenReady -> applyFocusDrivenPlayWhenReady(playWhenReady) },
-        onAudioFocusDenied = { _audioFocusDenied.tryEmit(Unit) },
+        onAudioFocusDenied = { notifyAudioFocusDenied() },
         onResumeRequested = { resumeFromAudioFocus() }
     ).also {
         it.bypassAudioFocus = bypassAudioFocus
@@ -850,8 +851,27 @@ class Media3PlayerEngine @Inject constructor(
         )
     }
 
-    /** Focus loss pauses; remember whether playback was wanted so regain does not override a pause. */
+    /**
+     * Focus loss or denial leaves playback paused; remember whether playback was wanted so a later
+     * regain (or an unmute that re-acquires focus) resumes it without overriding a user pause.
+     */
     private var focusLossResumeIntent = false
+
+    /** A play request was refused focus: keep the intent so an unmute or regain can resume it. */
+    private fun notifyAudioFocusDenied() {
+        focusLossResumeIntent = true
+        _audioFocusDenied.tryEmit(Unit)
+    }
+
+    /**
+     * Whether the engine wants to be playing, independent of the raw `playWhenReady`, which is
+     * temporarily false under the quality gate or a transient focus loss/denial.
+     */
+    private fun enginePlayIntent(): Boolean = when {
+        _playbackQualityGate.value != null -> qualityGateResumeIntent
+        focusLossResumeIntent -> true
+        else -> exoPlayer?.playWhenReady == true
+    }
 
     private fun applyFocusDrivenPlayWhenReady(playWhenReady: Boolean) {
         if (!playWhenReady) {
@@ -914,7 +934,7 @@ class Media3PlayerEngine @Inject constructor(
             }
             syncTimeshiftState()
         } else {
-            _audioFocusDenied.tryEmit(Unit)
+            notifyAudioFocusDenied()
         }
     }
 
@@ -932,6 +952,7 @@ class Media3PlayerEngine @Inject constructor(
         retryJob = null
         pendingSourceRetryAction = null
         exoPlayer?.playWhenReady = false
+        focusLossResumeIntent = false
         audioFocusController.onPauseOrStop()
     }
 
@@ -2023,7 +2044,7 @@ class Media3PlayerEngine @Inject constructor(
                 player.playWhenReady = shouldPlay
             }
             if (autoPlay && !focusGranted) {
-                _audioFocusDenied.tryEmit(Unit)
+                notifyAudioFocusDenied()
             }
             viewBinder.attachPlayer(player)
         } catch (error: Exception) {
@@ -2079,6 +2100,13 @@ class Media3PlayerEngine @Inject constructor(
         // resume. Pausing keeps the stream resumable; the screen owns the real stop when it closes.
         override fun stop() = this@Media3PlayerEngine.pause()
         override fun seekTo(positionMs: Long) = this@Media3PlayerEngine.seekTo(positionMs)
+        // play() restarts after a fatal error and runs a deferred retry only while the player is still
+        // IDLE, so a raw prepare() before it must not run; play() re-prepares when needed.
+        override fun prepare() = Unit
+        override fun seekToDefaultPosition() {
+            adaptiveDecodePressurePolicy.discontinuity()
+            exoPlayer?.seekToDefaultPosition()
+        }
         override fun seekForward() = seekForward(SESSION_SEEK_INCREMENT_MS)
         override fun seekBack() = seekBackward(SESSION_SEEK_INCREMENT_MS)
     }
@@ -2223,7 +2251,11 @@ class Media3PlayerEngine @Inject constructor(
                     .setLivePlaybackSpeedControl(livePlaybackSpeedControl)
                     .setSeekBackIncrementMs(10_000)
                     .setSeekForwardIncrementMs(10_000)
-                    .setHandleAudioBecomingNoisy(true)
+                    // Phones and tablets only: on a TV an HDMI/ARC route drop or soundbar power cycle
+                    // also raises "becoming noisy" and would pause live TV.
+                    .setHandleAudioBecomingNoisy(
+                        !context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                    )
                 .setTrackSelector(
                     DefaultTrackSelector(context).apply {
                         parameters = parameters.buildUpon()
@@ -2651,6 +2683,9 @@ class Media3PlayerEngine @Inject constructor(
                     if (_playbackState.value == PlaybackState.READY) {
                         markPlaybackStarted("playing-ready")
                     }
+                    // The stability sample is taken once per window; re-arm it when playback
+                    // resumes (e.g. after a pause across the window) so the budget can still reset.
+                    scheduleRetryAttemptStabilityReset()
                     audioFocusController.onPlaybackStarted()
                 }
                 syncTimeshiftState()
@@ -3886,7 +3921,7 @@ class Media3PlayerEngine @Inject constructor(
                     streamInfo,
                     preserveRetryState = true,
                     seekPositionMs = resumePosition,
-                    autoPlay = exoPlayer?.playWhenReady == true
+                    autoPlay = enginePlayIntent()
                 )
                 return
             } else if (keepHardwareForLiveHls) {

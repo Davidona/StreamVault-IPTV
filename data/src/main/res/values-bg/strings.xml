@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Друг запис се припокрива с този.</string>
     <string name="recording_failure_provider_limit">Достигнат е лимитът на връзките на доставчика.</string>
     <string name="recording_failure_unknown">Записът спря поради неочаквана грешка.</string>
+    <string name="recording_failure_background_start">Android блокира стартирането на този запис на заден план. Разрешете точните аларми за StreamVault в системните настройки.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Текущи записи: %1$d</string>
     <string name="recording_service_starting">Стартиране на услугата за записване</string>

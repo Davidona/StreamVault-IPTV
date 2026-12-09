@@ -195,6 +195,10 @@ fun LiveHomeScreen(
 
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         viewModel.clearPreview()
+        viewModel.setEpgScreenActive(false)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.setEpgScreenActive(true)
     }
 
     DisposableEffect(viewModel) {

@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">कोई दूसरी रिकॉर्डिंग इसके साथ ओवरलैप हो रही है।</string>
     <string name="recording_failure_provider_limit">प्रदाता की कनेक्शन सीमा पूरी हो गई।</string>
     <string name="recording_failure_unknown">अप्रत्याशित त्रुटि के कारण रिकॉर्डिंग रुक गई।</string>
+    <string name="recording_failure_background_start">Android ने इस रिकॉर्डिंग को बैकग्राउंड में शुरू होने से रोक दिया। सिस्टम सेटिंग में StreamVault के लिए सटीक अलार्म की अनुमति दें।</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">जारी रिकॉर्डिंग: %1$d</string>
     <string name="recording_service_starting">रिकॉर्डिंग सेवा शुरू हो रही है</string>

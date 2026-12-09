@@ -357,4 +357,47 @@ class M3uParserEdgeCasesTest {
         assertThat(entry.url).isEqualTo("http://h.example.com/a.ts")
         assertThat(entry.groupTitle).isEqualTo("News")
     }
+
+    @Test
+    fun `identity input of an attribute-first extinf keeps the legacy reading while the entry reads all attributes`() {
+        val entry = parse(
+            "#EXTM3U\n" +
+                "#EXTINF:tvg-id=\"x\" tvg-name=\"Y\",Name\n" +
+                "http://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        // 1.2.8 dropped the first token, so stored identities came from tvg-name.
+        assertThat(entry.identityExternalId).isEqualTo("Y")
+        assertThat(entry.tvgId).isEqualTo("x")
+        assertThat(entry.tvgName).isEqualTo("Y")
+    }
+
+    @Test
+    fun `identity input of an attribute-first extinf with only a tvg-id stays null like legacy`() {
+        val entry = parse(
+            "#EXTM3U\n#EXTINF:tvg-id=\"x\",Name\nhttp://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        assertThat(entry.identityExternalId).isNull()
+        assertThat(entry.tvgId).isEqualTo("x")
+    }
+
+    @Test
+    fun `identity input drops a backslash like legacy while the displayed attribute keeps it`() {
+        val entry = parse(
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\"a\\b\" group-title=\"G\",Name\nhttp://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        assertThat(entry.identityExternalId).isEqualTo("ab")
+        assertThat(entry.tvgId).isEqualTo("a\\b")
+    }
+
+    @Test
+    fun `identity input is unchanged for a normal duration-first extinf`() {
+        val entry = parse(
+            "#EXTM3U\n#EXTINF:-1 tvg-id=\"x\" tvg-name=\"Y\",Name\nhttp://h.example.com/live/a.ts\n"
+        ).entries.single()
+
+        assertThat(entry.identityExternalId).isEqualTo("x")
+    }
 }

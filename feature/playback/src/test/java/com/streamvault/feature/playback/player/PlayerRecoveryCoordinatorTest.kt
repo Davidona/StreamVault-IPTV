@@ -26,6 +26,20 @@ class PlayerRecoveryCoordinatorTest {
     }
 
     @Test
+    fun `software decoder override survives a new playback session until restored`() {
+        val coordinator = PlayerRecoveryCoordinator()
+
+        coordinator.beginSession(1L)
+        coordinator.retriedWithSoftwareDecoder = true
+        coordinator.softwareDecoderOverrideActive = true
+
+        coordinator.beginSession(2L)
+
+        assertThat(coordinator.retriedWithSoftwareDecoder).isFalse()
+        assertThat(coordinator.softwareDecoderOverrideActive).isTrue()
+    }
+
+    @Test
     fun `new playback session retains stream attempt history`() {
         val coordinator = PlayerRecoveryCoordinator()
 

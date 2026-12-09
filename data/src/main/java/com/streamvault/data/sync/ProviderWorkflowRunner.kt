@@ -85,7 +85,10 @@ class ProviderWorkflowRunner @Inject constructor(
             now = requestedAt,
             supersede = supersede,
             priority = priority,
-            force = force
+            force = force,
+            // Same threshold as claim(): a heartbeat queued behind a long finalize must not be
+            // recovered here as stale while claim() still treats the lease as live.
+            staleHeartbeatBefore = requestedAt - STALE_HEARTBEAT_MILLIS
         )
         val lease = workflowDao.claim(
             ticket = ticket,

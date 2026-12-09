@@ -83,36 +83,54 @@ internal object M3uSourceIdentity {
      * (AceStream `?id=<40-hex>`, `?file=<md5>`, `?channelId=<uuid>`...).
      *
      * Every entry gets its normal v2 identity, so existing identities never change. Only when
-     * that identity was already taken by an earlier entry with a different shape-preserving URL
-     * key does the later entry switch to the identity that keeps shape-only parameters. Those
-     * later entries were previously dropped as duplicates, so no stored row or user content
-     * exists under the new key. Not thread-safe; create one per import attempt.
+     * that identity was already taken, in the id space the entry is imported under (live or
+     * movie), by an earlier entry with a different shape-preserving URL key does the later entry
+     * switch to the identity that keeps shape-only parameters, and only that id space switches.
+     * Those later entries were previously dropped as duplicates, so no stored row or user content
+     * exists under the new key. A clash in the space the entry is not imported under is ignored:
+     * a live channel must keep its id when only its movie-form id clashes. Not thread-safe;
+     * create one per import attempt.
+     *
+     * Use [peek] to read the ids (for the override lookup) before the entry is classified, then
+     * [claim] once the entry is actually imported. The map stores a 64-bit hash of the strict URL
+     * key instead of the string, so it stays small on very large playlists.
      */
     class CollisionResolver(private val providerId: Long) {
-        private val liveSeen = HashMap<Long, String>()
-        private val movieSeen = HashMap<Long, String>()
+        private val liveSeen = HashMap<Long, Long>()
+        private val movieSeen = HashMap<Long, Long>()
 
-        fun resolve(entry: M3uParser.M3uEntry): EntryIds {
-            val strictUrl = urlKey(entry.url, stripShapes = false) ?: entry.url.trim()
-            var ids = idsOf(entry, stripShapes = true)
-            val collides = liveSeen[ids.sourceStableId]?.let { it != strictUrl } == true ||
-                movieSeen[ids.movieStableId]?.let { it != strictUrl } == true
-            if (collides) ids = idsOf(entry, stripShapes = false)
-            liveSeen.putIfAbsent(ids.sourceStableId, strictUrl)
-            movieSeen.putIfAbsent(ids.movieStableId, strictUrl)
+        /** Ids of [entry] given what was claimed so far; records nothing. */
+        fun peek(entry: M3uParser.M3uEntry): EntryIds {
+            val strictHash = strictHash(entry)
+            val liveId = stableLongId(providerId, entry)
+            val movieId = movieStableLongId(providerId, entry)
+            val liveStrict = liveSeen[liveId]?.let { it != strictHash } == true
+            val movieStrict = movieSeen[movieId]?.let { it != strictHash } == true
+            return EntryIds(
+                sourceKey = fromEntry(providerId, entry, stripShapes = !liveStrict),
+                sourceStableId = if (liveStrict) stableLongId(providerId, entry, stripShapes = false) else liveId,
+                movieSourceKey = movieSourceKey(providerId, entry, stripShapes = !movieStrict),
+                movieStableId = if (movieStrict) movieStableLongId(providerId, entry, stripShapes = false) else movieId
+            )
+        }
+
+        /** Records that [entry] is imported as a live channel ([asMovie] false) or a movie. */
+        fun claim(entry: M3uParser.M3uEntry, asMovie: Boolean): EntryIds {
+            val ids = peek(entry)
+            val strictHash = strictHash(entry)
+            if (asMovie) movieSeen.putIfAbsent(ids.movieStableId, strictHash)
+            else liveSeen.putIfAbsent(ids.sourceStableId, strictHash)
             return ids
         }
 
-        private fun idsOf(entry: M3uParser.M3uEntry, stripShapes: Boolean): EntryIds {
-            val hasExternalId = !(entry.identityExternalId).isNullOrBlank()
-            val sourceKey = fromEntry(providerId, entry, stripShapes)
-            val sourceStableId = stableLongId(providerId, entry, stripShapes)
-            return EntryIds(
-                sourceKey = sourceKey,
-                sourceStableId = sourceStableId,
-                movieSourceKey = if (hasExternalId) movieSourceKey(providerId, entry, stripShapes) else sourceKey,
-                movieStableId = if (hasExternalId) movieStableLongId(providerId, entry, stripShapes) else sourceStableId
-            )
+        private fun strictHash(entry: M3uParser.M3uEntry): Long {
+            val strictUrl = urlKey(entry.url, stripShapes = false) ?: entry.url.trim()
+            // FNV-1a, 64 bit.
+            var hash = -0x340d631b7bdddcdbL
+            for (ch in strictUrl) {
+                hash = (hash xor ch.code.toLong()) * 0x100000001b3L
+            }
+            return hash
         }
     }
 

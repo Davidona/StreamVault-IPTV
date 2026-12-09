@@ -42,7 +42,14 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
         }
 
         val startResult = playerCastCoordinator.startCasting(request)
-        if (requested != castContentIdentity()) return@launchLoad
+        if (requested != castContentIdentity()) {
+            // The receiver already took the old media: keep tracking the session so its load
+            // events still set castingFromThisPlayer and the cast state is not lost.
+            if (shouldTrackCastAfterContentChange(startResult)) {
+                castPlaybackReportMode = CastPlaybackReportMode.SUCCESS_AND_FAILURE
+            }
+            return@launchLoad
+        }
         when (startResult) {
             CastStartResult.STARTED -> {
                 castPlaybackReportMode = CastPlaybackReportMode.SUCCESS_AND_FAILURE
@@ -75,6 +82,10 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
         }
     }
 }
+
+/** True when a cast start already reached the receiver (or is waiting on a route), so it must stay tracked. */
+internal fun shouldTrackCastAfterContentChange(result: CastStartResult): Boolean =
+    result == CastStartResult.STARTED || result == CastStartResult.ROUTE_SELECTION_REQUIRED
 
 /** Identifies what is being cast, to detect a zap or content switch during a suspended load. */
 private fun PlayerViewModel.castContentIdentity(): CastContentIdentity = CastContentIdentity(

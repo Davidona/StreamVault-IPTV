@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Inne nagranie nakłada się na to.</string>
     <string name="recording_failure_provider_limit">Osiągnięto limit połączeń dostawcy.</string>
     <string name="recording_failure_unknown">Nagrywanie zatrzymało się z powodu nieoczekiwanego błędu.</string>
+    <string name="recording_failure_background_start">Android zablokował uruchomienie tego nagrania w tle. Zezwól StreamVault na dokładne alarmy w ustawieniach systemu.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Trwające nagrania: %1$d</string>
     <string name="recording_service_starting">Uruchamianie usługi nagrywania</string>

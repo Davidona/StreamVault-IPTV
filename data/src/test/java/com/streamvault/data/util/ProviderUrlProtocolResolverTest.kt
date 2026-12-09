@@ -29,14 +29,22 @@ class ProviderUrlProtocolResolverTest {
     }
 
     @Test
-    fun `httpsProbeAccepts only accepts 2xx responses`() {
+    fun `httpsProbeAccepts accepts 2xx and 3xx but not client or server errors`() {
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(200)).isTrue()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(204)).isTrue()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(299)).isTrue()
-        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(301)).isFalse()
-        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(302)).isFalse()
+        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(301)).isTrue()
+        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(302)).isTrue()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(401)).isFalse()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(404)).isFalse()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(500)).isFalse()
+    }
+
+    @Test
+    fun `httpsProbeAccepts rejects a redirect back to plain http`() {
+        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(302, "web/")).isTrue()
+        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(301, "https://host/web/")).isTrue()
+        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(301, "http://host/")).isFalse()
+        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(302, " HTTP://host:8080/")).isFalse()
     }
 }

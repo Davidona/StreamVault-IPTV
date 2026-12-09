@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">O altă înregistrare se suprapune cu aceasta.</string>
     <string name="recording_failure_provider_limit">S-a atins limita de conexiuni a furnizorului.</string>
     <string name="recording_failure_unknown">Înregistrarea s-a oprit din cauza unei erori neașteptate.</string>
+    <string name="recording_failure_background_start">Android a blocat pornirea acestei înregistrări în fundal. Permiteți alarmele exacte pentru StreamVault în setările sistemului.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Înregistrări în curs: %1$d</string>
     <string name="recording_service_starting">Se pornește serviciul de înregistrare</string>

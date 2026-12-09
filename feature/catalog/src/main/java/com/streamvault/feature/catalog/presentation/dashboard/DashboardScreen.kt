@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,8 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.streamvault.feature.catalog.R
+import com.streamvault.feature.catalog.presentation.vod.ProtectedVodPinDialog
+import kotlinx.coroutines.launch
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
@@ -96,6 +99,12 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
 
+private data class PendingProtectedChannel(
+    val channel: Channel,
+    val isFavorite: Boolean,
+    val combinedProfileId: Long?
+)
+
 @Composable
 fun DashboardScreen(
     onDestinationRequested: (AppDestination) -> Unit,
@@ -117,6 +126,46 @@ fun DashboardScreen(
     val provider = uiState.provider
     val snackbarHostState = remember { SnackbarHostState() }
     var showHomeCustomizationDialog by remember { mutableStateOf(false) }
+    val pinScope = rememberCoroutineScope()
+    var pendingProtectedChannel by remember { mutableStateOf<PendingProtectedChannel?>(null) }
+    var pinError by remember { mutableStateOf<String?>(null) }
+    val requestChannelPlay: (Channel, Boolean) -> Unit = { channel, isFavorite ->
+        val profileId = uiState.currentCombinedProfileId
+        pinScope.launch {
+            if (viewModel.channelRequiresPin(channel)) {
+                pinError = null
+                pendingProtectedChannel = PendingProtectedChannel(channel, isFavorite, profileId)
+            } else if (isFavorite) {
+                onFavoriteChannelClick(channel, profileId)
+            } else {
+                onRecentChannelClick(channel, profileId)
+            }
+        }
+    }
+    ProtectedVodPinDialog(
+        visible = pendingProtectedChannel != null,
+        error = pinError,
+        incorrectPinMessage = stringResource(R.string.movies_incorrect_pin),
+        onDismissRequest = {
+            pendingProtectedChannel = null
+            pinError = null
+        },
+        onVerified = {
+            val pending = pendingProtectedChannel
+            pendingProtectedChannel = null
+            pinError = null
+            if (pending != null) {
+                if (pending.isFavorite) {
+                    onFavoriteChannelClick(pending.channel, pending.combinedProfileId)
+                } else {
+                    onRecentChannelClick(pending.channel, pending.combinedProfileId)
+                }
+            }
+        },
+        onErrorChange = { pinError = it },
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
+    )
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { message ->
@@ -221,7 +270,7 @@ fun DashboardScreen(
                         channels = uiState.favoriteChannels,
                         onSeeAll = { onDestinationRequested(AppDestination.LiveTv(com.streamvault.domain.model.VirtualCategoryIds.FAVORITES)) },
                         onChannelClick = { channel ->
-                            onFavoriteChannelClick(channel, uiState.currentCombinedProfileId)
+                            requestChannelPlay(channel, true)
                         }
                     )
 
@@ -236,7 +285,7 @@ fun DashboardScreen(
                             nowMs = nowMs,
                             isRecording = channel.id in recordingChannelIds,
                             isScheduledRecording = channel.id in scheduledChannelIds,
-                            onClick = { onRecentChannelClick(channel, uiState.currentCombinedProfileId) }
+                            onClick = { requestChannelPlay(channel, false) }
                         )
                     }
 

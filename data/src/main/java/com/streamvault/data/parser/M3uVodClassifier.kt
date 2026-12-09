@@ -35,6 +35,76 @@ internal data class M3uVodClassification(
 }
 
 /**
+ * Xtream accounts seen in one playlist import: `host[:port]` with the `<user>/<pass>` of its
+ * `/live/` or `/movie/` entries (and of a `get.php?username=&password=` playlist source). A
+ * `/series/<a>/<b>/<n>.ext` URL is an Xtream episode only when `<a>/<b>` is such an account, so a
+ * plain file path like `http://nas/series/Friends/S01/01.mkv` is not mistaken for one. Not
+ * thread-safe; create one per import attempt.
+ */
+internal class M3uXtreamAccounts(sourceUrl: String? = null) {
+    private val accounts = HashSet<String>()
+
+    init {
+        sourceUrl?.let(::observeSource)
+    }
+
+    fun observe(url: String) {
+        val parsed = runCatching { URI(url) }.getOrNull() ?: return
+        val segments = pathSegments(parsed)
+        // Xtream's plain live form is /<user>/<pass>/<streamId>[.ts|.m3u8] with no "live" segment.
+        if (segments.size == 3 && isBareLiveStream(segments[2])) {
+            add(parsed, segments[0], segments[1])
+            return
+        }
+        if (segments.size < 4) return
+        val kindIndex = segments.size - 4
+        if (segments[kindIndex] != "live" && segments[kindIndex] != "movie") return
+        add(parsed, segments[kindIndex + 1], segments[kindIndex + 2])
+    }
+
+    fun isKnownSeriesAccount(url: String): Boolean {
+        val parsed = runCatching { URI(url) }.getOrNull() ?: return false
+        val segments = pathSegments(parsed)
+        if (segments.size < 4) return false
+        return key(parsed, segments[segments.size - 3], segments[segments.size - 2]) in accounts
+    }
+
+    private fun observeSource(sourceUrl: String) {
+        val parsed = runCatching { URI(sourceUrl.trim()) }.getOrNull() ?: return
+        val query = parsed.rawQuery ?: return
+        val params = query.split('&').associate {
+            it.substringBefore('=').lowercase(Locale.ROOT) to it.substringAfter('=', "")
+        }
+        val user = params["username"]?.takeIf { it.isNotEmpty() } ?: return
+        val pass = params["password"]?.takeIf { it.isNotEmpty() } ?: return
+        add(parsed, decode(user), decode(pass))
+    }
+
+    private fun add(uri: URI, user: String, pass: String) {
+        accounts += key(uri, user, pass)
+    }
+
+    private fun key(uri: URI, user: String, pass: String): String =
+        "${uri.host?.lowercase(Locale.ROOT).orEmpty()}:${uri.port}|${user.lowercase(Locale.ROOT)}|${pass.lowercase(Locale.ROOT)}"
+
+    private fun isBareLiveStream(lastSegment: String): Boolean {
+        val base = lastSegment.substringBefore('.')
+        val extension = lastSegment.substringAfter('.', "")
+        return base.isNotEmpty() && base.all(Char::isDigit) && extension in BARE_LIVE_EXTENSIONS
+    }
+
+    private fun pathSegments(uri: URI): List<String> =
+        uri.path.orEmpty().lowercase(Locale.ROOT).split('/').filter(String::isNotBlank)
+
+    private fun decode(value: String): String =
+        runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
+
+    private companion object {
+        val BARE_LIVE_EXTENSIONS = setOf("", "ts", "m3u8")
+    }
+}
+
+/**
  * Configurable rules for providers whose naming differs from the defaults. Keywords are matched
  * as words for whitespace-delimited languages and as phrases for languages without spaces.
  */
@@ -68,7 +138,8 @@ internal class M3uVodClassifier(
 ) {
     fun classify(
         entry: M3uParser.M3uEntry,
-        override: M3uMediaKind? = null
+        override: M3uMediaKind? = null,
+        xtreamAccounts: M3uXtreamAccounts? = null
     ): M3uVodClassification {
         override?.let {
             return M3uVodClassification(it, M3uVodEvidence.EXPLICIT_OVERRIDE, 1.0f)
@@ -78,7 +149,9 @@ internal class M3uVodClassifier(
         val segments = path.split('/').filter(String::isNotBlank)
         val extension = segments.lastOrNull()?.substringAfterLast('.', missingDelimiterValue = "")
 
-        if (isXtreamSeriesEpisodePath(segments)) {
+        if (isXtreamSeriesEpisodePath(segments) &&
+            (xtreamAccounts == null || xtreamAccounts.isKnownSeriesAccount(entry.url))
+        ) {
             return M3uVodClassification(M3uMediaKind.VOD, M3uVodEvidence.XTREAM_SERIES_EPISODE, 1.0f)
         }
         if (extension in rules.vodExtensions) {

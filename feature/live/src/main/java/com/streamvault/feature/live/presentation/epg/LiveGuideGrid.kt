@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -41,6 +42,9 @@ fun liveGuideInitialFocusIndex(
         ?.takeIf { it >= 0 }
         ?: 0
 }
+
+/** How many times the grid asks for the page holding a restored-focus channel before giving up. */
+private const val MAX_CHANNEL_WINDOW_REQUESTS = 3
 
 @Composable
 fun LiveGuideGrid(
@@ -88,7 +92,7 @@ fun LiveGuideGrid(
     }
     val requestedChannelId = remember { initialFocusedChannelId }
     var initialFocusApplied by remember { mutableStateOf(false) }
-    var channelWindowRequested by remember { mutableStateOf(false) }
+    var channelWindowRequests by remember { mutableIntStateOf(0) }
     val initialFocusIndex = liveGuideInitialFocusIndex(channels, requestedChannelId)
     val resolvedInitialChannelId = channels.getOrNull(initialFocusIndex)?.id
     val initialFocusRequester = remember { FocusRequester() }
@@ -96,12 +100,13 @@ fun LiveGuideGrid(
 
     LaunchedEffect(channels, loadedChannelCount, hasMoreChannels, isLoadingMoreChannels, focusReady, initialFocusApplied) {
         if (initialFocusApplied || !focusReady || isLoadingMoreChannels || channels.isEmpty()) return@LaunchedEffect
-        if (requestedChannelId != null && !channelWindowRequested &&
+        if (requestedChannelId != null && channelWindowRequests < MAX_CHANNEL_WINDOW_REQUESTS &&
             channels.none { it.id == requestedChannelId } && hasMoreChannels
         ) {
-            // Ask once for the page holding the target. If it is not loadable (not in this
+            // Ask for the page holding the target; a republish can discard the first answer, so ask
+            // again (a few times) when loading ends without it. If it is not loadable (not in this
             // category, filtered out, search active) fall through and focus the first row.
-            channelWindowRequested = true
+            channelWindowRequests++
             if (onRequestChannelWindow(requestedChannelId)) return@LaunchedEffect
         }
         verticalListState.scrollToItem((initialFocusIndex - 2).coerceAtLeast(0))

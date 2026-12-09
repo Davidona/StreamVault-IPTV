@@ -104,6 +104,24 @@ class TraktSettingsViewModelTest {
         } finally { Dispatchers.resetMain() }
     }
 
+    @Test fun `two quick toggles flip the stored value twice`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val preferences = FeaturePreferences(initialScrobbling = true, initialHistory = true)
+            val viewModel = TraktSettingsViewModel(Account(), historySync, preferences, favoriteImporter)
+            advanceUntilIdle()
+            viewModel.toggleScrobbling()
+            viewModel.toggleScrobbling()
+            viewModel.toggleHistorySync()
+            viewModel.toggleHistorySync()
+            viewModel.toggleHistorySync()
+            advanceUntilIdle()
+            assertEquals(true, viewModel.scrobblingEnabled.value)
+            assertEquals(false, viewModel.historySyncEnabled.value)
+            assertEquals(5, preferences.writes)
+        } finally { Dispatchers.resetMain() }
+    }
+
     private class Account : TraktAccount {
         override val state = MutableStateFlow(TraktAccountState(configured = true))
         var cancellations = 0

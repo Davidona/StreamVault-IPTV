@@ -504,8 +504,9 @@ internal data class LiveGuideRowCell(
 
 /**
  * Prepares a row's programmes for layout: drops programmes with stop <= start or no overlap with
- * [windowStart, windowEnd), dedupes by (startTime, title), orders by start and clips each programme's
- * visible start to the previous visible end so cells never stack. Programmes with nothing left are dropped.
+ * [windowStart, windowEnd), dedupes by (startTime, title), orders by start and clips an overlapped earlier
+ * programme's visible end to the next programme's start so cells never stack and later programmes stay
+ * visible. Programmes with nothing left are dropped.
  */
 internal fun prepareLiveGuideRowCells(
     programs: List<Program>,
@@ -513,17 +514,25 @@ internal fun prepareLiveGuideRowCells(
     windowEnd: Long
 ): List<LiveGuideRowCell> {
     val result = ArrayList<LiveGuideRowCell>(programs.size)
-    var previousEnd = windowStart
     programs.asSequence()
         .filter { it.endTime > it.startTime && it.endTime > windowStart && it.startTime < windowEnd }
         .distinctBy { it.startTime to it.title }
         .sortedBy { it.startTime }
         .forEach { program ->
-            val visibleStart = max(program.startTime, previousEnd)
+            var visibleStart = max(program.startTime, windowStart)
             val visibleEnd = minOf(program.endTime, windowEnd)
+            val previous = result.lastOrNull()
+            if (previous != null && visibleStart < previous.visibleEnd) {
+                if (visibleStart > previous.visibleStart) {
+                    // A later programme keeps its own start; the longer earlier one gives way, so a
+                    // "live coverage" block cannot hide the schedule behind it.
+                    result[result.lastIndex] = previous.copy(visibleEnd = visibleStart)
+                } else {
+                    visibleStart = previous.visibleEnd
+                }
+            }
             if (visibleEnd > visibleStart) {
                 result.add(LiveGuideRowCell(program, visibleStart, visibleEnd))
-                previousEnd = visibleEnd
             }
         }
     return result

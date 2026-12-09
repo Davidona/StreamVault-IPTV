@@ -249,6 +249,16 @@ class ProviderSetupInputValidatorImplTest {
         assertThat(data.password).isEqualTo("p@1")
     }
 
+    @Test
+    fun `validateXtream splits pasted player_api php link into server username and password`() {
+        val data = splitGetPhp("http://myiptv.example:8080/panel/player_api.php?username=u1&password=p%401")
+        assertThat(data.serverUrl).isEqualTo("http://myiptv.example:8080/panel")
+        assertThat(data.username).isEqualTo("u1")
+        assertThat(data.password).isEqualTo("p@1")
+        assertThat(splitGetPhp("myiptv.example/player_api.php?username=u&password=p&action=get_live_streams").serverUrl)
+            .isEqualTo("http://myiptv.example")
+    }
+
     private fun splitGetPhp(link: String): ValidatedXtreamProviderInput {
         val result = validator.validateXtream(
             serverUrl = link,

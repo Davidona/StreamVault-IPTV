@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">Rakaman lain bertindih dengan rakaman ini.</string>
     <string name="recording_failure_provider_limit">Had sambungan pembekal telah dicapai.</string>
     <string name="recording_failure_unknown">Rakaman berhenti kerana ralat yang tidak dijangka.</string>
+    <string name="recording_failure_background_start">Android menyekat rakaman ini daripada bermula di latar belakang. Benarkan penggera tepat untuk StreamVault dalam tetapan sistem.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Rakaman sedang berjalan: %1$d</string>
     <string name="recording_service_starting">Memulakan perkhidmatan rakaman</string>

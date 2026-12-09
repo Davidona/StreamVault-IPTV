@@ -12,6 +12,7 @@
     <string name="recording_failure_conflict">En annan inspelning överlappar den här.</string>
     <string name="recording_failure_provider_limit">Leverantörens anslutningsgräns har nåtts.</string>
     <string name="recording_failure_unknown">Inspelningen stoppades på grund av ett oväntat fel.</string>
+    <string name="recording_failure_background_start">Android blockerade att den här inspelningen startade i bakgrunden. Tillåt exakta alarm för StreamVault i systeminställningarna.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Pågående inspelningar: %1$d</string>
     <string name="recording_service_starting">Startar inspelningstjänsten</string>

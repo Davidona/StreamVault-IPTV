@@ -14,6 +14,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -24,6 +25,10 @@ import java.util.concurrent.TimeUnit
 internal const val TV_LOGO_MAX_BYTES = 512 * 1024
 internal const val TV_LOGO_MAX_PER_RUN = 300
 private const val TV_LOGO_CONCURRENCY = 4
+/** Logos downloaded between two saves of the record, so an interrupted run keeps its progress. */
+private const val TV_LOGO_SAVE_EVERY = 20
+/** Overall budget of one logo run; the remaining logos are picked up by the next sync. */
+internal const val TV_LOGO_DEADLINE_MS = 90_000L
 private const val TV_LOGO_RECORD_FILE = "tv_input_logos.tsv"
 private const val TAG = "TvInputLogos"
 private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
@@ -110,14 +115,21 @@ internal fun tvLogoUrlHash(url: String): String =
 /** Pending logo for one exported channel. */
 internal data class TvLogoRequest(val channelKey: String, val url: String, val urlHash: String)
 
+/** Where a [TvLogoRun] downloads logos to and persists its record. */
+internal interface TvLogoSink {
+    suspend fun exportLogo(url: String, channelRowId: Long): Boolean
+    suspend fun saveRecord(record: TvLogoRecord)
+}
+
 /**
  * Collects, during the channel pass, which logos need exporting (new rows, or the logo URL changed
  * since the last export), then downloads and writes them once the TvProvider row ids are known.
  */
 internal class TvLogoRun(
-    private val publisher: TvInputLogoPublisher,
+    private val publisher: TvLogoSink,
     private val record: TvLogoRecord,
-    private val now: Long = System.currentTimeMillis()
+    private val now: Long = System.currentTimeMillis(),
+    private val log: (String) -> Unit = { Log.i(TAG, it) }
 ) {
     private val today = now / MILLIS_PER_DAY
     private val seen = HashSet<String>()
@@ -133,35 +145,49 @@ internal class TvLogoRun(
         }
     }
 
-    /** Never throws except for cancellation: a logo problem must not fail the export. */
-    suspend fun publish(rowIdsByKey: Map<String, Long>) {
+    /**
+     * Never throws except for cancellation: a logo problem must not fail the export. Downloads in
+     * small batches, saves the record after each one and stops at [deadlineMs], so a dead logo
+     * host costs a bounded amount of time and finished logos are not downloaded again.
+     */
+    suspend fun publish(rowIdsByKey: Map<String, Long>, deadlineMs: Long = TV_LOGO_DEADLINE_MS) {
         try {
             record.retainOnly(seen)
             val batch = pending.filter { it.channelKey in rowIdsByKey }.take(TV_LOGO_MAX_PER_RUN)
             val gate = Semaphore(TV_LOGO_CONCURRENCY)
             var ok = 0
             var failed = 0
-            coroutineScope {
-                batch.map { request ->
-                    async(Dispatchers.IO) {
-                        gate.withPermit {
-                            val rowId = rowIdsByKey.getValue(request.channelKey)
-                            publisher.exportLogo(request.url, rowId)
+            val finished = withTimeoutOrNull(deadlineMs) {
+                batch.chunked(TV_LOGO_SAVE_EVERY).forEach { chunk ->
+                    coroutineScope {
+                        chunk.map { request ->
+                            async(Dispatchers.IO) {
+                                gate.withPermit {
+                                    val rowId = rowIdsByKey.getValue(request.channelKey)
+                                    publisher.exportLogo(request.url, rowId)
+                                }
+                            }
+                        }.awaitAll().forEachIndexed { index, success ->
+                            val request = chunk[index]
+                            if (success) {
+                                ok++
+                                record.recordSuccess(request.channelKey, request.urlHash)
+                            } else {
+                                failed++
+                                record.recordFailure(request.channelKey, request.urlHash, today)
+                            }
                         }
                     }
-                }.awaitAll().forEachIndexed { index, success ->
-                    val request = batch[index]
-                    if (success) {
-                        ok++
-                        record.recordSuccess(request.channelKey, request.urlHash)
-                    } else {
-                        failed++
-                        record.recordFailure(request.channelKey, request.urlHash, today)
-                    }
+                    publisher.saveRecord(record)
                 }
-            }
+                true
+            } != null
+            // Also persists the pruned record when nothing was downloaded.
             publisher.saveRecord(record)
-            Log.i(TAG, "TV input logos exported=$ok failed=$failed deferred=${pending.size - batch.size}")
+            log(
+                "TV input logos exported=$ok failed=$failed deferred=${pending.size - ok - failed} " +
+                    "deadlineHit=${!finished}"
+            )
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -174,7 +200,7 @@ internal class TvLogoRun(
 internal class TvInputLogoPublisher(
     private val context: Context,
     okHttpClient: OkHttpClient
-) {
+) : TvLogoSink {
     private val client: OkHttpClient = okHttpClient.newBuilder()
         .cache(null)
         .connectTimeout(8, TimeUnit.SECONDS)
@@ -194,7 +220,7 @@ internal class TvInputLogoPublisher(
         }
     }
 
-    suspend fun saveRecord(record: TvLogoRecord) = withContext(Dispatchers.IO) {
+    override suspend fun saveRecord(record: TvLogoRecord): Unit = withContext(Dispatchers.IO) {
         try {
             val target = recordFile
             val temp = File(target.parentFile, "$TV_LOGO_RECORD_FILE.tmp")
@@ -209,7 +235,7 @@ internal class TvInputLogoPublisher(
     }
 
     /** True when the logo was downloaded and written. Never throws except for cancellation. */
-    suspend fun exportLogo(url: String, channelRowId: Long): Boolean {
+    override suspend fun exportLogo(url: String, channelRowId: Long): Boolean {
         return try {
             val bytes = runInterruptible { download(url) } ?: return false
             runInterruptible {

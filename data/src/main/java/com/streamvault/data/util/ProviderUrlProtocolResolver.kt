@@ -19,15 +19,23 @@ object ProviderUrlProtocolResolver {
                 connection.instanceFollowRedirects = false
                 connection.connect()
                 val responseCode = connection.responseCode
+                val location = connection.getHeaderField("Location")
                 connection.disconnect()
-                if (httpsProbeAccepts(responseCode)) httpsUrl else "http://$url"
+                if (httpsProbeAccepts(responseCode, location)) httpsUrl else "http://$url"
             } catch (_: Exception) {
                 "http://$url"
             }
         }
     }
 
-    internal fun httpsProbeAccepts(responseCode: Int): Boolean = responseCode in 200..299
+    // A completed HTTPS exchange proves HTTPS is reachable. Jellyfin and reverse proxies answer "/"
+    // with a 302 to the web UI, so redirects count (they are never followed by the probe), except a
+    // redirect that sends the client back to plain http://, which says the server wants HTTP.
+    internal fun httpsProbeAccepts(responseCode: Int, location: String? = null): Boolean = when (responseCode) {
+        in 200..299 -> true
+        in 300..399 -> location?.trim()?.startsWith("http://", ignoreCase = true) != true
+        else -> false
+    }
 
     private val URL_SCHEME_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
 }

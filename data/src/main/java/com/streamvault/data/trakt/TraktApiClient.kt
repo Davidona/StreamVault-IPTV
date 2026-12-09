@@ -565,6 +565,11 @@ class TraktApiClient(
           }
           if (writeDelay > 0) delay(writeDelay)
           requestMutex.withLock {
+            // A request queued behind one that just got a 429 must honour the cooldown it set.
+            val cooldownNow = System.currentTimeMillis()
+            if (cooldownNow < nextRequestAt) {
+                throw TraktApiException(429, retryAfterSeconds = (nextRequestAt - cooldownNow + 999) / 1000)
+            }
             val builder = Request.Builder().url(baseUrl.resolve(path)!!)
                 .header("trakt-api-key", config.clientId).header("trakt-api-version", "2")
                 .header("Accept", "application/json")
