@@ -34,6 +34,16 @@ class PlayerZapStepGuardTest {
     }
 
     @Test
+    fun `a cast that reached the receiver stays tracked after the content changed`() {
+        assertThat(shouldTrackCastAfterContentChange(com.streamvault.feature.playback.cast.CastStartResult.STARTED)).isTrue()
+        assertThat(
+            shouldTrackCastAfterContentChange(com.streamvault.feature.playback.cast.CastStartResult.ROUTE_SELECTION_REQUIRED)
+        ).isTrue()
+        assertThat(shouldTrackCastAfterContentChange(com.streamvault.feature.playback.cast.CastStartResult.UNAVAILABLE)).isFalse()
+        assertThat(shouldTrackCastAfterContentChange(com.streamvault.feature.playback.cast.CastStartResult.UNSUPPORTED)).isFalse()
+    }
+
+    @Test
     fun `stepping back from the pending target lands on the playing channel as a no-op`() {
         val back = nextUnlockedChannelIndex(1, 4, -1) { false }
         assertThat(isNoOpLiveStep(back, currentIndex = 0)).isTrue()

@@ -26,10 +26,16 @@ private const val RECORD_AFTER_SWITCH_READY_TIMEOUT_MS = 15_000L
  */
 internal fun PlayerViewModel.deferZapForConnectionCheck(target: Channel, commit: () -> Unit): Boolean {
     if (zapGateBypass) return false
-    if (currentContentType != ContentType.LIVE || isCatchUpPlayback()) return false
-    val playing = currentChannelFlow.value ?: return false
-    if (playing.id == target.id) return false
-    if (!recordingMayConflict(target)) return false
+    // A zap that proceeds right now supersedes an earlier zap still waiting on its check;
+    // otherwise that check would finish later and tune to a channel the viewer already passed.
+    val playing = currentChannelFlow.value
+    if (
+        currentContentType != ContentType.LIVE || isCatchUpPlayback() ||
+        playing == null || playing.id == target.id || !recordingMayConflict(target)
+    ) {
+        clearPendingZapConnectionCheck(cancelJob = true)
+        return false
+    }
 
     val targetProviderId = zappedChannelProviderId(currentProviderId, target)
     val playingProviderId = currentProviderId
@@ -102,7 +108,13 @@ internal fun PlayerViewModel.deferAutoRevertForConnectionCheck(target: Channel, 
         if (prompt == null) {
             commitSwitchBypassingGate(commit)
         } else {
-            showPlayerNotice(message = appContext.getString(R.string.player_auto_revert_blocked_recording))
+            // The caller already announced a return to the last channel; this refusal replaces it,
+            // so it must keep the error actions (Retry, Last channel) instead of leaving a dead end.
+            showPlayerNotice(
+                message = appContext.getString(R.string.player_auto_revert_blocked_recording),
+                recoveryType = PlayerRecoveryType.UNKNOWN,
+                actions = buildRecoveryActions(PlayerRecoveryType.UNKNOWN)
+            )
         }
     }
     zapConnectionCheckJob = job

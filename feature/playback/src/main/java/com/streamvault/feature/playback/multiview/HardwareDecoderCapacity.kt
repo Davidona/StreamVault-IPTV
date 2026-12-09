@@ -18,13 +18,14 @@ interface HardwareDecoderCapacity {
 }
 
 /**
- * Per codec, the best hardware decoder's instance limit; across codecs, the smallest of those.
- * An empty list means no hardware decoder for that codec, so it is ignored. Null when nothing is known.
+ * Tile capacity from the hardware instance limits of each codec. The tiles' codecs are not known
+ * when slots are planned, and live IPTV is overwhelmingly H.264, so the AVC decoder's best limit
+ * sets the cap; a scarce HEVC decoder (for example 8 AVC but 1 HEVC instance) must not shrink
+ * four H.264 tiles to one. Without a hardware AVC decoder the HEVC limit is used. An empty list
+ * means no hardware decoder for that codec. Null when nothing is known.
  */
-internal fun conservativeDecoderCapacity(vararg perCodecHardwareInstanceLimits: List<Int>): Int? =
-    perCodecHardwareInstanceLimits
-        .mapNotNull { limits -> limits.maxOrNull() }
-        .minOrNull()
+internal fun decoderCapacityForCodecs(avcHardwareInstanceLimits: List<Int>, hevcHardwareInstanceLimits: List<Int>): Int? =
+    (avcHardwareInstanceLimits.maxOrNull() ?: hevcHardwareInstanceLimits.maxOrNull())
         ?.coerceAtLeast(1)
 
 /** Pre-API-29 heuristic: the platform's software codecs use these name prefixes. */
@@ -41,7 +42,7 @@ class MediaCodecHardwareDecoderCapacity @Inject constructor() : HardwareDecoderC
 
     private fun query(): Int = try {
         val infos = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder }
-        conservativeDecoderCapacity(
+        decoderCapacityForCodecs(
             hardwareLimits(infos, MediaFormat.MIMETYPE_VIDEO_AVC),
             hardwareLimits(infos, MediaFormat.MIMETYPE_VIDEO_HEVC)
         ) ?: UNKNOWN_CAPACITY

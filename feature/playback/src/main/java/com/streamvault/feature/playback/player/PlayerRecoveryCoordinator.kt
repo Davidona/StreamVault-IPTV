@@ -27,6 +27,13 @@ class PlayerRecoveryCoordinator @Inject constructor() {
         // attempted and failed URLs until an explicit root playback change clears them.
     }
 
+    /**
+     * True while the engine runs on the software decoder override of a decoder-error retry. Unlike
+     * [retriedWithSoftwareDecoder] it survives [beginSession] (alternate streams, variants and Retry
+     * start new sessions) so the override can still be undone before the next channel.
+     */
+    internal var softwareDecoderOverrideActive: Boolean = false
+
     internal fun resetPreparationAttempts() {
         softwareDecoderRetryUsed = false
         avcMovieVariantRetryUsed = false

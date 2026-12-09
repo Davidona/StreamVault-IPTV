@@ -400,6 +400,13 @@ class PlayerViewModel @Inject constructor(
             playerPlaybackContextCoordinator.pendingCatchUpUrls = value
         }
     internal var livePlaybackReadyForCurrentSession: Boolean = false
+
+    /**
+     * True once the live channel reached READY since the last zap or fresh channel open. Unlike
+     * [livePlaybackReadyForCurrentSession] it survives the new sessions that alternate streams,
+     * variant switches and Retry start, so recovery can tell "just zapped" from "played for a while".
+     */
+    internal var livePlaybackReadySinceLastZap: Boolean = false
     internal var terminalPlaybackCleanupStarted: Boolean = false
     internal var channelNumberingMode: ChannelNumberingMode = ChannelNumberingMode.GROUP
         set(value) {
@@ -741,6 +748,7 @@ class PlayerViewModel @Inject constructor(
                     dismissRecoveredNoticeIfPresent()
                     if (currentContentType == ContentType.LIVE && !isCatchUpPlayback()) {
                         livePlaybackReadyForCurrentSession = true
+                        livePlaybackReadySinceLastZap = true
                         reportLiveUsage()
                         recordActiveLivePlayback()
                         currentChannelFlow.value?.sanitizedForPlayer()?.let { channel ->
@@ -1011,7 +1019,7 @@ class PlayerViewModel @Inject constructor(
                     val (audioMode, videoMode) = modes
                     preferredAudioDecoderMode = audioMode
                     preferredVideoDecoderMode = videoMode
-                    if (!playerRecoveryCoordinator.retriedWithSoftwareDecoder) {
+                    if (!playerRecoveryCoordinator.softwareDecoderOverrideActive) {
                         engine.setDecoderModes(audioMode = audioMode, videoMode = videoMode)
                         if (engine === playerEngine) {
                             updateDecoderModes(audioMode = audioMode, videoMode = videoMode)
@@ -1156,7 +1164,7 @@ class PlayerViewModel @Inject constructor(
                 channel = currentChannelFlow.value?.sanitizedForPlayer(),
                 isCatchUp = isCatchUpPlayback(),
                 currentProgramHasArchive = currentProgram.value?.hasArchive == true,
-                livePlaybackReady = livePlaybackReadyForCurrentSession,
+                livePlaybackReady = livePlaybackReadySinceLastZap,
                 requestedAudioDecoderMode = preferredAudioDecoderMode,
                 requestedVideoDecoderMode = preferredVideoDecoderMode
             ),
@@ -1252,13 +1260,14 @@ class PlayerViewModel @Inject constructor(
 
     /** Undoes a per-stream software decoder fallback; must run before [beginPlaybackSession]. */
     internal fun restorePreferredDecoderModesAfterSoftwareFallback() {
-        restorePreferredDecoderModesAfterSoftwareFallback(
-            softwareFallbackActive = playerRecoveryCoordinator.retriedWithSoftwareDecoder,
+        val restored = restorePreferredDecoderModesAfterSoftwareFallback(
+            softwareFallbackActive = playerRecoveryCoordinator.softwareDecoderOverrideActive,
             preferredAudioMode = preferredAudioDecoderMode,
             preferredVideoMode = preferredVideoDecoderMode,
             setEngineModes = { audio, video -> playerEngine.setDecoderModes(audioMode = audio, videoMode = video) },
             updateDiagnostics = { audio, video -> updateDecoderModes(audioMode = audio, videoMode = video) }
         )
+        if (restored) playerRecoveryCoordinator.softwareDecoderOverrideActive = false
     }
 
     internal fun beginPlaybackSession(): Long {
@@ -1823,6 +1832,9 @@ class PlayerViewModel @Inject constructor(
         currentStremioMediaRequestHeaders = stremioMediaRequestHeaders
         // Another item starts: the previous one's Now/Next must not show while the guide loads.
         if (internalChannelId != currentContentId) clearEpgState()
+        // A fresh root open of an item is a new "just zapped" window; recovery sessions are not.
+        livePlaybackReadySinceLastZap = false
+        restorePreferredDecoderModesAfterSoftwareFallback()
         val requestVersion = beginPlaybackSession()
         val shouldReloadPlaylist = applyPrepareSessionState(
             streamUrl = streamUrl,
