@@ -2,6 +2,10 @@
 
 package com.streamvault.feature.live.sports
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
+import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import com.streamvault.core.ui.layout.isPortraitLayout
@@ -28,9 +32,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,6 +87,10 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
+import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.interaction.TvButton
@@ -102,6 +109,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import kotlinx.coroutines.launch
 
 private data class SportsLeagueFilterOption(val id: String, val label: String)
+
+// Padding the list puts around its items, inside the shell inset.
+private val SportsHubHorizontalPadding = 28.dp
 
 @Composable
 fun SportsHubScreen(
@@ -179,10 +189,12 @@ internal fun SportsHubContent(
         .sortedBy { it.label }
         .toList()
     val fallbackLeague = stringResource(R.string.nav_sports)
-    LazyColumn(
+    val spacing = LocalAppSpacing.current
+    FocusSafeLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = SportsHubHorizontalPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
+        fadeBackdropAt = rememberBrowseFadeBackdrop(),
     ) {
         item(key = "sports-header") {
             AdaptiveRow(
@@ -249,10 +261,13 @@ internal fun SportsHubContent(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(league, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                                 color = BrowseColors.TextPrimary)
-                            LazyRow(
+                            FocusSafeLazyRow(
                                 modifier = Modifier.fillMaxWidth().focusGroup(),
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                // The list pads its items, and the shell pads the list: the row grows into both so cards slide off the screen edge.
+                                edgeGutterStart = SportsHubHorizontalPadding + spacing.shellHorizontalInset,
+                                edgeGutterEnd = SportsHubHorizontalPadding + spacing.shellHorizontalInset,
                             ) {
                                 items(events, key = SportsEvent::id) { event ->
                                     SportsEventCard(
@@ -384,16 +399,20 @@ private fun SportsLeagueFilters(
     selected: String?,
     onSelected: (String?) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()).padding(3.dp).focusGroup(),
+    // The league list is open-ended, so it is the one filter row that can outgrow the screen.
+    FocusSafeLazyRow(
+        modifier = Modifier.focusGroup(),
+        contentPadding = PaddingValues(3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        SportsFilterButton(
-            label = stringResource(R.string.live_sports_filter_all_leagues),
-            selected = selected == null,
-            onClick = { onSelected(null) },
-        )
-        leagues.forEach { league ->
+        item {
+            SportsFilterButton(
+                label = stringResource(R.string.live_sports_filter_all_leagues),
+                selected = selected == null,
+                onClick = { onSelected(null) },
+            )
+        }
+        items(leagues, key = { it.id }) { league ->
             SportsFilterButton(
                 label = league.label,
                 selected = selected == league.id,
@@ -758,96 +777,62 @@ private fun SportsEventDetailsDialog(
                 Text(event.title, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     color = BrowseColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(formatEventTime(event, showDate = true), fontSize = 12.sp, color = BrowseColors.TextSecondary)
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary)
-                    event.rememberedBroadcast()?.let { broadcast ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.badge_saved), fontSize = 11.sp, color = BrowseColors.Brand)
-                            Text(broadcast.channel.name, fontSize = 11.sp, color = BrowseColors.TextSecondary,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val detailsScroll = rememberScrollState()
+                // Mixed text and buttons, so the column keeps its own scroll; the fade marks the cut edge and the
+                // focused channel button is scrolled clear of it.
+                ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {
+                    Column(Modifier.weight(1f).fillMaxWidth()
+                        .fadeWhenMoreContentVertically(detailsScroll, MoreContentFadeHeight)
+                        .verticalScroll(detailsScroll).padding(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
+                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary)
+                        event.rememberedBroadcast()?.let { broadcast ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(stringResource(R.string.badge_saved), fontSize = 11.sp, color = BrowseColors.Brand)
+                                Text(broadcast.channel.name, fontSize = 11.sp, color = BrowseColors.TextSecondary,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
-                    }
-                    displayBroadcasts.forEachIndexed { index, broadcast ->
-                        SportsChannelButton(channel = broadcast.channel, compact = true,
-                            modifier = Modifier.fillMaxWidth().then(
-                                if (index == 0) Modifier.focusRequester(firstChannelFocusRequester) else Modifier),
-                            onClick = { onPlayBroadcast(broadcast) })
-                    }
-                    Spacer(Modifier.height(2.dp))
-                    Text(sportsDescriptionForPresentation(event.description).ifBlank { stringResource(R.string.epg_hero_no_program_description) },
-                        fontSize = 13.sp, color = BrowseColors.TextSecondary)
-                    val teams = event.provenance.teamMetadata?.value.orEmpty()
-                    if (teams.isNotEmpty()) {
-                        val details = teams.joinToString(" · ") { team ->
-                            listOfNotNull(team.shortName?.takeIf(String::isNotBlank), team.country?.takeIf(String::isNotBlank))
-                                .joinToString(" · ").ifBlank { team.team.name }
+                        displayBroadcasts.forEachIndexed { index, broadcast ->
+                            SportsChannelButton(channel = broadcast.channel, compact = true,
+                                modifier = Modifier.fillMaxWidth().then(
+                                    if (index == 0) Modifier.focusRequester(firstChannelFocusRequester) else Modifier),
+                                onClick = { onPlayBroadcast(broadcast) })
                         }
-                        Text(
-                            stringResource(R.string.live_sports_team_metadata, details),
-                            fontSize = 11.sp,
-                            color = BrowseColors.TextSecondary,
-                        )
-                    }
-                    event.provenance.leagueMetadata?.value?.let { league ->
-                        val details = listOfNotNull(
-                            league.country?.takeIf(String::isNotBlank),
-                            league.season?.takeIf(String::isNotBlank),
-                        ).joinToString(" · ")
-                        if (details.isNotBlank()) Text(
-                            stringResource(R.string.live_sports_league_metadata, details),
-                            fontSize = 11.sp,
-                            color = BrowseColors.TextSecondary,
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.live_sports_standings),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = BrowseColors.TextPrimary,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        TvButton(
-                            onClick = {
-                                if (!standingsLoading) standingsScope.launch {
-                                    standingsRequested = true
-                                    standingsLoading = true
-                                    standings = onLoadStandings(event)
-                                    standingsLoading = false
-                                }
-                            },
-                            modifier = Modifier.height(32.dp),
-                        ) {
-                            Text(stringResource(R.string.live_sports_standings_load), fontSize = 11.sp)
+                        Spacer(Modifier.height(2.dp))
+                        Text(sportsDescriptionForPresentation(event.description).ifBlank { stringResource(R.string.epg_hero_no_program_description) },
+                            fontSize = 13.sp, color = BrowseColors.TextSecondary)
+                        val teams = event.provenance.teamMetadata?.value.orEmpty()
+                        if (teams.isNotEmpty()) {
+                            val details = teams.joinToString(" · ") { team ->
+                                listOfNotNull(team.shortName?.takeIf(String::isNotBlank), team.country?.takeIf(String::isNotBlank))
+                                    .joinToString(" · ").ifBlank { team.team.name }
+                            }
+                            Text(
+                                stringResource(R.string.live_sports_team_metadata, details),
+                                fontSize = 11.sp,
+                                color = BrowseColors.TextSecondary,
+                            )
                         }
-                    }
-                    when {
-                        standingsLoading -> Text(
-                            stringResource(R.string.live_sports_standings_loading),
-                            fontSize = 11.sp,
-                            color = BrowseColors.TextSecondary,
-                        )
-                        standingsRequested && standings == null -> Text(
-                            stringResource(R.string.live_sports_standings_unavailable),
-                            fontSize = 11.sp,
-                            color = BrowseColors.TextSecondary,
-                        )
-                        standings != null -> SportsStandingsContent(checkNotNull(standings))
-                    }
-                    if (event.provenance.sources.any { it is com.streamvault.domain.sports.provider.SportsSourceRef.Provider }) {
+                        event.provenance.leagueMetadata?.value?.let { league ->
+                            val details = listOfNotNull(
+                                league.country?.takeIf(String::isNotBlank),
+                                league.season?.takeIf(String::isNotBlank),
+                            ).joinToString(" · ")
+                            if (details.isNotBlank()) Text(
+                                stringResource(R.string.live_sports_league_metadata, details),
+                                fontSize = 11.sp,
+                                color = BrowseColors.TextSecondary,
+                            )
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                stringResource(R.string.live_sports_extra_details),
+                                stringResource(R.string.live_sports_standings),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = BrowseColors.TextPrimary,
@@ -855,30 +840,71 @@ private fun SportsEventDetailsDialog(
                             Spacer(Modifier.weight(1f))
                             TvButton(
                                 onClick = {
-                                    if (!extraDetailsLoading) standingsScope.launch {
-                                        extraDetailsRequested = true
-                                        extraDetailsLoading = true
-                                        extraDetails = onLoadExtraDetails(event)
-                                        extraDetailsLoading = false
+                                    if (!standingsLoading) standingsScope.launch {
+                                        standingsRequested = true
+                                        standingsLoading = true
+                                        standings = onLoadStandings(event)
+                                        standingsLoading = false
                                     }
                                 },
                                 modifier = Modifier.height(32.dp),
                             ) {
-                                Text(stringResource(R.string.live_sports_extra_details_load), fontSize = 11.sp)
+                                Text(stringResource(R.string.live_sports_standings_load), fontSize = 11.sp)
                             }
                         }
                         when {
-                            extraDetailsLoading -> Text(
-                                stringResource(R.string.live_sports_extra_details_loading),
+                            standingsLoading -> Text(
+                                stringResource(R.string.live_sports_standings_loading),
                                 fontSize = 11.sp,
                                 color = BrowseColors.TextSecondary,
                             )
-                            extraDetailsRequested && extraDetails == null -> Text(
-                                stringResource(R.string.live_sports_extra_details_unavailable),
+                            standingsRequested && standings == null -> Text(
+                                stringResource(R.string.live_sports_standings_unavailable),
                                 fontSize = 11.sp,
                                 color = BrowseColors.TextSecondary,
                             )
-                            extraDetails != null -> SportsExtraDetailsContent(checkNotNull(extraDetails))
+                            standings != null -> SportsStandingsContent(checkNotNull(standings))
+                        }
+                        if (event.provenance.sources.any { it is com.streamvault.domain.sports.provider.SportsSourceRef.Provider }) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.live_sports_extra_details),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = BrowseColors.TextPrimary,
+                                )
+                                Spacer(Modifier.weight(1f))
+                                TvButton(
+                                    onClick = {
+                                        if (!extraDetailsLoading) standingsScope.launch {
+                                            extraDetailsRequested = true
+                                            extraDetailsLoading = true
+                                            extraDetails = onLoadExtraDetails(event)
+                                            extraDetailsLoading = false
+                                        }
+                                    },
+                                    modifier = Modifier.height(32.dp),
+                                ) {
+                                    Text(stringResource(R.string.live_sports_extra_details_load), fontSize = 11.sp)
+                                }
+                            }
+                            when {
+                                extraDetailsLoading -> Text(
+                                    stringResource(R.string.live_sports_extra_details_loading),
+                                    fontSize = 11.sp,
+                                    color = BrowseColors.TextSecondary,
+                                )
+                                extraDetailsRequested && extraDetails == null -> Text(
+                                    stringResource(R.string.live_sports_extra_details_unavailable),
+                                    fontSize = 11.sp,
+                                    color = BrowseColors.TextSecondary,
+                                )
+                                extraDetails != null -> SportsExtraDetailsContent(checkNotNull(extraDetails))
+                            }
                         }
                     }
                 }
@@ -1101,6 +1127,8 @@ private fun SportsManualChannelPickerDialog(
         else firstResultFocusRequester.requestFocus()
     }
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -1147,6 +1175,7 @@ private fun SportsManualChannelPickerDialog(
                         onValueChange = { query = it },
                         label = { Text(stringResource(R.string.home_search_channels)) },
                         singleLine = true,
+                        colors = sportsSearchColors(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(searchFocusRequester)
@@ -1176,14 +1205,13 @@ private fun SportsManualChannelPickerDialog(
                             style = MaterialTheme.typography.bodyMedium,
                             color = BrowseColors.TextSecondary,
                         )
-                        else -> Column(
+                        else -> FocusSafeLazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = 410.dp)
-                                .verticalScroll(rememberScrollState()),
+                                .heightIn(max = 410.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            results.forEachIndexed { index, broadcast ->
+                            itemsIndexed(results) { index, broadcast ->
                                 TvButton(
                                     onClick = { onUseForEvent(broadcast) },
                                     modifier = Modifier
