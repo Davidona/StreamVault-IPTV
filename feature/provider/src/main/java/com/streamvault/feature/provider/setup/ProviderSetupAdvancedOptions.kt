@@ -235,7 +235,7 @@ internal fun AdvancedProviderOptionsSection(
                     Text(
                         text = stringResource(R.string.setup_advanced_options_helper),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
                 Text(
@@ -283,7 +283,7 @@ internal fun AdvancedProviderOptionsSection(
                                 Text(
                                     text = stringResource(R.string.setup_m3u_vod_classification_helper),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = OnSurfaceDim
+                                    color = TextSecondary
                                 )
                             }
                             Switch(
@@ -344,7 +344,7 @@ internal fun AdvancedProviderOptionsSection(
                             Text(
                                 text = stringResource(R.string.setup_xtream_live_sync_mode_helper),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceDim
+                                color = TextSecondary
                             )
                             ProviderXtreamLiveSyncMode.entries.forEach { mode ->
                                 XtreamLiveSyncModeOptionRow(
@@ -372,7 +372,7 @@ internal fun AdvancedProviderOptionsSection(
                         Text(
                             text = stringResource(R.string.setup_guide_source_helper),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                         GuideSourcePolicy.entries.forEach { policy ->
                             GuideSourcePolicyOptionRow(
@@ -399,7 +399,7 @@ internal fun AdvancedProviderOptionsSection(
                         Text(
                             text = stringResource(R.string.setup_channel_logos_helper),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                         ChannelLogoSourcePolicy.entries.forEach { policy ->
                             ChannelLogoSourcePolicyOptionRow(
@@ -432,7 +432,7 @@ internal fun AdvancedProviderOptionsSection(
                                 }
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                         ProviderEpgSyncMode.entries.forEach { mode ->
                             EpgSyncModeOptionRow(
@@ -462,7 +462,7 @@ internal fun AdvancedProviderOptionsSection(
                         Text(
                             text = stringResource(R.string.setup_stalker_catalog_description),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                         PolicyOptionRow(
                             title = stringResource(R.string.setup_stalker_catalog_on_demand_title),
@@ -517,7 +517,7 @@ internal fun AdvancedProviderOptionsSection(
                         Text(
                             text = stringResource(R.string.setup_stalker_auth_mode_helper),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                         StalkerAuthMode.entries.forEach { mode ->
                             StalkerAuthModeOptionRow(
@@ -604,7 +604,7 @@ internal fun AdvancedProviderOptionsSection(
                     Text(
                         text = stringResource(R.string.setup_stalker_compat_helper),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                     ProviderTextField(
                         value = stalkerHwVersion,
@@ -676,7 +676,7 @@ internal fun AdvancedProviderOptionsSection(
                                 Text(
                                     text = stringResource(R.string.setup_stalker_proxy_helper),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = OnSurfaceDim
+                                    color = TextSecondary
                                 )
                             }
                             Switch(

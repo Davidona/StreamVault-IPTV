@@ -56,7 +56,7 @@ internal fun SourceTypeSelectorPanel(
             Text(
                 text = stringResource(R.string.setup_shell_subtitle),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
@@ -171,7 +171,7 @@ internal fun SourceTypeCard(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (selected) BrowseColors.OnSelectedContainer else OnSurfaceDim,
+                color = if (selected) BrowseColors.OnSelectedContainer else TextSecondary,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )

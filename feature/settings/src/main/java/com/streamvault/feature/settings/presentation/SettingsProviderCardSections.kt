@@ -26,7 +26,7 @@ import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.Surface
@@ -65,7 +65,7 @@ public fun ProviderM3uOptionsPanel(
                 Text(
                     text = stringResource(R.string.settings_m3u_vod_classification_summary),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
             Switch(

@@ -42,7 +42,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -224,13 +224,13 @@ public fun LiveTvQuickFiltersDialog(
                 Text(
                     text = stringResource(R.string.settings_live_tv_quick_filters_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             } else {
                 Text(
                     text = stringResource(R.string.settings_live_tv_quick_filters_saved),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
                 FocusSafeLazyColumn(
                     modifier = Modifier.heightIn(max = 260.dp),

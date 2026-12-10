@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 
 @Composable
@@ -163,7 +163,7 @@ public fun SettingsProviderManagementDialogs(
                     }
                     Text(
                         text = uiState.deleteProviderProgressMessage ?: stringResource(R.string.settings_deleting_provider),
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
             },

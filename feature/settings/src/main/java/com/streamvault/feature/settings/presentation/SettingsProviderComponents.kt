@@ -81,7 +81,7 @@ public fun ProviderSettingsCard(
                 Text(
                     text = diagnostics?.sourceLabel ?: provider.type.name.replace('_', ' '),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
             ProviderConnectionStatusBadge(availability)
@@ -118,7 +118,7 @@ public fun ProviderSettingsCard(
                         )
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             } else {
                 Spacer(Modifier.weight(1f))
@@ -149,7 +149,7 @@ public fun ProviderSettingsCard(
         Text(
             text = expirationText,
             style = MaterialTheme.typography.bodySmall,
-            color = if (expDate != null && expDate < System.currentTimeMillis() && expDate != Long.MAX_VALUE) ErrorColor else OnSurfaceDim
+            color = if (expDate != null && expDate < System.currentTimeMillis() && expDate != Long.MAX_VALUE) ErrorColor else TextSecondary
         )
 
         if (liveOnboardingMessageRes != null) {
@@ -162,7 +162,7 @@ public fun ProviderSettingsCard(
                 Text(
                     text = onboarding.summary,
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }

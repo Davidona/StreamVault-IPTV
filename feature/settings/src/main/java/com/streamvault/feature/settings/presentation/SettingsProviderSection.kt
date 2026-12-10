@@ -34,7 +34,7 @@ import kotlinx.coroutines.delay
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -72,7 +72,7 @@ public fun LazyListScope.providerSection(
                         uiState.providers.size,
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             }
             CompactSettingsActionChip(
@@ -126,7 +126,7 @@ public fun LazyListScope.providerSection(
                 Text(
                     text = stringResource(R.string.settings_provider_selector_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
                 // Entering the row lands on the selected provider (the one whose card is shown), not the first tab.

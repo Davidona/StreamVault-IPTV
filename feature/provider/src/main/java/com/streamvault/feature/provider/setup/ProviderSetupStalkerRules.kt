@@ -94,7 +94,7 @@ internal fun StalkerRequestRulesEditor(
                 Text(
                     stringResource(R.string.setup_stalker_rules_helper),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
             RequestRuleActionButton(text = stringResource(R.string.setup_stalker_rule_add), onClick = onAddRule)

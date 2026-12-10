@@ -39,7 +39,6 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnPrimary
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.core.ui.theme.TextSecondary
@@ -327,7 +326,7 @@ public fun SettingsScreenDialogs(
                                 onCheckedChange = { viewModel.toggleRestoreSyncProvider(index) },
                                 colors = CheckboxDefaults.colors(
                                     checkedColor = Primary,
-                                    uncheckedColor = OnSurfaceDim,
+                                    uncheckedColor = TextSecondary,
                                     checkmarkColor = OnPrimary
                                 )
                             )
@@ -352,7 +351,7 @@ public fun SettingsScreenDialogs(
                 ) {
                     Text(
                         text = stringResource(R.string.settings_restore_sync_selected),
-                        color = if (hasSelectedRestoreProvider) Primary else OnSurfaceDim
+                        color = if (hasSelectedRestoreProvider) Primary else TextSecondary
                     )
                 }
             },

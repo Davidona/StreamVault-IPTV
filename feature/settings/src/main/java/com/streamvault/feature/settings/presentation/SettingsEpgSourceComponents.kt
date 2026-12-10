@@ -30,7 +30,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.ErrorColor
@@ -72,7 +72,7 @@ internal fun EpgSourceCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(epgSourceDisplayName(source.name, source.origin), style = MaterialTheme.typography.titleSmall, color = OnSurface)
-                    Text(displayableEpgUrl(source.url), style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim, maxLines = 1)
+                    Text(displayableEpgUrl(source.url), style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
                     Text(
                         text = when (source.timezonePolicy) {
                             XmltvTimezonePolicy.REQUIRE_OFFSET -> stringResource(R.string.settings_epg_timezone_xmltv)
@@ -83,7 +83,7 @@ internal fun EpgSourceCard(
                             )
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                     if (editingTimezone) {
                         EpgSourceTextField(
@@ -136,7 +136,7 @@ internal fun EpgSourceCard(
                                     stringResource(R.string.settings_cancel),
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = OnSurfaceDim
+                                    color = TextSecondary
                                 )
                             }
                         }
@@ -153,7 +153,7 @@ internal fun EpgSourceCard(
                         Text(
                             stringResource(R.string.settings_epg_last_synced_minutes, ago),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim,
+                            color = TextSecondary,
                         )
                     }
                 }
@@ -173,7 +173,7 @@ internal fun EpgSourceCard(
                             stringResource(R.string.settings_epg_timezone_action),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelSmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                     }
                     TvClickableSurface(
@@ -192,7 +192,7 @@ internal fun EpgSourceCard(
                             ),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (source.enabled) Primary else OnSurfaceDim
+                            color = if (source.enabled) Primary else TextSecondary
                         )
                     }
                     TvClickableSurface(
@@ -226,7 +226,7 @@ internal fun EpgSourceCard(
                             border = epgActionBorder(sourceActionShape),
                             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                         ) {
-                            Text(stringResource(R.string.settings_cancel), modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim)
+                            Text(stringResource(R.string.settings_cancel), modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                         }
                         TvClickableSurface(
                             onClick = onDelete,

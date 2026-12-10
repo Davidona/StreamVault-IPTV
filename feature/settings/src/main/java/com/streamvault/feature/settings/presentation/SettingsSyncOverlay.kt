@@ -32,7 +32,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.progress.extractProgressFraction
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 
 @Composable
@@ -115,7 +115,7 @@ public fun SyncingOverlay(
                     Text(
                         text = providerName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
 
@@ -136,7 +136,7 @@ public fun SyncingOverlay(
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
 
@@ -149,7 +149,7 @@ public fun SyncingOverlay(
                         Text(
                             text = stringResource(R.string.settings_sync_elapsed, elapsedText),
                             style = MaterialTheme.typography.labelSmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                     }
                 }
@@ -159,7 +159,7 @@ public fun SyncingOverlay(
                     Text(
                         text = stringResource(R.string.settings_sync_background_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                     OutlinedButton(
                         onClick = {

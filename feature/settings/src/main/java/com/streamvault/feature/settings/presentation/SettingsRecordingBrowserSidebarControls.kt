@@ -34,7 +34,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.RecordingStatus
 
@@ -59,7 +59,7 @@ public fun RecordingBrowserSidebarControls(
             Text(
                 text = stringResource(R.string.settings_recording_items_count, filteredCount, totalCount),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
         }
         FlowRow(
@@ -69,13 +69,13 @@ public fun RecordingBrowserSidebarControls(
         ) {
             CompactRecordingActionChip(
                 label = stringResource(R.string.settings_recording_filter_all),
-                accent = if (statusFilter == null) Primary else OnSurfaceDim,
+                accent = if (statusFilter == null) Primary else TextSecondary,
                 onClick = { onStatusFilterChange(null) }
             )
             RecordingStatus.entries.forEach { status ->
                 CompactRecordingActionChip(
                     label = recordingStatusLabel(status),
-                    accent = if (statusFilter == status) recordingStatusAccent(status) else OnSurfaceDim,
+                    accent = if (statusFilter == status) recordingStatusAccent(status) else TextSecondary,
                     onClick = {
                         onStatusFilterChange(if (statusFilter == status) null else status)
                     }

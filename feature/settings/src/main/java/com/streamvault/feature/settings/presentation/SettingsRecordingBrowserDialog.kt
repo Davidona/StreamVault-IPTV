@@ -42,7 +42,7 @@ import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -116,7 +116,7 @@ public fun RecordingBrowserDialog(
                                     stringResource(R.string.settings_recording_empty_title)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceDim
+                                color = TextSecondary
                             )
                         }
                         CompactRecordingActionChip(
@@ -309,7 +309,7 @@ private fun RecordingPickerRow(
                 Text(
                     text = recordingListSecondaryLine(item, appTimeFormat),
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -365,7 +365,7 @@ private fun RecordingDetailPanel(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -413,7 +413,7 @@ private fun RecordingDetailPanel(
                 Text(
                     text = "${stringResource(R.string.settings_recording_output_label)}: ${summarizeRecordingOutputPath(output)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

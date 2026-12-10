@@ -78,7 +78,7 @@ internal fun XtreamLiveSyncModeOptionRow(
                 Text(
                     text = stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }
@@ -137,7 +137,7 @@ internal fun StalkerAuthModeOptionRow(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }
@@ -207,7 +207,7 @@ internal fun EpgSyncModeOptionRow(
                 Text(
                     text = stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }
@@ -295,7 +295,7 @@ internal fun PolicyOptionRow(
             RadioButton(selected = selected, onClick = onSelect)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(text = title, style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
-                Text(text = description, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = description, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         }
     }

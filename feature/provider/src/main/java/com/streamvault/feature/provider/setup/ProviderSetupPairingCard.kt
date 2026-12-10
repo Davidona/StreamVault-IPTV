@@ -64,7 +64,7 @@ internal fun PhonePairingCard(
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
                 StatusPill(

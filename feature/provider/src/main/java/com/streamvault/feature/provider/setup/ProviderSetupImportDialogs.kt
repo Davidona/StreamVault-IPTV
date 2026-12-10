@@ -233,10 +233,10 @@ internal fun FileSelectorCard(
         ) {
             if (fileName != null) {
                 Text(text = fileName, style = MaterialTheme.typography.bodyLarge, color = OnBackground, textAlign = TextAlign.Center)
-                Text(text = fileSelectedHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = fileSelectedHint, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             } else {
                 Text(text = emptySelectionTitle, style = MaterialTheme.typography.bodyLarge, color = OnBackground)
-                Text(text = emptySelectionHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = emptySelectionHint, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         }
     }

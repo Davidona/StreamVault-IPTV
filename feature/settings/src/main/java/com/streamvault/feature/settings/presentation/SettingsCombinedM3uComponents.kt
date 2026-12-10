@@ -43,7 +43,7 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.ActiveLiveSource
@@ -90,7 +90,7 @@ public fun CombinedM3uProfilesCard(
                     Text(
                     stringResource(R.string.settings_combined_section_description),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
                 CompactSettingsActionChip(
@@ -101,7 +101,7 @@ public fun CombinedM3uProfilesCard(
             }
 
             if (profiles.isEmpty()) {
-            Text(stringResource(R.string.settings_combined_none), style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+            Text(stringResource(R.string.settings_combined_none), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             } else {
                 FocusSafeLazyRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -173,20 +173,20 @@ public fun CombinedM3uProfilesCard(
                             selectedProfile.members.size,
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
 
                     if (selectedProfile.members.isEmpty()) {
                         Text(
                             text = stringResource(R.string.settings_combined_empty),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                     } else if (selectedProfile.members.none { it.enabled }) {
                         Text(
                             text = stringResource(R.string.settings_combined_all_disabled),
                             style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                     }
 
@@ -210,7 +210,7 @@ public fun CombinedM3uProfilesCard(
                                     else R.string.settings_combined_member_disabled
                                 ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = OnSurfaceDim
+                                        color = TextSecondary
                                     )
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -329,7 +329,7 @@ public fun CreateCombinedM3uDialog(
                 Text(
                     text = stringResource(R.string.settings_combined_no_playlists),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             } else {
                 FocusSafeLazyColumn(
@@ -380,7 +380,7 @@ public fun CreateCombinedM3uDialog(
                                         else R.string.settings_combined_member_include_action
                                     ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = OnSurfaceDim
+                                        color = TextSecondary
                                     )
                                 }
                                 Checkbox(
@@ -431,7 +431,7 @@ public fun AddCombinedProviderDialog(
                 Text(
                     text = stringResource(R.string.settings_combined_all_added),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             } else {
                 FocusSafeLazyColumn(
@@ -514,7 +514,7 @@ private fun ProviderChip(
             Text(
                 if (isActive) stringResource(R.string.settings_combined_provider_active_suffix, subtitle) else subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isActive) Primary else OnSurfaceDim
+                color = if (isActive) Primary else TextSecondary
             )
         }
     }

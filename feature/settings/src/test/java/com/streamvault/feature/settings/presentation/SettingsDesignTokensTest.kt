@@ -120,4 +120,22 @@ class SettingsDesignTokensTest {
             assertWithMessage("$theme focus/selectedRow").that(pairs[4].second).isAtLeast(3.0)
         }
     }
+
+    @Test
+    fun `provider card meta text is readable on the detail panel in every theme`() {
+        val themes = listOf("classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
+        themes.forEach { theme ->
+            val palette = AppPalette.forTheme(theme)
+            // The panel gradient runs from a brand tint (accented for the active provider) to surface.
+            val accentedStart = androidx.compose.ui.graphics.lerp(palette.surfaceElevated, palette.brand, 0.12f)
+            val plainStart = androidx.compose.ui.graphics.lerp(palette.surfaceElevated, palette.brand, 0.035f)
+            val pairs = listOf(
+                "textSecondary/accentedPanelStart" to settingsContrastRatio(palette.textSecondary, accentedStart),
+                "textSecondary/plainPanelStart" to settingsContrastRatio(palette.textSecondary, plainStart),
+                "textSecondary/surface" to settingsContrastRatio(palette.textSecondary, palette.surface),
+            )
+            pairs.forEach { (name, ratio) -> println("$theme providerCard $name $ratio") }
+            pairs.forEach { (name, ratio) -> assertWithMessage("$theme $name").that(ratio).isAtLeast(4.5) }
+        }
+    }
 }
