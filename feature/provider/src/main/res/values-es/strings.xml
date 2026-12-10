@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Actualice los datos de su proveedor de IPTV</string>
     <string name="setup_add_desc">Añade tu proveedor de IPTV</string>
     <string name="setup_shell_eyebrow">Configuración del proveedor</string>
-    <string name="setup_shell_subtitle">Utilice Xtream o M3U. Puedes cambiarlo más tarde.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U o Jellyfin. Edítalo o reemplázalo luego en Ajustes.</string>
     <string name="setup_form_subtitle">Elige una fuente, introduce los datos y continúa. Podrás gestionarlo más tarde desde Ajustes.</string>
     <string name="setup_source_type_label">Tipo de fuente</string>
     <string name="setup_info_xtream_title">Utilice Xtream cuando las credenciales estén disponibles</string>
-    <string name="setup_info_xtream_body">Mejor cuando tienes servidor, usuario y contraseña.</string>
+    <string name="setup_info_xtream_body">Mejor para servidor, usuario y contraseña.</string>
     <string name="setup_info_m3u_title">Usa M3U para listas por URL o archivo</string>
     <string name="setup_info_m3u_body">Usa un enlace de lista o importa un archivo local.</string>
-    <string name="setup_info_manage_title">Podrás gestionar proveedores más tarde</string>
-    <string name="setup_info_manage_body">Actualízalo, edítalo o reemplázalo más tarde desde Ajustes.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">Lista M3U</string>
     <string name="setup_name_hint">Nombre de la lista (opcional)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Nombre de usuario</string>
     <string name="setup_password">Contraseña</string>
     <string name="setup_name">Nombre</string>
-    <string name="setup_name_placeholder">Mi servidor Jellyfin</string>
     <string name="setup_phone_pairing_security_warning">Seguridad: El emparejamiento envía las credenciales sin cifrar por tu red local. Usa solo una red Wi-Fi privada y de confianza.</string>
     <string name="setup_phone_pairing_error_help">No se pudo completar el emparejamiento. Comprueba los datos del proveedor e inténtalo de nuevo. Si la sesión QR ha caducado, inicia otra en el televisor.</string>
     <string name="setup_phone_pairing_mac_label">Dirección MAC</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Usuario del portal (opcional)</string>
     <string name="setup_stalker_portal_username">Usuario del portal</string>
     <string name="setup_stalker_portal_password_optional">Contraseña del portal (opcional)</string>
+    <string name="setup_stalker_mac_optional_hint">Dirección MAC (opcional)</string>
     <string name="setup_stalker_portal_password">Contraseña del portal</string>
     <string name="setup_stalker_mag_type_hint">Tipo de MAG (opcional)</string>
     <string name="setup_stalker_timezone_hint">Zona horaria (opcional)</string>

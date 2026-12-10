@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Opdater dine IPTV-udbyderoplysninger</string>
     <string name="setup_add_desc">Tilføj din IPTV-udbyder</string>
     <string name="setup_shell_eyebrow">Udbyder onboarding</string>
-    <string name="setup_shell_subtitle">Brug Xtream eller M3U. Du kan ændre det senere.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U eller Jellyfin. Rediger senere i Indstillinger.</string>
     <string name="setup_form_subtitle">Vælg en kilde, indtast oplysningerne, og fortsæt. Du kan administrere det senere i Indstillinger.</string>
     <string name="setup_source_type_label">Kildetype</string>
     <string name="setup_info_xtream_title">Brug Xtream, når legitimationsoplysninger er tilgængelige</string>
-    <string name="setup_info_xtream_body">Bedst når du har server, bruger og adgangskode.</string>
+    <string name="setup_info_xtream_body">Bedst til server, bruger og adgangskode.</string>
     <string name="setup_info_m3u_title">Brug M3U til URL- eller filbaserede afspilningslister</string>
     <string name="setup_info_m3u_body">Brug et afspilningslistelink, eller importer en lokal fil.</string>
-    <string name="setup_info_manage_title">Du kan administrere udbydere senere</string>
-    <string name="setup_info_manage_body">Opdater, rediger eller erstat det senere fra Indstillinger.</string>
     <string name="setup_xtream">Xtream-koder</string>
     <string name="setup_m3u">M3U afspilningsliste</string>
     <string name="setup_name_hint">Playlistenavn (valgfrit)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Brugernavn</string>
     <string name="setup_password">Adgangskode</string>
     <string name="setup_name">Navn</string>
-    <string name="setup_name_placeholder">Min Jellyfin-server</string>
     <string name="setup_phone_pairing_security_warning">Sikkerhed: Parring sender loginoplysninger uden kryptering via dit lokale netværk. Brug kun et privat Wi-Fi-netværk, du har tillid til.</string>
     <string name="setup_phone_pairing_error_help">Parringen kunne ikke gennemføres. Kontrollér udbyderoplysningerne, og prøv igen. Hvis QR-sessionen er udløbet, skal du starte en ny på tv’et.</string>
     <string name="setup_phone_pairing_mac_label">MAC-adresse</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Portalbrugernavn (valgfrit)</string>
     <string name="setup_stalker_portal_username">Portalbrugernavn</string>
     <string name="setup_stalker_portal_password_optional">Portaladgangskode (valgfrit)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-adresse (valgfrit)</string>
     <string name="setup_stalker_portal_password">Portaladgangskode</string>
     <string name="setup_stalker_mag_type_hint">MAG-type (valgfrit)</string>
     <string name="setup_stalker_timezone_hint">Tidszone (valgfrit)</string>

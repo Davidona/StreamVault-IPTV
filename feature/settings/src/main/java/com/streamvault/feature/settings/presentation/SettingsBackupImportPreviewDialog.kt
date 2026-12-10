@@ -35,7 +35,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -160,7 +160,7 @@ private fun BackupPreviewRow(
                     stringResource(R.string.settings_backup_no_conflicts)
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = if (conflictCount > 0) Secondary else OnSurfaceDim
+                color = if (conflictCount > 0) Secondary else TextSecondary
             )
         }
         Text(

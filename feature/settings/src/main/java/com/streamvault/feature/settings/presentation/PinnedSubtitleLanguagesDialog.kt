@@ -23,7 +23,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.settings.SubtitleLanguageOrdering
@@ -56,7 +56,7 @@ fun PinnedSubtitleLanguagesDialog(
             Text(
                 text = stringResource(R.string.settings_pinned_subtitle_languages_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             displayOptions.forEach { option ->
                 val pinnedIndex = draft.indexOf(option.tag)
@@ -127,7 +127,7 @@ private fun PinnedSubtitleLanguageRow(
                         stringResource(R.string.settings_pinned_subtitle_languages_not_pinned)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (pinned) Primary else OnSurfaceDim
+                    color = if (pinned) Primary else TextSecondary
                 )
             }
             TvButton(onClick = { onToggle(!pinned) }) {

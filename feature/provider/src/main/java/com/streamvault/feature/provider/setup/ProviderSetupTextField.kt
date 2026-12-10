@@ -1,8 +1,7 @@
 package com.streamvault.feature.provider.setup
 
 import androidx.compose.foundation.*
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -27,12 +26,14 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.provider.R
+import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.FocusSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.streamvault.core.ui.design.browse.*
 
 @Composable
 internal fun ProviderTextField(
@@ -49,7 +50,6 @@ internal fun ProviderTextField(
     var hasInputFocus by remember { mutableStateOf(false) }
     var acceptsInput by remember(isTelevisionDevice) { mutableStateOf(!isTelevisionDevice) }
     var pendingInputActivation by remember { mutableStateOf(false) }
-    var editBaselineValue by remember { mutableStateOf(value) }
     var fieldValue by remember {
         mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
     }
@@ -60,9 +60,12 @@ internal fun ProviderTextField(
     val inputFocusRequester = remember { FocusRequester() }
     val visibilityToggleFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
     val isFocused = hasContainerFocus || hasInputFocus
+    val browsePalette = com.streamvault.core.ui.design.BrowseColors.current
+    val colors = remember(browsePalette, isFocused) { inputFieldColors(browsePalette, isFocused) }
     val passwordVisibilityDescription = if (isPassword) {
         androidx.compose.ui.res.stringResource(
             if (isPasswordVisible) R.string.setup_hide_password else R.string.setup_show_password
@@ -72,9 +75,6 @@ internal fun ProviderTextField(
     }
 
     fun activateInput() {
-        if (!acceptsInput) {
-            editBaselineValue = value
-        }
         if (!isTelevisionDevice) {
             acceptsInput = true
             inputFocusRequester.requestFocus()
@@ -153,13 +153,6 @@ internal fun ProviderTextField(
         if (revealedPasswordIndex == idx) revealedPasswordIndex = null
     }
 
-    // Rule 14: at rest the input is a filled surfaceElevated container with no stroke. Focus swaps the
-    // container to surfaceAccent and adds the shared focus ring.
-    val palette = BrowseColors.current
-    val bgColor by animateColorAsState(if (isFocused) palette.surfaceAccent else palette.surfaceElevated, tween(150), label = "bg")
-    val ringColor by animateColorAsState(if (isFocused) palette.focus else Color.Transparent, tween(150), label = "ring")
-    val focusManager = LocalFocusManager.current
-
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -183,7 +176,12 @@ internal fun ProviderTextField(
                     Modifier
                 }
             )
-            .clickable(onClick = ::activateInput)
+            // No indication: its focus overlay lightens the fill, and the focus ring already marks focus.
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = ::activateInput
+            )
             .focusable()
             .padding(0.dp)
     ) {
@@ -223,20 +221,19 @@ internal fun ProviderTextField(
                     }
                     val cursor = fieldValue.selection.end
                     when (event.nativeKeyEvent.keyCode) {
+                        // Typed text is already committed on every keystroke. Back leaves edit mode and keeps it:
+                        // a silent revert would discard what the user just entered.
                         android.view.KeyEvent.KEYCODE_BACK -> {
-                            fieldValue = TextFieldValue(
-                                text = editBaselineValue,
-                                selection = TextRange(editBaselineValue.length)
-                            )
-                            if (editBaselineValue != value) {
-                                onValueChange(editBaselineValue)
-                            }
                             acceptsInput = false
                             pendingInputActivation = false
                             keyboardController?.hide()
                             containerFocusRequester.requestFocus()
                             true
                         }
+                        // Back only hides the keyboard on a TV, which leaves the field in edit mode with no way out
+                        // for Up and Down. Leaving by direction keeps the typed text (it is already committed).
+                        android.view.KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
+                        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
                         android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
                             val nextCursor = (cursor - 1).coerceAtLeast(0)
                             fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
@@ -269,19 +266,17 @@ internal fun ProviderTextField(
             readOnly = isTelevisionDevice && !acceptsInput,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.textPrimary),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.text),
             visualTransformation = when {
                 !isPassword || isPasswordVisible -> VisualTransformation.None
                 else -> RevealingPasswordVisualTransformation(revealedPasswordIndex)
             },
-            cursorBrush = SolidColor(palette.textPrimary),
+            cursorBrush = SolidColor(colors.cursor),
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
-                        .background(bgColor, RoundedCornerShape(10.dp))
-                        .then(
-                            if (isFocused) Modifier.border(FocusSpec.BorderWidth, ringColor, RoundedCornerShape(10.dp)) else Modifier
-                        )
+                        .background(colors.container, RoundedCornerShape(10.dp))
+                        .then(if (isFocused) Modifier.border(2.dp, FocusBorder, RoundedCornerShape(10.dp)) else Modifier)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -290,7 +285,7 @@ internal fun ProviderTextField(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         if (fieldValue.text.isEmpty()) {
-                            Text(text = placeholder, style = MaterialTheme.typography.bodyMedium, color = palette.textSecondary)
+                            Text(text = placeholder, style = MaterialTheme.typography.bodyMedium, color = colors.placeholder)
                         }
                         innerTextField()
                     }
@@ -326,7 +321,7 @@ internal fun ProviderTextField(
                         ) {
                             PasswordVisibilityGlyph(
                                 isVisible = isPasswordVisible,
-                                tint = if (isFocused) palette.textPrimary else palette.textSecondary,
+                                tint = colors.icon,
                                 modifier = Modifier.align(Alignment.Center)
                             )
                         }

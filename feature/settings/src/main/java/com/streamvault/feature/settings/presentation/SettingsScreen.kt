@@ -110,6 +110,11 @@ public fun SettingsScreen(
     var settingsSearchQuery by rememberSaveable { mutableStateOf("") }
     var searchRequestId by rememberSaveable { mutableLongStateOf(0L) }
     var categorySelectionId by rememberSaveable { mutableLongStateOf(0L) }
+    var enterContentRequested by rememberSaveable { mutableStateOf(false) }
+    // Not saveable: coming back from a pushed screen (Add provider) must re-enter on the selected category,
+    // otherwise nothing is focused and the first focusable (the back arrow) wins.
+    var railEntryFocusHandled by remember { mutableStateOf(false) }
+    var contentHasFocus by remember { mutableStateOf(false) }
     var currentSettingsPage by remember { mutableStateOf<SettingsPage?>(null) }
     var openOpenSubtitlesSignInPending by rememberSaveable {
         mutableStateOf(openOpenSubtitlesSignIn)
@@ -621,16 +626,19 @@ public fun SettingsScreen(
                 SettingsNavigationRail(
                     selectedCategory = dialogState.selectedCategory,
                     focusRequester = settingsNavFocusRequester,
+                    requestEntryFocus = !railEntryFocusHandled,
+                    onEntryFocusRequested = { railEntryFocusHandled = true },
+                    contentHasFocus = contentHasFocus,
                     onCategorySelected = {
                         dialogState.selectedCategory = it
                         categorySelectionId += 1L
+                        enterContentRequested = true
                         if (compact) {
                             compactPane = SettingsCompactPane.CONTENT
                         }
                     },
                     onBack = onBack,
                     onSearch = ::openSettingsSearch,
-                    onExit = onCloseApp,
                     searchModifier = searchButtonModifier,
                     compact = compact
                 )
@@ -716,7 +724,6 @@ public fun SettingsScreen(
                         }
                     } else null,
                     onSearch = if (compact) (::openSettingsSearch) else null,
-                    onExit = onCloseApp,
                     searchModifier = searchButtonModifier,
                     requestedDestination = requestedDestination,
                     onSearchResultBack = ::returnToSearchResults,
@@ -724,6 +731,10 @@ public fun SettingsScreen(
                     restorePageRequestId = restorePageRequestId,
                     onPageChanged = { currentSettingsPage = it },
                     categorySelectionId = categorySelectionId,
+                    railFocusRequester = settingsNavFocusRequester,
+                    onContentFocusChanged = { contentHasFocus = it },
+                    enterContentRequested = enterContentRequested,
+                    onContentEntered = { enterContentRequested = false },
                 )
             }
         }

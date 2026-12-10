@@ -33,7 +33,7 @@ import com.streamvault.core.ui.theme.AccentCyan
 import com.streamvault.core.ui.theme.AccentGreen
 import com.streamvault.core.ui.theme.AccentRed
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -97,7 +97,6 @@ public fun LazyListScope.settingsBrowsingSection(
                     ),
                     checked = uiState.liveTvAutoHideCategories,
                     onCheckedChange = viewModel::setLiveTvAutoHideCategories,
-                    indent = 24.dp,
                     modifier = if (targetItemId == "live.auto_hide_categories") targetFocusModifier else Modifier,
                 )
                 SwitchSettingsRow(
@@ -302,7 +301,7 @@ public fun LazyListScope.settingsBrowsingSection(
                 Text(
                     text = stringResource(R.string.settings_trakt_discovery_description),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 SwitchSettingsRow(
@@ -433,7 +432,7 @@ private fun RemoteShortcutSettingsPanel(
                 Text(
                     text = stringResource(R.string.settings_remote_shortcuts_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
             Row(
@@ -615,7 +614,7 @@ private fun RemoteShortcutButtonCard(
                 Text(
                     text = detailLabel,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }

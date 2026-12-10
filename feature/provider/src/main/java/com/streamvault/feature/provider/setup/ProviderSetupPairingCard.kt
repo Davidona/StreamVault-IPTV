@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.tv.material3.Icon
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.browse.*
 
 @Composable
 internal fun PhonePairingCard(
@@ -34,6 +35,7 @@ internal fun PhonePairingCard(
     val isActive = pairingState.status == ProviderQrPairingStatus.READY ||
         pairingState.status == ProviderQrPairingStatus.RECEIVING
     val message = pairingState.message ?: stringResource(R.string.setup_phone_pairing_body)
+    val sameWifiNotice = stringResource(R.string.setup_phone_pairing_same_wifi)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -63,7 +65,7 @@ internal fun PhonePairingCard(
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = BrowseColors.TextSecondary
+                        color = TextSecondary
                     )
                 }
                 PairingStatusChip(
@@ -96,11 +98,14 @@ internal fun PhonePairingCard(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.setup_phone_pairing_same_wifi),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = BrowseColors.TextPrimary
-                        )
+                        // The manager reports this notice as the header message while a session is ready.
+                        if (message != sameWifiNotice) {
+                            Text(
+                                text = sameWifiNotice,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OnBackground
+                            )
+                        }
                         Text(
                             text = stringResource(R.string.setup_phone_pairing_security_warning),
                             style = MaterialTheme.typography.bodySmall,

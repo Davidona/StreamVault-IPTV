@@ -13,16 +13,14 @@
     <string name="setup_update_desc">Përditëso detajet e ofruesit të IPTV</string>
     <string name="setup_add_desc">Shto ofruesin tënd të IPTV</string>
     <string name="setup_shell_eyebrow">Konfigurimi i ofruesit</string>
-    <string name="setup_shell_subtitle">Përdor Xtream ose M3U. Mund ta ndryshosh më vonë.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U ose Jellyfin. Ndrysho më vonë te Cilësimet.</string>
     <string name="setup_form_subtitle">Zgjidh një burim, fut detajet dhe vazhdo. Mund ta menaxhosh më vonë nga Cilësimet.</string>
     <string name="setup_source_type_label">Lloji i burimit</string>
     <string name="setup_info_xtream_title">Përdor Xtream kur kredencialet janë të disponueshme</string>
-    <string name="setup_info_xtream_body">Më e mira kur ke server, përdorues dhe fjalëkalim.</string>
+    <string name="setup_info_xtream_body">Ideale për server, përdorues, fjalëkalim.</string>
     <string name="setup_info_stalker_body">URL e portalit plus një adresë MAC të miratuar nga ofruesi.</string>
     <string name="setup_info_m3u_title">Përdor M3U për lista luajtjeje me URL ose skedar</string>
     <string name="setup_info_m3u_body">Përdor një lidhje liste luajtjeje ose importo një skedar lokal.</string>
-    <string name="setup_info_manage_title">Mund t\'i menaxhosh ofruesit më vonë</string>
-    <string name="setup_info_manage_body">Rifresko, redakto ose zëvendëso atë më vonë nga Cilësimet.</string>
     <string name="setup_import_backup">Importo kopjen rezervë</string>
     <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">Emri i përdoruesit</string>
     <string name="setup_password">Fjalëkalimi</string>
     <string name="setup_name">Emri</string>
-    <string name="setup_name_placeholder">Serveri im Jellyfin</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Importo nga Drive</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Emri i përdoruesit të portalit (opsionale)</string>
     <string name="setup_stalker_portal_username">Emri i përdoruesit të portalit</string>
     <string name="setup_stalker_portal_password_optional">Fjalëkalimi i portalit (opsionale)</string>
+    <string name="setup_stalker_mac_optional_hint">Adresa MAC (opsionale)</string>
     <string name="setup_stalker_portal_password">Fjalëkalimi i portalit</string>
     <string name="setup_stalker_mag_type_hint">Lloji MAG (opsionale)</string>
     <string name="setup_stalker_timezone_hint">Zona kohore (opsionale)</string>

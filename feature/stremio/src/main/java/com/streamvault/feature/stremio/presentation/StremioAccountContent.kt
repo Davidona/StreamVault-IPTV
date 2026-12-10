@@ -14,6 +14,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.PhoneAddQrPanel
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
+import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.domain.model.stremio.StremioAccount
 import com.streamvault.domain.model.stremio.StremioAccountError
@@ -71,7 +75,11 @@ internal fun StremioAccountContent(onBack:()->Unit,viewModel:StremioAccountViewM
     androidx.activity.compose.BackHandler(onBack=onBack)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uri=LocalUriHandler.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    val scrollState=rememberScrollState()
+    // Mixed text and buttons, so the column keeps its own scroll; the fade marks the cut edge and the focused control
+    // is scrolled clear of it.
+    ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {
+    Column(Modifier.fillMaxSize().fadeWhenMoreContentVertically(scrollState,MoreContentFadeHeight).verticalScroll(scrollState).padding(horizontal=FocusOverflowPadding,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         TvButton(onClick=onBack) { Text(stringResource(R.string.stremio_manage_addons)) }
         Text(stringResource(R.string.stremio_account))
         if(state.connected) {
@@ -99,5 +107,6 @@ internal fun StremioAccountContent(onBack:()->Unit,viewModel:StremioAccountViewM
             TvButton(onClick=viewModel::cancel) { Text(stringResource(R.string.stremio_cancel)) }
         }
         StremioStreamingServiceContent()
+    }
     }
 }

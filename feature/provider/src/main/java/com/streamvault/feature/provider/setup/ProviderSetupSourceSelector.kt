@@ -14,12 +14,28 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.text.font.FontWeight
+import androidx.tv.material3.Icon
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.BrowseFocusSpec
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.focus.focusRequester
 import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.mouseClickable
+import androidx.compose.foundation.BorderStroke
+import androidx.tv.material3.Border
+import com.streamvault.core.ui.design.browse.FocusBorder
+import com.streamvault.core.ui.design.browse.OnSurface
+import com.streamvault.core.ui.design.browse.Surface as SurfaceColor
+import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.browse.TextPrimary
 
 internal enum class SourceType { XTREAM, STALKER, M3U_URL, M3U_FILE, JELLYFIN }
 
@@ -28,13 +44,16 @@ internal fun SourceTypeTabRow(
     sourceType: SourceType,
     isEditing: Boolean,
     onSelect: (SourceType) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedFocusRequester: FocusRequester? = null
 ) {
+    val selectedFocusModifier = if (selectedFocusRequester != null) Modifier.focusRequester(selectedFocusRequester) else Modifier
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!isEditing || sourceType == SourceType.XTREAM) {
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_xtream),
                 isSelected = sourceType == SourceType.XTREAM,
+                modifier = if (sourceType == SourceType.XTREAM) selectedFocusModifier else Modifier,
                 onClick = { if (!isEditing) onSelect(SourceType.XTREAM) }
             )
         }
@@ -42,6 +61,7 @@ internal fun SourceTypeTabRow(
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_stalker),
                 isSelected = sourceType == SourceType.STALKER,
+                modifier = if (sourceType == SourceType.STALKER) selectedFocusModifier else Modifier,
                 onClick = { if (!isEditing) onSelect(SourceType.STALKER) }
             )
         }
@@ -49,6 +69,7 @@ internal fun SourceTypeTabRow(
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_tab_url),
                 isSelected = sourceType == SourceType.M3U_URL,
+                modifier = if (sourceType == SourceType.M3U_URL) selectedFocusModifier else Modifier,
                 onClick = { if (!isEditing) onSelect(SourceType.M3U_URL) }
             )
         }
@@ -56,6 +77,7 @@ internal fun SourceTypeTabRow(
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_tab_file),
                 isSelected = sourceType == SourceType.M3U_FILE,
+                modifier = if (sourceType == SourceType.M3U_FILE) selectedFocusModifier else Modifier,
                 onClick = { if (!isEditing) onSelect(SourceType.M3U_FILE) }
             )
         }
@@ -63,6 +85,7 @@ internal fun SourceTypeTabRow(
             TabButton(
                 text = androidx.compose.ui.res.stringResource(R.string.setup_tab_jellyfin),
                 isSelected = sourceType == SourceType.JELLYFIN,
+                modifier = if (sourceType == SourceType.JELLYFIN) selectedFocusModifier else Modifier,
                 onClick = { if (!isEditing) onSelect(SourceType.JELLYFIN) }
             )
         }
@@ -70,30 +93,35 @@ internal fun SourceTypeTabRow(
 }
 
 @Composable
-private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit) {
+private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    var isFocused by remember { mutableStateOf(false) }
     Surface(
         onClick = onClick,
-        modifier = Modifier.mouseClickable(onClick = onClick),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+        modifier = modifier.onFocusEvent { isFocused = it.hasFocus }.mouseClickable(onClick = onClick),
+        shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
-            focusedContainerColor = if (isSelected) BrowseColors.SelectedContainer else BrowseColors.SurfaceAccent,
-            contentColor = optionInk(isSelected),
-            focusedContentColor = optionInk(isSelected),
+            containerColor = if (isSelected) BrowseColors.SelectedContainer else SurfaceColor,
+            focusedContainerColor = if (isSelected) BrowseColors.SelectedContainer else SurfaceHighlight
         ),
-        // No stroke at rest; the selected tab is a tonal fill plus a check mark.
-        border = selectableFocusBorder(RoundedCornerShape(10.dp))
+        // No resting stroke; the ring is the focus state. Selection is the tonal fill plus a check, never color alone.
+        border = ClickableSurfaceDefaults.border(
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder))
+        )
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (isSelected) SelectedCheckIcon()
+            if (isSelected) {
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = BrowseColors.OnSelectedContainer)
+            }
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodySmall,
-                color = optionInk(isSelected)
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (isSelected) BrowseColors.OnSelectedContainer else if (isFocused) TextPrimary else OnSurface
             )
         }
     }

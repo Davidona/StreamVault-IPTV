@@ -33,7 +33,7 @@ import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.progress.extractProgressFraction
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 
 @Composable
@@ -50,6 +50,8 @@ public fun SyncingOverlay(
     // Dialog creates a separate window — on Android TV this traps all focus
     // within the dialog, preventing D-pad from reaching UI behind it.
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = { /* block dismiss — sync in progress */ },
         properties = DialogProperties(
             dismissOnBackPress = false,
@@ -114,7 +116,7 @@ public fun SyncingOverlay(
                     Text(
                         text = providerName,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
 
@@ -135,7 +137,7 @@ public fun SyncingOverlay(
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
 
@@ -148,7 +150,7 @@ public fun SyncingOverlay(
                         Text(
                             text = stringResource(R.string.settings_sync_elapsed, elapsedText),
                             style = MaterialTheme.typography.labelSmall,
-                            color = OnSurfaceDim
+                            color = TextSecondary
                         )
                     }
                 }
@@ -158,7 +160,7 @@ public fun SyncingOverlay(
                     Text(
                         text = stringResource(R.string.settings_sync_background_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                     OutlinedButton(
                         onClick = {

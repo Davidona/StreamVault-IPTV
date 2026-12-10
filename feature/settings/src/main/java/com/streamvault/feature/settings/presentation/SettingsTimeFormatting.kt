@@ -7,6 +7,7 @@ import com.streamvault.core.ui.time.createTimeFormatter
 import com.streamvault.domain.model.AppTimeFormat
 import java.text.DateFormat
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.util.Locale
 
 private fun AppTimeFormat.toUi(): UiTimeFormat = when (this) {
@@ -23,4 +24,4 @@ internal fun AppTimeFormat.createSettingsDateTimeFormat(locale: Locale = Locale.
     toUi().createDateTimeFormat(locale)
 
 internal fun AppTimeFormat.createSettingsTimeFormatter(locale: Locale = Locale.getDefault()): DateTimeFormatter =
-    toUi().createTimeFormatter(locale)
+    toUi().createTimeFormatter(locale).withDecimalStyle(DecimalStyle.of(locale))

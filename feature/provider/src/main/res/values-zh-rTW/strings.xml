@@ -13,16 +13,14 @@
     <string name="setup_update_desc">更新您的 IPTV 供應商詳細資料</string>
     <string name="setup_add_desc">新增您的 IPTV 供應商</string>
     <string name="setup_shell_eyebrow">供應商加入</string>
-    <string name="setup_shell_subtitle">使用 Xtream 或 M3U。之後可變更。</string>
+    <string name="setup_shell_subtitle">Xtream、Stalker、M3U 或 Jellyfin。之後可在設定中編輯或取代。</string>
     <string name="setup_form_subtitle">選擇來源，輸入詳細資料，然後繼續。之後可在設定中管理。</string>
     <string name="setup_source_type_label">來源類型</string>
     <string name="setup_info_xtream_title">有認證資訊時使用 Xtream</string>
-    <string name="setup_info_xtream_body">適用於有伺服器、使用者名稱和密碼的情況。</string>
+    <string name="setup_info_xtream_body">適合有伺服器、使用者名稱和密碼時使用。</string>
     <string name="setup_info_stalker_body">入口網站 URL 加上供應商核准的 MAC 位址。</string>
     <string name="setup_info_m3u_title">URL 或檔案播放清單請使用 M3U</string>
     <string name="setup_info_m3u_body">使用播放清單連結或匯入本機檔案。</string>
-    <string name="setup_info_manage_title">之後可管理供應商</string>
-    <string name="setup_info_manage_body">之後可在設定中重新整理、編輯或取代。</string>
     <string name="setup_import_backup">匯入備份</string>
     <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">使用者名稱</string>
     <string name="setup_password">密碼</string>
     <string name="setup_name">名稱</string>
-    <string name="setup_name_placeholder">我的 Jellyfin 伺服器</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">從 Drive 匯入</string>
@@ -190,6 +187,7 @@
     <string name="setup_stalker_portal_username_optional">入口網站使用者名稱（選填）</string>
     <string name="setup_stalker_portal_username">入口網站使用者名稱</string>
     <string name="setup_stalker_portal_password_optional">入口網站密碼（選填）</string>
+    <string name="setup_stalker_mac_optional_hint">MAC 位址（選填）</string>
     <string name="setup_stalker_portal_password">入口網站密碼</string>
     <string name="setup_stalker_mag_type_hint">MAG 類型（選填）</string>
     <string name="setup_stalker_timezone_hint">時區（選填）</string>

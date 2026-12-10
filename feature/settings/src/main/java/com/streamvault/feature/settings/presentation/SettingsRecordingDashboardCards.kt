@@ -31,6 +31,7 @@ import com.streamvault.core.ui.theme.FocusBorder
 import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -96,7 +97,7 @@ public fun RecordingInfoCard(
                     Text(
                         text = outputDirectory ?: stringResource(R.string.settings_recording_storage_unknown),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -297,7 +298,7 @@ public fun RecordingActionsCard(
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Primary,
                             checkedTrackColor = Primary.copy(alpha = 0.3f),
-                            uncheckedThumbColor = OnSurfaceDim,
+                            uncheckedThumbColor = TextSecondary,
                             uncheckedTrackColor = OnSurfaceDim.copy(alpha = 0.2f)
                         )
                     )

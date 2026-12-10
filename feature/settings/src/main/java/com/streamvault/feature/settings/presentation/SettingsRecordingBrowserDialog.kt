@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -36,6 +34,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.theme.ErrorColor
@@ -43,7 +42,7 @@ import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -71,6 +70,8 @@ public fun RecordingBrowserDialog(
     isTelevisionDevice: Boolean
 ) {
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             dismissOnBackPress = true,
@@ -115,7 +116,7 @@ public fun RecordingBrowserDialog(
                                     stringResource(R.string.settings_recording_empty_title)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceDim
+                                color = TextSecondary
                             )
                         }
                         CompactRecordingActionChip(
@@ -212,10 +213,9 @@ private fun RecordingBrowserPanel(
                     onStatusFilterChange = { statusFilter = it },
                     isTelevisionDevice = isTelevisionDevice
                 )
-                LazyColumn(
+                FocusSafeLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 4.dp)
                 ) {
                     items(filteredItems, key = { item -> item.id }) { item ->
                         RecordingPickerRow(
@@ -309,7 +309,7 @@ private fun RecordingPickerRow(
                 Text(
                     text = recordingListSecondaryLine(item, appTimeFormat),
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -365,7 +365,7 @@ private fun RecordingDetailPanel(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -413,7 +413,7 @@ private fun RecordingDetailPanel(
                 Text(
                     text = "${stringResource(R.string.settings_recording_output_label)}: ${summarizeRecordingOutputPath(output)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

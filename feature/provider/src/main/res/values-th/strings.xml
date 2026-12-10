@@ -13,16 +13,14 @@
     <string name="setup_update_desc">อัปเดตรายละเอียดผู้ให้บริการ IPTV ของคุณ</string>
     <string name="setup_add_desc">เพิ่มผู้ให้บริการ IPTV ของคุณ</string>
     <string name="setup_shell_eyebrow">เริ่มต้นตั้งค่าผู้ให้บริการ</string>
-    <string name="setup_shell_subtitle">ใช้ Xtream หรือ M3U เปลี่ยนได้ภายหลัง</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U หรือ Jellyfin แก้ไขหรือแทนที่ได้ภายหลังในตั้งค่า</string>
     <string name="setup_form_subtitle">เลือกแหล่งที่มา กรอกรายละเอียด แล้วดำเนินการต่อ จัดการได้ภายหลังจากตั้งค่า</string>
     <string name="setup_source_type_label">ประเภทแหล่งที่มา</string>
     <string name="setup_info_xtream_title">ใช้ Xtream เมื่อมีข้อมูลรับรอง</string>
-    <string name="setup_info_xtream_body">เหมาะที่สุดเมื่อคุณมีเซิร์ฟเวอร์ ชื่อผู้ใช้ และรหัสผ่าน</string>
+    <string name="setup_info_xtream_body">เหมาะกับเซิร์ฟเวอร์ ชื่อผู้ใช้ รหัสผ่าน</string>
     <string name="setup_info_stalker_body">URL พอร์ทัลพร้อมที่อยู่ MAC ที่ผู้ให้บริการอนุมัติ</string>
     <string name="setup_info_m3u_title">ใช้ M3U สำหรับเพลย์ลิสต์แบบ URL หรือไฟล์</string>
     <string name="setup_info_m3u_body">ใช้ลิงก์เพลย์ลิสต์หรือนำเข้าไฟล์ในเครื่อง</string>
-    <string name="setup_info_manage_title">จัดการผู้ให้บริการได้ภายหลัง</string>
-    <string name="setup_info_manage_body">รีเฟรช แก้ไข หรือเปลี่ยนได้ภายหลังจากตั้งค่า</string>
     <string name="setup_import_backup">นำเข้าไฟล์สำรอง</string>
     <string name="badge_beta">เบต้า</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">ชื่อผู้ใช้</string>
     <string name="setup_password">รหัสผ่าน</string>
     <string name="setup_name">ชื่อ</string>
-    <string name="setup_name_placeholder">เซิร์ฟเวอร์ Jellyfin ของฉัน</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">นำเข้าจาก Drive</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">ชื่อผู้ใช้พอร์ทัล (ไม่บังคับ)</string>
     <string name="setup_stalker_portal_username">ชื่อผู้ใช้พอร์ทัล</string>
     <string name="setup_stalker_portal_password_optional">รหัสผ่านพอร์ทัล (ไม่บังคับ)</string>
+    <string name="setup_stalker_mac_optional_hint">ที่อยู่ MAC (ไม่บังคับ)</string>
     <string name="setup_stalker_portal_password">รหัสผ่านพอร์ทัล</string>
     <string name="setup_stalker_mag_type_hint">ประเภท MAG (ไม่บังคับ)</string>
     <string name="setup_stalker_timezone_hint">เขตเวลา (ไม่บังคับ)</string>

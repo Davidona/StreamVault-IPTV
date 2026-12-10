@@ -1,5 +1,6 @@
 package com.streamvault.feature.system.presentation.downloads
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,12 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -74,6 +71,9 @@ import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.feature.system.api.SystemScaffoldContent
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 
 @Composable
 fun DownloadsScreen(
@@ -177,8 +177,8 @@ internal fun DownloadsContent(
                     .padding(horizontal = horizontalPadding, vertical = 8.dp),
                 horizontalAlignment = Alignment.End
             ) {
-                Button(onClick = onChangeFolder, modifier = Modifier.focusRequester(folderButtonFocus)) {
-                    Text(text = stringResource(R.string.download_folder_change))
+                TvPrimaryButton(onClick = onChangeFolder, modifier = Modifier.focusRequester(folderButtonFocus)) {
+                    androidx.tv.material3.Text(text = stringResource(R.string.download_folder_change))
                 }
                 Text(
                     text = downloadFolderLabel,
@@ -307,7 +307,7 @@ private fun TorrentCacheCard(
             }
             // Stays enabled while clearing (presses are ignored): a disabled button loses the remote's focus, which
             // would jump to the top menu.
-            Button(
+            TvSecondaryButton(
                 onClick = { if (!isClearing) onClear() },
                 enabled = status != null && status.activeSessionCount == 0,
                 modifier = Modifier.align(Alignment.End)
@@ -316,7 +316,7 @@ private fun TorrentCacheCard(
                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(modifier = Modifier.size(8.dp))
                 }
-                Text(text = stringResource(R.string.torrent_cache_clear))
+                androidx.tv.material3.Text(text = stringResource(R.string.torrent_cache_clear))
             }
         }
     }
@@ -386,10 +386,10 @@ private fun DownloadsGrid(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         // As many columns as GridCells.Adaptive(minCardWidth) would give.
         val columns = ((maxWidth - 32.dp + spacing) / (minCardWidth + spacing)).toInt().coerceAtLeast(1)
-        LazyColumn(
+        FocusSafeLazyColumn(
             state = state,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(spacing)
         ) {
             item(key = "header") {
@@ -534,18 +534,18 @@ private fun DownloadCard(
                 horizontalArrangement = Arrangement.End
             ) {
                 if (download.status == DownloadStatus.COMPLETED) {
-                    TextButton(onClick = onOpenClick) {
+                    TvTertiaryButton(onClick = onOpenClick) {
                         Text(text = stringResource(R.string.download_play))
                     }
                 }
                 // PAUSED too: an automatic retry whose timer died with the app process would
                 // otherwise leave the item paused with only Delete.
                 if (download.status == DownloadStatus.FAILED || download.status == DownloadStatus.PAUSED) {
-                    TextButton(onClick = onResumeClick) {
+                    TvTertiaryButton(onClick = onResumeClick) {
                         Text(text = stringResource(R.string.download_resume))
                     }
                 }
-                TextButton(onClick = onDeleteClick) {
+                TvTertiaryButton(onClick = onDeleteClick) {
                     Text(text = stringResource(R.string.download_delete))
                 }
             }

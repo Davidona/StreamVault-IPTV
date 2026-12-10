@@ -13,16 +13,14 @@
     <string name="setup_update_desc">Kemas kini butiran penyedia IPTV anda</string>
     <string name="setup_add_desc">Tambah penyedia IPTV anda</string>
     <string name="setup_shell_eyebrow">Pendaftaran Penyedia</string>
-    <string name="setup_shell_subtitle">Guna Xtream atau M3U. Anda boleh menukarnya kemudian.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U atau Jellyfin. Edit kemudian dalam Tetapan.</string>
     <string name="setup_form_subtitle">Pilih sumber, masukkan butiran dan teruskan. Anda boleh menguruskannya kemudian dari Tetapan.</string>
     <string name="setup_source_type_label">Jenis Sumber</string>
     <string name="setup_info_xtream_title">Guna Xtream apabila butiran log masuk tersedia</string>
-    <string name="setup_info_xtream_body">Terbaik apabila anda mempunyai pelayan, pengguna dan kata laluan.</string>
+    <string name="setup_info_xtream_body">Sesuai bagi pelayan, pengguna, kata laluan.</string>
     <string name="setup_info_stalker_body">URL portal serta alamat MAC yang diluluskan penyedia.</string>
     <string name="setup_info_m3u_title">Guna M3U untuk senarai main berasaskan URL atau fail</string>
     <string name="setup_info_m3u_body">Guna pautan senarai main atau import fail setempat.</string>
-    <string name="setup_info_manage_title">Anda boleh mengurus penyedia kemudian</string>
-    <string name="setup_info_manage_body">Muat semula, edit atau ganti kemudian dari Tetapan.</string>
     <string name="setup_import_backup">Import Sandaran</string>
     <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">Nama Pengguna</string>
     <string name="setup_password">Kata Laluan</string>
     <string name="setup_name">Nama</string>
-    <string name="setup_name_placeholder">Pelayan Jellyfin Saya</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Import dari Drive</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Nama pengguna portal (pilihan)</string>
     <string name="setup_stalker_portal_username">Nama pengguna portal</string>
     <string name="setup_stalker_portal_password_optional">Kata laluan portal (pilihan)</string>
+    <string name="setup_stalker_mac_optional_hint">Alamat MAC (pilihan)</string>
     <string name="setup_stalker_portal_password">Kata laluan portal</string>
     <string name="setup_stalker_mag_type_hint">Jenis MAG (pilihan)</string>
     <string name="setup_stalker_timezone_hint">Zon waktu (pilihan)</string>

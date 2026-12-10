@@ -13,16 +13,14 @@
     <string name="setup_update_desc">Ажурирај ги деталите за IPTV провајдерот</string>
     <string name="setup_add_desc">Додај го твојот IPTV провајдер</string>
     <string name="setup_shell_eyebrow">Поставување на провајдер</string>
-    <string name="setup_shell_subtitle">Користи Xtream или M3U. Можеш да го смениш подоцна.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U или Jellyfin. Уреди подоцна во Поставки.</string>
     <string name="setup_form_subtitle">Избери извор, внеси ги деталите и продолжи. Можеш да управуваш со него подоцна од Поставки.</string>
     <string name="setup_source_type_label">Тип на извор</string>
     <string name="setup_info_xtream_title">Користи Xtream кога имаш акредитиви</string>
-    <string name="setup_info_xtream_body">Најдобро кога имаш сервер, корисник и лозинка.</string>
+    <string name="setup_info_xtream_body">Најдобро за сервер, корисник и лозинка.</string>
     <string name="setup_info_stalker_body">URL на порталот плус MAC адреса одобрена од провајдерот.</string>
     <string name="setup_info_m3u_title">Користи M3U за плејлисти преку URL или датотека</string>
     <string name="setup_info_m3u_body">Користи линк до плејлиста или увези локална датотека.</string>
-    <string name="setup_info_manage_title">Провајдерите можеш да ги управуваш подоцна</string>
-    <string name="setup_info_manage_body">Освежи, уреди или замени го подоцна од Поставки.</string>
     <string name="setup_import_backup">Увези резервна копија</string>
     <string name="badge_beta">Бета</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">Корисничко име</string>
     <string name="setup_password">Лозинка</string>
     <string name="setup_name">Име</string>
-    <string name="setup_name_placeholder">Мојот Jellyfin сервер</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Увези од Drive</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Корисничко име за порталот (изборно)</string>
     <string name="setup_stalker_portal_username">Корисничко име за порталот</string>
     <string name="setup_stalker_portal_password_optional">Лозинка за порталот (изборно)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-адреса (изборно)</string>
     <string name="setup_stalker_portal_password">Лозинка за порталот</string>
     <string name="setup_stalker_mag_type_hint">Тип на MAG (изборно)</string>
     <string name="setup_stalker_timezone_hint">Временска зона (изборно)</string>

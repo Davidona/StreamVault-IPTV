@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Perbarui detail penyedia IPTV Anda</string>
     <string name="setup_add_desc">Tambahkan penyedia IPTV Anda</string>
     <string name="setup_shell_eyebrow">Orientasi Penyedia</string>
-    <string name="setup_shell_subtitle">Gunakan Xtream atau M3U. Anda dapat mengubahnya nanti.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U atau Jellyfin. Edit atau ganti nanti di Pengaturan.</string>
     <string name="setup_form_subtitle">Pilih sumber, masukkan detailnya, dan lanjutkan. Anda dapat mengelolanya nanti dari Pengaturan.</string>
     <string name="setup_source_type_label">Jenis Sumber</string>
     <string name="setup_info_xtream_title">Gunakan Xtream ketika kredensial tersedia</string>
-    <string name="setup_info_xtream_body">Paling baik bila Anda memiliki server, pengguna, dan kata sandi.</string>
+    <string name="setup_info_xtream_body">Terbaik untuk server, pengguna, kata sandi.</string>
     <string name="setup_info_m3u_title">Gunakan M3U untuk URL atau daftar putar berbasis file</string>
     <string name="setup_info_m3u_body">Gunakan tautan daftar putar atau impor file lokal.</string>
-    <string name="setup_info_manage_title">Anda dapat mengelola penyedia nanti</string>
-    <string name="setup_info_manage_body">Segarkan, edit, atau ganti nanti dari Pengaturan.</string>
     <string name="setup_xtream">Kode Xtream</string>
     <string name="setup_m3u">Daftar Putar M3U</string>
     <string name="setup_name_hint">Nama Daftar Putar (Opsional)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Nama pengguna</string>
     <string name="setup_password">Kata sandi</string>
     <string name="setup_name">Nama</string>
-    <string name="setup_name_placeholder">Server Jellyfin Saya</string>
     <string name="setup_phone_pairing_security_warning">Keamanan: Proses pemasangan mengirim kredensial tanpa enkripsi melalui jaringan lokal Anda. Gunakan hanya Wi-Fi pribadi yang tepercaya.</string>
     <string name="setup_phone_pairing_error_help">Pemasangan tidak dapat diselesaikan. Periksa detail penyedia lalu coba lagi. Jika sesi QR telah kedaluwarsa, mulai sesi baru di TV.</string>
     <string name="setup_phone_pairing_mac_label">Alamat MAC</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Nama pengguna portal (opsional)</string>
     <string name="setup_stalker_portal_username">Nama pengguna portal</string>
     <string name="setup_stalker_portal_password_optional">Kata sandi portal (opsional)</string>
+    <string name="setup_stalker_mac_optional_hint">Alamat MAC (opsional)</string>
     <string name="setup_stalker_portal_password">Kata sandi portal</string>
     <string name="setup_stalker_mag_type_hint">Tipe MAG (opsional)</string>
     <string name="setup_stalker_timezone_hint">Zona waktu (opsional)</string>

@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Uppdatera dina IPTV-leverantörsuppgifter</string>
     <string name="setup_add_desc">Lägg till din IPTV-leverantör</string>
     <string name="setup_shell_eyebrow">Leverantörsintroduktion</string>
-    <string name="setup_shell_subtitle">Använd Xtream eller M3U. Du kan ändra det senare.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U eller Jellyfin. Redigera senare i Inställningar.</string>
     <string name="setup_form_subtitle">Välj en källa, ange detaljerna och fortsätt. Du kan hantera det senare från Inställningar.</string>
     <string name="setup_source_type_label">Källtyp</string>
     <string name="setup_info_xtream_title">Använd Xtream när referenser är tillgängliga</string>
-    <string name="setup_info_xtream_body">Bäst när du har server, användare och lösenord.</string>
+    <string name="setup_info_xtream_body">Bäst för server, användare och lösenord.</string>
     <string name="setup_info_m3u_title">Använd M3U för URL- eller filbaserade spellistor</string>
     <string name="setup_info_m3u_body">Använd en spellistlänk eller importera en lokal fil.</string>
-    <string name="setup_info_manage_title">Du kan hantera leverantörer senare</string>
-    <string name="setup_info_manage_body">Uppdatera, redigera eller ersätt det senare från Inställningar.</string>
     <string name="setup_xtream">Xtream-koder</string>
     <string name="setup_m3u">M3U spellista</string>
     <string name="setup_name_hint">Spellistans namn (valfritt)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Användarnamn</string>
     <string name="setup_password">Lösenord</string>
     <string name="setup_name">Namn</string>
-    <string name="setup_name_placeholder">Min Jellyfin-server</string>
     <string name="setup_phone_pairing_security_warning">Säkerhet: Parkopplingen skickar inloggningsuppgifter okrypterade via ditt lokala nätverk. Använd endast ett privat Wi-Fi-nätverk som du litar på.</string>
     <string name="setup_phone_pairing_error_help">Det gick inte att slutföra parkopplingen. Kontrollera leverantörsuppgifterna och försök igen. Om QR-sessionen har gått ut startar du en ny på tv:n.</string>
     <string name="setup_phone_pairing_mac_label">MAC-adress</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Portalens användarnamn (valfritt)</string>
     <string name="setup_stalker_portal_username">Portalens användarnamn</string>
     <string name="setup_stalker_portal_password_optional">Portalens lösenord (valfritt)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-adress (valfritt)</string>
     <string name="setup_stalker_portal_password">Portalens lösenord</string>
     <string name="setup_stalker_mag_type_hint">MAG-typ (valfritt)</string>
     <string name="setup_stalker_timezone_hint">Tidszon (valfritt)</string>

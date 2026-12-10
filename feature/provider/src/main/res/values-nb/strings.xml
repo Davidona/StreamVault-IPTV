@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Oppdater IPTV-leverandørdetaljene dine</string>
     <string name="setup_add_desc">Legg til IPTV-leverandøren din</string>
     <string name="setup_shell_eyebrow">Leverandøroppsett</string>
-    <string name="setup_shell_subtitle">Bruk Xtream eller M3U. Du kan endre det senere.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U eller Jellyfin. Rediger senere i Innstillinger.</string>
     <string name="setup_form_subtitle">Velg en kilde, skriv inn detaljene og fortsett. Du kan administrere det senere fra Innstillinger.</string>
     <string name="setup_source_type_label">Kildetype</string>
     <string name="setup_info_xtream_title">Bruk Xtream når legitimasjon er tilgjengelig</string>
-    <string name="setup_info_xtream_body">Best når du har server, bruker og passord.</string>
+    <string name="setup_info_xtream_body">Best for server, bruker og passord.</string>
     <string name="setup_info_m3u_title">Bruk M3U for URL- eller filbaserte spillelister</string>
     <string name="setup_info_m3u_body">Bruk en spillelistekobling eller importer en lokal fil.</string>
-    <string name="setup_info_manage_title">Du kan administrere leverandører senere</string>
-    <string name="setup_info_manage_body">Oppdater, rediger eller erstatt den senere fra Innstillinger.</string>
     <string name="setup_xtream">Xtream-koder</string>
     <string name="setup_m3u">M3U spilleliste</string>
     <string name="setup_name_hint">Spillelistenavn (valgfritt)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Brukernavn</string>
     <string name="setup_password">Passord</string>
     <string name="setup_name">Navn</string>
-    <string name="setup_name_placeholder">Min Jellyfin-server</string>
     <string name="setup_phone_pairing_security_warning">Sikkerhet: Paringen sender påloggingsinformasjon ukryptert over det lokale nettverket. Bruk bare et privat Wi-Fi-nettverk du stoler på.</string>
     <string name="setup_phone_pairing_error_help">Paringen kunne ikke fullføres. Kontroller leverandøropplysningene og prøv igjen. Hvis QR-økten er utløpt, starter du en ny på TV-en.</string>
     <string name="setup_phone_pairing_mac_label">MAC-adresse</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Portalbrukernavn (valgfritt)</string>
     <string name="setup_stalker_portal_username">Portalbrukernavn</string>
     <string name="setup_stalker_portal_password_optional">Portalpassord (valgfritt)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-adresse (valgfritt)</string>
     <string name="setup_stalker_portal_password">Portalpassord</string>
     <string name="setup_stalker_mag_type_hint">MAG-type (valgfritt)</string>
     <string name="setup_stalker_timezone_hint">Tidssone (valgfritt)</string>

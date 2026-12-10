@@ -14,11 +14,11 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.browse.AccentAmber
 import com.streamvault.core.ui.design.browse.OnBackground
-import com.streamvault.feature.provider.R
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
 import com.streamvault.domain.model.StalkerProfileVerification
 import com.streamvault.domain.model.StalkerProtocolPreference
+import com.streamvault.feature.provider.R
 
 @Composable
 internal fun StalkerCompatibilitySelector(
@@ -36,7 +36,7 @@ internal fun StalkerCompatibilitySelector(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.setup_stalker_selector_title), style = MaterialTheme.typography.titleSmall, color = OnBackground)
         SmallActionButton(
-            text = stringResource(R.string.setup_stalker_protocol_label, protocol.name.replace('_', ' ')),
+            text = stringResource(R.string.setup_stalker_protocol_label, protocol.label()),
             onClick = { showProtocols = !showProtocols }
         )
         AnimatedVisibility(showProtocols) {
@@ -45,7 +45,8 @@ internal fun StalkerCompatibilitySelector(
                     .filterNot { it == StalkerProtocolPreference.MINISTRA_API_V3 }
                     .forEach { option ->
                         SmallActionButton(
-                            text = if (option == protocol) "✓ ${option.name.replace('_', ' ')}" else option.name.replace('_', ' '),
+                            text = option.label(),
+                            selected = option == protocol,
                             onClick = {
                                 onProtocolSelected(option)
                                 onProfileSelected(StalkerCompatibilityProfileIds.AUTO)
@@ -62,7 +63,8 @@ internal fun StalkerCompatibilitySelector(
         AnimatedVisibility(showProfiles) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SmallActionButton(
-                    text = if (profileId == StalkerCompatibilityProfileIds.AUTO) "✓ $automaticLabel" else automaticLabel,
+                    text = automaticLabel,
+                    selected = profileId == StalkerCompatibilityProfileIds.AUTO,
                     onClick = {
                         onProfileSelected(StalkerCompatibilityProfileIds.AUTO)
                         showProfiles = false
@@ -86,7 +88,8 @@ internal fun StalkerCompatibilitySelector(
                                 option.displayName
                             }
                             SmallActionButton(
-                                text = if (option.id == profileId) "✓ $optionLabel" else optionLabel,
+                                text = optionLabel,
+                                selected = option.id == profileId,
                                 onClick = {
                                     onProfileSelected(option.id)
                                     showProfiles = false
@@ -101,7 +104,8 @@ internal fun StalkerCompatibilitySelector(
                         color = AccentAmber
                     )
                     SmallActionButton(
-                        text = if (profileId == StalkerCompatibilityProfileIds.CUSTOM) "✓ $customLabel" else customLabel,
+                        text = customLabel,
+                        selected = profileId == StalkerCompatibilityProfileIds.CUSTOM,
                         onClick = {
                             onProfileSelected(StalkerCompatibilityProfileIds.CUSTOM)
                             showProfiles = false
@@ -112,3 +116,12 @@ internal fun StalkerCompatibilitySelector(
         }
     }
 }
+
+@Composable
+private fun StalkerProtocolPreference.label(): String = stringResource(
+    when (this) {
+        StalkerProtocolPreference.AUTO -> R.string.setup_stalker_protocol_auto
+        StalkerProtocolPreference.CLASSIC_MAG -> R.string.setup_stalker_protocol_classic_mag
+        StalkerProtocolPreference.MINISTRA_API_V3 -> R.string.setup_stalker_protocol_ministra
+    }
+)

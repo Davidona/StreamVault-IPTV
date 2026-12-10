@@ -12,15 +12,13 @@
     <string name="setup_update_desc">עדכן את פרטי ספק ה-IPTV שלך</string>
     <string name="setup_add_desc">הוסף את ספק ה-IPTV שלך</string>
     <string name="setup_shell_eyebrow">כניסת ספק</string>
-    <string name="setup_shell_subtitle">השתמש ב-Xtream או M3U. אתה יכול לשנות את זה מאוחר יותר.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U או Jellyfin. אפשר לערוך או להחליף אותו מאוחר יותר בהגדרות.</string>
     <string name="setup_form_subtitle">בחר מקור, הזן את הפרטים והמשך. תוכל לנהל אותו מאוחר יותר מהגדרות.</string>
     <string name="setup_source_type_label">סוג מקור</string>
     <string name="setup_info_xtream_title">השתמש ב-Xtream כאשר אישורים זמינים</string>
-    <string name="setup_info_xtream_body">הכי טוב כשיש לך שרת, משתמש וסיסמה.</string>
+    <string name="setup_info_xtream_body">הכי טוב לשרת, משתמש וסיסמה.</string>
     <string name="setup_info_m3u_title">השתמש ב-M3U עבור רשימות השמעה מבוססות-URL או קבצים</string>
     <string name="setup_info_m3u_body">השתמש בקישור לפלייליסט או ייבא קובץ מקומי.</string>
-    <string name="setup_info_manage_title">תוכל לנהל ספקים מאוחר יותר</string>
-    <string name="setup_info_manage_body">רענן, ערוך או החלף אותו מאוחר יותר מההגדרות.</string>
     <string name="setup_xtream">קודי Xtream</string>
     <string name="setup_m3u">רשימת השמעה של M3U</string>
     <string name="setup_name_hint">שם רשימת השמעה (אופציונלי)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">שם משתמש</string>
     <string name="setup_password">סיסמה</string>
     <string name="setup_name">שם</string>
-    <string name="setup_name_placeholder">שרת Jellyfin שלי</string>
     <string name="setup_phone_pairing_security_warning">אבטחה: הצימוד שולח פרטי התחברות ללא הצפנה דרך הרשת המקומית. יש להשתמש רק ברשת Wi-Fi פרטית ומהימנה.</string>
     <string name="setup_phone_pairing_error_help">לא ניתן להשלים את הצימוד. יש לבדוק את פרטי הספק ולנסות שוב. אם פג תוקף הפעלת ה-QR, יש להתחיל הפעלה חדשה בטלוויזיה.</string>
     <string name="setup_phone_pairing_mac_label">כתובת MAC</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">שם משתמש בפורטל (אופציונלי)</string>
     <string name="setup_stalker_portal_username">שם משתמש בפורטל</string>
     <string name="setup_stalker_portal_password_optional">סיסמת הפורטל (אופציונלי)</string>
+    <string name="setup_stalker_mac_optional_hint">כתובת MAC (אופציונלי)</string>
     <string name="setup_stalker_portal_password">סיסמת הפורטל</string>
     <string name="setup_stalker_mag_type_hint">סוג MAG (אופציונלי)</string>
     <string name="setup_stalker_timezone_hint">אזור זמן (אופציונלי)</string>

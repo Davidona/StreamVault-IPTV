@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Update de gegevens van uw IPTV-provider</string>
     <string name="setup_add_desc">Voeg uw IPTV-provider toe</string>
     <string name="setup_shell_eyebrow">Aanbieder onboarding</string>
-    <string name="setup_shell_subtitle">Gebruik Xtream of M3U. Je kunt het later wijzigen.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U of Jellyfin. Bewerk later in Instellingen.</string>
     <string name="setup_form_subtitle">Kies een bron, voer de details in en ga verder. Je kunt het later beheren via Instellingen.</string>
     <string name="setup_source_type_label">Brontype</string>
     <string name="setup_info_xtream_title">Gebruik Xtream als er inloggegevens beschikbaar zijn</string>
-    <string name="setup_info_xtream_body">Het beste als u een server, gebruiker en wachtwoord hebt.</string>
+    <string name="setup_info_xtream_body">Ideaal voor server, gebruiker, wachtwoord.</string>
     <string name="setup_info_m3u_title">Gebruik M3U voor URL- of op bestanden gebaseerde afspeellijsten</string>
     <string name="setup_info_m3u_body">Gebruik een afspeellijstlink of importeer een lokaal bestand.</string>
-    <string name="setup_info_manage_title">U kunt providers later beheren</string>
-    <string name="setup_info_manage_body">Vernieuw, bewerk of vervang het later via Instellingen.</string>
     <string name="setup_xtream">Xstream-codes</string>
     <string name="setup_m3u">M3U-afspeellijst</string>
     <string name="setup_name_hint">Naam afspeellijst (optioneel)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Gebruikersnaam</string>
     <string name="setup_password">Wachtwoord</string>
     <string name="setup_name">Naam</string>
-    <string name="setup_name_placeholder">Mijn Jellyfin-server</string>
     <string name="setup_phone_pairing_security_warning">Beveiliging: Koppelen verstuurt inloggegevens onversleuteld via je lokale netwerk. Gebruik alleen een vertrouwd privé-Wi-Fi-netwerk.</string>
     <string name="setup_phone_pairing_error_help">Koppelen is niet voltooid. Controleer de providergegevens en probeer het opnieuw. Als de QR-sessie is verlopen, start je een nieuwe op de tv.</string>
     <string name="setup_phone_pairing_mac_label">MAC-adres</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Portaalgebruikersnaam (optioneel)</string>
     <string name="setup_stalker_portal_username">Portaalgebruikersnaam</string>
     <string name="setup_stalker_portal_password_optional">Portaalwachtwoord (optioneel)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-adres (optioneel)</string>
     <string name="setup_stalker_portal_password">Portaalwachtwoord</string>
     <string name="setup_stalker_mag_type_hint">MAG-type (optioneel)</string>
     <string name="setup_stalker_timezone_hint">Tijdzone (optioneel)</string>

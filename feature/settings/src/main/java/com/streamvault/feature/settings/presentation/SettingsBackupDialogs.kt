@@ -26,7 +26,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 
@@ -61,7 +61,7 @@ public fun BackupSelectionDialog(
                 Text(
                     text = emptyMessage,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             } else {
                 items.forEachIndexed { index, item ->
@@ -113,7 +113,7 @@ public fun BackupManagementDialog(
                 Text(
                     text = emptyMessage,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             } else {
                 items.forEachIndexed { index, item ->
@@ -150,7 +150,7 @@ public fun BackupManagementDialog(
                 Text(
                     text = stringResource(R.string.settings_backup_delete_body, item.title),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             },
             footer = {
@@ -205,7 +205,7 @@ private fun BackupDialogItemSurface(
                     Text(
                         text = item.subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                     )
                 }
             }
@@ -243,7 +243,7 @@ private fun BackupDialogManagementRow(
                 Text(
                     text = item.subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             }
         }

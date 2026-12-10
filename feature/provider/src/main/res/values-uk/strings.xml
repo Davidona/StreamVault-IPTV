@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Оновіть дані вашого IPTV-провайдера</string>
     <string name="setup_add_desc">Додайте вашого IPTV-провайдера</string>
     <string name="setup_shell_eyebrow">Налаштування провайдера</string>
-    <string name="setup_shell_subtitle">Використовуйте Xtream або M3U. Це можна змінити пізніше.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U або Jellyfin. Змініть пізніше в Налаштуваннях.</string>
     <string name="setup_form_subtitle">Виберіть джерело, введіть дані та продовжуйте. Керувати ним можна пізніше в Налаштуваннях.</string>
     <string name="setup_source_type_label">Тип джерела</string>
     <string name="setup_info_xtream_title">Використовуйте Xtream, якщо є облікові дані</string>
-    <string name="setup_info_xtream_body">Найкраще, якщо у вас є сервер, користувач і пароль.</string>
+    <string name="setup_info_xtream_body">Найкраще для сервера, користувача й пароля.</string>
     <string name="setup_info_m3u_title">Використовуйте M3U для плейлистів за URL або з файлу</string>
     <string name="setup_info_m3u_body">Використайте посилання на плейлист або імпортуйте локальний файл.</string>
-    <string name="setup_info_manage_title">Керувати провайдерами можна пізніше</string>
-    <string name="setup_info_manage_body">Оновіть, відредагуйте або замініть його пізніше в Налаштуваннях.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">Плейлист M3U</string>
     <string name="setup_name_hint">Назва плейлиста (необов’язково)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Ім’я користувача</string>
     <string name="setup_password">Пароль</string>
     <string name="setup_name">Назва</string>
-    <string name="setup_name_placeholder">Мій сервер Jellyfin</string>
     <string name="setup_phone_pairing_security_warning">Безпека: Під час сполучення дані для входу передаються локальною мережею без шифрування. Використовуйте лише довірену приватну мережу Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Не вдалося завершити сполучення. Перевірте дані постачальника й повторіть спробу. Якщо термін дії QR-сеансу минув, запустіть новий на телевізорі.</string>
     <string name="setup_phone_pairing_mac_label">MAC-адреса</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Ім\'я користувача порталу (необов\'язково)</string>
     <string name="setup_stalker_portal_username">Ім\'я користувача порталу</string>
     <string name="setup_stalker_portal_password_optional">Пароль порталу (необов\'язково)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-адреса (необов\'язково)</string>
     <string name="setup_stalker_portal_password">Пароль порталу</string>
     <string name="setup_stalker_mag_type_hint">Тип MAG (необов\'язково)</string>
     <string name="setup_stalker_timezone_hint">Часовий пояс (необов\'язково)</string>

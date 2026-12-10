@@ -26,6 +26,10 @@ import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvSecondaryButton
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.tv.material3.Border
+import com.streamvault.core.ui.design.browse.*
 
 @Composable
 internal fun StalkerLinkOptionButton(
@@ -38,27 +42,21 @@ internal fun StalkerLinkOptionButton(
         modifier = Modifier.mouseClickable(onClick = onClick),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceElevated,
-            focusedContainerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceAccent,
-            contentColor = optionInk(selected),
-            focusedContentColor = optionInk(selected),
+            containerColor = if (selected) Primary.copy(alpha = 0.18f) else com.streamvault.core.ui.design.BrowseColors.ControlContainer,
+            focusedContainerColor = Primary.copy(alpha = 0.28f)
         ),
-        // No stroke at rest; the selected option is a tonal fill plus a check mark.
-        border = selectableFocusBorder(BrowseShapes.Control),
+        border = ClickableSurfaceDefaults.border(
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
+        ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Row(
+        Text(
+            text = if (selected) "\u2713 $text" else text,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (selected) SelectedCheckIcon()
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                color = optionInk(selected)
-            )
-        }
+            style = MaterialTheme.typography.bodySmall,
+            color = TextPrimary
+        )
     }
 }
 
@@ -96,7 +94,7 @@ internal fun StalkerRequestRulesEditor(
                 Text(
                     stringResource(R.string.setup_stalker_rules_helper),
                     style = MaterialTheme.typography.bodySmall,
-                    color = BrowseColors.TextSecondary
+                    color = TextSecondary
                 )
             }
             RequestRuleActionButton(text = stringResource(R.string.setup_stalker_rule_add), onClick = onAddRule)

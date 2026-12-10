@@ -13,16 +13,14 @@
     <string name="setup_update_desc">Ažurirajte pojedinosti svog IPTV pružatelja</string>
     <string name="setup_add_desc">Dodajte svoj IPTV pružatelj</string>
     <string name="setup_shell_eyebrow">Uvođenje pružatelja</string>
-    <string name="setup_shell_subtitle">Koristite Xtream ili M3U. Kasnije to možete promijeniti.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U ili Jellyfin. Uredite kasnije u Postavkama.</string>
     <string name="setup_form_subtitle">Odaberite izvor, unesite pojedinosti i nastavite. Kasnije možete upravljati iz postavki.</string>
     <string name="setup_source_type_label">Vrsta izvora</string>
     <string name="setup_info_xtream_title">Koristite Xtream kada su vjerodajnice dostupne</string>
-    <string name="setup_info_xtream_body">Najbolje kada imate poslužitelj, korisničko ime i lozinku.</string>
+    <string name="setup_info_xtream_body">Najbolje za poslužitelj, korisnika, lozinku.</string>
     <string name="setup_info_stalker_body">URL portala i MAC adresa koju je pružatelj odobrio.</string>
     <string name="setup_info_m3u_title">Koristite M3U za playliste iz URL-a ili datoteke</string>
     <string name="setup_info_m3u_body">Koristite poveznicu na playlistu ili uvezite lokalnu datoteku.</string>
-    <string name="setup_info_manage_title">Pružateljima možete upravljati kasnije</string>
-    <string name="setup_info_manage_body">Osvježite, uredite ili zamijenite kasnije u postavkama.</string>
     <string name="setup_import_backup">Uvezi sigurnosnu kopiju</string>
     <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">Korisničko ime</string>
     <string name="setup_password">Lozinka</string>
     <string name="setup_name">Naziv</string>
-    <string name="setup_name_placeholder">Moj Jellyfin poslužitelj</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Uvezi s Drivea</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Korisničko ime portala (neobvezno)</string>
     <string name="setup_stalker_portal_username">Korisničko ime portala</string>
     <string name="setup_stalker_portal_password_optional">Zaporka portala (neobvezno)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC adresa (neobvezno)</string>
     <string name="setup_stalker_portal_password">Zaporka portala</string>
     <string name="setup_stalker_mag_type_hint">MAG tip (neobvezno)</string>
     <string name="setup_stalker_timezone_hint">Vremenska zona (neobvezno)</string>

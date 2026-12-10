@@ -28,7 +28,7 @@ public fun RecordingMetaPill(label: String, value: String) {
             .settingsDetailPanel()
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
         Text(text = value, style = MaterialTheme.typography.labelMedium, color = OnBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

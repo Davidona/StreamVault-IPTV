@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import java.net.URLEncoder
@@ -35,8 +34,6 @@ internal fun JellyfinProviderForm(
     onUsernameChange: (String) -> Unit,
     password: String,
     onPasswordChange: (String) -> Unit,
-    name: String,
-    onNameChange: (String) -> Unit,
     quickConnectCode: String,
     onQuickConnectRequest: () -> Unit,
     isEditing: Boolean
@@ -55,10 +52,15 @@ internal fun JellyfinProviderForm(
             placeholder = stringResource(R.string.setup_server_url)
         )
 
-        // Quick Connect button + QR code display
+        // Quick Connect button + QR code display. Full width: Compose's Down search weighs the distance between
+        // centers, so a narrow left-aligned button lost to the full-width field below it and D-pad skipped it.
+        // Secondary style (the default) keeps "Playlist hinzufuegen" the only filled-brand action (rule 12).
         if (!isEditing) {
             // Secondary: the single primary CTA on this form is the submit button.
-            TvSecondaryButton(onClick = onQuickConnectRequest) {
+            TvSecondaryButton(
+                onClick = onQuickConnectRequest,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(stringResource(R.string.setup_jellyfin_quick_connect))
             }
         }
@@ -111,11 +113,6 @@ internal fun JellyfinProviderForm(
             onValueChange = onPasswordChange,
             placeholder = stringResource(R.string.setup_password),
             isPassword = true
-        )
-        ProviderTextField(
-            value = name,
-            onValueChange = onNameChange,
-            placeholder = stringResource(R.string.setup_name_placeholder)
         )
     }
 }

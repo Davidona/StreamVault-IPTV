@@ -12,15 +12,13 @@
     <string name="setup_update_desc">IPTVプロバイダーの詳細を更新します</string>
     <string name="setup_add_desc">IPTVプロバイダーを追加します</string>
     <string name="setup_shell_eyebrow">プロバイダーのセットアップ</string>
-    <string name="setup_shell_subtitle">XtreamまたはM3Uを使用します。後で変更できます。</string>
+    <string name="setup_shell_subtitle">Xtream、Stalker、M3U、またはJellyfin。後で設定から編集または置き換えできます。</string>
     <string name="setup_form_subtitle">ソースを選び、詳細を入力して続行してください。後で設定から管理できます。</string>
     <string name="setup_source_type_label">ソースタイプ</string>
     <string name="setup_info_xtream_title">認証情報がある場合はXtreamを使用</string>
-    <string name="setup_info_xtream_body">サーバー、ユーザー名、パスワードがある場合に最適です。</string>
+    <string name="setup_info_xtream_body">サーバー、ユーザー名、パスワード向け。</string>
     <string name="setup_info_m3u_title">URLまたはファイルベースのプレイリストにはM3Uを使用</string>
     <string name="setup_info_m3u_body">プレイリストのリンクを使用するか、ローカルファイルをインポートします。</string>
-    <string name="setup_info_manage_title">プロバイダーは後で管理できます</string>
-    <string name="setup_info_manage_body">後で設定から更新、編集、または置き換えできます。</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3Uプレイリスト</string>
     <string name="setup_name_hint">プレイリスト名（任意）</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">ユーザー名</string>
     <string name="setup_password">パスワード</string>
     <string name="setup_name">名前</string>
-    <string name="setup_name_placeholder">自分の Jellyfin サーバー</string>
     <string name="setup_phone_pairing_security_warning">セキュリティ: ペアリングではログイン情報が暗号化されずにローカルネットワーク経由で送信されます。信頼できるプライベート Wi-Fi のみ使用してください。</string>
     <string name="setup_phone_pairing_error_help">ペアリングを完了できませんでした。プロバイダー情報を確認して再試行してください。QR セッションの有効期限が切れた場合は、テレビで新しいセッションを開始してください。</string>
     <string name="setup_phone_pairing_mac_label">MAC アドレス</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">ポータルのユーザー名（任意）</string>
     <string name="setup_stalker_portal_username">ポータルのユーザー名</string>
     <string name="setup_stalker_portal_password_optional">ポータルのパスワード（任意）</string>
+    <string name="setup_stalker_mac_optional_hint">MAC アドレス（任意）</string>
     <string name="setup_stalker_portal_password">ポータルのパスワード</string>
     <string name="setup_stalker_mag_type_hint">MAGタイプ（任意）</string>
     <string name="setup_stalker_timezone_hint">タイムゾーン（任意）</string>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+
+
+
+
+  <string name="setup_stalker_link_ethernet">乙太網路</string>
+  <string name="setup_stalker_link_wifi">Wi-Fi</string>
+
+  <string name="setup_stalker_protocol_auto">自動</string>
+  <string name="setup_stalker_protocol_classic_mag">經典 MAG</string>
+  <string name="setup_stalker_protocol_ministra">Ministra API v3</string>
+
+</resources>

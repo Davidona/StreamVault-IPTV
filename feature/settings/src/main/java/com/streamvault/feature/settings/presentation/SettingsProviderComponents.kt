@@ -8,12 +8,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
+import com.streamvault.core.ui.design.focusDownTo
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.theme.*
 import com.streamvault.domain.model.AppTimeFormat
@@ -48,6 +50,7 @@ public fun ProviderSettingsCard(
     targetFocusModifier: Modifier = Modifier,
 ) {
     var diagnosticsExpanded by rememberSaveable(provider.id) { mutableStateOf(false) }
+    val primaryActionFocusRequester = remember { FocusRequester() }
     val liveOnboardingIncomplete = provider.type == ProviderType.XTREAM_CODES &&
         provider.status == ProviderStatus.PARTIAL &&
         !isActive
@@ -80,7 +83,7 @@ public fun ProviderSettingsCard(
                 Text(
                     text = diagnostics?.sourceLabel ?: provider.type.name.replace('_', ' '),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
             ProviderConnectionStatusBadge(availability)
@@ -99,7 +102,8 @@ public fun ProviderSettingsCard(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            // The right-aligned check chip sits nearest the delete button, so default Down would land on it.
+            modifier = Modifier.fillMaxWidth().focusDownTo(primaryActionFocusRequester),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -116,7 +120,7 @@ public fun ProviderSettingsCard(
                         )
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             } else {
                 Spacer(Modifier.weight(1f))
@@ -127,6 +131,7 @@ public fun ProviderSettingsCard(
                     else R.string.settings_provider_connection_check_now
                 ),
                 accent = Secondary,
+                tone = SettingsChipTone.Secondary,
                 enabled = !availability.isChecking,
                 onClick = onCheckAvailability
             )
@@ -146,7 +151,7 @@ public fun ProviderSettingsCard(
         Text(
             text = expirationText,
             style = MaterialTheme.typography.bodySmall,
-            color = if (expDate != null && expDate < System.currentTimeMillis() && expDate != Long.MAX_VALUE) ErrorColor else OnSurfaceDim
+            color = if (expDate != null && expDate < System.currentTimeMillis() && expDate != Long.MAX_VALUE) ErrorColor else TextSecondary
         )
 
         if (liveOnboardingMessageRes != null) {
@@ -159,7 +164,7 @@ public fun ProviderSettingsCard(
                 Text(
                     text = onboarding.summary,
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }
@@ -184,6 +189,7 @@ public fun ProviderSettingsCard(
             onParentalControl = onParentalControl,
             targetItemId = targetItemId,
             targetFocusModifier = targetFocusModifier,
+            primaryFocusRequester = primaryActionFocusRequester,
         )
 
         diagnostics?.let { model ->

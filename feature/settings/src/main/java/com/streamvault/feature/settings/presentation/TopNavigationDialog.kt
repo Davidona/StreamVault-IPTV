@@ -30,7 +30,7 @@ import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.AppTopLevelDestination
 
@@ -58,7 +58,7 @@ fun TopNavigationDialog(
             Text(
                 text = stringResource(R.string.settings_top_navigation_landing_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             displayDestinations.forEachIndexed { index, destination ->
                 TopNavigationDialogRow(
@@ -154,7 +154,7 @@ private fun TopNavigationDialogRow(
                         stringResource(R.string.settings_top_navigation_hidden)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (destination.isRequired) Primary else OnSurfaceDim
+                    color = if (destination.isRequired) Primary else TextSecondary
                 )
             }
             NavigationVisibilityToggle(
@@ -215,7 +215,7 @@ private fun NavigationVisibilityToggle(
             Box(
                 modifier = Modifier
                     .background(
-                        color = if (enabled) Primary else OnSurfaceDim,
+                        color = if (enabled) Primary else TextSecondary,
                         shape = RoundedCornerShape(999.dp)
                     )
                     .padding(horizontal = 8.dp, vertical = 2.dp)
