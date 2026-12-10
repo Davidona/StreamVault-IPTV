@@ -7,10 +7,12 @@ All notable product changes are recorded in this document.
 ### Added
 - Long-press a Continue Watching item on Home to resume it, open its details, mark it as watched, or remove it from the row (after a confirmation). Removing a series takes the whole series off the row, and episodes you finished stay marked as watched. Long-press a Recent Channels card to open it, add or remove it from favourites, or remove it from Recent Channels. Thanks @DefiniteCoding (#393).
 - Jellyfin: subtitle files stored next to a movie or episode on the server (.srt, .vtt, .ass) now appear in the subtitle menu, listed first and marked "(External)". If the server is slow or the lookup fails, playback starts as usual without them. Movies and episodes saved by older versions also play the original file, with the full duration, every audio and subtitle track, and chapters. Thanks @DefiniteCoding (#387).
+- A "Show close button" option in Settings > App & Remote > Appearance & language adds a button at the end of the top bar and in Settings that closes the app. It is off by default.
+- Each episode on a series page now has Copy link and Cast buttons next to Download.
 
 ### Changed
 - New look for dialogs, buttons, chips, search and text fields across the app, with a clearer focus highlight and checked contrast in all nine themes. Dialogs fade in over one shared backdrop, and times use your language's digits (for example Persian or Arabic numerals). The close-app button is no longer in the top bar or the Settings header. Thanks @DefiniteCoding (#388).
-- New top bar across the app, and a StreamVault logo while the app starts. To leave the app, press Back on Home and then press Back again within two seconds. On Android TV, pressing Home during playback now leaves the app instead of shrinking the video into picture-in-picture. Thanks @DefiniteCoding (#390).
+- New top bar across the app, and a StreamVault logo while the app starts. To leave the app, press Back on Home and then press Back again within two seconds. Thanks @DefiniteCoding (#390).
 - New Home screen: a large banner for the title you were watching or a recent movie or series, with Resume or Play, above a redesigned Continue Watching row that shows the minutes left. Category rows, saved category shortcuts and the create, rename and delete group dialogs have the new look. Thanks @DefiniteCoding (#393).
 - New look for the Movies and Series pages and the movie and series detail pages: a large banner at the top, season tabs with the episodes in a row you scroll sideways, and soft fading edges while scrolling. On Android TV the detail pages no longer show an on-screen Back button (use the remote's Back) or the Copy link and Cast buttons, and episode cards on every device offer Play and Download only. Thanks @DefiniteCoding (#397).
 - New Search screen: results in a two-pane layout with All, Live TV, Movies and Series tabs that show how many results each has (shown as "120+" when there are more). Results can be sorted and filtered with new Sort and Filters panels. Thanks @DefiniteCoding (#399).
@@ -23,6 +25,8 @@ All notable product changes are recorded in this document.
 - When a TV guide sync fails or only partly completes, the provider's details in Settings now show the reason (for example a timeout or a dropped connection). This now covers Stalker portal guides too.
 
 ### Fixed
+- Fixed Back walking through every tab you had opened before reaching Home. Back from Live TV, Movies, Series or any other main screen now goes straight to Home.
+- Fixed Live TV opening on an empty Favorites list when you have no favourite channels. It now opens on All Channels.
 - Fixed the player's Resume button reading "CV" or "Curriculum" in German, Spanish, French, Hebrew and Portuguese. Thanks @DefiniteCoding (#403).
 - Fixed subtitle files from Jellyfin not showing when the provider picks the stream at playback time. Thanks @DefiniteCoding (#403).
 - Fixed links that open Settings with more than one option at once (for example a backup file together with the Trakt page) losing every option after the first. Thanks @DefiniteCoding (#390).
