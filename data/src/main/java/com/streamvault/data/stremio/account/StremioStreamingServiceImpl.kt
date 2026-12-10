@@ -14,14 +14,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-class StremioStreamingServiceImpl(private val store:StremioAccountStore):StremioStreamingService {
+class StremioStreamingServiceImpl(
+    private val store: StremioAccountStore,
+    dns: Dns = Dns.SYSTEM
+):StremioStreamingService {
     private val mutableState=MutableStateFlow(StremioStreamingServiceState())
     override val state=mutableState.asStateFlow()
     private val mutex=Mutex()
-    private val client=OkHttpClient.Builder().callTimeout(10,TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
+    private val client=OkHttpClient.Builder().dns(dns).callTimeout(10,TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
     override suspend fun load()=withContext(Dispatchers.IO) { mutex.withLock {
         if(!state.value.ready) try { mutableState.value=StremioStreamingServiceState(ready=true,url=store.read().text("url"))
         } catch(_:Exception) { mutableState.value=StremioStreamingServiceState(ready=true,error=true) }

@@ -10,6 +10,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -53,8 +54,14 @@ data class WebhookDeliveryResult(
 )
 
 /** One attempt only. Queue ownership, ordering, expiry and retries belong to the dispatcher. */
-class PlaybackWebhookSender(private val now: () -> Instant = { Instant.now() }) {
+class PlaybackWebhookSender internal constructor(
+    private val now: () -> Instant,
+    dns: Dns,
+) {
+    constructor(now: () -> Instant = { Instant.now() }) : this(now, Dns.SYSTEM)
+
     private val client = OkHttpClient.Builder()
+        .dns(dns)
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(5, TimeUnit.SECONDS)
         .writeTimeout(5, TimeUnit.SECONDS)

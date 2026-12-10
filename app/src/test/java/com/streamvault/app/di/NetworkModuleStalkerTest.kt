@@ -2,6 +2,8 @@ package com.streamvault.app.di
 
 import android.app.Application
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.network.dns.PrivateDnsSystemDetector
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.remote.stalker.StalkerApiError
 import com.streamvault.data.remote.stalker.StalkerNetworkPriority
 import com.streamvault.data.remote.stalker.StalkerProvider
@@ -61,7 +63,11 @@ class NetworkModuleStalkerTest {
             }
             server.start()
             val coordinator = StalkerRequestCoordinator(null)
-            val client = NetworkModule.provideOkHttpClient(org.robolectric.RuntimeEnvironment.getApplication())
+            val app = org.robolectric.RuntimeEnvironment.getApplication()
+            val client = NetworkModule.provideOkHttpClient(
+                context = app,
+                universalPrivateDnsResolver = UniversalPrivateDnsResolver(app, PrivateDnsSystemDetector(app))
+            )
             val service = NetworkModule.provideStalkerApiService(client, Json { ignoreUnknownKeys = true }, coordinator)
             val profile = StalkerDeviceProfile(
                 portalUrl = server.url("/c/").toString(), macAddress = "00:1A:79:12:34:56",
