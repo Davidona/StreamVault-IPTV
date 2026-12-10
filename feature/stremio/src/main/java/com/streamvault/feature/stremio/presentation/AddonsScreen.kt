@@ -1,6 +1,7 @@
 package com.streamvault.feature.stremio.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -26,11 +25,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -43,12 +42,22 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreInterceptKeyBeforeSoftKeyboard
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
 import com.streamvault.domain.model.stremio.stremioConfigureUrl
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,7 +74,12 @@ import com.streamvault.core.ui.components.shell.ExtensionsEmptyState
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.browsePanel
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvIconButton
@@ -76,6 +90,7 @@ import androidx.compose.foundation.BorderStroke
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.components.shell.ExtensionsSectionTabs
 import com.streamvault.core.ui.components.PhoneAddQrPanel
+import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.domain.phone.PhoneAddKind
 import com.streamvault.domain.model.stremio.StremioMetaPreview
 import com.streamvault.domain.model.stremio.StremioPlaybackHistory
@@ -84,6 +99,10 @@ import com.streamvault.domain.model.stremio.installFingerprint
 import com.streamvault.feature.stremio.R
 import com.streamvault.feature.stremio.api.StremioScaffoldContent
 import kotlinx.coroutines.delay
+
+// The Browse panel spans the full content width, so the default 1.035 scale grows it about 32px per side, which is the
+// whole screen gutter, and the ring then runs past the screen edge. 1.015 plus the ring stays inside the gutter.
+private const val BrowsePanelFocusedScale = 1.015f
 
 private data class AddonFocusRestore(
     val actionAddonId: Long,
@@ -127,6 +146,7 @@ fun AddonsScreen(
     val addonIds = state.addons.map { it.addon.id }
     val addonFocusRequesters = remember(addonIds) { addonIds.associateWith { FocusRequester() } }
     val addButtonFocusRequester = remember { FocusRequester() }
+    val browseFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(addonIds, pendingFocusRestore, state.busyAddonIds) {
         val request = pendingFocusRestore ?: return@LaunchedEffect
@@ -231,8 +251,13 @@ fun AddonsScreen(
                 else -> {
                     TvClickableSurface(
                         onClick = onOpenBrowse,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Panel)
+                        // The full-width panel overlaps the Add button's column, but geometric search jumped past it to the first card.
+                        modifier = Modifier.fillMaxWidth()
+                            .focusRequester(browseFocusRequester)
+                            .focusProperties { down = addButtonFocusRequester },
+                        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Panel),
+                        border = selectableFocusBorder(BrowseShapes.Panel),
+                        scale = ClickableSurfaceDefaults.scale(focusedScale = BrowsePanelFocusedScale)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -247,7 +272,7 @@ fun AddonsScreen(
                                 Text(stringResource(R.string.stremio_browse_title),
                                     style = MaterialTheme.typography.headlineSmall, color = AppColors.TextPrimary)
                                 Text(stringResource(R.string.stremio_browse_hint),
-                                    style = MaterialTheme.typography.bodySmall, color = AppColors.TextSecondary)
+                                    style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
                             }
                             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = AppColors.BrandStrong)
                         }
@@ -263,16 +288,17 @@ fun AddonsScreen(
                             color = AppColors.TextSecondary
                         )
                         TvButton(onClick = viewModel::showInstallDialog,
-                            modifier = Modifier.focusRequester(addButtonFocusRequester)) {
+                            modifier = Modifier.focusRequester(addButtonFocusRequester)
+                                .focusProperties { up = browseFocusRequester }) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.stremio_add), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.stremio_add), style = LocalAppTypeTokens.current.labelReadable)
                         }
                     }
-                    LazyColumn(
+                    FocusSafeLazyColumn(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp)
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp - FocusOverflowPadding)
                     ) {
                         itemsIndexed(items = state.addons, key = { _, entry -> entry.addon.id }) { index, entry ->
                             AddonCard(
@@ -454,9 +480,9 @@ private fun AddonCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (entry.catalogs.isNotEmpty()) StatusPill(label = stringResource(R.string.stremio_catalogs_capability))
-                    if (hasStreams) StatusPill(label = stringResource(R.string.stremio_streams_capability))
-                    if (hasSubtitles) StatusPill(label = stringResource(R.string.stremio_subtitles_capability))
+                    if (entry.catalogs.isNotEmpty()) StatusPill(label = stringResource(R.string.stremio_catalogs_capability), textStyle = LocalAppTypeTokens.current.labelReadable)
+                    if (hasStreams) StatusPill(label = stringResource(R.string.stremio_streams_capability), textStyle = LocalAppTypeTokens.current.labelReadable)
+                    if (hasSubtitles) StatusPill(label = stringResource(R.string.stremio_subtitles_capability), textStyle = LocalAppTypeTokens.current.labelReadable)
                 }
             }
             TvButton(
@@ -496,13 +522,13 @@ private fun AddonCard(
                     stremioAddonOriginLabel(addon.installUrl)
                         ?: stringResource(R.string.stremio_addon_server_unknown)
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.TextTertiary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             manifest?.description?.takeIf(String::isNotBlank)?.let { description ->
-                Text(description, style = MaterialTheme.typography.bodySmall, color = AppColors.TextSecondary)
+                Text(description, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
             }
             if (entry.catalogs.isEmpty()) {
                 val capabilityHint = when {
@@ -514,7 +540,7 @@ private fun AddonCard(
                 capabilityHint?.let { hint ->
                     Text(
                         text = stringResource(hint),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = AppColors.TextSecondary
                     )
                 }
@@ -559,7 +585,7 @@ private fun AddonCard(
                                 )
                                 Text(
                                     text = "${catalog.type.typeName} · ${catalog.id}",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = AppColors.TextTertiary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -611,26 +637,11 @@ private fun InstallAddonDialog(
         widthFraction = 0.62f,
         heightFraction = null,
         content = {
-            OutlinedTextField(
-                value = url,
-                onValueChange = onUrlChange,
-                modifier = Modifier.fillMaxWidth().focusRequester(fieldFocusRequester),
+            AddonUrlField(
+                url = url,
                 enabled = !installing,
-                singleLine = true,
-                label = { Text(stringResource(R.string.stremio_install_url_label)) },
-                placeholder = { Text(stringResource(R.string.stremio_install_hint)) },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = AppColors.TextPrimary,
-                    unfocusedTextColor = AppColors.TextPrimary,
-                    disabledTextColor = AppColors.TextSecondary,
-                    focusedBorderColor = AppColors.Brand,
-                    unfocusedBorderColor = AppColors.Outline,
-                    disabledBorderColor = AppColors.Outline.copy(alpha = 0.4f),
-                    focusedLabelColor = AppColors.Brand,
-                    unfocusedLabelColor = AppColors.TextSecondary,
-                    disabledLabelColor = AppColors.TextTertiary,
-                    cursorColor = AppColors.Brand
-                )
+                onUrlChange = onUrlChange,
+                focusRequester = fieldFocusRequester
             )
             if (installing) {
                 Row(
@@ -664,6 +675,65 @@ private fun InstallAddonDialog(
                 emphasized = true
             )
         }
+    )
+}
+
+// Filled input with no stroke at rest (rule 14): the fill comes from the shared input palette and the focus ring is the
+// only stroke. The label stays in the placeholder ink so it reads on the focused tonal fill too.
+@Composable
+private fun AddonUrlField(
+    url: String,
+    enabled: Boolean,
+    onUrlChange: (String) -> Unit,
+    focusRequester: FocusRequester
+) {
+    var focused by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    // Read inside the dialog: a focus manager from outside it drives the page behind the window.
+    val focusManager = LocalFocusManager.current
+    val palette = AppColors.current
+    val ink = remember(palette, focused) { inputFieldColors(palette, focused) }
+    val shape = BrowseShapes.Control
+    TextField(
+        value = url,
+        onValueChange = onUrlChange,
+        modifier = Modifier.fillMaxWidth()
+            .focusRequester(focusRequester)
+            .onFocusChanged { focused = it.isFocused }
+            // The soft keyboard consumes D-pad Down before normal key handling, even when hidden, which left the
+            // footer buttons unreachable. Intercept it ahead of the keyboard (same fix as the plugin URL dialog).
+            .onPreInterceptKeyBeforeSoftKeyboard { event ->
+                val isDown = event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown
+                if (isDown) {
+                    keyboardController?.hide()
+                    focusManager.moveFocus(FocusDirection.Down)
+                }
+                isDown
+            }
+            .then(if (focused) Modifier.border(FocusSpec.BorderWidth, AppColors.Focus, shape) else Modifier),
+        enabled = enabled,
+        singleLine = true,
+        shape = shape,
+        label = { Text(stringResource(R.string.stremio_install_url_label)) },
+        placeholder = { Text(stringResource(R.string.stremio_install_hint)) },
+        colors = TextFieldDefaults.colors(
+            focusedTextColor = ink.text,
+            unfocusedTextColor = ink.text,
+            disabledTextColor = AppColors.TextSecondary,
+            focusedContainerColor = ink.container,
+            unfocusedContainerColor = ink.container,
+            disabledContainerColor = ink.container,
+            cursorColor = ink.cursor,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+            focusedPlaceholderColor = ink.placeholder,
+            unfocusedPlaceholderColor = ink.placeholder,
+            disabledPlaceholderColor = AppColors.TextSecondary,
+            focusedLabelColor = ink.placeholder,
+            unfocusedLabelColor = ink.placeholder,
+            disabledLabelColor = AppColors.TextTertiary
+        )
     )
 }
 
