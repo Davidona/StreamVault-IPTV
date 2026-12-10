@@ -14,8 +14,10 @@ import coil3.request.crossfade
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.diagnostics.RuntimeDiagnosticsManager
 import com.streamvault.core.ui.accessibility.isReducedMotionEnabled
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.jellyfin.JellyfinImageAuthInterceptor
+import com.streamvault.data.util.ProviderUrlProtocolResolver
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +53,9 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var preferencesRepository: PreferencesRepository
 
+    @Inject
+    lateinit var universalPrivateDnsResolver: UniversalPrivateDnsResolver
+
     private val imageOkHttpClient: OkHttpClient by lazy {
         okHttpClient.get().newBuilder()
             .addInterceptor(jellyfinImageAuthInterceptor.get())
@@ -71,6 +76,8 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         CrashReportStore.install(this)
+        ProviderUrlProtocolResolver.configureDns(universalPrivateDnsResolver)
+        universalPrivateDnsResolver.startMonitoring()
         // Keep Application resources (view models, services, notifications, TV rows) on the
         // language chosen in Settings, not just the Compose tree.
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
@@ -91,6 +98,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     }
 
     override fun onTerminate() {
+        universalPrivateDnsResolver.stopMonitoring()
         runtimeDiagnosticsManager.stop()
         super.onTerminate()
     }

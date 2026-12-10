@@ -1,6 +1,7 @@
 package com.streamvault.data.webhook
 
 import android.content.Context
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.domain.playback.events.*
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -16,15 +17,30 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.random.Random
+import okhttp3.Dns
 
 @Singleton
-class PlaybackWebhookService @Inject constructor(
-    @ApplicationContext context: Context,
+class PlaybackWebhookService internal constructor(
+    context: Context,
     crypto: CredentialCrypto,
+    dns: Dns,
 ) : PlaybackWebhooks {
+
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        crypto: CredentialCrypto,
+        dnsResolver: UniversalPrivateDnsResolver,
+    ) : this(context, crypto, dnsResolver as Dns)
+
+    constructor(
+        context: Context,
+        crypto: CredentialCrypto,
+    ) : this(context, crypto, Dns.SYSTEM)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val store = PlaybackWebhookStore(File(context.noBackupFilesDir, "playback_webhooks"), crypto)
-    private val sender = PlaybackWebhookSender()
+    private val sender = PlaybackWebhookSender(now = { Instant.now() }, dns = dns)
     private val gate = Mutex()
     private val ready = CompletableDeferred<Unit>()
     private val mutableConfiguration = MutableStateFlow(PlaybackWebhookConfiguration())
