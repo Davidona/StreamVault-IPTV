@@ -325,4 +325,5 @@
     <string name="external_link_other_provider_named">Cet élément provient de %1$s. Passez à ce fournisseur pour continuer.</string>
     <string name="external_link_other_provider">Cet élément appartient à un autre fournisseur. Passez à ce fournisseur pour continuer.</string>
     <string name="exit_press_back_again">Appuyez de nouveau sur Retour pour quitter</string>
+    <string name="nav_close_app">Fermer l’application</string>
 </resources>

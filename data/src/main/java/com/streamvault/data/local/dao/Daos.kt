@@ -4233,6 +4233,20 @@ interface SearchHistoryDao {
     )
     fun observeRecent(contentScope: String, providerId: Long, limit: Int): Flow<List<SearchHistoryEntity>>
 
+    @Query(
+        """
+        SELECT * FROM search_history
+        WHERE content_scope IN (:contentScopes)
+          AND provider_id = :providerId
+        ORDER BY used_at DESC
+        LIMIT :limit
+        """
+    )
+    fun observeRecentInScopes(contentScopes: List<String>, providerId: Long, limit: Int): Flow<List<SearchHistoryEntity>>
+
+    @Query("DELETE FROM search_history WHERE content_scope IN (:contentScopes) AND provider_id = :providerId")
+    suspend fun deleteByScopes(contentScopes: List<String>, providerId: Long)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIgnore(entity: SearchHistoryEntity): Long
 

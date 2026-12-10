@@ -23,6 +23,8 @@ import com.streamvault.app.playback.rememberPlaybackPlatformHost
 import com.streamvault.app.ui.components.shell.LocalAppDestinationItems
 import com.streamvault.app.ui.components.shell.rememberAppDestinationItems
 import com.streamvault.core.navigation.AppDestination
+import com.streamvault.core.ui.components.shell.LocalTopBarClose
+import com.streamvault.core.ui.components.shell.TopBarClose
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.settings.api.SettingsPlatformHost
@@ -33,6 +35,7 @@ fun AppNavigation(
     settingsPlatformHost: SettingsPlatformHost,
     catalogPlatformHost: CatalogPlatformHost? = null,
     onCloseApp: () -> Unit,
+    showCloseButton: Boolean = false,
     navController: NavHostController = rememberNavController()
 ) {
     val navigator = remember(navController) { NavControllerNavigator(navController) }
@@ -49,9 +52,11 @@ fun AppNavigation(
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
     }
-    val isHomeRoot = currentBackStackEntry?.destination?.route == AppRoutePatterns.HOME &&
-        navController.previousBackStackEntry == null
-    ExitOnDoubleBackHandler(enabled = isHomeRoot, onExit = onCloseApp)
+    val isExitPromptRoot = shouldArmExitPrompt(
+        route = currentBackStackEntry?.destination?.route,
+        hasPreviousEntry = navController.previousBackStackEntry != null
+    )
+    ExitOnDoubleBackHandler(enabled = isExitPromptRoot, onExit = onCloseApp)
 
     NavigationCommandEffect(
         pending = pending,
@@ -71,8 +76,13 @@ fun AppNavigation(
         catalogLayout = state.catalogLayout ?: CatalogLayout.SPLIT
     )
 
+    val closeLabel = stringResource(R.string.nav_close_app)
+    val topBarClose = remember(showCloseButton, closeLabel, onCloseApp) {
+        if (showCloseButton) TopBarClose(contentDescription = closeLabel, onClick = onCloseApp) else null
+    }
     CompositionLocalProvider(
-        LocalAppDestinationItems provides navigationDestinations
+        LocalAppDestinationItems provides navigationDestinations,
+        LocalTopBarClose provides topBarClose
     ) {
         val route = currentBackStackEntry?.destination?.route.orEmpty()
         BrowseVisualStyle(enabled = !route.startsWith(AppRoutePatterns.SETTINGS) &&

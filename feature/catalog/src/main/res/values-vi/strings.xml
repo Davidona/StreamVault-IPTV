@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Mức liên quan</string>
   <string name="search_sort_title">Sắp xếp theo</string>
   <string name="series_episode_download_cd">Tải xuống %1$s</string>
+  <string name="series_episode_copy_cd">Sao chép URL: %1$s</string>
+  <string name="series_episode_cast_cd">Truyền: %1$s</string>
   <string name="download_error_no_url">Không thể xác định URL luồng để tải xuống</string>
   <string name="download_failed">Tải xuống thất bại: %1$s</string>
   <string name="download_started">Đã bắt đầu tải xuống</string>

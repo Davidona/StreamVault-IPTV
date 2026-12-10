@@ -27,3 +27,24 @@ internal class DoubleBackExitGate(private val windowMillis: Long = DEFAULT_WINDO
         const val DEFAULT_WINDOW_MILLIS = 2_000L
     }
 }
+
+private val EXIT_PROMPT_ROUTES = setOf(
+    AppRoutePatterns.HOME,
+    AppRoutePatterns.LIVE_TV,
+    AppRoutePatterns.SPORTS,
+    AppRoutePatterns.MOVIES,
+    AppRoutePatterns.SERIES,
+    AppRoutePatterns.VOD,
+    AppRoutePatterns.DOWNLOADS,
+    AppRoutePatterns.EPG,
+    AppRoutePatterns.SEARCH,
+    AppRoutePatterns.SETTINGS,
+    AppRoutePatterns.PLUGINS
+)
+
+/**
+ * The "press Back again to exit" prompt arms on any top-level tab that is the bottom of the back
+ * stack (the start screen the app opened on), never on Welcome, provider setup or the player.
+ */
+internal fun shouldArmExitPrompt(route: String?, hasPreviousEntry: Boolean): Boolean =
+    !hasPreviousEntry && route != null && route.substringBefore('?') in EXIT_PROMPT_ROUTES

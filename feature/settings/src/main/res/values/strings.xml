@@ -1276,4 +1276,6 @@
     <string name="settings_backup_issue_no_data">The backup file does not contain any importable data.</string>
     <string name="settings_backup_issue_checksum">The backup file is corrupted (checksum mismatch).</string>
     <string name="settings_backup_issue_failed">The backup could not be read.</string>
+    <string name="settings_show_close_button">Show close button</string>
+    <string name="settings_show_close_button_subtitle">Adds a button at the end of the top bar and in Settings that closes the app.</string>
 </resources>

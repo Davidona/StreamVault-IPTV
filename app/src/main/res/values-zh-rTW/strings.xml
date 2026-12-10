@@ -335,4 +335,5 @@
     <string name="external_link_other_provider_named">此項目來自 %1$s。請切換至該供應商以繼續。</string>
     <string name="external_link_other_provider">此項目屬於其他供應商。請切換至該供應商以繼續。</string>
     <string name="exit_press_back_again">再按一次返回鍵即可退出</string>
+    <string name="nav_close_app">關閉應用程式</string>
 </resources>

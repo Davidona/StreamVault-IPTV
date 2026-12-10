@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">関連度</string>
   <string name="search_sort_title">並べ替え基準</string>
   <string name="series_episode_download_cd">%1$s をダウンロード</string>
+  <string name="series_episode_copy_cd">URL をコピー: %1$s</string>
+  <string name="series_episode_cast_cd">キャスト: %1$s</string>
   <string name="download_error_no_url">ダウンロード用のストリーム URL を解決できませんでした</string>
   <string name="download_failed">ダウンロードに失敗しました: %1$s</string>
   <string name="download_started">ダウンロードを開始しました</string>

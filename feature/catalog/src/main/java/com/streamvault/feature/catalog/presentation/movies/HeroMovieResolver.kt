@@ -15,7 +15,7 @@ internal class HeroMovieResolver(
     private val movieRepository: MovieRepository,
     private val dwellMs: Long = DEFAULT_DWELL_MS
 ) {
-    // Titles already requested this session, so a title the provider has no plot for is not asked again on every focus.
+    // Titles whose details request succeeded this session, so a title the provider has no plot for is not asked again on every focus.
     private val attempted = mutableSetOf<Long>()
 
     suspend fun resolve(movie: Movie): Movie {
@@ -23,8 +23,11 @@ internal class HeroMovieResolver(
         val complete = !local.plot.isNullOrBlank() && !local.backdropUrl.isNullOrBlank()
         if (complete || local.providerId <= 0L) return local
         delay(dwellMs)
-        if (!attempted.add(movie.id)) return local
-        return movieRepository.getMovieDetails(local.providerId, movie.id).getOrNull() ?: local
+        if (movie.id in attempted) return local
+        val result = movieRepository.getMovieDetails(local.providerId, movie.id)
+        // Only a successful call is remembered: a network failure must be retried on the next visit.
+        if (result.isSuccess) attempted.add(movie.id)
+        return result.getOrNull() ?: local
     }
 
     companion object {

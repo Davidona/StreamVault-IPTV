@@ -1197,4 +1197,6 @@
     <string name="settings_backup_issue_no_data">El archivo de copia de seguridad no contiene datos importables.</string>
     <string name="settings_backup_issue_checksum">El archivo de copia de seguridad está dañado (la suma de comprobación no coincide).</string>
     <string name="settings_backup_issue_failed">No se pudo leer la copia de seguridad.</string>
+    <string name="settings_show_close_button">Mostrar botón de cierre</string>
+    <string name="settings_show_close_button_subtitle">Añade un botón al final de la barra superior y en Ajustes que cierra la app.</string>
 </resources>

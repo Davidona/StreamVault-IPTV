@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">Το αρχείο αντιγράφου ασφαλείας δεν περιέχει δεδομένα που μπορούν να εισαχθούν.</string>
     <string name="settings_backup_issue_checksum">Το αρχείο αντιγράφου ασφαλείας είναι κατεστραμμένο (ασυμφωνία αθροίσματος ελέγχου).</string>
     <string name="settings_backup_issue_failed">Δεν ήταν δυνατή η ανάγνωση του αντιγράφου ασφαλείας.</string>
+    <string name="settings_show_close_button">Εμφάνιση κουμπιού κλεισίματος</string>
+    <string name="settings_show_close_button_subtitle">Προσθέτει ένα κουμπί στο τέλος της επάνω γραμμής και στις Ρυθμίσεις που κλείνει την εφαρμογή.</string>
 </resources>

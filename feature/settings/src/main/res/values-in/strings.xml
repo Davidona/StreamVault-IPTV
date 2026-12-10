@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">File cadangan tidak berisi data yang dapat diimpor.</string>
     <string name="settings_backup_issue_checksum">File cadangan rusak (checksum tidak cocok).</string>
     <string name="settings_backup_issue_failed">Cadangan tidak dapat dibaca.</string>
+    <string name="settings_show_close_button">Tampilkan tombol tutup</string>
+    <string name="settings_show_close_button_subtitle">Menambahkan tombol di ujung bilah atas dan di Pengaturan untuk menutup aplikasi.</string>
 </resources>

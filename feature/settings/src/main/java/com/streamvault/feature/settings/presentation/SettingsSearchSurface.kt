@@ -302,6 +302,7 @@ private fun resolvedSettingsCatalog(
         setting("appearance.theme", SettingsCategory.APP, SettingsPage.APPEARANCE, R.string.settings_theme, "color", "light", "purple", "blue"),
         setting("appearance.text_size", SettingsCategory.APP, SettingsPage.APPEARANCE, R.string.settings_text_size, "font", "scale"),
         setting("appearance.language", SettingsCategory.APP, SettingsPage.APPEARANCE, R.string.settings_app_language),
+        setting("appearance.close_button", SettingsCategory.APP, SettingsPage.APPEARANCE, R.string.settings_show_close_button, "exit", "quit"),
         setting("appearance.time_format", SettingsCategory.APP, SettingsPage.APPEARANCE, R.string.settings_time_format, "clock"),
         setting("appearance.top_navigation", SettingsCategory.APP, SettingsPage.HOME, R.string.settings_top_navigation, "menu"),
         setting("appearance.home_shelves", SettingsCategory.APP, SettingsPage.HOME, R.string.settings_customize_home, "dashboard"),

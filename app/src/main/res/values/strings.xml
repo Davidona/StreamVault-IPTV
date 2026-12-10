@@ -367,4 +367,5 @@
     <string name="external_link_other_provider_named">This item is from %1$s. Switch to that provider to continue.</string>
     <string name="external_link_other_provider">This item belongs to another provider. Switch to that provider to continue.</string>
     <string name="exit_press_back_again">Press back again to exit</string>
+    <string name="nav_close_app">Close app</string>
 </resources>

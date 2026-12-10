@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Item ini berasal dari %1$s. Beralih ke penyedia tersebut untuk melanjutkan.</string>
     <string name="external_link_other_provider">Item ini milik penyedia lain. Beralih ke penyedia tersebut untuk melanjutkan.</string>
     <string name="exit_press_back_again">Tekan kembali lagi untuk keluar</string>
+    <string name="nav_close_app">Tutup aplikasi</string>
 </resources>

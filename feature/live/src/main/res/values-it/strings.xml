@@ -424,16 +424,6 @@
     <string name="live_sports_session_stage">Tappa %1$d</string>
     <string name="live_sports_session_group_stage">Fase a gironi</string>
     <string name="live_epg_playlist_source_name">Guida della playlist %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="one">%1$d risultato</item>
-        <item quantity="many">%1$d di risultati</item>
-        <item quantity="other">%1$d risultati</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="one">%1$d canale</item>
-        <item quantity="many">%1$d di canali</item>
-        <item quantity="other">%1$d canali</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">La registrazione è in conflitto con una registrazione esistente</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d risultato</item>

@@ -31,12 +31,12 @@ internal fun vodSettingsPageFor(row: VodSettingsRow): VodSettingsPage? =
 
 /**
  * Same order as the old drawer, without audio, subtitles and episodes: those have their own buttons on the overlay.
- * Rows the title cannot use are left out, so there are no disabled rows. Picture in picture and Cast do not exist on
- * Android TV, so they are left out there too.
+ * Rows the title cannot use are left out, so there are no disabled rows. Picture in picture is left out on devices
+ * without the system feature.
  */
 internal fun buildVodSettingsRows(
     state: VodOverlayState,
-    isTelevisionDevice: Boolean = false,
+    pictureInPictureAvailable: Boolean = true,
 ): List<VodSettingsRow> = buildList {
     if (state.showVideoQualityAction) add(VodSettingsRow.QUALITY)
     add(VodSettingsRow.SPEED)
@@ -44,10 +44,10 @@ internal fun buildVodSettingsRows(
     add(VodSettingsRow.IDLE_TIMER)
     add(VodSettingsRow.ASPECT)
     add(VodSettingsRow.MUTE)
-    if (!isTelevisionDevice) add(VodSettingsRow.PICTURE_IN_PICTURE)
+    if (pictureInPictureAvailable) add(VodSettingsRow.PICTURE_IN_PICTURE)
     if (state.showExternalPlayerAction) add(VodSettingsRow.EXTERNAL_PLAYER)
     add(VodSettingsRow.SPLIT_SCREEN)
-    if (!isTelevisionDevice) add(VodSettingsRow.CAST)
+    add(VodSettingsRow.CAST)
     if (state.showAudioVideoSyncAction) add(VodSettingsRow.AV_SYNC)
 }
 

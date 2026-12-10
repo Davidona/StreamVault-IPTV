@@ -425,12 +425,6 @@
     <string name="live_sports_session_stage">สเตจที่ %1$d</string>
     <string name="live_sports_session_group_stage">รอบแบ่งกลุ่ม</string>
     <string name="live_epg_playlist_source_name">คู่มือรายการเล่น %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="other">พบ %1$d รายการ</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="other">%1$d ช่อง</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">การบันทึกขัดแย้งกับการบันทึกที่มีอยู่</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="other">%d รายการที่ตรงกัน</item>

@@ -1197,4 +1197,6 @@
     <string name="settings_backup_issue_no_data">Die Backup-Datei enthält keine importierbaren Daten.</string>
     <string name="settings_backup_issue_checksum">Die Backup-Datei ist beschädigt (Prüfsumme stimmt nicht überein).</string>
     <string name="settings_backup_issue_failed">Das Backup konnte nicht gelesen werden.</string>
+    <string name="settings_show_close_button">Schließen-Schaltfläche anzeigen</string>
+    <string name="settings_show_close_button_subtitle">Fügt am Ende der oberen Leiste und in den Einstellungen eine Schaltfläche zum Schließen der App hinzu.</string>
 </resources>

@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">Sikkerhetskopifilen inneholder ingen data som kan importeres.</string>
     <string name="settings_backup_issue_checksum">Sikkerhetskopifilen er skadet (kontrollsummen stemmer ikke).</string>
     <string name="settings_backup_issue_failed">Sikkerhetskopien kunne ikke leses.</string>
+    <string name="settings_show_close_button">Vis lukkeknapp</string>
+    <string name="settings_show_close_button_subtitle">Legger til en knapp på slutten av toppfeltet og i innstillinger som lukker appen.</string>
 </resources>

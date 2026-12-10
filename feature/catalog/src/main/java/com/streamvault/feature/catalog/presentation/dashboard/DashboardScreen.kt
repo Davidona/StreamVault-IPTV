@@ -160,6 +160,7 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isIncognito by viewModel.isIncognito.collectAsStateWithLifecycle()
     val recordingChannelIds by viewModel.recordingChannelIds.collectAsStateWithLifecycle()
     val scheduledChannelIds by viewModel.scheduledChannelIds.collectAsStateWithLifecycle()
     val nowMs by CatalogChannelProgressTicker.nowMs.collectAsStateWithLifecycle()
@@ -220,11 +221,25 @@ fun DashboardScreen(
 
     val orderedSections = rememberDashboardSections(uiState)
     // The update notice owns the screen's one primary button, so the hero steps aside while it shows.
-    val heroTarget = remember(uiState.continueWatching, uiState.continueWatchingSeries, uiState.recentMovies, uiState.recentSeries, uiState.updateNotice) {
+    val heroTarget = remember(
+        uiState.continueWatching,
+        uiState.continueWatchingSeries,
+        uiState.continueWatchingBlockedMovieIds,
+        uiState.recentMovies,
+        uiState.recentSeries,
+        uiState.updateNotice,
+        orderedSections
+    ) {
         if (uiState.updateNotice != null) {
             null
         } else {
-            pickHomeHero(uiState.continueWatching, uiState.recentMovies, uiState.recentSeries) { history ->
+            pickHomeHero(
+                continueWatching = uiState.continueWatching,
+                recentMovies = uiState.recentMovies,
+                recentSeries = uiState.recentSeries,
+                visibleShelves = orderedSections.toSet(),
+                blockedMovieIds = uiState.continueWatchingBlockedMovieIds
+            ) { history ->
                 uiState.continueWatchingSeries.presentedFor(history)
             }
         }
@@ -316,7 +331,7 @@ fun DashboardScreen(
                 onOpenDetails = { history ->
                     presentedSeriesFor(history)?.let(onSeriesClick) ?: onOpenHistoryDetails(history)
                 },
-                onMarkWatched = viewModel::onMarkContinueWatchingWatched
+                onMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito }
             )
 
             // Rows scroll under the floating top bar, so a focused row is kept below it, not only below the fade.

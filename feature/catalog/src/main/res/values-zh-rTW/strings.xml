@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">相關度</string>
   <string name="search_sort_title">排序方式</string>
   <string name="series_episode_download_cd">下載 %1$s</string>
+  <string name="series_episode_copy_cd">複製 URL: %1$s</string>
+  <string name="series_episode_cast_cd">投放: %1$s</string>
   <string name="download_error_no_url">無法解析用於下載的串流 URL</string>
   <string name="download_failed">下載失敗：%1$s</string>
   <string name="download_started">已開始下載</string>

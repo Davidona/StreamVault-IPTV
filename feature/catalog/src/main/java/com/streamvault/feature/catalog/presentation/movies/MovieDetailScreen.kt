@@ -323,7 +323,6 @@ private fun MovieDetailContent(
                                     hasResume = hasResume,
                                     resumePositionMs = resumePositionMs,
                                     isCasting = isCasting,
-                                    showCopyUrlAndCast = !isTelevisionDevice,
                                     externalRatings = externalRatings,
                                     isLoadingExternalRatings = isLoadingExternalRatings,
                                     onPlay = onPlay,
@@ -358,7 +357,6 @@ private fun MovieDetailContent(
                                     hasResume = hasResume,
                                     resumePositionMs = resumePositionMs,
                                     isCasting = isCasting,
-                                    showCopyUrlAndCast = !isTelevisionDevice,
                                     externalRatings = externalRatings,
                                     isLoadingExternalRatings = isLoadingExternalRatings,
                                     onPlay = onPlay,
@@ -531,7 +529,6 @@ private fun MovieDetailHeroText(
     hasResume: Boolean,
     resumePositionMs: Long,
     isCasting: Boolean,
-    showCopyUrlAndCast: Boolean,
     externalRatings: ExternalRatings,
     isLoadingExternalRatings: Boolean,
     onPlay: () -> Unit,
@@ -612,16 +609,12 @@ private fun MovieDetailHeroText(
                 modifier = playButtonModifier,
                 primary = true
             ) }
-            if (showCopyUrlAndCast) {
-                item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
-            }
+            item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
             item { DetailActionButton(stringResource(R.string.download_button_label), onDownload) }
-            if (showCopyUrlAndCast) {
-                item { DetailActionButton(
-                    stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
-                    onCast, enabled = !isCasting
-                ) }
-            }
+            item { DetailActionButton(
+                stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
+                onCast, enabled = !isCasting
+            ) }
             if (hasTrailer) {
                 item { DetailActionButton(stringResource(R.string.movie_detail_trailer), onPlayTrailer) }
             }

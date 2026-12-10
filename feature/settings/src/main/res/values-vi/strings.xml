@@ -1198,4 +1198,6 @@
     <string name="settings_backup_issue_no_data">Tệp sao lưu không chứa dữ liệu có thể nhập.</string>
     <string name="settings_backup_issue_checksum">Tệp sao lưu bị hỏng (tổng kiểm tra không khớp).</string>
     <string name="settings_backup_issue_failed">Không thể đọc bản sao lưu.</string>
+    <string name="settings_show_close_button">Hiện nút đóng</string>
+    <string name="settings_show_close_button_subtitle">Thêm một nút ở cuối thanh trên cùng và trong Cài đặt để đóng ứng dụng.</string>
 </resources>

@@ -1197,4 +1197,6 @@
     <string name="settings_backup_issue_no_data">备份文件不包含任何可导入的数据。</string>
     <string name="settings_backup_issue_checksum">备份文件已损坏（校验和不匹配）。</string>
     <string name="settings_backup_issue_failed">无法读取备份。</string>
+    <string name="settings_show_close_button">显示关闭按钮</string>
+    <string name="settings_show_close_button_subtitle">在顶部栏末端和设置中添加一个用于关闭应用的按钮。</string>
 </resources>

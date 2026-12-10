@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevanță</string>
   <string name="search_sort_title">Sortează după</string>
   <string name="series_episode_download_cd">Descarcă %1$s</string>
+  <string name="series_episode_copy_cd">Copiați URL-ul: %1$s</string>
+  <string name="series_episode_cast_cd">Transmite: %1$s</string>
   <string name="download_error_no_url">Nu s-a putut rezolva URL-ul fluxului pentru descărcare</string>
   <string name="download_failed">Descărcare eșuată: %1$s</string>
   <string name="download_started">Descărcare pornită</string>

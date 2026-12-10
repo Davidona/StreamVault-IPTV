@@ -367,4 +367,5 @@
     <string name="external_link_other_provider_named">Item ini daripada %1$s. Tukar kepada penyedia itu untuk meneruskan.</string>
     <string name="external_link_other_provider">Item ini milik penyedia lain. Tukar kepada penyedia itu untuk meneruskan.</string>
     <string name="exit_press_back_again">Tekan kembali sekali lagi untuk keluar</string>
+    <string name="nav_close_app">Tutup aplikasi</string>
 </resources>

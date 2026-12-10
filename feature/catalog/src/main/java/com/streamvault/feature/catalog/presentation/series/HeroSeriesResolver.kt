@@ -16,7 +16,7 @@ internal class HeroSeriesResolver(
     private val seriesRepository: SeriesRepository,
     private val dwellMs: Long = DEFAULT_DWELL_MS
 ) {
-    // Titles already requested this session, so a title the provider has no artwork for is not asked again.
+    // Titles whose details request succeeded this session, so a title the provider has no artwork for is not asked again.
     private val attempted = mutableSetOf<Long>()
 
     suspend fun resolve(series: Series): Series {
@@ -24,8 +24,11 @@ internal class HeroSeriesResolver(
         val complete = !local.plot.isNullOrBlank() && !local.backdropUrl.isNullOrBlank()
         if (complete || local.providerId <= 0L) return local
         delay(dwellMs)
-        if (!attempted.add(series.id)) return local
-        return seriesRepository.getSeriesDetails(local.providerId, series.id).getOrNull() ?: local
+        if (series.id in attempted) return local
+        val result = seriesRepository.getSeriesDetails(local.providerId, series.id)
+        // Only a successful call is remembered: a network failure must be retried on the next visit.
+        if (result.isSuccess) attempted.add(series.id)
+        return result.getOrNull() ?: local
     }
 
     companion object {

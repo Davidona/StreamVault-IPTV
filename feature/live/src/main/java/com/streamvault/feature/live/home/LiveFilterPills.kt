@@ -26,6 +26,10 @@ internal fun isFilterPillCategory(categoryId: Long): Boolean =
 internal fun List<Category>.withoutFilterPillCategories(): List<Category> =
     filterNot { isFilterPillCategory(it.id) }
 
+/** The category list hides pill categories, except while searching so Favourites and Recent stay findable. */
+internal fun List<Category>.forCategoryList(searchQuery: String): List<Category> =
+    if (searchQuery.isBlank()) withoutFilterPillCategories() else this
+
 internal fun shouldShowQuickFiltersPill(
     mode: LiveTvQuickFilterVisibilityMode,
     savedFilters: List<String>

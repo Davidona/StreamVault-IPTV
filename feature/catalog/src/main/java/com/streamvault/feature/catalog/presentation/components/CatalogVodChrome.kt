@@ -280,9 +280,22 @@ internal fun isVodTitleLocked(
         parentalControlLevel in 1..2 &&
         (categoryId == null || kotlin.math.abs(categoryId) !in unlockedCategoryIds)
 
-// A locked title never reaches the hero: its backdrop and plot would show what the lock hides.
-internal fun <T : Any> firstUnlockedHeroTitle(rows: List<List<T>>, isLocked: (T) -> Boolean): T? =
-    rows.firstNotNullOfOrNull { row -> row.firstOrNull { !isLocked(it) } }
+/** The eyebrow label for what the configured featured mode picked, as develop's featured card showed it. */
+internal fun featuredModeLabelRes(mode: com.streamvault.domain.model.VodFeaturedMode, series: Boolean): Int = when (mode) {
+    com.streamvault.domain.model.VodFeaturedMode.LATEST_RELEASE -> R.string.featured_latest
+    com.streamvault.domain.model.VodFeaturedMode.RECENTLY_ADDED -> if (series) R.string.featured_updated else R.string.featured_added
+    com.streamvault.domain.model.VodFeaturedMode.RANDOM -> R.string.featured_random
+    com.streamvault.domain.model.VodFeaturedMode.FOR_YOU -> R.string.featured_for_you
+    com.streamvault.domain.model.VodFeaturedMode.UP_NEXT -> R.string.featured_up_next
+    com.streamvault.domain.model.VodFeaturedMode.CONTINUE_WATCHING,
+    com.streamvault.domain.model.VodFeaturedMode.HIDDEN -> R.string.featured_continue
+}
+
+/**
+ * The hero shows only the title the configured featured mode chose: Hidden, or a mode that yields nothing (or only a
+ * locked title, which would reveal its backdrop and plot), means no hero at all.
+ */
+internal fun <T : Any> featuredHeroTitle(featured: T?, isLocked: (T) -> Boolean): T? = featured?.takeUnless(isLocked)
 
 // The shelf rows load a slim projection with no backdrop and no plot. The hero resolves the full row (and one provider
 // details call) for its single title, so the backdrop is optional and the poster is the fallback artwork.

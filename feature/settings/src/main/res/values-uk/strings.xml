@@ -1207,4 +1207,6 @@
     <string name="settings_backup_issue_no_data">Файл резервної копії не містить даних для імпорту.</string>
     <string name="settings_backup_issue_checksum">Файл резервної копії пошкоджено (контрольна сума не збігається).</string>
     <string name="settings_backup_issue_failed">Не вдалося прочитати резервну копію.</string>
+    <string name="settings_show_close_button">Показувати кнопку закриття</string>
+    <string name="settings_show_close_button_subtitle">Додає кнопку в кінці верхньої панелі та в налаштуваннях для закриття додатка.</string>
 </resources>

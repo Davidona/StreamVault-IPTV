@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Este item é de %1$s. Mude para esse provedor para continuar.</string>
     <string name="external_link_other_provider">Este item pertence a outro provedor. Mude para esse provedor para continuar.</string>
     <string name="exit_press_back_again">Pressione voltar novamente para sair</string>
+    <string name="nav_close_app">Fechar aplicativo</string>
 </resources>

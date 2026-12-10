@@ -424,14 +424,6 @@
     <string name="live_sports_session_stage">مرحله %1$d</string>
     <string name="live_sports_session_group_stage">مرحله گروهی</string>
     <string name="live_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="one">%1$d نتیجه</item>
-        <item quantity="other">%1$d نتیجه</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="one">%1$d کانال</item>
-        <item quantity="other">%1$d کانال</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">این ضبط با یک ضبط موجود تداخل دارد</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d نتیجه</item>

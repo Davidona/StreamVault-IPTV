@@ -366,4 +366,5 @@
     <string name="external_link_other_provider_named">Ang item na ito ay mula sa %1$s. Lumipat sa provider na iyon para magpatuloy.</string>
     <string name="external_link_other_provider">Ang item na ito ay pag-aari ng ibang provider. Lumipat sa provider na iyon para magpatuloy.</string>
     <string name="exit_press_back_again">Pindutin muli ang back para lumabas</string>
+    <string name="nav_close_app">Isara ang app</string>
 </resources>

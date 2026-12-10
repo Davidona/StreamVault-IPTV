@@ -249,6 +249,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             val appTimeFormat by preferencesRepository.appTimeFormat.collectAsState(initial = com.streamvault.domain.model.AppTimeFormat.SYSTEM)
             val appTheme by preferencesRepository.appTheme.collectAsState(initial = loadedTheme ?: AppTheme.DEFAULT)
             val databaseStartupState by databaseStartupCoordinator.state.collectAsState()
+            val showCloseButton by preferencesRepository.showCloseButton.collectAsState(initial = false)
             val currentContext = LocalContext.current
             
             val appTextSize by preferencesRepository.appTextSize.collectAsState(
@@ -321,7 +322,8 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                                 coordinator = appNavigationCoordinator,
                                 settingsPlatformHost = settingsPlatformHost,
                                 catalogPlatformHost = this@MainActivity,
-                                onCloseApp = ::closeApp
+                                onCloseApp = ::closeApp,
+                                showCloseButton = showCloseButton
                             )
                             LaunchedEffect(Unit) {
                                 dispatchPendingExternalNavigationRequests()
@@ -520,9 +522,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     }
 
     private fun supportsPictureInPicture(): Boolean {
-        // Android TV has no PiP use case here: Home should leave the app, not shrink the player.
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !isTelevisionDevice() &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
     }
 

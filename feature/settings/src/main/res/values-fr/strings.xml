@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">Le fichier de sauvegarde ne contient aucune donnée importable.</string>
     <string name="settings_backup_issue_checksum">Le fichier de sauvegarde est corrompu (somme de contrôle incorrecte).</string>
     <string name="settings_backup_issue_failed">Impossible de lire la sauvegarde.</string>
+    <string name="settings_show_close_button">Afficher le bouton de fermeture</string>
+    <string name="settings_show_close_button_subtitle">Ajoute un bouton à la fin de la barre supérieure et dans les réglages pour fermer l’application.</string>
 </resources>

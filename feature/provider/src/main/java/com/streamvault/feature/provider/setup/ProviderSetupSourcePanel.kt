@@ -149,7 +149,12 @@ internal fun SourceTypeCard(
         // No resting stroke; the ring is the focus state. Selection is the tonal fill plus a check, never color alone.
         border = ClickableSurfaceDefaults.border(
             border = Border.None,
-            focusedBorder = Border(BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder))
+            // Outside the card, so on a selected card it stands against the panel, not the pale selected fill.
+            focusedBorder = Border(
+                border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder),
+                inset = BrowseFocusSpec.SelectableRingWidth + BrowseFocusSpec.SelectableRingGap,
+                shape = BrowseShapes.Artwork
+            )
         )
     ) {
         Column(

@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevance</string>
   <string name="search_sort_title">Seřadit podle</string>
   <string name="series_episode_download_cd">Stáhnout %1$s</string>
+  <string name="series_episode_copy_cd">Kopírovat URL: %1$s</string>
+  <string name="series_episode_cast_cd">Vysílat: %1$s</string>
   <string name="download_error_no_url">Nepodařilo se zjistit URL streamu pro stažení</string>
   <string name="download_failed">Stahování se nezdařilo: %1$s</string>
   <string name="download_started">Stahování zahájeno</string>

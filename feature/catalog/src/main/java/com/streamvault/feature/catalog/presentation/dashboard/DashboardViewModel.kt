@@ -56,6 +56,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -103,6 +105,10 @@ class DashboardViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+
+    /** Incognito skips writing watch history, so "Mark watched" would do nothing; the menu hides it. */
+    val isIncognito: StateFlow<Boolean> = preferencesRepository.isIncognitoMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val _recordingChannelIds = MutableStateFlow<Set<Long>>(emptySet())
     val recordingChannelIds: StateFlow<Set<Long>> = _recordingChannelIds.asStateFlow()
@@ -383,6 +389,7 @@ class DashboardViewModel @Inject constructor(
                 recentChannels = recentChannels,
                 continueWatching = continueWatchingShelf.items,
                 continueWatchingSeries = continueWatchingShelf.series,
+                continueWatchingBlockedMovieIds = continueWatchingShelf.blockedMovieIds,
                 continueWatchingDegraded = continueWatchingShelf.isDegraded,
                 recentMovies = recentMovies,
                 recentSeries = recentSeries
@@ -467,6 +474,7 @@ class DashboardViewModel @Inject constructor(
                 recentChannels = snapshot.shelves.recentChannels,
                 continueWatching = snapshot.shelves.continueWatching,
                 continueWatchingSeries = snapshot.shelves.continueWatchingSeries,
+                continueWatchingBlockedMovieIds = snapshot.shelves.continueWatchingBlockedMovieIds,
                 continueWatchingMovies = snapshot.shelves.continueWatchingMovies,
                 continueWatchingSeriesItems = snapshot.shelves.continueWatchingSeriesItems,
                 continueWatchingDegraded = snapshot.shelves.continueWatchingDegraded,
@@ -602,13 +610,23 @@ class DashboardViewModel @Inject constructor(
                         .map { history -> history.seriesId ?: history.contentId }
                         .distinct()
                         .toList()
-                    if (seriesIds.isEmpty()) {
+                    val movieIds = result.items
+                        .filter { it.contentType == ContentType.MOVIE || it.contentType == ContentType.VOD }
+                        .map { it.contentId }
+                        .distinct()
+                    if (seriesIds.isEmpty() && movieIds.isEmpty()) {
                         flowOf(ContinueWatchingShelf(items = result.items))
                     } else {
-                        seriesRepository.getSeriesByIds(seriesIds).map { series ->
+                        combine(
+                            if (seriesIds.isEmpty()) flowOf(emptyList()) else seriesRepository.getSeriesByIds(seriesIds),
+                            if (movieIds.isEmpty()) flowOf(emptyList()) else movieRepository.getMoviesByIds(movieIds)
+                        ) { series, movies ->
                             ContinueWatchingShelf(
                                 items = result.items,
-                                series = series.orderedByRequestedSeriesIds(seriesIds)
+                                series = series.orderedByRequestedSeriesIds(seriesIds),
+                                blockedMovieIds = movies
+                                    .filter { it.isAdult || it.isUserProtected }
+                                    .mapTo(HashSet()) { it.id }
                             )
                         }
                     }
@@ -1044,6 +1062,7 @@ private data class DashboardLiveContext(
 private data class ContinueWatchingShelf(
     val items: List<PlaybackHistory> = emptyList(),
     val series: List<Series> = emptyList(),
+    val blockedMovieIds: Set<Long> = emptySet(),
     val isDegraded: Boolean = false
 )
 
@@ -1052,6 +1071,7 @@ private data class DashboardContentShelves(
     val recentChannels: List<Channel>,
     val continueWatching: List<PlaybackHistory>,
     val continueWatchingSeries: List<Series> = emptyList(),
+    val continueWatchingBlockedMovieIds: Set<Long> = emptySet(),
     val continueWatchingMovies: List<PlaybackHistory> = emptyList(),
     val continueWatchingSeriesItems: List<PlaybackHistory> = emptyList(),
     val continueWatchingDegraded: Boolean = false,
@@ -1086,6 +1106,7 @@ data class DashboardUiState(
     val recentChannels: List<Channel> = emptyList(),
     val continueWatching: List<PlaybackHistory> = emptyList(),
     val continueWatchingSeries: List<Series> = emptyList(),
+    val continueWatchingBlockedMovieIds: Set<Long> = emptySet(),
     val continueWatchingMovies: List<PlaybackHistory> = emptyList(),
     val continueWatchingSeriesItems: List<PlaybackHistory> = emptyList(),
     val continueWatchingDegraded: Boolean = false,

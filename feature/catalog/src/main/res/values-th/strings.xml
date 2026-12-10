@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">ความเกี่ยวข้อง</string>
   <string name="search_sort_title">จัดเรียงตาม</string>
   <string name="series_episode_download_cd">ดาวน์โหลด %1$s</string>
+  <string name="series_episode_copy_cd">คัดลอก URL: %1$s</string>
+  <string name="series_episode_cast_cd">แคสต์: %1$s</string>
   <string name="download_error_no_url">ไม่สามารถระบุ URL สตรีมสำหรับดาวน์โหลดได้</string>
   <string name="download_failed">ดาวน์โหลดล้มเหลว: %1$s</string>
   <string name="download_started">เริ่มดาวน์โหลดแล้ว</string>

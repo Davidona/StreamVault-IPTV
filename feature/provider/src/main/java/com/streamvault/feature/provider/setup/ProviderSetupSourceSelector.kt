@@ -106,7 +106,12 @@ private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit, mo
         // No resting stroke; the ring is the focus state. Selection is the tonal fill plus a check, never color alone.
         border = ClickableSurfaceDefaults.border(
             border = Border.None,
-            focusedBorder = Border(BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder))
+            // Outside the tab, so on a selected tab it stands against the panel, not the pale selected fill.
+            focusedBorder = Border(
+                border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder),
+                inset = BrowseFocusSpec.SelectableRingWidth + BrowseFocusSpec.SelectableRingGap,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+            )
         )
     ) {
         Row(

@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Релевантність</string>
   <string name="search_sort_title">Сортувати за</string>
   <string name="series_episode_download_cd">Завантажити %1$s</string>
+  <string name="series_episode_copy_cd">Копіювати URL: %1$s</string>
+  <string name="series_episode_cast_cd">Транслювати: %1$s</string>
   <string name="download_error_no_url">Не вдалося визначити URL потоку для завантаження</string>
   <string name="download_failed">Помилка завантаження: %1$s</string>
   <string name="download_started">Завантаження розпочато</string>

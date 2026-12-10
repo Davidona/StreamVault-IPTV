@@ -366,4 +366,5 @@
     <string name="external_link_other_provider_named">Ky artikull është nga %1$s. Kaloni te ai ofrues për të vazhduar.</string>
     <string name="external_link_other_provider">Ky artikull i përket një ofruesi tjetër. Kaloni te ai ofrues për të vazhduar.</string>
     <string name="exit_press_back_again">Shtypni përsëri prapa për të dalë</string>
+    <string name="nav_close_app">Mbyll aplikacionin</string>
 </resources>

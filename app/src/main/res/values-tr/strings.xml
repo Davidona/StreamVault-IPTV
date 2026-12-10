@@ -366,4 +366,5 @@
     <string name="external_link_other_provider_named">Bu öğe %1$s sağlayıcısına ait. Devam etmek için o sağlayıcıya geçin.</string>
     <string name="external_link_other_provider">Bu öğe başka bir sağlayıcıya ait. Devam etmek için o sağlayıcıya geçin.</string>
     <string name="exit_press_back_again">Çıkmak için tekrar geri tuşuna basın</string>
+    <string name="nav_close_app">Uygulamayı kapat</string>
 </resources>

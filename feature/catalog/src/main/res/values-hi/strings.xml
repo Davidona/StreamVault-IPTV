@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">प्रासंगिकता</string>
   <string name="search_sort_title">इसके अनुसार क्रम में लगाएं</string>
   <string name="series_episode_download_cd">%1$s डाउनलोड करें</string>
+  <string name="series_episode_copy_cd">URL कॉपी करें: %1$s</string>
+  <string name="series_episode_cast_cd">कास्ट: %1$s</string>
   <string name="download_error_no_url">डाउनलोड के लिए स्ट्रीम URL प्राप्त नहीं हो सका</string>
   <string name="download_failed">डाउनलोड विफल: %1$s</string>
   <string name="download_started">डाउनलोड शुरू हुआ</string>

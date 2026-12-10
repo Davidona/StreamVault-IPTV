@@ -424,16 +424,6 @@
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Grupna faza</string>
     <string name="live_epg_playlist_source_name">Vodič popisa %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="one">%1$d podudaranje</item>
-        <item quantity="few">%1$d podudaranja</item>
-        <item quantity="other">%1$d podudaranja</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="one">%1$d kanal</item>
-        <item quantity="few">%1$d kanala</item>
-        <item quantity="other">%1$d kanala</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">Snimanje je u sukobu s postojećim snimanjem</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d podudaranje</item>

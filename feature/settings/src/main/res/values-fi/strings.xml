@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">Varmuuskopiotiedosto ei sisällä tuotavaa tietoa.</string>
     <string name="settings_backup_issue_checksum">Varmuuskopiotiedosto on vioittunut (tarkistussumma ei täsmää).</string>
     <string name="settings_backup_issue_failed">Varmuuskopiota ei voitu lukea.</string>
+    <string name="settings_show_close_button">Näytä sulkemispainike</string>
+    <string name="settings_show_close_button_subtitle">Lisää yläpalkin loppuun ja asetuksiin painikkeen, joka sulkee sovelluksen.</string>
 </resources>

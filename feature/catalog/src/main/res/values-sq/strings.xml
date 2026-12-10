@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Rëndësia</string>
   <string name="search_sort_title">Rendit sipas</string>
   <string name="series_episode_download_cd">Shkarko %1$s</string>
+  <string name="series_episode_copy_cd">Kopjo URL-në: %1$s</string>
+  <string name="series_episode_cast_cd">Transmeto: %1$s</string>
   <string name="download_error_no_url">URL-ja e transmetimit për shkarkim nuk u përcaktua</string>
   <string name="download_failed">Shkarkimi dështoi: %1$s</string>
   <string name="download_started">Shkarkimi filloi</string>

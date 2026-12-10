@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">الصلة</string>
   <string name="search_sort_title">ترتيب حسب</string>
   <string name="series_episode_download_cd">تنزيل %1$s</string>
+  <string name="series_episode_copy_cd">نسخ الرابط: %1$s</string>
+  <string name="series_episode_cast_cd">إرسال: %1$s</string>
   <string name="download_error_no_url">تعذّر استخراج رابط البث للتنزيل</string>
   <string name="download_failed">فشل التنزيل: %1$s</string>
   <string name="download_started">بدأ التنزيل</string>

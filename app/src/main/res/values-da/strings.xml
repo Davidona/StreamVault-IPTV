@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Dette element er fra %1$s. Skift til den udbyder for at fortsætte.</string>
     <string name="external_link_other_provider">Dette element tilhører en anden udbyder. Skift til den udbyder for at fortsætte.</string>
     <string name="exit_press_back_again">Tryk på tilbage igen for at afslutte</string>
+    <string name="nav_close_app">Luk app</string>
 </resources>

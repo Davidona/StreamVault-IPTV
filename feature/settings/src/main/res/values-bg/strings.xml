@@ -1199,4 +1199,6 @@
     <string name="settings_backup_issue_no_data">Файлът на архива не съдържа данни, които могат да бъдат импортирани.</string>
     <string name="settings_backup_issue_checksum">Файлът на архива е повреден (контролната сума не съвпада).</string>
     <string name="settings_backup_issue_failed">Архивът не можа да бъде прочетен.</string>
+    <string name="settings_show_close_button">Показване на бутон за затваряне</string>
+    <string name="settings_show_close_button_subtitle">Добавя бутон в края на горната лента и в настройките, който затваря приложението.</string>
 </resources>

@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">Yedek dosyası içe aktarılabilir veri içermiyor.</string>
     <string name="settings_backup_issue_checksum">Yedek dosyası bozuk (sağlama toplamı uyuşmuyor).</string>
     <string name="settings_backup_issue_failed">Yedek okunamadı.</string>
+    <string name="settings_show_close_button">Kapat düğmesini göster</string>
+    <string name="settings_show_close_button_subtitle">Üst çubuğun sonuna ve Ayarlar’a uygulamayı kapatan bir düğme ekler.</string>
 </resources>

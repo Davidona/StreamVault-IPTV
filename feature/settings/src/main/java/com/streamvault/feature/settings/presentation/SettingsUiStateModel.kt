@@ -99,6 +99,7 @@ data class SettingsUiState(
     val playerMediaSessionEnabled: Boolean = true,
     val playerBackButtonVisibility: PlayerBackButtonVisibility = PlayerBackButtonVisibility.DEFAULT,
     val playerConfirmClosePlayback: Boolean = false,
+    val showCloseButton: Boolean = false,
     val playerFastRetryOnTransientFailures: Boolean = false,
     val playerAudioDecoderMode: DecoderMode = DecoderMode.AUTO,
     val playerVideoDecoderMode: DecoderMode = DecoderMode.AUTO,

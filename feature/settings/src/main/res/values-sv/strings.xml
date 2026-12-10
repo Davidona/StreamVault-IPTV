@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">Säkerhetskopian innehåller inga importerbara data.</string>
     <string name="settings_backup_issue_checksum">Säkerhetskopian är skadad (kontrollsumman stämmer inte).</string>
     <string name="settings_backup_issue_failed">Säkerhetskopian kunde inte läsas.</string>
+    <string name="settings_show_close_button">Visa stängningsknapp</string>
+    <string name="settings_show_close_button_subtitle">Lägger till en knapp längst till höger i toppfältet och i inställningarna som stänger appen.</string>
 </resources>

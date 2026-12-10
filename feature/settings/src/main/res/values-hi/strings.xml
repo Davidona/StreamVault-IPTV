@@ -1199,4 +1199,6 @@
     <string name="settings_backup_issue_no_data">बैकअप फ़ाइल में आयात करने योग्य कोई डेटा नहीं है।</string>
     <string name="settings_backup_issue_checksum">बैकअप फ़ाइल दूषित है (चेकसम मेल नहीं खाता)।</string>
     <string name="settings_backup_issue_failed">बैकअप पढ़ा नहीं जा सका।</string>
+    <string name="settings_show_close_button">बंद करें बटन दिखाएँ</string>
+    <string name="settings_show_close_button_subtitle">ऊपरी बार के अंत में और सेटिंग में एक बटन जोड़ता है जो ऐप को बंद करता है।</string>
 </resources>

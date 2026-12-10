@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">이 항목은 %1$s의 항목입니다. 계속하려면 해당 제공자로 전환하세요.</string>
     <string name="external_link_other_provider">이 항목은 다른 제공자의 항목입니다. 계속하려면 해당 제공자로 전환하세요.</string>
     <string name="exit_press_back_again">종료하려면 뒤로를 한 번 더 누르세요</string>
+    <string name="nav_close_app">앱 종료</string>
 </resources>

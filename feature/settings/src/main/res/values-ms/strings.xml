@@ -1196,4 +1196,6 @@
     <string name="settings_backup_issue_no_data">Fail sandaran tidak mengandungi sebarang data yang boleh diimport.</string>
     <string name="settings_backup_issue_checksum">Fail sandaran rosak (checksum tidak sepadan).</string>
     <string name="settings_backup_issue_failed">Sandaran tidak dapat dibaca.</string>
+    <string name="settings_show_close_button">Tunjukkan butang tutup</string>
+    <string name="settings_show_close_button_subtitle">Menambah butang di hujung bar atas dan dalam Tetapan yang menutup aplikasi.</string>
 </resources>

@@ -1197,4 +1197,6 @@
     <string name="settings_backup_issue_no_data">Il file di backup non contiene dati importabili.</string>
     <string name="settings_backup_issue_checksum">Il file di backup è danneggiato (checksum non corrispondente).</string>
     <string name="settings_backup_issue_failed">Impossibile leggere il backup.</string>
+    <string name="settings_show_close_button">Mostra pulsante di chiusura</string>
+    <string name="settings_show_close_button_subtitle">Aggiunge un pulsante alla fine della barra superiore e nelle Impostazioni per chiudere l’app.</string>
 </resources>

@@ -1202,4 +1202,6 @@
     <string name="settings_backup_issue_no_data">Датотека резервне копије не садржи податке који се могу увести.</string>
     <string name="settings_backup_issue_checksum">Датотека резервне копије је оштећена (контролни збир се не поклапа).</string>
     <string name="settings_backup_issue_failed">Резервну копију није било могуће прочитати.</string>
+    <string name="settings_show_close_button">Прикажи дугме за затварање</string>
+    <string name="settings_show_close_button_subtitle">Додаје дугме на крају горње траке и у подешавањима које затвара апликацију.</string>
 </resources>

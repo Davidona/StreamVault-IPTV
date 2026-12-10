@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Συνάφεια</string>
   <string name="search_sort_title">Ταξινόμηση κατά</string>
   <string name="series_episode_download_cd">Λήψη του %1$s</string>
+  <string name="series_episode_copy_cd">Αντιγραφή URL: %1$s</string>
+  <string name="series_episode_cast_cd">Μετάδοση: %1$s</string>
   <string name="download_error_no_url">Δεν ήταν δυνατή η ανάκτηση του URL ροής για λήψη</string>
   <string name="download_failed">Η λήψη απέτυχε: %1$s</string>
   <string name="download_started">Η λήψη ξεκίνησε</string>

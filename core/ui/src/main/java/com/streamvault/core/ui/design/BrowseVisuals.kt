@@ -109,11 +109,16 @@ fun focusRingButtonBorder(shape: RoundedCornerShape) = ButtonDefaults.border(
     ),
 )
 
-/** The only stroke an interactive item gets: the focus ring. */
+/**
+ * The only stroke an interactive item gets: the focus ring. It is drawn outside the item with a gap (tv-material's
+ * Border inset draws outward), so on a selected chip it stands against the surface around the chip, not on the pale
+ * selected fill, where the ring cannot reach 3:1 in every theme.
+ */
 @Composable
 fun selectableFocusBorder(shape: RoundedCornerShape) = ClickableSurfaceDefaults.border(
     focusedBorder = Border(
         border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, BrowseColors.Focus),
+        inset = BrowseFocusSpec.SelectableRingWidth + BrowseFocusSpec.SelectableRingGap,
         shape = shape,
     ),
 )
@@ -188,6 +193,8 @@ object BrowseFocusSpec {
     val BorderWidth = 2.dp
     val CardBorderWidth = 2.dp
     val SelectableRingWidth = 3.dp
+    // Space between a selectable item's edge and its outside focus ring.
+    val SelectableRingGap = 2.dp
     // Nav pills are small, so they scale further than cards to stay identifiable at TV distance (rule 15).
     const val NavFocusedScale = 1.06f
     val NavRingWidth = 2.dp

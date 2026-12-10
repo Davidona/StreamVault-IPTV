@@ -73,6 +73,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.feature.playback.player.rememberSupportsPictureInPicture
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.playback.player.NumericChannelInputState
@@ -813,9 +814,8 @@ private fun PlayerLiveInfo(
     showExternalPlayerAction: Boolean,
     onOpenExternalPlayer: () -> Unit
 ) {
-    // Android TV leaves the app for Home instead of shrinking it; PiP is an Android-device feature.
-    val pictureInPictureAvailable = !rememberIsTelevisionDevice()
-    val castAvailable = pictureInPictureAvailable
+    val pictureInPictureAvailable = rememberSupportsPictureInPicture()
+    val castAvailable = true
     val showTimeshiftControls = timeshiftUiState.available && !isCastConnected
     val appTimeFormat = LocalUiTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createTimeFormat() }
@@ -1074,8 +1074,8 @@ private fun PlayerVodInfo(
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val isTelevisionDevice = rememberIsTelevisionDevice()
-    val pictureInPictureAvailable = !isTelevisionDevice
-    val castAvailable = !isTelevisionDevice
+    val pictureInPictureAvailable = rememberSupportsPictureInPicture()
+    val castAvailable = true
     val compactControls = screenWidth < 700.dp
     val tabletControls = !isTelevisionDevice && screenWidth >= 700.dp && screenWidth < 1280.dp
     val transportButtonSize = when {

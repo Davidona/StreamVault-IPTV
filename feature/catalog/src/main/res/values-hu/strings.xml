@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevancia</string>
   <string name="search_sort_title">Rendezés alapja</string>
   <string name="series_episode_download_cd">%1$s letöltése</string>
+  <string name="series_episode_copy_cd">URL másolása: %1$s</string>
+  <string name="series_episode_cast_cd">Közvetítés: %1$s</string>
   <string name="download_error_no_url">A letöltéshez nem sikerült feloldani a stream URL-t</string>
   <string name="download_failed">A letöltés sikertelen: %1$s</string>
   <string name="download_started">A letöltés elindult</string>

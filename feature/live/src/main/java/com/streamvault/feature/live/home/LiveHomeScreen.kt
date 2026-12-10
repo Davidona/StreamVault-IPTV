@@ -520,7 +520,10 @@ fun LiveHomeScreen(
                         categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
                     }
                 }
-                val listCategories = remember(visibleCategories) { visibleCategories.withoutFilterPillCategories() }
+                // Favourites and Recent live in the pill row, but a category search must still find them.
+                val listCategories = remember(visibleCategories, uiState.categorySearchQuery) {
+                    visibleCategories.forCategoryList(uiState.categorySearchQuery)
+                }
                 val selectedCategoryId = uiState.selectedCategory?.id
                 var lastFocusedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
                 // Entering the rail from the channel list lands on the selected category, else the last focused one

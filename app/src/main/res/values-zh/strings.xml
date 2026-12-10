@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">此项目来自 %1$s。请切换到该提供商以继续。</string>
     <string name="external_link_other_provider">此项目属于其他提供商。请切换到该提供商以继续。</string>
     <string name="exit_press_back_again">再按一次返回键退出</string>
+    <string name="nav_close_app">关闭应用</string>
 </resources>

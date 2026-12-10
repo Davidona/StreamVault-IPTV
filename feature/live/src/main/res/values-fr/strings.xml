@@ -424,16 +424,6 @@
     <string name="live_sports_session_stage">Étape %1$d</string>
     <string name="live_sports_session_group_stage">Phase de groupes</string>
     <string name="live_epg_playlist_source_name">Guide de la playlist %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="one">%1$d résultat</item>
-        <item quantity="many">%1$d de résultats</item>
-        <item quantity="other">%1$d résultats</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="one">%1$d chaîne</item>
-        <item quantity="many">%1$d de chaînes</item>
-        <item quantity="other">%1$d chaînes</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">L\'enregistrement est en conflit avec un enregistrement existant</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d résultat</item>

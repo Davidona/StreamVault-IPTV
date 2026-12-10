@@ -1199,4 +1199,6 @@
     <string name="settings_backup_issue_no_data">Skedari i kopjes rezervë nuk përmban të dhëna të importueshme.</string>
     <string name="settings_backup_issue_checksum">Skedari i kopjes rezervë është i dëmtuar (mospërputhje e shumës kontrolluese).</string>
     <string name="settings_backup_issue_failed">Kopja rezervë nuk mund të lexohej.</string>
+    <string name="settings_show_close_button">Shfaq butonin e mbylljes</string>
+    <string name="settings_show_close_button_subtitle">Shton një buton në fund të shiritit të sipërm dhe te Cilësimet që mbyll aplikacionin.</string>
 </resources>

@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">İlgililik</string>
   <string name="search_sort_title">Sıralama ölçütü</string>
   <string name="series_episode_download_cd">%1$s indir</string>
+  <string name="series_episode_copy_cd">URL\'yi Kopyala: %1$s</string>
+  <string name="series_episode_cast_cd">Yayınla: %1$s</string>
   <string name="download_error_no_url">İndirme için yayın URL\'si çözümlenemedi</string>
   <string name="download_failed">İndirme başarısız: %1$s</string>
   <string name="download_started">İndirme başladı</string>

@@ -57,6 +57,7 @@ fun observeSettingsPreferenceSnapshot(
             playerMediaSessionEnabled = true,
             playerBackButtonVisibility = PlayerBackButtonVisibility.DEFAULT,
             playerConfirmClosePlayback = false,
+            showCloseButton = false,
             playerFastRetryOnTransientFailures = false,
             playerAudioDecoderMode = DecoderMode.AUTO,
             playerVideoDecoderMode = DecoderMode.AUTO,
@@ -160,6 +161,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerBackButtonVisibility = visibility)
     }.combine(preferencesRepository.playerConfirmClosePlayback) { snapshot, confirmClosePlayback ->
         snapshot.copy(playerConfirmClosePlayback = confirmClosePlayback)
+    }.combine(preferencesRepository.showCloseButton) { snapshot, showCloseButton ->
+        snapshot.copy(showCloseButton = showCloseButton)
     }.combine(preferencesRepository.playerFastRetryOnTransientFailures) { snapshot, enabled ->
         snapshot.copy(playerFastRetryOnTransientFailures = enabled)
     }.combine(preferencesRepository.playerAudioDecoderMode) { snapshot, decoderMode ->

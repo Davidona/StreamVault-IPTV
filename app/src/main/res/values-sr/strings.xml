@@ -366,4 +366,5 @@
     <string name="external_link_other_provider_named">Ova stavka je od provajdera %1$s. Prebacite se na tog provajdera da biste nastavili.</string>
     <string name="external_link_other_provider">Ova stavka pripada drugom provajderu. Prebacite se na tog provajdera da biste nastavili.</string>
     <string name="exit_press_back_again">Притисните назад поново да бисте изашли</string>
+    <string name="nav_close_app">Затвори апликацију</string>
 </resources>

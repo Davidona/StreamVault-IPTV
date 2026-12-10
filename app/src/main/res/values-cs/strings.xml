@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Tato položka je od poskytovatele %1$s. Pro pokračování přepněte na tohoto poskytovatele.</string>
     <string name="external_link_other_provider">Tato položka patří jinému poskytovateli. Pro pokračování přepněte na tohoto poskytovatele.</string>
     <string name="exit_press_back_again">Dalším stisknutím tlačítka Zpět aplikaci ukončíte</string>
+    <string name="nav_close_app">Zavřít aplikaci</string>
 </resources>

@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevantie</string>
   <string name="search_sort_title">Sorteren op</string>
   <string name="series_episode_download_cd">%1$s downloaden</string>
+  <string name="series_episode_copy_cd">URL kopiëren: %1$s</string>
+  <string name="series_episode_cast_cd">Casten: %1$s</string>
   <string name="download_error_no_url">Stream-URL voor download kon niet worden gevonden</string>
   <string name="download_failed">Download mislukt: %1$s</string>
   <string name="download_started">Download gestart</string>

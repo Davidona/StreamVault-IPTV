@@ -58,6 +58,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -66,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -145,6 +147,15 @@ data class TopBarSearch(
     val destinationId: String,
     val contentDescription: String
 )
+
+/** A close (exit app) icon pill at the end of the top bar. Provided through [LocalTopBarClose] when the user enables it. */
+@Immutable
+data class TopBarClose(
+    val contentDescription: String,
+    val onClick: () -> Unit
+)
+
+val LocalTopBarClose = staticCompositionLocalOf<TopBarClose?> { null }
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -253,6 +264,7 @@ fun CoreAppScreenScaffold(
                             tier = topBarTier,
                             brand = brand,
                             search = topBarSearch,
+                            close = LocalTopBarClose.current,
                             actions = topBarActions,
                             brandScrim = topBarOverlaysContent,
                             downTarget = downTarget.takeIf { topBarOverlaysContent },
@@ -423,6 +435,7 @@ private fun TopNavigationBar(
     tier: GlassTier,
     brand: (@Composable () -> Unit)?,
     search: TopBarSearch?,
+    close: TopBarClose?,
     actions: (@Composable RowScope.() -> Unit)?,
     modifier: Modifier = Modifier,
     brandScrim: Boolean = false,
@@ -524,6 +537,9 @@ private fun TopNavigationBar(
                     }
                 }
             }
+        }
+        if (close != null) {
+            TopNavigationCloseButton(close = close, tier = tier, colors = pillColors)
         }
         if (actions != null) {
             Row(
@@ -657,6 +673,35 @@ private fun TopNavigationSearchPill(
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = search.contentDescription,
+                    modifier = Modifier.size(TopNavIconSize)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopNavigationCloseButton(
+    close: TopBarClose,
+    tier: GlassTier,
+    colors: PillColors
+) {
+    Box(
+        modifier = Modifier
+            .size(TopBarHeight)
+            .glassSurface(tier, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        FocusPill(
+            selected = null,
+            colors = colors,
+            role = Role.Button,
+            onClick = close.onClick
+        ) {
+            Box(modifier = Modifier.size(TopNavSearchPillSize), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = close.contentDescription,
                     modifier = Modifier.size(TopNavIconSize)
                 )
             }

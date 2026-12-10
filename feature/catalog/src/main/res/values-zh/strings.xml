@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">相关度</string>
   <string name="search_sort_title">排序方式</string>
   <string name="series_episode_download_cd">下载 %1$s</string>
+  <string name="series_episode_copy_cd">复制 URL: %1$s</string>
+  <string name="series_episode_cast_cd">投屏: %1$s</string>
   <string name="download_error_no_url">无法解析用于下载的流 URL</string>
   <string name="download_failed">下载失败：%1$s</string>
   <string name="download_started">已开始下载</string>

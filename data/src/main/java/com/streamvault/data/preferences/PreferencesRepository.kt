@@ -506,6 +506,7 @@ class PreferencesRepository @Inject constructor(
         val PLAYER_MEDIA_SESSION_ENABLED = booleanPreferencesKey("player_media_session_enabled")
         val PLAYER_BACK_BUTTON_VISIBILITY = stringPreferencesKey("player_back_button_visibility")
         val PLAYER_CONFIRM_CLOSE_PLAYBACK = booleanPreferencesKey("player_confirm_close_playback")
+        val SHOW_CLOSE_BUTTON = booleanPreferencesKey("show_close_button")
         val PLAYER_FAST_RETRY_ON_TRANSIENT_FAILURES =
             booleanPreferencesKey("player_fast_retry_on_transient_failures")
         val PLAYER_DECODER_MODE = stringPreferencesKey("player_decoder_mode")
@@ -755,6 +756,10 @@ class PreferencesRepository @Inject constructor(
 
     override val playerConfirmClosePlayback: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.PLAYER_CONFIRM_CLOSE_PLAYBACK] ?: false
+    }.distinctUntilChanged()
+
+    override val showCloseButton: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.SHOW_CLOSE_BUTTON] ?: false
     }.distinctUntilChanged()
 
     override val playerFastRetryOnTransientFailures: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -1540,6 +1545,12 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    override suspend fun setShowCloseButton(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.SHOW_CLOSE_BUTTON] = enabled
+        }
+    }
+
     override suspend fun setPlayerFastRetryOnTransientFailures(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PLAYER_FAST_RETRY_ON_TRANSIENT_FAILURES] = enabled
@@ -1954,6 +1965,31 @@ class PreferencesRepository @Inject constructor(
     ): Flow<List<String>> {
         return searchHistoryDao.observeRecent(scope.name, searchHistoryProviderKey(providerId), limit)
             .map { rows -> rows.map { it.query } }
+    }
+
+    /**
+     * Recent queries saved under any of [scopes], most recent first, one entry per query regardless of case.
+     * Lets a screen with one history show searches that older versions saved per tab.
+     */
+    fun getRecentSearchQueriesInScopes(
+        scopes: List<SearchHistoryScope>,
+        providerId: Long?,
+        limit: Int = 6
+    ): Flow<List<String>> {
+        if (scopes.isEmpty() || limit <= 0) return flowOf(emptyList())
+        // Each query can repeat once per scope (and in other letter cases), so over-fetch before collapsing.
+        val fetchLimit = limit * scopes.size * 2
+        return searchHistoryDao.observeRecentInScopes(scopes.map { it.name }, searchHistoryProviderKey(providerId), fetchLimit)
+            .map { rows -> mergeRecentSearchQueries(rows.map { it.query }, limit) }
+    }
+
+    suspend fun clearRecentSearchQueries(
+        scopes: List<SearchHistoryScope>,
+        providerId: Long?
+    ) {
+        if (scopes.isEmpty()) return
+        searchHistoryDao.deleteByScopes(scopes.map { it.name }, searchHistoryProviderKey(providerId))
+        clearLegacyRecentSearchQueries()
     }
 
     suspend fun recordRecentSearchQuery(

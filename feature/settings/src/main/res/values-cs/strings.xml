@@ -1207,4 +1207,6 @@
     <string name="settings_backup_issue_no_data">Soubor zálohy neobsahuje žádná importovatelná data.</string>
     <string name="settings_backup_issue_checksum">Soubor zálohy je poškozen (nesouhlasí kontrolní součet).</string>
     <string name="settings_backup_issue_failed">Zálohu se nepodařilo přečíst.</string>
+    <string name="settings_show_close_button">Zobrazit tlačítko zavření</string>
+    <string name="settings_show_close_button_subtitle">Přidá na konec horní lišty a do nastavení tlačítko, které zavře aplikaci.</string>
 </resources>

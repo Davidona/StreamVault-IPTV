@@ -235,6 +235,13 @@ public fun LazyListScope.settingsBrowsingSection(
                     onClick = { onShowLanguageDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "appearance.language") targetFocusModifier else Modifier,)
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_show_close_button),
+                    value = stringResource(R.string.settings_show_close_button_subtitle),
+                    checked = uiState.showCloseButton,
+                    onCheckedChange = viewModel::setShowCloseButton,
+                    modifier = if (targetItemId == "appearance.close_button") targetFocusModifier else Modifier,
+                )
             }
             if (page == null || page == SettingsPage.VOD_LIBRARY) {
                 FeaturedCardSettings(uiState, viewModel, targetItemId, targetFocusModifier)

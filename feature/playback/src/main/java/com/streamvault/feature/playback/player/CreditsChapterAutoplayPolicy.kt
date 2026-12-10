@@ -143,5 +143,20 @@ internal fun shouldStartEndOfEpisodeAutoPlay(
     return remainingMs in 1..END_OF_EPISODE_AUTOPLAY_WINDOW_MS
 }
 
+/**
+ * After the last-seconds countdown fired and was cancelled (or the user paused/rewound), the trigger is re-armed once
+ * playback is back before the trigger window, so reaching it again offers Up Next again. While the countdown is
+ * still running, or while the position is still inside the window, it stays disarmed.
+ */
+internal fun shouldRearmEndOfEpisodeAutoPlay(
+    positionMs: Long,
+    durationMs: Long,
+    triggered: Boolean,
+    countdownActive: Boolean
+): Boolean {
+    if (!triggered || countdownActive || durationMs <= 0L) return false
+    return durationMs - positionMs > END_OF_EPISODE_AUTOPLAY_WINDOW_MS
+}
+
 internal fun endOfEpisodeCountdownSeconds(positionMs: Long, durationMs: Long): Int =
     ((durationMs - positionMs + 999L) / 1_000L).toInt().coerceIn(1, (END_OF_EPISODE_AUTOPLAY_WINDOW_MS / 1_000L).toInt())

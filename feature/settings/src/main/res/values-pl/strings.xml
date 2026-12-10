@@ -1207,4 +1207,6 @@
     <string name="settings_backup_issue_no_data">Plik kopii zapasowej nie zawiera danych możliwych do zaimportowania.</string>
     <string name="settings_backup_issue_checksum">Plik kopii zapasowej jest uszkodzony (niezgodność sumy kontrolnej).</string>
     <string name="settings_backup_issue_failed">Nie można odczytać kopii zapasowej.</string>
+    <string name="settings_show_close_button">Pokaż przycisk zamykania</string>
+    <string name="settings_show_close_button_subtitle">Dodaje przycisk na końcu górnego paska i w ustawieniach, który zamyka aplikację.</string>
 </resources>

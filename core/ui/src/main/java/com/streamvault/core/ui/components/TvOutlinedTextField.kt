@@ -55,6 +55,7 @@ fun TvOutlinedTextField(
     textStyle: TextStyle = LocalTextStyle.current,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     isError: Boolean = false,
+    autoActivate: Boolean = false,
     colors: @Composable (containerFocused: Boolean) -> TextFieldColors,
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -77,11 +78,19 @@ fun TvOutlinedTextField(
         }
     }
 
-    LaunchedEffect(isTelevisionDevice, enabled, pendingInputActivation) {
-        if (!isTelevisionDevice || !enabled || !pendingInputActivation) return@LaunchedEffect
+    LaunchedEffect(enabled, pendingInputActivation) {
+        if (!enabled || !pendingInputActivation) return@LaunchedEffect
         inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         pendingInputActivation = false
+    }
+
+    // Dialogs ask for the field to open ready to type: take input focus and show the keyboard once.
+    LaunchedEffect(autoActivate) {
+        if (autoActivate && enabled) {
+            acceptsInput = true
+            pendingInputActivation = true
+        }
     }
 
     BackHandler(enabled = isTelevisionDevice && enabled && acceptsInput) {

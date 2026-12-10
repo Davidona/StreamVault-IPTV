@@ -366,4 +366,5 @@
     <string name="external_link_other_provider_named">Táto položka je od poskytovateľa %1$s. Ak chcete pokračovať, prepnite na tohto poskytovateľa.</string>
     <string name="external_link_other_provider">Táto položka patrí inému poskytovateľovi. Ak chcete pokračovať, prepnite na tohto poskytovateľa.</string>
     <string name="exit_press_back_again">Opätovným stlačením tlačidla Späť aplikáciu ukončíte</string>
+    <string name="nav_close_app">Zavrieť aplikáciu</string>
 </resources>

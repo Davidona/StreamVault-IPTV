@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -150,7 +149,8 @@ fun LiveChannelResultsHeader(
 
 /**
  * Visible entry to the category options dialog for Favourites and Recent, which have no list row to long-press.
- * Reports zero height and is centred on the heading line, so showing it never changes the header height.
+ * Laid out normally and centred on the heading line; at 28dp it fits inside the heading's own line height,
+ * so showing it does not change the header height and stays reachable by D-pad focus search.
  */
 @Composable
 private fun LiveCategoryOptionsButton(
@@ -160,10 +160,6 @@ private fun LiveCategoryOptionsButton(
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier
-            .layout { measurable, constraints ->
-                val placeable = measurable.measure(constraints)
-                layout(placeable.width, 0) { placeable.place(0, -placeable.height / 2) }
-            }
             .widthIn(min = 96.dp)
             .height(28.dp),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),

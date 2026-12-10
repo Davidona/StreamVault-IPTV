@@ -314,4 +314,5 @@
     <string name="external_link_other_provider_named">この項目は %1$s のものです。続行するにはそのプロバイダーに切り替えてください。</string>
     <string name="external_link_other_provider">この項目は別のプロバイダーのものです。続行するにはそのプロバイダーに切り替えてください。</string>
     <string name="exit_press_back_again">もう一度戻るを押すと終了します</string>
+    <string name="nav_close_app">アプリを閉じる</string>
 </resources>

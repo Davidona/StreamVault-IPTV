@@ -1199,4 +1199,6 @@
     <string name="settings_backup_issue_no_data">فایل پشتیبان حاوی داده‌ای قابل وارد کردن نیست.</string>
     <string name="settings_backup_issue_checksum">فایل پشتیبان خراب است (عدم تطابق جمع‌کنترلی).</string>
     <string name="settings_backup_issue_failed">پشتیبان خوانده نشد.</string>
+    <string name="settings_show_close_button">نمایش دکمه بستن</string>
+    <string name="settings_show_close_button_subtitle">دکمه‌ای در انتهای نوار بالایی و در تنظیمات اضافه می‌کند که برنامه را می‌بندد.</string>
 </resources>

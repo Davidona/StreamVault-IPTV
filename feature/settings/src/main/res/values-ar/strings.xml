@@ -1213,4 +1213,6 @@
     <string name="settings_backup_issue_no_data">لا يحتوي ملف النسخة الاحتياطية على أي بيانات قابلة للاستيراد.</string>
     <string name="settings_backup_issue_checksum">ملف النسخة الاحتياطية تالف (عدم تطابق المجموع الاختباري).</string>
     <string name="settings_backup_issue_failed">تعذرت قراءة النسخة الاحتياطية.</string>
+    <string name="settings_show_close_button">إظهار زر الإغلاق</string>
+    <string name="settings_show_close_button_subtitle">يضيف زرًا في نهاية الشريط العلوي وفي الإعدادات لإغلاق التطبيق.</string>
 </resources>

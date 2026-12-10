@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevans</string>
   <string name="search_sort_title">Sorter etter</string>
   <string name="series_episode_download_cd">Last ned %1$s</string>
+  <string name="series_episode_copy_cd">Kopier URL: %1$s</string>
+  <string name="series_episode_cast_cd">Cast: %1$s</string>
   <string name="download_error_no_url">Kunne ikke finne strøm-URL for nedlasting</string>
   <string name="download_failed">Nedlasting mislyktes: %1$s</string>
   <string name="download_started">Nedlasting startet</string>

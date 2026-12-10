@@ -62,6 +62,7 @@ import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.catalog.R
 import com.streamvault.core.ui.components.shell.AppSectionHeader
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.focusMemoryItem
 
 // ׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬ Netflix-style horizontal category row ׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬
 
@@ -163,7 +164,10 @@ fun <T : Any> CategoryRow(
                 } else {
                     Modifier
                 }
-                Box(modifier = focusReport.then(firstItemTarget)) { itemContent(item) }
+                // Select commits this poster for the screen's return-focus restore. The row title joins the id because
+                // one series can sit in several rows (Top Rated and Recently Updated); the id alone picks the wrong row.
+                val memoryId = "$title|${keySelector(item)}"
+                Box(modifier = focusReport.then(firstItemTarget).focusMemoryItem(memoryId)) { itemContent(item) }
             }
             if (onSeeAll != null) {
                 item(key = SeeAllItemKey, contentType = SeeAllItemKey) {

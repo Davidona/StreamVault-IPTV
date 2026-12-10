@@ -1199,4 +1199,6 @@
     <string name="settings_backup_issue_no_data">バックアップファイルにインポート可能なデータが含まれていません。</string>
     <string name="settings_backup_issue_checksum">バックアップファイルが破損しています（チェックサムが一致しません）。</string>
     <string name="settings_backup_issue_failed">バックアップを読み込めませんでした。</string>
+    <string name="settings_show_close_button">閉じるボタンを表示</string>
+    <string name="settings_show_close_button_subtitle">上部バーの右端と設定画面に、アプリを閉じるボタンを追加します。</string>
 </resources>

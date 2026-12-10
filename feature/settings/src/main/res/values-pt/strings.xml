@@ -1197,4 +1197,6 @@
     <string name="settings_backup_issue_no_data">O arquivo de backup não contém dados importáveis.</string>
     <string name="settings_backup_issue_checksum">O arquivo de backup está corrompido (soma de verificação incompatível).</string>
     <string name="settings_backup_issue_failed">Não foi possível ler o backup.</string>
+    <string name="settings_show_close_button">Mostrar botão de fechar</string>
+    <string name="settings_show_close_button_subtitle">Adiciona um botão no fim da barra superior e nas Configurações que fecha o aplicativo.</string>
 </resources>

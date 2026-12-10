@@ -1207,4 +1207,6 @@
     <string name="settings_backup_issue_no_data">Файл резервной копии не содержит данных для импорта.</string>
     <string name="settings_backup_issue_checksum">Файл резервной копии повреждён (контрольная сумма не совпадает).</string>
     <string name="settings_backup_issue_failed">Не удалось прочитать резервную копию.</string>
+    <string name="settings_show_close_button">Показывать кнопку закрытия</string>
+    <string name="settings_show_close_button_subtitle">Добавляет кнопку в конце верхней панели и в настройках для закрытия приложения.</string>
 </resources>

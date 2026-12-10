@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Pertinenza</string>
   <string name="search_sort_title">Ordina per</string>
   <string name="series_episode_download_cd">Scarica %1$s</string>
+  <string name="series_episode_copy_cd">Copia URL: %1$s</string>
+  <string name="series_episode_cast_cd">Trasmetti: %1$s</string>
   <string name="download_error_no_url">Impossibile risolvere l\'URL dello stream per il download</string>
   <string name="download_failed">Download non riuscito: %1$s</string>
   <string name="download_started">Download avviato</string>

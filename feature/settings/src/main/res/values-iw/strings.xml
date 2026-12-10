@@ -1204,4 +1204,6 @@
     <string name="settings_backup_issue_no_data">קובץ הגיבוי אינו מכיל נתונים הניתנים לייבוא.</string>
     <string name="settings_backup_issue_checksum">קובץ הגיבוי פגום (אי-התאמה בסכום הביקורת).</string>
     <string name="settings_backup_issue_failed">לא ניתן היה לקרוא את הגיבוי.</string>
+    <string name="settings_show_close_button">הצג כפתור סגירה</string>
+    <string name="settings_show_close_button_subtitle">מוסיף כפתור בסוף הסרגל העליון ובהגדרות שסוגר את האפליקציה.</string>
 </resources>

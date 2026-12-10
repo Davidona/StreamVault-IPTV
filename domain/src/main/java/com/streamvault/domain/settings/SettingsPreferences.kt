@@ -66,6 +66,9 @@ interface SettingsPreferences {
 
     val playerConfirmClosePlayback: Flow<Boolean>
 
+    /** Shows a close (exit app) button at the end of the top bar and in the Settings header. Off by default. */
+    val showCloseButton: Flow<Boolean>
+
     val playerFastRetryOnTransientFailures: Flow<Boolean>
 
     val playerAudioDecoderMode: Flow<DecoderMode>
@@ -278,6 +281,8 @@ interface SettingsPreferences {
     suspend fun setPlayerBackButtonVisibility(visibility: PlayerBackButtonVisibility)
 
     suspend fun setPlayerConfirmClosePlayback(enabled: Boolean)
+
+    suspend fun setShowCloseButton(enabled: Boolean)
 
     suspend fun setPlayerFastRetryOnTransientFailures(enabled: Boolean)
 

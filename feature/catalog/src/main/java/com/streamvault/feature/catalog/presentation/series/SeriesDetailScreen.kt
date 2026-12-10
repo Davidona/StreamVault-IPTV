@@ -211,6 +211,7 @@ fun SeriesDetailScreen(
             viewModel.downloadEpisode(episode)
         },
         onCastResumeEpisode = viewModel::castResumeEpisode,
+        onCastEpisode = viewModel::castEpisode,
         onBack = onBack
     )
     if (ratingDialogOpen) {
@@ -283,6 +284,7 @@ private fun SeriesDetailContent(
     onCopyEpisodeUrl: suspend (Episode) -> String?,
     onDownloadEpisode: (Episode) -> Unit,
     onCastResumeEpisode: () -> Unit,
+    onCastEpisode: (Episode) -> Unit,
     onBack: () -> Unit
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -525,7 +527,6 @@ private fun SeriesDetailContent(
                                         series = series,
                                         resumeEpisode = resumeEpisode,
                                         isCasting = isCasting,
-                                        showCopyUrlAndCast = !isTelevisionDevice,
                                         onResumeClick = onResumeClick,
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
@@ -617,7 +618,6 @@ private fun SeriesDetailContent(
                                         series = series,
                                         resumeEpisode = resumeEpisode,
                                         isCasting = isCasting,
-                                        showCopyUrlAndCast = !isTelevisionDevice,
                                         onResumeClick = onResumeClick,
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
@@ -657,6 +657,9 @@ private fun SeriesDetailContent(
                     onSeasonSelected = onSeasonSelected,
                     onEpisodeClick = onEpisodeClick,
                     onDownloadEpisode = onDownloadEpisode,
+                    onCopyEpisodeUrl = copyEpisodeUrl,
+                    onCastEpisode = onCastEpisode,
+                    isCasting = isCasting,
                     episodeVersions = episodeVersions,
                     onSelectEpisodeVersion = onSelectEpisodeVersion,
                     edgeGutter = screenGutter,
@@ -677,6 +680,9 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     onSeasonSelected: (Season) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onDownloadEpisode: (Episode) -> Unit,
+    onCopyEpisodeUrl: ((Episode) -> Unit)? = null,
+    onCastEpisode: ((Episode) -> Unit)? = null,
+    isCasting: Boolean = false,
     episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     onSelectEpisodeVersion: (Episode) -> Unit = {},
     edgeGutter: Dp = 0.dp,
@@ -722,6 +728,9 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                             episodeVersions = episodeVersions,
                             onEpisodeClick = onEpisodeClick,
                             onDownloadEpisode = onDownloadEpisode,
+                            onCopyEpisodeUrl = onCopyEpisodeUrl,
+                            onCastEpisode = onCastEpisode,
+                            isCasting = isCasting,
                             onSelectEpisodeVersion = onSelectEpisodeVersion,
                             edgeGutter = edgeGutter
                         )
@@ -750,6 +759,9 @@ private fun SeasonEpisodeRow(
     episodeVersions: Map<EpisodeSlot, List<Episode>>,
     onEpisodeClick: (Episode) -> Unit,
     onDownloadEpisode: (Episode) -> Unit,
+    onCopyEpisodeUrl: ((Episode) -> Unit)?,
+    onCastEpisode: ((Episode) -> Unit)?,
+    isCasting: Boolean,
     onSelectEpisodeVersion: (Episode) -> Unit,
     edgeGutter: Dp
 ) {
@@ -783,7 +795,10 @@ private fun SeasonEpisodeRow(
                     fallbackImageUrl = fallbackCover,
                     hasVersionRowBelow = versions != null,
                     onClick = { onEpisodeClick(episode) },
-                    onDownload = { onDownloadEpisode(episode) }
+                    onDownload = { onDownloadEpisode(episode) },
+                    onCopyUrl = onCopyEpisodeUrl?.let { copy -> { copy(episode) } },
+                    onCast = onCastEpisode?.let { cast -> { cast(episode) } },
+                    isCasting = isCasting
                 )
                 versions?.let { episodeVersionList ->
                     EpisodeVersionSelector(
@@ -930,7 +945,6 @@ private fun SeriesDetailActions(
     series: Series,
     resumeEpisode: Episode?,
     isCasting: Boolean,
-    showCopyUrlAndCast: Boolean,
     onResumeClick: (Episode) -> Unit,
     onCopyUrl: () -> Unit,
     onCast: () -> Unit,
@@ -970,14 +984,12 @@ private fun SeriesDetailActions(
                     primary = true
                 )
             }
-            if (showCopyUrlAndCast) {
-                item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
-                item {
-                    DetailActionButton(
-                        stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
-                        onCast, enabled = !isCasting
-                    )
-                }
+            item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
+            item {
+                DetailActionButton(
+                    stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
+                    onCast, enabled = !isCasting
+                )
             }
         }
         item {

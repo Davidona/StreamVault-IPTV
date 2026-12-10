@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Perkaitan</string>
   <string name="search_sort_title">Susun mengikut</string>
   <string name="series_episode_download_cd">Muat turun %1$s</string>
+  <string name="series_episode_copy_cd">Salin URL: %1$s</string>
+  <string name="series_episode_cast_cd">Cast: %1$s</string>
   <string name="download_error_no_url">Tidak dapat menyelesaikan URL strim untuk muat turun</string>
   <string name="download_failed">Muat turun gagal: %1$s</string>
   <string name="download_started">Muat turun dimulakan</string>

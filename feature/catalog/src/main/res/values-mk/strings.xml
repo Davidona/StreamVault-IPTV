@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Релевантност</string>
   <string name="search_sort_title">Подреди според</string>
   <string name="series_episode_download_cd">Преземи %1$s</string>
+  <string name="series_episode_copy_cd">Копирај URL: %1$s</string>
+  <string name="series_episode_cast_cd">Емитувај: %1$s</string>
   <string name="download_error_no_url">Не можеше да се најде URL на стримот за преземање</string>
   <string name="download_failed">Преземањето не успеа: %1$s</string>
   <string name="download_started">Преземањето започна</string>

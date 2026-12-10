@@ -55,6 +55,7 @@ import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 data class LiveRenameGroupDialogLabels(
     val title: String,
+    val hint: String,
     val nameLabel: String,
     val cancel: String,
     val confirm: String
@@ -70,14 +71,11 @@ fun LiveRenameGroupDialog(
 ) {
     var value by rememberSaveable(initialName) { mutableStateOf(initialName) }
     var canInteract by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val isTelevisionDevice = rememberIsTelevisionDevice()
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocusSafely(tag = "LiveRenameGroupDialog", target = "Rename group field")
-        // On TV the field starts in D-pad mode and opens the keyboard on Center, so Down can reach the buttons.
-        if (!isTelevisionDevice) keyboardController?.show()
+        // The field takes input focus and opens the keyboard itself (autoActivate), TV included.
         delay(500)
         canInteract = true
     }
@@ -117,12 +115,16 @@ fun LiveRenameGroupDialog(
                         style = MaterialTheme.typography.headlineMedium,
                         color = OnSurface
                     )
+                    Text(
+                        text = labels.hint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AppColors.TextSecondary
+                    )
                     TvOutlinedTextField(
                         value = value,
                         onValueChange = { value = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester),
+                        modifier = Modifier.fillMaxWidth(),
+                        autoActivate = true,
                         singleLine = true,
                         label = { Text(labels.nameLabel) },
                         colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },

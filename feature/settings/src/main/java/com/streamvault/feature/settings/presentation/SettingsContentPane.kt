@@ -249,6 +249,7 @@ public fun SettingsContentPane(
                     },
                     onBack = headerBack,
                     onSearch = onSearch,
+                    onExit = onCloseApp.takeIf { uiState.showCloseButton },
                     searchModifier = searchModifier,
                     backModifier = Modifier
                         .focusRequester(pageHeaderFocus)

@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Ez az elem a(z) %1$s szolgáltatótól származik. A folytatáshoz váltson arra a szolgáltatóra.</string>
     <string name="external_link_other_provider">Ez az elem egy másik szolgáltatóhoz tartozik. A folytatáshoz váltson arra a szolgáltatóra.</string>
     <string name="exit_press_back_again">A kilépéshez nyomja meg még egyszer a Vissza gombot</string>
+    <string name="nav_close_app">Alkalmazás bezárása</string>
 </resources>

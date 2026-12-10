@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Mục này thuộc về %1$s. Hãy chuyển sang nhà cung cấp đó để tiếp tục.</string>
     <string name="external_link_other_provider">Mục này thuộc về một nhà cung cấp khác. Hãy chuyển sang nhà cung cấp đó để tiếp tục.</string>
     <string name="exit_press_back_again">Nhấn quay lại lần nữa để thoát</string>
+    <string name="nav_close_app">Đóng ứng dụng</string>
 </resources>

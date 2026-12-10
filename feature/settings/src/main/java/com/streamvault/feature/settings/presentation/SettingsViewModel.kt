@@ -981,6 +981,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setShowCloseButton(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setShowCloseButton(enabled)
+        }
+    }
+
     fun setPlayerConfirmClosePlayback(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPlayerConfirmClosePlayback(enabled)

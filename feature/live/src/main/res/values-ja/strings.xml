@@ -425,12 +425,6 @@
     <string name="live_sports_session_stage">第%1$dステージ</string>
     <string name="live_sports_session_group_stage">グループステージ</string>
     <string name="live_epg_playlist_source_name">プレイリストのガイド %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="other">%1$d 件の一致</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="other">%1$d チャンネル</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">この録画は既存の録画と競合しています</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="other">%d件一致</item>

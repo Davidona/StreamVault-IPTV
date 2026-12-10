@@ -424,12 +424,6 @@
     <string name="live_sports_session_stage">第 %1$d 賽段</string>
     <string name="live_sports_session_group_stage">小組賽</string>
     <string name="live_epg_playlist_source_name">播放清單節目表 %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="other">%1$d 個相符項目</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="other">%1$d 個頻道</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">此錄製與現有錄製衝突</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="other">%d個相符項目</item>

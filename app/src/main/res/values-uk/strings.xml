@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Цей елемент належить постачальнику %1$s. Перемкніться на нього, щоб продовжити.</string>
     <string name="external_link_other_provider">Цей елемент належить іншому постачальнику. Перемкніться на нього, щоб продовжити.</string>
     <string name="exit_press_back_again">Натисніть «Назад» ще раз, щоб вийти</string>
+    <string name="nav_close_app">Закрити додаток</string>
 </resources>

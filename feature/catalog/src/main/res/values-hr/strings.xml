@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevantnost</string>
   <string name="search_sort_title">Sortiraj po</string>
   <string name="series_episode_download_cd">Preuzmi %1$s</string>
+  <string name="series_episode_copy_cd">Kopiraj URL: %1$s</string>
+  <string name="series_episode_cast_cd">Emitiraj: %1$s</string>
   <string name="download_error_no_url">Nije moguće odrediti URL streama za preuzimanje</string>
   <string name="download_failed">Preuzimanje nije uspjelo: %1$s</string>
   <string name="download_started">Preuzimanje je započelo</string>

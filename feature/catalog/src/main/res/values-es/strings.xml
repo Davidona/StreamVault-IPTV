@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevancia</string>
   <string name="search_sort_title">Ordenar por</string>
   <string name="series_episode_download_cd">Descargar %1$s</string>
+  <string name="series_episode_copy_cd">Copiar URL: %1$s</string>
+  <string name="series_episode_cast_cd">Transmitir: %1$s</string>
   <string name="download_error_no_url">No se pudo resolver la URL de transmisión para la descarga</string>
   <string name="download_failed">Error de descarga: %1$s</string>
   <string name="download_started">Descarga iniciada</string>

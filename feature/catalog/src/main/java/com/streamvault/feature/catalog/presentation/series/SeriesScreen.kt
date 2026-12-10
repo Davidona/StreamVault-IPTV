@@ -49,7 +49,8 @@ import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.feature.catalog.presentation.components.PinnedRowFocusKeeper
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
 import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
-import com.streamvault.feature.catalog.presentation.components.firstUnlockedHeroTitle
+import com.streamvault.feature.catalog.presentation.components.featuredHeroTitle
+import com.streamvault.feature.catalog.presentation.components.featuredModeLabelRes
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRemovalDialog
@@ -123,7 +124,6 @@ import com.streamvault.feature.catalog.presentation.components.rememberLibraryFi
 import com.streamvault.feature.catalog.presentation.components.rememberLibrarySortChips
 import com.streamvault.feature.catalog.presentation.components.rememberInlineLibrarySortChips
 import com.streamvault.feature.catalog.presentation.vod.vodReorderMoveDirection
-import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -139,6 +139,7 @@ fun SeriesScreen(
         viewModel.resetPreviewRowsForScreenEntry()
     }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isIncognito by viewModel.isIncognito.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val initialContentFocusRequester = remember { FocusRequester() }
     VodSelectedCategoryFocus(
@@ -188,10 +189,8 @@ fun SeriesScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         FocusRestoreHost(
             enabled = !uiState.isLoading && uiState.errorMessage == null,
-            onRestore = {
-                delay(100)
-                initialContentFocusRequester.requestFocusSafely(tag = "SeriesScreen", target = "Initial series content")
-            }
+            // Retried until the target composes, so a fast Back from a detail page still lands in the content.
+            restoreRequester = initialContentFocusRequester
         ) {
         scaffold(
             com.streamvault.core.navigation.AppDestination.Series,
@@ -275,7 +274,7 @@ fun SeriesScreen(
                 onFeaturedPlay = { history -> viewModel.playFeaturedHistory(history, onFeaturedPlay, onSeriesIdClick) },
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingRemove = viewModel::onRemoveContinueWatching,
-                onContinueWatchingMarkWatched = viewModel::onMarkContinueWatchingWatched,
+                onContinueWatchingMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito },
                 onContinueWatchingPlay = onContinueWatchingPlay,
                 onProtectedSeriesClick = { series ->
                     pendingCategory = null
@@ -404,7 +403,7 @@ private fun SeriesVodContent(
     uiState: SeriesUiState,
     topInset: Dp,
     onContinueWatchingRemove: (PlaybackHistory) -> Unit,
-    onContinueWatchingMarkWatched: (PlaybackHistory) -> Unit,
+    onContinueWatchingMarkWatched: ((PlaybackHistory) -> Unit)?,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
@@ -498,12 +497,9 @@ private fun SeriesVodContent(
             )
         }
     }
-    // A locked title never reaches the hero: its backdrop and plot would show what the lock hides.
-    val heroSeries = remember(freshSeries, topRatedSeries, favoriteSeries, isSeriesLocked) {
-        firstUnlockedHeroTitle(listOf(freshSeries, topRatedSeries, favoriteSeries), isSeriesLocked)
-    }
-    val featuredSeries = uiState.featured?.candidate?.series?.takeUnless(isSeriesLocked)
-    val heroTitle = featuredSeries ?: heroSeries
+    // The hero is the title the configured featured mode chose, nothing else; a locked title never reaches it.
+    val featuredSeries = featuredHeroTitle(uiState.featured?.candidate?.series, isSeriesLocked)
+    val heroTitle = featuredSeries
     val hasHero = heroTitle != null
     val openProtectedCategory: (Category) -> Unit = onProtectedCategoryClick
     val browseCategoryKeys = remember(uiState.categoryKeys, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey) {
@@ -681,11 +677,12 @@ private fun SeriesVodContent(
             heroTitle?.let { title ->
                 item(key = "hero") {
                     val shown = rememberHeroDetails(title, onResolveHero) ?: title
-                    val featured = uiState.featured?.takeIf { featuredSeries != null }
+                    val featured = uiState.featured
+                    val featuredModeLabel = featured?.mode?.let { stringResource(featuredModeLabelRes(it, series = true)) }
                     val episode = featured?.episode
                     val history = featured?.history
                     VodHero(
-                        model = shown.toVodHeroModel().withCategoryName(shown.categoryId?.let { categoryNamer(VodCategoryKey.provider(it)) }),
+                        model = shown.toVodHeroModel().withCategoryName(featuredModeLabel),
                         actionLabel = stringResource(
                             when {
                                 episode != null -> R.string.featured_up_next

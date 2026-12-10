@@ -369,4 +369,5 @@
     <string name="external_link_other_provider_named">Този елемент е от %1$s. Превключете към този доставчик, за да продължите.</string>
     <string name="external_link_other_provider">Този елемент е от друг доставчик. Превключете към този доставчик, за да продължите.</string>
     <string name="exit_press_back_again">Натиснете „Назад“ отново, за да излезете</string>
+    <string name="nav_close_app">Затваряне на приложението</string>
 </resources>

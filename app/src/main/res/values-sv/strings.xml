@@ -314,4 +314,5 @@
     <string name="external_link_other_provider_named">Det här objektet kommer från %1$s. Byt till den leverantören för att fortsätta.</string>
     <string name="external_link_other_provider">Det här objektet tillhör en annan leverantör. Byt till den leverantören för att fortsätta.</string>
     <string name="exit_press_back_again">Tryck på tillbaka igen för att avsluta</string>
+    <string name="nav_close_app">Stäng appen</string>
 </resources>

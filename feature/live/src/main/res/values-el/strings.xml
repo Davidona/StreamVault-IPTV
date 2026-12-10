@@ -424,14 +424,6 @@
     <string name="live_sports_session_stage">Ετάπ %1$d</string>
     <string name="live_sports_session_group_stage">Φάση ομίλων</string>
     <string name="live_epg_playlist_source_name">Οδηγός λίστας %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="one">%1$d αποτέλεσμα</item>
-        <item quantity="other">%1$d αποτελέσματα</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="one">%1$d κανάλι</item>
-        <item quantity="other">%1$d κανάλια</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">Η εγγραφή συγκρούεται με υπάρχουσα εγγραφή</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d αποτέλεσμα</item>

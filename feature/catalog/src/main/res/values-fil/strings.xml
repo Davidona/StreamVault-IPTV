@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevance</string>
   <string name="search_sort_title">Ayusin ayon sa</string>
   <string name="series_episode_download_cd">I-download ang %1$s</string>
+  <string name="series_episode_copy_cd">Kopyahin ang URL: %1$s</string>
+  <string name="series_episode_cast_cd">Cast: %1$s</string>
   <string name="download_error_no_url">Hindi ma-resolve ang stream URL para sa download</string>
   <string name="download_failed">Nabigo ang download: %1$s</string>
   <string name="download_started">Nagsimula ang download</string>

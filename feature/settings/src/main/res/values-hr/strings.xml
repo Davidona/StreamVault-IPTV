@@ -1202,4 +1202,6 @@
     <string name="settings_backup_issue_no_data">Datoteka sigurnosne kopije ne sadrži podatke koji se mogu uvesti.</string>
     <string name="settings_backup_issue_checksum">Datoteka sigurnosne kopije je oštećena (kontrolni zbroj se ne podudara).</string>
     <string name="settings_backup_issue_failed">Sigurnosnu kopiju nije bilo moguće pročitati.</string>
+    <string name="settings_show_close_button">Prikaži gumb za zatvaranje</string>
+    <string name="settings_show_close_button_subtitle">Dodaje gumb na kraju gornje trake i u postavkama koji zatvara aplikaciju.</string>
 </resources>

@@ -63,14 +63,11 @@ fun RenameGroupDialog(
 ) {
     var value by rememberSaveable(initialName) { mutableStateOf(initialName) }
     var canInteract by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val isTelevisionDevice = rememberIsTelevisionDevice()
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocusSafely(tag = "RenameGroupDialog", target = "Rename group field")
-        // On TV the field starts in D-pad mode and opens the keyboard on Center, so Down can reach the buttons.
-        if (!isTelevisionDevice) keyboardController?.show()
+        // The field takes input focus and opens the keyboard itself (autoActivate), TV included.
         delay(500)
         canInteract = true
     }
@@ -108,12 +105,16 @@ fun RenameGroupDialog(
                     style = MaterialTheme.typography.headlineMedium,
                     color = OnSurface
                 )
+                Text(
+                    text = stringResource(R.string.library_saved_manage_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppColors.TextSecondary
+                )
                 TvOutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
+                    modifier = Modifier.fillMaxWidth(),
+                    autoActivate = true,
                     singleLine = true,
                     label = { Text(stringResource(R.string.add_group_name_hint)) },
                     colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },

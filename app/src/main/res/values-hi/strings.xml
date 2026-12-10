@@ -366,4 +366,5 @@
     <string name="external_link_other_provider_named">यह आइटम %1$s का है। जारी रखने के लिए उस प्रदाता पर स्विच करें।</string>
     <string name="external_link_other_provider">यह आइटम किसी अन्य प्रदाता का है। जारी रखने के लिए उस प्रदाता पर स्विच करें।</string>
     <string name="exit_press_back_again">बाहर निकलने के लिए वापस दोबारा दबाएं</string>
+    <string name="nav_close_app">ऐप बंद करें</string>
 </resources>

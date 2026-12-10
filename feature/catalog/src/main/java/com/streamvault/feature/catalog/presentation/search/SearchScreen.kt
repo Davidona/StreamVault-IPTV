@@ -108,12 +108,15 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogCompleteness
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.SearchHistoryScope
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.SearchContent
+import com.streamvault.domain.usecase.SearchContentResult
 import com.streamvault.domain.usecase.SearchContentScope
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.RecordingStatus
@@ -143,10 +146,23 @@ class SearchViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val recordingManager: RecordingManager,
     private val traktFavorites: TraktFavorites,
+    private val epgRepository: EpgRepository,
 ) : ViewModel() {
     private companion object {
         const val MAX_RECENT_QUERIES = 6
+
+        // Every scope a search can have been saved under. New searches save to ALL; the others hold what older
+        // per-tab versions of the screen saved. EPG is the guide's own search history and stays separate.
+        val RECENT_SEARCH_SCOPES = listOf(
+            SearchHistoryScope.ALL,
+            SearchHistoryScope.LIVE,
+            SearchHistoryScope.MOVIE,
+            SearchHistoryScope.SERIES
+        )
     }
+
+    // Last search parameters, to tell a new search from the same search re-run with a different result limit.
+    private var lastSearchParams: SearchFilterParams? = null
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -212,23 +228,32 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    // One history for the whole screen: the tabs filter one search, so they do not keep searches of their own.
+    // One history for the whole screen: the tabs filter one search, so new searches are saved once, but the list
+    // also shows what was saved under the per-tab scopes before.
     val recentQueries: StateFlow<List<String>> = _activeProviderId.flatMapLatest { providerId ->
-        preferencesRepository.getRecentSearchQueries(
-            scope = SearchHistoryScope.ALL,
+        preferencesRepository.getRecentSearchQueriesInScopes(
+            scopes = RECENT_SEARCH_SCOPES,
             providerId = providerId,
             limit = MAX_RECENT_QUERIES
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Sort and filters only see what the search returned, so while any is on the search looks deeper than the
+    // default per-section cap; the refined lists are cut back to the cap afterwards.
+    private val refinementsActive: Flow<Boolean> = _refinementsByTab
+        .map { byTab -> byTab.values.any { it.sort != SearchSort.RELEVANCE || it.filters.isActive } }
+        .distinctUntilChanged()
 
     @OptIn(FlowPreview::class)
     private val searchFilterParams = combine(
         searchProviderWithHiddenCategoryIds,
         _query.debounce(300),
         _parentalControlLevel,
-        unlockedCategoryIds
-    ) { providerVisibility, query, level, unlockedIds ->
+        unlockedCategoryIds,
+        refinementsActive
+    ) { providerVisibility, query, level, unlockedIds, refined ->
         SearchFilterParams(
+            resultLimit = if (refined) REFINED_SEARCH_RESULT_LIMIT else MAX_SEARCH_RESULTS_PER_SECTION,
             provider = providerVisibility.provider,
             query = query,
             level = level,
@@ -248,6 +273,11 @@ class SearchViewModel @Inject constructor(
         val query = params.query
         val level = params.level
         val unlockedIds = params.unlockedCategoryIds
+        // Same search with a deeper limit: keep showing the current results instead of a loading flash.
+        val previous = lastSearchParams
+        val deeperOnly = previous != null && previous != params &&
+            previous.copy(resultLimit = params.resultLimit) == params
+        lastSearchParams = params
 
         val trimmedQueryLength = query.trim().length
         if (provider == null || !SearchQueryRules.isSearchable(query)) {
@@ -264,21 +294,28 @@ class SearchViewModel @Inject constructor(
                 providerId = provider.id,
                 query = query,
                 scope = SearchContentScope.ALL,
-                maxResultsPerSection = MAX_SEARCH_RESULTS_PER_SECTION
-            ).combine(liveCategoryNames(provider.id)) { results, categoryNames ->
+                maxResultsPerSection = params.resultLimit
+            ).map { results ->
                 val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(level)
+                val visibleChannels = results.channels.filter { channel ->
+                    channel.id !in params.hiddenChannelIds &&
+                        channel.categoryId?.let(params.hiddenLiveCategoryIds::contains) != true &&
+                        (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
+                }
+                // Looked up here, before the category names join, which emits twice (placeholder, then names).
+                VisibleSearchResults(results, visibleChannels, currentProgramsFor(provider.id, visibleChannels), filterAdult)
+            }.combine(liveCategoryNames(provider.id)) { visible, categoryNames ->
+                val (results, visibleChannels, programs, filterAdult) = visible
                 SearchUiState(
                     // Hidden channels and channels in hidden live categories stay hidden in search,
                     // as they are in Live TV browse.
-                    channels = results.channels.filter { channel ->
-                        channel.id !in params.hiddenChannelIds &&
-                            channel.categoryId?.let(params.hiddenLiveCategoryIds::contains) != true &&
-                            (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
-                    }.map { channel ->
+                    channels = visibleChannels.map { channel ->
+                        val withProgram = channel.guideKey()?.let(programs::get)
+                            ?.let { channel.copy(currentProgram = it) } ?: channel
                         // Sync can store a "Category <id>" placeholder on the channel row when the provider's live
                         // stream list carries no category name; the category list holds the real one.
-                        val name = channel.categoryId?.let(categoryNames::get) ?: return@map channel
-                        channel.copy(categoryName = name)
+                        val name = channel.categoryId?.let(categoryNames::get) ?: return@map withProgram
+                        withProgram.copy(categoryName = name)
                     },
                     movies = results.movies.filter { movie ->
                         movie.categoryId?.let(params.hiddenMovieCategoryIds::contains) != true &&
@@ -299,6 +336,7 @@ class SearchViewModel @Inject constructor(
                     unlockedCategoryIds = unlockedIds
                 )
             }.onStart {
+                if (deeperOnly) return@onStart
                 emit(
                     SearchUiState(
                         isLoading = true,
@@ -313,6 +351,30 @@ class SearchViewModel @Inject constructor(
             }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState())
+
+    /**
+     * What is on air now for [channels], by guide key, from one batched lookup. Search results come from the
+     * catalog tables and carry no guide data, which the "has guide data" filter needs. A failed lookup only
+     * leaves the programmes out; it never fails the search.
+     */
+    private suspend fun currentProgramsFor(providerId: Long, channels: List<Channel>): Map<String, Program> {
+        if (channels.isEmpty()) return emptyMap()
+        return try {
+            val now = System.currentTimeMillis()
+            epgRepository.getResolvedProgramsForChannels(
+                providerId = providerId,
+                channelIds = channels.map { it.id },
+                startTime = now,
+                endTime = now + 1L
+            ).mapNotNull { (key, programs) ->
+                programs.firstOrNull { it.startTime <= now && it.endTime > now }?.let { key to it }
+            }.toMap()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
 
     private fun liveCategoryNames(providerId: Long): Flow<Map<Long, String>> =
         categoryRepository.getCategories(providerId)
@@ -389,7 +451,7 @@ class SearchViewModel @Inject constructor(
     fun clearRecentQueries() {
         viewModelScope.launch {
             preferencesRepository.clearRecentSearchQueries(
-                scope = SearchHistoryScope.ALL,
+                scopes = RECENT_SEARCH_SCOPES,
                 providerId = _activeProviderId.value
             )
         }
@@ -478,7 +540,15 @@ class SearchViewModel @Inject constructor(
     }
 }
 
+private data class VisibleSearchResults(
+    val results: SearchContentResult,
+    val channels: List<Channel>,
+    val programs: Map<String, Program>,
+    val filterAdult: Boolean
+)
+
 private data class SearchFilterParams(
+    val resultLimit: Int,
     val provider: com.streamvault.domain.model.LegacyProvider?,
     val query: String,
     val level: Int,
@@ -503,7 +573,7 @@ private fun SearchUiState.scopedTo(tab: SearchTab): SearchUiState {
 }
 
 private fun SearchUiState.withRefinements(refinements: SearchRefinements): SearchUiState {
-    val refined = SearchResultSet(channels, movies, series).refined(refinements)
+    val refined = SearchResultSet(channels, movies, series).refined(refinements, MAX_SEARCH_RESULTS_PER_SECTION)
     return copy(
         channels = refined.channels,
         movies = refined.movies,

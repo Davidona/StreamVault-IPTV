@@ -533,6 +533,8 @@ class PlayerViewModel @Inject constructor(
     internal var autoPlayCountdownJob: Job? = null
     internal var lastTriggeredCreditsChapterStartMs: Long? = null
     internal var creditsAutoPlayTriggeredForSession: Boolean = false
+    /** Set when the last-seconds Up Next countdown (not a credits chapter) fired; cleared on seek-back. */
+    internal var endOfEpisodeAutoPlayTriggered: Boolean = false
     internal val watchTimeTracker = PlaybackWatchTimeTracker()
     internal var zapAutoRevertEnabled: Boolean = true
     internal var invertLiveZapDirection: Boolean = false
@@ -1276,6 +1278,7 @@ class PlayerViewModel @Inject constructor(
         episodeSourceState.reset(sessionId)
         lastTriggeredCreditsChapterStartMs = null
         creditsAutoPlayTriggeredForSession = false
+        endOfEpisodeAutoPlayTriggered = false
         watchTimeTracker.reset()
         watchTimeTracker.onPlayingChanged(playerEngine.isPlaying.value)
         _skipChapter.value = null

@@ -11,6 +11,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.runtime.withFrameNanos
@@ -72,10 +75,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 
 private const val FOCUS_TAG = "FocusHelpers"
 
+/**
+ * Requests focus and reports whether it landed. False when the requester is not attached to a node (an item scrolled
+ * out of a lazy list: Compose 1.8 logs "FocusRequester is not initialized" and returns false instead of throwing) or
+ * the node refused focus. Key handlers must only consume the key on true, or an unattached target traps the user.
+ */
 fun FocusRequester.requestFocusSafely(tag: String = FOCUS_TAG, target: String = "Focus target"): Boolean {
     return try {
-        requestFocus()
-        true
+        requestFocus(FocusDirection.Enter)
     } catch (e: IllegalStateException) {
         Log.d(tag, "$target focus request failed: ${e.message}")
         false
@@ -350,9 +357,112 @@ fun TvInitialFocus(
     }
 }
 
+/**
+ * Retries [attempt] every [intervalMs] until it reports focus landed, [aborted] says the user took over, or
+ * [maxAttempts] ran out. A requester whose node is not composed yet (a poster in a row still being laid out after a
+ * fast Back) reports false until it attaches, so one try is not enough.
+ */
+internal suspend fun retryUntilFocused(
+    maxAttempts: Int,
+    intervalMs: Long,
+    aborted: () -> Boolean,
+    attempt: () -> Boolean
+): Boolean {
+    repeat(maxAttempts) {
+        if (aborted()) return false
+        if (attempt()) return true
+        delay(intervalMs)
+    }
+    return false
+}
+
+private const val RESTORE_RETRY_INTERVAL_MS = 50L
+private const val RESTORE_MAX_ATTEMPTS = 30 // about 1.5 s
+
+/**
+ * Remembers which item of a screen was opened (selected) so returning to the screen focuses that item again, not the
+ * screen's default target. Items register a requester while composed ([Modifier.focusMemoryItem]); the screen's
+ * [FocusRestoreHost] consumes the committed key once on return. The key survives the screen leaving composition.
+ */
+@Stable
+class FocusMemory internal constructor(committed: String?) {
+    internal var committedKey: String? = committed
+    private val requesters = HashMap<String, FocusRequester>()
+
+    internal fun register(id: String, requester: FocusRequester) {
+        requesters[id] = requester
+    }
+
+    internal fun unregister(id: String, requester: FocusRequester) {
+        if (requesters[id] === requester) requesters.remove(id)
+    }
+
+    internal fun commit(id: String) {
+        committedKey = id
+    }
+
+    /** Focuses the committed item once it attaches; the key is consumed either way. False means use the default. */
+    internal suspend fun restoreCommitted(aborted: () -> Boolean): Boolean {
+        val key = committedKey ?: return false
+        val landed = retryUntilFocused(RESTORE_MAX_ATTEMPTS, RESTORE_RETRY_INTERVAL_MS, aborted) {
+            requesters[key]?.requestFocusSafely(target = "Remembered item") == true
+        }
+        if (landed && !aborted()) {
+            // Entering a row runs its focusRestorer, which after a return has forgotten its last child and sends the
+            // first request to the row's first item. Once focus is inside the row a second request is not redirected.
+            kotlinx.coroutines.delay(RESTORE_RETRY_INTERVAL_MS)
+            if (!aborted()) requesters[key]?.requestFocusSafely(target = "Remembered item")
+        }
+        if (landed || !aborted()) committedKey = null
+        return landed
+    }
+
+    internal companion object {
+        val Saver = androidx.compose.runtime.saveable.Saver<FocusMemory, String>(
+            save = { it.committedKey },
+            restore = { FocusMemory(it) }
+        )
+    }
+}
+
+val LocalFocusMemory = androidx.compose.runtime.staticCompositionLocalOf<FocusMemory?> { null }
+
+private fun isSelectKeyDown(event: androidx.compose.ui.input.key.KeyEvent): Boolean =
+    event.type == KeyEventType.KeyDown &&
+        (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter)
+
+/**
+ * Marks this item as restorable under [id] (unique within the screen): pressing Select on it commits it as the item to
+ * focus when the screen comes back, and it hands out its requester while composed. A no-op outside a
+ * [FocusRestoreHost]. Apply it to the item's wrapper, which also covers focus inside the card.
+ */
+@Composable
+fun Modifier.focusMemoryItem(id: String): Modifier {
+    val memory = LocalFocusMemory.current ?: return this
+    val requester = remember(memory, id) { FocusRequester() }
+    DisposableEffect(memory, id, requester) {
+        memory.register(id, requester)
+        onDispose { memory.unregister(id, requester) }
+    }
+    return this
+        .focusRequester(requester)
+        .onPreviewKeyEvent { event ->
+            if (isSelectKeyDown(event)) memory.commit(id)
+            false
+        }
+}
+
+/**
+ * Wraps a browse screen so focus is put back when it is shown again. [restoreRequester] is the screen's default target
+ * (its hero or first item); the host retries it for about 1.5 s until it attaches, because after a quick Back the
+ * target may not be composed yet and focus would otherwise fall to the top bar. The retry stops as soon as the user
+ * presses a key. An item committed through [focusMemoryItem] takes precedence, so Back lands on the opened poster.
+ * [onRestore] is the older single-shot hook, used when no [restoreRequester] is given and after both have failed.
+ */
 @Composable
 fun FocusRestoreHost(
     enabled: Boolean = true,
+    restoreRequester: FocusRequester? = null,
     onRestore: suspend () -> Unit = {},
     content: @Composable () -> Unit
 ) {
@@ -360,6 +470,9 @@ fun FocusRestoreHost(
     val latestOnRestore by rememberUpdatedState(onRestore)
     var restoreTick by remember { mutableIntStateOf(0) }
     var hasComposed by remember { mutableStateOf(false) }
+    val memory = rememberSaveable(saver = FocusMemory.Saver) { FocusMemory(null) }
+    // Plain holder, not state: the key handler runs on every key and must not recompose anything.
+    val userMoved = remember { booleanArrayOf(false) }
 
     DisposableEffect(lifecycleOwner, enabled) {
         if (!enabled) {
@@ -383,12 +496,31 @@ fun FocusRestoreHost(
     }
 
     LaunchedEffect(enabled, restoreTick) {
-        if (enabled) {
+        if (!enabled) return@LaunchedEffect
+        userMoved[0] = false
+        val aborted = { userMoved[0] }
+        if (memory.restoreCommitted(aborted)) return@LaunchedEffect
+        if (aborted()) return@LaunchedEffect
+        if (restoreRequester != null) {
+            val landed = retryUntilFocused(RESTORE_MAX_ATTEMPTS, RESTORE_RETRY_INTERVAL_MS, aborted) {
+                restoreRequester.requestFocusSafely(target = "Restore target")
+            }
+            if (!landed && !aborted()) latestOnRestore()
+        } else {
             latestOnRestore()
         }
     }
 
-    content()
+    CompositionLocalProvider(LocalFocusMemory provides memory) {
+        Box(
+            modifier = Modifier.onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) userMoved[0] = true
+                false
+            }
+        ) {
+            content()
+        }
+    }
 }
 
 /**

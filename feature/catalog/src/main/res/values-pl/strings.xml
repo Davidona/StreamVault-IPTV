@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Trafność</string>
   <string name="search_sort_title">Sortuj według</string>
   <string name="series_episode_download_cd">Pobierz %1$s</string>
+  <string name="series_episode_copy_cd">Kopiuj adres URL: %1$s</string>
+  <string name="series_episode_cast_cd">Przesyłaj: %1$s</string>
   <string name="download_error_no_url">Nie udało się ustalić adresu URL strumienia do pobrania</string>
   <string name="download_failed">Pobieranie nie powiodło się: %1$s</string>
   <string name="download_started">Pobieranie rozpoczęte</string>

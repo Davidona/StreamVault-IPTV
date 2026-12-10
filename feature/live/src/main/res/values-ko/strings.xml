@@ -424,12 +424,6 @@
     <string name="live_sports_session_stage">%1$d스테이지</string>
     <string name="live_sports_session_group_stage">조별 리그</string>
     <string name="live_epg_playlist_source_name">재생목록 가이드 %1$d</string>
-    <plurals name="epg_category_matches_count">
-        <item quantity="other">%1$d개 일치</item>
-    </plurals>
-    <plurals name="epg_category_channel_count">
-        <item quantity="other">채널 %1$d개</item>
-    </plurals>
     <string name="epg_recording_conflict_notice">이 녹화는 기존 녹화와 충돌합니다</string>
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d개 결과</item>

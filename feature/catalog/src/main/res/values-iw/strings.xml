@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">רלוונטיות</string>
   <string name="search_sort_title">מיון לפי</string>
   <string name="series_episode_download_cd">הורדת %1$s</string>
+  <string name="series_episode_copy_cd">העתק כתובת: %1$s</string>
+  <string name="series_episode_cast_cd">העברה: %1$s</string>
   <string name="download_error_no_url">לא ניתן לפענח כתובת זרם להורדה</string>
   <string name="download_failed">ההורדה נכשלה: %1$s</string>
   <string name="download_started">ההורדה החלה</string>

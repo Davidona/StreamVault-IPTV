@@ -639,6 +639,7 @@ public fun SettingsScreen(
                     },
                     onBack = onBack,
                     onSearch = ::openSettingsSearch,
+                    onExit = onCloseApp.takeIf { uiState.showCloseButton },
                     searchModifier = searchButtonModifier,
                     compact = compact
                 )

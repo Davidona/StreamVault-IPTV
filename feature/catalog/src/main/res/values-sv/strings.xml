@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevans</string>
   <string name="search_sort_title">Sortera efter</string>
   <string name="series_episode_download_cd">Ladda ner %1$s</string>
+  <string name="series_episode_copy_cd">Kopiera URL: %1$s</string>
+  <string name="series_episode_cast_cd">Casta: %1$s</string>
   <string name="download_error_no_url">Det gick inte att hämta stream-URL:en för nedladdning</string>
   <string name="download_failed">Nedladdning misslyckades: %1$s</string>
   <string name="download_started">Nedladdning startad</string>

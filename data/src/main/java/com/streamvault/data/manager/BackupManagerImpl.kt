@@ -336,6 +336,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerMediaSessionEnabled", preferencesRepository.playerMediaSessionEnabled.first().toString())
             put("playerBackButtonVisibility", preferencesRepository.playerBackButtonVisibility.first().storageValue)
             put("playerConfirmClosePlayback", preferencesRepository.playerConfirmClosePlayback.first().toString())
+            put("showCloseButton", preferencesRepository.showCloseButton.first().toString())
             put("playerFastRetryOnTransientFailures", preferencesRepository.playerFastRetryOnTransientFailures.first().toString())
             put("playerAudioDecoderMode", preferencesRepository.playerAudioDecoderMode.first().name)
             put("playerVideoDecoderMode", preferencesRepository.playerVideoDecoderMode.first().name)
@@ -4423,6 +4424,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerMediaSessionEnabled", preferencesRepository.playerMediaSessionEnabled.first().toString())
             put("playerBackButtonVisibility", preferencesRepository.playerBackButtonVisibility.first().storageValue)
             put("playerConfirmClosePlayback", preferencesRepository.playerConfirmClosePlayback.first().toString())
+            put("showCloseButton", preferencesRepository.showCloseButton.first().toString())
             put("playerFastRetryOnTransientFailures", preferencesRepository.playerFastRetryOnTransientFailures.first().toString())
             put("playerAudioDecoderMode", preferencesRepository.playerAudioDecoderMode.first().name)
             put("playerVideoDecoderMode", preferencesRepository.playerVideoDecoderMode.first().name)
@@ -5656,6 +5658,8 @@ class BackupManagerImpl @Inject constructor(
             }
         prefs["playerConfirmClosePlayback"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPlayerConfirmClosePlayback(it) }
+        prefs["showCloseButton"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setShowCloseButton(it) }
         prefs["playerFastRetryOnTransientFailures"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPlayerFastRetryOnTransientFailures(it) }
         val legacyDecoderMode = prefs["playerDecoderMode"]

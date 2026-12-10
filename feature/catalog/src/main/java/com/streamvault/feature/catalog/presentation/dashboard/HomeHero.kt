@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.PlaybackHistory
@@ -23,18 +24,36 @@ internal sealed interface HomeHeroTarget {
     data class FreshSeries(val series: Series) : HomeHeroTarget
 }
 
-// Home shows no lock state, so an adult or protected title is never promoted by a fresh pick: its backdrop and plot
-// would sit unlocked above the shelves.
+// Home shows no lock state, so an adult or protected title is never promoted: its backdrop and plot would sit
+// unlocked above the shelves. The hero also only promotes from shelves the user left visible in Home shelves.
 internal fun pickHomeHero(
     continueWatching: List<PlaybackHistory>,
     recentMovies: List<Movie>,
     recentSeries: List<Series>,
+    visibleShelves: Set<AppHomeDashboardShelf> = AppHomeDashboardShelf.entries.toSet(),
+    blockedMovieIds: Set<Long> = emptySet(),
     seriesFor: (PlaybackHistory) -> Series?
 ): HomeHeroTarget? {
-    val resume = continueWatching.firstOrNull { it.contentType != ContentType.LIVE }
-    if (resume != null) return HomeHeroTarget.Resume(resume, seriesFor(resume))
-    recentMovies.firstOrNull { !it.isAdult && !it.isUserProtected }?.let { return HomeHeroTarget.FreshMovie(it) }
-    return recentSeries.firstOrNull { !it.isAdult && !it.isUserProtected }?.let { HomeHeroTarget.FreshSeries(it) }
+    if (AppHomeDashboardShelf.CONTINUE_WATCHING in visibleShelves) {
+        val resume = continueWatching.firstOrNull { history ->
+            history.isHeroSafe(seriesFor(history), blockedMovieIds)
+        }
+        if (resume != null) return HomeHeroTarget.Resume(resume, seriesFor(resume))
+    }
+    if (AppHomeDashboardShelf.RECENT_MOVIES in visibleShelves) {
+        recentMovies.firstOrNull { !it.isAdult && !it.isUserProtected }?.let { return HomeHeroTarget.FreshMovie(it) }
+    }
+    if (AppHomeDashboardShelf.RECENT_SERIES in visibleShelves) {
+        recentSeries.firstOrNull { !it.isAdult && !it.isUserProtected }?.let { return HomeHeroTarget.FreshSeries(it) }
+    }
+    return null
+}
+
+// A series row whose series is unknown cannot be checked, so it is not promoted either.
+private fun PlaybackHistory.isHeroSafe(series: Series?, blockedMovieIds: Set<Long>): Boolean = when (contentType) {
+    ContentType.LIVE -> false
+    ContentType.MOVIE, ContentType.VOD -> contentId !in blockedMovieIds
+    ContentType.SERIES, ContentType.SERIES_EPISODE -> series != null && !series.isAdult && !series.isUserProtected
 }
 
 /** What the hero shows before the details resolve, built from rows already in memory. */

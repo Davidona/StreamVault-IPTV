@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Osuvuus</string>
   <string name="search_sort_title">Lajitteluperuste</string>
   <string name="series_episode_download_cd">Lataa %1$s</string>
+  <string name="series_episode_copy_cd">Kopioi URL: %1$s</string>
+  <string name="series_episode_cast_cd">Lähetä: %1$s</string>
   <string name="download_error_no_url">Streamin URL-osoitetta ei voitu selvittää latausta varten</string>
   <string name="download_failed">Lataus epäonnistui: %1$s</string>
   <string name="download_started">Lataus aloitettu</string>

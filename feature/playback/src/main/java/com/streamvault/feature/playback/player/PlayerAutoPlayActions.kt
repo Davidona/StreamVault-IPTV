@@ -122,6 +122,16 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
     if (readySideEffectsRequestVersion != prepareRequestVersion) {
         return
     }
+    if (shouldRearmEndOfEpisodeAutoPlay(
+            positionMs = observation.positionMs,
+            durationMs = observation.durationMs,
+            triggered = endOfEpisodeAutoPlayTriggered,
+            countdownActive = autoPlayCountdownJob?.isActive == true
+        )
+    ) {
+        endOfEpisodeAutoPlayTriggered = false
+        creditsAutoPlayTriggeredForSession = false
+    }
     if (shouldStartEndOfEpisodeAutoPlay(
             positionMs = observation.positionMs,
             durationMs = observation.durationMs,
@@ -134,9 +144,8 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
     ) {
         val nextEpisode = observation.nextEpisode ?: return
         creditsAutoPlayTriggeredForSession = true
-        playbackSessionScope()?.launch {
-            persistPlaybackCompletion()
-        }
+        endOfEpisodeAutoPlayTriggered = true
+        // Completion is persisted only when the countdown finishes (or playback ends), so cancelling keeps progress.
         startAutoPlayCountdown(
             episode = nextEpisode,
             seconds = endOfEpisodeCountdownSeconds(observation.positionMs, observation.durationMs)
@@ -162,9 +171,6 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
     val nextEpisode = observation.nextEpisode ?: return
     lastTriggeredCreditsChapterStartMs = currentChapter?.startTimeMs
     creditsAutoPlayTriggeredForSession = true
-    playbackSessionScope()?.launch {
-        persistPlaybackCompletion()
-    }
     startAutoPlayCountdown(nextEpisode)
 }
 
@@ -188,6 +194,7 @@ internal fun PlayerViewModel.startAutoPlayCountdown(
             deferredAutoPlay = DeferredAutoPlay(episode, requestVersion)
             return@launch
         }
+        persistPlaybackCompletion()
         playEpisode(episode, showResumePrompt = false)
     }
 }
@@ -201,6 +208,14 @@ fun PlayerViewModel.cancelAutoPlay() {
 
 fun PlayerViewModel.playNextEpisodeNow() {
     val episode = autoPlayCountdown.value?.episode ?: nextEpisode.value ?: return
+    val countdownWasRunning = autoPlayCountdown.value != null
     cancelAutoPlay()
+    if (countdownWasRunning) {
+        playbackSessionScope()?.launch {
+            persistPlaybackCompletion()
+            playEpisode(episode, showResumePrompt = false)
+        }
+        return
+    }
     playEpisode(episode, showResumePrompt = false)
 }

@@ -315,4 +315,5 @@
     <string name="external_link_other_provider_named">هذا العنصر من %1$s. بدّل إلى ذلك المزوّد للمتابعة.</string>
     <string name="external_link_other_provider">هذا العنصر يخص مزوّدًا آخر. بدّل إلى ذلك المزوّد للمتابعة.</string>
     <string name="exit_press_back_again">اضغط رجوع مرة أخرى للخروج</string>
+    <string name="nav_close_app">إغلاق التطبيق</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Αυτό το στοιχείο προέρχεται από τον πάροχο %1$s. Αλλάξτε σε αυτόν τον πάροχο για να συνεχίσετε.</string>
     <string name="external_link_other_provider">Αυτό το στοιχείο ανήκει σε άλλον πάροχο. Αλλάξτε σε αυτόν τον πάροχο για να συνεχίσετε.</string>
     <string name="exit_press_back_again">Πατήστε ξανά πίσω για έξοδο</string>
+    <string name="nav_close_app">Κλείσιμο εφαρμογής</string>
 </resources>

@@ -1201,4 +1201,6 @@
     <string name="settings_backup_issue_no_data">Het back-upbestand bevat geen importeerbare gegevens.</string>
     <string name="settings_backup_issue_checksum">Het back-upbestand is beschadigd (checksum komt niet overeen).</string>
     <string name="settings_backup_issue_failed">De back-up kon niet worden gelezen.</string>
+    <string name="settings_show_close_button">Sluitknop tonen</string>
+    <string name="settings_show_close_button_subtitle">Voegt een knop toe aan het einde van de bovenbalk en in Instellingen waarmee de app wordt gesloten.</string>
 </resources>

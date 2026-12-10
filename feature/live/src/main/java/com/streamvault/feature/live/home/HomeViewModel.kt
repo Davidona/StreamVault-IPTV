@@ -624,14 +624,11 @@ class HomeViewModel @Inject constructor(
 
                     if (currentSelected == null && categories.isNotEmpty()) {
                         val defaultCat = defaultId?.let { id -> categories.find { it.id == id } }
-                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-
                         if (defaultCat != null) {
                             _uiState.update { it.copy(shouldAutoFocusFirstChannelOnEntry = true) }
                             selectCategory(defaultCat)
                         }
-                        else if (favoritesCat != null) selectCategory(favoritesCat)
-                        else selectCategory(categories.first())
+                        else fallbackLiveCategory(categories)?.let(::selectCategory)
                     } else if (currentSelected != null) {
                         val reselectedCat = categories.find { it.id == currentSelected.id }
 
@@ -641,14 +638,11 @@ class HomeViewModel @Inject constructor(
                             }
                         } else {
                             val defaultCat = defaultId?.let { id -> categories.find { it.id == id } }
-                            val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-
                             if (defaultCat != null) {
                                 _uiState.update { it.copy(shouldAutoFocusFirstChannelOnEntry = true) }
                                 selectCategory(defaultCat)
                             }
-                            else if (favoritesCat != null) selectCategory(favoritesCat)
-                            else if (categories.isNotEmpty()) selectCategory(categories.first())
+                            else fallbackLiveCategory(categories)?.let(::selectCategory)
                         }
                     }
                 }
@@ -730,11 +724,9 @@ class HomeViewModel @Inject constructor(
 
                     val currentSelected = _uiState.value.selectedCategory
                     if (currentSelected == null && categories.isNotEmpty()) {
-                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-                        if (favoritesCat != null) selectCategory(favoritesCat) else selectCategory(categories.first())
+                        fallbackLiveCategory(categories)?.let(::selectCategory)
                     } else if (currentSelected != null && categories.none { it.id == currentSelected.id }) {
-                        val favoritesCat = categories.find { it.id == VirtualCategoryIds.FAVORITES }
-                        if (favoritesCat != null) selectCategory(favoritesCat) else if (categories.isNotEmpty()) selectCategory(categories.first())
+                        fallbackLiveCategory(categories)?.let(::selectCategory)
                     }
                 }
             } catch (e: CancellationException) {
@@ -2646,3 +2638,14 @@ private data class CategorySelectionContext(
     val pinnedCategoryIds: Set<Long>,
     val hiddenLiveCategories: List<Category>
 )
+
+/**
+ * The category Live TV opens on when no default is saved: Favorites while it has channels, otherwise All channels,
+ * otherwise the first category that has channels, so a first visit never lands on an empty list.
+ */
+internal fun fallbackLiveCategory(categories: List<Category>): Category? {
+    categories.find { it.id == VirtualCategoryIds.FAVORITES && it.count > 0 }?.let { return it }
+    categories.find { it.id == ChannelRepository.ALL_CHANNELS_ID }?.let { return it }
+    return categories.firstOrNull { it.id != VirtualCategoryIds.FAVORITES && it.id != VirtualCategoryIds.RECENT && it.count > 0 }
+        ?: categories.firstOrNull()
+}

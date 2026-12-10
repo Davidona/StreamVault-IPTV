@@ -54,6 +54,7 @@ import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.layout.AdaptiveRow
 import com.streamvault.core.ui.layout.isPortraitLayout
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.feature.playback.player.rememberSupportsPictureInPicture
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.domain.playback.archivePlaybackCapability
@@ -149,8 +150,8 @@ fun ChannelInfoOverlay(
         qualityOptionCount = qualityOptionCount,
         audioVideoSyncEnabled = audioVideoSyncEnabled,
         isCastConnected = isCastConnected,
-        pictureInPictureAvailable = !isTelevision,
-        castAvailable = !isTelevision,
+        pictureInPictureAvailable = rememberSupportsPictureInPicture(),
+        castAvailable = true,
         lastVisitedCategoryName = lastVisitedCategoryName,
         recordingStatus = currentRecordingStatus,
         canRestartProgram = canRestartProgram,
@@ -261,6 +262,7 @@ fun ChannelInfoOverlay(
                 onOpenVariants = onOpenVariants,
                 onOpenStreamFormats = onOpenStreamFormats,
                 onOpenAudioVideoSync = onOpenAudioVideoSync,
+                onEnterPictureInPicture = onEnterPictureInPicture,
                 onCast = onCast,
                 onStopCasting = onStopCasting
             )

@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Dette elementet er fra %1$s. Bytt til den leverandøren for å fortsette.</string>
     <string name="external_link_other_provider">Dette elementet tilhører en annen leverandør. Bytt til den leverandøren for å fortsette.</string>
     <string name="exit_press_back_again">Trykk tilbake igjen for å avslutte</string>
+    <string name="nav_close_app">Lukk appen</string>
 </resources>

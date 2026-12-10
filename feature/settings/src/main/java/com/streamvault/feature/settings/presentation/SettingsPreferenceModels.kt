@@ -63,6 +63,7 @@ data class SettingsPreferenceSnapshot(
     val playerMediaSessionEnabled: Boolean,
     val playerBackButtonVisibility: PlayerBackButtonVisibility,
     val playerConfirmClosePlayback: Boolean,
+    val showCloseButton: Boolean,
     val playerFastRetryOnTransientFailures: Boolean,
     val playerAudioDecoderMode: DecoderMode,
     val playerVideoDecoderMode: DecoderMode,

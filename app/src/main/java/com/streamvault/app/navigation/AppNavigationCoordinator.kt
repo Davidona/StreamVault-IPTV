@@ -278,7 +278,7 @@ class AppNavigationCoordinator @Inject constructor(
                     launchSingleTop = true,
                     restoreState = true,
                     saveState = true,
-                    popUpTo = AppDestination.Welcome
+                    popUpToRoot = true
                 )
             )
         )

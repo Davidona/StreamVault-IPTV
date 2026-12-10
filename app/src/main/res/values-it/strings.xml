@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">Questo elemento proviene da %1$s. Passa a quel provider per continuare.</string>
     <string name="external_link_other_provider">Questo elemento appartiene a un altro provider. Passa a quel provider per continuare.</string>
     <string name="exit_press_back_again">Premi di nuovo Indietro per uscire</string>
+    <string name="nav_close_app">Chiudi app</string>
 </resources>

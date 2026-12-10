@@ -1199,4 +1199,6 @@
     <string name="settings_backup_issue_no_data">Walang anumang maaaring i-import na data ang backup file.</string>
     <string name="settings_backup_issue_checksum">Sira ang backup file (hindi tugma ang checksum).</string>
     <string name="settings_backup_issue_failed">Hindi mabasa ang backup.</string>
+    <string name="settings_show_close_button">Ipakita ang button na isara</string>
+    <string name="settings_show_close_button_subtitle">Nagdaragdag ng button sa dulo ng itaas na bar at sa Mga Setting na nagsasara ng app.</string>
 </resources>

@@ -365,4 +365,5 @@
     <string name="external_link_other_provider_named">Оваа ставка е од %1$s. Префрлете се на тој провајдер за да продолжите.</string>
     <string name="external_link_other_provider">Оваа ставка припаѓа на друг провајдер. Префрлете се на тој провајдер за да продолжите.</string>
     <string name="exit_press_back_again">Притиснете назад повторно за да излезете</string>
+    <string name="nav_close_app">Затвори ја апликацијата</string>
 </resources>

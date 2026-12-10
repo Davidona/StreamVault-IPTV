@@ -20,6 +20,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
         playerMediaSessionEnabled = snapshot.playerMediaSessionEnabled,
         playerBackButtonVisibility = snapshot.playerBackButtonVisibility,
         playerConfirmClosePlayback = snapshot.playerConfirmClosePlayback,
+        showCloseButton = snapshot.showCloseButton,
         playerFastRetryOnTransientFailures = snapshot.playerFastRetryOnTransientFailures,
         playerAudioDecoderMode = snapshot.playerAudioDecoderMode,
         playerVideoDecoderMode = snapshot.playerVideoDecoderMode,

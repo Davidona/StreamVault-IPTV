@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">관련도순</string>
   <string name="search_sort_title">정렬 기준</string>
   <string name="series_episode_download_cd">%1$s 다운로드</string>
+  <string name="series_episode_copy_cd">URL 복사: %1$s</string>
+  <string name="series_episode_cast_cd">캐스트: %1$s</string>
   <string name="download_error_no_url">다운로드할 스트림 URL을 확인할 수 없습니다</string>
   <string name="download_failed">다운로드 실패: %1$s</string>
   <string name="download_started">다운로드가 시작되었습니다</string>

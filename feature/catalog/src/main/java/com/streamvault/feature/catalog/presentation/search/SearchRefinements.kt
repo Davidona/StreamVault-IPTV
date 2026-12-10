@@ -105,8 +105,12 @@ private fun matchesChannel(filters: SearchFilters, channel: Channel): Boolean {
 /**
  * Filter groups only act on sections whose model carries the field: year, genre and rating narrow
  * movies and series, category and guide narrow channels. Sort is stable, so equal keys keep relevance order.
+ * Each section is cut to [maxPerSection] after sorting and filtering, so the cap applies to the refined list.
  */
-fun SearchResultSet.refined(refinements: SearchRefinements): SearchResultSet {
+fun SearchResultSet.refined(
+    refinements: SearchRefinements,
+    maxPerSection: Int = Int.MAX_VALUE
+): SearchResultSet {
     val filters = refinements.filters
     val filteredChannels = channels.filter { matchesChannel(filters, it) }
     val filteredMovies = movies.filter { matchesVod(filters, it.yearValue(), it.genre, it.rating) }
@@ -118,9 +122,9 @@ fun SearchResultSet.refined(refinements: SearchRefinements): SearchResultSet {
             filteredChannels.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
         } else {
             filteredChannels
-        },
-        movies = filteredMovies.sortedMovies(sort),
-        series = filteredSeries.sortedSeries(sort)
+        }.take(maxPerSection),
+        movies = filteredMovies.sortedMovies(sort).take(maxPerSection),
+        series = filteredSeries.sortedSeries(sort).take(maxPerSection)
     )
 }
 
@@ -181,3 +185,7 @@ fun SearchResultSet.filterOptions(selected: SearchFilters = SearchFilters()): Se
         hasGuide = channels.any { it.currentProgram != null }
     )
 }
+
+/** The key the guide lists a channel under: its stream id when it has one, else its EPG channel id. */
+internal fun Channel.guideKey(): String? =
+    streamId.takeIf { it > 0L }?.toString() ?: epgChannelId?.trim()?.takeIf { it.isNotEmpty() }

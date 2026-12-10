@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">Relevansi</string>
   <string name="search_sort_title">Urutkan berdasarkan</string>
   <string name="series_episode_download_cd">Unduh %1$s</string>
+  <string name="series_episode_copy_cd">Salin URL: %1$s</string>
+  <string name="series_episode_cast_cd">Transmisikan: %1$s</string>
   <string name="download_error_no_url">Tidak dapat menyelesaikan URL streaming untuk unduhan</string>
   <string name="download_failed">Unduhan gagal: %1$s</string>
   <string name="download_started">Unduhan dimulai</string>

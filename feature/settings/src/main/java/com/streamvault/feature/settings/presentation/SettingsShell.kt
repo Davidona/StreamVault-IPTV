@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,6 +42,7 @@ internal fun SettingsLocalHeader(
     parentTitle: String?,
     onBack: (() -> Unit)?,
     onSearch: (() -> Unit)? = null,
+    onExit: (() -> Unit)? = null,
     searchModifier: Modifier = Modifier,
     backModifier: Modifier = Modifier,
     badge: String? = null,
@@ -134,6 +136,15 @@ internal fun SettingsLocalHeader(
                 Icon(
                     Icons.Rounded.Search,
                     contentDescription = stringResource(R.string.settings_search_action),
+                    tint = colors.primaryText,
+                )
+            }
+        }
+        if (onExit != null) {
+            TvIconButton(onClick = onExit) {
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.settings_close_app),
                     tint = colors.primaryText,
                 )
             }

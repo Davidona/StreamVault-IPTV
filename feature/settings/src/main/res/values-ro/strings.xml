@@ -1204,4 +1204,6 @@
     <string name="settings_backup_issue_no_data">Fișierul copiei de rezervă nu conține date care pot fi importate.</string>
     <string name="settings_backup_issue_checksum">Fișierul copiei de rezervă este corupt (suma de control nu se potrivește).</string>
     <string name="settings_backup_issue_failed">Copia de rezervă nu a putut fi citită.</string>
+    <string name="settings_show_close_button">Afișează butonul de închidere</string>
+    <string name="settings_show_close_button_subtitle">Adaugă un buton la capătul barei de sus și în Setări care închide aplicația.</string>
 </resources>

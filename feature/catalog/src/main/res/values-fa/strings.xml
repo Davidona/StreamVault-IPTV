@@ -167,6 +167,8 @@
   <string name="search_sort_relevance">مرتبط‌ترین</string>
   <string name="search_sort_title">مرتب‌سازی بر اساس</string>
   <string name="series_episode_download_cd">دانلود %1$s</string>
+  <string name="series_episode_copy_cd">کپی نشانی: %1$s</string>
+  <string name="series_episode_cast_cd">ارسال: %1$s</string>
   <string name="download_error_no_url">نشانی پخش برای دانلود پیدا نشد</string>
   <string name="download_failed">دانلود ناموفق بود: %1$s</string>
   <string name="download_started">دانلود آغاز شد</string>

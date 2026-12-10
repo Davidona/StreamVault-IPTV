@@ -313,4 +313,5 @@
     <string name="external_link_other_provider_named">הפריט הזה הוא של %1$s. עברו לספק הזה כדי להמשיך.</string>
     <string name="external_link_other_provider">הפריט הזה שייך לספק אחר. עברו לספק הזה כדי להמשיך.</string>
     <string name="exit_press_back_again">לחצו שוב על חזרה כדי לצאת</string>
+    <string name="nav_close_app">סגור אפליקציה</string>
 </resources>

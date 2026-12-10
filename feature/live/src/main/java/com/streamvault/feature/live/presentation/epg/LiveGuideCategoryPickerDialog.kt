@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.presentation.epg
 
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.feature.live.home.localizedName
 import com.streamvault.core.ui.design.BrowseShapes
@@ -170,12 +171,8 @@ fun LiveGuideCategoryPickerDialog(
                             ),
                             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
                             shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
-                            border = ClickableSurfaceDefaults.border(
-                                focusedBorder = Border(
-                                    border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, BrowseColors.Focus),
-                                    shape = BrowseShapes.Control
-                                )
-                            )
+                            // Outside ring: a selected row keeps its pale fill when focused.
+                            border = selectableFocusBorder(BrowseShapes.Control)
                         ) {
                             Row(
                                 modifier = Modifier
