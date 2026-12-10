@@ -155,7 +155,7 @@
     <string name="player_recording_scheduled_badge">Programado</string>
     <string name="player_resolution_auto_label">Automático: %1$s</string>
     <string name="player_restart">Reiniciar</string>
-    <string name="player_resume">Currículum</string>
+    <string name="player_resume">Reanudar</string>
     <string name="player_resume_desc">¿Quieres reanudar %1$s desde donde lo dejaste?</string>
     <string name="player_resume_start_over">Empezar de nuevo</string>
     <string name="player_resume_title">Reanudar reproducción</string>

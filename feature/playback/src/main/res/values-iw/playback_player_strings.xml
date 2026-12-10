@@ -156,7 +156,7 @@
     <string name="player_recording_scheduled_badge">מתוזמן</string>
     <string name="player_resolution_auto_label">אוטומטי: %1$s</string>
     <string name="player_restart">הפעל מחדש</string>
-    <string name="player_resume">קורות חיים</string>
+    <string name="player_resume">המשך</string>
     <string name="player_resume_desc">האם אתה רוצה להמשיך את %1$s מהמקום שבו הפסקת?</string>
     <string name="player_resume_start_over">התחל מחדש</string>
     <string name="player_resume_title">המשך השמעה</string>

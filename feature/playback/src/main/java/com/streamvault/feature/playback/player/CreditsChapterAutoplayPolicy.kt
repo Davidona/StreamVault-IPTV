@@ -117,3 +117,28 @@ internal fun shouldStartCreditsAutoPlay(
     hasNextEpisode &&
     autoPlayEnabled &&
     contentType == ContentType.SERIES_EPISODE
+
+/** The Up Next countdown runs through the last stretch of an episode, so it ends as the episode does. */
+internal const val END_OF_EPISODE_AUTOPLAY_WINDOW_MS = 10_000L
+
+/** Clips shorter than this are too short for a prompt to be useful. */
+private const val END_OF_EPISODE_AUTOPLAY_MIN_DURATION_MS = 30_000L
+
+internal fun shouldStartEndOfEpisodeAutoPlay(
+    positionMs: Long,
+    durationMs: Long,
+    alreadyTriggered: Boolean,
+    hasNextEpisode: Boolean,
+    autoPlayEnabled: Boolean,
+    contentType: ContentType
+): Boolean {
+    if (alreadyTriggered || !hasNextEpisode || !autoPlayEnabled || contentType != ContentType.SERIES_EPISODE) {
+        return false
+    }
+    if (durationMs < END_OF_EPISODE_AUTOPLAY_MIN_DURATION_MS) return false
+    val remainingMs = durationMs - positionMs
+    return remainingMs in 1..END_OF_EPISODE_AUTOPLAY_WINDOW_MS
+}
+
+internal fun endOfEpisodeCountdownSeconds(positionMs: Long, durationMs: Long): Int =
+    ((durationMs - positionMs + 999L) / 1_000L).toInt().coerceIn(1, (END_OF_EPISODE_AUTOPLAY_WINDOW_MS / 1_000L).toInt())

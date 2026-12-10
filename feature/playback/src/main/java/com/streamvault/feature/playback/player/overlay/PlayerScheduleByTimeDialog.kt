@@ -83,6 +83,8 @@ fun PlayerScheduleByTimeDialog(
     LaunchedEffect(Unit) { confirmFocusRequester.requestFocusSafely() }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,

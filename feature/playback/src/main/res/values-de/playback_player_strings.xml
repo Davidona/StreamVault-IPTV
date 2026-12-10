@@ -155,7 +155,7 @@
     <string name="player_recording_scheduled_badge">Geplant</string>
     <string name="player_resolution_auto_label">Automatisch: %1$s</string>
     <string name="player_restart">Neustart</string>
-    <string name="player_resume">Lebenslauf</string>
+    <string name="player_resume">Fortsetzen</string>
     <string name="player_resume_desc">Möchten Sie %1$s an der zuletzt gesehenen Stelle fortsetzen?</string>
     <string name="player_resume_start_over">Beginnen Sie von vorne</string>
     <string name="player_resume_title">Setzen Sie die Wiedergabe fort</string>

@@ -3,6 +3,8 @@ package com.streamvault.feature.playback.player.overlay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -18,6 +20,14 @@ import com.streamvault.core.ui.design.LocalAppShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
+
+/**
+ * Backdrop for the painted edge fade of a list inside a player panel, dialog or sheet (rule 27). The panel behind the
+ * list is opaque (or 0.95 alpha for the side sheet), so painted strips replace the offscreen mask, which would
+ * re-render the list over live video each frame.
+ */
+@Composable
+internal fun rememberPlayerFadeBackdrop(panel: Color): (Float) -> Color = remember(panel) { { _ -> panel } }
 
 /** The same frame and row treatment for both levels of the playback browser. */
 @Composable

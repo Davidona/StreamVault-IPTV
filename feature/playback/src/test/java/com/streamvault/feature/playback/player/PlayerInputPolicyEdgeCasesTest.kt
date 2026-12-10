@@ -126,14 +126,12 @@ class PlayerInputPolicyEdgeCasesTest {
     }
 
     @Test
-    fun `next episode countdown consumes navigation keys and only back cancels it`() {
+    fun `next episode countdown consumes vertical and skip keys and only back cancels it`() {
         val countdown = state(contentType = "SERIES_EPISODE", nextEpisodeCountdownVisible = true)
 
         assertThat(action(countdown, PlayerInputKey.Back)).isEqualTo(PlayerInputAction.CancelAutoPlay)
-        assertThat(action(countdown, PlayerInputKey.DpadCenter)).isEqualTo(PlayerInputAction.Consume)
-        assertThat(action(countdown, PlayerInputKey.DpadLeft)).isEqualTo(PlayerInputAction.Consume)
-        assertThat(action(countdown, PlayerInputKey.DpadRight)).isEqualTo(PlayerInputAction.Consume)
         assertThat(action(countdown, PlayerInputKey.MediaNext)).isEqualTo(PlayerInputAction.Consume)
+        assertThat(action(countdown, PlayerInputKey.DpadUp)).isEqualTo(PlayerInputAction.Consume)
     }
 
     @Test
@@ -145,6 +143,21 @@ class PlayerInputPolicyEdgeCasesTest {
         assertThat(action(countdown, PlayerInputKey.MediaPause)).isEqualTo(PlayerInputAction.Pause)
         assertThat(action(countdown, PlayerInputKey.MediaFastForward)).isEqualTo(PlayerInputAction.SeekForward)
         assertThat(action(countdown, PlayerInputKey.MediaRewind)).isEqualTo(PlayerInputAction.SeekBackward)
+    }
+
+    @Test
+    fun `next episode countdown lets the buttons own left right and select`() {
+        val countdown = state(contentType = "SERIES_EPISODE", nextEpisodeCountdownVisible = true)
+
+        listOf(
+            PlayerInputKey.DpadLeft,
+            PlayerInputKey.DpadRight,
+            PlayerInputKey.DpadCenter,
+            PlayerInputKey.Enter,
+            PlayerInputKey.NumpadEnter
+        ).forEach { key ->
+            assertThat(action(countdown, key)).isEqualTo(PlayerInputAction.Pass)
+        }
     }
 
     @Test
