@@ -1,13 +1,18 @@
 package com.streamvault.feature.provider.setup
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,12 +23,14 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Glow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnBackground
+import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.browse.Primary
-import com.streamvault.core.ui.design.browse.PrimaryLight
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.browse.TextPrimary
 
 @Composable
 internal fun ActionButton(
@@ -34,6 +41,7 @@ internal fun ActionButton(
     ProviderActionButton(
         text = text,
         height = 52.dp,
+        isPrimary = true,
         isLoading = isLoading,
         onClick = onClick
     )
@@ -43,12 +51,15 @@ internal fun ActionButton(
 internal fun SmallActionButton(
     text: String,
     isLoading: Boolean = false,
+    selected: Boolean = false,
     onClick: () -> Unit
 ) {
     ProviderActionButton(
         text = text,
         height = 40.dp,
+        isPrimary = false,
         isLoading = isLoading,
+        selected = selected,
         onClick = onClick
     )
 }
@@ -57,7 +68,9 @@ internal fun SmallActionButton(
 private fun ProviderActionButton(
     text: String,
     height: androidx.compose.ui.unit.Dp,
+    isPrimary: Boolean,
     isLoading: Boolean = false,
+    selected: Boolean = false,
     onClick: () -> Unit
 ) {
     TvClickableSurface(
@@ -68,14 +81,23 @@ private fun ProviderActionButton(
             .height(height),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (!isLoading) Primary else SurfaceHighlight,
-            focusedContainerColor = if (!isLoading) Primary else SurfaceHighlight
+            containerColor = when {
+                isLoading -> SurfaceHighlight
+                isPrimary -> Primary
+                else -> BrowseColors.ControlContainer
+            },
+            focusedContainerColor = when {
+                isLoading -> SurfaceHighlight
+                isPrimary -> Primary
+                else -> SurfaceHighlight
+            }
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        // Ring plus scale: a focused primary keeps its brand fill (rule 16), so the fill cannot carry focus.
+        scale = ClickableSurfaceDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale),
         glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow.None),
         border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, if (!isLoading) PrimaryLight else SurfaceHighlight)),
-            focusedBorder = Border(BorderStroke(2.dp, FocusBorder))
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
         )
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
@@ -86,7 +108,21 @@ private fun ProviderActionButton(
                     color = OnBackground.copy(alpha = 0.6f)
                 )
             } else {
-                Text(text = text, style = MaterialTheme.typography.bodySmall, color = com.streamvault.core.ui.design.BrowseColors.OnPrimary)
+                val contentColor = if (isPrimary) BrowseColors.OnPrimary else TextPrimary
+                // The check is an icon, not a glyph in the string, so it mirrors with the layout direction (RTL).
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (selected) {
+                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = contentColor)
+                    }
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = contentColor
+                    )
+                }
             }
         }
     }

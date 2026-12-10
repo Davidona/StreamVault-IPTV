@@ -32,6 +32,7 @@ internal fun PhonePairingCard(
     val isActive = pairingState.status == ProviderQrPairingStatus.READY ||
         pairingState.status == ProviderQrPairingStatus.RECEIVING
     val message = pairingState.message ?: stringResource(R.string.setup_phone_pairing_body)
+    val sameWifiNotice = stringResource(R.string.setup_phone_pairing_same_wifi)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -100,11 +101,14 @@ internal fun PhonePairingCard(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.setup_phone_pairing_same_wifi),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = OnBackground
-                        )
+                        // The manager reports this notice as the header message while a session is ready.
+                        if (message != sameWifiNotice) {
+                            Text(
+                                text = sameWifiNotice,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OnBackground
+                            )
+                        }
                         Text(
                             text = stringResource(R.string.setup_phone_pairing_security_warning),
                             style = MaterialTheme.typography.bodySmall,

@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Aktualisieren Sie die Angaben Ihres IPTV-Anbieters</string>
     <string name="setup_add_desc">Füge deinen IPTV-Anbieter hinzu</string>
     <string name="setup_shell_eyebrow">Anbieter-Onboarding</string>
-    <string name="setup_shell_subtitle">Verwende Xtream oder M3U. Du kannst es später ändern.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U oder Jellyfin. Später in den Einstellungen ändern.</string>
     <string name="setup_form_subtitle">Wähle eine Quelle, gib die Details ein und fahre fort. Du kannst sie später in den Einstellungen verwalten.</string>
     <string name="setup_source_type_label">Quelltyp</string>
     <string name="setup_info_xtream_title">Xtream verwenden, wenn Zugangsdaten vorhanden sind</string>
-    <string name="setup_info_xtream_body">Am besten, wenn du Server, Benutzer und Passwort hast.</string>
+    <string name="setup_info_xtream_body">Ideal für Server, Benutzer und Passwort.</string>
     <string name="setup_info_m3u_title">M3U für URL- oder dateibasierte Playlists verwenden</string>
     <string name="setup_info_m3u_body">Verwenden Sie einen Playlist-Link oder importieren Sie eine lokale Datei.</string>
-    <string name="setup_info_manage_title">Du kannst Anbieter später verwalten</string>
-    <string name="setup_info_manage_body">Aktualisiere, bearbeite oder ersetze ihn später in den Einstellungen.</string>
     <string name="setup_xtream">Xtream-Codes</string>
     <string name="setup_m3u">M3U-Playlist</string>
     <string name="setup_name_hint">Name der Wiedergabeliste (optional)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Benutzername</string>
     <string name="setup_password">Passwort</string>
     <string name="setup_name">Name</string>
-    <string name="setup_name_placeholder">Mein Jellyfin-Server</string>
     <string name="setup_phone_pairing_security_warning">Sicherheit: Bei der Kopplung werden Zugangsdaten unverschlüsselt über dein lokales Netzwerk gesendet. Verwende nur ein vertrauenswürdiges privates WLAN.</string>
     <string name="setup_phone_pairing_error_help">Die Kopplung konnte nicht abgeschlossen werden. Prüfe die Anbieterdaten und versuche es erneut. Wenn die QR-Sitzung abgelaufen ist, starte am Fernseher eine neue.</string>
     <string name="setup_phone_pairing_mac_label">MAC-Adresse</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Portal-Benutzername (optional)</string>
     <string name="setup_stalker_portal_username">Portal-Benutzername</string>
     <string name="setup_stalker_portal_password_optional">Portal-Passwort (optional)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-Adresse (optional)</string>
     <string name="setup_stalker_portal_password">Portal-Passwort</string>
     <string name="setup_stalker_mag_type_hint">MAG-Typ (optional)</string>
     <string name="setup_stalker_timezone_hint">Zeitzone (optional)</string>

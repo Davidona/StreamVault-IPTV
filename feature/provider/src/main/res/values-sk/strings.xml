@@ -13,16 +13,14 @@
     <string name="setup_update_desc">Aktualizujte údaje svojho IPTV poskytovateľa</string>
     <string name="setup_add_desc">Pridajte svojho IPTV poskytovateľa</string>
     <string name="setup_shell_eyebrow">Registrácia poskytovateľa</string>
-    <string name="setup_shell_subtitle">Použite Xtream alebo M3U. Neskôr to môžete zmeniť.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U alebo Jellyfin. Neskôr upravte v Nastaveniach.</string>
     <string name="setup_form_subtitle">Vyberte zdroj, zadajte údaje a pokračujte. Neskôr to môžete spravovať v Nastaveniach.</string>
     <string name="setup_source_type_label">Typ zdroja</string>
     <string name="setup_info_xtream_title">Použite Xtream, keď máte prihlasovacie údaje</string>
-    <string name="setup_info_xtream_body">Najlepšie, keď máte server, používateľské meno a heslo.</string>
+    <string name="setup_info_xtream_body">Najlepšie pre server, používateľa a heslo.</string>
     <string name="setup_info_stalker_body">URL portálu a poskytovateľom schválená MAC adresa.</string>
     <string name="setup_info_m3u_title">Použite M3U pre playlisty z URL alebo zo súboru</string>
     <string name="setup_info_m3u_body">Použite odkaz na playlist alebo importujte lokálny súbor.</string>
-    <string name="setup_info_manage_title">Poskytovateľov môžete spravovať neskôr</string>
-    <string name="setup_info_manage_body">Neskôr ich môžete obnoviť, upraviť alebo nahradiť v Nastaveniach.</string>
     <string name="setup_import_backup">Importovať zálohu</string>
     <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">Používateľské meno</string>
     <string name="setup_password">Heslo</string>
     <string name="setup_name">Názov</string>
-    <string name="setup_name_placeholder">Môj server Jellyfin</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Importovať z Disku</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Používateľské meno portálu (voliteľné)</string>
     <string name="setup_stalker_portal_username">Používateľské meno portálu</string>
     <string name="setup_stalker_portal_password_optional">Heslo portálu (voliteľné)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC adresa (voliteľné)</string>
     <string name="setup_stalker_portal_password">Heslo portálu</string>
     <string name="setup_stalker_mag_type_hint">Typ MAG (voliteľné)</string>
     <string name="setup_stalker_timezone_hint">Časové pásmo (voliteľné)</string>

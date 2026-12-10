@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Zaktualizuj dane swojego dostawcy IPTV</string>
     <string name="setup_add_desc">Dodaj swojego dostawcę IPTV</string>
     <string name="setup_shell_eyebrow">Konfiguracja dostawcy</string>
-    <string name="setup_shell_subtitle">Użyj Xtream lub M3U. Możesz to później zmienić.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U lub Jellyfin. Edytuj później w Ustawieniach.</string>
     <string name="setup_form_subtitle">Wybierz źródło, wprowadź dane i kontynuuj. Możesz zarządzać tym później w Ustawieniach.</string>
     <string name="setup_source_type_label">Typ źródła</string>
     <string name="setup_info_xtream_title">Użyj Xtream, gdy masz dane logowania</string>
-    <string name="setup_info_xtream_body">Najlepsze, gdy masz serwer, użytkownika i hasło.</string>
+    <string name="setup_info_xtream_body">Najlepsze dla serwera, użytkownika i hasła.</string>
     <string name="setup_info_m3u_title">Użyj M3U dla playlist z URL lub pliku</string>
     <string name="setup_info_m3u_body">Użyj linku do playlisty lub zaimportuj lokalny plik.</string>
-    <string name="setup_info_manage_title">Możesz później zarządzać dostawcami</string>
-    <string name="setup_info_manage_body">Odśwież, edytuj lub zamień później w Ustawieniach.</string>
     <string name="setup_xtream">Kody Xtream</string>
     <string name="setup_m3u">Lista odtwarzania M3U</string>
     <string name="setup_name_hint">Nazwa playlisty (opcjonalnie)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Nazwa użytkownika</string>
     <string name="setup_password">Hasło</string>
     <string name="setup_name">Nazwa</string>
-    <string name="setup_name_placeholder">Mój serwer Jellyfin</string>
     <string name="setup_phone_pairing_security_warning">Bezpieczeństwo: Parowanie wysyła dane logowania bez szyfrowania przez sieć lokalną. Korzystaj tylko z zaufanej, prywatnej sieci Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Nie udało się ukończyć parowania. Sprawdź dane dostawcy i spróbuj ponownie. Jeśli sesja QR wygasła, rozpocznij nową na telewizorze.</string>
     <string name="setup_phone_pairing_mac_label">Adres MAC</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Nazwa użytkownika portalu (opcjonalnie)</string>
     <string name="setup_stalker_portal_username">Nazwa użytkownika portalu</string>
     <string name="setup_stalker_portal_password_optional">Hasło do portalu (opcjonalnie)</string>
+    <string name="setup_stalker_mac_optional_hint">Adres MAC (opcjonalnie)</string>
     <string name="setup_stalker_portal_password">Hasło do portalu</string>
     <string name="setup_stalker_mag_type_hint">Typ MAG (opcjonalnie)</string>
     <string name="setup_stalker_timezone_hint">Strefa czasowa (opcjonalnie)</string>

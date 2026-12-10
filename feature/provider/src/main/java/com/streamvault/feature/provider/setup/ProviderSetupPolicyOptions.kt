@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -54,13 +55,8 @@ internal fun XtreamLiveSyncModeOptionRow(
             focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
@@ -75,12 +71,12 @@ internal fun XtreamLiveSyncModeOptionRow(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = androidx.compose.ui.res.stringResource(titleRes),
+                    text = stringResource(titleRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary
                 )
                 Text(
-                    text = androidx.compose.ui.res.stringResource(descriptionRes),
+                    text = stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim
                 )
@@ -96,16 +92,16 @@ internal fun StalkerAuthModeOptionRow(
     onSelect: () -> Unit
 ) {
     val title = when (mode) {
-        StalkerAuthMode.AUTO -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_auto_title)
-        StalkerAuthMode.MAC_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mac_only_title)
-        StalkerAuthMode.MAC_PLUS_CREDENTIALS -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mac_credentials_title)
-        StalkerAuthMode.CREDENTIALS_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_credentials_only_title)
+        StalkerAuthMode.AUTO -> stringResource(R.string.setup_stalker_auth_auto_title)
+        StalkerAuthMode.MAC_ONLY -> stringResource(R.string.setup_stalker_auth_mac_only_title)
+        StalkerAuthMode.MAC_PLUS_CREDENTIALS -> stringResource(R.string.setup_stalker_auth_mac_credentials_title)
+        StalkerAuthMode.CREDENTIALS_ONLY -> stringResource(R.string.setup_stalker_auth_credentials_only_title)
     }
     val description = when (mode) {
-        StalkerAuthMode.AUTO -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_auto_description)
-        StalkerAuthMode.MAC_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mac_only_description)
-        StalkerAuthMode.MAC_PLUS_CREDENTIALS -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_mac_credentials_description)
-        StalkerAuthMode.CREDENTIALS_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_stalker_auth_credentials_only_description)
+        StalkerAuthMode.AUTO -> stringResource(R.string.setup_stalker_auth_auto_description)
+        StalkerAuthMode.MAC_ONLY -> stringResource(R.string.setup_stalker_auth_mac_only_description)
+        StalkerAuthMode.MAC_PLUS_CREDENTIALS -> stringResource(R.string.setup_stalker_auth_mac_credentials_description)
+        StalkerAuthMode.CREDENTIALS_ONLY -> stringResource(R.string.setup_stalker_auth_credentials_only_description)
     }
     TvSurface(
         onClick = onSelect,
@@ -118,13 +114,8 @@ internal fun StalkerAuthModeOptionRow(
             focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
@@ -193,13 +184,8 @@ internal fun EpgSyncModeOptionRow(
             focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
@@ -214,12 +200,12 @@ internal fun EpgSyncModeOptionRow(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = androidx.compose.ui.res.stringResource(titleRes),
+                    text = stringResource(titleRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary
                 )
                 Text(
-                    text = androidx.compose.ui.res.stringResource(descriptionRes),
+                    text = stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim
                 )
@@ -243,16 +229,16 @@ internal fun GuideSourcePolicyOptionRow(
     onSelect: () -> Unit
 ) {
     val title = when (policy) {
-        GuideSourcePolicy.AUTO -> androidx.compose.ui.res.stringResource(R.string.setup_xtream_live_sync_mode_auto_title)
-        GuideSourcePolicy.EXTERNAL_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_guide_policy_external_only_title)
-        GuideSourcePolicy.PROVIDER_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_guide_policy_provider_only_title)
-        GuideSourcePolicy.DISABLED -> androidx.compose.ui.res.stringResource(R.string.setup_guide_policy_disabled_title)
+        GuideSourcePolicy.AUTO -> stringResource(R.string.setup_xtream_live_sync_mode_auto_title)
+        GuideSourcePolicy.EXTERNAL_ONLY -> stringResource(R.string.setup_guide_policy_external_only_title)
+        GuideSourcePolicy.PROVIDER_ONLY -> stringResource(R.string.setup_guide_policy_provider_only_title)
+        GuideSourcePolicy.DISABLED -> stringResource(R.string.setup_guide_policy_disabled_title)
     }
     val description = when (policy) {
-        GuideSourcePolicy.AUTO -> androidx.compose.ui.res.stringResource(R.string.setup_guide_policy_auto_description)
-        GuideSourcePolicy.EXTERNAL_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_guide_policy_external_only_description)
-        GuideSourcePolicy.PROVIDER_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_guide_policy_provider_only_description)
-        GuideSourcePolicy.DISABLED -> androidx.compose.ui.res.stringResource(R.string.setup_guide_policy_disabled_description)
+        GuideSourcePolicy.AUTO -> stringResource(R.string.setup_guide_policy_auto_description)
+        GuideSourcePolicy.EXTERNAL_ONLY -> stringResource(R.string.setup_guide_policy_external_only_description)
+        GuideSourcePolicy.PROVIDER_ONLY -> stringResource(R.string.setup_guide_policy_provider_only_description)
+        GuideSourcePolicy.DISABLED -> stringResource(R.string.setup_guide_policy_disabled_description)
     }
     PolicyOptionRow(title = title, description = description, selected = selected, onSelect = onSelect)
 }
@@ -264,16 +250,16 @@ internal fun ChannelLogoSourcePolicyOptionRow(
     onSelect: () -> Unit
 ) {
     val title = when (policy) {
-        ChannelLogoSourcePolicy.SUPPLIER_PREFERRED -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_supplier_preferred_title)
-        ChannelLogoSourcePolicy.EPG_PREFERRED -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_epg_preferred_title)
-        ChannelLogoSourcePolicy.SUPPLIER_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_supplier_only_title)
-        ChannelLogoSourcePolicy.EPG_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_epg_only_title)
+        ChannelLogoSourcePolicy.SUPPLIER_PREFERRED -> stringResource(R.string.setup_logo_policy_supplier_preferred_title)
+        ChannelLogoSourcePolicy.EPG_PREFERRED -> stringResource(R.string.setup_logo_policy_epg_preferred_title)
+        ChannelLogoSourcePolicy.SUPPLIER_ONLY -> stringResource(R.string.setup_logo_policy_supplier_only_title)
+        ChannelLogoSourcePolicy.EPG_ONLY -> stringResource(R.string.setup_logo_policy_epg_only_title)
     }
     val description = when (policy) {
-        ChannelLogoSourcePolicy.SUPPLIER_PREFERRED -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_supplier_preferred_description)
-        ChannelLogoSourcePolicy.EPG_PREFERRED -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_epg_preferred_description)
-        ChannelLogoSourcePolicy.SUPPLIER_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_supplier_only_description)
-        ChannelLogoSourcePolicy.EPG_ONLY -> androidx.compose.ui.res.stringResource(R.string.setup_logo_policy_epg_only_description)
+        ChannelLogoSourcePolicy.SUPPLIER_PREFERRED -> stringResource(R.string.setup_logo_policy_supplier_preferred_description)
+        ChannelLogoSourcePolicy.EPG_PREFERRED -> stringResource(R.string.setup_logo_policy_epg_preferred_description)
+        ChannelLogoSourcePolicy.SUPPLIER_ONLY -> stringResource(R.string.setup_logo_policy_supplier_only_description)
+        ChannelLogoSourcePolicy.EPG_ONLY -> stringResource(R.string.setup_logo_policy_epg_only_description)
     }
     PolicyOptionRow(title = title, description = description, selected = selected, onSelect = onSelect)
 }
@@ -296,13 +282,8 @@ internal fun PolicyOptionRow(
             focusedContainerColor = if (selected) Primary.copy(alpha = 0.26f) else SurfaceHighlight.copy(alpha = 0.9f)
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(
-                    1.dp,
-                    if (selected) Primary.copy(alpha = 0.45f) else Color.Transparent
-                )
-            ),
-            focusedBorder = Border(BorderStroke(3.dp, PrimaryLight))
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {

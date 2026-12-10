@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Mettez à jour les détails de votre fournisseur IPTV</string>
     <string name="setup_add_desc">Ajoutez votre fournisseur IPTV</string>
     <string name="setup_shell_eyebrow">Intégration des fournisseurs</string>
-    <string name="setup_shell_subtitle">Utilisez Xtream ou M3U. Vous pourrez le modifier plus tard.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U ou Jellyfin. Modifiez-le plus tard dans Paramètres.</string>
     <string name="setup_form_subtitle">Choisissez une source, saisissez les détails, puis continuez. Vous pourrez la gérer plus tard dans les Paramètres.</string>
     <string name="setup_source_type_label">Type de source</string>
     <string name="setup_info_xtream_title">Utilisez Xtream lorsque les informations d’identification sont disponibles</string>
-    <string name="setup_info_xtream_body">Mieux encore, lorsque vous disposez d’un serveur, d’un utilisateur et d’un mot de passe.</string>
+    <string name="setup_info_xtream_body">Pour serveur, utilisateur et mot de passe.</string>
     <string name="setup_info_m3u_title">Utiliser M3U pour les listes de lecture basées sur des URL ou des fichiers</string>
     <string name="setup_info_m3u_body">Utilisez un lien de playlist ou importez un fichier local.</string>
-    <string name="setup_info_manage_title">Vous pourrez gérer les fournisseurs plus tard</string>
-    <string name="setup_info_manage_body">Actualisez-la, modifiez-la ou remplacez-la plus tard dans les Paramètres.</string>
     <string name="setup_xtream">Codes Xtream</string>
     <string name="setup_m3u">Liste de lecture M3U</string>
     <string name="setup_name_hint">Nom de la liste de lecture (facultatif)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Nom d’utilisateur</string>
     <string name="setup_password">Mot de passe</string>
     <string name="setup_name">Nom</string>
-    <string name="setup_name_placeholder">Mon serveur Jellyfin</string>
     <string name="setup_phone_pairing_security_warning">Sécurité : l’association envoie les identifiants sans chiffrement sur votre réseau local. Utilisez uniquement un réseau Wi-Fi privé de confiance.</string>
     <string name="setup_phone_pairing_error_help">Impossible de terminer l’association. Vérifiez les informations du fournisseur et réessayez. Si la session QR a expiré, démarrez-en une nouvelle sur le téléviseur.</string>
     <string name="setup_phone_pairing_mac_label">Adresse MAC</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Nom d\'utilisateur du portail (facultatif)</string>
     <string name="setup_stalker_portal_username">Nom d\'utilisateur du portail</string>
     <string name="setup_stalker_portal_password_optional">Mot de passe du portail (facultatif)</string>
+    <string name="setup_stalker_mac_optional_hint">Adresse MAC (facultatif)</string>
     <string name="setup_stalker_portal_password">Mot de passe du portail</string>
     <string name="setup_stalker_mag_type_hint">Type de MAG (facultatif)</string>
     <string name="setup_stalker_timezone_hint">Fuseau horaire (facultatif)</string>

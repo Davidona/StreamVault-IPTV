@@ -91,7 +91,7 @@ internal fun StalkerProviderForm(
     ProviderTextField(
         value = serverUrl,
         onValueChange = onServerUrlChange,
-        placeholder = androidx.compose.ui.res.stringResource(R.string.setup_stalker_portal_url_hint),
+        placeholder = stringResource(R.string.setup_stalker_portal_url_hint),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
@@ -102,11 +102,13 @@ internal fun StalkerProviderForm(
     ProviderTextField(
         value = stalkerMacAddress,
         onValueChange = onStalkerMacAddressChange,
-        placeholder = if (stalkerAuthMode == StalkerAuthMode.CREDENTIALS_ONLY) {
-            "MAC address (optional)"
-        } else {
-            "MAC address"
-        },
+        placeholder = stringResource(
+            if (stalkerAuthMode == StalkerAuthMode.CREDENTIALS_ONLY) {
+                R.string.setup_stalker_mac_optional_hint
+            } else {
+                R.string.setup_phone_pairing_mac_label
+            }
+        ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Characters,
             autoCorrectEnabled = false,
@@ -199,8 +201,6 @@ internal fun JellyfinProviderSetupForm(
     onUsernameChange: (String) -> Unit,
     password: String,
     onPasswordChange: (String) -> Unit,
-    name: String,
-    onNameChange: (String) -> Unit,
     quickConnectCode: String,
     onQuickConnectRequest: () -> Unit,
     onLogin: () -> Unit
@@ -212,8 +212,6 @@ internal fun JellyfinProviderSetupForm(
         onUsernameChange = onUsernameChange,
         password = password,
         onPasswordChange = onPasswordChange,
-        name = name,
-        onNameChange = onNameChange,
         quickConnectCode = quickConnectCode,
         onQuickConnectRequest = onQuickConnectRequest,
         isEditing = uiState.isEditing

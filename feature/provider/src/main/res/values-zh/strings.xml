@@ -12,15 +12,13 @@
     <string name="setup_update_desc">更新您的 IPTV 提供商详情</string>
     <string name="setup_add_desc">添加您的 IPTV 提供商</string>
     <string name="setup_shell_eyebrow">提供商入驻</string>
-    <string name="setup_shell_subtitle">使用 Xtream 或 M3U。之后可更改。</string>
+    <string name="setup_shell_subtitle">Xtream、Stalker、M3U 或 Jellyfin。之后可在设置中编辑或替换。</string>
     <string name="setup_form_subtitle">选择来源，输入详细信息，然后继续。之后可在设置中管理。</string>
     <string name="setup_source_type_label">来源类型</string>
     <string name="setup_info_xtream_title">有凭据时使用 Xtream</string>
-    <string name="setup_info_xtream_body">适用于有服务器、用户名和密码的情况。</string>
+    <string name="setup_info_xtream_body">适合有服务器、用户名和密码时使用。</string>
     <string name="setup_info_m3u_title">URL 或文件播放列表请使用 M3U</string>
     <string name="setup_info_m3u_body">使用播放列表链接或导入本地文件。</string>
-    <string name="setup_info_manage_title">之后可管理提供商</string>
-    <string name="setup_info_manage_body">之后可在设置中刷新、编辑或替换。</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3U 播放列表</string>
     <string name="setup_name_hint">播放列表名称（可选）</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">用户名</string>
     <string name="setup_password">密码</string>
     <string name="setup_name">名称</string>
-    <string name="setup_name_placeholder">我的 Jellyfin 服务器</string>
     <string name="setup_phone_pairing_security_warning">安全提示：配对会通过本地网络以未加密的方式发送登录凭据。请仅使用可信的私人 Wi-Fi 网络。</string>
     <string name="setup_phone_pairing_error_help">无法完成配对。请检查服务提供商信息并重试。如果二维码会话已过期，请在电视上重新开始。</string>
     <string name="setup_phone_pairing_mac_label">MAC 地址</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">门户用户名（可选）</string>
     <string name="setup_stalker_portal_username">门户用户名</string>
     <string name="setup_stalker_portal_password_optional">门户密码（可选）</string>
+    <string name="setup_stalker_mac_optional_hint">MAC 地址（可选）</string>
     <string name="setup_stalker_portal_password">门户密码</string>
     <string name="setup_stalker_mag_type_hint">MAG 类型（可选）</string>
     <string name="setup_stalker_timezone_hint">时区（可选）</string>
