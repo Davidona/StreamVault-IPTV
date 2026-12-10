@@ -278,7 +278,7 @@ fun PlayerTransparentGuideOverlay(
         }
 
         if (showCategoryPicker) {
-            val categoryResources = LocalContext.current.resources
+            val resources = LocalContext.current.resources
             LiveGuideCategoryPickerDialog(
                 categories = uiState.categories,
                 selectedCategoryId = selectedPickerCategoryId,
@@ -289,8 +289,8 @@ fun PlayerTransparentGuideOverlay(
                     searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                     clearSearch = stringResource(R.string.epg_clear_search),
                     parentalControl = stringResource(R.string.settings_parental_control),
-                    matchesCount = { count -> categoryResources.getQuantityString(R.plurals.epg_category_matches_count, count, count) },
-                    channelCount = { count -> categoryResources.getQuantityString(R.plurals.epg_category_channel_count, count, count) },
+                    matchesCount = { count -> resources.getQuantityString(R.plurals.epg_picker_matches_count, count, count) },
+                    channelCount = { count -> resources.getQuantityString(R.plurals.epg_picker_channels_count, count, count) },
                     jumpNow = stringResource(R.string.epg_jump_now)
                 ),
                 isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },

@@ -24,6 +24,7 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.image.ChannelLogoBadge
@@ -104,11 +105,15 @@ internal fun OrderEditorAction(label: String, enabled: Boolean = true, emphasize
                 .border(2.dp, if (focused) AppColors.Focus else Color.Transparent, shape),
             shape = ClickableSurfaceDefaults.shape(shape),
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = if (emphasized) AppColors.SurfaceAccent else AppColors.Surface,
-                focusedContainerColor = AppColors.SurfaceAccent),
+                containerColor = if (emphasized) BrowseColors.Brand else AppColors.Surface,
+                focusedContainerColor = if (emphasized) BrowseColors.Brand else AppColors.SurfaceAccent),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)) {
-            Box(Modifier.padding(horizontal = spacing.md, vertical = spacing.sm), contentAlignment = Alignment.Center) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = AppColors.TextPrimary,
+            // The surface lays its content out top-start, so the box must claim the minimum height to center the label.
+            Box(Modifier.heightIn(min = 48.dp).padding(horizontal = spacing.md, vertical = spacing.sm),
+                contentAlignment = Alignment.Center) {
+                Text(label, style = MaterialTheme.typography.labelLarge,
+                    // BrowseColors.OnPrimary is picked for contrast against the brand; the raw palette onPrimary is not.
+                    color = if (emphasized) BrowseColors.OnPrimary else AppColors.TextPrimary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

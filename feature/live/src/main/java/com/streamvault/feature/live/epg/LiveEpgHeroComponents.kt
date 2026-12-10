@@ -195,7 +195,7 @@ internal fun ImmersiveGuideHero(
                 if (program != null) {
                     Text(
                         text = "${format.format(Date(program.startTime))} - ${format.format(Date(program.endTime))}",
-                        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 11.sp),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = OnSurface
                     )
                     if (currentTime in program.startTime until program.endTime) {
@@ -210,7 +210,7 @@ internal fun ImmersiveGuideHero(
                     }
                     Text(
                         text = program.description.ifBlank { stringResource(R.string.epg_hero_no_program_description) },
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = OnSurfaceDim,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -223,7 +223,7 @@ internal fun ImmersiveGuideHero(
                     )
                     Text(
                         text = stringResource(R.string.epg_hero_no_schedule_hint),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = OnSurfaceDim,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -258,7 +258,7 @@ internal fun ImmersiveGuideHero(
                 if (!lastUpdatedLabel.isNullOrBlank()) {
                     Text(
                         text = lastUpdatedLabel,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = OnSurfaceDim
                     )
                 }

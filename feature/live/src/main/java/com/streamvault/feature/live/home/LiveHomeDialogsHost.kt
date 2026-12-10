@@ -375,7 +375,7 @@ fun LiveHomeDialogsHost(
         LiveM3uCategorySeriesAssignmentDialog(
             items = pendingM3uSeriesItems!!,
             labels = LiveM3uCategorySeriesAssignmentLabels(
-                title = stringResource(R.string.m3u_series_review_title, category.name),
+                title = stringResource(R.string.m3u_series_review_title, category.localizedName()),
                 subtitle = stringResource(R.string.m3u_series_review_subtitle),
                 seriesName = stringResource(R.string.m3u_series_name),
                 seasonNumber = stringResource(R.string.m3u_season_number),
@@ -407,7 +407,6 @@ fun LiveHomeDialogsHost(
             errorMessage = uiState.renameGroupError,
             labels = LiveRenameGroupDialogLabels(
                 title = stringResource(R.string.category_options_rename),
-                hint = stringResource(R.string.library_saved_manage_hint),
                 nameLabel = stringResource(R.string.add_group_name_hint),
                 cancel = stringResource(R.string.add_group_cancel),
                 confirm = stringResource(R.string.add_group_rename)

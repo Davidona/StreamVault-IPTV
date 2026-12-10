@@ -1,10 +1,11 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.design.BrowseFocusSpec
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -118,7 +119,6 @@ fun LiveCategoryOptionsDialog(
                 Column(
                     modifier = Modifier
                         .heightIn(max = dialogMaxHeight)
-                        .verticalScroll(rememberScrollState())
                         .background(
                             Brush.verticalGradient(
                                 listOf(
@@ -131,7 +131,7 @@ fun LiveCategoryOptionsDialog(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = category.name,
+                        text = category.localizedName(),
                         style = MaterialTheme.typography.headlineMedium,
                         color = OnSurface
                     )
@@ -141,125 +141,127 @@ fun LiveCategoryOptionsDialog(
                         color = OnSurfaceDim
                     )
 
-                    if (onSetAsDefault != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.setDefault,
-                            onClick = { if (canInteract) onSetAsDefault() }
-                        )
-                    }
-
-                    if (onTogglePinned != null) {
-                        LiveCategoryOptionsAction(
-                            label = if (isPinned) labels.unpin else labels.pin,
-                            onClick = { if (canInteract) onTogglePinned() }
-                        )
-                    }
-
-                    if (onRename != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.rename,
-                            onClick = { if (canInteract) onRename() }
-                        )
-                    }
-
-                    if (onHide != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.hide,
-                            onClick = {
-                                if (canInteract) {
-                                    onHide()
-                                    onDismissRequest()
-                                }
-                            }
-                        )
-                    }
-
-                    if (onHideFromLiveTV != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.hideFromLiveTv,
-                            onClick = { if (canInteract) onHideFromLiveTV() }
-                        )
-                    }
-
-                    if (onClearAll != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.clearRecent,
-                            onClick = { if (canInteract) onClearAll() },
-                            destructive = true
-                        )
-                    }
-
-                    if (onReorderChannels != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.reorder,
-                            onClick = {
-                                if (canInteract) {
-                                    onReorderChannels()
-                                    onDismissRequest()
-                                }
-                            }
-                        )
-                    }
-
-                    if (onManageOnPhone != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.manageOnPhone,
-                            onClick = {
-                                if (canInteract) {
-                                    onManageOnPhone()
-                                    onDismissRequest()
-                                }
-                            }
-                        )
-                    }
-
-                    if (onUseDefaultChannelOrder != null) {
-                        LiveCategoryOptionsAction(label = labels.useDefaultChannelOrder, onClick = {
-                            if (canInteract) { onUseDefaultChannelOrder(); onDismissRequest() }
-                        })
-                    }
-                    if (onReorderCategories != null) {
-                        LiveCategoryOptionsAction(label = labels.reorderCategories, onClick = {
-                            if (canInteract) { onReorderCategories(); onDismissRequest() }
-                        })
-                    }
-
-                    if (onOrganizeM3u != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.organizeM3u,
-                            onClick = { if (canInteract) onOrganizeM3u() }
-                        )
-                    }
-
-                    if (onToggleLock != null) {
-                        LiveCategoryOptionsAction(
-                            label = if (category.isUserProtected) labels.unlock else labels.lock,
-                            onClick = { if (canInteract) onToggleLock() }
-                        )
-                    }
-
-                    if (onDelete != null) {
-                        LiveCategoryOptionsAction(
-                            label = labels.delete,
-                            onClick = { if (canInteract) onDelete() },
-                            destructive = true
-                        )
-                    }
-
-                    Button(
-                        onClick = safeDismiss,
-                        modifier = Modifier.mouseClickable(onClick = safeDismiss),
-                        shape = ButtonDefaults.shape(BrowseShapes.Control),
-                        colors = ButtonDefaults.colors(
-                            containerColor = BrowseColors.ControlContainer,
-                            focusedContainerColor = BrowseColors.SurfaceAccent,
-                            contentColor = BrowseColors.TextPrimary,
-                            focusedContentColor = BrowseColors.TextPrimary
-                        ),
-                        border = focusRingButtonBorder(BrowseShapes.Control),
-                        scale = ButtonDefaults.scale(focusedScale = 1f)
+                    FocusSafeLazyColumn(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(labels.cancel)
+                        if (onSetAsDefault != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.setDefault,
+                                onClick = { if (canInteract) onSetAsDefault() }
+                            )
+                        }
+
+                        if (onTogglePinned != null) item {
+                            LiveCategoryOptionsAction(
+                                label = if (isPinned) labels.unpin else labels.pin,
+                                onClick = { if (canInteract) onTogglePinned() }
+                            )
+                        }
+
+                        if (onRename != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.rename,
+                                onClick = { if (canInteract) onRename() }
+                            )
+                        }
+
+                        if (onHide != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.hide,
+                                onClick = {
+                                    if (canInteract) {
+                                        onHide()
+                                        onDismissRequest()
+                                    }
+                                }
+                            )
+                        }
+
+                        if (onHideFromLiveTV != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.hideFromLiveTv,
+                                onClick = { if (canInteract) onHideFromLiveTV() }
+                            )
+                        }
+
+                        if (onClearAll != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.clearRecent,
+                                onClick = { if (canInteract) onClearAll() },
+                                destructive = true
+                            )
+                        }
+
+                        if (onReorderChannels != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.reorder,
+                                onClick = {
+                                    if (canInteract) {
+                                        onReorderChannels()
+                                        onDismissRequest()
+                                    }
+                                }
+                            )
+                        }
+
+                        if (onManageOnPhone != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.manageOnPhone,
+                                onClick = {
+                                    if (canInteract) {
+                                        onManageOnPhone()
+                                        onDismissRequest()
+                                    }
+                                }
+                            )
+                        }
+
+                        if (onUseDefaultChannelOrder != null) item {
+                            LiveCategoryOptionsAction(label = labels.useDefaultChannelOrder, onClick = {
+                                if (canInteract) { onUseDefaultChannelOrder(); onDismissRequest() }
+                            })
+                        }
+                        if (onReorderCategories != null) item {
+                            LiveCategoryOptionsAction(label = labels.reorderCategories, onClick = {
+                                if (canInteract) { onReorderCategories(); onDismissRequest() }
+                            })
+                        }
+
+                        if (onOrganizeM3u != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.organizeM3u,
+                                onClick = { if (canInteract) onOrganizeM3u() }
+                            )
+                        }
+
+                        if (onToggleLock != null) item {
+                            LiveCategoryOptionsAction(
+                                label = if (category.isUserProtected) labels.unlock else labels.lock,
+                                onClick = { if (canInteract) onToggleLock() }
+                            )
+                        }
+
+                        if (onDelete != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.delete,
+                                onClick = { if (canInteract) onDelete() },
+                                destructive = true
+                            )
+                        }
+
+                        item {
+                            Button(
+                                onClick = safeDismiss,
+                                modifier = Modifier.mouseClickable(onClick = safeDismiss),
+                                shape = ButtonDefaults.shape(BrowseShapes.Control),
+                                colors = secondaryButtonColors(),
+                                border = focusRingButtonBorder(BrowseShapes.Control),
+                                scale = ButtonDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale)
+                            ) {
+                                Text(labels.cancel)
+                            }
+                        }
                     }
                 }
             }
@@ -284,7 +286,8 @@ private fun LiveCategoryOptionsAction(
             focusedContentColor = if (destructive) MaterialTheme.colorScheme.onErrorContainer else BrowseColors.TextPrimary
         ),
         border = focusRingButtonBorder(BrowseShapes.Control),
-        scale = ButtonDefaults.scale(focusedScale = 1f)
+        // A destructive row keeps its fill on focus (a solid Live fill fell under 3:1 against the ring), so the scale carries it.
+        scale = ButtonDefaults.scale(focusedScale = 1.02f)
     ) {
         Text(label)
     }

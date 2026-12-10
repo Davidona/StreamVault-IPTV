@@ -40,7 +40,6 @@
     <string name="home_locked_short">VERROUILLÉ</string>
     <string name="home_reorder_channels">Réorganiser les chaînes</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d emplacements</string>
-    <string name="live_preview_loading">Chargement de l’aperçu…</string>
     <string name="live_preview_no_epg">Aucune information sur les horaires</string>
     <string name="live_preview_open_hint">Appuyez à nouveau sur OK pour ouvrir cette chaîne</string>
     <string name="live_preview_placeholder_subtitle">En mode Pro, le premier clic prévisualise le flux et le second ouvre la lecture complète.</string>
@@ -436,4 +435,12 @@
         <item quantity="other">%1$d chaînes</item>
     </plurals>
     <string name="epg_recording_conflict_notice">L\'enregistrement est en conflit avec un enregistrement existant</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d résultat</item>
+        <item quantity="other">%d résultats</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d chaîne</item>
+        <item quantity="other">%d chaînes</item>
+    </plurals>
 </resources>

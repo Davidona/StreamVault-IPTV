@@ -50,7 +50,6 @@
     <string name="home_locked_short">KİLİTLİ</string>
     <string name="home_reorder_channels">Kanalları Yeniden Sırala</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d yuva</string>
-    <string name="live_preview_loading">Önizleme yükleniyor…</string>
     <string name="live_preview_no_epg">Program bilgisi yok</string>
     <string name="live_preview_open_hint">Bu kanalı açmak için tekrar Tamam\'a basın</string>
     <string name="live_preview_placeholder_subtitle">Pro modunda, ilk tıklama yayını önizler; ikinci tıklama tam oynatmayı açar.</string>
@@ -436,4 +435,12 @@
         <item quantity="other">%1$d kanal</item>
     </plurals>
     <string name="epg_recording_conflict_notice">Kayıt, mevcut bir kayıtla çakışıyor</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d eşleşme</item>
+        <item quantity="other">%d eşleşme</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanal</item>
+    </plurals>
 </resources>

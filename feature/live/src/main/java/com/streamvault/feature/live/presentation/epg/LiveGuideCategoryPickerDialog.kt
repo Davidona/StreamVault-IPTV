@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.presentation.epg
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.feature.live.home.localizedName
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import androidx.compose.foundation.BorderStroke
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -144,7 +145,7 @@ fun LiveGuideCategoryPickerDialog(
                     }
                 )
 
-                LazyColumn(
+                FocusSafeLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(spacing.xs)
                 ) {
@@ -185,7 +186,7 @@ fun LiveGuideCategoryPickerDialog(
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(spacing.xs / 2)) {
                                     Text(
-                                        text = category.name,
+                                        text = category.localizedName(),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = if (isSelected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary
                                     )
@@ -247,6 +248,8 @@ private fun LiveGuideCategoryPickerModal(
     content: @Composable BoxScope.() -> Unit
 ) {
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,

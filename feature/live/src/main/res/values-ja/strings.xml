@@ -50,7 +50,6 @@
     <string name="home_locked_short">ロック中</string>
     <string name="home_reorder_channels">チャンネルの並べ替え</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d スロット</string>
-    <string name="live_preview_loading">プレビューを読み込み中…</string>
     <string name="live_preview_no_epg">番組情報なし</string>
     <string name="live_preview_open_hint">もう一度OKを押すとこのチャンネルを開きます</string>
     <string name="live_preview_placeholder_subtitle">Proモードでは、1回目のクリックでストリームをプレビューし、2回目のクリックで全画面再生を開きます。</string>
@@ -433,4 +432,10 @@
         <item quantity="other">%1$d チャンネル</item>
     </plurals>
     <string name="epg_recording_conflict_notice">この録画は既存の録画と競合しています</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d件一致</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%dチャンネル</item>
+    </plurals>
 </resources>

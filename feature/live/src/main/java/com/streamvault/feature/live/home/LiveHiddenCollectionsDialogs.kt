@@ -18,6 +18,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
@@ -119,7 +120,7 @@ private fun LiveHiddenCategoryRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = category.name,
+                text = category.localizedName(),
                 style = MaterialTheme.typography.bodySmall,
                 color = OnSurface,
                 modifier = Modifier.weight(1f).padding(end = 12.dp)
@@ -127,7 +128,7 @@ private fun LiveHiddenCategoryRow(
             if (category.count > 0) {
                 Text(
                     text = category.count.toString(),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = LocalAppTypeTokens.current.labelReadable,
                     color = OnSurfaceDim
                 )
             }

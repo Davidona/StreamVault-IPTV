@@ -43,6 +43,7 @@ import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
+import com.streamvault.feature.live.presentation.components.LiveFocusedMarqueeText
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormat
 import com.streamvault.player.PlayerEngine
@@ -138,12 +139,13 @@ fun LiveGuidePreviewPane(
                             modifier = Modifier.size(32.dp),
                             shape = RoundedCornerShape(8.dp)
                         )
-                        Text(
+                        // The shared helper keeps "1. Name" in reading order on RTL screens.
+                        LiveFocusedMarqueeText(
                             text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                            isFocused = false,
                             style = MaterialTheme.typography.titleSmall,
                             color = OnSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            modifier = Modifier.weight(1f)
                         )
                     }
                     if (program != null) {

@@ -38,8 +38,9 @@ fun liveGuideMarkerLabelFits(markerOffset: Dp, labelWidth: Dp, totalTimelineWidt
     markerOffset + labelWidth <= totalTimelineWidth
 
 /**
- * First step-aligned instant at or before [windowStart], aligned to the step in local time (not UTC), so
- * zones with a :15/:45 offset (for example Asia/Kathmandu) still get markers on local :00/:30.
+ * First marker at or after [windowStart], aligned to the step in local time (not UTC), so zones with a :15/:45 offset
+ * (for example Asia/Kathmandu) still get markers on local :00/:30. Never before the window: a marker left of it would
+ * sit at a negative offset in the header.
  */
 fun liveGuideFirstMarker(
     windowStart: Long,
@@ -47,9 +48,11 @@ fun liveGuideFirstMarker(
     zoneId: ZoneId = ZoneId.systemDefault()
 ): Long {
     val offsetMs = zoneId.rules.getOffset(Instant.ofEpochMilli(windowStart)).totalSeconds * 1000L
-    return windowStart - Math.floorMod(windowStart + offsetMs, markerStepMs)
+    return windowStart + Math.floorMod(-(windowStart + offsetMs), markerStepMs)
 }
 
+// Markers stay inside the window: a marker clamped onto the window edge would sit on top of the
+// next real boundary when the window start is not aligned to the step (the start is "now - lookback").
 fun liveGuideTimelineMarkers(
     windowStart: Long,
     windowEnd: Long,
@@ -120,7 +123,7 @@ fun LiveGuideTimelineHeader(
                             .height(20.dp)
                     ) {
                         hourMarkers.forEach { marker ->
-                            val markerRatio = ((marker - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
+                            val markerRatio = (marker - windowStart).toFloat() / totalDuration.toFloat()
                             val markerOffset = totalTimelineWidth * markerRatio
                             val label = hourFormat.format(Instant.ofEpochMilli(marker).atZone(zone))
                             val labelSize = textMeasurer.measure(label, style = labelStyle, maxLines = 1).size

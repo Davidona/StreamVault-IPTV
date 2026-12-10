@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.BrowseShapes
@@ -39,8 +41,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +61,13 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.design.browse.OnSurface
+import com.streamvault.core.ui.design.browse.OnSurfaceDim
+import com.streamvault.core.ui.design.browse.Primary
+import com.streamvault.core.ui.design.browse.SurfaceElevated
+import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
@@ -100,9 +107,9 @@ fun LiveCompactGuideProgramDialog(
     var showDetails by rememberSaveable(program.startTime, program.endTime, program.title) { mutableStateOf(false) }
     val appTimeFormat = LocalLiveTimeFormat.current
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }
-    val primaryFocusRequester = remember { FocusRequester() }
+    val firstButtonFocusRequester = remember { FocusRequester() }
+    var initialFocusDone by remember { mutableStateOf(false) }
     val spacing = LocalAppSpacing.current
-    LaunchedEffect(Unit) { primaryFocusRequester.requestFocusSafely() }
 
     LiveCompactGuideModal(onDismiss = onDismiss) {
         BrowseVisualStyle {
@@ -111,11 +118,11 @@ fun LiveCompactGuideProgramDialog(
             colors = SurfaceDefaults.colors(containerColor = BrowseColors.Surface),
             shape = BrowseShapes.Panel
         ) {
+            // The title block stays outside the scroller, so no non-focusable row sits above the first button.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(spacing.lg)
-                    .verticalScroll(rememberScrollState()),
+                    .padding(spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(spacing.sm)
             ) {
                 Text(
@@ -175,55 +182,71 @@ fun LiveCompactGuideProgramDialog(
                         )
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                    TvPrimaryButton(
-                        onClick = onWatchLive,
-                        modifier = Modifier.fillMaxWidth().focusRequester(primaryFocusRequester)
-                    ) { ButtonLabel(labels.watchLive) }
-                    if (onAdjustEpgMatch != null && labels.adjustEpgMatch != null) {
+                FocusSafeLazyColumn(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(spacing.xs)
+                ) {
+                    item {
+                        // Once: the item leaves and re-enters composition as the list scrolls, which must not pull focus back.
+                        LaunchedEffect(Unit) {
+                            if (!initialFocusDone) {
+                                initialFocusDone = true
+                                firstButtonFocusRequester.requestFocusSafely()
+                            }
+                        }
+                        TvPrimaryButton(
+                            onClick = onWatchLive,
+                            modifier = Modifier.fillMaxWidth().focusRequester(firstButtonFocusRequester)
+                        ) { ButtonLabel(labels.watchLive) }
+                    }
+                    if (onAdjustEpgMatch != null && labels.adjustEpgMatch != null) item {
                         TvSecondaryButton(
                             onClick = onAdjustEpgMatch,
                             modifier = Modifier.fillMaxWidth()
                         ) { ButtonLabel(labels.adjustEpgMatch) }
                     }
-                    if (onWatchArchive != null) {
+                    if (onWatchArchive != null) item {
                         TvSecondaryButton(
                             onClick = onWatchArchive,
                             modifier = Modifier.fillMaxWidth()
                         ) { ButtonLabel(labels.watchArchive) }
                     }
-                    if (reminderButtonLabel != null && onToggleReminder != null) {
+                    if (reminderButtonLabel != null && onToggleReminder != null) item {
                         TvSecondaryButton(
                             onClick = onToggleReminder,
                             modifier = Modifier.fillMaxWidth()
                         ) { ButtonLabel(reminderButtonLabel) }
                     }
-                    if (onScheduleRecording != null) {
+                    if (onScheduleRecording != null) item {
                         TvSecondaryButton(
                             onClick = { onScheduleRecording(); onDismiss() },
                             modifier = Modifier.fillMaxWidth()
                         ) { ButtonLabel(labels.scheduleRecording) }
                     }
-                    if (onScheduleDailyRecording != null) {
+                    if (onScheduleDailyRecording != null) item {
                         TvSecondaryButton(
                             onClick = { onScheduleDailyRecording(); onDismiss() },
                             modifier = Modifier.fillMaxWidth()
                         ) { ButtonLabel(labels.scheduleDailyRecording) }
                     }
-                    if (onScheduleWeeklyRecording != null) {
+                    if (onScheduleWeeklyRecording != null) item {
                         TvSecondaryButton(
                             onClick = { onScheduleWeeklyRecording(); onDismiss() },
                             modifier = Modifier.fillMaxWidth()
                         ) { ButtonLabel(labels.scheduleWeeklyRecording) }
                     }
-                    TvTertiaryButton(
-                        onClick = { showDetails = !showDetails },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { ButtonLabel(if (showDetails) labels.detailsHide else labels.detailsShow) }
-                    TvTertiaryButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { ButtonLabel(labels.cancel) }
+                    item {
+                        TvTertiaryButton(
+                            onClick = { showDetails = !showDetails },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { ButtonLabel(if (showDetails) labels.detailsHide else labels.detailsShow) }
+                    }
+                    item {
+                        TvTertiaryButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { ButtonLabel(labels.cancel) }
+                    }
                 }
             }
         }
@@ -297,6 +320,8 @@ private fun LiveCompactGuideModal(
 ) {
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,

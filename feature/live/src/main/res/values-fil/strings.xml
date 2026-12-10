@@ -24,7 +24,6 @@
     <string name="home_locked_short">NAKA-LOCK</string>
     <string name="home_reorder_channels">Isaayos muli ang mga Channel</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d na slot</string>
-    <string name="live_preview_loading">Naglo-load ng preview…</string>
     <string name="live_preview_no_epg">Walang impormasyon sa iskedyul</string>
     <string name="live_preview_open_hint">Pindutin muli ang OK para buksan ang channel na ito</string>
     <string name="live_preview_placeholder_subtitle">Sa Pro mode, ang unang click ay nagpi-preview ng stream at ang pangalawa ay nagbubukas ng full playback.</string>
@@ -434,4 +433,12 @@
         <item quantity="other">%1$d channel</item>
     </plurals>
     <string name="epg_recording_conflict_notice">Nagbabanggaan ang recording sa isang umiiral na recording</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d tugma</item>
+        <item quantity="other">%d tugma</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channel</item>
+    </plurals>
 </resources>
