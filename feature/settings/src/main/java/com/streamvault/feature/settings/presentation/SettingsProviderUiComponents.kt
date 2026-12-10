@@ -104,7 +104,8 @@ public fun ProviderSelectorTab(
                 Text(
                     text = stringResource(R.string.settings_provider_in_use),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Primary,
+                    // Primary on the focused chip (primary at 34%) measured 4.07:1 in classic_blue, under the 4.5 floor.
+                    color = OnBackground,
                     fontWeight = FontWeight.Bold
                 )
             }
