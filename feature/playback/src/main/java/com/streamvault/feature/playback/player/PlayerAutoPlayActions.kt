@@ -128,7 +128,8 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
             alreadyTriggered = creditsAutoPlayTriggeredForSession,
             hasNextEpisode = observation.nextEpisode != null,
             autoPlayEnabled = observation.autoPlayEnabled,
-            contentType = currentContentType
+            contentType = currentContentType,
+            hasWatchedEnough = hasWatchedEnoughForAutoPlay(watchTimeTracker.watchedMs())
         )
     ) {
         val nextEpisode = observation.nextEpisode ?: return

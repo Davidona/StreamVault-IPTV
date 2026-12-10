@@ -147,15 +147,23 @@ class CreditsChapterAutoplayPolicyTest {
         alreadyTriggered: Boolean = false,
         hasNextEpisode: Boolean = true,
         autoPlayEnabled: Boolean = true,
-        contentType: ContentType = ContentType.SERIES_EPISODE
+        contentType: ContentType = ContentType.SERIES_EPISODE,
+        hasWatchedEnough: Boolean = true
     ) = shouldStartEndOfEpisodeAutoPlay(
         positionMs = positionMs,
         durationMs = durationMs,
         alreadyTriggered = alreadyTriggered,
         hasNextEpisode = hasNextEpisode,
         autoPlayEnabled = autoPlayEnabled,
-        contentType = contentType
+        contentType = contentType,
+        hasWatchedEnough = hasWatchedEnough
     )
+
+    @Test
+    fun `end of episode autoplay waits until the episode was actually watched`() {
+        assertThat(tailTrigger(positionMs = 595_000L, hasWatchedEnough = false)).isFalse()
+        assertThat(tailTrigger(positionMs = 595_000L, hasWatchedEnough = true)).isTrue()
+    }
 
     @Test
     fun `end of episode autoplay starts inside the last ten seconds only`() {

@@ -130,8 +130,11 @@ internal fun shouldStartEndOfEpisodeAutoPlay(
     alreadyTriggered: Boolean,
     hasNextEpisode: Boolean,
     autoPlayEnabled: Boolean,
-    contentType: ContentType
+    contentType: ContentType,
+    hasWatchedEnough: Boolean = true
 ): Boolean {
+    // Like the end-of-playback fallback: seeking straight into the last seconds must not start the next episode.
+    if (!hasWatchedEnough) return false
     if (alreadyTriggered || !hasNextEpisode || !autoPlayEnabled || contentType != ContentType.SERIES_EPISODE) {
         return false
     }
