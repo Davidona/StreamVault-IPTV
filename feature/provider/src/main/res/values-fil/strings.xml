@@ -13,16 +13,14 @@
     <string name="setup_update_desc">I-update ang detalye ng IPTV provider mo</string>
     <string name="setup_add_desc">Idagdag ang IPTV provider mo</string>
     <string name="setup_shell_eyebrow">Pagsisimula sa Provider</string>
-    <string name="setup_shell_subtitle">Gumamit ng Xtream o M3U. Maaari mo itong palitan mamaya.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U o Jellyfin. I-edit sa Mga Setting mamaya.</string>
     <string name="setup_form_subtitle">Pumili ng source, ilagay ang mga detalye, at magpatuloy. Maaari mo itong pamahalaan mamaya sa Settings.</string>
     <string name="setup_source_type_label">Uri ng Source</string>
     <string name="setup_info_xtream_title">Gamitin ang Xtream kapag may credentials</string>
-    <string name="setup_info_xtream_body">Pinakamainam kapag may server, user, at password ka.</string>
+    <string name="setup_info_xtream_body">Pinakamainam sa server, user, at password.</string>
     <string name="setup_info_stalker_body">Portal URL at MAC address na aprubado ng provider.</string>
     <string name="setup_info_m3u_title">Gamitin ang M3U para sa URL o file-based na playlist</string>
     <string name="setup_info_m3u_body">Gumamit ng playlist link o mag-import ng lokal na file.</string>
-    <string name="setup_info_manage_title">Maaari mong pamahalaan ang mga provider mamaya</string>
-    <string name="setup_info_manage_body">I-refresh, i-edit, o palitan ito mamaya sa Settings.</string>
     <string name="setup_import_backup">Mag-import ng Backup</string>
     <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">Username</string>
     <string name="setup_password">Password</string>
     <string name="setup_name">Pangalan</string>
-    <string name="setup_name_placeholder">Aking Jellyfin Server</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Mag-import mula sa Drive</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Username ng portal (opsyonal)</string>
     <string name="setup_stalker_portal_username">Username ng portal</string>
     <string name="setup_stalker_portal_password_optional">Password ng portal (opsyonal)</string>
+    <string name="setup_stalker_mac_optional_hint">Address ng MAC (opsyonal)</string>
     <string name="setup_stalker_portal_password">Password ng portal</string>
     <string name="setup_stalker_mag_type_hint">Uri ng MAG (opsyonal)</string>
     <string name="setup_stalker_timezone_hint">Timezone (opsyonal)</string>

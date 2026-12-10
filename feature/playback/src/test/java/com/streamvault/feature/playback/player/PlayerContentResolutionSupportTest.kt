@@ -7,6 +7,7 @@ import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.provider.PlayerPlaybackResolutionFailure
 import com.streamvault.domain.provider.PlayerPlaybackResolver
@@ -96,6 +97,62 @@ class PlayerContentResolutionSupportTest {
         assertThat(result.streamInfo?.headers).containsEntry("Cookie", "session=abc")
         assertThat(result.streamInfo?.title).isEqualTo("Current Title")
         assertThat(result.streamInfo?.playbackContentKind).isEqualTo(PlaybackContentKind.ON_DEMAND)
+    }
+
+    @Test
+    fun `resolvePlayerPlaybackStreamInfo keeps sidecar subtitles from the episode stream info`() = runBlocking<Unit> {
+        val episode = episode(id = 21L, stableEpisodeId = 321L)
+        val subtitle = SidecarSubtitle(url = "https://media.test/Videos/a/a/Subtitles/0/Stream.srt", mimeType = "application/x-subrip", language = "ara")
+        val seriesRepository: SeriesRepository = mock()
+        whenever(seriesRepository.getEpisodeStreamInfo(eq(episode)))
+            .thenReturn(Result.success(StreamInfo(url = "https://example.test/episode.mkv", sidecarSubtitles = listOf(subtitle))))
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = episode.streamUrl,
+            internalContentId = 321L,
+            providerId = episode.providerId,
+            contentType = ContentType.SERIES_EPISODE,
+            currentTitle = "Current Title",
+            currentSeries = null,
+            currentEpisode = episode,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = seriesRepository,
+            playerPlaybackResolver = mock<PlayerPlaybackResolver>()
+        )
+
+        assertThat(result.streamInfo?.sidecarSubtitles).containsExactly(subtitle)
+    }
+
+    @Test
+    fun `resolvePlayerPlaybackStreamInfo carries sidecar subtitles from the provider resolver`() = runBlocking<Unit> {
+        val subtitle = SidecarSubtitle(url = "https://media.test/Videos/a/a/Subtitles/0/Stream.srt", mimeType = "application/x-subrip", language = "ara")
+        val playerPlaybackResolver: PlayerPlaybackResolver = mock()
+        whenever(playerPlaybackResolver.resolveAndCommitMetadata("https://media.test/Videos/a/stream", null, null, ContentType.MOVIE, null, false))
+            .thenReturn(
+                Result.success(
+                    com.streamvault.domain.provider.ResolvedPlayback(
+                        url = "https://media.test/Videos/a/stream?static=true",
+                        sidecarSubtitles = listOf(subtitle)
+                    )
+                )
+            )
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = "https://media.test/Videos/a/stream",
+            internalContentId = 0L,
+            providerId = 0L,
+            contentType = ContentType.MOVIE,
+            currentTitle = "Film",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = mock<SeriesRepository>(),
+            playerPlaybackResolver = playerPlaybackResolver
+        )
+
+        assertThat(result.streamInfo?.sidecarSubtitles).containsExactly(subtitle)
     }
 
     @Test

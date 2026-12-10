@@ -50,7 +50,6 @@
     <string name="home_locked_short">נעול</string>
     <string name="home_reorder_channels">סדר מחדש את הערוצים</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d חריצים</string>
-    <string name="live_preview_loading">טוען תצוגה מקדימה...</string>
     <string name="live_preview_no_epg">אין מידע על לוח זמנים</string>
     <string name="live_preview_open_hint">לחץ שוב על OK כדי לפתוח ערוץ זה</string>
     <string name="live_preview_placeholder_subtitle">במצב Pro, לחיצה ראשונה מציגה את הזרם ולחיצה שנייה פותחת הפעלה מלאה.</string>
@@ -424,4 +423,14 @@
     <string name="live_sports_session_stage">שלב %1$d</string>
     <string name="live_sports_session_group_stage">שלב הבתים</string>
     <string name="live_epg_playlist_source_name">מדריך רשימת ההשמעה %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d התאמה</item>
+        <item quantity="two">%d התאמות</item>
+        <item quantity="other">%d התאמות</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d ערוץ</item>
+        <item quantity="two">%d ערוצים</item>
+        <item quantity="other">%d ערוצים</item>
+    </plurals>
 </resources>

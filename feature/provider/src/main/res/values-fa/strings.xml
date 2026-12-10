@@ -13,16 +13,14 @@
     <string name="setup_update_desc">جزئیات ارائه‌دهنده IPTV خود را به‌روزرسانی کنید</string>
     <string name="setup_add_desc">ارائه‌دهنده IPTV خود را اضافه کنید</string>
     <string name="setup_shell_eyebrow">شروع کار با ارائه‌دهنده</string>
-    <string name="setup_shell_subtitle">از Xtream یا M3U استفاده کنید. بعداً می‌توانید تغییر دهید.</string>
+    <string name="setup_shell_subtitle">Xtream، Stalker، M3U یا Jellyfin. بعداً در تنظیمات ویرایش یا جایگزین کنید.</string>
     <string name="setup_form_subtitle">یک منبع انتخاب کنید، جزئیات را وارد کنید و ادامه دهید. بعداً می‌توانید آن را از تنظیمات مدیریت کنید.</string>
     <string name="setup_source_type_label">نوع منبع</string>
     <string name="setup_info_xtream_title">وقتی اطلاعات ورود موجود است از Xtream استفاده کنید</string>
-    <string name="setup_info_xtream_body">بهترین گزینه وقتی سرور، نام کاربری و رمز عبور دارید.</string>
+    <string name="setup_info_xtream_body">مناسب سرور، نام کاربری و رمز عبور.</string>
     <string name="setup_info_stalker_body">نشانی پورتال به‌همراه یک نشانی MAC تأییدشده توسط ارائه‌دهنده.</string>
     <string name="setup_info_m3u_title">برای لیست‌های پخش مبتنی بر URL یا فایل از M3U استفاده کنید</string>
     <string name="setup_info_m3u_body">از یک پیوند لیست پخش استفاده کنید یا یک فایل محلی وارد کنید.</string>
-    <string name="setup_info_manage_title">بعداً می‌توانید ارائه‌دهندگان را مدیریت کنید</string>
-    <string name="setup_info_manage_body">بعداً از تنظیمات آن را تازه‌سازی، ویرایش یا جایگزین کنید.</string>
     <string name="setup_import_backup">وارد کردن پشتیبان</string>
     <string name="badge_beta">بتا</string>
     <string name="setup_xtream">Xtream Codes</string>
@@ -98,7 +96,6 @@
     <string name="setup_username">نام کاربری</string>
     <string name="setup_password">رمز عبور</string>
     <string name="setup_name">نام</string>
-    <string name="setup_name_placeholder">سرور Jellyfin من</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">وارد کردن از Drive</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">نام کاربری پورتال (اختیاری)</string>
     <string name="setup_stalker_portal_username">نام کاربری پورتال</string>
     <string name="setup_stalker_portal_password_optional">گذرواژه پورتال (اختیاری)</string>
+    <string name="setup_stalker_mac_optional_hint">نشانی MAC (اختیاری)</string>
     <string name="setup_stalker_portal_password">گذرواژه پورتال</string>
     <string name="setup_stalker_mag_type_hint">نوع MAG (اختیاری)</string>
     <string name="setup_stalker_timezone_hint">منطقه زمانی (اختیاری)</string>

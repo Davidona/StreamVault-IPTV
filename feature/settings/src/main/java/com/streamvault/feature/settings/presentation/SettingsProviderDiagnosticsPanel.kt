@@ -19,7 +19,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.theme.ErrorColor
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.LegacyProvider as Provider
@@ -44,7 +44,7 @@ public fun ProviderDiagnosticsPanel(
         Text(
             text = diagnostics.capabilitySummary,
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         Text(
             text = stringResource(R.string.diagnostics_summary_format, diagnostics.sourceLabel, diagnostics.connectionSummary),
@@ -59,7 +59,7 @@ public fun ProviderDiagnosticsPanel(
         Text(
             text = diagnostics.archiveSummary,
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         if (provider.type == ProviderType.STALKER_PORTAL) {
             val notValidated = stringResource(R.string.settings_diagnostic_not_validated)
@@ -94,7 +94,7 @@ public fun ProviderDiagnosticsPanel(
                     provider.stalkerProfileVerification.name,
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             Text(
                 text = buildList {
@@ -130,20 +130,20 @@ public fun ProviderDiagnosticsPanel(
                     }
                 }.joinToString(" \u00B7 "),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
             provider.stalkerCapabilitiesJson.takeIf(String::isNotBlank)?.let { states ->
                 Text(
                     text = stringResource(R.string.settings_diagnostic_capabilities, states),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
             provider.stalkerDiscoverySummary.takeIf(String::isNotBlank)?.let { summary ->
                 Text(
                     text = stringResource(R.string.settings_diagnostic_last_discovery, summary),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }
@@ -202,7 +202,7 @@ private fun DatabaseMaintenancePanel(
                 report.deletedStaleFavorites,
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         Text(
             text = stringResource(
@@ -227,7 +227,7 @@ private fun DatabaseMaintenancePanel(
                 formatMaintenanceCount(report.episodeRows),
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         Text(
             text = stringResource(
@@ -238,7 +238,7 @@ private fun DatabaseMaintenancePanel(
                 formatMaintenanceCount(report.favoriteRows),
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
     }
 }

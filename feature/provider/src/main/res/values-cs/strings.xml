@@ -12,15 +12,13 @@
     <string name="setup_update_desc">Aktualizujte podrobnosti svého poskytovatele IPTV</string>
     <string name="setup_add_desc">Přidejte svého poskytovatele IPTV</string>
     <string name="setup_shell_eyebrow">Registrace poskytovatele</string>
-    <string name="setup_shell_subtitle">Použijte Xtream nebo M3U. Později to můžete změnit.</string>
+    <string name="setup_shell_subtitle">Xtream, Stalker, M3U nebo Jellyfin. Upravte později v Nastavení.</string>
     <string name="setup_form_subtitle">Vyberte zdroj, zadejte údaje a pokračujte. Později to můžete spravovat v Nastavení.</string>
     <string name="setup_source_type_label">Typ zdroje</string>
     <string name="setup_info_xtream_title">Použijte Xtream, když máte přihlašovací údaje</string>
-    <string name="setup_info_xtream_body">Nejlepší, když máte server, uživatele a heslo.</string>
+    <string name="setup_info_xtream_body">Nejlepší pro server, uživatele a heslo.</string>
     <string name="setup_info_m3u_title">Použijte M3U pro playlisty z URL nebo souboru</string>
     <string name="setup_info_m3u_body">Použijte odkaz na playlist nebo importujte místní soubor.</string>
-    <string name="setup_info_manage_title">Poskytovatele můžete spravovat později</string>
-    <string name="setup_info_manage_body">Později jej můžete obnovit, upravit nebo nahradit v Nastavení.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">Seznam skladeb M3U</string>
     <string name="setup_name_hint">Název seznamu videí (volitelné)</string>
@@ -101,7 +99,6 @@
     <string name="setup_username">Uživatelské jméno</string>
     <string name="setup_password">Heslo</string>
     <string name="setup_name">Název</string>
-    <string name="setup_name_placeholder">Můj server Jellyfin</string>
     <string name="setup_phone_pairing_security_warning">Zabezpečení: Při párování se přihlašovací údaje odesílají přes místní síť bez šifrování. Používejte pouze důvěryhodnou soukromou Wi-Fi síť.</string>
     <string name="setup_phone_pairing_error_help">Párování se nepodařilo dokončit. Zkontrolujte údaje poskytovatele a zkuste to znovu. Pokud platnost QR relace vypršela, spusťte na televizoru novou.</string>
     <string name="setup_phone_pairing_mac_label">MAC adresa</string>
@@ -191,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">Uživatelské jméno portálu (volitelné)</string>
     <string name="setup_stalker_portal_username">Uživatelské jméno portálu</string>
     <string name="setup_stalker_portal_password_optional">Heslo portálu (volitelné)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC adresa (volitelné)</string>
     <string name="setup_stalker_portal_password">Heslo portálu</string>
     <string name="setup_stalker_mag_type_hint">Typ MAG (volitelné)</string>
     <string name="setup_stalker_timezone_hint">Časové pásmo (volitelné)</string>

@@ -23,7 +23,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.domain.manager.DriveAuthState
@@ -76,7 +76,7 @@ public fun LazyListScope.settingsBackupSection(
             Text(
                 text = stringResource(R.string.settings_backup_credentials_notice),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.fillMaxWidth()
             )
             BackupActionCard(
@@ -111,7 +111,7 @@ public fun LazyListScope.settingsBackupSection(
                                     waiting,
                                     provider.failedCount,
                                 ),
-                                color = OnSurfaceDim
+                                color = TextSecondary
                             )
                             Column(
                                 verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8),
@@ -244,7 +244,7 @@ public fun LazyListScope.settingsDriveBackupSection(
                     Text(
                         text = stringResource(R.string.settings_backup_credentials_notice),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(
@@ -327,7 +327,7 @@ private fun DriveAccountRow(
             Text(
                 text = syncSummary,
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
         }
         TvClickableSurface(
@@ -402,7 +402,7 @@ private fun BackupActionCard(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             }
         }

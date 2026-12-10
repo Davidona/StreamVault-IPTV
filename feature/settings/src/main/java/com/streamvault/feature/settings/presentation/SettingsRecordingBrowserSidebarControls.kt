@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import com.streamvault.core.ui.components.inputFieldColors
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -33,7 +34,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.RecordingStatus
 
@@ -58,7 +59,7 @@ public fun RecordingBrowserSidebarControls(
             Text(
                 text = stringResource(R.string.settings_recording_items_count, filteredCount, totalCount),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                color = TextSecondary
             )
         }
         FlowRow(
@@ -68,13 +69,13 @@ public fun RecordingBrowserSidebarControls(
         ) {
             CompactRecordingActionChip(
                 label = stringResource(R.string.settings_recording_filter_all),
-                accent = if (statusFilter == null) Primary else OnSurfaceDim,
+                accent = if (statusFilter == null) Primary else TextSecondary,
                 onClick = { onStatusFilterChange(null) }
             )
             RecordingStatus.entries.forEach { status ->
                 CompactRecordingActionChip(
                     label = recordingStatusLabel(status),
-                    accent = if (statusFilter == status) recordingStatusAccent(status) else OnSurfaceDim,
+                    accent = if (statusFilter == status) recordingStatusAccent(status) else TextSecondary,
                     onClick = {
                         onStatusFilterChange(if (statusFilter == status) null else status)
                     }
@@ -99,6 +100,9 @@ private fun RecordingBrowserSearchField(
     val inputFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     var acceptsInput by remember(isTelevisionDevice) { mutableStateOf(!isTelevisionDevice) }
+    var hasFocus by remember { mutableStateOf(false) }
+    val palette = BrowseColors.current
+    val colors = remember(palette, hasFocus) { inputFieldColors(palette, hasFocus) }
 
     TvClickableSurface(
         onClick = {
@@ -108,11 +112,12 @@ private fun RecordingBrowserSearchField(
         },
         modifier = Modifier
             .fillMaxWidth()
-            .focusRequester(searchFocusRequester),
+            .focusRequester(searchFocusRequester)
+            .onFocusChanged { hasFocus = it.hasFocus },
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = BrowseColors.ControlContainer,
-            focusedContainerColor = BrowseColors.ControlContainer
+            containerColor = colors.container,
+            focusedContainerColor = colors.container
         ),
         border = selectableFocusBorder(BrowseShapes.Control),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
@@ -126,15 +131,15 @@ private fun RecordingBrowserSearchField(
                 Text(
                     text = stringResource(R.string.settings_recording_search_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = colors.placeholder
                 )
             }
             BasicTextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChange,
-                textStyle = MaterialTheme.typography.bodySmall.copy(color = OnBackground),
+                textStyle = MaterialTheme.typography.bodySmall.copy(color = colors.text),
                 singleLine = true,
-                cursorBrush = SolidColor(Primary),
+                cursorBrush = SolidColor(colors.cursor),
                 readOnly = isTelevisionDevice && !acceptsInput,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = {

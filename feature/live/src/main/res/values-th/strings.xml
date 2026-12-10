@@ -24,7 +24,6 @@
     <string name="home_locked_short">LOCKED</string>
     <string name="home_reorder_channels">จัดลำดับช่องใหม่</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d สล็อต</string>
-    <string name="live_preview_loading">กำลังโหลดตัวอย่าง…</string>
     <string name="live_preview_no_epg">ไม่มีข้อมูลผังรายการ</string>
     <string name="live_preview_open_hint">กด OK อีกครั้งเพื่อเปิดช่องนี้</string>
     <string name="live_preview_placeholder_subtitle">ในโหมด Pro การคลิกครั้งแรกจะแสดงตัวอย่างสตรีม และครั้งที่สองจะเปิดการเล่นเต็มรูปแบบ</string>
@@ -425,4 +424,10 @@
     <string name="live_sports_session_stage">สเตจที่ %1$d</string>
     <string name="live_sports_session_group_stage">รอบแบ่งกลุ่ม</string>
     <string name="live_epg_playlist_source_name">คู่มือรายการเล่น %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d รายการที่ตรงกัน</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%d ช่อง</item>
+    </plurals>
 </resources>

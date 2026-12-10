@@ -1,6 +1,7 @@
 package com.streamvault.feature.catalog.presentation.search
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.LegacyProvider as Provider
@@ -16,6 +17,7 @@ import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.SearchContent
 import com.streamvault.domain.usecase.SearchContentResult
+import com.streamvault.domain.usecase.SearchContentScope
 import com.streamvault.domain.trakt.TraktFavoriteActionResult
 import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteType
@@ -66,6 +68,7 @@ class SearchViewModelTest {
         whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(flowOf(emptySet()))
         whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(flowOf(SearchContentResult()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
+        whenever(categoryRepository.getCategories(any())).thenReturn(flowOf(emptyList()))
 
         viewModel = SearchViewModel(
             providerRepository,
@@ -239,6 +242,154 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `switching tab reuses the one all-sections search and keeps every tab count`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L)),
+                    movies = listOf(Movie(id = 2L, name = "Movie"), Movie(id = 4L, name = "Movie 2")),
+                    series = listOf(Series(id = 3L, name = "Series"))
+                )
+            )
+        )
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+        )
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("news")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        viewModel.onTabSelected(SearchTab.MOVIES)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.movies.map { it.id }).containsExactly(2L, 4L)
+        assertThat(state.channels).isEmpty()
+        assertThat(state.series).isEmpty()
+        assertThat(state.tabCounts).containsExactly(
+            SearchTab.ALL, 4,
+            SearchTab.LIVE, 1,
+            SearchTab.MOVIES, 2,
+            SearchTab.SERIES, 1
+        )
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), eq(120))
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `channels with a placeholder category name get the real live category name`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(categoryRepository.getCategories(any())).thenReturn(
+            flowOf(
+                listOf(
+                    Category(id = 20L, name = "TH| THAILAND", type = ContentType.LIVE),
+                    Category(id = 20L, name = "Thai movies", type = ContentType.MOVIE)
+                )
+            )
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(
+                        Channel(
+                            id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L,
+                            categoryId = 20L, categoryName = "Category 20"
+                        ),
+                        Channel(
+                            id = 2L, name = "Orphan", streamUrl = "http://stream", providerId = 5L,
+                            categoryId = 99L, categoryName = "Category 99"
+                        )
+                    )
+                )
+            )
+        )
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+        )
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("news")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.channels.map { it.categoryName })
+            .containsExactly("TH| THAILAND", "Category 99")
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `an empty tab still reports the counts of the other tabs`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L))
+                )
+            )
+        )
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+        )
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("news")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        viewModel.onTabSelected(SearchTab.MOVIES)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.isEmpty).isTrue()
+        assertThat(state.tabCounts[SearchTab.LIVE]).isEqualTo(1)
+        assertThat(state.tabCounts[SearchTab.MOVIES]).isEqualTo(0)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `tab counts stay empty until a search has results to report`() = runTest {
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("n")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.tabCounts).isEmpty()
+        collectorJob.cancel()
+    }
+
+    @Test
     fun `search hides hidden channels and channels from hidden live categories`() = runTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
@@ -275,6 +426,57 @@ class SearchViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `partial results hidden by filters while the search failed stay filtered-empty and removable`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(
+                        Channel(id = 1L, name = "Shop One", streamUrl = "http://stream/1", providerId = 5L, categoryId = 10L)
+                    ),
+                    isPartialResult = true,
+                    searchFailed = true
+                )
+            )
+        )
+
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+        )
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("shop")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredEmpty).isFalse()
+
+        viewModel.applyFilters(SearchFilters(categories = setOf("no-such-category")))
+        advanceUntilIdle()
+
+        val filtered = viewModel.uiState.value
+        assertThat(filtered.hasSearchError).isTrue()
+        assertThat(filtered.isEmpty).isTrue()
+        assertThat(filtered.filteredEmpty).isTrue()
+
+        viewModel.applyFilters(SearchFilters())
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+        assertThat(viewModel.uiState.value.filteredEmpty).isFalse()
         collectorJob.cancel()
     }
 

@@ -50,7 +50,6 @@
     <string name="home_locked_short">ZAMKNUTO</string>
     <string name="home_reorder_channels">Uspořádat kanály</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slotů</string>
-    <string name="live_preview_loading">Načítání náhledu…</string>
     <string name="live_preview_no_epg">Žádné informace o programu</string>
     <string name="live_preview_open_hint">Stiskněte znovu OK pro otevření tohoto kanálu</string>
     <string name="live_preview_placeholder_subtitle">V režimu Pro první kliknutí zobrazí náhled streamu a druhé kliknutí otevře přehrávání na celou obrazovku.</string>
@@ -424,4 +423,16 @@
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Skupinová fáze</string>
     <string name="live_epg_playlist_source_name">Průvodce playlistu %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d shoda</item>
+        <item quantity="few">%d shody</item>
+        <item quantity="many">%d shody</item>
+        <item quantity="other">%d shod</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanál</item>
+        <item quantity="few">%d kanály</item>
+        <item quantity="many">%d kanálu</item>
+        <item quantity="other">%d kanálů</item>
+    </plurals>
 </resources>

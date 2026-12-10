@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Филтърни чипове -->
+  <string name="library_chip_all">Всички</string>
+  <string name="library_chip_favorites">Любими</string>
+  <string name="library_chip_resume">Продължи</string>
+  <string name="library_chip_unwatched">Негледано</string>
+  <string name="library_chip_recent">Скорошни</string>
+  <string name="library_chip_updated">Обновени</string>
+  <string name="library_chip_top_rated">Най-високо оценени</string>
+
+  <!-- Чипове за сортиране -->
+  <string name="library_chip_sort_library_order">Ред на библиотеката</string>
+  <string name="library_chip_sort_title">А-Я</string>
+  <string name="library_chip_sort_newest">Най-нови</string>
+  <string name="library_chip_sort_recently_updated">Скорошни промени</string>
+  <string name="library_chip_sort_updated_short">Обновени</string>
+  <string name="library_chip_sort_rating">Оценка</string>
+  <string name="library_chip_sort_recent_activity">Скорошна активност</string>
+
+  <!-- Броячи под плочките и в запазените секции -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d запазен елемент</item>
+    <item quantity="other">%d запазени елемента</item>
+  </plurals>
+
+  <!-- Съобщения за филми, сериали и управление на групи -->
+  <string name="series_detail_error_load_failed">Подробностите за сериала не можаха да се заредят</string>
+
+  <!-- Съобщения и етикети за запазената библиотека -->
+</resources>

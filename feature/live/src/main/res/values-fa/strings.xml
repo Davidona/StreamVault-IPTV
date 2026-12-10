@@ -24,7 +24,6 @@
     <string name="home_locked_short">قفل</string>
     <string name="home_reorder_channels">بازچینش کانال‌ها</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d جایگاه</string>
-    <string name="live_preview_loading">در حال بارگذاری پیش‌نمایش…</string>
     <string name="live_preview_no_epg">اطلاعات برنامه موجود نیست</string>
     <string name="live_preview_open_hint">برای باز کردن این کانال دوباره OK را فشار دهید</string>
     <string name="live_preview_placeholder_subtitle">در حالت Pro، کلیک اول پخش را پیش‌نمایش می‌دهد و کلیک دوم پخش کامل را باز می‌کند.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">مرحله %1$d</string>
     <string name="live_sports_session_group_stage">مرحله گروهی</string>
     <string name="live_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d نتیجه</item>
+        <item quantity="other">%d نتیجه</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d کانال</item>
+        <item quantity="other">%d کانال</item>
+    </plurals>
 </resources>

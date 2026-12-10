@@ -24,7 +24,6 @@
     <string name="home_locked_short">TERKUNCI</string>
     <string name="home_reorder_channels">Susun Semula Saluran</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d slot</string>
-    <string name="live_preview_loading">Memuatkan pratonton…</string>
     <string name="live_preview_no_epg">Tiada maklumat jadual</string>
     <string name="live_preview_open_hint">Tekan OK sekali lagi untuk membuka saluran ini</string>
     <string name="live_preview_placeholder_subtitle">Dalam mod Pro, klik pertama mempratonton strim dan klik kedua membuka main balik penuh.</string>
@@ -424,4 +423,10 @@
     <string name="live_sports_session_stage">Peringkat %1$d</string>
     <string name="live_sports_session_group_stage">Peringkat Kumpulan</string>
     <string name="live_epg_playlist_source_name">Panduan senarai main %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d padanan</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%d saluran</item>
+    </plurals>
 </resources>

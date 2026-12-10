@@ -46,6 +46,7 @@ import com.streamvault.data.remote.stalker.StalkerApiService
 import com.streamvault.data.remote.stalker.delegateSortedPagingToBasicStubs
 import com.streamvault.data.remote.xtream.XtreamParsingException
 import com.streamvault.data.remote.xtream.XtreamApiService
+import com.streamvault.data.remote.xtream.ResolvedStreamUrl
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.security.CredentialDecryptionException
@@ -60,6 +61,7 @@ import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.SeriesDetailPresentationHint
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Season
@@ -1579,6 +1581,23 @@ class SeriesRepositoryImplTest {
     fun missingSeriesBlocksFallback() = runTest {
         assertThat(createRepository().hasExplicitSeriesVariantSelection(999L)).isTrue()
         assertThat(createRepository().getSeriesVariants(999L)).isEmpty()
+    }
+
+    @Test
+    fun `episode stream info carries the resolved sidecar subtitles`() = runTest {
+        val subtitle = SidecarSubtitle(
+                url = "https://media.test/Videos/a/a/Subtitles/0/Stream.srt",
+                mimeType = "application/x-subrip",
+                language = "ara"
+            )
+        whenever(
+            xtreamStreamUrlResolver.resolveAndCommitMetadata(any(), anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull(), any())
+        ).thenReturn(ResolvedStreamUrl(url = "https://media.test/Videos/a/stream?static=true", sidecarSubtitles = listOf(subtitle)))
+        val episode = Episode(id = 5L, title = "Pilot", episodeNumber = 1, seasonNumber = 1, streamUrl = "https://media.test/Videos/a/stream", providerId = 7L)
+
+        val result = createRepository().getEpisodeStreamInfo(episode)
+
+        assertThat((result as Result.Success).data.sidecarSubtitles).containsExactly(subtitle)
     }
 
     private fun createRepository(

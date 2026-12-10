@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,8 +36,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.interaction.TvButton
-import com.streamvault.core.ui.design.browse.AccentRed
+import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
@@ -85,7 +84,7 @@ fun LiveCompactGuideProgramDialog(
     val appTimeFormat = LocalLiveTimeFormat.current
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }
     val firstButtonFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { firstButtonFocusRequester.requestFocus() }
+    var initialFocusDone by remember { mutableStateOf(false) }
 
     LiveCompactGuideModal(onDismiss = onDismiss) {
         Surface(
@@ -93,11 +92,11 @@ fun LiveCompactGuideProgramDialog(
             colors = SurfaceDefaults.colors(containerColor = SurfaceElevated),
             shape = BrowseShapes.Panel
         ) {
+            // The title block stays outside the scroller, so no non-focusable row sits above the first button.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
@@ -147,13 +146,24 @@ fun LiveCompactGuideProgramDialog(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TvButton(
-                        onClick = onWatchLive,
-                        modifier = Modifier.fillMaxWidth().focusRequester(firstButtonFocusRequester),
-                        scale = ButtonDefaults.scale(focusedScale = 1f)
-                    ) { Text(labels.watchLive) }
-                    if (onAdjustEpgMatch != null && labels.adjustEpgMatch != null) {
+                FocusSafeLazyColumn(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    item {
+                        // Once: the item leaves and re-enters composition as the list scrolls, which must not pull focus back.
+                        LaunchedEffect(Unit) {
+                            if (!initialFocusDone) {
+                                initialFocusDone = true
+                                firstButtonFocusRequester.requestFocus()
+                            }
+                        }
+                        TvPrimaryButton(
+                            onClick = onWatchLive,
+                            modifier = Modifier.fillMaxWidth().focusRequester(firstButtonFocusRequester)
+                        ) { Text(labels.watchLive) }
+                    }
+                    if (onAdjustEpgMatch != null && labels.adjustEpgMatch != null) item {
                         TvButton(
                             onClick = onAdjustEpgMatch,
                             modifier = Modifier.fillMaxWidth(),
@@ -170,15 +180,15 @@ fun LiveCompactGuideProgramDialog(
                             )
                         }
                     }
-                    if (onWatchArchive != null) {
+                    if (onWatchArchive != null) item {
                         TvButton(
                             onClick = onWatchArchive,
                             modifier = Modifier.fillMaxWidth(),
                             scale = ButtonDefaults.scale(focusedScale = 1f),
-                            colors = ButtonDefaults.colors(containerColor = Primary, contentColor = Color.White)
+                            colors = ButtonDefaults.colors(containerColor = SurfaceHighlight, contentColor = OnSurface)
                         ) { Text(labels.watchArchive) }
                     }
-                    if (reminderButtonLabel != null && onToggleReminder != null) {
+                    if (reminderButtonLabel != null && onToggleReminder != null) item {
                         TvButton(
                             onClick = onToggleReminder,
                             modifier = Modifier.fillMaxWidth(),
@@ -186,15 +196,15 @@ fun LiveCompactGuideProgramDialog(
                             colors = ButtonDefaults.colors(containerColor = SurfaceHighlight, contentColor = OnSurface)
                         ) { Text(reminderButtonLabel) }
                     }
-                    if (onScheduleRecording != null) {
+                    if (onScheduleRecording != null) item {
                         TvButton(
                             onClick = { onScheduleRecording(); onDismiss() },
                             modifier = Modifier.fillMaxWidth(),
                             scale = ButtonDefaults.scale(focusedScale = 1f),
-                            colors = ButtonDefaults.colors(containerColor = AccentRed, contentColor = Color.White)
+                            colors = ButtonDefaults.colors(containerColor = SurfaceHighlight, contentColor = OnSurface)
                         ) { Text(labels.scheduleRecording) }
                     }
-                    if (onScheduleDailyRecording != null) {
+                    if (onScheduleDailyRecording != null) item {
                         TvButton(
                             onClick = { onScheduleDailyRecording(); onDismiss() },
                             modifier = Modifier.fillMaxWidth(),
@@ -202,7 +212,7 @@ fun LiveCompactGuideProgramDialog(
                             colors = ButtonDefaults.colors(containerColor = SurfaceHighlight, contentColor = OnSurface)
                         ) { Text(labels.scheduleDailyRecording) }
                     }
-                    if (onScheduleWeeklyRecording != null) {
+                    if (onScheduleWeeklyRecording != null) item {
                         TvButton(
                             onClick = { onScheduleWeeklyRecording(); onDismiss() },
                             modifier = Modifier.fillMaxWidth(),
@@ -210,18 +220,22 @@ fun LiveCompactGuideProgramDialog(
                             colors = ButtonDefaults.colors(containerColor = SurfaceHighlight, contentColor = OnSurface)
                         ) { Text(labels.scheduleWeeklyRecording) }
                     }
-                    TvButton(
-                        onClick = { showDetails = !showDetails },
-                        modifier = Modifier.fillMaxWidth(),
-                        scale = ButtonDefaults.scale(focusedScale = 1f),
-                        colors = ButtonDefaults.colors(containerColor = SurfaceHighlight, contentColor = OnSurface)
-                    ) { Text(if (showDetails) labels.detailsHide else labels.detailsShow) }
-                    TvButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth(),
-                        scale = ButtonDefaults.scale(focusedScale = 1f),
-                        colors = ButtonDefaults.colors(containerColor = Color.Transparent, contentColor = OnSurface)
-                    ) { Text(labels.cancel) }
+                    item {
+                        TvButton(
+                            onClick = { showDetails = !showDetails },
+                            modifier = Modifier.fillMaxWidth(),
+                            scale = ButtonDefaults.scale(focusedScale = 1f),
+                            colors = ButtonDefaults.colors(containerColor = SurfaceHighlight, contentColor = OnSurface)
+                        ) { Text(if (showDetails) labels.detailsHide else labels.detailsShow) }
+                    }
+                    item {
+                        TvButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.fillMaxWidth(),
+                            scale = ButtonDefaults.scale(focusedScale = 1f),
+                            colors = ButtonDefaults.colors(containerColor = Color.Transparent, contentColor = OnSurface)
+                        ) { Text(labels.cancel) }
+                    }
                 }
             }
         }
@@ -235,6 +249,8 @@ private fun LiveCompactGuideModal(
 ) {
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,

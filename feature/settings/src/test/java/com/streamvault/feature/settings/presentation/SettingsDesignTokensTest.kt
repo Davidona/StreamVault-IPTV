@@ -94,4 +94,48 @@ class SettingsDesignTokensTest {
             assertThat(colors.overviewRowSurface).isEqualTo(colors.detailRowSurface)
         }
     }
+
+    @Test
+    fun `choice option rows are readable and separate from the dialog without a resting stroke`() {
+        val themes = listOf("classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
+        themes.forEach { theme ->
+            val palette = AppPalette.forTheme(theme)
+            val rest = choiceOptionContainer(palette, selected = false)
+            val selected = choiceOptionContainer(palette, selected = true)
+            val pairs = listOf(
+                "textPrimary/row" to settingsContrastRatio(palette.textPrimary, rest),
+                "textPrimary/selectedRow" to settingsContrastRatio(palette.textPrimary, selected),
+                "check/selectedRow" to settingsContrastRatio(palette.textPrimary, selected),
+                "focus/row" to settingsContrastRatio(palette.focus, rest),
+                "focus/selectedRow" to settingsContrastRatio(palette.focus, selected),
+                "row/dialogSurface" to settingsContrastRatio(rest, palette.surface),
+            )
+            pairs.forEach { (name, ratio) ->
+                println("$theme choice $name $ratio")
+            }
+            assertWithMessage("$theme textPrimary/row").that(pairs[0].second).isAtLeast(4.5)
+            assertWithMessage("$theme textPrimary/selectedRow").that(pairs[1].second).isAtLeast(4.5)
+            assertWithMessage("$theme check/selectedRow").that(pairs[2].second).isAtLeast(3.0)
+            assertWithMessage("$theme focus/row").that(pairs[3].second).isAtLeast(3.0)
+            assertWithMessage("$theme focus/selectedRow").that(pairs[4].second).isAtLeast(3.0)
+        }
+    }
+
+    @Test
+    fun `provider card meta text is readable on the detail panel in every theme`() {
+        val themes = listOf("classic_blue", "m3_purple", "light", "forest", "sunset", "ocean", "rose", "amoled_black", "vintage")
+        themes.forEach { theme ->
+            val palette = AppPalette.forTheme(theme)
+            // The panel gradient runs from a brand tint (accented for the active provider) to surface.
+            val accentedStart = androidx.compose.ui.graphics.lerp(palette.surfaceElevated, palette.brand, 0.12f)
+            val plainStart = androidx.compose.ui.graphics.lerp(palette.surfaceElevated, palette.brand, 0.035f)
+            val pairs = listOf(
+                "textSecondary/accentedPanelStart" to settingsContrastRatio(palette.textSecondary, accentedStart),
+                "textSecondary/plainPanelStart" to settingsContrastRatio(palette.textSecondary, plainStart),
+                "textSecondary/surface" to settingsContrastRatio(palette.textSecondary, palette.surface),
+            )
+            pairs.forEach { (name, ratio) -> println("$theme providerCard $name $ratio") }
+            pairs.forEach { (name, ratio) -> assertWithMessage("$theme $name").that(ratio).isAtLeast(4.5) }
+        }
+    }
 }

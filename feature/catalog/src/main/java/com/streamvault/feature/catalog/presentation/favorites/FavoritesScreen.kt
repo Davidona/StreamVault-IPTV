@@ -1,5 +1,12 @@
 package com.streamvault.feature.catalog.presentation.favorites
 
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
+import com.streamvault.core.ui.design.shellHorizontalInset
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.BackHandler
@@ -25,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +55,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,6 +68,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.SelectionChip
+import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
 import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
@@ -102,9 +109,10 @@ fun FavoritesScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val reducedMotionEnabled = rememberReducedMotionEnabled()
-    val savedItemsContext = LocalContext.current
     val homeShelfGlobalTitle = stringResource(R.string.saved_preset_home_shelf_global_title)
     val homeShelfGlobalSubtitle = stringResource(R.string.saved_preset_home_shelf_global_subtitle)
+    val resources = LocalResources.current
+    val configuration = LocalConfiguration.current
     val providerScopedSections = remember(
         uiState.sections,
         uiState.selectedPreset,
@@ -112,7 +120,8 @@ fun FavoritesScreen(
         uiState.activeProviderId,
         uiState.managedGroups,
         homeShelfGlobalTitle,
-        homeShelfGlobalSubtitle
+        homeShelfGlobalSubtitle,
+        configuration
     ) {
         val presetSections = when (uiState.selectedPreset) {
             SavedLibraryPreset.ALL_SAVED,
@@ -152,7 +161,7 @@ fun FavoritesScreen(
                     null
                 } else {
                     section.copy(
-                        subtitle = savedItemsContext.getString(R.string.favorites_saved_items_format, scopedItems.size),
+                        subtitle = resources.getQuantityString(R.plurals.library_count_saved_items, scopedItems.size, scopedItems.size),
                         items = scopedItems,
                         reorderable = section.reorderable && scopedItems.size > 1
                     )
@@ -191,7 +200,7 @@ fun FavoritesScreen(
             }
         }
     }
-    val filteredSections = remember(providerScopedSections, uiState.selectedFilter, uiState.selectedSort, uiState.isReorderMode) {
+    val filteredSections = remember(providerScopedSections, uiState.selectedFilter, uiState.selectedSort, uiState.isReorderMode, configuration) {
         providerScopedSections
             .mapNotNull { section ->
                 val filteredItems = when (uiState.selectedFilter) {
@@ -213,7 +222,7 @@ fun FavoritesScreen(
                         }
                     }
                     section.copy(
-                        subtitle = savedItemsContext.getString(R.string.favorites_saved_items_format, sortedItems.size),
+                        subtitle = resources.getQuantityString(R.plurals.library_count_saved_items, sortedItems.size, sortedItems.size),
                         items = sortedItems,
                         reorderable = section.reorderable && filteredItems.size > 1
                     )
@@ -300,40 +309,39 @@ fun FavoritesScreen(
         SelectionChip(
             key = SavedLibraryPreset.ALL_SAVED.name,
             label = stringResource(R.string.saved_preset_all_saved),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.allSavedCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.allSavedCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.HOME_SHELF.name,
             label = stringResource(R.string.saved_preset_home_shelf),
-            supportingText = stringResource(
-                R.string.library_saved_items_count,
+            supportingText = savedItemsCountText(
                 visibleManagedGroups.count { it.isPromotedOnHome } + visibleRecentLive.size
             )
         ),
         SelectionChip(
             key = SavedLibraryPreset.WATCH_NEXT.name,
             label = stringResource(R.string.saved_preset_watch_next),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.watchNextCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.watchNextCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.LIVE_RECALL.name,
             label = stringResource(R.string.saved_preset_live_recall),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.liveRecallCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.liveRecallCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.MOVIES.name,
             label = stringResource(R.string.search_movies),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.movieCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.movieCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.SERIES.name,
             label = stringResource(R.string.search_series),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.seriesCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.seriesCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.CUSTOM_GROUPS.name,
             label = stringResource(R.string.saved_preset_custom_groups),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.customGroupCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.customGroupCount)
         )
     )
     val providerScopeChips = listOf(
@@ -352,22 +360,22 @@ fun FavoritesScreen(
         SelectionChip(
             key = SavedLibraryFilter.ALL.name,
             label = stringResource(R.string.search_all),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.totalItems)
+            supportingText = savedItemsCountText(providerScopedSummary.totalItems)
         ),
         SelectionChip(
             key = SavedLibraryFilter.LIVE.name,
             label = stringResource(R.string.search_live_tv),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.liveCount)
+            supportingText = savedItemsCountText(providerScopedSummary.liveCount)
         ),
         SelectionChip(
             key = SavedLibraryFilter.MOVIE.name,
             label = stringResource(R.string.search_movies),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.movieCount)
+            supportingText = savedItemsCountText(providerScopedSummary.movieCount)
         ),
         SelectionChip(
             key = SavedLibraryFilter.SERIES.name,
             label = stringResource(R.string.search_series),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.seriesCount)
+            supportingText = savedItemsCountText(providerScopedSummary.seriesCount)
         )
     )
 
@@ -412,11 +420,13 @@ fun FavoritesScreen(
 
                 else -> {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        LazyColumn(
+                        val fadeBackdropAt = rememberBrowseFadeBackdrop()
+                        FocusSafeLazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 32.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            contentPadding = PaddingValues(bottom = 32.dp - FocusOverflowPadding),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            fadeBackdropAt = fadeBackdropAt
                         ) {
                         item(key = "summary") {
                             SavedLibrarySummaryCard(
@@ -426,6 +436,8 @@ fun FavoritesScreen(
                         }
 
                         item(key = "provider_scope") {
+                            // The summary card above is not focusable; focus returning to this first row must scroll it back in.
+                            Box(Modifier.scrollListToTopOnFocus(listState)) {
                             SelectionChipRow(
                                 title = stringResource(R.string.saved_scope_title),
                                 subtitle = stringResource(
@@ -439,6 +451,7 @@ fun FavoritesScreen(
                                 },
                                 contentPadding = PaddingValues(horizontal = 0.dp)
                             )
+                            }
                         }
 
                         item(key = "filters") {
@@ -556,10 +569,7 @@ fun FavoritesScreen(
                                         SelectionChip(
                                             key = section.key,
                                             label = section.title,
-                                            supportingText = stringResource(
-                                                R.string.library_saved_items_count,
-                                                section.items.size
-                                            )
+                                            supportingText = savedItemsCountText(section.items.size)
                                         )
                                     },
                                     selectedKey = null,
@@ -807,9 +817,11 @@ private fun SavedHistoryRow(
             style = MaterialTheme.typography.bodySmall,
             color = OnSurfaceDim
         )
-        androidx.compose.foundation.lazy.LazyRow(
+        FocusSafeLazyRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(vertical = 4.dp)
+            contentPadding = PaddingValues(vertical = 4.dp),
+            edgeGutterStart = LocalAppSpacing.current.shellHorizontalInset,
+            edgeGutterEnd = LocalAppSpacing.current.shellHorizontalInset
         ) {
             items(items, key = { "${it.history.contentType}:${it.history.contentId}" }) { item ->
                 TvClickableSurface(
@@ -871,9 +883,11 @@ private fun SavedGroupManagementRow(
             style = MaterialTheme.typography.bodySmall,
             color = OnSurfaceDim
         )
-        androidx.compose.foundation.lazy.LazyRow(
+        FocusSafeLazyRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(vertical = 4.dp)
+            contentPadding = PaddingValues(vertical = 4.dp),
+            edgeGutterStart = LocalAppSpacing.current.shellHorizontalInset,
+            edgeGutterEnd = LocalAppSpacing.current.shellHorizontalInset
         ) {
             items(groups, key = { "group-manage:${it.group.id}" }) { group ->
                 TvClickableSurface(

@@ -50,7 +50,6 @@
     <string name="home_locked_short">BLOQUEADO</string>
     <string name="home_reorder_channels">Reordenar canales</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d ranuras</string>
-    <string name="live_preview_loading">Cargando vista previa…</string>
     <string name="live_preview_no_epg">Sin información de programación</string>
     <string name="live_preview_open_hint">Presione OK nuevamente para abrir este canal.</string>
     <string name="live_preview_placeholder_subtitle">En modo Pro, el primer clic previsualiza la transmisión y el segundo abre la reproducción completa.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">Etapa %1$d</string>
     <string name="live_sports_session_group_stage">Fase de grupos</string>
     <string name="live_epg_playlist_source_name">Guía de la lista %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d coincidencia</item>
+        <item quantity="other">%d coincidencias</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d canal</item>
+        <item quantity="other">%d canales</item>
+    </plurals>
 </resources>

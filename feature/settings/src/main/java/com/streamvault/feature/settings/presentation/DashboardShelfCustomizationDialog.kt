@@ -30,7 +30,7 @@ import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.AppHomeDashboardShelf
 
@@ -62,7 +62,7 @@ fun DashboardShelfCustomizationDialog(
                 Text(
                     text = stringResource(R.string.settings_home_dashboard_enabled_empty),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
             }
@@ -176,7 +176,7 @@ private fun DashboardShelfCustomizationRow(
                         else R.string.settings_top_navigation_hidden
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isEnabled) Primary else OnSurfaceDim
+                    color = if (isEnabled) Primary else TextSecondary
                 )
             }
             DashboardShelfActionChip(

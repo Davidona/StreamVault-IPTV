@@ -9,8 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.enterOnActiveItem
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +34,7 @@ import kotlinx.coroutines.delay
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -67,12 +72,13 @@ public fun LazyListScope.providerSection(
                         uiState.providers.size,
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
             }
             CompactSettingsActionChip(
                 label = stringResource(R.string.settings_add_provider),
                 accent = Primary,
+                tone = SettingsChipTone.Secondary,
                 onClick = onAddProvider,
                 modifier = if (targetItemId == "sources.add") targetFocusModifier else Modifier,
             )
@@ -120,12 +126,26 @@ public fun LazyListScope.providerSection(
                 Text(
                     text = stringResource(R.string.settings_provider_selector_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
-                LazyRow(
+                // Entering the row lands on the selected provider (the one whose card is shown), not the first tab.
+                val providerTabsState = rememberLazyListState()
+                val selectedTabFocus = remember { FocusRequester() }
+                FocusSafeLazyRow(
+                    state = providerTabsState,
+                    modifier = Modifier.enterOnActiveItem(
+                        ActiveRowTarget(
+                            selectedTabFocus,
+                            uiState.providers.indexOfFirst { it.id == selectedProvider.id },
+                            providerTabsState
+                        )
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 14.dp)
+                    contentPadding = PaddingValues(bottom = 14.dp),
+                    // The content pane pads its start and end (TV layout); the tabs slide off the pane edge past it.
+                    edgeGutterStart = SettingsDesignTokens.space24,
+                    edgeGutterEnd = SettingsDesignTokens.tvHorizontalInset
                 ) {
                     items(uiState.providers, key = { it.id }) { provider ->
                         ProviderSelectorTab(
@@ -134,9 +154,11 @@ public fun LazyListScope.providerSection(
                             isActive = provider.id == uiState.activeProviderId,
                             showType = uiState.providers.count { it.name == provider.name } > 1,
                             onClick = { selectedProviderId = provider.id },
-                            modifier = if (
-                                targetItemId == "sources.active_provider" && provider.id == selectedProvider.id
-                            ) targetFocusModifier else Modifier,
+                            modifier = if (provider.id == selectedProvider.id) {
+                                Modifier
+                                    .focusRequester(selectedTabFocus)
+                                    .then(if (targetItemId == "sources.active_provider") targetFocusModifier else Modifier)
+                            } else Modifier,
                         )
                     }
                 }

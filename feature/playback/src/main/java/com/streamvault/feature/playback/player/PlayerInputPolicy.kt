@@ -160,10 +160,15 @@ internal fun playerInputDecision(
     key: PlayerInputKey
 ): PlayerInputDecision {
     if (state.nextEpisodeCountdownVisible) {
-        return if (key == PlayerInputKey.Back) {
-            PlayerInputDecision(PlayerInputAction.CancelAutoPlay)
-        } else {
-            PlayerInputDecision(PlayerInputAction.Consume)
+        // Play Now / Cancel own the D-pad horizontally; everything else must not reach the player behind.
+        return when (key) {
+            PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.CancelAutoPlay)
+            PlayerInputKey.DpadLeft,
+            PlayerInputKey.DpadRight,
+            PlayerInputKey.DpadCenter,
+            PlayerInputKey.Enter,
+            PlayerInputKey.NumpadEnter -> PlayerInputDecision(PlayerInputAction.Pass)
+            else -> PlayerInputDecision(PlayerInputAction.Consume)
         }
     }
 

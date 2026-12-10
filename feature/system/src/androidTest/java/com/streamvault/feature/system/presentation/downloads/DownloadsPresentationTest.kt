@@ -12,7 +12,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.click
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
@@ -50,7 +49,7 @@ class DownloadsPresentationTest {
         }
 
         composeRule.onNodeWithText("No downloads yet").assertIsDisplayed()
-        composeRule.onNodeWithText("Change download folder").performClick()
+        composeRule.onNodeWithText("Change download folder").performSemanticsAction(SemanticsActions.OnClick)
 
         assertThat(folderClicks).isEqualTo(1)
     }
@@ -87,8 +86,8 @@ class DownloadsPresentationTest {
         composeRule.onNodeWithText("Downloading").assertIsDisplayed()
         composeRule.onNodeWithText("50%").assertIsDisplayed()
         composeRule.onNodeWithText("Failed").assertIsDisplayed()
-        composeRule.onNodeWithText("Resume").performClick()
-        composeRule.onAllNodesWithText("Delete")[1].performClick()
+        composeRule.onNodeWithText("Resume").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onAllNodesWithText("Delete")[1].performSemanticsAction(SemanticsActions.OnClick)
 
         assertThat(resumedId).isEqualTo("failed")
         assertThat(deletedId).isEqualTo("failed")

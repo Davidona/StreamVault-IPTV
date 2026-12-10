@@ -1,5 +1,8 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.design.shellHorizontalInset
+import com.streamvault.core.ui.design.LocalAppSpacing
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -9,7 +12,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -59,15 +65,22 @@ fun ChipRowSection(
     chipHorizontalPadding: Int = 16,
     supportingTextStyle: TextStyle = MaterialTheme.typography.bodySmall,
     supportingTextMaxLines: Int = Int.MAX_VALUE,
-    firstItemFocusRequester: FocusRequester? = null
+    firstItemFocusRequester: FocusRequester? = null,
+    // Horizontal padding the shell puts around the screen; the row grows into it so cards slide off the screen edge.
+    edgeGutter: Dp = LocalAppSpacing.current.shellHorizontalInset,
+    verticalPadding: PaddingValues = PaddingValues(vertical = 6.dp)
 ) {
     if (chips.isEmpty()) return
     val sounds = rememberTvInteractionSounds()
+    val listState = rememberLazyListState()
+    // Entering the row lands on the selected chip (focus landing rule).
+    val selectedIndex = chips.indexOfFirst { it.key == selectedKey }
+    val selectedRequester = remember { FocusRequester() }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
+            .padding(verticalPadding)
             .suppressParentVerticalScroll()
     ) {
         if (!title.isNullOrBlank()) {
@@ -86,9 +99,15 @@ fun ChipRowSection(
                 modifier = Modifier.padding(horizontal = headerHorizontalPadding.dp, vertical = 2.dp)
             )
         }
-        LazyRow(
+        FocusSafeLazyRow(
+            state = listState,
+            modifier = Modifier.enterOnActiveItem(
+                ActiveRowTarget(selectedRequester, selectedIndex, listState).takeIf { selectedIndex >= 0 }
+            ),
             contentPadding = contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            edgeGutterStart = edgeGutter,
+            edgeGutterEnd = edgeGutter
         ) {
             itemsIndexed(
                 items = chips,
@@ -97,7 +116,8 @@ fun ChipRowSection(
             ) { index, chip ->
                 val isSelected = chip.key == selectedKey
                 var wasFocused by remember(chip.key) { mutableStateOf(false) }
-                val focusRequester = remember(chip.key) { FocusRequester() }
+                val ownRequester = remember(chip.key) { FocusRequester() }
+                val focusRequester = if (isSelected) selectedRequester else ownRequester
                 Surface(
                     onClick = {
                         sounds.playSelect()

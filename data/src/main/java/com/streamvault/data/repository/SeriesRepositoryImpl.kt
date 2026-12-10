@@ -802,7 +802,8 @@ class SeriesRepositoryImpl @Inject constructor(
                     streamType = StreamType.fromContainerExtension(ext),
                     containerExtension = ext,
                     expirationTime = resolvedStream.expirationTime,
-                    playbackContentKind = PlaybackContentKind.ON_DEMAND
+                    playbackContentKind = PlaybackContentKind.ON_DEMAND,
+                    sidecarSubtitles = resolvedStream.sidecarSubtitles
                 )
             )
         } ?: Result.error("No stream URL available for episode: ${episode.titleOrCode()}")

@@ -15,16 +15,12 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.design.AppColors
 
 @Composable
 internal fun SettingsPageCard(page: SettingsPage, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    if (page == SettingsPage.PLAYBACK_WEBHOOKS) {
-        WebhookAction(stringResource(page.title), stringResource(page.description), modifier = modifier, onClick = onClick)
-        return
-    }
     val colors = SettingsDesignTokens.colors(AppColors.current)
     SettingsActionSurface(onClick, modifier, overview = true) {
         Row(Modifier.fillMaxWidth().heightIn(min = SettingsDesignTokens.explanatoryRowMinHeight)

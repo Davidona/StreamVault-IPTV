@@ -18,7 +18,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.feature.settings.R
 import java.net.URI
 
@@ -45,7 +45,7 @@ internal fun RecordingSmbStorageDialog(
                 Text(
                     text = androidx.compose.ui.res.stringResource(R.string.settings_recording_smb_url_label),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
                 EpgSourceTextField(
                     value = url,
@@ -66,7 +66,7 @@ internal fun RecordingSmbStorageDialog(
                 Text(
                     text = androidx.compose.ui.res.stringResource(R.string.settings_recording_smb_username_label),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
                 EpgSourceTextField(
                     value = username,
@@ -77,7 +77,7 @@ internal fun RecordingSmbStorageDialog(
                 Text(
                     text = androidx.compose.ui.res.stringResource(R.string.settings_recording_smb_password_label),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
                 EpgSourceTextField(
                     value = password,

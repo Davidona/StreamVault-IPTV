@@ -50,7 +50,6 @@
     <string name="home_locked_short">ΚΛΕΙΔΩΜΕΝΟ</string>
     <string name="home_reorder_channels">Αναδιάταξη καναλιών</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d θέσεις</string>
-    <string name="live_preview_loading">Φόρτωση προεπισκόπησης…</string>
     <string name="live_preview_no_epg">Δεν υπάρχουν πληροφορίες προγράμματος</string>
     <string name="live_preview_open_hint">Πατήστε ξανά OK για να ανοίξετε αυτό το κανάλι</string>
     <string name="live_preview_placeholder_subtitle">Στη λειτουργία Pro, το πρώτο κλικ κάνει προεπισκόπηση της ροής και το δεύτερο ανοίγει την πλήρη αναπαραγωγή.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">Ετάπ %1$d</string>
     <string name="live_sports_session_group_stage">Φάση ομίλων</string>
     <string name="live_epg_playlist_source_name">Οδηγός λίστας %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d αποτέλεσμα</item>
+        <item quantity="other">%d αποτελέσματα</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d κανάλι</item>
+        <item quantity="other">%d κανάλια</item>
+    </plurals>
 </resources>

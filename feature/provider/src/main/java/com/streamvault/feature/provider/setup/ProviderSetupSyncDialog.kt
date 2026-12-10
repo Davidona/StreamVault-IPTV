@@ -1,6 +1,7 @@
 package com.streamvault.feature.provider.setup
 
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.TvInitialFocus
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -78,7 +78,7 @@ fun SyncProgressDialog(
                     Text(
                         text = stringResource(R.string.setup_jellyfin_quick_connect_code, quickConnectCode),
                         style = MaterialTheme.typography.headlineMedium,
-                        color = OnBackground
+                        color = TextPrimary
                     )
                     Text(
                         text = message,
@@ -98,8 +98,8 @@ fun SyncProgressDialog(
             label = "syncFraction"
         )
         PremiumDialog(
-            title = androidx.compose.ui.res.stringResource(R.string.settings_syncing_title),
-            subtitle = androidx.compose.ui.res.stringResource(R.string.settings_syncing_subtitle),
+            title = stringResource(R.string.settings_syncing_title),
+            subtitle = stringResource(R.string.settings_syncing_subtitle),
             // Back cancels the running setup when it can be cancelled.
             onDismissRequest = { onCancel?.invoke() },
             widthFraction = 0.32f,
@@ -112,7 +112,7 @@ fun SyncProgressDialog(
                 ) {
                     CircularProgressIndicator(color = Primary)
                     StatusPill(
-                        label = androidx.compose.ui.res.stringResource(R.string.settings_syncing_btn),
+                        label = stringResource(R.string.settings_syncing_btn),
                         containerColor = PrimaryGlow
                     )
                     if (fraction != null) {
@@ -153,9 +153,7 @@ private fun SyncProgressCancelButton(onCancel: (() -> Unit)?) {
         onClick = onCancel,
         modifier = Modifier.focusRequester(focusRequester)
     )
-    LaunchedEffect(focusRequester) {
-        runCatching { focusRequester.requestFocus() }
-    }
+    TvInitialFocus(focusRequester)
 }
 
 // ??? ActionButton ?????????????????????????????????????????????????????????????

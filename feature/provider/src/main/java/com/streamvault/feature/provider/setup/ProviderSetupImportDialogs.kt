@@ -3,8 +3,6 @@ package com.streamvault.feature.provider.setup
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.runtime.Composable
@@ -47,17 +45,17 @@ internal fun ImportOptionsButton(
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier
-            .height(if (compact) 38.dp else 44.dp)
+            .height(44.dp)
             .onFocusEvent { isFocused = it.hasFocus }
             .semantics { contentDescription = text },
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Surface.copy(alpha = 0.9f),
+            containerColor = com.streamvault.core.ui.design.BrowseColors.SurfaceAccent,
             focusedContainerColor = SurfaceHighlight
         ),
         border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, if (isFocused) PrimaryLight else SurfaceHighlight)),
-            focusedBorder = Border(BorderStroke(2.dp, FocusBorder))
+            border = Border.None,
+            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
         )
     ) {
         Row(
@@ -148,10 +146,9 @@ internal fun DriveBackupSnapshotChoiceDialog(
         heightFraction = 0.82f,
         bodyHeightFraction = 0.64f,
         content = {
+            // PremiumDialog already scrolls its body (with the edge fade), so the column needs no scroll of its own.
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 snapshots.forEach { snapshot ->
@@ -216,7 +213,6 @@ internal fun FileSelectorCard(
     onClick: () -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val borderColor = if (isFocused) Primary else SurfaceHighlight
     val bgColor     = if (isFocused) Surface  else SurfaceElevated
 
     TvSurface(
@@ -224,7 +220,8 @@ internal fun FileSelectorCard(
         modifier = Modifier.fillMaxWidth().height(80.dp).onFocusEvent { isFocused = it.hasFocus }.mouseClickable(onClick = onClick),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
         border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, borderColor)),
+            // Rule 14: no stroke at rest; the filled container tells the card apart.
+            border = Border.None,
             focusedBorder = Border(BorderStroke(2.dp, FocusBorder))
         ),
         colors = ClickableSurfaceDefaults.colors(containerColor = bgColor, focusedContainerColor = bgColor)
@@ -236,10 +233,10 @@ internal fun FileSelectorCard(
         ) {
             if (fileName != null) {
                 Text(text = fileName, style = MaterialTheme.typography.bodyLarge, color = OnBackground, textAlign = TextAlign.Center)
-                Text(text = fileSelectedHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = fileSelectedHint, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             } else {
                 Text(text = emptySelectionTitle, style = MaterialTheme.typography.bodyLarge, color = OnBackground)
-                Text(text = emptySelectionHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = emptySelectionHint, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         }
     }

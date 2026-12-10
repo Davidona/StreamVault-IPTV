@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingQuantity">
+  <string name="library_chip_all">הכול</string>
+  <string name="library_chip_favorites">מועדפים</string>
+  <string name="library_chip_resume">המשך</string>
+  <string name="library_chip_unwatched">לא נצפו</string>
+  <string name="library_chip_recent">לאחרונה</string>
+  <string name="library_chip_updated">עודכנו</string>
+  <string name="library_chip_top_rated">מדורגים מובילים</string>
+
+  <string name="library_chip_sort_library_order">סדר ספרייה</string>
+  <string name="library_chip_sort_title">א-ת</string>
+  <string name="library_chip_sort_newest">הכי חדש</string>
+  <string name="library_chip_sort_recently_updated">עודכנו לאחרונה</string>
+  <string name="library_chip_sort_updated_short">עודכנו</string>
+  <string name="library_chip_sort_rating">דירוג</string>
+  <string name="library_chip_sort_recent_activity">פעילות אחרונה</string>
+
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d פריט שמור</item>
+    <item quantity="two">%d פריטים שמורים</item>
+    <item quantity="other">%d פריטים שמורים</item>
+  </plurals>
+
+  <string name="series_detail_error_load_failed">טעינת פרטי הסדרה נכשלה</string>
+
+</resources>

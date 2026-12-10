@@ -15,7 +15,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -65,7 +65,7 @@ internal fun AutomaticSyncSettingsCard(
                 Text(
                     text = stringResource(R.string.settings_auto_sync_explanation),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                 )
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_auto_sync_enabled),
@@ -94,7 +94,7 @@ internal fun AutomaticSyncSettingsCard(
                             configuration.defaults.epgHours,
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 } else {

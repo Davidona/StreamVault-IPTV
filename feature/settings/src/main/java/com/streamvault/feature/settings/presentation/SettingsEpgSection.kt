@@ -39,7 +39,7 @@ import androidx.tv.material3.Text
 import androidx.compose.foundation.lazy.items
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -69,7 +69,7 @@ fun LazyListScope.epgSourcesSection(
         Text(
             text = stringResource(R.string.settings_epg_sources_description),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim,
+            color = TextSecondary,
             modifier = Modifier.padding(bottom = 16.dp)
         )
     }
@@ -109,7 +109,7 @@ fun LazyListScope.epgSourcesSection(
             Text(
                 text = stringResource(R.string.settings_epg_sources_empty),
                 style = MaterialTheme.typography.bodyMedium,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(vertical = 16.dp)
             )
         }
@@ -152,7 +152,7 @@ fun LazyListScope.epgSourcesSection(
             Text(
                 text = stringResource(R.string.settings_epg_assignments_description),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -206,7 +206,7 @@ fun LazyListScope.epgSourcesSection(
             Text(
                 text = stringResource(R.string.settings_epg_time_shift_description),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -251,7 +251,7 @@ private fun ProviderGuideAndLogoPolicyCard(
         Text(
             text = stringResource(R.string.settings_epg_provider_controls_description),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             GuideSourcePolicy.entries.forEach { policy ->
@@ -358,7 +358,7 @@ private fun EpgTimeShiftCard(
                 Text(
                     text = formatShiftLabel(shiftMinutes),
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (shiftMinutes == 0) OnSurfaceDim else Primary,
+                    color = if (shiftMinutes == 0) TextSecondary else Primary,
                     fontWeight = FontWeight.SemiBold
                 )
             }

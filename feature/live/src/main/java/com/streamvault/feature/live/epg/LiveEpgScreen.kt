@@ -5,6 +5,7 @@ import android.view.inputmethod.InputMethodManager
 import com.streamvault.domain.playback.ArchiveReplayMechanism
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.playback.isArchivePlayable
+import com.streamvault.feature.live.home.localizedName
 import com.streamvault.feature.live.presentation.epg.resolveLiveGuideFocus
 import com.streamvault.feature.live.presentation.epg.isLiveGuideChannelLocked
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryLocked
@@ -304,7 +305,7 @@ fun LiveEpgScreen(
     }
 
     uiState.pendingRecordingConflict?.let { conflict ->
-        androidx.compose.material3.AlertDialog(
+        com.streamvault.core.ui.components.dialogs.AppAlertDialog(
             onDismissRequest = { viewModel.dismissRecordingConflict() },
             title = {
                 androidx.compose.material3.Text(
@@ -428,7 +429,7 @@ fun LiveEpgScreen(
             density = uiState.selectedDensity,
             selectedCategoryName = uiState.categories
                 .firstOrNull { it.id == uiState.selectedCategoryId }
-                ?.name
+                ?.localizedName()
                 ?: stringResource(R.string.epg_filter_short),
             isRefreshing = uiState.isRefreshing,
             previewPlayerEngine = uiState.previewPlayerEngine,
@@ -538,8 +539,8 @@ fun LiveEpgScreen(
                 searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                 clearSearch = stringResource(R.string.epg_clear_search),
                 parentalControl = stringResource(R.string.settings_parental_control),
-                matchesCount = { count -> "$count matches" },
-                channelCount = { count -> if (count == 1) "1 channel" else "$count channels" },
+                matchesCount = { count -> context.resources.getQuantityString(R.plurals.epg_picker_matches_count, count, count) },
+                channelCount = { count -> context.resources.getQuantityString(R.plurals.epg_picker_channels_count, count, count) },
                 jumpNow = stringResource(R.string.epg_jump_now)
             ),
             isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },

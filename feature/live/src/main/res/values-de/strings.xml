@@ -50,7 +50,6 @@
     <string name="home_locked_short">GESPERRT</string>
     <string name="home_reorder_channels">Kanäle neu anordnen</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d Slots</string>
-    <string name="live_preview_loading">Vorschau wird geladen…</string>
     <string name="live_preview_no_epg">Keine Fahrplaninformationen</string>
     <string name="live_preview_open_hint">Drücken Sie OK erneut, um diesen Kanal zu öffnen</string>
     <string name="live_preview_placeholder_subtitle">Im Pro-Modus zeigt der erste Klick eine Vorschau des Streams, der zweite öffnet die Vollwiedergabe.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Gruppenphase</string>
     <string name="live_epg_playlist_source_name">Playlist-Guide %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d Treffer</item>
+        <item quantity="other">%d Treffer</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d Kanal</item>
+        <item quantity="other">%d Kanäle</item>
+    </plurals>
 </resources>

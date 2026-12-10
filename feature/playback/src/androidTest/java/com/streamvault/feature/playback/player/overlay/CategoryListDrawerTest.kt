@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player.overlay
 
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
@@ -17,8 +18,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.platform.app.InstrumentationRegistry
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.localization.allChannelsCategoryName
+import com.streamvault.core.ui.localization.favoritesCategoryName
 import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.VirtualCategoryIds
+import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.feature.playback.R
 import android.os.ParcelFileDescriptor
 import java.io.FileInputStream
@@ -71,9 +76,10 @@ class CategoryListDrawerTest(private val theme: String, private val language: St
         compose.onNodeWithText("dass").assertIsFocused().assertIsSelected()
         capture("entry")
         categories.forEachIndexed { index, category ->
-            compose.onNodeWithText(category.name).performScrollTo()
+            val label = shownName(category, context)
+            compose.onNodeWithText(label).performScrollTo()
                 .performSemanticsAction(SemanticsActions.RequestFocus)
-            compose.onNodeWithText(category.name).assertIsFocused()
+            compose.onNodeWithText(label).assertIsFocused()
             capture("focus_$index")
         }
         compose.onNodeWithText("dass").assertIsSelected()
@@ -90,6 +96,13 @@ class CategoryListDrawerTest(private val theme: String, private val language: St
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.waitForIdle()
         assertEquals(2, dismissed)
+    }
+
+    // The drawer shows localized names for the virtual categories (matched by id), so look them up the same way.
+    private fun shownName(category: Category, context: Context): String = when (category.id) {
+        VirtualCategoryIds.FAVORITES -> favoritesCategoryName(context.resources)
+        ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName(context.resources)
+        else -> category.name
     }
 
     private fun capture(state: String) {

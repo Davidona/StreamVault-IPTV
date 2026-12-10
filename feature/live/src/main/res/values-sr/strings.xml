@@ -24,7 +24,6 @@
     <string name="home_locked_short">ЗАКЉУЧАНО</string>
     <string name="home_reorder_channels">Преуреди канале</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d места</string>
-    <string name="live_preview_loading">Учитавање прегледа…</string>
     <string name="live_preview_no_epg">Нема информација о програму</string>
     <string name="live_preview_open_hint">Притисните OK поново да отворите овај канал</string>
     <string name="live_preview_placeholder_subtitle">У Pro режиму први клик приказује преглед тока, а други отвара пуну репродукцију.</string>
@@ -424,4 +423,14 @@
     <string name="live_sports_session_stage">%1$d. етапа</string>
     <string name="live_sports_session_group_stage">Групна фаза</string>
     <string name="live_epg_playlist_source_name">Водич плејлисте %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d поклапање</item>
+        <item quantity="few">%d поклапања</item>
+        <item quantity="other">%d поклапања</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канала</item>
+        <item quantity="other">%d канала</item>
+    </plurals>
 </resources>

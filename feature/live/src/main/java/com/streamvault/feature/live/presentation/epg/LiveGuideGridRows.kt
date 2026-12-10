@@ -2,7 +2,6 @@ package com.streamvault.feature.live.presentation.epg
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +46,7 @@ import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
+import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.core.ui.design.browse.TextPrimary
@@ -54,6 +54,7 @@ import com.streamvault.core.ui.design.browse.TextSecondary
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.playback.archivePlaybackCapability
+import com.streamvault.feature.live.presentation.components.LiveFocusedMarqueeText
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
 import java.time.Instant
@@ -173,22 +174,12 @@ fun LiveGuideGridRow(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    Text(
+                    LiveFocusedMarqueeText(
                         text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                        isFocused = isFocused,
                         style = MaterialTheme.typography.labelLarge,
                         color = if (isFocused) TextPrimary else OnSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = if (isFocused) {
-                            Modifier.basicMarquee(
-                                iterations = Int.MAX_VALUE,
-                                initialDelayMillis = 900,
-                                repeatDelayMillis = 1200,
-                                velocity = 24.dp
-                            )
-                        } else {
-                            Modifier
-                        }
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Text(
                         text = currentProgram?.title ?: labels.noSchedule,
@@ -198,30 +189,14 @@ fun LiveGuideGridRow(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (channelRailWidth < 150.dp && (isFavorite || hasUsableArchive)) {
+                // An icon, not a text pill: the pill took about 60 dp from the name and cut it to a dozen characters.
+                if (isFavorite || hasUsableArchive) {
                     Icon(
                         imageVector = if (hasUsableArchive) Icons.Default.History else Icons.Default.Star,
                         contentDescription = if (hasUsableArchive) labels.archiveBadge else labels.favoriteBadge,
                         tint = Primary,
                         modifier = Modifier.size(14.dp)
                     )
-                } else if (isFavorite || hasUsableArchive) {
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                color = Primary.copy(alpha = 0.16f),
-                                shape = androidx.compose.foundation.shape.CircleShape
-                            )
-                            .padding(horizontal = 5.dp, vertical = 1.dp)
-                    ) {
-                        Text(
-                            text = if (hasUsableArchive) labels.archiveBadge else labels.favoriteBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
             }
         }
@@ -249,23 +224,16 @@ fun LiveGuideGridRow(
                         .fillMaxHeight()
                 ) {
                     val markers = remember(windowStart, windowEnd, markerStepMs) {
-                        buildList {
-                            val firstMarker = liveGuideFirstMarker(windowStart, markerStepMs)
-                            var marker = firstMarker
-                            while (marker <= windowEnd) {
-                                add(marker)
-                                marker += markerStepMs
-                            }
-                        }
+                        liveGuideTimelineMarkers(windowStart, windowEnd, markerStepMs)
                     }
                     markers.forEach { marker ->
-                        val markerRatio = ((marker - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
+                        val markerRatio = (marker - windowStart).toFloat() / totalDuration.toFloat()
                         Box(
                             modifier = Modifier
                                 .padding(start = totalTimelineWidth * markerRatio)
                                 .width(1.dp)
                                 .fillMaxHeight()
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(AppColors.Divider)
                         )
                     }
                     if (programs.isEmpty()) {
@@ -403,7 +371,7 @@ fun LiveGuideProgramItem(
         shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
         border = ClickableSurfaceDefaults.border(
             border = Border(
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+                border = BorderStroke(1.dp, AppColors.Outline),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
             ),
             focusedBorder = Border(
