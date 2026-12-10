@@ -15,12 +15,15 @@ All notable product changes are recorded in this document.
 - New look for the Movies and Series pages and the movie and series detail pages: a large banner at the top, season tabs with the episodes in a row you scroll sideways, and soft fading edges while scrolling. On Android TV the detail pages no longer show an on-screen Back button (use the remote's Back) or the Copy link and Cast buttons, and episode cards on every device offer Play and Download only. Thanks @DefiniteCoding (#397).
 - New Search screen: results in a two-pane layout with All, Live TV, Movies and Series tabs that show how many results each has (shown as "120+" when there are more). Results can be sorted and filtered with new Sort and Filters panels. Thanks @DefiniteCoding (#399).
 - New look for Live TV, the Guide, Sports and Multiview, and for their dialogs and channel and category order editors. Live TV has a row of pills at the top for Favorites, Recent, Quick filters and the Guide (Favorites and Recent are no longer in the category list); the Quick filters pill opens a panel that also holds the hidden categories and hidden channels buttons. Thanks @DefiniteCoding (#402).
+- New look for the live and VOD player overlays, side sheets, Up Next and the resume prompt. Up Next now also appears in the last 10 seconds of an episode that has no end-credits chapter, so the countdown ends as the episode does; Left, Right and OK move between Play Now and Cancel. Thanks @DefiniteCoding (#403).
 - Large movie and series libraries (up to 256 MB, such as providers with 200,000+ movies) now download in one request instead of falling back to loading every category one by one, so syncing large providers finishes much sooner.
 - The provider TV guide now downloads as soon as live channels are saved, instead of waiting for movies and series to finish loading.
 - "Check connection" no longer reports a provider as Unavailable just because it answered slowly while a sync was running. During a sync it waits longer and shows Unknown if the provider still doesn't answer.
 - When a TV guide sync fails or only partly completes, the provider's details in Settings now show the reason (for example a timeout or a dropped connection). This now covers Stalker portal guides too.
 
 ### Fixed
+- Fixed the player's Resume button reading "CV" or "Curriculum" in German, Spanish, French, Hebrew and Portuguese. Thanks @DefiniteCoding (#403).
+- Fixed subtitle files from Jellyfin not showing when the provider picks the stream at playback time. Thanks @DefiniteCoding (#403).
 - Fixed links that open Settings with more than one option at once (for example a backup file together with the Trakt page) losing every option after the first. Thanks @DefiniteCoding (#390).
 - Fixed the full TV guide never downloading after you browsed the guide or watched channels on Xtream and Stalker providers. Programmes fetched on demand for the channels on screen marked the guide as freshly synced, so only a few hundred programmes showed up instead of the provider's full guide.
 - Fixed guide downloads that failed with a provider server error (HTTP 5xx) or a dropped connection not being retried during the sync.
