@@ -1,29 +1,39 @@
 package com.streamvault.core.ui.design
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor as TouchContentColor
+import androidx.compose.material3.MaterialTheme as TouchMaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.LocalContentColor as TvContentColor
-import androidx.compose.material3.LocalContentColor as TouchContentColor
-import androidx.compose.material3.MaterialTheme as TouchMaterialTheme
+import androidx.tv.material3.MaterialTheme
+import com.streamvault.core.ui.accessibility.LocalReducedEffects
 
 /** Browsing surfaces deliberately do not change the settings or VOD player palette. */
 internal fun AppPalette.forBrowsing(): AppPalette = copy(
@@ -46,8 +56,11 @@ fun contentOnColor(color: Color): Color = if (color.luminance() > 0.179f) Color.
 fun browsePrimaryButtonColors() = ButtonDefaults.colors(
     containerColor = BrowseColors.Brand,
     contentColor = BrowseColors.OnPrimary,
-    focusedContainerColor = BrowseColors.BrandStrong,
-    focusedContentColor = contentOnColor(BrowseColors.BrandStrong),
+    focusedContainerColor = BrowseColors.Brand,
+    focusedContentColor = BrowseColors.OnPrimary,
+    // Disabled keeps the secondary fill so the button stays visible instead of vanishing into the surface.
+    disabledContainerColor = BrowseColors.ControlContainer,
+    disabledContentColor = BrowseColors.TextTertiary,
 )
 
 /**
@@ -63,15 +76,19 @@ fun selectableSurfaceColors(selected: Boolean) = ClickableSurfaceDefaults.colors
     focusedContentColor = if (selected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary,
 )
 
-/** Secondary button: filled at rest with no stroke, brighter fill on focus (the ring carries the focus state). */
+/**
+ * Secondary button: the theme-tinted control fill with no stroke, the same fill inputs and chips rest on. It is the one
+ * secondary fill (rule 13); surfaceElevated is too close to the surface to read as a button, and surfaceAccent swings
+ * from 1.29:1 to 1.94:1 across themes. The focus ring and scale carry the focus state.
+ */
 @Composable
 fun secondaryButtonColors() = ButtonDefaults.colors(
     containerColor = BrowseColors.ControlContainer,
     contentColor = BrowseColors.TextPrimary,
-    focusedContainerColor = BrowseColors.SurfaceAccent,
+    focusedContainerColor = BrowseColors.ControlContainer,
     focusedContentColor = BrowseColors.TextPrimary,
     disabledContainerColor = BrowseColors.ControlContainer,
-    disabledContentColor = BrowseColors.TextDisabled,
+    disabledContentColor = BrowseColors.TextTertiary,
 )
 
 /** Secondary clickable surface: same look as [secondaryButtonColors] for Surface-based controls. */
@@ -79,7 +96,7 @@ fun secondaryButtonColors() = ButtonDefaults.colors(
 fun secondarySurfaceColors() = ClickableSurfaceDefaults.colors(
     containerColor = BrowseColors.ControlContainer,
     contentColor = BrowseColors.TextPrimary,
-    focusedContainerColor = BrowseColors.SurfaceAccent,
+    focusedContainerColor = BrowseColors.ControlContainer,
     focusedContentColor = BrowseColors.TextPrimary,
 )
 
@@ -142,6 +159,20 @@ object BrowseColors {
     val Outline get() = current.outline
     val HeroTop get() = current.heroTop
     val HeroBottom get() = current.heroBottom
+    val GlassBase get() = current.glassBase
+    val GlassBar get() = current.glassBar
+    val GlassPanel get() = current.glassPanel
+    val GlassOverVideo get() = current.glassOverVideo
+    val GlassStroke get() = current.glassStroke
+    val GlassHighlight get() = current.glassHighlight
+    val GlassSheen get() = current.glassSheen
+    val NavSelected get() = current.navSelected
+    val OnNavSelected get() = current.onNavSelected
+    val OnFocus get() = current.onFocus
+    val FocusOverVideo get() = current.focusOverVideo
+    val OnFocusOverVideo get() = current.onFocusOverVideo
+    val OnGlassOverVideo get() = current.onGlassOverVideo
+    val AccentSoft get() = current.accentSoft
 }
 
 object BrowseShapes {
@@ -157,6 +188,11 @@ object BrowseFocusSpec {
     val BorderWidth = 2.dp
     val CardBorderWidth = 2.dp
     val SelectableRingWidth = 3.dp
+    // Nav pills are small, so they scale further than cards to stay identifiable at TV distance (rule 15).
+    const val NavFocusedScale = 1.06f
+    val NavRingWidth = 2.dp
+    // The ring stands off the pill so the bar shows between them, matching the approved halo look without a glow.
+    val NavRingGap = 3.dp
 }
 
 val LocalBrowseVisuals = staticCompositionLocalOf { false }
@@ -179,11 +215,7 @@ fun BrowseVisualStyle(enabled: Boolean = true, content: @Composable () -> Unit) 
             xLarge = BrowseShapes.Hero,
         ) else originalShapes,
     ) {
-        MaterialTheme(typography = if (enabled) typography.copy(
-            displaySmall = typography.displaySmall.copy(letterSpacing = (-0.6).sp),
-            titleLarge = typography.titleLarge.copy(letterSpacing = (-0.3).sp),
-            titleMedium = typography.titleMedium.copy(letterSpacing = (-0.2).sp),
-        ) else typography, colorScheme = if (enabled) MaterialTheme.colorScheme.copy(
+        MaterialTheme(typography = typography, colorScheme = if (enabled) MaterialTheme.colorScheme.copy(
             onPrimary = palette.onPrimary,
             background = palette.canvas,
             surface = palette.surface,
@@ -222,7 +254,118 @@ fun Modifier.browseBackdrop(): Modifier = drawWithCache {
     onDrawBehind { drawRect(base); drawRect(ambient) }
 }
 
+/**
+ * The colour [browseBackdrop] has at a list's top and bottom edge, for `FocusSafeLazyColumn(fadeBackdropAt = ...)`.
+ * It lives beside the gradient so the edge fade follows a change to it. The brand glow is not matched: it is a few
+ * percent of brand over the corner, below what a 28dp strip shows.
+ */
+@Composable
+fun rememberBrowseFadeBackdrop(): (edgeY: Float) -> Color {
+    val top = BrowseColors.CanvasElevated
+    val bottom = BrowseColors.Canvas
+    return remember(top, bottom) { { edgeY -> if (edgeY <= 0f) top else bottom } }
+}
+
+/**
+ * Edge colours for a list that scrolls over a hero image (detail pages): the hero's own top tint where content slides
+ * under the top edge, the page canvas at the bottom, which is opaque below the hero. The tint is 80% opaque, so the
+ * artwork shows through a little at the very top, as it does through the hero gradient.
+ */
+@Composable
+fun rememberHeroPageFadeBackdrop(): (edgeY: Float) -> Color {
+    val top = BrowseColors.HeroTop
+    val bottom = BrowseColors.Canvas
+    return remember(top, bottom) { { edgeY -> if (edgeY <= 0f) top else bottom } }
+}
+
 fun Modifier.browsePanel(shape: RoundedCornerShape = BrowseShapes.Panel): Modifier =
     clip(shape)
         .background(Brush.verticalGradient(listOf(BrowseColors.SurfaceElevated, BrowseColors.Surface)))
         .border(1.dp, BrowseColors.Outline, shape)
+
+enum class GlassTier { Bar, Panel, OverVideo }
+
+/** What one glass surface draws, already resolved for the theme, tier and reduced-effects setting. */
+@Immutable
+internal data class GlassLayers(
+    val fill: Color,
+    val sheen: Color?,
+    val stroke: Color,
+    val highlight: Color,
+)
+
+// The dark tier looks the same in every theme, so its edge lines are fixed rather than taken from light palettes,
+// whose dark stroke and bright highlight are meant for light glass. Over video only (rule 2).
+private val OverVideoStroke = Color(0x1AFFFFFF)
+private val OverVideoHighlight = Color(0x29FFFFFF)
+
+private const val SHEEN_EXTENT = 0.4f
+private val GlassLineWidth = 1.dp
+
+internal fun glassLayersFor(palette: AppPalette, tier: GlassTier, reducedEffects: Boolean): GlassLayers {
+    val translucentFill = when (tier) {
+        // An opaque base is folded into the fill here, so the base costs no extra draw over the same pixels.
+        GlassTier.Bar -> palette.glassBar.compositeOver(palette.glassBase)
+        GlassTier.Panel -> palette.glassPanel.compositeOver(palette.glassBase)
+        GlassTier.OverVideo -> palette.glassOverVideo
+    }
+    val overVideo = tier == GlassTier.OverVideo
+    return GlassLayers(
+        fill = if (reducedEffects) translucentFill.copy(alpha = 1f) else translucentFill,
+        // Panel tier only. A sheen on the dark tier lets bright artwork push the selected pill under 3:1
+        // (GlassPaletteContrastTest). On the bar, which is on every screen, the sheen's gradient over the top 40%
+        // cost 4 to 5 ms of GPU p50 on the TV's Home top nav (36.3 ms without, 40.9 with, 37.7 before the redesign).
+        sheen = palette.glassSheen.takeUnless { reducedEffects || tier != GlassTier.Panel },
+        stroke = if (overVideo) OverVideoStroke else palette.glassStroke,
+        highlight = if (overVideo) OverVideoHighlight else palette.glassHighlight,
+    )
+}
+
+/**
+ * Layered glass in one draw pass behind the content: tier fill, a sheen over the top 40% (panel tier), a 1dp hairline and a 1dp
+ * solid highlight along the top edge. No blur, no graphicsLayer, no offscreen alpha (P3).
+ *
+ * The highlight is a plain 1dp rect, not a gradient stroke that follows the corners down the sides: that stroke cost 6 to 7 ms of GPU p50 on the
+ * TV's Home top nav (32.4 ms without it, 39.0 to 40.6 with it), the rect costs nothing measurable.
+ */
+@Composable
+fun Modifier.glassSurface(tier: GlassTier, shape: Shape): Modifier {
+    val reducedEffects = LocalReducedEffects.current
+    return drawWithCache {
+        val layers = glassLayersFor(BrowseColors.current, tier, reducedEffects)
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val lineWidth = GlassLineWidth.toPx()
+        // Strokes straddle their path, so inset the outline by half a line to keep the lines inside the bounds.
+        val lineOutline = shape.createOutline(
+            Size(size.width - lineWidth, size.height - lineWidth),
+            layoutDirection,
+            this,
+        )
+        val lineStroke = Stroke(width = lineWidth)
+        val sheenBottom = size.height * SHEEN_EXTENT
+        val sheenBrush = layers.sheen?.let {
+            Brush.verticalGradient(listOf(it, it.copy(alpha = 0f)), startY = 0f, endY = sheenBottom)
+        }
+        // The top edge is straight between the corner arcs, so the highlight spans that part only.
+        val cornerInset = ((outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f)
+            .coerceAtMost(size.width / 2f)
+        val highlightWidth = size.width - cornerInset * 2f
+        onDrawBehind {
+            drawOutline(outline, layers.fill)
+            if (sheenBrush != null) {
+                // Scissor to the sheen band so the transparent part of the gradient is never rasterised.
+                clipRect(bottom = sheenBottom) { drawOutline(outline, sheenBrush) }
+            }
+            translate(lineWidth / 2f, lineWidth / 2f) {
+                drawOutline(lineOutline, layers.stroke, style = lineStroke)
+            }
+            if (highlightWidth > 0f) {
+                drawRect(
+                    color = layers.highlight,
+                    topLeft = Offset(cornerInset, 0f),
+                    size = Size(highlightWidth, lineWidth),
+                )
+            }
+        }
+    }
+}

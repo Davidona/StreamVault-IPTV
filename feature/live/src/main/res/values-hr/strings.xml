@@ -24,7 +24,6 @@
     <string name="home_locked_short">ZAKLJUČANO</string>
     <string name="home_reorder_channels">Promijeni redoslijed kanala</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d mjesta</string>
-    <string name="live_preview_loading">Učitavanje pretpregleda…</string>
     <string name="live_preview_no_epg">Nema podataka o rasporedu</string>
     <string name="live_preview_open_hint">Pritisnite OK ponovno za otvaranje ovog kanala</string>
     <string name="live_preview_placeholder_subtitle">U Pro načinu rada prvi klik prikazuje pretpregled toka, a drugi otvara punu reprodukciju.</string>
@@ -424,4 +423,14 @@
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Grupna faza</string>
     <string name="live_epg_playlist_source_name">Vodič popisa %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d podudaranje</item>
+        <item quantity="few">%d podudaranja</item>
+        <item quantity="other">%d podudaranja</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="few">%d kanala</item>
+        <item quantity="other">%d kanala</item>
+    </plurals>
 </resources>

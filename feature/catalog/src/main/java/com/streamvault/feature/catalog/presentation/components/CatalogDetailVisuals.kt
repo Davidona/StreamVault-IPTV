@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
@@ -26,11 +27,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonDefaults
@@ -40,6 +45,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
@@ -123,7 +129,7 @@ fun DetailActionButton(
             secondaryButtonColors()
         },
         border = focusRingButtonBorder(detailControlShape),
-        scale = ButtonDefaults.scale(focusedScale = 1f),
+        scale = ButtonDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale),
         contentPadding = PaddingValues(
             horizontal = if (compact) 12.dp else 18.dp,
             vertical = if (compact) 8.dp else 11.dp
@@ -211,34 +217,36 @@ fun DetailFavoriteButton(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    TvIconButton(
-        onClick = onToggle,
-        modifier = modifier.size(48.dp),
-        scale = ButtonDefaults.scale(focusedScale = 1f),
-        shape = ButtonDefaults.shape(shape = CircleShape),
-        border = ButtonDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, AppColors.Focus),
-                shape = CircleShape
-            )
+    SecondaryCircleIconButton(
+        imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+        contentDescription = stringResource(
+            if (isFavorite) R.string.favorites_remove else R.string.favorites_add
         ),
-        colors = ButtonDefaults.colors(
-            containerColor = AppColors.ControlContainer,
-            contentColor = AppColors.TextPrimary,
-            focusedContainerColor = AppColors.SurfaceAccent,
-            focusedContentColor = AppColors.TextPrimary
-        )
-    ) {
-        Icon(
-            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            contentDescription = stringResource(
-                if (isFavorite) R.string.favorites_remove else R.string.favorites_add
-            )
-        )
-    }
+        onClick = onToggle,
+        modifier = modifier
+    )
 }
 
-/** Version picker entry: selected is the tonal container (never a second filled-brand button next to Play). */
+/**
+ * Leading check of a selected chip, so selection never relies on the fill alone. The chip's semantics announce the
+ * selection, so the icon has no description. Emitted into the chip's own Row, with the gap that follows it.
+ * [size] must not exceed the chip's label line height, or the selected chip grows taller than its neighbours.
+ */
+@Composable
+fun SelectedChipCheck(size: Dp = ButtonDefaults.IconSize) {
+    Icon(
+        imageVector = Icons.Default.Check,
+        contentDescription = null,
+        modifier = Modifier.size(size)
+    )
+    Spacer(modifier = Modifier.width(LocalAppSpacing.current.xs))
+}
+
+/**
+ * Version picker entry: selected is the tonal container plus a leading check (never a second filled-brand button next
+ * to Play). The pale selected fill cannot hold the 3:1 focus ring against itself, so a focused selected entry swaps to
+ * the focused tonal fill like its neighbours; the check keeps the selection visible without color.
+ */
 @Composable
 fun DetailVariantButton(
     label: String,
@@ -248,16 +256,20 @@ fun DetailVariantButton(
 ) {
     TvButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.semantics {
+            role = Role.RadioButton
+            this.selected = selected
+        },
         shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
         colors = ButtonDefaults.colors(
             containerColor = if (selected) AppColors.SelectedContainer else AppColors.ControlContainer,
             contentColor = if (selected) AppColors.OnSelectedContainer else AppColors.TextPrimary,
-            focusedContainerColor = if (selected) AppColors.SelectedContainer else AppColors.SurfaceAccent,
-            focusedContentColor = if (selected) AppColors.OnSelectedContainer else AppColors.TextPrimary
+            focusedContainerColor = AppColors.SurfaceAccent,
+            focusedContentColor = AppColors.TextPrimary
         ),
         border = focusRingButtonBorder(BrowseShapes.Control)
     ) {
+        if (selected) SelectedChipCheck()
         Text(
             text = label,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

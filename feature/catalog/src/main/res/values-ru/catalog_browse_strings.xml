@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Фильтры -->
+  <string name="library_chip_all">Все</string>
+  <string name="library_chip_favorites">Избранное</string>
+  <string name="library_chip_resume">Продолжить</string>
+  <string name="library_chip_unwatched">Не просмотрено</string>
+  <string name="library_chip_recent">Недавние</string>
+  <string name="library_chip_updated">Обновлённые</string>
+  <string name="library_chip_top_rated">Лучшие по рейтингу</string>
+
+  <!-- Сортировка -->
+  <string name="library_chip_sort_library_order">Порядок в библиотеке</string>
+  <string name="library_chip_sort_title">А-Я</string>
+  <string name="library_chip_sort_newest">Сначала новые</string>
+  <string name="library_chip_sort_recently_updated">Недавно обновлённые</string>
+  <string name="library_chip_sort_updated_short">Обновлённые</string>
+  <string name="library_chip_sort_rating">Рейтинг</string>
+  <string name="library_chip_sort_recent_activity">Последняя активность</string>
+
+  <!-- Счётчики под плитками и в сохранённых разделах -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d сохранённый элемент</item>
+    <item quantity="few">%d сохранённых элемента</item>
+    <item quantity="many">%d сохранённых элементов</item>
+    <item quantity="other">%d сохранённого элемента</item>
+  </plurals>
+
+  <!-- Сообщения о фильмах, сериалах и управлении группами -->
+  <string name="series_detail_error_load_failed">Не удалось загрузить сведения о сериале</string>
+
+  <!-- Сообщения и подписи сохранённой библиотеки -->
+</resources>

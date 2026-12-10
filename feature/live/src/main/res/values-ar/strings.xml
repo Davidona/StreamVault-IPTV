@@ -50,7 +50,6 @@
     <string name="home_locked_short">مقفل</string>
     <string name="home_reorder_channels">إعادة ترتيب القنوات</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d خانات</string>
-    <string name="live_preview_loading">جارٍ تحميل المعاينة…</string>
     <string name="live_preview_no_epg">لا توجد معلومات عن الجدول</string>
     <string name="live_preview_open_hint">اضغط «موافق» مرة أخرى لفتح هذه القناة</string>
     <string name="live_preview_placeholder_subtitle">في الوضع الاحترافي، النقرة الأولى تعرض معاينة البث، والنقرة الثانية تفتح التشغيل بكامل الشاشة.</string>
@@ -424,4 +423,20 @@
     <string name="live_sports_session_stage">المرحلة %1$d</string>
     <string name="live_sports_session_group_stage">دور المجموعات</string>
     <string name="live_epg_playlist_source_name">دليل قائمة التشغيل %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="zero">%d نتيجة</item>
+        <item quantity="one">%d نتيجة</item>
+        <item quantity="two">%d نتيجة</item>
+        <item quantity="few">%d نتائج</item>
+        <item quantity="many">%d نتيجة</item>
+        <item quantity="other">%d نتيجة</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="zero">%d قناة</item>
+        <item quantity="one">%d قناة</item>
+        <item quantity="two">%d قناة</item>
+        <item quantity="few">%d قنوات</item>
+        <item quantity="many">%d قناة</item>
+        <item quantity="other">%d قناة</item>
+    </plurals>
 </resources>

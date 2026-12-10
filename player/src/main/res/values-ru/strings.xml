@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Не удалось начать воспроизведение. Попробуйте другой поток.</string>
     <string name="player_track_closed_captions">Скрытые субтитры</string>
     <string name="player_track_closed_captions_numbered">Скрытые субтитры %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (внешние)</string>
     <string name="player_error_timeout">Время ожидания соединения истекло.</string>
     <string name="player_error_server_not_found">Сервер не найден. Проверьте подключение к сети.</string>
     <string name="player_error_connect_failed">Не удалось подключиться к серверу.</string>

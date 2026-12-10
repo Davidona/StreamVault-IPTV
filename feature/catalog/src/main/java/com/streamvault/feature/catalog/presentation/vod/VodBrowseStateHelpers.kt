@@ -6,6 +6,7 @@ import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.feature.catalog.R
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.catalog.presentation.components.labelRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -128,36 +129,22 @@ inline fun <State> setVodLibrarySortBy(
 }
 
 /**
- * Joins already-localized filter and sort labels into the compact summary shown on the
- * "Filter & Sort" action chip. Returns null when both labels are absent (defaults).
+ * Returns a compact summary label for the currently active filter and/or sort
+ * (e.g. "Favorites \u00B7 Rating"), or null when both are at their defaults.
+ * This is used to decorate the "Filter & Sort" action chip so the user can
+ * tell at a glance that a non-default browse mode is in effect.
+ *
+ * [label] resolves a string resource id so the summary follows the app language.
  */
-fun joinVodFilterSortDetail(filterLabel: String?, sortLabel: String?): String? =
-    listOfNotNull(filterLabel, sortLabel).joinToString(" · ").ifEmpty { null }
-
-@androidx.annotation.StringRes
-fun vodSortOptionLabelRes(sort: LibrarySortBy): Int = when (sort) {
-    LibrarySortBy.LIBRARY -> R.string.library_sort_option_library
-    LibrarySortBy.TITLE -> R.string.library_sort_option_title
-    LibrarySortBy.RELEASE -> R.string.library_sort_option_newest
-    LibrarySortBy.UPDATED -> R.string.library_sort_option_recently_updated
-    LibrarySortBy.RATING -> R.string.library_sort_option_rating
-    LibrarySortBy.WATCH_COUNT -> R.string.library_sort_option_recent_activity
-}
-
-@Composable
-fun vodActiveFilterSortDetail(filter: LibraryFilterType, sort: LibrarySortBy): String? {
-    val filterLabel = when (filter) {
-        LibraryFilterType.ALL -> null
-        LibraryFilterType.FAVORITES -> stringResource(R.string.library_filter_option_favorites)
-        LibraryFilterType.IN_PROGRESS -> stringResource(R.string.library_filter_option_resume)
-        LibraryFilterType.UNWATCHED -> stringResource(R.string.library_filter_option_unwatched)
-        LibraryFilterType.RECENTLY_UPDATED -> stringResource(R.string.library_filter_option_recent)
-        LibraryFilterType.TOP_RATED -> stringResource(R.string.library_filter_option_top_rated)
-    }
-    val sortLabel = when (sort) {
-        LibrarySortBy.LIBRARY -> null
-        LibrarySortBy.UPDATED -> stringResource(R.string.library_filter_option_updated)
-        else -> stringResource(vodSortOptionLabelRes(sort))
-    }
-    return joinVodFilterSortDetail(filterLabel, sortLabel)
+fun vodActiveFilterSortDetail(
+    filter: LibraryFilterType,
+    sort: LibrarySortBy,
+    recentAsUpdated: Boolean,
+    label: (Int) -> String
+): String? {
+    val filterLabel = filter.takeUnless { it == LibraryFilterType.ALL }
+        ?.let { label(it.labelRes(recentAsUpdated)) }
+    val sortLabel = sort.takeUnless { it == LibrarySortBy.LIBRARY }
+        ?.let { label(it.labelRes(short = true)) }
+    return listOfNotNull(filterLabel, sortLabel).joinToString(" \u00B7 ").ifEmpty { null }
 }

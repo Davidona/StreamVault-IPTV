@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filter chips -->
+  <string name="library_chip_all">Όλα</string>
+  <string name="library_chip_favorites">Αγαπημένα</string>
+  <string name="library_chip_resume">Συνέχεια</string>
+  <string name="library_chip_unwatched">Μη προβληθέντα</string>
+  <string name="library_chip_recent">Πρόσφατα</string>
+  <string name="library_chip_updated">Ενημερωμένα</string>
+  <string name="library_chip_top_rated">Κορυφαία αξιολόγηση</string>
+
+  <!-- Sort chips -->
+  <string name="library_chip_sort_library_order">Σειρά βιβλιοθήκης</string>
+  <string name="library_chip_sort_title">Α-Ω</string>
+  <string name="library_chip_sort_newest">Νεότερα</string>
+  <string name="library_chip_sort_recently_updated">Πρόσφατα ενημερωμένα</string>
+  <string name="library_chip_sort_updated_short">Ενημερωμένα</string>
+  <string name="library_chip_sort_rating">Βαθμολογία</string>
+  <string name="library_chip_sort_recent_activity">Πρόσφατη δραστηριότητα</string>
+
+  <!-- Counts under landing tiles and saved sections -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d αποθηκευμένο στοιχείο</item>
+    <item quantity="other">%d αποθηκευμένα στοιχεία</item>
+  </plurals>
+
+  <!-- Movies, series and group management messages -->
+  <string name="series_detail_error_load_failed">Αποτυχία φόρτωσης λεπτομερειών σειράς</string>
+
+  <!-- Saved library messages and labels -->
+</resources>

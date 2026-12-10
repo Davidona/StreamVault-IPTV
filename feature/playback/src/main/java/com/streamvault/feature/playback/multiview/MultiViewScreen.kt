@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.multiview
 
+import com.streamvault.feature.playback.ui.localizedName
 import com.streamvault.core.ui.layout.isPortraitLayout
 
 import com.streamvault.core.ui.design.BrowseShapes
@@ -16,7 +17,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -60,12 +61,14 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -84,6 +87,12 @@ import com.streamvault.core.ui.components.dialogs.PinEntryDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
+import com.streamvault.core.ui.components.dialogs.premiumDialogFieldBackdrops
+import com.streamvault.core.ui.components.inputFieldColors
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.player.PlayerRenderSurfaceType
 import com.streamvault.player.PlayerSurfaceResizeMode
@@ -496,6 +505,10 @@ private fun GridPlayerCell(
     )
 }
 
+// The grid is black whatever the theme (it frames video), so the ring is the over-video focus token: the plain focus
+// color is near-black in light themes and would vanish against the slots.
+internal val MultiViewSlotFill = Color(0xFF111111)
+
 @Composable
 private fun PlayerCell(
     slot: MultiViewSlot?,
@@ -506,6 +519,7 @@ private fun PlayerCell(
     onFocused: () -> Unit
 ) {
     val showBorder = isFocused && showSelectionBorder
+    val ring = AppColors.FocusOverVideo
 
     TvClickableSurface(
         onClick = onClick,
@@ -517,16 +531,19 @@ private fun PlayerCell(
             border = Border(
                 border = androidx.compose.foundation.BorderStroke(
                     width = if (showBorder) 4.dp else 0.dp,
-                    color = if (showBorder) Color.White else Color.Transparent
+                    color = if (showBorder) ring else Color.Transparent
                 )
             ),
-            focusedBorder = Border.None,
+            // The temporary selection border above fades out after a few seconds; real focus keeps its own ring.
+            focusedBorder = Border(
+                border = androidx.compose.foundation.BorderStroke(width = 4.dp, color = ring)
+            ),
             pressedBorder = Border.None
         ),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color(0xFF111111),
+            containerColor = MultiViewSlotFill,
             contentColor = Color.White,
-            focusedContainerColor = Color(0xFF111111)
+            focusedContainerColor = MultiViewSlotFill
         ),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(4.dp))
     ) {
@@ -807,22 +824,42 @@ private fun ReplaceSlotDialog(
         parentalControlLevel in 1..2 && (cat.isAdult || cat.isUserProtected)
 
     PremiumDialog(
-        title = if (selectedCategory == null) stringResource(R.string.multiview_replace_title) else selectedCategory.name,
+        title = if (selectedCategory == null) stringResource(R.string.multiview_replace_title) else selectedCategory.localizedName(),
         subtitle = if (selectedCategory == null) stringResource(R.string.multiview_replace_subtitle) else null,
         onDismissRequest = onDismiss,
         widthFraction = 0.62f,
         content = {
+            // Read inside the dialog content: out here it would be the parent window's manager and move focus
+            // among the slots behind the dialog.
+            val focusManager = LocalFocusManager.current
+            val palette = BrowseColors.current
+            var searchFocused by remember { mutableStateOf(false) }
+            val searchColors = remember(palette, searchFocused) {
+                inputFieldColors(palette, searchFocused, premiumDialogFieldBackdrops(palette))
+            }
             // Search bar
             BasicTextField(
                 value = searchQuery,
                 onValueChange = onSearchChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White.copy(alpha = 0.07f), BrowseShapes.Artwork)
+                    // Back only hides the keyboard on a TV and leaves the field consuming Up and Down, so the
+                    // results below were unreachable until Tab. Leave by direction; the text is already applied.
+                    .onPreviewKeyEvent { event ->
+                        if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+                        when (event.nativeKeyEvent.keyCode) {
+                            KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
+                            KeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
+                            else -> false
+                        }
+                    }
+                    .onFocusChanged { searchFocused = it.isFocused }
+                    .background(searchColors.container, BrowseShapes.Artwork)
+                    .then(if (searchFocused) Modifier.border(2.dp, FocusBorder, BrowseShapes.Artwork) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = searchColors.text),
                 singleLine = true,
-                cursorBrush = SolidColor(Primary),
+                cursorBrush = SolidColor(searchColors.cursor),
                 decorationBox = { innerTextField ->
                     Box {
                         if (searchQuery.isEmpty()) {
@@ -830,7 +867,7 @@ private fun ReplaceSlotDialog(
                                 text = stringResource(
                                     if (selectedCategory == null) R.string.multiview_search_categories_hint else R.string.multiview_search_channels_hint
                                 ),
-                                color = Color.White.copy(alpha = 0.38f),
+                                color = searchColors.placeholder,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -853,22 +890,22 @@ private fun ReplaceSlotDialog(
                 }
                 selectedCategory == null -> {
                     val filtered = if (catSearch.isBlank()) pickerState.categories
-                        else pickerState.categories.filter { it.name.contains(catSearch, ignoreCase = true) }
+                        else pickerState.categories.filter { it.localizedName().contains(catSearch, ignoreCase = true) }
                     if (filtered.isEmpty()) {
                         Text(
                             text = stringResource(R.string.multiview_no_categories),
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = palette.textSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             modifier = Modifier.height(320.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             items(filtered, key = { it.id }) { category ->
                                 val locked = isCategoryLocked(category)
                                 PremiumDialogActionButton(
-                                    label = if (locked) "\uD83D\uDD12 ${category.name}" else category.name,
+                                    label = if (locked) "\uD83D\uDD12 ${category.localizedName()}" else category.localizedName(),
                                     onClick = {
                                         if (locked) {
                                             pendingLockedCategory = category
@@ -888,11 +925,11 @@ private fun ReplaceSlotDialog(
                     if (filtered.isEmpty() && !pickerState.isLoading) {
                         Text(
                             text = stringResource(R.string.multiview_no_channels),
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = palette.textSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             modifier = Modifier.height(320.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {

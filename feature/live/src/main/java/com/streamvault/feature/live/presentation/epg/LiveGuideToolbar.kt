@@ -3,6 +3,7 @@ package com.streamvault.feature.live.presentation.epg
 import com.streamvault.core.ui.layout.isPortraitLayout
 
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.secondarySurfaceColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -28,8 +29,6 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.SurfaceElevated
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
 
 data class LiveGuideToolbarLabels(
     val jumpNow: String,
@@ -79,10 +78,7 @@ fun LiveGuideToolbarButton(
             if (it.isFocused && !focused) onFocused()
             focused = it.isFocused
         },
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = SurfaceElevated,
-            focusedContainerColor = SurfaceHighlight
-        ),
+        colors = secondarySurfaceColors(),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(

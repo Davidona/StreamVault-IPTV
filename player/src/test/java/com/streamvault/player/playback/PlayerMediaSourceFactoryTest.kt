@@ -1,5 +1,7 @@
 package com.streamvault.player.playback
 
+import androidx.media3.common.MimeTypes
+import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.ts.TsExtractor
 import androidx.media3.exoplayer.hls.HlsMediaSource
@@ -8,6 +10,7 @@ import androidx.media3.common.C
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.PlaybackBufferMode
 import com.streamvault.domain.model.PlaybackContentKind
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.DrmInfo
@@ -302,5 +305,35 @@ class PlayerMediaSourceFactoryTest {
             .getDeclaredField("compositeSequenceableLoaderFactory")
         field.isAccessible = true
         return requireNotNull(field.get(factory))
+    }
+
+    @Test
+    fun `sidecar subtitles are merged with the main source and absent ones leave it untouched`() {
+        val factory = PlayerMediaSourceFactory(dataSourceProvider())
+        val retryPolicy = PlayerRetryPolicy(
+            streamContext = PlaybackRetryContext(
+                resolvedStreamType = ResolvedStreamType.PROGRESSIVE,
+                timeoutProfile = PlayerTimeoutProfile.VOD
+            ),
+            playbackStarted = { false }
+        )
+        fun source(sidecars: List<SidecarSubtitle>) = factory.create(
+            streamInfo = StreamInfo(
+                url = "https://example.test/Videos/a/stream?static=true",
+                streamType = StreamType.PROGRESSIVE,
+                sidecarSubtitles = sidecars
+            ),
+            resolvedStreamType = ResolvedStreamType.PROGRESSIVE,
+            retryPolicy = retryPolicy
+        ).second
+
+        assertThat(source(emptyList())).isInstanceOf(ProgressiveMediaSource::class.java)
+        assertThat(
+            source(
+                listOf(
+                    SidecarSubtitle("https://example.test/Videos/a/s/Subtitles/3/Stream.srt", MimeTypes.APPLICATION_SUBRIP, "eng")
+                )
+            )
+        ).isInstanceOf(MergingMediaSource::class.java)
     }
 }

@@ -35,31 +35,14 @@
     <string name="home_delete_group_body">Är du säker på att du vill ta bort \'%1$s\'? Detta tar bort alla kanaler från den här gruppen.</string>
     <string name="home_delete_group_confirm">Ta bort</string>
     <string name="home_delete_group_cancel">Avbryt</string>
-    <string name="category_options_set_default">Ställ in som standardgrupp</string>
     <string name="category_options_rename">Byt namn på grupp</string>
-    <string name="category_options_unlock">Lås upp grupp</string>
-    <string name="category_options_lock">Lås grupp</string>
-    <string name="category_options_delete">Ta bort grupp</string>
     <string name="category_options_cancel">Avbryt</string>
-    <string name="category_options_reorder">Beställ om artiklar</string>
-    <string name="category_options_hide">Dölj kategori</string>
-    <string name="category_options_pin">Fäst kategori</string>
-    <string name="category_options_unpin">Lossa kategori</string>
-    <string name="add_group_manage_title">Hantera: %1$s</string>
-    <string name="add_group_close_cd">Stäng</string>
     <string name="add_group_name_hint">Gruppnamn</string>
     <string name="add_group_cancel">Avbryt</string>
-    <string name="add_group_create">Skapa</string>
     <string name="add_group_rename">Byt namn</string>
-    <string name="add_group_remove_favorites">Ta bort från Favoriter</string>
-    <string name="add_group_add_favorites">Lägg till i Favoriter</string>
     <string name="add_group_reorder_title">Ordna om</string>
     <string name="add_group_move_up">Flytta upp</string>
     <string name="add_group_move_down">Flytta ner</string>
-    <string name="add_group_custom_groups_title">Anpassade grupper</string>
-    <string name="add_group_remove_btn">Ta bort</string>
-    <string name="add_group_add_btn">Lägg till</string>
-    <string name="add_group_create_new_btn">Skapa ny grupp</string>
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Låst</string>
     <string name="playlist_no_provider">Ingen leverantör</string>
@@ -188,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">Uppspelning kan misslyckas eftersom leverantören inte har angett något återspelningsström-ID.</string>
     <string name="parental_group_title">Skyddade grupper</string>
     <string name="parental_group_search">Sök kategorier…</string>
-    <string name="multiview_add_to_split">Lägg till på delad skärm</string>
-    <string name="multiview_queued">I delad skärm</string>
     <string name="settings_privacy_subtitle">Hantera visningshistorik och inkognitoläge.</string>
     <string name="action_done">Klart</string>
     <string name="action_delete">Ta bort</string>
@@ -223,9 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Prova Auto Scan igen</string>
     <string name="tv_input_setup_retry_scan">Försök automatisk skanning igen</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV kan nu öppna dina StreamVault-kanaler.</string>
-    <string name="category_options_clear_recent">Rensa alla senaste</string>
-    <string name="category_options_hide_from_live_tv">Dölj från Live TV</string>
-    <string name="channel_options_remove_from_recent">Ta bort från senaste</string>
     <string name="player_diagnostics_policy_buffer">Bufferprofil</string>
     <string name="player_diagnostics_policy_guard">Policyvakt</string>
     <string name="player_diagnostics_policy_known_bad">Känd dålig policy</string>
@@ -240,17 +218,11 @@
     <string name="settings_backup_share_failed">Ingen app kunde ta emot säkerhetskopieringsfilen.</string>
     <string name="settings_catalog_count_pending">Väntar</string>
     <string name="settings_live_timeshift_backend_value">Automatisk</string>
-    <string name="nav_close_app">Stäng appen</string>
     <string name="nav_downloads">Nedladdningar</string>
     <string name="nav_vod">VOD</string>
-    <string name="hidden_categories_dialog_title">Dolda kategorier</string>
-    <string name="hidden_categories_dialog_subtitle">Välj de du vill återställa.</string>
-    <string name="hidden_categories_dialog_unhide_all">Visa alla</string>
-    <string name="hidden_categories_dialog_close">Stäng</string>
     <string name="dashboard_customize_home">Anpassa hem</string>
     <string name="dashboard_customize_home_subtitle">Välj vilka hyllor som visas här, lägg till fler rader och ordna om dem när som helst.</string>
     <string name="dashboard_customize_home_action">Anpassa</string>
-    <string name="channel_action_hide">Dölj denna kanal</string>
     <string name="hidden_channels_dialog_title">Dolda kanaler</string>
     <string name="hidden_channels_dialog_subtitle">Välj de du vill återställa.</string>
     <string name="hidden_channels_dialog_unhide_all">Visa alla</string>
@@ -270,10 +242,8 @@
     <string name="downloads_empty">Inga nedladdningar ännu</string>
     <string name="downloads_delete_confirm">Ta bort den här nedladdningen?</string>
     <string name="download_play_local">Spela</string>
-    <string name="m3u_organize_items">Organisera M3U-objekt</string>
     <string name="m3u_move_to_movies">Flytta till filmer</string>
     <string name="m3u_move_to_series">Flytta till serier</string>
-    <string name="m3u_move_back_to_live">Flytta tillbaka till Live-TV</string>
     <string name="m3u_series_name">Serienamn</string>
     <string name="m3u_episode_number">Avsnittsnummer</string>
     <string name="m3u_season_number">Säsongsnummer</string>
@@ -281,9 +251,6 @@
     <string name="m3u_classification_saved">M3U-klassificering sparad</string>
     <string name="m3u_category_rule_subtitle">Välj en standard för den här M3U-gruppen. Enskilda kanaler kan fortfarande åsidosättas.</string>
     <string name="m3u_keep_live">Behåll som Live-TV</string>
-    <string name="m3u_series_review_title">Organisera serier i %1$s</string>
-    <string name="m3u_series_review_subtitle">Granska de automatiska förslagen eller tilldela varje post en serie, säsong och ett avsnitt.</string>
-    <string name="m3u_episode_unresolved">Avsnittsnummer ej löst — det förblir flaggat för korrigering.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Återgå till Drive-säkerhetskopieringsåtgärderna.</string>
 
     <!-- M2: Google Drive backup sync -->
@@ -344,4 +311,5 @@
     <string name="tv_input_setup_choose_source_title">Välj en källa</string>
     <string name="tv_input_setup_source_current">Nuvarande</string>
     <string name="tv_input_setup_done">Klart</string>
+    <string name="exit_press_back_again">Tryck på tillbaka igen för att avsluta</string>
 </resources>

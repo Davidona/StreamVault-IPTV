@@ -1,11 +1,17 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -117,6 +122,9 @@ fun CategoryRailPanel(
     searchFocusRequester: FocusRequester = FocusRequester(),
     headerContent: (@Composable ColumnScope.() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(bottom = 16.dp),
+    listState: LazyListState = rememberLazyListState(),
+    // The active category: entering the rail lands on it, else on the last focused item (focus landing rule).
+    activeItem: ActiveRowTarget? = null,
     content: LazyListScope.() -> Unit
 ) {
     val spacing = LocalAppSpacing.current
@@ -129,6 +137,9 @@ fun CategoryRailPanel(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .enterOnActiveItem(activeItem)
+                // The route is a group property: without a group the search field above the list wins the entry.
+                .focusGroup()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
@@ -156,8 +167,9 @@ fun CategoryRailPanel(
                 headerContent()
             }
             Spacer(modifier = Modifier.height(spacing.sm))
-            LazyColumn(
+            FocusSafeLazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = listState,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 contentPadding = contentPadding,
                 content = content

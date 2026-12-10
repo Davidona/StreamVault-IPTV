@@ -50,7 +50,6 @@
     <string name="home_locked_short">BLOCAT</string>
     <string name="home_reorder_channels">Reordonați canalele</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d sloturi</string>
-    <string name="live_preview_loading">Se încarcă previzualizarea...</string>
     <string name="live_preview_no_epg">Fără informații despre program</string>
     <string name="live_preview_open_hint">Apăsați din nou OK pentru a deschide acest canal</string>
     <string name="live_preview_placeholder_subtitle">În modul Pro, primul clic previzualizează fluxul, iar al doilea deschide redarea completă.</string>
@@ -424,4 +423,14 @@
     <string name="live_sports_session_stage">Etapa %1$d</string>
     <string name="live_sports_session_group_stage">Faza grupelor</string>
     <string name="live_epg_playlist_source_name">Ghid din listă %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d rezultat</item>
+        <item quantity="few">%d rezultate</item>
+        <item quantity="other">%d de rezultate</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d canal</item>
+        <item quantity="few">%d canale</item>
+        <item quantity="other">%d de canale</item>
+    </plurals>
 </resources>

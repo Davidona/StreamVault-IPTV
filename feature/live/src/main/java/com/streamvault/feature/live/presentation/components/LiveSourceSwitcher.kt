@@ -3,7 +3,9 @@ package com.streamvault.feature.live.presentation.components
 import com.streamvault.core.ui.design.selectableFocusBorder
 import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.live.R
+import com.streamvault.core.ui.design.selectableSurfaceColors
 import com.streamvault.core.ui.design.secondarySurfaceColors
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +43,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
-import com.streamvault.core.ui.design.browse.Primary
+import com.streamvault.core.ui.design.browse.TextSecondary
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ActiveLiveSourceOption
@@ -134,21 +136,30 @@ private fun LiveSourceItem(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
+    val rowShape = RoundedCornerShape(4.dp)
+    // Selected rows use the tonal selected pair (rule 10: the label text already names the state). Secondary text
+    // follows the row fill: tertiary is only readable on the elevated panel, not on the selected or focused fills.
+    val primaryInk = if (isSelected) BrowseColors.OnSelectedContainer else OnBackground
+    val secondaryInk = when {
+        isSelected -> BrowseColors.OnSelectedContainer
+        isFocused -> TextSecondary
+        else -> OnSurfaceDim
+    }
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().focusRequester(requester).mouseClickable(focusRequester = requester, onClick = onClick).onFocusChanged { isFocused = it.isFocused },
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(4.dp)),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Primary.copy(alpha = 0.2f) else Color.Transparent,
-            focusedContainerColor = Primary.copy(alpha = 0.3f)
-        )
+        shape = ClickableSurfaceDefaults.shape(rowShape),
+        colors = selectableSurfaceColors(selected = isSelected),
+        // No focus scale: the panel clips a scaled row, which cuts the ring on the left and right.
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        border = selectableFocusBorder(rowShape)
     ) {
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = option.title, style = MaterialTheme.typography.bodyMedium, color = if (isFocused || isSelected) Primary else OnBackground)
-                option.subtitle?.takeIf { it.isNotBlank() }?.let { Text(text = it, style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim) }
+                Text(text = option.title, style = MaterialTheme.typography.bodyMedium, color = primaryInk)
+                option.subtitle?.takeIf { it.isNotBlank() }?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium, color = secondaryInk) }
             }
-            Text(text = when { isSelected -> selectedLabel; !option.isEnabled -> unavailableLabel; else -> "" }, style = MaterialTheme.typography.labelSmall, color = if (isSelected) Primary else OnSurfaceDim)
+            Text(text = when { isSelected -> selectedLabel; !option.isEnabled -> unavailableLabel; else -> "" }, style = MaterialTheme.typography.bodyMedium, color = secondaryInk)
         }
     }
 }

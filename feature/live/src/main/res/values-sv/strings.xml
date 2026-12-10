@@ -50,7 +50,6 @@
     <string name="home_locked_short">LÅST</string>
     <string name="home_reorder_channels">Ordna om kanaler</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d platser</string>
-    <string name="live_preview_loading">Laddar förhandsvisning…</string>
     <string name="live_preview_no_epg">Ingen schemainformation</string>
     <string name="live_preview_open_hint">Tryck OK igen för att öppna den här kanalen</string>
     <string name="live_preview_placeholder_subtitle">I Pro-läge visar första klicket förhandsvisningen av strömmen och andra klicket öppnar full uppspelning.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">Etapp %1$d</string>
     <string name="live_sports_session_group_stage">Gruppspel</string>
     <string name="live_epg_playlist_source_name">Spellistguide %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d träff</item>
+        <item quantity="other">%d träffar</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanaler</item>
+    </plurals>
 </resources>
