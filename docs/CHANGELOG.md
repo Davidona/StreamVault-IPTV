@@ -306,6 +306,7 @@ All notable product changes are recorded in this document.
 - Fixed a small memory leak when many per-item loads were cancelled at once (for example leaving a Stalker screen while categories were loading).
 - Opening a dialog or overlay whose initial focus target is not ready yet no longer crashes the app; this covers the TV Guide dialogs, player overlays, multiview, Settings panels, search fields and the startup retry screen.
 - Internal: the movie-variant quality score now matches whole tags only ("Wednesday" no longer counts as SD); it currently has no caller in the app.
+- Trakt: watch history now imports automatically, right after you connect Trakt and then every 12 hours while "History import and upload" is on, so watched movies and episodes get their checkmarks without pressing Sync Now. Only titles your provider gives a TMDb id can be matched (#398).
 
 ## [1.2.8] Quick-fix
 
