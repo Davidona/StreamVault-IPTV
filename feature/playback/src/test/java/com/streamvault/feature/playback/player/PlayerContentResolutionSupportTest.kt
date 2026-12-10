@@ -121,7 +121,9 @@ class PlayerContentResolutionSupportTest {
             channelRepository = mock<ChannelRepository>(),
             movieRepository = mock<MovieRepository>(),
             seriesRepository = seriesRepository,
-            playerPlaybackResolver = mock<PlayerPlaybackResolver>()
+            playerPlaybackResolver = mock<PlayerPlaybackResolver>(),
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
         )
 
         assertThat(result.streamInfo?.sidecarSubtitles).containsExactly(subtitle)
@@ -152,7 +154,9 @@ class PlayerContentResolutionSupportTest {
             channelRepository = mock<ChannelRepository>(),
             movieRepository = mock<MovieRepository>(),
             seriesRepository = mock<SeriesRepository>(),
-            playerPlaybackResolver = playerPlaybackResolver
+            playerPlaybackResolver = playerPlaybackResolver,
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
         )
 
         assertThat(result.streamInfo?.sidecarSubtitles).containsExactly(subtitle)
