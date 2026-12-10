@@ -331,7 +331,7 @@ class SearchViewModel @Inject constructor(
     val uiState: StateFlow<SearchUiState> = combine(searchResults, _selectedTab, _refinementsByTab) { state, tab, byTab ->
         fun refinementsFor(forTab: SearchTab) = byTab[forTab] ?: SearchRefinements()
         // No counts before a search finishes: zeros would read as "nothing found".
-        val counts = if (state.hasSearched && !state.isLoading && state.queryLength >= 2) {
+        val counts = if (state.hasSearched && !state.isLoading && state.isQuerySearchable) {
             SearchResultSet(state.channels, state.movies, state.series).tabCounts(::refinementsFor)
         } else {
             emptyMap()
@@ -705,7 +705,7 @@ fun SearchScreen(
     val resultsEndDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
     // A tab is a different page of the same search, so it opens at its top, title included, whatever the last tab was scrolled to.
     LaunchedEffect(selectedTab) { resultsListState.scrollToItem(0) }
-    val hasResults = uiState.hasActiveProvider && uiState.queryLength >= 2 && !uiState.isLoading && !uiState.isEmpty
+    val hasResults = uiState.hasActiveProvider && uiState.isQuerySearchable && !uiState.isLoading && !uiState.isEmpty
     var searchFieldFocused by remember { mutableStateOf(true) }
     var resultsFocused by remember { mutableStateOf(false) }
     var focusedResultRow by remember { mutableIntStateOf(0) }
@@ -743,7 +743,7 @@ fun SearchScreen(
     }
     val filteredEmpty = uiState.filteredEmpty
     // Filters stay reachable while they hide everything, otherwise the user could not undo them.
-    val showRefinementBar = uiState.hasActiveProvider && uiState.queryLength >= 2 && !uiState.isLoading &&
+    val showRefinementBar = uiState.hasActiveProvider && uiState.isQuerySearchable && !uiState.isLoading &&
         (hasResults || filteredEmpty)
 
     val refinements by viewModel.refinements.collectAsStateWithLifecycle()
@@ -958,7 +958,7 @@ fun SearchScreen(
                                 }
                             }
 
-                            uiState.queryLength < 2 -> {
+                            !uiState.isQuerySearchable -> {
                                 item {
                                     SearchMessageState(
                                         title = stringResource(R.string.search_type_to_search),
