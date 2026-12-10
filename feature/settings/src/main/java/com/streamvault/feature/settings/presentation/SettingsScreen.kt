@@ -110,7 +110,9 @@ public fun SettingsScreen(
     var searchRequestId by rememberSaveable { mutableLongStateOf(0L) }
     var categorySelectionId by rememberSaveable { mutableLongStateOf(0L) }
     var enterContentRequested by rememberSaveable { mutableStateOf(false) }
-    var railEntryFocusHandled by rememberSaveable { mutableStateOf(false) }
+    // Not saveable: coming back from a pushed screen (Add provider) must re-enter on the selected category,
+    // otherwise nothing is focused and the first focusable (the back arrow) wins.
+    var railEntryFocusHandled by remember { mutableStateOf(false) }
     var contentHasFocus by remember { mutableStateOf(false) }
     var currentSettingsPage by remember { mutableStateOf<SettingsPage?>(null) }
     var openOpenSubtitlesSignInPending by rememberSaveable {
