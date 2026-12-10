@@ -75,6 +75,7 @@ class FocusSafeLazyRowGuardTest {
             "LiveGuideGrid.kt" to 1, // TV Guide channel list inside the custom timeline (NOT FOCUSABLE grid chrome)
             "LiveGuideGridRows.kt" to 1, // Guide timeline rows
             "LiveGuideTimelineHeader.kt" to 1, // Guide time header
+            "LiveCompactGuideProgramDialog.kt" to 1, // programme description text, D-pad scrolled (NOT FOCUSABLE)
             "LiveGuideToolbar.kt" to 1, // portrait only (PHONE)
             "LiveReorderTopBar.kt" to 1, // three buttons (FITS)
             "MovieDetailScreen.kt" to 1, // FADED, keeps the comfort-zone bring-into-view spec
