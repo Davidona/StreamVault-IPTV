@@ -307,6 +307,7 @@ All notable product changes are recorded in this document.
 - Opening a dialog or overlay whose initial focus target is not ready yet no longer crashes the app; this covers the TV Guide dialogs, player overlays, multiview, Settings panels, search fields and the startup retry screen.
 - Internal: the movie-variant quality score now matches whole tags only ("Wednesday" no longer counts as SD); it currently has no caller in the app.
 - Trakt: watch history now imports automatically, right after you connect Trakt and then every 12 hours while "History import and upload" is on, so watched movies and episodes get their checkmarks without pressing Sync Now. Only titles your provider gives a TMDb id can be matched (#398).
+- Trakt: your custom Trakt lists now appear in the Movies and Series tabs next to the Watchlist, each showing the titles from your library that are on that list. When a Trakt Watchlist row is turned on for Home, Home also shows rows for your first 5 lists (#381).
 
 ## [1.2.8] Quick-fix
 

@@ -42,6 +42,8 @@ import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.trakt.TraktAccount
+import com.streamvault.domain.trakt.TraktCustomListRefreshResult
+import com.streamvault.domain.trakt.TraktCustomLists
 import com.streamvault.domain.trakt.TraktWatchlist
 import com.streamvault.domain.trakt.TraktWatchlistState
 import com.streamvault.domain.trakt.TraktWatchlistType
@@ -57,6 +59,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -89,7 +92,8 @@ class DashboardViewModel @Inject constructor(
     private val appUpdatePort: CatalogAppUpdatePort,
     private val recordingManager: RecordingManager,
     private val traktAccount: TraktAccount,
-    private val traktWatchlist: TraktWatchlist
+    private val traktWatchlist: TraktWatchlist,
+    private val traktCustomLists: TraktCustomLists
 ) : ViewModel() {
     private companion object {
         // Candidates loaded before the parental filter so protected favourites don't starve the shelf.
@@ -120,6 +124,17 @@ class DashboardViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch { traktWatchlist.refresh() }
+        viewModelScope.launch {
+            // Custom list shelves are only fetched while a Trakt shelf is enabled on Home.
+            combine(
+                traktAccount.state.map { state -> state.username.takeIf { state.connected } },
+                preferencesRepository.appHomeDashboardShelves.map(::traktListShelvesEnabled)
+            ) { username, enabled -> username.takeIf { enabled } }
+                .distinctUntilChanged()
+                .collectLatest { username ->
+                    if (username != null) refreshHomeTraktLists()
+                }
+        }
         viewModelScope.launch {
             recordingManager.observeRecordingItems().collect { items ->
                 _recordingChannelIds.value = items
@@ -181,6 +196,15 @@ class DashboardViewModel @Inject constructor(
                 .collect { state ->
                     _uiState.value = state
                 }
+        }
+    }
+
+    /** Loads the account's lists, then the items of the few lists Home shows. */
+    private suspend fun refreshHomeTraktLists() {
+        if (traktCustomLists.refreshLists() is TraktCustomListRefreshResult.Failure) return
+        traktCustomLists.state.value.lists.take(HOME_TRAKT_LIST_LIMIT).forEach { list ->
+            // A failed list leaves its shelf out; the remaining lists still load.
+            traktCustomLists.refreshItems(list.id)
         }
     }
 
@@ -371,6 +395,32 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
             }
+        val traktListShelves = combine(
+            traktAccount.state,
+            traktCustomLists.state,
+            preferencesRepository.parentalControlLevel
+        ) { account, lists, level -> Triple(account, lists, level) }
+            .flatMapLatest { (account, lists, level) ->
+                flow {
+                    emit(
+                        buildTraktListShelves(
+                            account = account,
+                            lists = lists,
+                            loadMovies = { ids ->
+                                movieRepository.getMoviesByTmdbIds(provider.id, ids)
+                                    .filter { !shouldHideVodFromHome(it, level) }
+                            },
+                            loadSeries = { ids ->
+                                seriesRepository.getSeriesByTmdbIds(provider.id, ids)
+                                    .filter { !shouldHideVodFromHome(it, level) }
+                            },
+                            movieLimit = MOVIE_SHELF_LIMIT,
+                            seriesLimit = SERIES_SHELF_LIMIT
+                        )
+                    )
+                }
+            }
+            .distinctUntilChanged()
         val baseContentShelves = combine(
             observeFavoriteChannels(liveProviderIds).onStart { emit(emptyList()) },
             observeRecentChannels(liveProviderIds).onStart { emit(emptyList()) },
@@ -426,6 +476,8 @@ class DashboardViewModel @Inject constructor(
                 traktWatchlistMovies = watchlistMovies,
                 traktWatchlistSeries = watchlistSeries
             )
+        }.combine(traktListShelves.onStart { emit(emptyList()) }) { shelves, listShelves ->
+            shelves.copy(traktListShelves = listShelves)
         }
 
         val baseSnapshot = combine(
@@ -474,6 +526,7 @@ class DashboardViewModel @Inject constructor(
                 favoriteSeries = snapshot.shelves.favoriteSeries,
                 traktWatchlistMovies = snapshot.shelves.traktWatchlistMovies,
                 traktWatchlistSeries = snapshot.shelves.traktWatchlistSeries,
+                traktListShelves = snapshot.shelves.traktListShelves,
                 recentMovies = snapshot.shelves.recentMovies,
                 recentSeries = snapshot.shelves.recentSeries,
                 topRatedMovies = snapshot.shelves.topRatedMovies,
@@ -1059,6 +1112,7 @@ private data class DashboardContentShelves(
     val favoriteSeries: List<Series> = emptyList(),
     val traktWatchlistMovies: List<Movie> = emptyList(),
     val traktWatchlistSeries: List<Series> = emptyList(),
+    val traktListShelves: List<DashboardTraktListShelf> = emptyList(),
     val recentMovies: List<Movie>,
     val recentSeries: List<Series>,
     val topRatedMovies: List<Movie> = emptyList(),
@@ -1093,6 +1147,7 @@ data class DashboardUiState(
     val favoriteSeries: List<Series> = emptyList(),
     val traktWatchlistMovies: List<Movie> = emptyList(),
     val traktWatchlistSeries: List<Series> = emptyList(),
+    val traktListShelves: List<DashboardTraktListShelf> = emptyList(),
     val recentMovies: List<Movie> = emptyList(),
     val recentSeries: List<Series> = emptyList(),
     val topRatedMovies: List<Movie> = emptyList(),

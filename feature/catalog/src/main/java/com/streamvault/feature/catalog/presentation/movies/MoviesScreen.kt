@@ -555,6 +555,7 @@ private fun MoviesVodContent(
         uiState.unlockedCategoryIds,
         uiState.traktWatchlistConnected,
         uiState.traktWatchlistCount,
+        uiState.traktListCategories,
         uiState.traktTrendingCount,
         uiState.traktPopularCount,
         uiState.showTraktTrendingMovies,
@@ -588,6 +589,16 @@ private fun MoviesVodContent(
                         name = traktWatchlistLabel,
                         count = uiState.traktWatchlistCount,
                         onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY) }
+                    )
+                )
+            }
+            uiState.traktListCategories.forEach { listCategory ->
+                add(
+                    VodCategoryOption(
+                        name = listCategory.name,
+                        count = listCategory.count,
+                        onClick = { onSelectCategory(listCategory.key) },
+                        key = listCategory.key.value
                     )
                 )
             }
@@ -727,6 +738,16 @@ private fun MoviesVodContent(
                                     key = VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY.value,
                                     label = traktWatchlistLabel,
                                     onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY) }
+                                )
+                            )
+                        }
+                        uiState.traktListCategories.forEach { listCategory ->
+                            add(
+                                VodActionChip(
+                                    key = listCategory.key.value,
+                                    label = listCategory.name,
+                                    detail = listCategory.count.takeIf { it > 0 }?.toString(),
+                                    onClick = { onSelectCategory(listCategory.key) }
                                 )
                             )
                         }
@@ -1131,7 +1152,7 @@ private fun MoviesVodContent(
                                     (uiState.selectedCategory == VodBrowseDefaults.TRAKT_TRENDING_MOVIES_CATEGORY && uiState.traktTrendingFailed) ||
                                     (uiState.selectedCategory == VodBrowseDefaults.TRAKT_POPULAR_MOVIES_CATEGORY && uiState.traktPopularFailed)
                                 ) R.string.trakt_discovery_load_failed else R.string.trakt_discovery_movies_no_matches
-                                else -> R.string.movies_no_found_subtitle
+                                else -> if (VodBrowseDefaults.traktListId(uiState.selectedCategory) != null) R.string.vod_classic_empty_category else R.string.movies_no_found_subtitle
                             }
                         )
                     )
@@ -1375,6 +1396,7 @@ private fun MoviesVodClassicContent(
             uiState.parentalControlLevel,
             uiState.traktWatchlistConnected,
             uiState.traktWatchlistCount,
+            uiState.traktListCategories,
             uiState.traktTrendingCount,
             uiState.traktPopularCount,
             uiState.showTraktTrendingMovies,
@@ -1411,6 +1433,17 @@ private fun MoviesVodClassicContent(
                             count = uiState.traktWatchlistCount,
                             isSelected = selectedKey == "trakt_watchlist",
                             onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY) }
+                        )
+                    )
+                }
+                uiState.traktListCategories.forEach { listCategory ->
+                    add(
+                        VodClassicCategoryOption(
+                            key = "category:${listCategory.key.value}",
+                            label = listCategory.name,
+                            count = listCategory.count,
+                            isSelected = selectedKey == "category:${listCategory.key.value}",
+                            onClick = { onSelectCategory(listCategory.key) }
                         )
                     )
                 }
