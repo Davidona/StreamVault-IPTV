@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -149,6 +149,8 @@ fun ChannelInfoOverlay(
         qualityOptionCount = qualityOptionCount,
         audioVideoSyncEnabled = audioVideoSyncEnabled,
         isCastConnected = isCastConnected,
+        pictureInPictureAvailable = !isTelevision,
+        castAvailable = !isTelevision,
         lastVisitedCategoryName = lastVisitedCategoryName,
         recordingStatus = currentRecordingStatus,
         canRestartProgram = canRestartProgram,
@@ -259,7 +261,6 @@ fun ChannelInfoOverlay(
                 onOpenVariants = onOpenVariants,
                 onOpenStreamFormats = onOpenStreamFormats,
                 onOpenAudioVideoSync = onOpenAudioVideoSync,
-                onEnterPictureInPicture = onEnterPictureInPicture,
                 onCast = onCast,
                 onStopCasting = onStopCasting
             )
@@ -479,11 +480,12 @@ fun ChannelInfoOverlay(
                 )
             }
 
-            LazyRow(
+            FocusSafeLazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                contentPadding = PaddingValues(end = 8.dp)
+                contentPadding = PaddingValues(end = 8.dp),
+                fadeWidth = 0.dp
             ) {
                 item {
                     QuickActionButton(
@@ -1117,9 +1119,10 @@ private fun ChannelInfoActionMenuTray(
                 color = Primary,
                 fontWeight = FontWeight.Bold
             )
-            LazyRow(
+            FocusSafeLazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                fadeWidth = 0.dp
             ) {
                 itemsIndexed(
                     items = actions,

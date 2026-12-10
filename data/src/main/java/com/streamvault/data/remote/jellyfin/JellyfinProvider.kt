@@ -9,6 +9,7 @@ import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderAvailabilityStatus
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.Result
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -31,9 +32,11 @@ class JellyfinProvider @Inject constructor(
     private val gson: Gson
 ) {
     private companion object {
+        private const val TAG = "JellyfinProvider"
         private const val MOVIE_CATEGORY_ID = 1L
         private const val SERIES_CATEGORY_ID = 2L
         private const val REQUEST_TIMEOUT_SECONDS = 60L
+        private const val SUBTITLE_LOOKUP_TIMEOUT_SECONDS = 4L
         private const val QUICK_CONNECT_TIMEOUT_MILLIS = 120_000L
         private const val QUICK_CONNECT_POLL_INTERVAL_MILLIS = 2_000L
         /** Kept deliberately small: catalog endpoints are explicitly paged. */
@@ -257,6 +260,66 @@ class JellyfinProvider @Inject constructor(
             if (e is CancellationException) throw e
             Result.error("Quick Connect authentication failed: ${e.message}", e)
         }
+    }
+
+    /**
+     * Subtitle files stored next to the video. They are not part of the container, so the player
+     * cannot discover them; Jellyfin serves each from its own URL. Fails open: a slow or failing
+     * lookup must never delay or block playback.
+     */
+    suspend fun fetchSidecarSubtitles(provider: Provider, itemId: String): List<SidecarSubtitle> = try {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val request = Request.Builder()
+                .url(buildUrl(provider.serverUrl, "/Items", mapOf(
+                    "Ids" to itemId,
+                    "Fields" to "MediaSources",
+                    "EnableImages" to "false",
+                    "EnableUserData" to "false"
+                )))
+                .header("Authorization", buildJellyfinAuthorizationHeader(provider.serverUrl, provider.username, provider.password))
+                .header("Accept", "application/json")
+                .get()
+                .build()
+            okHttpClient.newBuilder().callTimeout(SUBTITLE_LOOKUP_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
+                .newCall(request)
+                .useCancellableResponse { response ->
+                    if (!response.isSuccessful) {
+                        android.util.Log.w(TAG, "Sidecar subtitle lookup failed with HTTP ${response.code}")
+                        return@useCancellableResponse emptyList()
+                    }
+                    val body = response.body ?: return@useCancellableResponse emptyList()
+                    val reader = InputStreamReader(
+                        BoundedInputStream(body.byteStream(), MAX_PAGE_BYTES),
+                        body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
+                    )
+                    val lookup = reader.use { gson.fromJson(it, JellyfinSubtitleLookupDto::class.java) }
+                    val source = lookup?.items?.firstOrNull()?.mediaSources?.firstOrNull()
+                        ?: return@useCancellableResponse emptyList()
+                    source.mediaStreams.orEmpty().mapNotNull {
+                        it.toSidecarSubtitle(provider.serverUrl, itemId, source.id ?: itemId)
+                    }
+                }
+        }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        android.util.Log.w(TAG, "Sidecar subtitle lookup failed: ${e::class.java.simpleName}")
+        emptyList()
+    }
+
+    private fun JellyfinMediaStreamDto.toSidecarSubtitle(baseUrl: String, itemId: String, sourceId: String): SidecarSubtitle? {
+        if (type != "Subtitle" || isExternal != true || index == null) return null
+        val (format, mimeType) = when (codec?.lowercase()) {
+            "srt", "subrip" -> "srt" to "application/x-subrip"
+            "vtt", "webvtt" -> "vtt" to "text/vtt"
+            "ass", "ssa" -> "ass" to "text/x-ssa"
+            else -> return null
+        }
+        return SidecarSubtitle(
+            url = "${baseUrl.trimEnd('/')}/Videos/$itemId/$sourceId/Subtitles/$index/Stream.$format",
+            mimeType = mimeType,
+            language = language?.takeIf { it.isNotBlank() && it != "und" },
+            label = title?.takeIf { it.isNotBlank() }
+        )
     }
 
     private suspend fun fetchItemsPage(provider: Provider, path: String, startIndex: Int, query: Map<String, String>): JellyfinPage<JellyfinItemDto> {
@@ -561,6 +624,29 @@ private data class JellyfinItemDto(
 private data class JellyfinMediaSourceDto(
     @SerializedName("Id") val id: String? = null,
     @SerializedName("Container") val container: String? = null
+)
+
+// Separate from the catalog DTOs so a sync of thousands of items never parses stream lists.
+private data class JellyfinSubtitleLookupDto(
+    @SerializedName("Items") val items: List<JellyfinSubtitleLookupItemDto>? = null
+)
+
+private data class JellyfinSubtitleLookupItemDto(
+    @SerializedName("MediaSources") val mediaSources: List<JellyfinSubtitleLookupSourceDto>? = null
+)
+
+private data class JellyfinSubtitleLookupSourceDto(
+    @SerializedName("Id") val id: String? = null,
+    @SerializedName("MediaStreams") val mediaStreams: List<JellyfinMediaStreamDto>? = null
+)
+
+private data class JellyfinMediaStreamDto(
+    @SerializedName("Type") val type: String? = null,
+    @SerializedName("Index") val index: Int? = null,
+    @SerializedName("IsExternal") val isExternal: Boolean? = null,
+    @SerializedName("Codec") val codec: String? = null,
+    @SerializedName("Language") val language: String? = null,
+    @SerializedName("Title") val title: String? = null
 )
 
 private data class JellyfinAuthenticatedSession(val accessToken: String, val userId: String, val userName: String)

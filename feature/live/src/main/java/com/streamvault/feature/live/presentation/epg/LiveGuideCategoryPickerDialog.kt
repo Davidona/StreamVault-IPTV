@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.presentation.epg
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.feature.live.home.localizedName
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -140,7 +141,7 @@ fun LiveGuideCategoryPickerDialog(
                     }
                 )
 
-                LazyColumn(
+                FocusSafeLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -185,7 +186,7 @@ fun LiveGuideCategoryPickerDialog(
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        text = category.name,
+                                        text = category.localizedName(),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = if (isSelected) Primary else OnSurface
                                     )
@@ -237,6 +238,8 @@ private fun LiveGuideCategoryPickerModal(
     content: @Composable BoxScope.() -> Unit
 ) {
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,

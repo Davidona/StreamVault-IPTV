@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -118,86 +118,100 @@ fun LiveGuideOptionsOverlay(
             colors = SurfaceDefaults.colors(containerColor = com.streamvault.core.ui.theme.SurfaceElevated),
             shape = BrowseShapes.Panel
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = 18.dp),
+            FocusSafeLazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = labels.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = com.streamvault.core.ui.theme.OnSurface
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LiveGuideShortcutChip(
-                            label = labels.showAppNavigation,
-                            onClick = onShowAppNavigation
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = labels.title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = com.streamvault.core.ui.theme.OnSurface
                         )
-                        LiveGuideShortcutChip(
-                            label = labels.cancel,
-                            onClick = onDismiss
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LiveGuideShortcutChip(
+                                label = labels.showAppNavigation,
+                                onClick = onShowAppNavigation
+                            )
+                            LiveGuideShortcutChip(
+                                label = labels.cancel,
+                                onClick = onDismiss
+                            )
+                        }
                     }
                 }
-                LiveGuideTimeControlsRow(
-                    labels = controlLabels.time,
-                    onJumpToPreviousDay = onJumpToPreviousDay,
-                    onPageBackward = onPageBackward,
-                    onJumpBackwardHalfHour = onJumpBackwardHalfHour,
-                    onJumpBackward = onJumpBackward,
-                    onJumpToNow = onJumpToNow,
-                    onJumpForwardHalfHour = onJumpForwardHalfHour,
-                    onJumpForward = onJumpForward,
-                    onPageForward = onPageForward,
-                    onJumpToPrimeTime = onJumpToPrimeTime,
-                    onJumpToTomorrow = onJumpToTomorrow,
-                    onJumpToNextDay = onJumpToNextDay,
-                    firstChipFocusRequester = optionsFocusRequester
-                )
-                LiveGuideDayRow(
-                    selectedDayStart = selectedDayStart,
-                    labels = controlLabels.day,
-                    onDaySelected = onDaySelected
-                )
-                LiveGuideModeRow(
-                    selectedMode = selectedMode,
-                    labels = controlLabels.mode,
-                    onModeSelected = onModeSelected
-                )
-                LiveGuideDensityRow(
-                    selectedDensity = selectedDensity,
-                    labels = controlLabels.density,
-                    onDensitySelected = onDensitySelected
-                )
-                LiveGuideViewOptionsRow(
-                    showScheduledOnly = showScheduledOnly,
-                    labels = controlLabels.viewOptions,
-                    onToggleScheduledOnly = onToggleScheduledOnly
-                )
-                LiveGuideFavoritesRow(
-                    showFavoritesOnly = showFavoritesOnly,
-                    labels = controlLabels.favorites,
-                    onToggleFavoritesOnly = onToggleFavoritesOnly
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-                ) {
-                    LiveGuideShortcutChip(
-                        label = labels.refreshGuide,
-                        onClick = onRefresh
+                item {
+                    LiveGuideTimeControlsRow(
+                        labels = controlLabels.time,
+                        onJumpToPreviousDay = onJumpToPreviousDay,
+                        onPageBackward = onPageBackward,
+                        onJumpBackwardHalfHour = onJumpBackwardHalfHour,
+                        onJumpBackward = onJumpBackward,
+                        onJumpToNow = onJumpToNow,
+                        onJumpForwardHalfHour = onJumpForwardHalfHour,
+                        onJumpForward = onJumpForward,
+                        onPageForward = onPageForward,
+                        onJumpToPrimeTime = onJumpToPrimeTime,
+                        onJumpToTomorrow = onJumpToTomorrow,
+                        onJumpToNextDay = onJumpToNextDay,
+                        firstChipFocusRequester = optionsFocusRequester
                     )
+                }
+                item {
+                    LiveGuideDayRow(
+                        selectedDayStart = selectedDayStart,
+                        labels = controlLabels.day,
+                        onDaySelected = onDaySelected
+                    )
+                }
+                item {
+                    LiveGuideModeRow(
+                        selectedMode = selectedMode,
+                        labels = controlLabels.mode,
+                        onModeSelected = onModeSelected
+                    )
+                }
+                item {
+                    LiveGuideDensityRow(
+                        selectedDensity = selectedDensity,
+                        labels = controlLabels.density,
+                        onDensitySelected = onDensitySelected
+                    )
+                }
+                item {
+                    LiveGuideViewOptionsRow(
+                        showScheduledOnly = showScheduledOnly,
+                        labels = controlLabels.viewOptions,
+                        onToggleScheduledOnly = onToggleScheduledOnly
+                    )
+                }
+                item {
+                    LiveGuideFavoritesRow(
+                        showFavoritesOnly = showFavoritesOnly,
+                        labels = controlLabels.favorites,
+                        onToggleFavoritesOnly = onToggleFavoritesOnly
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                    ) {
+                        LiveGuideShortcutChip(
+                            label = labels.refreshGuide,
+                            onClick = onRefresh
+                        )
+                    }
                 }
             }
         }

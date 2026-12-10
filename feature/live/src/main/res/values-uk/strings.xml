@@ -50,7 +50,6 @@
     <string name="home_locked_short">ЗАБЛОКОВАНО</string>
     <string name="home_reorder_channels">Сортувати канали</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d слотів</string>
-    <string name="live_preview_loading">Завантаження попереднього перегляду…</string>
     <string name="live_preview_no_epg">Немає інформації про розклад</string>
     <string name="live_preview_open_hint">Натисніть OK ще раз, щоб відкрити цей канал</string>
     <string name="live_preview_placeholder_subtitle">У режимі Pro перше натискання показує попередній перегляд потоку, а друге відкриває повне відтворення.</string>
@@ -425,4 +424,16 @@
     <string name="live_sports_session_stage">Етап %1$d</string>
     <string name="live_sports_session_group_stage">Груповий етап</string>
     <string name="live_epg_playlist_source_name">Телегід плейлиста %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d збіг</item>
+        <item quantity="few">%d збіги</item>
+        <item quantity="many">%d збігів</item>
+        <item quantity="other">%d збігу</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канали</item>
+        <item quantity="many">%d каналів</item>
+        <item quantity="other">%d каналу</item>
+    </plurals>
 </resources>

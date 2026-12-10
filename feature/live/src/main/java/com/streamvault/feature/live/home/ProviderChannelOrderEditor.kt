@@ -2,10 +2,8 @@ package com.streamvault.feature.live.home
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
@@ -26,6 +24,8 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.dialogs.AppDialog
 import com.streamvault.core.ui.components.dialogs.PinDialog
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.browse.OnSurface
@@ -88,24 +88,35 @@ fun ProviderChannelOrderEditor(
                     true
                 } else false
             }.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                OrderEditorHeader(title = stringResource(R.string.label_reordering, state.category?.name ?: category.name),
+                OrderEditorHeader(title = stringResource(R.string.label_reordering, (state.category ?: category).localizedName()),
                     enabled = !state.saving, saveEnabled = state.draft != null && !state.loading,
                     onSave = { viewModel.save() }, onCancel = dismiss)
                 if (state.draft != null) {
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                        OrderEditorAction(stringResource(R.string.home_search_channels), enabled = !state.saving,
-                            onClick = { showTools = true })
-                        OrderEditorAction(stringResource(R.string.live_order_undo),
-                            enabled = !state.saving && (state.draft?.canUndo == true || state.canUndoReset), onClick = viewModel::undo)
-                        OrderEditorAction(stringResource(R.string.live_order_redo),
-                            enabled = !state.saving && (state.draft?.canRedo == true || state.canRedoReset), onClick = viewModel::redo)
-                        OrderEditorAction(stringResource(R.string.live_phone_start), enabled = !state.saving && !viewModel.hasChanges(),
-                            onClick = { showPhone = true })
-                        OrderEditorAction(liveChannelOrderModeLabel(state.mode), enabled = !state.saving,
-                            onClick = { showModes = true })
-                        if (state.hasManualOrder) OrderEditorAction(stringResource(R.string.live_order_reset_manual),
-                            enabled = !state.saving, onClick = { showResetConfirmation = true })
+                    FocusSafeLazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        item {
+                            OrderEditorAction(stringResource(R.string.home_search_channels), enabled = !state.saving,
+                                onClick = { showTools = true })
+                        }
+                        item {
+                            OrderEditorAction(stringResource(R.string.live_order_undo),
+                                enabled = !state.saving && (state.draft?.canUndo == true || state.canUndoReset), onClick = viewModel::undo)
+                        }
+                        item {
+                            OrderEditorAction(stringResource(R.string.live_order_redo),
+                                enabled = !state.saving && (state.draft?.canRedo == true || state.canRedoReset), onClick = viewModel::redo)
+                        }
+                        item {
+                            OrderEditorAction(stringResource(R.string.live_phone_start), enabled = !state.saving && !viewModel.hasChanges(),
+                                onClick = { showPhone = true })
+                        }
+                        item {
+                            OrderEditorAction(liveChannelOrderModeLabel(state.mode), enabled = !state.saving,
+                                onClick = { showModes = true })
+                        }
+                        if (state.hasManualOrder) item {
+                            OrderEditorAction(stringResource(R.string.live_order_reset_manual),
+                                enabled = !state.saving, onClick = { showResetConfirmation = true })
+                        }
                     }
                     Text(stringResource(R.string.live_reorder_subtitle),
                         modifier = Modifier.fillMaxWidth().background(AppColors.Surface, RoundedCornerShape(spacing.xs)).padding(spacing.xs),
@@ -140,21 +151,23 @@ fun ProviderChannelOrderEditor(
     }
     if (showModes && !state.saving) AppDialog(onDismissRequest = { showModes = false }) {
         Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
-            Column(Modifier.padding(24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.live_order_mode), color = OnSurface)
                 Text(stringResource(R.string.live_order_usage_help), color = com.streamvault.core.ui.design.browse.OnSurfaceDim)
                 val choices = listOf(LiveChannelOrderMode.USE_DEFAULT) + liveChannelPresetModes +
                     if (state.hasManualOrder) listOf(LiveChannelOrderMode.MANUAL) else emptyList()
-                choices.forEach { mode ->
-                    TvButton(onClick = { viewModel.selectMode(mode); showModes = false }, modifier = Modifier.fillMaxWidth()) {
-                        Text(liveChannelOrderModeLabel(mode))
-                        if (mode == LiveChannelOrderMode.USE_DEFAULT) {
-                            Spacer(Modifier.width(16.dp))
-                            Text(liveChannelOrderModeLabel(state.defaultMode))
+                FocusSafeLazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(choices) { mode ->
+                        TvButton(onClick = { viewModel.selectMode(mode); showModes = false }, modifier = Modifier.fillMaxWidth()) {
+                            Text(liveChannelOrderModeLabel(mode))
+                            if (mode == LiveChannelOrderMode.USE_DEFAULT) {
+                                Spacer(Modifier.width(16.dp))
+                                Text(liveChannelOrderModeLabel(state.defaultMode))
+                            }
                         }
                     }
+                    item { TvButton(onClick = { showModes = false }) { Text(stringResource(R.string.action_cancel)) } }
                 }
-                TvButton(onClick = { showModes = false }) { Text(stringResource(R.string.action_cancel)) }
             }
         }
     }

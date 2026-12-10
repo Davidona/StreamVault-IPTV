@@ -155,7 +155,7 @@
     <string name="player_recording_scheduled_badge">Planifié</string>
     <string name="player_resolution_auto_label">Automatique : %1$s</string>
     <string name="player_restart">Redémarrer</string>
-    <string name="player_resume">CV</string>
+    <string name="player_resume">Reprendre</string>
     <string name="player_resume_desc">Voulez-vous reprendre %1$s là où vous vous êtes arrêté ?</string>
     <string name="player_resume_start_over">Recommencer</string>
     <string name="player_resume_title">Reprendre la lecture</string>

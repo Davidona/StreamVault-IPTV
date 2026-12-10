@@ -72,6 +72,26 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
     if (readySideEffectsRequestVersion != prepareRequestVersion) {
         return
     }
+    if (shouldStartEndOfEpisodeAutoPlay(
+            positionMs = observation.positionMs,
+            durationMs = observation.durationMs,
+            alreadyTriggered = creditsAutoPlayTriggeredForSession,
+            hasNextEpisode = observation.nextEpisode != null,
+            autoPlayEnabled = observation.autoPlayEnabled,
+            contentType = currentContentType
+        )
+    ) {
+        val nextEpisode = observation.nextEpisode ?: return
+        creditsAutoPlayTriggeredForSession = true
+        playbackSessionScope()?.launch {
+            persistPlaybackCompletion()
+        }
+        startAutoPlayCountdown(
+            episode = nextEpisode,
+            seconds = endOfEpisodeCountdownSeconds(observation.positionMs, observation.durationMs)
+        )
+        return
+    }
     val currentChapter = findCreditsChapter(
         chapters = observation.chapters,
         positionMs = observation.positionMs,
@@ -97,10 +117,13 @@ internal fun PlayerViewModel.handleCreditsChapterObservation(
     startAutoPlayCountdown(nextEpisode)
 }
 
-internal fun PlayerViewModel.startAutoPlayCountdown(episode: Episode) {
+internal fun PlayerViewModel.startAutoPlayCountdown(
+    episode: Episode,
+    seconds: Int = AUTO_PLAY_COUNTDOWN_SECONDS
+) {
     autoPlayCountdownJob?.cancel()
     autoPlayCountdownJob = playbackSessionScope()?.launch {
-        for (remaining in AUTO_PLAY_COUNTDOWN_SECONDS downTo 1) {
+        for (remaining in seconds downTo 1) {
             _autoPlayCountdown.value = AutoPlayCountdownUiState(
                 episode = episode,
                 secondsRemaining = remaining

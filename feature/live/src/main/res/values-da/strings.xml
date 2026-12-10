@@ -50,7 +50,6 @@
     <string name="home_locked_short">LÅST</string>
     <string name="home_reorder_channels">Omarranger kanaler</string>
     <string name="label_slots_count_dynamic">%1$d/%2$d pladser</string>
-    <string name="live_preview_loading">Indlæser forhåndsvisning…</string>
     <string name="live_preview_no_epg">Ingen tidsplanoplysninger</string>
     <string name="live_preview_open_hint">Tryk på OK igen for at åbne denne kanal</string>
     <string name="live_preview_placeholder_subtitle">I Pro-tilstand viser første klik forhåndsvisning af streamen, og andet klik åbner fuld afspilning.</string>
@@ -424,4 +423,12 @@
     <string name="live_sports_session_stage">Etape %1$d</string>
     <string name="live_sports_session_group_stage">Gruppespil</string>
     <string name="live_epg_playlist_source_name">Playlistguide %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d resultat</item>
+        <item quantity="other">%d resultater</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanaler</item>
+    </plurals>
 </resources>

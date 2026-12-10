@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Filterchips -->
+  <string name="library_chip_all">Alle</string>
+  <string name="library_chip_favorites">Favoritter</string>
+  <string name="library_chip_resume">Genoptag</string>
+  <string name="library_chip_unwatched">Ikke set</string>
+  <string name="library_chip_recent">Seneste</string>
+  <string name="library_chip_updated">Opdateret</string>
+  <string name="library_chip_top_rated">Bedst bedømte</string>
+
+  <!-- Sorteringschips -->
+  <string name="library_chip_sort_library_order">Biblioteksorden</string>
+  <string name="library_chip_sort_title">A-Z</string>
+  <string name="library_chip_sort_newest">Nyeste</string>
+  <string name="library_chip_sort_recently_updated">Nyligt opdateret</string>
+  <string name="library_chip_sort_updated_short">Opdateret</string>
+  <string name="library_chip_sort_rating">Bedømmelse</string>
+  <string name="library_chip_sort_recent_activity">Seneste aktivitet</string>
+
+  <!-- Antal under fliserne og i gemte sektioner -->
+  <plurals name="library_count_saved_items">
+    <item quantity="one">%d gemt element</item>
+    <item quantity="other">%d gemte elementer</item>
+  </plurals>
+
+  <!-- Meddelelser om film, serier og gruppestyring -->
+  <string name="series_detail_error_load_failed">Seriedetaljer kunne ikke indlæses</string>
+
+  <!-- Meddelelser og etiketter for det gemte bibliotek -->
+</resources>

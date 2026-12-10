@@ -3,6 +3,7 @@
     <string name="player_error_live_startup_timeout">Het afspelen kon niet starten. Probeer een andere stream.</string>
     <string name="player_track_closed_captions">Ondertiteling voor doven en slechthorenden</string>
     <string name="player_track_closed_captions_numbered">Ondertiteling voor doven en slechthorenden %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (extern)</string>
     <string name="player_error_timeout">Time-out van de verbinding.</string>
     <string name="player_error_server_not_found">Server niet gevonden. Controleer je netwerkverbinding.</string>
     <string name="player_error_connect_failed">Kan geen verbinding maken met de server.</string>

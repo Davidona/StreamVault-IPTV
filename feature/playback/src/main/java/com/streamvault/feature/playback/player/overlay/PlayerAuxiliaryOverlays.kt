@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player.overlay
 
+import com.streamvault.feature.playback.ui.localizedName
 import androidx.activity.compose.BackHandler
 import android.view.KeyEvent
 import androidx.compose.animation.AnimatedVisibility
@@ -11,7 +12,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -62,9 +62,10 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.playback.R
-import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.fadeToBackdropVertically
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.contentOnColor
@@ -88,7 +89,6 @@ import kotlinx.coroutines.launch
 import com.streamvault.core.ui.design.AppColors.Brand as Primary
 import com.streamvault.core.ui.design.AppColors.SurfaceElevated as SurfaceVariant
 import com.streamvault.core.ui.design.AppColors.TextSecondary as TextSecondary
-import com.streamvault.core.ui.design.AppColors.TextTertiary as OnSurfaceDim
 
 @Composable
 fun EpgOverlay(
@@ -160,224 +160,204 @@ fun EpgOverlay(
                     }
                 }
             }
-            .background(Color.Black.copy(alpha = 0.18f))
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .align(Alignment.CenterEnd)
-        ) {
-            val isTelevisionDevice = rememberIsTelevisionDevice()
-            val panelModifier = if (maxWidth < 700.dp) {
-                Modifier
-                    .fillMaxWidth(0.9f)
-                    .padding(24.dp)
-            } else if (!isTelevisionDevice && maxWidth < 1280.dp) {
-                Modifier
-                    .fillMaxWidth(0.54f)
-                    .padding(24.dp)
-            } else {
-                Modifier
-                    .width(520.dp)
-                    .padding(24.dp)
-            }
-
-            PlayerOverlayPanel(modifier = panelModifier) {
-                androidx.compose.foundation.lazy.LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    item {
-                        Text(
-                            text = stringResource(R.string.epg_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (currentChannel != null) {
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(R.string.channel_number_name_format, displayChannelNumber, currentChannel.name),
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                            val archiveCapability = currentChannel.archivePlaybackCapability()
-                            if (archiveCapability.canBuildReplayCandidate) {
-                                val catchUpLabel = archiveCapability.windowDays?.let { days ->
-                                    stringResource(R.string.epg_catchup_available, days)
-                                } ?: stringResource(R.string.epg_catchup_available_unknown)
-                                Spacer(Modifier.height(8.dp))
-                                if (onOpenArchiveBrowser != null) {
-                                    QuickActionButton(
-                                        icon = stringResource(R.string.player_catchup_badge),
-                                        label = catchUpLabel,
-                                        onClick = {
-                                            onOverlayInteracted()
-                                            onOpenArchiveBrowser()
-                                        },
-                                        onInteraction = onOverlayInteracted
-                                    )
-                                } else {
-                                    StatusPill(
-                                        label = catchUpLabel,
-                                        containerColor = AppColors.BrandMuted
-                                    )
-                                }
-                            }
-                        }
+        // Same opaque frame as the channel list, so the guide stays readable over bright video and needs no scrim.
+        PlayerBrowsePanel {
+            androidx.compose.foundation.lazy.LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth().weight(1f)
+                    .fadeToBackdropVertically(listState, MoreContentFadeHeight, rememberPlayerFadeBackdrop(AppColors.Canvas)),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    Text(
+                        text = stringResource(R.string.epg_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextSecondary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (currentChannel != null) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = stringResource(R.string.player_epg_overlay_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim
+                            text = stringResource(R.string.channel_number_name_format, displayChannelNumber, currentChannel.name),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = AppColors.TextPrimary,
+                            fontWeight = FontWeight.Bold
                         )
+                        val archiveCapability = currentChannel.archivePlaybackCapability()
+                        if (archiveCapability.canBuildReplayCandidate) {
+                            val catchUpLabel = archiveCapability.windowDays?.let { days ->
+                                stringResource(R.string.epg_catchup_available, days)
+                            } ?: stringResource(R.string.epg_catchup_available_unknown)
+                            Spacer(Modifier.height(8.dp))
+                            if (onOpenArchiveBrowser != null) {
+                                QuickActionButton(
+                                    icon = stringResource(R.string.player_catchup_badge),
+                                    label = catchUpLabel,
+                                    onClick = {
+                                        onOverlayInteracted()
+                                        onOpenArchiveBrowser()
+                                    },
+                                    onInteraction = onOverlayInteracted
+                                )
+                            } else {
+                                StatusPill(
+                                    label = catchUpLabel,
+                                    containerColor = AppColors.BrandMuted
+                                )
+                            }
+                        }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.player_epg_overlay_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                }
 
+                item {
+                    androidx.compose.material3.HorizontalDivider(color = SurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.epg_now_playing),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TextSecondary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    if (currentProgram != null) {
+                        Text(
+                            currentProgram.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = AppColors.TextPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stringResource(R.string.time_range_format, timeFormat.format(Date(currentProgram.startTime)), timeFormat.format(Date(currentProgram.endTime))),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = stringResource(R.string.label_duration_min, currentProgram.durationMinutes),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                            if (currentProgram.lang.isNotEmpty()) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = currentProgram.lang.uppercase(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        val now = System.currentTimeMillis()
+                        val start = currentProgram.startTime
+                        val end = currentProgram.endTime
+                        if (start in 1..<end) {
+                            val progress = (now - start).toFloat() / (end - start)
+                            val remainingMin = ((end - now) / 60000).toInt().coerceAtLeast(0)
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { progress.coerceIn(0f, 1f) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(4.dp),
+                                color = Primary,
+                                trackColor = AppColors.SurfaceEmphasis
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.player_minutes_remaining, remainingMin),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                        if (!currentProgram.description.isNullOrEmpty()) {
+                            val description = currentProgram.description.orEmpty()
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                description,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary,
+                                maxLines = 6,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else {
+                        Text(stringResource(R.string.epg_no_info), color = TextSecondary)
+                    }
+                }
+
+                if (upcomingPrograms.isNotEmpty()) {
                     item {
+                        Spacer(Modifier.height(8.dp))
                         androidx.compose.material3.HorizontalDivider(color = SurfaceVariant)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = stringResource(R.string.epg_now_playing),
+                            text = stringResource(R.string.epg_upcoming_schedule),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Primary,
+                            color = TextSecondary,
                             fontWeight = FontWeight.Bold
                         )
-                        Spacer(Modifier.height(8.dp))
-                        if (currentProgram != null) {
-                            Text(
-                                currentProgram.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = AppColors.TextPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = stringResource(R.string.time_range_format, timeFormat.format(Date(currentProgram.startTime)), timeFormat.format(Date(currentProgram.endTime))),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary
+                    }
+                    itemsIndexed(
+                        displayPrograms,
+                        key = { _, program -> playerProgramOverlayItemKey(program) },
+                        contentType = { _, _ -> "program" }
+                    ) { index, program ->
+                        val isNext = index == 0 && nextProgram != null
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (isNext) AppColors.SurfaceElevated else Color.Transparent
                                 )
-                                Spacer(Modifier.width(12.dp))
-                                Text(
-                                    text = stringResource(R.string.label_duration_min, currentProgram.durationMinutes),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = OnSurfaceDim
-                                )
-                                if (currentProgram.lang.isNotEmpty()) {
-                                    Spacer(Modifier.width(8.dp))
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                if (isNext) {
                                     Text(
-                                        text = currentProgram.lang.uppercase(),
+                                        text = stringResource(R.string.epg_up_next),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Primary.copy(alpha = 0.7f)
+                                        color = TextSecondary,
+                                        fontWeight = FontWeight.Bold
                                     )
+                                    Spacer(Modifier.height(4.dp))
                                 }
-                            }
-                            Spacer(Modifier.height(4.dp))
-                            val now = System.currentTimeMillis()
-                            val start = currentProgram.startTime
-                            val end = currentProgram.endTime
-                            if (start in 1..<end) {
-                                val progress = (now - start).toFloat() / (end - start)
-                                val remainingMin = ((end - now) / 60000).toInt().coerceAtLeast(0)
-                                androidx.compose.material3.LinearProgressIndicator(
-                                    progress = { progress.coerceIn(0f, 1f) },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(4.dp),
-                                    color = Primary,
-                                    trackColor = AppColors.SurfaceEmphasis
-                                )
-                                Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = stringResource(R.string.player_minutes_remaining, remainingMin),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = OnSurfaceDim
-                                )
-                            }
-                            if (!currentProgram.description.isNullOrEmpty()) {
-                                val description = currentProgram.description.orEmpty()
-                                Spacer(Modifier.height(12.dp))
-                                Text(
-                                    description,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    maxLines = 6,
+                                    text = program.title,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (isNext) AppColors.TextPrimary else TextSecondary,
+                                    fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                            }
-                        } else {
-                            Text(stringResource(R.string.epg_no_info), color = OnSurfaceDim)
-                        }
-                    }
-
-                    if (upcomingPrograms.isNotEmpty()) {
-                        item {
-                            Spacer(Modifier.height(8.dp))
-                            androidx.compose.material3.HorizontalDivider(color = SurfaceVariant)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(R.string.epg_upcoming_schedule),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Primary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        itemsIndexed(
-                            displayPrograms,
-                            key = { _, program -> playerProgramOverlayItemKey(program) },
-                            contentType = { _, _ -> "program" }
-                        ) { index, program ->
-                            val isNext = index == 0 && nextProgram != null
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(
-                                        if (isNext) Primary.copy(alpha = 0.08f) else Color.Transparent
-                                    )
-                            ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    if (isNext) {
-                                        Text(
-                                            text = stringResource(R.string.epg_up_next),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Primary,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Spacer(Modifier.height(4.dp))
-                                    }
+                                Spacer(Modifier.height(2.dp))
+                                Row {
                                     Text(
-                                        text = program.title,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = if (isNext) Color.White else Color.White.copy(alpha = 0.8f),
-                                        fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        text = stringResource(R.string.time_range_format, timeFormat.format(Date(program.startTime)), timeFormat.format(Date(program.endTime))),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextSecondary
                                     )
-                                    Spacer(Modifier.height(2.dp))
-                                    Row {
-                                        Text(
-                                            text = stringResource(R.string.time_range_format, timeFormat.format(Date(program.startTime)), timeFormat.format(Date(program.endTime))),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = TextSecondary
-                                        )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.label_duration_min, program.durationMinutes),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextSecondary
+                                    )
+                                    if (program.hasArchive) {
                                         Spacer(Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(R.string.label_duration_min, program.durationMinutes),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = OnSurfaceDim
+                                        StatusPill(
+                                            label = stringResource(R.string.player_archive_badge),
+                                            containerColor = AppColors.Warning,
+                                            contentColor = Color.Black
                                         )
-                                        if (program.hasArchive) {
-                                            Spacer(Modifier.width(8.dp))
-                                            StatusPill(
-                                                label = stringResource(R.string.player_archive_badge),
-                                                containerColor = AppColors.Warning,
-                                                contentColor = Color.Black
-                                            )
-                                        }
                                     }
                                 }
                             }

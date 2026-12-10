@@ -1,7 +1,38 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.shellHorizontalInset
+import com.streamvault.core.ui.design.LocalAppSpacing
+import androidx.compose.ui.unit.Dp
 import com.streamvault.core.ui.design.BrowseShapes
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.Series
+import com.streamvault.core.ui.design.LocalAppTypeTokens
+import com.streamvault.core.ui.design.browsePrimaryButtonColors
+import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.design.selectableSurfaceColors
+import com.streamvault.core.ui.design.secondarySurfaceColors
+import com.streamvault.core.ui.image.rememberCrossfadeImageModel
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -13,8 +44,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.widthIn
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.streamvault.core.ui.components.AppChipGroup
+import com.streamvault.core.ui.components.AppDropdownPill
+import com.streamvault.core.ui.components.AppFilterChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,13 +64,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
-import androidx.tv.material3.Border
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.tv.material3.Icon
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -39,13 +79,8 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.feature.catalog.presentation.components.ChipRowItem
 import com.streamvault.feature.catalog.presentation.components.ChipRowSection
-import com.streamvault.core.ui.design.BrowseColors.Brand as Primary
-import com.streamvault.core.ui.design.BrowseColors.Focus as FocusBorder
-import com.streamvault.core.ui.design.BrowseColors.SurfaceElevated as SurfaceElevated
-import com.streamvault.core.ui.design.BrowseColors.SurfaceEmphasis as SurfaceHighlight
 import com.streamvault.core.ui.design.BrowseColors.TextPrimary as TextPrimary
 import com.streamvault.core.ui.design.BrowseColors.TextTertiary as OnSurfaceDim
-import androidx.compose.foundation.BorderStroke
 import com.streamvault.feature.catalog.R
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.domain.util.SearchTextNormalizer
@@ -62,16 +97,17 @@ import com.streamvault.core.ui.components.shell.AppSectionHeader
 fun VodSectionHeader(
     title: String,
     onSeeAll: (() -> Unit)? = null,
-    seeAllLabel: String = stringResource(R.string.action_see_all)
+    seeAllLabel: String = stringResource(R.string.action_see_all),
+    // A header inside a grid that already pads its content passes 0.dp so it lines up with the cards.
+    horizontalInset: Dp = 20.dp
 ) {
     AppSectionHeader(
         title = title,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp),
+            .padding(start = horizontalInset, end = horizontalInset, top = 14.dp, bottom = 8.dp),
         actionLabel = onSeeAll?.let { seeAllLabel },
-        onActionClick = onSeeAll,
-        actionContentColor = AppColors.TextSecondary
+        onActionClick = onSeeAll
     )
 }
 
@@ -93,14 +129,192 @@ fun VodActionChipRow(
             )
         },
         selectedKey = selectedKey,
-        modifier = modifier.focusRestorer(),
+        modifier = modifier,
         contentPadding = PaddingValues(horizontal = 20.dp),
         chipHorizontalPadding = 14,
         supportingTextStyle = MaterialTheme.typography.labelSmall,
         supportingTextMaxLines = 1,
-        firstItemFocusRequester = firstActionFocusRequester
+        firstItemFocusRequester = firstActionFocusRequester,
+        // The hero is always above this row. No room below: the next row's header carries its own top padding.
+        verticalPadding = PaddingValues(top = HeroTrailingGap)
     )
 }
+
+private val CategoryPillMaxWidth = 280.dp
+
+/**
+ * Filter row of a VOD grid: the screen's own actions, a Sort group (single choice), the category pill and a pill that
+ * opens the full filter dialog. Sort values not offered in [sortOptions] stay reachable through the dialog, so no
+ * selected chip is shown for them. The grid already pads its content, so the first chip lines up with the first card
+ * and [FocusSafeLazyRow] supplies the room for the focus ring.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun VodFilterRow(
+    leadingActions: List<VodActionChip>,
+    sortLabel: String,
+    sortOptions: List<SelectionChip>,
+    selectedSortKey: String,
+    onSortSelected: (String) -> Unit,
+    categoryLabel: String,
+    categoryName: String,
+    onCategoryClick: () -> Unit,
+    moreLabel: String,
+    moreValue: String,
+    onMoreClick: () -> Unit,
+    trailingActions: List<VodActionChip>,
+    modifier: Modifier = Modifier,
+    firstActionFocusRequester: FocusRequester? = null,
+    // Horizontal padding the shell puts around the screen; the row grows into it so cards slide off the screen edge.
+    edgeGutter: Dp = LocalAppSpacing.current.shellHorizontalInset
+) {
+    val listState = rememberLazyListState()
+    val selectedSortFocus = remember { FocusRequester() }
+    val hasSelectedSort = sortOptions.any { it.key == selectedSortKey }
+    FocusSafeLazyRow(
+        state = listState,
+        // Entering the row lands on the selected sort chip (focus landing rule), else on the last focused control.
+        modifier = modifier
+            .fillMaxWidth()
+            .enterOnActiveItem(
+                ActiveRowTarget(selectedSortFocus, leadingActions.size, listState).takeIf { hasSelectedSort }
+            )
+            .suppressParentVerticalScroll(),
+        contentPadding = PaddingValues(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        edgeGutterStart = edgeGutter,
+        edgeGutterEnd = edgeGutter
+    ) {
+        itemsIndexed(leadingActions, key = { _, action -> action.key }) { index, action ->
+            AppFilterChip(
+                label = action.label,
+                selected = false,
+                onClick = action.onClick,
+                modifier = if (index == 0 && firstActionFocusRequester != null) {
+                    Modifier.focusRequester(firstActionFocusRequester)
+                } else {
+                    Modifier
+                }
+            )
+        }
+        item(key = "sort") {
+            AppChipGroup(
+                label = sortLabel,
+                activeChipFocusRequester = selectedSortFocus.takeIf { hasSelectedSort }
+            ) {
+                sortOptions.forEach { option ->
+                    val isSelected = option.key == selectedSortKey
+                    AppFilterChip(
+                        label = option.label,
+                        selected = isSelected,
+                        onClick = { onSortSelected(option.key) },
+                        modifier = if (isSelected) Modifier.focusRequester(selectedSortFocus) else Modifier
+                    )
+                }
+            }
+        }
+        item(key = "category") {
+            // Provider category names can be long; the pill ellipsizes instead of pushing the other controls away.
+            AppDropdownPill(
+                label = categoryLabel,
+                value = categoryName,
+                onClick = onCategoryClick,
+                modifier = Modifier.widthIn(max = CategoryPillMaxWidth)
+            )
+        }
+        item(key = "more") {
+            AppDropdownPill(label = moreLabel, value = moreValue, onClick = onMoreClick)
+        }
+        items(trailingActions, key = { it.key }) { action ->
+            AppFilterChip(label = action.label, selected = false, onClick = action.onClick)
+        }
+    }
+}
+
+/** What the hero shows for one title. [metadata] is already formatted for the locale. */
+data class VodHeroModel(
+    val title: String,
+    val kicker: String,
+    val metadata: List<String>,
+    val plot: String,
+    val posterUrl: String?,
+    val backdropUrl: String?
+)
+
+// Provider genre fields are comma or slash separated lists; the hero shows the first.
+internal fun firstGenre(genre: String?): String? =
+    genre?.split(',', '/')?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+
+private val YearPattern = Regex("""\d{4}""")
+
+internal fun releaseYear(releaseDate: String?): String? =
+    releaseDate?.let { YearPattern.find(it)?.value }
+
+internal fun heroMetadata(rating: Float, year: String?, genre: String?): List<String> = listOfNotNull(
+    formatVodRatingLabel(rating).takeIf { rating > 0f },
+    year?.takeIf { it.isNotBlank() },
+    firstGenre(genre)
+)
+
+// Sync stores "Category <id>" on a title when the provider list gave no category name, so the label is not a name.
+private val PlaceholderCategoryName = Regex("""Category \d+""")
+
+internal fun heroKicker(categoryName: String?): String =
+    categoryName.orEmpty().trim().takeUnless { PlaceholderCategoryName.matches(it) }.orEmpty()
+
+/** The kicker from the category the screen already names for its shelves, when it has one. */
+fun VodHeroModel.withCategoryName(name: String?): VodHeroModel =
+    if (name.isNullOrBlank()) this else copy(kicker = name)
+
+// Parental levels 1 and 2 lock adult or protected titles until their category is unlocked. Level 3 hides them from
+// the category list instead, so nothing reaches a title-level check.
+internal fun isVodTitleLocked(
+    isAdult: Boolean,
+    isUserProtected: Boolean,
+    categoryId: Long?,
+    parentalControlLevel: Int,
+    unlockedCategoryIds: Set<Long>
+): Boolean =
+    (isAdult || isUserProtected) &&
+        parentalControlLevel in 1..2 &&
+        (categoryId == null || kotlin.math.abs(categoryId) !in unlockedCategoryIds)
+
+// A locked title never reaches the hero: its backdrop and plot would show what the lock hides.
+internal fun <T : Any> firstUnlockedHeroTitle(rows: List<List<T>>, isLocked: (T) -> Boolean): T? =
+    rows.firstNotNullOfOrNull { row -> row.firstOrNull { !isLocked(it) } }
+
+// The shelf rows load a slim projection with no backdrop and no plot. The hero resolves the full row (and one provider
+// details call) for its single title, so the backdrop is optional and the poster is the fallback artwork.
+fun Movie.toVodHeroModel() = VodHeroModel(
+    title = name,
+    kicker = heroKicker(categoryName),
+    metadata = heroMetadata(rating, year ?: releaseYear(releaseDate), genre),
+    plot = plot.orEmpty().trim(),
+    posterUrl = posterUrl?.takeIf { it.isNotBlank() },
+    backdropUrl = backdropUrl?.takeIf { it.isNotBlank() }
+)
+
+fun Series.toVodHeroModel() = VodHeroModel(
+    title = name,
+    kicker = heroKicker(categoryName),
+    metadata = heroMetadata(rating, releaseYear(releaseDate), genre),
+    plot = plot.orEmpty().trim(),
+    posterUrl = posterUrl?.takeIf { it.isNotBlank() },
+    backdropUrl = backdropUrl?.takeIf { it.isNotBlank() }
+)
+
+/**
+ * [item] enriched by [resolve] (a local row lookup, possibly a provider call). Shows [item] at once and swaps in the
+ * resolved copy when it arrives; a new [item] cancels the pending resolve, which is what keeps fast browsing free of
+ * provider traffic.
+ */
+@Composable
+fun <T : Any> rememberHeroDetails(item: T?, resolve: suspend (T) -> T): T? =
+    produceState(initialValue = item, item) {
+        value = item
+        if (item != null) value = resolve(item)
+    }.value
 
 data class VodActionChip(
     val key: String,
@@ -173,9 +387,9 @@ fun VodCategoryPickerDialog(
                         else -> 420.dp
                     }
 
-                    LazyColumn(
+                    FocusSafeLazyColumn(
                         modifier = Modifier.height(listHeight),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
                     ) {
                         items(filteredCategories, key = { it.key }) { category ->
                             TvClickableSurface(
@@ -190,22 +404,15 @@ fun VodCategoryPickerDialog(
                                     }
                                 },
                                 shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
-                                colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = SurfaceElevated,
-                                    focusedContainerColor = SurfaceHighlight
-                                ),
-                                border = ClickableSurfaceDefaults.border(
-                                    focusedBorder = Border(
-                                        border = BorderStroke(2.dp, FocusBorder),
-                                        shape = BrowseShapes.Control
-                                    )
-                                ),
+                                colors = secondarySurfaceColors(),
+                                border = selectableFocusBorder(BrowseShapes.Control),
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                             ) {
+                                val spacing = LocalAppSpacing.current
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        .padding(horizontal = spacing.md, vertical = spacing.sm),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -218,19 +425,19 @@ fun VodCategoryPickerDialog(
                                         modifier = Modifier.weight(1f)
                                     )
                                     if (category.isLocked) {
-                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Spacer(modifier = Modifier.width(spacing.xs))
                                         Text(
                                             text = stringResource(R.string.home_locked_short),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Primary
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = AppColors.TextSecondary
                                         )
                                     }
                                     if (category.count > 0) {
-                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Spacer(modifier = Modifier.width(spacing.xs))
                                         Text(
                                             text = category.count.toString(),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = OnSurfaceDim
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = AppColors.TextSecondary
                                         )
                                     }
                                 }
@@ -262,18 +469,22 @@ fun VodBrowseOptionsDialog(
     onSortSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    // Explicit target so RTL lands on the selected chip, not whichever chip the layout puts first.
+    val initialFocus = remember { FocusRequester() }
     PremiumDialog(
         title = title,
         onDismissRequest = onDismiss,
         widthFraction = 0.6f,
         heightFraction = null,
-        bodyHeightFraction = 0.44f,
+        bodyHeightFraction = 0.6f,
+        initialBodyFocusRequester = initialFocus,
         content = {
             VodBrowseOptionsSection(
                 title = filterTitle,
                 chips = filterChips,
                 selectedKey = selectedFilterKey,
-                onChipSelected = onFilterSelected
+                onChipSelected = onFilterSelected,
+                initialFocusRequester = initialFocus
             )
             VodBrowseOptionsSection(
                 title = sortTitle,
@@ -296,8 +507,10 @@ private fun VodBrowseOptionsSection(
     title: String,
     chips: List<SelectionChip>,
     selectedKey: String,
-    onChipSelected: (String) -> Unit
+    onChipSelected: (String) -> Unit,
+    initialFocusRequester: FocusRequester? = null
 ) {
+    val focusKey = chips.firstOrNull { it.key == selectedKey }?.key ?: chips.firstOrNull()?.key
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -317,47 +530,59 @@ private fun VodBrowseOptionsSection(
                     label = chip.label,
                     supportingText = chip.supportingText,
                     selected = chip.key == selectedKey,
-                    onClick = { onChipSelected(chip.key) }
+                    onClick = { onChipSelected(chip.key) },
+                    modifier = if (initialFocusRequester != null && chip.key == focusKey) {
+                        Modifier.focusRequester(initialFocusRequester)
+                    } else {
+                        Modifier
+                    }
                 )
             }
         }
     }
 }
 
+private val OptionChipCheckSize = 18.dp
+
 @Composable
 private fun VodBrowseOptionChip(
     label: String,
     supportingText: String?,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = onClick,
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-            focusedContainerColor = if (selected) Primary.copy(alpha = 0.28f) else SurfaceHighlight,
-            contentColor = if (selected) Primary else TextPrimary,
-            focusedContentColor = TextPrimary
-        ),
+        modifier = modifier,
+        colors = if (selected) selectableSurfaceColors(selected = true) else secondarySurfaceColors(),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusBorder),
-                shape = BrowseShapes.Control
-            )
-        ),
+        border = selectableFocusBorder(BrowseShapes.Control),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (selected) {
+                    // The check backs up the tonal fill so selection never rests on color alone.
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(OptionChipCheckSize)
+                    )
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             supportingText?.takeIf { it.isNotBlank() }?.let { detail ->
                 Text(
                     text = detail,

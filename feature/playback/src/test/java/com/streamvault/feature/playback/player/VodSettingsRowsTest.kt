@@ -35,6 +35,13 @@ class VodSettingsRowsTest {
     }
 
     @Test
+    fun pictureInPictureAndCastAreLeftOutOnAndroidTv() {
+        val keys = buildVodSettingsRows(state(), isTelevisionDevice = true).map { it.key }
+
+        assertThat(keys).containsNoneOf("pip", "cast")
+    }
+
+    @Test
     fun rowsTheTitleCannotUseAreLeftOut() {
         val rows = buildVodSettingsRows(
             state(quality = false, external = false, avSync = false),

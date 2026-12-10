@@ -1,12 +1,12 @@
 package com.streamvault.feature.playback.player
 
 import android.view.KeyEvent
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Slider
@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -229,35 +230,55 @@ private fun ChapterSegmentedTrack(
     currentChapterStartFraction: Float?,
     isRtl: Boolean
 ) {
-    Canvas(
+    // The segment layout depends only on the size and the chapters, so it is built once per change; each frame
+    // only reads the playhead and paints, with no allocation.
+    Spacer(
         modifier = Modifier
             .fillMaxWidth()
             .height(CHAPTER_SEGMENT_CURRENT_THICKNESS)
-    ) {
-        val width = size.width
-        val centerY = size.height / 2f
-        val halfGap = CHAPTER_GAP.toPx() / 2f
-        val minWidth = CHAPTER_SEGMENT_MIN_WIDTH.toPx()
-        val cutXs = chapterCutFractions
-            .map { width * vodTimelinePhysicalFraction(it, isRtl) }
-            .sorted()
-        val playedX = width * vodTimelinePhysicalFraction(sliderState.value.coerceIn(0f, 1f), isRtl)
-        val currentStartX = currentChapterStartFraction
-            ?.let { width * vodTimelinePhysicalFraction(it, isRtl) }
-            ?: -1f
-        var segmentStart = 0f
-        // One extra pass at the end closes the last segment at the track's right edge.
-        for (i in 0..cutXs.size) {
-            val cutX = if (i < cutXs.size) cutXs[i] else width
-            val isLast = i == cutXs.size
-            if (!isLast && (cutX - segmentStart < minWidth || width - cutX < minWidth)) continue
-            val left = if (segmentStart == 0f) 0f else segmentStart + halfGap
-            val right = if (isLast) width else cutX - halfGap
-            val isCurrent = currentStartX >= segmentStart && currentStartX < cutX
-            drawChapterSegment(left, right, centerY, isCurrent, playedX, isRtl)
-            segmentStart = cutX
-        }
+            .drawWithCache {
+                val width = size.width
+                val centerY = size.height / 2f
+                val cutXs = chapterCutFractions
+                    .map { width * vodTimelinePhysicalFraction(it, isRtl) }
+                    .sorted()
+                val spans = chapterSegmentSpans(cutXs, width, CHAPTER_GAP.toPx() / 2f, CHAPTER_SEGMENT_MIN_WIDTH.toPx())
+                val currentStartX = currentChapterStartFraction
+                    ?.let { width * vodTimelinePhysicalFraction(it, isRtl) }
+                    ?: -1f
+                onDrawBehind {
+                    val playedX = width * vodTimelinePhysicalFraction(sliderState.value.coerceIn(0f, 1f), isRtl)
+                    for (i in spans.indices) {
+                        val span = spans[i]
+                        val isCurrent = currentStartX >= span.start && currentStartX < span.end
+                        drawChapterSegment(span.left, span.right, centerY, isCurrent, playedX, isRtl)
+                    }
+                }
+            }
+    )
+}
+
+/** One drawn chapter segment: [start] and [end] are the chapter cuts, [left] and [right] the painted bounds after the gaps. */
+internal data class ChapterSegmentSpan(val start: Float, val end: Float, val left: Float, val right: Float)
+
+/**
+ * Cuts the track at [cutXs] (sorted, in px) and merges a chapter into its neighbour when it is narrower than
+ * [minWidth] on screen, measured between cuts before the gaps are taken out.
+ */
+internal fun chapterSegmentSpans(cutXs: List<Float>, width: Float, halfGap: Float, minWidth: Float): List<ChapterSegmentSpan> {
+    val spans = mutableListOf<ChapterSegmentSpan>()
+    var segmentStart = 0f
+    // One extra pass at the end closes the last segment at the track's right edge.
+    for (i in 0..cutXs.size) {
+        val cutX = if (i < cutXs.size) cutXs[i] else width
+        val isLast = i == cutXs.size
+        if (!isLast && (cutX - segmentStart < minWidth || width - cutX < minWidth)) continue
+        val left = if (segmentStart == 0f) 0f else segmentStart + halfGap
+        val right = if (isLast) width else cutX - halfGap
+        spans += ChapterSegmentSpan(segmentStart, cutX, left, right)
+        segmentStart = cutX
     }
+    return spans
 }
 
 internal fun vodTimelinePhysicalFraction(fraction: Float, isRtl: Boolean): Float =

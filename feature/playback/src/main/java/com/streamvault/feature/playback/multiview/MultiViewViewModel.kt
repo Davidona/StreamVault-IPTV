@@ -125,7 +125,6 @@ class MultiViewViewModel @Inject constructor(
                     presets = presetList.mapIndexed { index, ids ->
                         MultiViewPresetUiModel(
                             index = index,
-                            label = context.getString(R.string.multiview_preset_label, index + 1),
                             isPopulated = ids.isNotEmpty(),
                             channelCount = ids.size
                         )
