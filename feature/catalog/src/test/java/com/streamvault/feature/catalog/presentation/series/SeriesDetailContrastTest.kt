@@ -67,13 +67,14 @@ class SeriesDetailContrastTest {
         }
     }
 
+    // No Series detail control keeps the selected fill when focused (the season chips that did were removed), and
+    // selectableFocusBorder draws outside the fill, so Focus/SelectedContainer is not a pair a ring sits on here.
     @Test
     fun focusRingMeetsThreeToOneOnEverySurfaceAControlSitsOn() {
         check(3f) { p ->
             listOf(
                 Triple("Focus/ControlContainer", p.focus, p.controlContainer),
                 Triple("Focus/SurfaceAccent", p.focus, p.surfaceAccent),
-                Triple("Focus/SelectedContainer", p.focus, p.selectedContainer),
                 Triple("Focus/SurfaceElevated", p.focus, p.surfaceElevated),
                 Triple("Focus/SurfaceEmphasis", p.focus, p.surfaceEmphasis),
                 Triple("Focus/Canvas", p.focus, p.canvas),

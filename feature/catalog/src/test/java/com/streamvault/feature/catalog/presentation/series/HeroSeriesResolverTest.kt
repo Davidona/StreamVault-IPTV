@@ -111,4 +111,18 @@ class HeroSeriesResolverTest {
 
         verify(repository, never()).getSeriesDetails(0L, 1L, null)
     }
+
+    @Test
+    fun aFailedProviderCallIsRetriedOnTheNextResolve() = runTest {
+        val local = series()
+        whenever(repository.getSeriesById(1L)).thenReturn(local)
+        whenever(repository.getSeriesDetails(7L, 1L, null)).thenReturn(Result.Error("offline"))
+        assertThat(resolver.resolve(series())).isEqualTo(local)
+
+        val enriched = series(plot = "Recovered")
+        whenever(repository.getSeriesDetails(7L, 1L, null)).thenReturn(Result.Success(enriched))
+
+        assertThat(resolver.resolve(series())).isEqualTo(enriched)
+        verify(repository, times(2)).getSeriesDetails(7L, 1L, null)
+    }
 }

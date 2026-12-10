@@ -65,6 +65,7 @@ class SettingsPreferenceSnapshotMapperTest {
         playerMediaSessionEnabled = true,
         playerBackButtonVisibility = PlayerBackButtonVisibility.ALWAYS,
         playerConfirmClosePlayback = false,
+        showCloseButton = false,
         playerFastRetryOnTransientFailures = false,
         playerAudioDecoderMode = DecoderMode.AUTO,
         playerVideoDecoderMode = DecoderMode.AUTO,

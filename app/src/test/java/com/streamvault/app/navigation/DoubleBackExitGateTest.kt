@@ -43,4 +43,33 @@ class DoubleBackExitGateTest {
         gate.onBack(nowMillis = 10_500L)
         assertThat(gate.onBack(nowMillis = 11_000L)).isFalse()
     }
+
+    @Test
+    fun exitPromptArmsOnAnyTopLevelRootRoute() {
+        listOf(
+            AppRoutePatterns.HOME,
+            AppRoutePatterns.LIVE_TV_DESTINATION,
+            AppRoutePatterns.SPORTS,
+            AppRoutePatterns.MOVIES,
+            AppRoutePatterns.SERIES,
+            AppRoutePatterns.VOD,
+            AppRoutePatterns.DOWNLOADS,
+            AppRoutePatterns.EPG_DESTINATION,
+            AppRoutePatterns.SETTINGS_DESTINATION,
+            AppRoutePatterns.SEARCH_DESTINATION,
+            AppRoutePatterns.PLUGINS
+        ).forEach { route ->
+            assertThat(shouldArmExitPrompt(route, hasPreviousEntry = false)).isTrue()
+        }
+    }
+
+    @Test
+    fun exitPromptDoesNotArmWithPreviousEntryOrOnNonTabRoutes() {
+        assertThat(shouldArmExitPrompt(AppRoutePatterns.HOME, hasPreviousEntry = true)).isFalse()
+        assertThat(shouldArmExitPrompt(AppRoutePatterns.WELCOME, hasPreviousEntry = false)).isFalse()
+        assertThat(shouldArmExitPrompt(AppRoutePatterns.PROVIDER_SETUP, hasPreviousEntry = false)).isFalse()
+        assertThat(shouldArmExitPrompt(AppRoutePatterns.PLAYER, hasPreviousEntry = false)).isFalse()
+        assertThat(shouldArmExitPrompt(AppRoutePatterns.MOVIE_DETAIL, hasPreviousEntry = false)).isFalse()
+        assertThat(shouldArmExitPrompt(null, hasPreviousEntry = false)).isFalse()
+    }
 }

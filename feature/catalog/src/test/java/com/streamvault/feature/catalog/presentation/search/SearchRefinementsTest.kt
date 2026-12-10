@@ -213,4 +213,15 @@ class SearchRefinementsTest {
 
         assertThat(set.filterOptions().decades).containsExactly(2020, 1990, OLDER_DECADE).inOrder()
     }
+
+    @Test
+    fun `the cap applies to the sorted and filtered list not to the input`() {
+        val movies = (1..10).map { movie(it.toLong(), "m$it", year = (2000 + it).toString(), rating = it.toFloat()) }
+        val refined = SearchResultSet(movies = movies).refined(
+            SearchRefinements(sort = SearchSort.RATING, filters = SearchFilters(minRating = 4)),
+            maxPerSection = 3
+        )
+
+        assertThat(refined.movies.map { it.id }).containsExactly(10L, 9L, 8L).inOrder()
+    }
 }

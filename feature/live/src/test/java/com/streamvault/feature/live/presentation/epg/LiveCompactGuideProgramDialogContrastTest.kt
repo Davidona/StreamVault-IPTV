@@ -89,7 +89,9 @@ class LiveCompactGuideProgramDialogContrastTest {
         checkGuide("picker textPrimary/surfaceElevated", 4.5f) { contrast(it.textPrimary, it.surfaceElevated) }
         checkGuide("picker textSecondary/surfaceElevated(count)", 4.5f) { contrast(it.textSecondary, it.surfaceElevated) }
         checkGuide("picker onSelectedContainer/selectedContainer", 4.5f) { contrast(it.onSelectedContainer, it.selectedContainer) }
-        checkGuide("picker focus/selectedContainer", 3f) { contrast(it.focus, it.selectedContainer) }
+        // The picker draws its ring outside the row (selectableFocusBorder), so it is gated on the dialog surface
+        // around the row; against the fill it only has to read apart, as in BrowsePaletteContrastTest.
+        checkGuide("picker focus/selectedContainer(outside ring)", 1.5f) { contrast(it.focus, it.selectedContainer) }
         checkGuide("picker focus/surfaceElevated", 3f) { contrast(it.focus, it.surfaceElevated) }
         checkGuide("picker selectedContainer/surface", 3f) { contrast(it.selectedContainer, it.surface) }
     }
@@ -108,7 +110,7 @@ class LiveCompactGuideProgramDialogContrastTest {
         checkGuide("cell textSecondary/surfaceAccent(focused time)", 4.5f) { contrast(it.textSecondary, it.surfaceAccent) }
         checkGuide("badge textPrimary/surfaceEmphasis", 4.5f) { contrast(it.textPrimary, it.surfaceEmphasis) }
         checkGuide("cell focus/surfaceElevated", 3f) { contrast(it.focus, it.surfaceElevated) }
-        checkGuide("cell focus/selectedContainer", 3f) { contrast(it.focus, it.selectedContainer) }
+        // A focused cell switches to surfaceAccent (current or not), so the ring never sits on selectedContainer.
         checkGuide("message textSecondary/canvas", 4.5f) { contrast(it.textSecondary, it.canvas) }
     }
 

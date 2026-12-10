@@ -111,4 +111,18 @@ class HeroMovieResolverTest {
 
         verify(repository, never()).getMovieDetails(0L, 1L, null)
     }
+
+    @Test
+    fun aFailedProviderCallIsRetriedOnTheNextResolve() = runTest {
+        val local = movie()
+        whenever(repository.getMovie(1L)).thenReturn(local)
+        whenever(repository.getMovieDetails(7L, 1L, null)).thenReturn(Result.Error("offline"))
+        assertThat(resolver.resolve(movie())).isEqualTo(local)
+
+        val enriched = movie(plot = "Recovered")
+        whenever(repository.getMovieDetails(7L, 1L, null)).thenReturn(Result.Success(enriched))
+
+        assertThat(resolver.resolve(movie())).isEqualTo(enriched)
+        verify(repository, times(2)).getMovieDetails(7L, 1L, null)
+    }
 }

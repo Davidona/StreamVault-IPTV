@@ -184,6 +184,21 @@ class CreditsChapterAutoplayPolicyTest {
     }
 
     @Test
+    fun `end of episode autoplay rearms only after a cancelled countdown is back before the trigger window`() {
+        fun rearm(positionMs: Long, triggered: Boolean = true, countdownActive: Boolean = false) =
+            shouldRearmEndOfEpisodeAutoPlay(positionMs, 600_000L, triggered, countdownActive)
+        assertThat(rearm(positionMs = 500_000L)).isTrue()
+        assertThat(rearm(positionMs = 589_999L)).isTrue()
+        // Still inside the window (cancelled but not rewound): stays disarmed.
+        assertThat(rearm(positionMs = 590_000L)).isFalse()
+        assertThat(rearm(positionMs = 595_000L)).isFalse()
+        // Countdown running, or never triggered: nothing to rearm.
+        assertThat(rearm(positionMs = 500_000L, countdownActive = true)).isFalse()
+        assertThat(rearm(positionMs = 500_000L, triggered = false)).isFalse()
+        assertThat(shouldRearmEndOfEpisodeAutoPlay(0L, 0L, true, false)).isFalse()
+    }
+
+    @Test
     fun `end of episode countdown rounds the remaining time up and caps at ten seconds`() {
         assertThat(endOfEpisodeCountdownSeconds(positionMs = 590_000L, durationMs = 600_000L)).isEqualTo(10)
         assertThat(endOfEpisodeCountdownSeconds(positionMs = 595_500L, durationMs = 600_000L)).isEqualTo(5)

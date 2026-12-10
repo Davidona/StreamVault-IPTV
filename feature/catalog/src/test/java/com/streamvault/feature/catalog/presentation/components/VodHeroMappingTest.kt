@@ -113,14 +113,21 @@ class VodHeroMappingTest {
     }
 
     @Test
-    fun `hero skips locked titles across rows and returns null when all are locked`() {
-        val locked = setOf("a", "b")
-        val isLocked: (String) -> Boolean = { it in locked }
+    fun `hero is the featured title only and never falls back`() {
+        val isLocked: (String) -> Boolean = { it == "a" }
 
-        assertThat(firstUnlockedHeroTitle(listOf(listOf("a", "c"), listOf("d")), isLocked)).isEqualTo("c")
-        assertThat(firstUnlockedHeroTitle(listOf(listOf("a"), listOf("b", "d")), isLocked)).isEqualTo("d")
-        assertThat(firstUnlockedHeroTitle(listOf(listOf("a"), listOf("b")), isLocked)).isNull()
-        assertThat(firstUnlockedHeroTitle(emptyList<List<String>>(), isLocked)).isNull()
+        assertThat(featuredHeroTitle("b", isLocked)).isEqualTo("b")
+        assertThat(featuredHeroTitle("a", isLocked)).isNull()
+        assertThat(featuredHeroTitle<String>(null, isLocked)).isNull()
+    }
+
+    @Test
+    fun `every featured mode has a label and series renames recently added`() {
+        com.streamvault.domain.model.VodFeaturedMode.entries.forEach {
+            assertThat(featuredModeLabelRes(it, series = false)).isNotEqualTo(0)
+        }
+        val rec = com.streamvault.domain.model.VodFeaturedMode.RECENTLY_ADDED
+        assertThat(featuredModeLabelRes(rec, series = true)).isNotEqualTo(featuredModeLabelRes(rec, series = false))
     }
 
     private fun lock(

@@ -290,6 +290,21 @@ class AppNavigationCoordinatorTest {
             .isEqualTo(AppDestination.Vod)
     }
 
+    @Test
+    fun topLevelNavigationPopsUpToRootInsteadOfWelcome() = runTest {
+        val coordinator = coordinator(ids = NavigationCommandIdSource { 11L })
+        runCurrent()
+
+        coordinator.requestTopLevelNavigation(AppDestination.Series)
+
+        val command = coordinator.pendingCommand.value?.command
+            as com.streamvault.core.navigation.NavigationCommand.Navigate
+        assertThat(command.options.popUpToRoot).isTrue()
+        assertThat(command.options.popUpTo).isNull()
+        assertThat(command.options.saveState).isTrue()
+        assertThat(command.options.restoreState).isTrue()
+    }
+
     private val coldStartHomeCommand = NavigationCommand.Navigate(
         AppDestination.Home,
         com.streamvault.core.navigation.NavigationOptions(

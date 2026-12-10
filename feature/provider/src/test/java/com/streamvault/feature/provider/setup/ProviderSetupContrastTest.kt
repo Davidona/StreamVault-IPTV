@@ -109,8 +109,9 @@ class ProviderSetupContrastTest {
                 "Canvas" to p.canvas,
                 "SurfaceElevated" to p.surfaceElevated,
                 "SurfaceAccent" to p.surfaceAccent,
-                "SelectedContainer" to p.selectedContainer,
             ).forEach { (name, bg) -> check(id, "Focus/$name (ring)", p.focus, bg, 3f) }
+            // Selected cards and tabs draw the ring outside the fill, so against the fill it only has to read apart.
+            check(id, "Focus/SelectedContainer (outside ring)", p.focus, p.selectedContainer, 1.5f)
         }
     }
 

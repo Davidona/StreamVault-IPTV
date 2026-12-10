@@ -83,7 +83,7 @@ class TvInputLogosTest {
     }
 
     private class FakeSink(val exported: List<String>? = null, val hang: Boolean = false) : TvLogoSink {
-        val calls = mutableListOf<String>()
+        val calls: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf<String>())
         var saves = 0
         var savedSizes = mutableListOf<Int>()
         override suspend fun exportLogo(url: String, channelRowId: Long): Boolean {

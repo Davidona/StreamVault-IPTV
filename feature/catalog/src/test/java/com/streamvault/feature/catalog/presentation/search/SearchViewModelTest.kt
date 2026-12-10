@@ -13,7 +13,9 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.SearchContent
 import com.streamvault.domain.usecase.SearchContentResult
@@ -54,6 +56,7 @@ class SearchViewModelTest {
     private val favoriteRepository: FavoriteRepository = mock()
     private val categoryRepository: CategoryRepository = mock()
     private val recordingManager: RecordingManager = mock()
+    private val epgRepository: EpgRepository = mock()
 
     private lateinit var viewModel: SearchViewModel
 
@@ -65,6 +68,7 @@ class SearchViewModelTest {
         whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getRecentSearchQueries(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
+        whenever(preferencesRepository.getRecentSearchQueriesInScopes(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
         whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(flowOf(emptySet()))
         whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(flowOf(SearchContentResult()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
@@ -78,7 +82,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
     }
 
@@ -127,10 +132,119 @@ class SearchViewModelTest {
         advanceUntilIdle()
 
         verify(preferencesRepository).clearRecentSearchQueries(
-            scope = eq(SearchHistoryScope.ALL),
+            scopes = eq(
+                listOf(
+                    SearchHistoryScope.ALL,
+                    SearchHistoryScope.LIVE,
+                    SearchHistoryScope.MOVIE,
+                    SearchHistoryScope.SERIES
+                )
+            ),
             providerId = eq(null)
         )
     }
+
+    @Test
+    fun `recent queries read every search scope`() = runTest {
+        whenever(
+            preferencesRepository.getRecentSearchQueriesInScopes(any(), anyOrNull(), any())
+        ).thenReturn(flowOf(listOf("news", "movies")))
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.recentQueries.collect { } }
+        advanceUntilIdle()
+
+        assertThat(viewModel.recentQueries.value).containsExactly("news", "movies").inOrder()
+        verify(preferencesRepository).getRecentSearchQueriesInScopes(
+            scopes = eq(
+                listOf(
+                    SearchHistoryScope.ALL,
+                    SearchHistoryScope.LIVE,
+                    SearchHistoryScope.MOVIE,
+                    SearchHistoryScope.SERIES
+                )
+            ),
+            providerId = anyOrNull(),
+            limit = eq(6)
+        )
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `search results carry the programme on air so the guide filter has data`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val now = System.currentTimeMillis()
+        val onAir = Program(channelId = "bbc", title = "Evening News", startTime = now - 60_000L, endTime = now + 600_000L)
+        val over = Program(channelId = "itv", title = "Old Show", startTime = now - 900_000L, endTime = now - 60_000L)
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(
+                        Channel(id = 1L, name = "BBC", streamUrl = "u", providerId = 5L, epgChannelId = "bbc"),
+                        Channel(id = 2L, name = "ITV", streamUrl = "u", providerId = 5L, epgChannelId = "itv"),
+                        Channel(id = 3L, name = "No guide", streamUrl = "u", providerId = 5L)
+                    )
+                )
+            )
+        )
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(5L), any(), any(), any()))
+            .thenReturn(mapOf("bbc" to listOf(onAir), "itv" to listOf(over)))
+        viewModel = newViewModel()
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("news")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.channels.map { it.currentProgram?.title })
+            .containsExactly("Evening News", null, null).inOrder()
+        assertThat(viewModel.unrefinedState.value.channels.any { it.currentProgram != null }).isTrue()
+        // One batched lookup for the whole result set.
+        verify(epgRepository).getResolvedProgramsForChannels(eq(5L), eq(listOf(1L, 2L, 3L)), any(), any())
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `an active sort or filter searches deeper and the refined list is cut back to the cap`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val movies = (1L..300L).map { Movie(id = it, name = "Movie $it", releaseDate = "${1900 + it}-01-01") }
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(SearchContentResult(movies = movies))
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("movie")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(MAX_SEARCH_RESULTS_PER_SECTION))
+
+        viewModel.onTabSelected(SearchTab.MOVIES)
+        viewModel.setSort(SearchSort.NEWEST)
+        advanceUntilIdle()
+
+        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(REFINED_SEARCH_RESULT_LIMIT))
+        val shown = viewModel.uiState.value.movies
+        assertThat(shown).hasSize(MAX_SEARCH_RESULTS_PER_SECTION)
+        assertThat(shown.first().id).isEqualTo(300L)
+        collectorJob.cancel()
+    }
+
+    private fun newViewModel() = SearchViewModel(
+        providerRepository,
+        searchContent,
+        preferencesRepository,
+        parentalControlManager,
+        favoriteRepository,
+        categoryRepository,
+        recordingManager,
+        com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+        epgRepository
+    )
 
     @Test
     fun `ui state exposes provider and query readiness before results load`() = runTest {
@@ -153,7 +267,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -195,7 +310,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -245,7 +361,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -283,7 +400,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -345,7 +463,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -379,7 +498,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -436,7 +556,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -474,7 +595,8 @@ class SearchViewModelTest {
             favoriteRepository,
             categoryRepository,
             recordingManager,
-            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -514,6 +636,7 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             favorites,
+            epgRepository,
         )
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
