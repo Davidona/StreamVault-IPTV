@@ -2,26 +2,25 @@ package com.streamvault.feature.settings.presentation
 
 import com.streamvault.feature.settings.presentation.*
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
+import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
+import com.streamvault.core.ui.components.dialogs.PremiumDialogCheckRow
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
-import com.streamvault.core.ui.interaction.TvButton
-import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -50,36 +49,46 @@ public fun ProviderSyncOptionsDialog(
     onDismiss: () -> Unit,
     onSelect: (ProviderSyncSelection?) -> Unit
 ) {
+    val syncNowFocusRequester = remember { FocusRequester() }
     PremiumDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.settings_sync_dialog_title, provider.name),
+        initialBodyFocusRequester = syncNowFocusRequester,
         content = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_sync_dialog_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurface
+            Text(
+                text = stringResource(R.string.settings_sync_dialog_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = OnSurface
+            )
+            // Sync now is the one primary action; the section rows and Custom Sections are secondary.
+            PremiumDialogActionButton(
+                label = stringResource(R.string.settings_sync_option_sync_now),
+                onClick = { onSelect(ProviderSyncSelection.SYNC_NOW) },
+                modifier = Modifier.focusRequester(syncNowFocusRequester),
+                emphasized = true
+            )
+            if (provider.type == ProviderType.XTREAM_CODES) {
+                PremiumDialogActionButton(
+                    label = stringResource(R.string.settings_sync_option_rebuild_index),
+                    onClick = { onSelect(ProviderSyncSelection.REBUILD_INDEX) }
                 )
-                SyncOptionButton(stringResource(R.string.settings_sync_option_sync_now)) {
-                    onSelect(ProviderSyncSelection.SYNC_NOW)
-                }
-                if (provider.type == ProviderType.XTREAM_CODES) {
-                    SyncOptionButton(stringResource(R.string.settings_sync_option_rebuild_index)) {
-                        onSelect(ProviderSyncSelection.REBUILD_INDEX)
-                    }
-                }
-                availableSyncSelections(provider).forEach { option ->
-                    SyncOptionButton(text = syncSelectionLabel(option)) {
-                        onSelect(option)
-                    }
-                }
-                OutlinedButton(
-                    onClick = { onSelect(null) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.settings_sync_option_custom))
-                }
             }
+            availableSyncSelections(provider).forEach { option ->
+                PremiumDialogActionButton(
+                    label = syncSelectionLabel(option),
+                    onClick = { onSelect(option) }
+                )
+            }
+            PremiumDialogActionButton(
+                label = stringResource(R.string.settings_sync_option_custom),
+                onClick = { onSelect(null) }
+            )
+        },
+        footer = {
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.settings_cancel),
+                onClick = onDismiss
+            )
         }
     )
 }
@@ -103,24 +112,11 @@ public fun ProviderCustomSyncDialog(
                     color = OnSurface
                 )
                 availableSyncSelections(provider).forEach { option ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onToggle(option) }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Checkbox(
-                            checked = option in selected,
-                            onCheckedChange = { onToggle(option) }
-                        )
-                        Text(
-                            text = syncSelectionLabel(option),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = OnBackground
-                        )
-                    }
+                    PremiumDialogCheckRow(
+                        label = syncSelectionLabel(option),
+                        checked = option in selected,
+                        onToggle = { onToggle(option) }
+                    )
                 }
             }
         },
@@ -136,24 +132,12 @@ public fun ProviderCustomSyncDialog(
                 PremiumDialogFooterButton(
                     label = stringResource(R.string.settings_sync_btn),
                     onClick = onConfirm,
-                    enabled = selected.isNotEmpty()
+                    enabled = selected.isNotEmpty(),
+                    emphasized = true
                 )
             }
         }
     )
-}
-
-@Composable
-private fun SyncOptionButton(
-    text: String,
-    onClick: () -> Unit
-) {
-    TvButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(text)
-    }
 }
 
 @Composable

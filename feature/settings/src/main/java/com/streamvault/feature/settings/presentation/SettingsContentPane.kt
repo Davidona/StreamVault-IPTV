@@ -7,8 +7,11 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -19,8 +22,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -60,7 +65,6 @@ public fun SettingsContentPane(
     compact: Boolean = false,
     onCategoryBack: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
-    onExit: (() -> Unit)? = null,
     searchModifier: Modifier = Modifier,
     requestedDestination: SettingsSearchTarget? = null,
     onSearchResultBack: (() -> Unit)? = null,
@@ -68,6 +72,10 @@ public fun SettingsContentPane(
     restorePageRequestId: Long = 0L,
     onPageChanged: (SettingsPage?) -> Unit = {},
     categorySelectionId: Long = 0L,
+    railFocusRequester: FocusRequester? = null,
+    onContentFocusChanged: (Boolean) -> Unit = {},
+    enterContentRequested: Boolean = false,
+    onContentEntered: () -> Unit = {},
     openOpenSubtitlesSignIn: Boolean = false,
     onCloseApp: () -> Unit = {}
 ) {
@@ -98,9 +106,6 @@ public fun SettingsContentPane(
     val searchTargetModifier = Modifier
         .focusRequester(searchTargetFocus)
         .onGloballyPositioned { searchTargetPlaced = true }
-    val directEntryModifier = Modifier
-        .focusRequester(overviewEntryFocus)
-        .onGloballyPositioned { overviewEntryPlaced = true }
     val savedScrollPositions = rememberSaveable(saver = SettingsScrollPositionsSaver) {
         mutableMapOf<String, SettingsScrollPosition>()
     }
@@ -116,6 +121,12 @@ public fun SettingsContentPane(
     val overviewScrollState = remember(overviewScrollKey) { scrollState(overviewScrollKey) }
     val activeScrollKey = settingsScrollKey(category, page)
     val activeScrollState = remember(activeScrollKey) { scrollState(activeScrollKey) }
+    // The first focus target of a page can sit under a section title in the same list; returning focus to it must
+    // scroll the title back into view (rule 28).
+    val directEntryModifier = Modifier
+        .focusRequester(overviewEntryFocus)
+        .onGloballyPositioned { overviewEntryPlaced = true }
+        .scrollListToTopOnFocus(activeScrollState)
     LaunchedEffect(activeScrollKey, activeScrollState) {
         snapshotFlow {
             SettingsScrollPosition(
@@ -153,6 +164,7 @@ public fun SettingsContentPane(
         overviewEntryPlaced,
         activeSearchTarget?.requestId,
         searchTargetPlaced,
+        enterContentRequested,
     ) {
         when {
             activeSearchTarget != null && searchTargetPlaced -> {
@@ -180,11 +192,15 @@ public fun SettingsContentPane(
                 withFrameNanos { }
                 if (focusCoordinator.canApply(intent, targetId)) returnFocus.requestFocus()
             }
-            page == null && lastPage == null && overviewEntryPlaced -> {
+            // On TV the sidebar keeps focus until the user explicitly selects a category.
+            page == null && lastPage == null && overviewEntryPlaced && (compact || enterContentRequested) -> {
                 val targetId = "category.${category.name.lowercase()}.first"
                 val intent = focusCoordinator.next(targetId)
                 withFrameNanos { }
-                if (focusCoordinator.canApply(intent, targetId)) overviewEntryFocus.requestFocus()
+                if (focusCoordinator.canApply(intent, targetId)) {
+                    overviewEntryFocus.requestFocus()
+                    onContentEntered()
+                }
             }
         }
     }
@@ -193,6 +209,12 @@ public fun SettingsContentPane(
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
+                    // Left leaving the content goes to the selected sidebar item, not whichever item is level with the focus.
+                    .then(
+                        if (!compact && railFocusRequester != null) {
+                            Modifier.exitLeftTo(railFocusRequester, onContentFocusChanged)
+                        } else Modifier
+                    )
                     .then(
                         if (compact) Modifier.fillMaxWidth()
                         else Modifier.widthIn(
@@ -231,15 +253,14 @@ public fun SettingsContentPane(
                         .focusRequester(pageHeaderFocus)
                         .onGloballyPositioned { pageHeaderPlaced = true },
                 )
-                LazyColumn(
+                FocusSafeLazyColumn(
                     state = activeScrollState,
                     modifier = Modifier.weight(1f).fillMaxWidth().imePadding(),
                     contentPadding = PaddingValues(
-                        top = SettingsDesignTokens.space12,
-                        bottom = SettingsDesignTokens.space24,
+                        top = SettingsDesignTokens.space12 - FocusOverflowPadding,
+                        bottom = SettingsDesignTokens.space24 - FocusOverflowPadding,
                     ),
                     verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8),
-                    userScrollEnabled = true,
                 ) {
                 if (category == SettingsCategory.TRAKT) {
                     item { TraktSettingsSection(modifier = if (activeSearchTarget?.itemId == "trakt.account")
@@ -510,3 +531,12 @@ private val SettingsScrollPositionsSaver = listSaver<MutableMap<String, Settings
         }.toMutableMap()
     },
 )
+
+/** Focus group whose Left exit goes to [target]; navigation inside the group is unchanged. */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun Modifier.exitLeftTo(target: FocusRequester, onFocusChanged: (Boolean) -> Unit): Modifier = this
+    .focusProperties {
+        exit = { direction -> if (direction == FocusDirection.Left) target else FocusRequester.Default }
+    }
+    .onFocusChanged { onFocusChanged(it.hasFocus) }
+    .focusGroup()

@@ -97,7 +97,6 @@ public fun LazyListScope.settingsBrowsingSection(
                     ),
                     checked = uiState.liveTvAutoHideCategories,
                     onCheckedChange = viewModel::setLiveTvAutoHideCategories,
-                    indent = 24.dp,
                     modifier = if (targetItemId == "live.auto_hide_categories") targetFocusModifier else Modifier,
                 )
                 SwitchSettingsRow(

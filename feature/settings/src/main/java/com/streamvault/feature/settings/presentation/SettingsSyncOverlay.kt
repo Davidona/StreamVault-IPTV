@@ -49,6 +49,8 @@ public fun SyncingOverlay(
     // Dialog creates a separate window — on Android TV this traps all focus
     // within the dialog, preventing D-pad from reaching UI behind it.
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = { /* block dismiss — sync in progress */ },
         properties = DialogProperties(
             dismissOnBackPress = false,

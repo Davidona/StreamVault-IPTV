@@ -43,6 +43,8 @@ import com.streamvault.core.ui.theme.OnSurfaceDim
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.core.ui.theme.TextSecondary
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -414,10 +416,12 @@ public fun SettingsScreenDialogs(
             onDismissRequest = viewModel::dismissCrashReport,
             title = { Text(text = stringResource(R.string.settings_crash_report_view_title)) },
             text = {
+                // The fade sits on the fixed-height viewport, not on the Text that grows with its content.
                 Box(
                     modifier = Modifier
                         .heightIn(max = 420.dp)
                         .fillMaxWidth()
+                        .fadeWhenMoreContentVertically(scrollState, MoreContentFadeHeight)
                 ) {
                     Text(
                         text = report.content,

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -30,6 +29,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.domain.model.RemoteColorButton
 import com.streamvault.domain.model.RemoteShortcutProfile
 import com.streamvault.feature.settings.R
@@ -113,10 +114,10 @@ internal fun SettingsSearchSurface(
                 modifier = Modifier.padding(SettingsDesignTokens.space16),
             )
         } else {
-            LazyColumn(
+            FocusSafeLazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxWidth().weight(1f).imePadding(),
-                contentPadding = PaddingValues(bottom = SettingsDesignTokens.space24),
+                contentPadding = PaddingValues(bottom = SettingsDesignTokens.space24 - FocusOverflowPadding),
                 verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space4),
             ) {
                 items(results, key = { it.id }) { result ->
