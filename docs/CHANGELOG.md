@@ -10,6 +10,7 @@ All notable product changes are recorded in this document.
 - A "Show close button" option in Settings > App & Remote > Appearance & language adds a button at the end of the top bar and in Settings that closes the app. It is off by default.
 - Downloads are grouped by series: each series has its own heading with its episodes in order, and movies are listed together below (#383).
 - Play on a download now opens it in StreamVault's own player instead of another video app, with resume for movies and episodes from your providers. If you chose an external player in Settings, downloads open there too (#383).
+- Movies and episodes keep the last 30 seconds you watched in memory, so skipping back plays straight away instead of downloading that part again (20 seconds with the Medium buffer, 10 seconds on low-memory devices). Live TV is unchanged: use timeshift to go back there. Thanks @Gokiy3456 for the suggestion (#319).
 
 ### Changed
 - New look for dialogs, buttons, chips, search and text fields across the app, with a clearer focus highlight and checked contrast in all nine themes. Dialogs fade in over one shared backdrop, and times use your language's digits (for example Persian or Arabic numerals). The close-app button is no longer in the top bar or the Settings header. Thanks @DefiniteCoding (#388).

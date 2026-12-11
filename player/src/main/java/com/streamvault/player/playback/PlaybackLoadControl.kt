@@ -24,7 +24,9 @@ internal class PlaybackLoadControl(
     DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
     policy.minBufferMs, policy.minBufferMs, policy.maxBufferMs, policy.maxBufferMs,
     policy.playbackBufferMs, policy.playbackBufferMs, policy.rebufferMs, policy.rebufferMs,
-    C.LENGTH_UNSET, false, false, 0, false
+    // Keep from the previous keyframe: IPTV keyframes can be seconds apart, and a seek inside
+    // the window still needs that keyframe to decode without a new request.
+    C.LENGTH_UNSET, false, false, policy.backBufferMs, policy.backBufferMs > 0
 ) {
     @Volatile private var multiviewMode = multiview
     @Volatile private var memoryTimeshiftActive = false
@@ -59,6 +61,13 @@ internal class PlaybackLoadControl(
     fun setMemoryTimeshiftActive(active: Boolean) {
         memoryTimeshiftActive = active
     }
+
+    // The preload player only warms the next item; played media there is never sought back into.
+    override fun getBackBufferDurationUs(playerId: PlayerId): Long =
+        if (playerId == PlayerId.PRELOAD) 0L else super.getBackBufferDurationUs(playerId)
+
+    override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean =
+        playerId != PlayerId.PRELOAD && super.retainBackBufferFromKeyframe(playerId)
 
     private fun budgetModeKey(): Int = (if (multiviewMode) 1 else 0) or (if (memoryTimeshiftActive) 2 else 0)
 
@@ -128,7 +137,9 @@ internal class PlaybackLoadControl(
         val foregroundBudget = (sessionBudget - preloadBudget)
             .coerceAtLeast(C.DEFAULT_BUFFER_SEGMENT_SIZE.toLong())
         val budget = if (preload) preloadBudget else foregroundBudget
-        val durationMs = if (preload) PLAYER_PRELOAD_RANGE_MS else policy.maxBufferMs.toLong()
+        // Media3 counts retained played media against this same byte target, so the foreground
+        // target covers the back buffer too, or it would silently shrink the forward buffer.
+        val durationMs = if (preload) PLAYER_PRELOAD_RANGE_MS else policy.maxBufferMs.toLong() + policy.backBufferMs
         var knownBytes = 0L
         var unknownBytes = 0L
         for (selection in trackSelectionArray.filterNotNull()) {
