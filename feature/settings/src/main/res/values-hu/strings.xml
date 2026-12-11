@@ -1062,6 +1062,7 @@
     <string name="settings_msg_combined_select_provider">Válasszon ki legalább egy szolgáltatót</string>
     <string name="settings_msg_combined_unsupported_provider">Ez a szolgáltatótípus nem adható hozzá összevont forráshoz</string>
     <string name="settings_msg_combined_update_failed">Nem sikerült frissíteni az összevont forrást</string>
+    <string name="settings_msg_combined_options_saved">Az összevont forrás beállításai mentve</string>
     <string name="settings_msg_provider_setting_save_failed">A szolgáltatóbeállítás mentése sikertelen: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Az M3U VOD-besorolás engedélyezve. Frissítse a lejátszási listát a tartalom újrabesorolásához.</string>
     <string name="settings_msg_m3u_vod_disabled">Az M3U VOD-besorolás letiltva. Frissítse a lejátszási listát a tartalom újrabesorolásához.</string>

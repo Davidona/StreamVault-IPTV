@@ -415,7 +415,13 @@ data class CombinedM3uProfileBackup(
     val enabled: Boolean = true,
     val members: List<CombinedM3uProfileMemberBackup> = emptyList(),
     val createdAt: Long = 0L,
-    val updatedAt: Long = 0L
+    val updatedAt: Long = 0L,
+    /** Absent in backups created before combined source options: restored as merge on. */
+    val mergeLiveCategories: Boolean? = null,
+    /** Absent in older backups: restored as off. */
+    val includeMovies: Boolean? = null,
+    /** Absent in older backups: restored as off. */
+    val includeSeries: Boolean? = null
 )
 
 data class CombinedM3uProfileMemberBackup(

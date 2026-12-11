@@ -1065,6 +1065,7 @@
     <string name="settings_msg_combined_playlist_enabled">Провайдера увімкнено в комбінованому джерелі</string>
     <string name="settings_msg_combined_playlist_disabled">Провайдера вимкнено в комбінованому джерелі</string>
     <string name="settings_msg_combined_update_failed">Не вдалося оновити комбіноване джерело</string>
+    <string name="settings_msg_combined_options_saved">Параметри комбінованого джерела збережено</string>
     <string name="settings_msg_combined_unsupported_provider">Цей тип провайдера не можна додати до комбінованого джерела</string>
     <string name="settings_msg_combined_select_provider">Виберіть принаймні одного провайдера</string>
     <string name="settings_msg_combined_name_required">Введіть назву комбінованого джерела</string>

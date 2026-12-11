@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Изключен в комбинирания източник</string>
     <string name="settings_combined_member_included">Включен в този комбиниран източник</string>
     <string name="settings_combined_member_include_action">Изберете, за да включите този доставчик</string>
+    <string name="settings_combined_options">Опции</string>
+    <string name="settings_combined_options_title">Опции за %1$s</string>
+    <string name="settings_combined_options_description">Изберете как този комбиниран източник показва доставчиците си в ТВ на живо.</string>
+    <string name="settings_combined_merge_categories_title">Обединяване на категории с еднакво име</string>
+    <string name="settings_combined_merge_categories_on">Категориите с еднакво име от различни доставчици се показват като една.</string>
+    <string name="settings_combined_merge_categories_off">Категориите на всеки доставчик се изброяват поотделно с име \"Доставчик › Категория\".</string>
     <string name="settings_recording_items_count">%1$d от %2$d записа</string>
     <string name="settings_recording_filter_all">Всички</string>
     <string name="settings_recording_search_hint">Търсене в записите</string>

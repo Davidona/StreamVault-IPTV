@@ -142,6 +142,12 @@
     <string name="settings_combined_member_disabled">V kombinovaném zdroji zakázáno</string>
     <string name="settings_combined_member_included">Zahrnuto v tomto kombinovaném zdroji</string>
     <string name="settings_combined_member_include_action">Výběrem zahrnete tohoto poskytovatele</string>
+    <string name="settings_combined_options">Možnosti</string>
+    <string name="settings_combined_options_title">Možnosti pro %1$s</string>
+    <string name="settings_combined_options_description">Vyberte, jak tento kombinovaný zdroj zobrazuje své poskytovatele v živém televizním vysílání.</string>
+    <string name="settings_combined_merge_categories_title">Sloučit kategorie se stejným názvem</string>
+    <string name="settings_combined_merge_categories_on">Kategorie se stejným názvem od různých poskytovatelů se zobrazí jako jedna.</string>
+    <string name="settings_combined_merge_categories_off">Kategorie každého poskytovatele jsou uvedeny samostatně pod názvem \"Poskytovatel › Kategorie\".</string>
     <string name="settings_recording_items_count">%1$d nahrávek %2$d</string>
     <string name="settings_recording_filter_all">všechny</string>
     <string name="settings_recording_search_hint">Hledat nahrávky</string>

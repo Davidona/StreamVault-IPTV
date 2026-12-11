@@ -1062,6 +1062,7 @@
     <string name="settings_msg_combined_select_provider">Selecteer ten minste één aanbieder</string>
     <string name="settings_msg_combined_unsupported_provider">Dit type aanbieder kan niet worden toegevoegd aan een gecombineerde bron</string>
     <string name="settings_msg_combined_update_failed">Kan de gecombineerde bron niet bijwerken</string>
+    <string name="settings_msg_combined_options_saved">Opties van gecombineerde bron opgeslagen</string>
     <string name="settings_msg_provider_setting_save_failed">Aanbiederinstelling kon niet worden opgeslagen: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD-classificatie ingeschakeld. Ververs de afspeellijst om de inhoud opnieuw te classificeren.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD-classificatie uitgeschakeld. Ververs de afspeellijst om de inhoud opnieuw te classificeren.</string>

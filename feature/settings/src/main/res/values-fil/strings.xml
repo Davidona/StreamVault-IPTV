@@ -1060,6 +1060,7 @@
     <string name="settings_msg_combined_select_provider">Pumili ng kahit isang provider</string>
     <string name="settings_msg_combined_unsupported_provider">Hindi maaaring idagdag sa combined source ang ganitong uri ng provider</string>
     <string name="settings_msg_combined_update_failed">Hindi ma-update ang combined source</string>
+    <string name="settings_msg_combined_options_saved">Na-save ang mga opsyon ng combined source</string>
     <string name="settings_msg_provider_setting_save_failed">Hindi ma-save ang setting ng provider: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Na-enable ang M3U VOD classification. I-refresh ang playlist para muling uriin ang nilalaman.</string>
     <string name="settings_msg_m3u_vod_disabled">Na-disable ang M3U VOD classification. I-refresh ang playlist para muling uriin ang nilalaman.</string>

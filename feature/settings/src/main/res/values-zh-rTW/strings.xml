@@ -1054,6 +1054,7 @@
     <string name="settings_msg_combined_playlist_enabled">供應商已在組合來源中啟用</string>
     <string name="settings_msg_combined_playlist_disabled">供應商已在組合來源中停用</string>
     <string name="settings_msg_combined_update_failed">無法更新組合來源</string>
+    <string name="settings_msg_combined_options_saved">組合來源選項已儲存</string>
     <string name="settings_msg_combined_unsupported_provider">此供應商類型無法新增至組合來源</string>
     <string name="settings_msg_combined_select_provider">請至少選擇一個供應商</string>
     <string name="settings_msg_combined_name_required">請輸入組合來源名稱</string>

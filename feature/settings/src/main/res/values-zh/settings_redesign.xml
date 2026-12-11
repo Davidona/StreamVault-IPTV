@@ -137,6 +137,12 @@
     <string name="settings_combined_member_disabled">在组合源中禁用</string>
     <string name="settings_combined_member_included">包含在此组合源中</string>
     <string name="settings_combined_member_include_action">选择以包含此提供商</string>
+    <string name="settings_combined_options">选项</string>
+    <string name="settings_combined_options_title">%1$s 的选项</string>
+    <string name="settings_combined_options_description">选择此组合源在直播电视中如何显示提供商。</string>
+    <string name="settings_combined_merge_categories_title">合并同名类别</string>
+    <string name="settings_combined_merge_categories_on">来自不同提供商的同名类别将显示为一个。</string>
+    <string name="settings_combined_merge_categories_off">每个提供商的类别单独列出，名称为“提供商 › 类别”。</string>
     <string name="settings_recording_items_count">%2$d 录音的 %1$d</string>
     <string name="settings_recording_filter_all">全部</string>
     <string name="settings_recording_search_hint">搜索录音</string>

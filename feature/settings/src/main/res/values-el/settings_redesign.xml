@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Απενεργοποιήθηκε σε συνδυασμένη πηγή</string>
     <string name="settings_combined_member_included">Περιλαμβάνεται σε αυτή τη συνδυασμένη πηγή</string>
     <string name="settings_combined_member_include_action">Επιλέξτε για να συμπεριλάβετε αυτόν τον πάροχο</string>
+    <string name="settings_combined_options">Επιλογές</string>
+    <string name="settings_combined_options_title">Επιλογές για το %1$s</string>
+    <string name="settings_combined_options_description">Επιλέξτε πώς αυτή η συνδυασμένη πηγή εμφανίζει τους παρόχους της στο Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Συγχώνευση κατηγοριών με το ίδιο όνομα</string>
+    <string name="settings_combined_merge_categories_on">Οι κατηγορίες με το ίδιο όνομα από διαφορετικούς παρόχους εμφανίζονται ως μία.</string>
+    <string name="settings_combined_merge_categories_off">Οι κατηγορίες κάθε παρόχου εμφανίζονται ξεχωριστά με την ονομασία \"Πάροχος › Κατηγορία\".</string>
     <string name="settings_recording_items_count">%1$d των εγγραφών %2$d</string>
     <string name="settings_recording_filter_all">Όλα</string>
     <string name="settings_recording_search_hint">Αναζήτηση εγγραφών</string>

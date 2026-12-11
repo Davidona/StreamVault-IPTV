@@ -1074,6 +1074,7 @@
     <string name="settings_msg_combined_select_provider">حدد مزوّدًا واحدًا على الأقل</string>
     <string name="settings_msg_combined_unsupported_provider">لا يمكن إضافة هذا النوع من المزوّدين إلى مصدر مدمج</string>
     <string name="settings_msg_combined_update_failed">تعذّر تحديث المصدر المدمج</string>
+    <string name="settings_msg_combined_options_saved">تم حفظ خيارات المصدر المدمج</string>
     <string name="settings_msg_provider_setting_save_failed">تعذر حفظ إعداد المزوّد: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">تم تفعيل تصنيف VOD لـ M3U. حدّث قائمة التشغيل لإعادة تصنيف المحتوى.</string>
     <string name="settings_msg_m3u_vod_disabled">تم تعطيل تصنيف VOD لـ M3U. حدّث قائمة التشغيل لإعادة تصنيف المحتوى.</string>

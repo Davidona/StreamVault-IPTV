@@ -1060,6 +1060,7 @@
     <string name="settings_msg_combined_select_provider">Изберете поне един доставчик</string>
     <string name="settings_msg_combined_unsupported_provider">Този тип доставчик не може да се добави към комбиниран източник</string>
     <string name="settings_msg_combined_update_failed">Комбинираният източник не можа да бъде обновен</string>
+    <string name="settings_msg_combined_options_saved">Опциите на комбинирания източник са запазени</string>
     <string name="settings_msg_provider_setting_save_failed">Настройката на доставчика не може да бъде запазена: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Класифицирането на VOD за M3U е включено. Обновете плейлистата, за да прекласифицирате съдържанието.</string>
     <string name="settings_msg_m3u_vod_disabled">Класифицирането на VOD за M3U е изключено. Обновете плейлистата, за да прекласифицирате съдържанието.</string>

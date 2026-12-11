@@ -136,6 +136,12 @@
     <string name="settings_combined_member_disabled">ปิดใช้งานในแหล่งรวม</string>
     <string name="settings_combined_member_included">รวมอยู่ในแหล่งรวมนี้</string>
     <string name="settings_combined_member_include_action">เลือกเพื่อรวมผู้ให้บริการนี้</string>
+    <string name="settings_combined_options">ตัวเลือก</string>
+    <string name="settings_combined_options_title">ตัวเลือกสำหรับ %1$s</string>
+    <string name="settings_combined_options_description">เลือกวิธีที่แหล่งรวมนี้แสดงผู้ให้บริการในทีวีสด</string>
+    <string name="settings_combined_merge_categories_title">รวมหมวดหมู่ที่มีชื่อเดียวกัน</string>
+    <string name="settings_combined_merge_categories_on">หมวดหมู่ที่มีชื่อเดียวกันจากผู้ให้บริการต่างกันจะแสดงเป็นหมวดเดียว</string>
+    <string name="settings_combined_merge_categories_off">หมวดหมู่ของผู้ให้บริการแต่ละรายจะแสดงแยกกัน โดยตั้งชื่อว่า \"ผู้ให้บริการ › หมวดหมู่\"</string>
     <string name="settings_recording_items_count">%1$d จาก %2$d การบันทึก</string>
     <string name="settings_recording_filter_all">ทั้งหมด</string>
     <string name="settings_recording_search_hint">ค้นหาการบันทึก</string>

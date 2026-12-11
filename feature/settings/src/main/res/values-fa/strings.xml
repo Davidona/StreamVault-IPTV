@@ -1060,6 +1060,7 @@
     <string name="settings_msg_combined_select_provider">دست‌کم یک ارائه‌دهنده را انتخاب کنید</string>
     <string name="settings_msg_combined_unsupported_provider">این نوع ارائه‌دهنده را نمی‌توان به منبع ترکیبی اضافه کرد</string>
     <string name="settings_msg_combined_update_failed">به‌روزرسانی منبع ترکیبی ممکن نشد</string>
+    <string name="settings_msg_combined_options_saved">گزینه‌های منبع ترکیبی ذخیره شد</string>
     <string name="settings_msg_provider_setting_save_failed">ذخیره تنظیم ارائه‌دهنده ممکن نشد: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">طبقه‌بندی VOD برای M3U فعال شد. برای طبقه‌بندی مجدد محتوا، فهرست پخش را تازه‌سازی کنید.</string>
     <string name="settings_msg_m3u_vod_disabled">طبقه‌بندی VOD برای M3U غیرفعال شد. برای طبقه‌بندی مجدد محتوا، فهرست پخش را تازه‌سازی کنید.</string>

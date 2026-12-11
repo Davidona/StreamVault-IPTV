@@ -142,6 +142,12 @@
     <string name="settings_combined_member_disabled">Vypnuté v kombinovanom zdroji</string>
     <string name="settings_combined_member_included">Zahrnuté v tomto kombinovanom zdroji</string>
     <string name="settings_combined_member_include_action">Vyberte, ak chcete zahrnúť tohto poskytovateľa</string>
+    <string name="settings_combined_options">Možnosti</string>
+    <string name="settings_combined_options_title">Možnosti pre %1$s</string>
+    <string name="settings_combined_options_description">Vyberte, ako tento kombinovaný zdroj zobrazuje poskytovateľov v živom vysielaní.</string>
+    <string name="settings_combined_merge_categories_title">Zlúčiť kategórie s rovnakým názvom</string>
+    <string name="settings_combined_merge_categories_on">Kategórie s rovnakým názvom od rôznych poskytovateľov sa zobrazia ako jedna.</string>
+    <string name="settings_combined_merge_categories_off">Kategórie každého poskytovateľa sú uvedené samostatne s názvom \"Poskytovateľ › Kategória\".</string>
     <string name="settings_recording_items_count">%1$d z %2$d nahrávok</string>
     <string name="settings_recording_filter_all">Všetko</string>
     <string name="settings_recording_search_hint">Hľadať v nahrávkach</string>

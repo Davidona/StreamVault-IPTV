@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Birleşik kaynakta devre dışı bırakıldı</string>
     <string name="settings_combined_member_included">Bu birleştirilmiş kaynağa dahil</string>
     <string name="settings_combined_member_include_action">Bu sağlayıcıyı dahil etmek için seçin</string>
+    <string name="settings_combined_options">Seçenekler</string>
+    <string name="settings_combined_options_title">%1$s için seçenekler</string>
+    <string name="settings_combined_options_description">Bu birleşik kaynağın sağlayıcıları Canlı TV\'de nasıl göstereceğini seçin.</string>
+    <string name="settings_combined_merge_categories_title">Aynı ada sahip kategorileri birleştir</string>
+    <string name="settings_combined_merge_categories_on">Farklı sağlayıcılardan gelen aynı ada sahip kategoriler tek kategori olarak gösterilir.</string>
+    <string name="settings_combined_merge_categories_off">Her sağlayıcının kategorileri ayrı ayrı, \"Sağlayıcı › Kategori\" adıyla listelenir.</string>
     <string name="settings_recording_items_count">%2$d kayıtlarının %1$d\'i</string>
     <string name="settings_recording_filter_all">Hepsi</string>
     <string name="settings_recording_search_hint">Kayıtları ara</string>

@@ -1060,6 +1060,7 @@
     <string name="settings_msg_combined_select_provider">プロバイダーを 1 つ以上選択してください</string>
     <string name="settings_msg_combined_unsupported_provider">この種類のプロバイダーは結合ソースに追加できません</string>
     <string name="settings_msg_combined_update_failed">結合ソースを更新できませんでした</string>
+    <string name="settings_msg_combined_options_saved">結合ソースのオプションを保存しました</string>
     <string name="settings_msg_provider_setting_save_failed">プロバイダー設定を保存できませんでした: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD分類を有効にしました。コンテンツを再分類するにはプレイリストを更新してください。</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD分類を無効にしました。コンテンツを再分類するにはプレイリストを更新してください。</string>

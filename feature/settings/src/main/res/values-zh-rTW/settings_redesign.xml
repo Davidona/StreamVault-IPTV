@@ -136,6 +136,12 @@
     <string name="settings_combined_member_disabled">已在組合來源中停用</string>
     <string name="settings_combined_member_included">已包含在此組合來源中</string>
     <string name="settings_combined_member_include_action">選取以納入此供應商</string>
+    <string name="settings_combined_options">選項</string>
+    <string name="settings_combined_options_title">%1$s 的選項</string>
+    <string name="settings_combined_options_description">選擇此組合來源在直播電視中如何顯示供應商。</string>
+    <string name="settings_combined_merge_categories_title">合併同名類別</string>
+    <string name="settings_combined_merge_categories_on">來自不同供應商的同名類別將顯示為一個。</string>
+    <string name="settings_combined_merge_categories_off">每個供應商的類別會分開列出，名稱為「供應商 › 類別」。</string>
     <string name="settings_recording_items_count">第 %1$d 個，共 %2$d 個錄影</string>
     <string name="settings_recording_filter_all">全部</string>
     <string name="settings_recording_search_hint">搜尋錄影</string>

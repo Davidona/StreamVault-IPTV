@@ -1055,6 +1055,7 @@
     <string name="settings_msg_combined_playlist_enabled">提供商已在组合源中启用</string>
     <string name="settings_msg_combined_playlist_disabled">提供商已在组合源中禁用</string>
     <string name="settings_msg_combined_update_failed">无法更新组合源</string>
+    <string name="settings_msg_combined_options_saved">组合源选项已保存</string>
     <string name="settings_msg_combined_unsupported_provider">此提供商类型无法添加到组合源</string>
     <string name="settings_msg_combined_select_provider">请至少选择一个提供商</string>
     <string name="settings_msg_combined_name_required">请输入组合源名称</string>

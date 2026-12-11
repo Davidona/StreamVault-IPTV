@@ -18,6 +18,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.verify
+import com.streamvault.domain.model.CombinedSourceOptions
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
@@ -176,5 +180,45 @@ class CombinedM3uRepositoryImplTest {
         val profileOption = options.first { it.source is ActiveLiveSource.CombinedM3uSource }
         assertThat(profileOption.providerType).isNull()
         assertThat(profileOption.subtitle).isNull()
+    }
+
+    @Test
+    fun `createProfile stores options and defaults to not merging live categories`() = runTest {
+        whenever(providerRepository.getProvider(1L)).thenReturn(provider(1L, ProviderType.M3U))
+        whenever(profileDao.insert(any())).thenReturn(5L)
+        whenever(memberDao.insert(any<CombinedM3uProfileMemberEntity>())).thenReturn(1L)
+        whenever(profileDao.getById(5L)).thenReturn(CombinedM3uProfileEntity(id = 5L, name = "Mix"))
+        whenever(memberDao.getForProfileSync(5L)).thenReturn(emptyList())
+
+        repository.createProfile("Mix", listOf(1L))
+        repository.createProfile("Mix", listOf(1L), CombinedSourceOptions(mergeLiveCategories = true, includeMovies = true))
+
+        val captor = argumentCaptor<CombinedM3uProfileEntity>()
+        verify(profileDao, org.mockito.kotlin.times(2)).insert(captor.capture())
+        assertThat(captor.firstValue.mergeLiveCategories).isFalse()
+        assertThat(captor.firstValue.includeMovies).isFalse()
+        assertThat(captor.firstValue.includeSeries).isFalse()
+        assertThat(captor.secondValue.mergeLiveCategories).isTrue()
+        assertThat(captor.secondValue.includeMovies).isTrue()
+        assertThat(captor.secondValue.includeSeries).isFalse()
+    }
+
+    @Test
+    fun `updateProfileOptions writes the options through the dao`() = runTest {
+        whenever(profileDao.getById(5L)).thenReturn(CombinedM3uProfileEntity(id = 5L, name = "Mix"))
+
+        val result = repository.updateProfileOptions(5L, CombinedSourceOptions(false, true, true))
+
+        assertThat(result is Result.Success).isTrue()
+        verify(profileDao).updateOptions(eq(5L), eq(false), eq(true), eq(true), any())
+    }
+
+    @Test
+    fun `updateProfileOptions reports a missing profile`() = runTest {
+        whenever(profileDao.getById(9L)).thenReturn(null)
+
+        val result = repository.updateProfileOptions(9L, CombinedSourceOptions())
+
+        assertThat(failureOf(result)).isEqualTo(CombinedSourceFailure.PROFILE_NOT_FOUND)
     }
 }

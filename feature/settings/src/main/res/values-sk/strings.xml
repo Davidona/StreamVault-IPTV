@@ -1063,6 +1063,7 @@
     <string name="settings_msg_combined_playlist_enabled">Poskytovateľ bol v kombinovanom zdroji zapnutý</string>
     <string name="settings_msg_combined_playlist_disabled">Poskytovateľ bol v kombinovanom zdroji vypnutý</string>
     <string name="settings_msg_combined_update_failed">Kombinovaný zdroj sa nepodarilo aktualizovať</string>
+    <string name="settings_msg_combined_options_saved">Možnosti kombinovaného zdroja boli uložené</string>
     <string name="settings_msg_combined_unsupported_provider">Tento typ poskytovateľa nemožno pridať do kombinovaného zdroja</string>
     <string name="settings_msg_combined_select_provider">Vyberte aspoň jedného poskytovateľa</string>
     <string name="settings_msg_combined_name_required">Zadajte názov kombinovaného zdroja</string>

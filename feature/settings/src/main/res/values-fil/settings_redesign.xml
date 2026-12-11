@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Naka-disable sa combined source</string>
     <string name="settings_combined_member_included">Kasama sa combined source na ito</string>
     <string name="settings_combined_member_include_action">Piliin para isama ang provider na ito</string>
+    <string name="settings_combined_options">Mga opsyon</string>
+    <string name="settings_combined_options_title">Mga opsyon para sa %1$s</string>
+    <string name="settings_combined_options_description">Piliin kung paano ipapakita ng combined source na ito ang mga provider nito sa Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Pagsamahin ang mga kategoryang magkapareho ang pangalan</string>
+    <string name="settings_combined_merge_categories_on">Ang mga kategoryang magkapareho ang pangalan mula sa iba\'t ibang provider ay ipapakita bilang isa.</string>
+    <string name="settings_combined_merge_categories_off">Hiwa-hiwalay na nakalista ang mga kategorya ng bawat provider, na may pangalang \"Provider › Kategorya\".</string>
     <string name="settings_recording_items_count">%1$d sa %2$d recording</string>
     <string name="settings_recording_filter_all">Lahat</string>
     <string name="settings_recording_search_hint">Maghanap ng recording</string>

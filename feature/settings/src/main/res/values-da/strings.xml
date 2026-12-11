@@ -1062,6 +1062,7 @@
     <string name="settings_msg_combined_select_provider">Vælg mindst én udbyder</string>
     <string name="settings_msg_combined_unsupported_provider">Denne udbydertype kan ikke føjes til en kombineret kilde</string>
     <string name="settings_msg_combined_update_failed">Den kombinerede kilde kunne ikke opdateres</string>
+    <string name="settings_msg_combined_options_saved">Indstillinger for den kombinerede kilde er gemt</string>
     <string name="settings_msg_provider_setting_save_failed">Udbyderindstillingen kunne ikke gemmes: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD-klassificering er aktiveret. Opdater playlisten for at omklassificere indholdet.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD-klassificering er deaktiveret. Opdater playlisten for at omklassificere indholdet.</string>

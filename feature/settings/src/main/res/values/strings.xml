@@ -1137,6 +1137,7 @@
     <string name="settings_msg_combined_select_provider">Select at least one provider</string>
     <string name="settings_msg_combined_unsupported_provider">This provider type can\'t be added to a combined source</string>
     <string name="settings_msg_combined_update_failed">Could not update the combined source</string>
+    <string name="settings_msg_combined_options_saved">Combined source options saved</string>
     <string name="settings_msg_provider_setting_save_failed">Could not save provider setting: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD classification enabled. Refresh the playlist to reclassify content.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD classification disabled. Refresh the playlist to reclassify content.</string>

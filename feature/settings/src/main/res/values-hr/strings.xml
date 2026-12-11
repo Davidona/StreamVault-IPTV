@@ -1063,6 +1063,7 @@
     <string name="settings_msg_combined_select_provider">Odaberite barem jednog pružatelja</string>
     <string name="settings_msg_combined_unsupported_provider">Ova vrsta pružatelja ne može se dodati u kombinirani izvor</string>
     <string name="settings_msg_combined_update_failed">Kombinirani izvor nije moguće ažurirati</string>
+    <string name="settings_msg_combined_options_saved">Opcije kombiniranog izvora spremljene</string>
     <string name="settings_msg_provider_setting_save_failed">Postavka pružatelja nije se mogla spremiti: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD klasifikacija je omogućena. Osvježite popis za ponovnu klasifikaciju sadržaja.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD klasifikacija je onemogućena. Osvježite popis za ponovnu klasifikaciju sadržaja.</string>

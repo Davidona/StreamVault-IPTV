@@ -142,6 +142,12 @@
     <string name="settings_combined_member_disabled">Wyłączone w połączonym źródle</string>
     <string name="settings_combined_member_included">Zawarte w tym połączonym źródle</string>
     <string name="settings_combined_member_include_action">Wybierz, aby uwzględnić tego dostawcę</string>
+    <string name="settings_combined_options">Opcje</string>
+    <string name="settings_combined_options_title">Opcje: %1$s</string>
+    <string name="settings_combined_options_description">Wybierz, jak to połączone źródło wyświetla dostawców w Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Scalaj kategorie o tej samej nazwie</string>
+    <string name="settings_combined_merge_categories_on">Kategorie o tej samej nazwie od różnych dostawców są wyświetlane jako jedna.</string>
+    <string name="settings_combined_merge_categories_off">Kategorie każdego dostawcy są wyświetlane osobno, pod nazwą \"Dostawca › Kategoria\".</string>
     <string name="settings_recording_items_count">Nagrania %1$d z %2$d</string>
     <string name="settings_recording_filter_all">Wszystko</string>
     <string name="settings_recording_search_hint">Wyszukaj nagrania</string>

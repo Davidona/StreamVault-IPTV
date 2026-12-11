@@ -136,6 +136,12 @@
     <string name="settings_combined_member_disabled">Dinyahdayakan dalam sumber gabungan</string>
     <string name="settings_combined_member_included">Disertakan dalam sumber gabungan ini</string>
     <string name="settings_combined_member_include_action">Pilih untuk menyertakan penyedia ini</string>
+    <string name="settings_combined_options">Pilihan</string>
+    <string name="settings_combined_options_title">Pilihan untuk %1$s</string>
+    <string name="settings_combined_options_description">Pilih cara sumber gabungan ini memaparkan penyedia dalam TV Langsung.</string>
+    <string name="settings_combined_merge_categories_title">Gabungkan kategori dengan nama yang sama</string>
+    <string name="settings_combined_merge_categories_on">Kategori dengan nama yang sama daripada penyedia berbeza dipaparkan sebagai satu.</string>
+    <string name="settings_combined_merge_categories_off">Kategori setiap penyedia disenaraikan secara berasingan, dinamakan \"Penyedia › Kategori\".</string>
     <string name="settings_recording_items_count">%1$d daripada %2$d rakaman</string>
     <string name="settings_recording_filter_all">Semua</string>
     <string name="settings_recording_search_hint">Cari rakaman</string>

@@ -1065,6 +1065,7 @@
     <string name="settings_msg_combined_select_provider">Selectați cel puțin un furnizor</string>
     <string name="settings_msg_combined_unsupported_provider">Acest tip de furnizor nu poate fi adăugat la o sursă combinată</string>
     <string name="settings_msg_combined_update_failed">Sursa combinată nu a putut fi actualizată</string>
+    <string name="settings_msg_combined_options_saved">Opțiunile sursei combinate au fost salvate</string>
     <string name="settings_msg_provider_setting_save_failed">Setarea furnizorului nu a putut fi salvată: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Clasificarea VOD M3U a fost activată. Reîmprospătați lista pentru a reclasifica conținutul.</string>
     <string name="settings_msg_m3u_vod_disabled">Clasificarea VOD M3U a fost dezactivată. Reîmprospătați lista pentru a reclasifica conținutul.</string>

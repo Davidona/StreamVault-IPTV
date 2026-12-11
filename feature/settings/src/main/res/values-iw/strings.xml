@@ -1065,6 +1065,7 @@
     <string name="settings_msg_combined_select_provider">בחר לפחות ספק אחד</string>
     <string name="settings_msg_combined_unsupported_provider">לא ניתן להוסיף סוג ספק זה למקור משולב</string>
     <string name="settings_msg_combined_update_failed">לא ניתן היה לעדכן את המקור המשולב</string>
+    <string name="settings_msg_combined_options_saved">אפשרויות המקור המשולב נשמרו</string>
     <string name="settings_msg_provider_setting_save_failed">לא ניתן לשמור את הגדרת הספק: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">סיווג VOD של M3U הופעל. רעננו את רשימת ההשמעה כדי לסווג את התוכן מחדש.</string>
     <string name="settings_msg_m3u_vod_disabled">סיווג VOD של M3U הושבת. רעננו את רשימת ההשמעה כדי לסווג את התוכן מחדש.</string>

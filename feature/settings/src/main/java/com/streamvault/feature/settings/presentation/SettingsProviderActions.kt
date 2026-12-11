@@ -8,6 +8,7 @@ import com.streamvault.feature.settings.api.SettingsSurfaceRefreshPort
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.CombinedSourceException
+import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.CombinedSourceFailure
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LegacyProvider as Provider
@@ -114,9 +115,16 @@ internal class SettingsProviderActions(
         }
     }
 
-    fun createCombinedProfile(scope: CoroutineScope, name: String, providerIds: List<Long>, onSuccess: () -> Unit = {}, onError: () -> Unit = {}) {
+    fun createCombinedProfile(
+        scope: CoroutineScope,
+        name: String,
+        providerIds: List<Long>,
+        options: CombinedSourceOptions = CombinedSourceOptions(),
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
+    ) {
         scope.launch {
-            when (val result = combinedM3uRepository.createProfile(name, providerIds)) {
+            when (val result = combinedM3uRepository.createProfile(name, providerIds, options)) {
                 is Result.Success -> {
                     combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.CombinedM3uSource(result.data.id))
                     uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_created)) }
@@ -162,6 +170,22 @@ internal class SettingsProviderActions(
             when (val result = combinedM3uRepository.updateProfileName(profileId, name)) {
                 is Result.Success -> {
                     uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_renamed)) }
+                    onSuccess()
+                }
+                is Result.Error -> {
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
+                    onError()
+                }
+                Result.Loading -> Unit
+            }
+        }
+    }
+
+    fun updateCombinedProfileOptions(scope: CoroutineScope, profileId: Long, options: CombinedSourceOptions, onSuccess: () -> Unit = {}, onError: () -> Unit = {}) {
+        scope.launch {
+            when (val result = combinedM3uRepository.updateProfileOptions(profileId, options)) {
+                is Result.Success -> {
+                    uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_options_saved)) }
                     onSuccess()
                 }
                 is Result.Error -> {

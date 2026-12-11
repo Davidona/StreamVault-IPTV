@@ -1058,6 +1058,7 @@
     <string name="settings_msg_combined_select_provider">Wähle mindestens einen Anbieter aus</string>
     <string name="settings_msg_combined_unsupported_provider">Dieser Anbietertyp kann nicht zu einer kombinierten Quelle hinzugefügt werden</string>
     <string name="settings_msg_combined_update_failed">Die kombinierte Quelle konnte nicht aktualisiert werden</string>
+    <string name="settings_msg_combined_options_saved">Optionen der kombinierten Quelle gespeichert</string>
     <string name="settings_msg_provider_setting_save_failed">Anbietereinstellung konnte nicht gespeichert werden: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U-VOD-Klassifizierung aktiviert. Aktualisiere die Playlist, um Inhalte neu zu klassifizieren.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U-VOD-Klassifizierung deaktiviert. Aktualisiere die Playlist, um Inhalte neu zu klassifizieren.</string>

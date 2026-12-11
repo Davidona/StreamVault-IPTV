@@ -146,6 +146,12 @@
     <string name="settings_combined_member_disabled">معطل في المصدر المدمج</string>
     <string name="settings_combined_member_included">المدرجة في هذا المصدر مجتمعة</string>
     <string name="settings_combined_member_include_action">حدد لتضمين هذا المزوّد</string>
+    <string name="settings_combined_options">الخيارات</string>
+    <string name="settings_combined_options_title">خيارات %1$s</string>
+    <string name="settings_combined_options_description">اختر كيف يعرض هذا المصدر المدمج مزوّديه في البث التلفزيوني المباشر.</string>
+    <string name="settings_combined_merge_categories_title">دمج الفئات التي تحمل الاسم نفسه</string>
+    <string name="settings_combined_merge_categories_on">تظهر الفئات التي تحمل الاسم نفسه من مزوّدين مختلفين كفئة واحدة.</string>
+    <string name="settings_combined_merge_categories_off">تُعرض فئات كل مزوّد بشكل منفصل بالاسم \"المزوّد › الفئة\".</string>
     <string name="settings_recording_items_count">%1$d من تسجيلات %2$d</string>
     <string name="settings_recording_filter_all">الكل</string>
     <string name="settings_recording_search_hint">تسجيلات البحث</string>

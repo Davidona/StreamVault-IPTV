@@ -1062,6 +1062,7 @@
     <string name="settings_msg_combined_select_provider">Pilih setidaknya satu penyedia</string>
     <string name="settings_msg_combined_unsupported_provider">Jenis penyedia ini tidak dapat ditambahkan ke sumber gabungan</string>
     <string name="settings_msg_combined_update_failed">Tidak dapat memperbarui sumber gabungan</string>
+    <string name="settings_msg_combined_options_saved">Opsi sumber gabungan disimpan</string>
     <string name="settings_msg_provider_setting_save_failed">Tidak dapat menyimpan pengaturan penyedia: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Klasifikasi VOD M3U diaktifkan. Segarkan daftar putar untuk mengklasifikasikan ulang konten.</string>
     <string name="settings_msg_m3u_vod_disabled">Klasifikasi VOD M3U dinonaktifkan. Segarkan daftar putar untuk mengklasifikasikan ulang konten.</string>

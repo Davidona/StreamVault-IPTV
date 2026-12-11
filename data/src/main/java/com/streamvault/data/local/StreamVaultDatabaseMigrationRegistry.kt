@@ -37,11 +37,12 @@ object StreamVaultDatabaseMigrationRegistry {
     val v97To98: List<Migration> = listOf(FeatureMigrationsV97To98.MIGRATION_97_98)
     val v98To99: List<Migration> = listOf(FeatureMigrationsV98To99.MIGRATION_98_99)
     val v99To100: List<Migration> = listOf(FeatureMigrationsV99To100.MIGRATION_99_100)
+    val v100To101: List<Migration> = listOf(FeatureMigrationsV100To101.MIGRATION_100_101)
     val all: List<Migration> = (
         v1To24 + v24To49 + v49To75 + v75To76 + v76To77 + v77To78 + v78To79 + v79To80 +
             v80To81 + v81To82 + v82To83 + v83To84 + v84To85 + v85To86 + v86To87 + v87To88 +
             v88To89 + v89To90 + v90To91 + v91To92 + v92To93 + v93To94 + v94To95 + v95To96 + v96To97 + v97To98 + v98To99 +
-            v99To100
+            v99To100 + v100To101
         ).also(::validate)
 
     private fun validate(migrations: List<Migration>) {

@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">در منبع ترکیبی غیرفعال است</string>
     <string name="settings_combined_member_included">در این منبع ترکیبی گنجانده شده است</string>
     <string name="settings_combined_member_include_action">برای شامل شدن این ارائه‌دهنده انتخاب کنید</string>
+    <string name="settings_combined_options">گزینه‌ها</string>
+    <string name="settings_combined_options_title">گزینه‌های %1$s</string>
+    <string name="settings_combined_options_description">انتخاب کنید این منبع ترکیبی ارائه‌دهندگان خود را چگونه در پخش زنده نشان دهد.</string>
+    <string name="settings_combined_merge_categories_title">ادغام دسته‌بندی‌های هم‌نام</string>
+    <string name="settings_combined_merge_categories_on">دسته‌بندی‌های هم‌نام از ارائه‌دهندگان مختلف به صورت یک دسته‌بندی نمایش داده می‌شوند.</string>
+    <string name="settings_combined_merge_categories_off">دسته‌بندی‌های هر ارائه‌دهنده جداگانه و با نام \"ارائه‌دهنده › دسته‌بندی\" فهرست می‌شوند.</string>
     <string name="settings_recording_items_count">%1$d از %2$d ضبط</string>
     <string name="settings_recording_filter_all">همه</string>
     <string name="settings_recording_search_hint">جستجوی ضبط‌ها</string>

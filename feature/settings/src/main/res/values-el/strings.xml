@@ -1062,6 +1062,7 @@
     <string name="settings_msg_combined_select_provider">Επιλέξτε τουλάχιστον έναν πάροχο</string>
     <string name="settings_msg_combined_unsupported_provider">Αυτός ο τύπος παρόχου δεν μπορεί να προστεθεί σε συνδυασμένη πηγή</string>
     <string name="settings_msg_combined_update_failed">Δεν ήταν δυνατή η ενημέρωση της συνδυασμένης πηγής</string>
+    <string name="settings_msg_combined_options_saved">Οι επιλογές της συνδυασμένης πηγής αποθηκεύτηκαν</string>
     <string name="settings_msg_provider_setting_save_failed">Δεν ήταν δυνατή η αποθήκευση της ρύθμισης παρόχου: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Η ταξινόμηση VOD για M3U ενεργοποιήθηκε. Ανανεώστε τη λίστα για να ταξινομηθεί ξανά το περιεχόμενο.</string>
     <string name="settings_msg_m3u_vod_disabled">Η ταξινόμηση VOD για M3U απενεργοποιήθηκε. Ανανεώστε τη λίστα για να ταξινομηθεί ξανά το περιεχόμενο.</string>

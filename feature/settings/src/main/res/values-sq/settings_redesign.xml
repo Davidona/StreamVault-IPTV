@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Çaktivizuar në burimin e kombinuar</string>
     <string name="settings_combined_member_included">Përfshirë në këtë burim të kombinuar</string>
     <string name="settings_combined_member_include_action">Zgjidhni për ta përfshirë këtë ofrues</string>
+    <string name="settings_combined_options">Opsionet</string>
+    <string name="settings_combined_options_title">Opsionet për %1$s</string>
+    <string name="settings_combined_options_description">Zgjidhni si i shfaq ky burim i kombinuar ofruesit në Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Bashko kategoritë me të njëjtin emër</string>
+    <string name="settings_combined_merge_categories_on">Kategoritë me të njëjtin emër nga ofrues të ndryshëm shfaqen si një e vetme.</string>
+    <string name="settings_combined_merge_categories_off">Kategoritë e secilit ofrues listohen veçmas, me emrin \"Ofruesi › Kategoria\".</string>
     <string name="settings_recording_items_count">%1$d nga %2$d regjistrime</string>
     <string name="settings_recording_filter_all">Të gjitha</string>
     <string name="settings_recording_search_hint">Kërko në regjistrime</string>

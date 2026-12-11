@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Inaktiverad i kombinerad källa</string>
     <string name="settings_combined_member_included">Ingår i denna kombinerade källa</string>
     <string name="settings_combined_member_include_action">Välj för att inkludera den här leverantören</string>
+    <string name="settings_combined_options">Alternativ</string>
+    <string name="settings_combined_options_title">Alternativ för %1$s</string>
+    <string name="settings_combined_options_description">Välj hur den här kombinerade källan visar leverantörer i Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Slå ihop kategorier med samma namn</string>
+    <string name="settings_combined_merge_categories_on">Kategorier med samma namn från olika leverantörer visas som en.</string>
+    <string name="settings_combined_merge_categories_off">Varje leverantörs kategorier listas separat, med namnet \"Leverantör › Kategori\".</string>
     <string name="settings_recording_items_count">%1$d av %2$d-inspelningar</string>
     <string name="settings_recording_filter_all">Alla</string>
     <string name="settings_recording_search_hint">Sök inspelningar</string>

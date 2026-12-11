@@ -8,13 +8,27 @@ data class CombinedM3uProfile(
     val enabled: Boolean = true,
     val members: List<CombinedM3uProfileMember> = emptyList(),
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** Profiles created before these options existed keep merging Live categories by name. */
+    val options: CombinedSourceOptions = CombinedSourceOptions(mergeLiveCategories = true)
 ) {
     init {
         require(name.isNotBlank()) { "Combined profile name must not be blank" }
         require(identityKey.isNotBlank()) { "Combined profile identity must not be blank" }
     }
 }
+
+/**
+ * Per-profile choices from the create/edit dialog.
+ * - [mergeLiveCategories]: true merges same-named Live categories across members; false lists each
+ *   member's categories separately as "Provider › Category".
+ * - [includeMovies] / [includeSeries]: stored for merged Movies/Series (later phase); not used yet.
+ */
+data class CombinedSourceOptions(
+    val mergeLiveCategories: Boolean = false,
+    val includeMovies: Boolean = false,
+    val includeSeries: Boolean = false
+)
 
 data class CombinedM3uProfileMember(
     val id: Long = 0,

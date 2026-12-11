@@ -137,6 +137,12 @@
     <string name="settings_combined_member_disabled">결합된 소스에서 비활성화됨</string>
     <string name="settings_combined_member_included">이 결합 소스에 포함됨</string>
     <string name="settings_combined_member_include_action">이 공급자를 포함하려면 선택하세요</string>
+    <string name="settings_combined_options">옵션</string>
+    <string name="settings_combined_options_title">%1$s 옵션</string>
+    <string name="settings_combined_options_description">이 통합 소스가 라이브 TV에서 공급자를 표시하는 방식을 선택하세요.</string>
+    <string name="settings_combined_merge_categories_title">이름이 같은 카테고리 병합</string>
+    <string name="settings_combined_merge_categories_on">서로 다른 공급자의 이름이 같은 카테고리가 하나로 표시됩니다.</string>
+    <string name="settings_combined_merge_categories_off">각 공급자의 카테고리가 \"공급자 › 카테고리\"라는 이름으로 따로 표시됩니다.</string>
     <string name="settings_recording_items_count">%2$d 녹음의 %1$d</string>
     <string name="settings_recording_filter_all">모두</string>
     <string name="settings_recording_search_hint">녹음 검색</string>

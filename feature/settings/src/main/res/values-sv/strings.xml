@@ -1059,6 +1059,7 @@
     <string name="settings_msg_combined_playlist_enabled">Leverantör aktiverad i kombinerad källa</string>
     <string name="settings_msg_combined_playlist_disabled">Leverantör inaktiverad i kombinerad källa</string>
     <string name="settings_msg_combined_update_failed">Det gick inte att uppdatera den kombinerade källan</string>
+    <string name="settings_msg_combined_options_saved">Alternativen för den kombinerade källan har sparats</string>
     <string name="settings_msg_combined_unsupported_provider">Den här leverantörstypen kan inte läggas till i en kombinerad källa</string>
     <string name="settings_msg_combined_select_provider">Välj minst en leverantör</string>
     <string name="settings_msg_combined_name_required">Ange ett namn för den kombinerade källan</string>

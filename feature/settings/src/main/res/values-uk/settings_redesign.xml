@@ -142,6 +142,12 @@
     <string name="settings_combined_member_disabled">Вимкнено в комбінованому джерелі</string>
     <string name="settings_combined_member_included">Включено в це комбіноване джерело</string>
     <string name="settings_combined_member_include_action">Виберіть, щоб включити цього провайдера</string>
+    <string name="settings_combined_options">Параметри</string>
+    <string name="settings_combined_options_title">Параметри для %1$s</string>
+    <string name="settings_combined_options_description">Виберіть, як це комбіноване джерело показує провайдерів у Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Об’єднувати категорії з однаковою назвою</string>
+    <string name="settings_combined_merge_categories_on">Категорії з однаковою назвою від різних провайдерів показуються як одна.</string>
+    <string name="settings_combined_merge_categories_off">Категорії кожного провайдера показуються окремо з назвою \"Провайдер › Категорія\".</string>
     <string name="settings_recording_items_count">%1$d із записів %2$d</string>
     <string name="settings_recording_filter_all">все</string>
     <string name="settings_recording_search_hint">Пошук записів</string>

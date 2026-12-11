@@ -1062,6 +1062,7 @@
     <string name="settings_msg_combined_select_provider">Valitse vähintään yksi palveluntarjoaja</string>
     <string name="settings_msg_combined_unsupported_provider">Tämän tyyppistä palveluntarjoajaa ei voi lisätä yhdistettyyn lähteeseen</string>
     <string name="settings_msg_combined_update_failed">Yhdistettyä lähdettä ei voitu päivittää</string>
+    <string name="settings_msg_combined_options_saved">Yhdistetyn lähteen asetukset tallennettu</string>
     <string name="settings_msg_provider_setting_save_failed">Palveluntarjoajan asetusta ei voitu tallentaa: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD -luokittelu otettu käyttöön. Päivitä soittolista luokitellaksesi sisällön uudelleen.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD -luokittelu poistettu käytöstä. Päivitä soittolista luokitellaksesi sisällön uudelleen.</string>

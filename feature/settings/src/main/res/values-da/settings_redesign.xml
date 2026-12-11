@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Deaktiveret i kombineret kilde</string>
     <string name="settings_combined_member_included">Inkluderet i denne kombinerede kilde</string>
     <string name="settings_combined_member_include_action">Vælg for at inkludere denne udbyder</string>
+    <string name="settings_combined_options">Indstillinger</string>
+    <string name="settings_combined_options_title">Indstillinger for %1$s</string>
+    <string name="settings_combined_options_description">Vælg, hvordan denne kombinerede kilde viser sine udbydere i Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Flet kategorier med samme navn</string>
+    <string name="settings_combined_merge_categories_on">Kategorier med samme navn fra forskellige udbydere vises som én.</string>
+    <string name="settings_combined_merge_categories_off">Hver udbyders kategorier vises hver for sig med navnet \"Udbyder › Kategori\".</string>
     <string name="settings_recording_items_count">%1$d af %2$d optagelser</string>
     <string name="settings_recording_filter_all">Alle</string>
     <string name="settings_recording_search_hint">Søg optagelser</string>

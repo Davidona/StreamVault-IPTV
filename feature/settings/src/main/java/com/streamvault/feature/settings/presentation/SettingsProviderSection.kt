@@ -235,6 +235,10 @@ public fun LazyListScope.providerSection(
                         providerState.selectedCombinedProfileId = profileId
                         providerState.showRenameCombinedDialog = true
                     },
+                    onOptionsProfile = { profileId ->
+                        providerState.selectedCombinedProfileId = profileId
+                        providerState.showCombinedOptionsDialog = true
+                    },
                     onAddProvider = { profileId ->
                         providerState.selectedCombinedProfileId = profileId
                         providerState.showAddCombinedMemberDialog = true

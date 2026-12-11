@@ -1054,6 +1054,7 @@
     <string name="settings_msg_combined_playlist_enabled">เปิดใช้งานผู้ให้บริการในแหล่งรวมแล้ว</string>
     <string name="settings_msg_combined_playlist_disabled">ปิดใช้งานผู้ให้บริการในแหล่งรวมแล้ว</string>
     <string name="settings_msg_combined_update_failed">ไม่สามารถอัปเดตแหล่งรวมได้</string>
+    <string name="settings_msg_combined_options_saved">บันทึกตัวเลือกของแหล่งรวมแล้ว</string>
     <string name="settings_msg_combined_unsupported_provider">ไม่สามารถเพิ่มผู้ให้บริการประเภทนี้ในแหล่งรวมได้</string>
     <string name="settings_msg_combined_select_provider">เลือกผู้ให้บริการอย่างน้อยหนึ่งราย</string>
     <string name="settings_msg_combined_name_required">ป้อนชื่อสำหรับแหล่งรวม</string>

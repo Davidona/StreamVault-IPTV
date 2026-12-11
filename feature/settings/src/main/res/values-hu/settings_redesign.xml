@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Kombinált forrásban letiltva</string>
     <string name="settings_combined_member_included">Ebben a kombinált forrásban szerepel</string>
     <string name="settings_combined_member_include_action">Válassza ki a szolgáltató felvételéhez</string>
+    <string name="settings_combined_options">Beállítások</string>
+    <string name="settings_combined_options_title">%1$s beállításai</string>
+    <string name="settings_combined_options_description">Válassza ki, hogyan jelenítse meg ez az összevont forrás a szolgáltatóit az Élő TV-ben.</string>
+    <string name="settings_combined_merge_categories_title">Azonos nevű kategóriák összevonása</string>
+    <string name="settings_combined_merge_categories_on">A különböző szolgáltatók azonos nevű kategóriái egyként jelennek meg.</string>
+    <string name="settings_combined_merge_categories_off">Az egyes szolgáltatók kategóriái külön szerepelnek, \"Szolgáltató › Kategória\" névvel.</string>
     <string name="settings_recording_items_count">%2$d felvételek %1$d</string>
     <string name="settings_recording_filter_all">Mind</string>
     <string name="settings_recording_search_hint">Felvételek keresése</string>

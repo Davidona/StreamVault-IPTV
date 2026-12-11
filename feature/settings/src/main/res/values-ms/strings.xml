@@ -1057,6 +1057,7 @@
     <string name="settings_msg_combined_select_provider">Pilih sekurang-kurangnya satu penyedia</string>
     <string name="settings_msg_combined_unsupported_provider">Jenis penyedia ini tidak boleh ditambah ke sumber gabungan</string>
     <string name="settings_msg_combined_update_failed">Tidak dapat mengemas kini sumber gabungan</string>
+    <string name="settings_msg_combined_options_saved">Pilihan sumber gabungan disimpan</string>
     <string name="settings_msg_provider_setting_save_failed">Tidak dapat menyimpan tetapan penyedia: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Pengelasan VOD M3U didayakan. Muat semula senarai main untuk mengelas semula kandungan.</string>
     <string name="settings_msg_m3u_vod_disabled">Pengelasan VOD M3U dilumpuhkan. Muat semula senarai main untuk mengelas semula kandungan.</string>

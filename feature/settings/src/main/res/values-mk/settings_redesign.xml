@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Оневозможено во комбинираниот извор</string>
     <string name="settings_combined_member_included">Вклучено во овој комбиниран извор</string>
     <string name="settings_combined_member_include_action">Изберете за да го вклучите овој провајдер</string>
+    <string name="settings_combined_options">Опции</string>
+    <string name="settings_combined_options_title">Опции за %1$s</string>
+    <string name="settings_combined_options_description">Изберете како овој комбиниран извор ги прикажува провајдерите во ТВ во живо.</string>
+    <string name="settings_combined_merge_categories_title">Спој категории со исто име</string>
+    <string name="settings_combined_merge_categories_on">Категориите со исто име од различни провајдери се прикажуваат како една.</string>
+    <string name="settings_combined_merge_categories_off">Категориите на секој провајдер се наведени посебно, со име „Провајдер › Категорија“.</string>
     <string name="settings_recording_items_count">%1$d од %2$d снимки</string>
     <string name="settings_recording_filter_all">Сите</string>
     <string name="settings_recording_search_hint">Пребарај снимки</string>

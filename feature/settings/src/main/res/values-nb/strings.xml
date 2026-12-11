@@ -1062,6 +1062,7 @@
     <string name="settings_msg_combined_select_provider">Velg minst én leverandør</string>
     <string name="settings_msg_combined_unsupported_provider">Denne leverandørtypen kan ikke legges til i en kombinert kilde</string>
     <string name="settings_msg_combined_update_failed">Kunne ikke oppdatere den kombinerte kilden</string>
+    <string name="settings_msg_combined_options_saved">Alternativene for den kombinerte kilden er lagret</string>
     <string name="settings_msg_provider_setting_save_failed">Kunne ikke lagre leverandørinnstillingen: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD-klassifisering er aktivert. Oppdater spillelisten for å omklassifisere innholdet.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD-klassifisering er deaktivert. Oppdater spillelisten for å omklassifisere innholdet.</string>

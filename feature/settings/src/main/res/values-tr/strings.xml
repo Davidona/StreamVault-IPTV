@@ -1059,6 +1059,7 @@
     <string name="settings_msg_combined_playlist_enabled">Sağlayıcı birleşik kaynakta etkinleştirildi</string>
     <string name="settings_msg_combined_playlist_disabled">Sağlayıcı birleşik kaynakta devre dışı bırakıldı</string>
     <string name="settings_msg_combined_update_failed">Birleşik kaynak güncellenemedi</string>
+    <string name="settings_msg_combined_options_saved">Birleşik kaynak seçenekleri kaydedildi</string>
     <string name="settings_msg_combined_unsupported_provider">Bu sağlayıcı türü birleşik kaynağa eklenemez</string>
     <string name="settings_msg_combined_select_provider">En az bir sağlayıcı seçin</string>
     <string name="settings_msg_combined_name_required">Birleşik kaynak için bir ad girin</string>

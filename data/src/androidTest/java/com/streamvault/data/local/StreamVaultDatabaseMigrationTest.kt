@@ -2959,6 +2959,38 @@ class StreamVaultDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun migrate100To101_addsCombinedSourceOptionsAndKeepsExistingProfilesMerging() {
+        val name = "streamvault-100-101-combined-source-options"
+        migrationTestHelper.createDatabase(name, 100).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'Xtream', 'XTREAM_CODES', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO combined_m3u_profiles (id, identity_key, name, enabled, created_at, updated_at) VALUES " +
+                    "(1, 'profile-1', 'Mix', 1, 1, 1)"
+            )
+            execSQL(
+                "INSERT INTO combined_m3u_profile_members (id, profile_id, provider_id, priority, enabled) VALUES " +
+                    "(1, 1, 1, 0, 1)"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            101,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM combined_m3u_profiles WHERE id = 1 AND merge_live_categories = 1 AND include_movies = 0 AND include_series = 0"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM combined_m3u_profile_members WHERE profile_id = 1"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
     private fun countRows(db: SupportSQLiteDatabase, sql: String): Int {
         val normalizedSql = sql.trim().replace(Regex("\\s+"), " ")
         tableValuedPragmaQuery(normalizedSql, "table_info")?.let { (table, whereClause) ->

@@ -1068,6 +1068,7 @@
     <string name="settings_msg_combined_select_provider">Vyberte alespoň jednoho poskytovatele</string>
     <string name="settings_msg_combined_unsupported_provider">Tento typ poskytovatele nelze přidat do kombinovaného zdroje</string>
     <string name="settings_msg_combined_update_failed">Kombinovaný zdroj se nepodařilo aktualizovat</string>
+    <string name="settings_msg_combined_options_saved">Možnosti kombinovaného zdroje byly uloženy</string>
     <string name="settings_msg_provider_setting_save_failed">Nastavení poskytovatele nelze uložit: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Klasifikace VOD pro M3U je zapnuta. Obnovte playlist a obsah se znovu roztřídí.</string>
     <string name="settings_msg_m3u_vod_disabled">Klasifikace VOD pro M3U je vypnuta. Obnovte playlist a obsah se znovu roztřídí.</string>

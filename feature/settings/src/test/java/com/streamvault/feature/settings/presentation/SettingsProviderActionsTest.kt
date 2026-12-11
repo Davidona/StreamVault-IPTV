@@ -233,13 +233,66 @@ class SettingsProviderActionsTest {
     }
 
     private suspend fun createProfileFailsWith(error: Throwable?): String? {
-        whenever(combinedM3uRepository.createProfile(any(), any()))
+        whenever(combinedM3uRepository.createProfile(any(), any(), any()))
             .thenReturn(Result.error("raw repository message", error))
         var errorCalled = false
         val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
         actions.createCombinedProfile(scope, "Mix", listOf(1L), onError = { errorCalled = true })
         assertThat(errorCalled).isTrue()
         return uiState.value.userMessage
+    }
+
+    @Test
+    fun createCombinedProfile_passesOptionsToRepository() = runTest {
+        val options = com.streamvault.domain.model.CombinedSourceOptions(mergeLiveCategories = true)
+        val profile = com.streamvault.domain.model.CombinedM3uProfile(id = 5L, name = "Mix")
+        whenever(combinedM3uRepository.createProfile(any(), any(), any())).thenReturn(Result.success(profile))
+        var successCalled = false
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+
+        actions.createCombinedProfile(scope, "Mix", listOf(1L, 2L), options, onSuccess = { successCalled = true })
+
+        verify(combinedM3uRepository).createProfile("Mix", listOf(1L, 2L), options)
+        assertThat(successCalled).isTrue()
+        assertThat(uiState.value.userMessage)
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_created}")
+    }
+
+    @Test
+    fun updateCombinedProfileOptions_successShowsSavedMessage() = runTest {
+        val options = com.streamvault.domain.model.CombinedSourceOptions(mergeLiveCategories = true, includeMovies = true)
+        whenever(combinedM3uRepository.updateProfileOptions(eq(5L), any())).thenReturn(Result.success(Unit))
+        var successCalled = false
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+
+        actions.updateCombinedProfileOptions(scope, 5L, options, onSuccess = { successCalled = true })
+
+        verify(combinedM3uRepository).updateProfileOptions(5L, options)
+        assertThat(successCalled).isTrue()
+        assertThat(uiState.value.userMessage)
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_options_saved}")
+    }
+
+    @Test
+    fun updateCombinedProfileOptions_errorMapsToLocalizedMessage() = runTest {
+        whenever(combinedM3uRepository.updateProfileOptions(eq(5L), any())).thenReturn(
+            Result.error(
+                "raw",
+                com.streamvault.domain.model.CombinedSourceException(
+                    com.streamvault.domain.model.CombinedSourceFailure.STORAGE_FAILURE, "raw"
+                )
+            )
+        )
+        var errorCalled = false
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+
+        actions.updateCombinedProfileOptions(
+            scope, 5L, com.streamvault.domain.model.CombinedSourceOptions(), onError = { errorCalled = true }
+        )
+
+        assertThat(errorCalled).isTrue()
+        assertThat(uiState.value.userMessage)
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_update_failed}")
     }
 
     @Test

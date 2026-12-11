@@ -140,6 +140,12 @@
     <string name="settings_combined_member_disabled">Onemogućeno u kombiniranom izvoru</string>
     <string name="settings_combined_member_included">Uključeno u ovaj kombinirani izvor</string>
     <string name="settings_combined_member_include_action">Odaberite za uključivanje ovog pružatelja</string>
+    <string name="settings_combined_options">Opcije</string>
+    <string name="settings_combined_options_title">Opcije za %1$s</string>
+    <string name="settings_combined_options_description">Odaberite kako ovaj kombinirani izvor prikazuje svoje pružatelje u TV-u uživo.</string>
+    <string name="settings_combined_merge_categories_title">Spoji kategorije s istim nazivom</string>
+    <string name="settings_combined_merge_categories_on">Kategorije s istim nazivom različitih pružatelja prikazuju se kao jedna.</string>
+    <string name="settings_combined_merge_categories_off">Kategorije svakog pružatelja navedene su zasebno pod nazivom \"Pružatelj › Kategorija\".</string>
     <string name="settings_recording_items_count">%1$d od %2$d snimki</string>
     <string name="settings_recording_filter_all">Sve</string>
     <string name="settings_recording_search_hint">Pretraži snimke</string>

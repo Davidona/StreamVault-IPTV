@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">संयुक्त स्रोत में अक्षम</string>
     <string name="settings_combined_member_included">इस संयुक्त स्रोत में शामिल</string>
     <string name="settings_combined_member_include_action">इस प्रोवाइडर को शामिल करने के लिए चुनें</string>
+    <string name="settings_combined_options">विकल्प</string>
+    <string name="settings_combined_options_title">%1$s के विकल्प</string>
+    <string name="settings_combined_options_description">चुनें कि यह संयुक्त स्रोत लाइव TV में अपने प्रोवाइडर कैसे दिखाए।</string>
+    <string name="settings_combined_merge_categories_title">एक ही नाम वाली श्रेणियों को मर्ज करें</string>
+    <string name="settings_combined_merge_categories_on">अलग-अलग प्रोवाइडर की एक ही नाम वाली श्रेणियाँ एक के रूप में दिखाई जाती हैं।</string>
+    <string name="settings_combined_merge_categories_off">हर प्रोवाइडर की श्रेणियाँ अलग-अलग सूचीबद्ध होती हैं, जिनका नाम \"प्रोवाइडर › श्रेणी\" होता है।</string>
     <string name="settings_recording_items_count">%2$d में से %1$d रिकॉर्डिंग</string>
     <string name="settings_recording_filter_all">सभी</string>
     <string name="settings_recording_search_hint">रिकॉर्डिंग खोजें</string>

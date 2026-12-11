@@ -140,6 +140,12 @@
     <string name="settings_combined_member_disabled">Dezactivat în sursa combinată</string>
     <string name="settings_combined_member_included">Inclus în această sursă combinată</string>
     <string name="settings_combined_member_include_action">Selectați pentru a include acest furnizor</string>
+    <string name="settings_combined_options">Opțiuni</string>
+    <string name="settings_combined_options_title">Opțiuni pentru %1$s</string>
+    <string name="settings_combined_options_description">Alegeți cum afișează această sursă combinată furnizorii în TV live.</string>
+    <string name="settings_combined_merge_categories_title">Îmbinați categoriile cu același nume</string>
+    <string name="settings_combined_merge_categories_on">Categoriile cu același nume de la furnizori diferiți sunt afișate ca una singură.</string>
+    <string name="settings_combined_merge_categories_off">Categoriile fiecărui furnizor sunt listate separat, cu numele \"Furnizor › Categorie\".</string>
     <string name="settings_recording_items_count">%1$d a înregistrărilor %2$d</string>
     <string name="settings_recording_filter_all">Toate</string>
     <string name="settings_recording_search_hint">Căutați înregistrări</string>

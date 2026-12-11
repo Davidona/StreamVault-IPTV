@@ -1058,6 +1058,7 @@
     <string name="settings_msg_combined_select_provider">Selecciona al menos un proveedor</string>
     <string name="settings_msg_combined_unsupported_provider">Este tipo de proveedor no se puede añadir a una fuente combinada</string>
     <string name="settings_msg_combined_update_failed">No se pudo actualizar la fuente combinada</string>
+    <string name="settings_msg_combined_options_saved">Opciones de la fuente combinada guardadas</string>
     <string name="settings_msg_provider_setting_save_failed">No se pudo guardar el ajuste del proveedor: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">Clasificación VOD de M3U activada. Actualiza la lista para reclasificar el contenido.</string>
     <string name="settings_msg_m3u_vod_disabled">Clasificación VOD de M3U desactivada. Actualiza la lista para reclasificar el contenido.</string>

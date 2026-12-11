@@ -1056,6 +1056,7 @@
     <string name="settings_msg_combined_playlist_enabled">Đã bật nhà cung cấp trong nguồn kết hợp</string>
     <string name="settings_msg_combined_playlist_disabled">Đã tắt nhà cung cấp trong nguồn kết hợp</string>
     <string name="settings_msg_combined_update_failed">Không thể cập nhật nguồn kết hợp</string>
+    <string name="settings_msg_combined_options_saved">Đã lưu tùy chọn nguồn kết hợp</string>
     <string name="settings_msg_combined_unsupported_provider">Không thể thêm loại nhà cung cấp này vào nguồn kết hợp</string>
     <string name="settings_msg_combined_select_provider">Chọn ít nhất một nhà cung cấp</string>
     <string name="settings_msg_combined_name_required">Nhập tên cho nguồn kết hợp</string>

@@ -16,6 +16,7 @@ import com.streamvault.domain.model.CombinedCategory
 import com.streamvault.domain.model.CombinedCategoryBinding
 import com.streamvault.domain.model.CombinedCategoryIdentity
 import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.CombinedSourceException
 import com.streamvault.domain.model.CombinedSourceFailure
 import com.streamvault.domain.model.isCombinable
@@ -85,7 +86,11 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         return profile.toDomain(memberDao.getForProfileSync(profileId).map { it.toDomain() })
     }
 
-    override suspend fun createProfile(name: String, providerIds: List<Long>): Result<CombinedM3uProfile> {
+    override suspend fun createProfile(
+        name: String,
+        providerIds: List<Long>,
+        options: CombinedSourceOptions
+    ): Result<CombinedM3uProfile> {
         return try {
         val normalizedName = name.trim()
         if (normalizedName.isBlank()) {
@@ -112,7 +117,10 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                     name = normalizedName,
                     enabled = true,
                     createdAt = now,
-                    updatedAt = now
+                    updatedAt = now,
+                    mergeLiveCategories = options.mergeLiveCategories,
+                    includeMovies = options.includeMovies,
+                    includeSeries = options.includeSeries
                 )
             )
             distinctProviderIds.forEachIndexed { index, providerId ->
@@ -147,6 +155,24 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         e.rethrowIfCancellation()
         combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to update combined profile: ${e.message}", e)
     }
+    }
+
+    override suspend fun updateProfileOptions(profileId: Long, options: CombinedSourceOptions): Result<Unit> {
+        return try {
+            val current = profileDao.getById(profileId)
+                ?: return combinedError(CombinedSourceFailure.PROFILE_NOT_FOUND, "Combined profile not found.")
+            profileDao.updateOptions(
+                id = current.id,
+                mergeLiveCategories = options.mergeLiveCategories,
+                includeMovies = options.includeMovies,
+                includeSeries = options.includeSeries,
+                updatedAt = System.currentTimeMillis()
+            )
+            Result.success(Unit)
+        } catch (e: Exception) {
+            e.rethrowIfCancellation()
+            combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to update combined profile options: ${e.message}", e)
+        }
     }
 
     override suspend fun deleteProfile(profileId: Long): Result<Unit> {
@@ -324,6 +350,41 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                     }
                 }
                 combine(categoryFlows) { memberCategories ->
+                    if (profile?.options?.mergeLiveCategories == false) {
+                        return@combine memberCategories.asList()
+                            .sortedBy { it.first.priority }
+                            .flatMap { (member, categories, hiddenCategoryIds) ->
+                                categories
+                                    .filter {
+                                        !it.isVirtual &&
+                                            it.id != com.streamvault.domain.repository.ChannelRepository.ALL_CHANNELS_ID &&
+                                            it.id !in hiddenCategoryIds
+                                    }
+                                    .map { category ->
+                                        val composedName = if (member.providerName.isBlank()) {
+                                            category.name
+                                        } else {
+                                            "${member.providerName} \u203A ${category.name}"
+                                        }
+                                        val id = CombinedCategoryIdentity.idForName(composedName)
+                                        CombinedCategory(
+                                            category = category.copy(
+                                                id = id,
+                                                roomId = id,
+                                                name = composedName,
+                                                isVirtual = false
+                                            ),
+                                            bindings = listOf(
+                                                CombinedCategoryBinding(
+                                                    providerId = member.providerId,
+                                                    providerName = member.providerName,
+                                                    categoryId = category.id
+                                                )
+                                            )
+                                        )
+                                    }
+                            }
+                    }
                     memberCategories.asList()
                         .flatMap { (member, categories, hiddenCategoryIds) ->
                             categories

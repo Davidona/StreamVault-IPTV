@@ -137,6 +137,12 @@
     <string name="settings_combined_member_disabled">結合ソースでは無効です</string>
     <string name="settings_combined_member_included">この結合ソースに含まれる</string>
     <string name="settings_combined_member_include_action">このプロバイダーを含める場合に選択します</string>
+    <string name="settings_combined_options">オプション</string>
+    <string name="settings_combined_options_title">%1$sのオプション</string>
+    <string name="settings_combined_options_description">この結合ソースがライブ TV でプロバイダーをどのように表示するかを選択します。</string>
+    <string name="settings_combined_merge_categories_title">同じ名前のカテゴリを統合</string>
+    <string name="settings_combined_merge_categories_on">異なるプロバイダーの同じ名前のカテゴリは、1 つにまとめて表示されます。</string>
+    <string name="settings_combined_merge_categories_off">各プロバイダーのカテゴリは、\"プロバイダー › カテゴリ\"という名前で個別に表示されます。</string>
     <string name="settings_recording_items_count">%2$d 録画中の %1$d</string>
     <string name="settings_recording_filter_all">すべて</string>
     <string name="settings_recording_search_hint">録音の検索</string>

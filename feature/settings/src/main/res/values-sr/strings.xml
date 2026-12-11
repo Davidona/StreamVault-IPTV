@@ -1060,6 +1060,7 @@
     <string name="settings_msg_combined_playlist_enabled">Провајдер је омогућен у комбинованом извору</string>
     <string name="settings_msg_combined_playlist_disabled">Провајдер је онемогућен у комбинованом извору</string>
     <string name="settings_msg_combined_update_failed">Комбиновани извор није могуће ажурирати</string>
+    <string name="settings_msg_combined_options_saved">Опције комбинованог извора су сачуване</string>
     <string name="settings_msg_combined_unsupported_provider">Овај тип провајдера не може се додати у комбиновани извор</string>
     <string name="settings_msg_combined_select_provider">Изаберите барем једног провајдера</string>
     <string name="settings_msg_combined_name_required">Унесите назив комбинованог извора</string>

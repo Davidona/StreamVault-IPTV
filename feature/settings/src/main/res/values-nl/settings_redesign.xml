@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Uitgeschakeld in gecombineerde bron</string>
     <string name="settings_combined_member_included">Opgenomen in deze gecombineerde bron</string>
     <string name="settings_combined_member_include_action">Selecteer om deze aanbieder op te nemen</string>
+    <string name="settings_combined_options">Opties</string>
+    <string name="settings_combined_options_title">Opties voor %1$s</string>
+    <string name="settings_combined_options_description">Kies hoe deze gecombineerde bron de aanbieders weergeeft in Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Categorieën met dezelfde naam samenvoegen</string>
+    <string name="settings_combined_merge_categories_on">Categorieën met dezelfde naam van verschillende aanbieders worden als één getoond.</string>
+    <string name="settings_combined_merge_categories_off">De categorieën van elke aanbieder worden apart weergegeven, met de naam \"Aanbieder › Categorie\".</string>
     <string name="settings_recording_items_count">%1$d van %2$d-opnamen</string>
     <string name="settings_recording_filter_all">Allemaal</string>
     <string name="settings_recording_search_hint">Zoek opnames</string>

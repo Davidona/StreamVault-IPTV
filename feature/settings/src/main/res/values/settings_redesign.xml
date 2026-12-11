@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Disabled in combined source</string>
     <string name="settings_combined_member_included">Included in this combined source</string>
     <string name="settings_combined_member_include_action">Select to include this provider</string>
+    <string name="settings_combined_options">Options</string>
+    <string name="settings_combined_options_title">Options for %1$s</string>
+    <string name="settings_combined_options_description">Choose how this combined source shows its providers in Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Merge categories with the same name</string>
+    <string name="settings_combined_merge_categories_on">Categories with the same name from different providers are shown as one.</string>
+    <string name="settings_combined_merge_categories_off">Each provider\'s categories are listed separately, named \"Provider › Category\".</string>
     <string name="settings_recording_items_count">%1$d of %2$d recordings</string>
     <string name="settings_recording_filter_all">All</string>
     <string name="settings_recording_search_hint">Search recordings</string>

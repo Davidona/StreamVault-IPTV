@@ -1060,6 +1060,7 @@
     <string name="settings_msg_combined_select_provider">Изберете барем еден провајдер</string>
     <string name="settings_msg_combined_unsupported_provider">Овој тип провајдер не може да се додаде во комбиниран извор</string>
     <string name="settings_msg_combined_update_failed">Комбинираниот извор не можеше да се ажурира</string>
+    <string name="settings_msg_combined_options_saved">Опциите на комбинираниот извор се зачувани</string>
     <string name="settings_msg_provider_setting_save_failed">Поставката на давателот не може да се зачува: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD класификацијата е овозможена. Освежете ја плејлистата за повторно класифицирање на содржината.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD класификацијата е оневозможена. Освежете ја плејлистата за повторно класифицирање на содржината.</string>

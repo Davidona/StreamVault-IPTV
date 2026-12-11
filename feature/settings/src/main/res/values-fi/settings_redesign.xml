@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Ei käytössä yhdistetyssä lähteessä</string>
     <string name="settings_combined_member_included">Sisältyy tähän yhdistettyyn lähteeseen</string>
     <string name="settings_combined_member_include_action">Valitse sisällyttääksesi tämän palveluntarjoajan</string>
+    <string name="settings_combined_options">Asetukset</string>
+    <string name="settings_combined_options_title">Asetukset: %1$s</string>
+    <string name="settings_combined_options_description">Valitse, miten tämä yhdistetty lähde näyttää palveluntarjoajansa Live TV:ssä.</string>
+    <string name="settings_combined_merge_categories_title">Yhdistä samannimiset luokat</string>
+    <string name="settings_combined_merge_categories_on">Eri palveluntarjoajien samannimiset luokat näytetään yhtenä.</string>
+    <string name="settings_combined_merge_categories_off">Kunkin palveluntarjoajan luokat luetellaan erikseen nimellä \"Palveluntarjoaja › Luokka\".</string>
     <string name="settings_recording_items_count">%1$d/%2$d-tallenteet</string>
     <string name="settings_recording_filter_all">Kaikki</string>
     <string name="settings_recording_search_hint">Hae tallenteita</string>

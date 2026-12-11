@@ -140,6 +140,12 @@
     <string name="settings_combined_member_disabled">מושבת במקור משולב</string>
     <string name="settings_combined_member_included">כלול במקור משולב זה</string>
     <string name="settings_combined_member_include_action">בחר כדי לכלול את הספק הזה</string>
+    <string name="settings_combined_options">אפשרויות</string>
+    <string name="settings_combined_options_title">אפשרויות עבור %1$s</string>
+    <string name="settings_combined_options_description">בחר כיצד המקור המשולב הזה מציג את הספקים שלו ב-Live TV.</string>
+    <string name="settings_combined_merge_categories_title">מזג קטגוריות עם אותו שם</string>
+    <string name="settings_combined_merge_categories_on">קטגוריות עם אותו שם מספקים שונים מוצגות כקטגוריה אחת.</string>
+    <string name="settings_combined_merge_categories_off">הקטגוריות של כל ספק מופיעות בנפרד, בשם \"ספק › קטגוריה\".</string>
     <string name="settings_recording_items_count">%1$d של הקלטות %2$d</string>
     <string name="settings_recording_filter_all">הכל</string>
     <string name="settings_recording_search_hint">חפש הקלטות</string>

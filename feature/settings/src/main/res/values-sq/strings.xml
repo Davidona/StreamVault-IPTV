@@ -1057,6 +1057,7 @@
     <string name="settings_msg_combined_playlist_enabled">Ofruesi u aktivizua në burimin e kombinuar</string>
     <string name="settings_msg_combined_playlist_disabled">Ofruesi u çaktivizua në burimin e kombinuar</string>
     <string name="settings_msg_combined_update_failed">Burimi i kombinuar nuk mund të përditësohej</string>
+    <string name="settings_msg_combined_options_saved">Opsionet e burimit të kombinuar u ruajtën</string>
     <string name="settings_msg_combined_unsupported_provider">Ky lloj ofruesi nuk mund të shtohet te një burim i kombinuar</string>
     <string name="settings_msg_combined_select_provider">Zgjidhni të paktën një ofrues</string>
     <string name="settings_msg_combined_name_required">Shkruani një emër për burimin e kombinuar</string>

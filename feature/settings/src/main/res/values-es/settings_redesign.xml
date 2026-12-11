@@ -138,6 +138,12 @@
     <string name="settings_combined_member_disabled">Deshabilitado en fuente combinada</string>
     <string name="settings_combined_member_included">Incluido en esta fuente combinada</string>
     <string name="settings_combined_member_include_action">Seleccione para incluir este proveedor</string>
+    <string name="settings_combined_options">Opciones</string>
+    <string name="settings_combined_options_title">Opciones de %1$s</string>
+    <string name="settings_combined_options_description">Elija cómo muestra esta fuente combinada a sus proveedores en Live TV.</string>
+    <string name="settings_combined_merge_categories_title">Combinar categorías con el mismo nombre</string>
+    <string name="settings_combined_merge_categories_on">Las categorías con el mismo nombre de distintos proveedores se muestran como una sola.</string>
+    <string name="settings_combined_merge_categories_off">Las categorías de cada proveedor se muestran por separado con el nombre \"Proveedor › Categoría\".</string>
     <string name="settings_recording_items_count">%1$d de grabaciones %2$d</string>
     <string name="settings_recording_filter_all">Todos</string>
     <string name="settings_recording_search_hint">Buscar grabaciones</string>

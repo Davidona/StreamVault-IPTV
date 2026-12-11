@@ -1058,6 +1058,7 @@
     <string name="settings_msg_combined_select_provider">공급자를 하나 이상 선택하세요</string>
     <string name="settings_msg_combined_unsupported_provider">이 공급자 유형은 통합 소스에 추가할 수 없습니다</string>
     <string name="settings_msg_combined_update_failed">통합 소스를 업데이트하지 못했습니다</string>
+    <string name="settings_msg_combined_options_saved">통합 소스 옵션이 저장되었습니다</string>
     <string name="settings_msg_provider_setting_save_failed">공급자 설정을 저장할 수 없음: %1$s</string>
     <string name="settings_msg_m3u_vod_enabled">M3U VOD 분류가 사용 설정되었습니다. 콘텐츠를 다시 분류하려면 재생목록을 새로고침하세요.</string>
     <string name="settings_msg_m3u_vod_disabled">M3U VOD 분류가 사용 중지되었습니다. 콘텐츠를 다시 분류하려면 재생목록을 새로고침하세요.</string>
