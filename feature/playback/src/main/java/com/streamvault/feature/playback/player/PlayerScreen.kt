@@ -201,6 +201,7 @@ fun PlayerScreen(
     val showEpgOverlay by viewModel.showEpgOverlay.collectAsStateWithLifecycle()
     val displayChannelNumber by viewModel.displayChannelNumber.collectAsStateWithLifecycle()
     val showChannelInfoOverlay by viewModel.showChannelInfoOverlay.collectAsStateWithLifecycle()
+    val channelInfoOverlayMode by viewModel.channelInfoOverlayMode.collectAsStateWithLifecycle()
     val aspectRatio by viewModel.aspectRatio.collectAsStateWithLifecycle()
     val aspectRatioContext = androidx.compose.ui.platform.LocalContext.current
     val aspectRatioChangeLabels = remember(viewModel, aspectRatioContext) {
@@ -378,7 +379,11 @@ fun PlayerScreen(
     )
 
     // Consolidated focus management for all overlays
-    val liveOverlayVisible = contentType == "LIVE" && (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay || showChannelInfoOverlay)
+    // A passive channel info overlay (shown after a channel change) takes no focus: the root keeps
+    // it, so every key keeps its clear-screen meaning. Only an active one counts as a focus owner.
+    val channelInfoActive = showChannelInfoOverlay && channelInfoOverlayMode == ChannelInfoOverlayMode.ACTIVE
+    val channelInfoPassive = showChannelInfoOverlay && channelInfoOverlayMode == ChannelInfoOverlayMode.PASSIVE
+    val liveOverlayVisible = contentType == "LIVE" && (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay || channelInfoActive)
     val channelInfoOverlayVisible = contentType == "LIVE" && showChannelInfoOverlay
     val nextEpisodeCountdownVisible = !isInPictureInPictureMode && autoPlayCountdown != null
     // The error panel owns focus (its Retry button), so the root must not take it back.
@@ -401,14 +406,14 @@ fun PlayerScreen(
         channelInfoOverlayVisible = channelInfoOverlayVisible
     )
 
-    LaunchedEffect(contentType, showCategoryListOverlay, showChannelListOverlay, showEpgOverlay, showChannelInfoOverlay) {
-        if (contentType == "LIVE" && (showCategoryListOverlay || showChannelListOverlay || showEpgOverlay || showChannelInfoOverlay)) {
+    LaunchedEffect(contentType, showCategoryListOverlay, showChannelListOverlay, showEpgOverlay, channelInfoActive) {
+        if (contentType == "LIVE" && (showCategoryListOverlay || showChannelListOverlay || showEpgOverlay || channelInfoActive)) {
             // Give overlays a moment to animate in before requesting focus
             delay(150)
             when {
                 showCategoryListOverlay -> categoryListFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Category list overlay")
                 showChannelListOverlay -> channelListFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel list overlay")
-                showChannelInfoOverlay -> channelInfoFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel info overlay")
+                channelInfoActive -> channelInfoFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel info overlay")
             }
         }
     }
@@ -694,6 +699,7 @@ fun PlayerScreen(
             showConnectionPrompt = connectionPrompt != null,
             showResumePrompt = resumePrompt.show,
             showErrorOverlay = errorOverlayVisible,
+            channelInfoPassive = channelInfoPassive,
             liveRemoteLayout = playerPreferences.liveRemoteLayout
         )
     }
@@ -714,7 +720,8 @@ fun PlayerScreen(
                     when {
                         anyOverlayVisible -> return@detectTapGestures
                         showControls -> viewModel.toggleControls()
-                        contentType == "LIVE" && !isCatchUpPlayback -> viewModel.openChannelInfoOverlay()
+                        contentType == "LIVE" && !isCatchUpPlayback ->
+                            viewModel.openChannelInfoOverlay(ChannelInfoOverlayMode.ACTIVE)
                         else -> viewModel.toggleControls()
                     }
                 }
@@ -800,7 +807,7 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.OpenChannelInfo -> {
-                        viewModel.openChannelInfoOverlay()
+                        viewModel.openChannelInfoOverlay(ChannelInfoOverlayMode.ACTIVE)
                         true
                     }
                     PlayerInputAction.CloseChannelInfoPanel -> {

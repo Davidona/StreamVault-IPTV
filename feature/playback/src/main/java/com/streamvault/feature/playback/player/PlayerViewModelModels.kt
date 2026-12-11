@@ -38,6 +38,13 @@ data class NumericChannelInputState(
     val invalid: Boolean = false
 )
 
+/**
+ * How the channel info overlay was opened. A channel change shows it [PASSIVE]: information only,
+ * no focus, so every remote key keeps its clear-screen meaning. OK or Info shows it [ACTIVE], with
+ * focus in its quick actions.
+ */
+enum class ChannelInfoOverlayMode { PASSIVE, ACTIVE }
+
 enum class ExternalSubtitleSearchStage {
     LANGUAGES,
     RESULTS

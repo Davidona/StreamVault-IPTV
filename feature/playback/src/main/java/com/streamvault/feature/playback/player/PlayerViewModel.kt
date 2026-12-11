@@ -224,6 +224,9 @@ class PlayerViewModel @Inject constructor(
     internal val showChannelInfoOverlayFlow = MutableStateFlow(false)
     val showChannelInfoOverlay: StateFlow<Boolean> = showChannelInfoOverlayFlow.asStateFlow()
 
+    internal val channelInfoOverlayModeFlow = MutableStateFlow(ChannelInfoOverlayMode.ACTIVE)
+    val channelInfoOverlayMode: StateFlow<ChannelInfoOverlayMode> = channelInfoOverlayModeFlow.asStateFlow()
+
     internal val numericChannelInputFlow = MutableStateFlow<NumericChannelInputState?>(null)
     val numericChannelInput: StateFlow<NumericChannelInputState?> = numericChannelInputFlow.asStateFlow()
 
@@ -2028,7 +2031,7 @@ class PlayerViewModel @Inject constructor(
         }
         
         // Only LIVE auto-hides this overlay. For VOD the flag would stay set and block D-pad seeks.
-        if (currentContentType == ContentType.LIVE) openChannelInfoOverlay()
+        if (currentContentType == ContentType.LIVE) openChannelInfoOverlay(ChannelInfoOverlayMode.PASSIVE)
 
         if (providerId > 0) {
             playbackSessionScope(requestVersion)?.launch {

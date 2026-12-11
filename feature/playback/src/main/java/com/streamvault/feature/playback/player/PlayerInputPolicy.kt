@@ -61,6 +61,11 @@ internal data class PlayerInputState(
     val showResumePrompt: Boolean = false,
     /** The playback error panel (Retry / Back) is shown and holds focus. */
     val showErrorOverlay: Boolean = false,
+    /**
+     * The visible channel info overlay is passive (shown by a channel change, no focus). The policy
+     * treats it as a clear screen; [showChannelInfoOverlay] then still reports it as visible.
+     */
+    val channelInfoPassive: Boolean = false,
     val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT
 ) {
     /** The Live TV arrows resolved to physical keys for the current layout direction. */
@@ -119,6 +124,11 @@ internal data class PlayerInputDecision(
 internal fun playerPreviewInputDecision(
     state: PlayerInputState,
     key: PlayerInputKey
+): PlayerInputDecision = previewInputDecision(state.withPassiveChannelInfoAsClear(), key)
+
+private fun previewInputDecision(
+    state: PlayerInputState,
+    key: PlayerInputKey
 ): PlayerInputDecision {
     // Catch-up replays run as LIVE content, but D-pad Up/Down must not drop the replay. Passing
     // here lets playerInputDecision handle the key: Up/Down show the controls (as for VOD), while
@@ -172,6 +182,11 @@ internal fun playerPreviewInputDecision(
 }
 
 internal fun playerInputDecision(
+    state: PlayerInputState,
+    key: PlayerInputKey
+): PlayerInputDecision = inputDecision(state.withPassiveChannelInfoAsClear(), key)
+
+private fun inputDecision(
     state: PlayerInputState,
     key: PlayerInputKey
 ): PlayerInputDecision {
@@ -449,6 +464,18 @@ private fun verticalInputDecision(
     }
     return PlayerInputDecision(action, notifyInteraction)
 }
+
+/**
+ * A passive channel info overlay holds no focus and shows no buttons the viewer is using, so every
+ * key behaves as on a clear screen: arrows zap or open panels, OK and Info make the overlay active.
+ * An open sub-panel always counts as active.
+ */
+private fun PlayerInputState.withPassiveChannelInfoAsClear(): PlayerInputState =
+    if (showChannelInfoOverlay && channelInfoPassive && !channelInfoSubPanelOpen) {
+        copy(showChannelInfoOverlay = false, channelInfoPassive = false)
+    } else {
+        this
+    }
 
 /** CH+/CH-, Media Next and the diagonal keys: CH+ is next channel unless the CH keys are swapped. */
 private fun channelKeyAction(state: PlayerInputState, isUp: Boolean): PlayerInputAction =

@@ -237,7 +237,7 @@ fun PlayerViewModel.stepLiveChannelFromKey(direction: Int, isRepeat: Boolean) {
             currentChannelFlow.value = channel
             displayChannelNumberFlow.value = resolveChannelNumber(channel, index)
             clearEpgState()
-            openChannelInfoOverlay()
+            openChannelInfoOverlay(ChannelInfoOverlayMode.PASSIVE)
         },
         onCommit = { index ->
             // Playback never left the outgoing channel during the hold: show it again before the
@@ -627,7 +627,7 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
 
     showZapOverlayFlow.value = false
     showControlsFlow.value = false
-    openChannelInfoOverlay()
+    openChannelInfoOverlay(ChannelInfoOverlayMode.PASSIVE)
 
     playerRecoveryCoordinator.clearStreamAttempts()
     playerRecoveryCoordinator.markStreamAttempt(channel.streamUrl)

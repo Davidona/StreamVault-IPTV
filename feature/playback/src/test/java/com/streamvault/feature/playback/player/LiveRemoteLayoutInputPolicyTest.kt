@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.domain.model.LiveRemoteLayout
+import com.streamvault.domain.model.LiveZapAxis
 import org.junit.Test
 
 /** Runs the input policy against every Live TV remote layout (spec section 7, test 2). */
@@ -142,6 +143,74 @@ class LiveRemoteLayoutInputPolicyTest {
                 assertThat(playerInputDecision(error, key).action).isEqualTo(PlayerInputAction.Pass)
             }
         }
+    }
+
+    @Test
+    fun `passive channel info overlay behaves like a clear screen for arrows and channel keys`() {
+        val keys = arrows.values + listOf(
+            PlayerInputKey.ChannelUp,
+            PlayerInputKey.ChannelDown,
+            PlayerInputKey.MediaNext,
+            PlayerInputKey.Guide
+        )
+        allLayouts().forEach { (layout, isRtl) ->
+            val clear = state(layout, isRtl)
+            val passive = clear.copy(showChannelInfoOverlay = true, channelInfoPassive = true)
+            keys.forEach { key ->
+                assertWithMessage("$layout rtl=$isRtl $key")
+                    .that(playerPreviewInputDecision(passive, key).action)
+                    .isEqualTo(playerPreviewInputDecision(clear, key).action)
+                assertWithMessage("$layout rtl=$isRtl $key")
+                    .that(handled(passive, key)).isEqualTo(handled(clear, key))
+            }
+        }
+    }
+
+    @Test
+    fun `ok and info make a passive channel info overlay active`() {
+        val passive = state(LiveRemoteLayout.DEFAULT, isRtl = false)
+            .copy(showChannelInfoOverlay = true, channelInfoPassive = true)
+
+        listOf(PlayerInputKey.DpadCenter, PlayerInputKey.Enter, PlayerInputKey.Info).forEach { key ->
+            assertThat(playerInputDecision(passive, key).action).isEqualTo(PlayerInputAction.OpenChannelInfo)
+        }
+    }
+
+    @Test
+    fun `an active channel info overlay still closes on ok and info`() {
+        val active = state(LiveRemoteLayout.DEFAULT, isRtl = false).copy(showChannelInfoOverlay = true)
+
+        assertThat(playerInputDecision(active, PlayerInputKey.DpadCenter).action)
+            .isEqualTo(PlayerInputAction.CloseChannelInfo)
+        assertThat(playerInputDecision(active, PlayerInputKey.Info).action)
+            .isEqualTo(PlayerInputAction.CloseChannelInfo)
+    }
+
+    @Test
+    fun `an open sub-panel keeps the overlay active even when flagged passive`() {
+        allLayouts().forEach { (layout, isRtl) ->
+            val state = state(layout, isRtl).copy(
+                showChannelInfoOverlay = true,
+                channelInfoSubPanelOpen = true,
+                channelInfoPassive = true
+            )
+            arrows.values.forEach { key ->
+                assertThat(playerPreviewInputDecision(state, key).action).isEqualTo(PlayerInputAction.Pass)
+                assertThat(playerInputDecision(state, key).action).isEqualTo(PlayerInputAction.Pass)
+            }
+        }
+    }
+
+    @Test
+    fun `horizontal zap keeps zapping through a passive overlay`() {
+        val layout = LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL)
+        val passive = state(layout, isRtl = false).copy(showChannelInfoOverlay = true, channelInfoPassive = true)
+        val active = passive.copy(channelInfoPassive = false)
+
+        // The second press after a zap: the overlay is up but passive, so Right zaps again.
+        assertThat(handled(passive, PlayerInputKey.DpadRight)).isEqualTo(PlayerInputAction.PlayNext)
+        // Opened with OK, the overlay's buttons own Left/Right.
+        assertThat(handled(active, PlayerInputKey.DpadRight)).isEqualTo(PlayerInputAction.Pass)
     }
 
     /** What the screen ends up doing: the preview pass first, then the regular key pass. */
