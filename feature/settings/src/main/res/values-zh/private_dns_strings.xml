@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">安全 DNS</string>
+    <string name="private_dns_description">仅为 StreamVault 使用加密的 DNS 服务器</string>
+    <string name="private_dns_help">StreamVault 默认使用设备的 DNS，包括 Android 的“私人 DNS”设置。请在下方选择安全的 DNS 服务器，仅供 StreamVault 使用，例如在隐藏“私人 DNS”的电视上。</string>
+    <string name="private_dns_device_status">设备私人 DNS</string>
+    <string name="private_dns_device_off">关闭</string>
+    <string name="private_dns_device_automatic">自动</string>
+    <string name="private_dns_device_unknown">此设备未提供</string>
+    <string name="private_dns_option_device">设备 DNS（默认）</string>
+    <string name="private_dns_option_device_summary">使用设备上设置的 DNS</string>
+    <string name="private_dns_option_preset_summary">通过 DNS over HTTPS 加密</string>
+    <string name="private_dns_option_custom_doh">自定义 DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">自定义 DNS over TLS</string>
+    <string name="private_dns_not_set">未设置</string>
+    <string name="private_dns_selected_value">已选择 · %1$s</string>
+    <string name="private_dns_strict">安全 DNS 失败时阻止连接</string>
+    <string name="private_dns_strict_summary">关闭后，当无法连接安全 DNS 服务器时，StreamVault 会使用设备的 DNS。</string>
+    <string name="private_dns_strict_unavailable">请先选择安全的 DNS 服务器。</string>
+    <string name="private_dns_test">测试 DNS 服务器</string>
+    <string name="private_dns_test_idle">检查所选 DNS 服务器是否有响应</string>
+    <string name="private_dns_test_running">正在测试…</string>
+    <string name="private_dns_test_working">正常 · %1$d 毫秒</string>
+    <string name="private_dns_test_unreachable">无法连接到 DNS 服务器</string>
+    <string name="private_dns_test_invalid">服务器地址无效</string>
+    <string name="private_dns_save_failed">无法保存 DNS 设置。请重试。</string>
+    <string name="private_dns_doh_dialog_subtitle">请输入 DNS 服务器的完整 https:// 地址，例如 https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">请输入 DNS 服务器的主机名，与 Android“私人 DNS”设置中的相同，例如 dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">服务器地址</string>
+    <string name="private_dns_use_device_hostname">使用设备的服务器：%1$s</string>
+    <string name="private_dns_invalid_doh">请输入以 https:// 开头的地址</string>
+    <string name="private_dns_invalid_dot">请输入主机名，例如 dns.example.com</string>
+</resources>

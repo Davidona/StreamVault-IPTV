@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS i sigurt</string>
+    <string name="private_dns_description">Përdor një server DNS të enkriptuar vetëm për StreamVault</string>
+    <string name="private_dns_help">StreamVault përdor si parazgjedhje DNS-në e pajisjes sate, përfshirë cilësimin DNS privat të Android. Zgjidh më poshtë një server DNS të sigurt për ta përdorur vetëm te StreamVault, për shembull në televizorët që e fshehin DNS privat.</string>
+    <string name="private_dns_device_status">DNS privat i pajisjes</string>
+    <string name="private_dns_device_off">Joaktiv</string>
+    <string name="private_dns_device_automatic">Automatik</string>
+    <string name="private_dns_device_unknown">Nuk raportohet nga kjo pajisje</string>
+    <string name="private_dns_option_device">DNS i pajisjes (parazgjedhje)</string>
+    <string name="private_dns_option_device_summary">Përdor DNS-në e caktuar në pajisjen tënde</string>
+    <string name="private_dns_option_preset_summary">Enkriptuar me DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS i personalizuar</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS i personalizuar</string>
+    <string name="private_dns_not_set">Nuk është caktuar</string>
+    <string name="private_dns_selected_value">Zgjedhur · %1$s</string>
+    <string name="private_dns_strict">Blloko lidhjet nëse DNS i sigurt dështon</string>
+    <string name="private_dns_strict_summary">Kur është joaktiv, StreamVault përdor DNS-në e pajisjes sate sa kohë që serveri DNS i sigurt nuk mund të arrihet.</string>
+    <string name="private_dns_strict_unavailable">Zgjidh së pari një server DNS të sigurt.</string>
+    <string name="private_dns_test">Testo serverin DNS</string>
+    <string name="private_dns_test_idle">Kontrollon nëse serveri DNS i zgjedhur përgjigjet</string>
+    <string name="private_dns_test_running">Po testohet…</string>
+    <string name="private_dns_test_working">Funksionon · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Serveri DNS nuk mund të arrihej</string>
+    <string name="private_dns_test_invalid">Adresa e serverit nuk është e vlefshme</string>
+    <string name="private_dns_save_failed">Cilësimi i DNS nuk mund të ruhej. Provo përsëri.</string>
+    <string name="private_dns_doh_dialog_subtitle">Fut adresën e plotë https:// të serverit DNS, për shembull https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Fut emrin e hostit të serverit DNS, si te cilësimi DNS privat i Android, për shembull dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Adresa e serverit</string>
+    <string name="private_dns_use_device_hostname">Përdor serverin e pajisjes: %1$s</string>
+    <string name="private_dns_invalid_doh">Fut një adresë që fillon me https://</string>
+    <string name="private_dns_invalid_dot">Fut një emër hosti si dns.example.com</string>
+</resources>

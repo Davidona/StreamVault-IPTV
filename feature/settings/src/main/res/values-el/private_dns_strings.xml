@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Ασφαλές DNS</string>
+    <string name="private_dns_description">Χρήση κρυπτογραφημένου διακομιστή DNS μόνο για το StreamVault</string>
+    <string name="private_dns_help">Το StreamVault χρησιμοποιεί από προεπιλογή το DNS της συσκευής σας, συμπεριλαμβανομένης της ρύθμισης Ιδιωτικό DNS του Android. Επιλέξτε παρακάτω έναν ασφαλή διακομιστή DNS για χρήση μόνο στο StreamVault, π.χ. σε τηλεοράσεις που κρύβουν το Ιδιωτικό DNS.</string>
+    <string name="private_dns_device_status">Ιδιωτικό DNS συσκευής</string>
+    <string name="private_dns_device_off">Απενεργοποιημένο</string>
+    <string name="private_dns_device_automatic">Αυτόματα</string>
+    <string name="private_dns_device_unknown">Δεν αναφέρεται από αυτήν τη συσκευή</string>
+    <string name="private_dns_option_device">DNS συσκευής (προεπιλογή)</string>
+    <string name="private_dns_option_device_summary">Χρησιμοποιεί το DNS που έχει οριστεί στη συσκευή σας</string>
+    <string name="private_dns_option_preset_summary">Κρυπτογράφηση με DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Προσαρμοσμένο DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Προσαρμοσμένο DNS over TLS</string>
+    <string name="private_dns_not_set">Δεν έχει οριστεί</string>
+    <string name="private_dns_selected_value">Επιλέχθηκε · %1$s</string>
+    <string name="private_dns_strict">Αποκλεισμός συνδέσεων αν αποτύχει το ασφαλές DNS</string>
+    <string name="private_dns_strict_summary">Όταν είναι απενεργοποιημένο, το StreamVault χρησιμοποιεί το DNS της συσκευής όσο ο ασφαλής διακομιστής DNS δεν είναι προσβάσιμος.</string>
+    <string name="private_dns_strict_unavailable">Επιλέξτε πρώτα έναν ασφαλή διακομιστή DNS.</string>
+    <string name="private_dns_test">Δοκιμή διακομιστή DNS</string>
+    <string name="private_dns_test_idle">Ελέγχει ότι ο επιλεγμένος διακομιστής DNS ανταποκρίνεται</string>
+    <string name="private_dns_test_running">Δοκιμή…</string>
+    <string name="private_dns_test_working">Λειτουργεί · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Δεν ήταν δυνατή η πρόσβαση στον διακομιστή DNS</string>
+    <string name="private_dns_test_invalid">Η διεύθυνση του διακομιστή δεν είναι έγκυρη</string>
+    <string name="private_dns_save_failed">Δεν ήταν δυνατή η αποθήκευση της ρύθμισης DNS. Δοκιμάστε ξανά.</string>
+    <string name="private_dns_doh_dialog_subtitle">Εισαγάγετε την πλήρη διεύθυνση https:// του διακομιστή DNS, π.χ. https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Εισαγάγετε το όνομα κεντρικού υπολογιστή του διακομιστή DNS, όπως στη ρύθμιση Ιδιωτικό DNS του Android, π.χ. dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Διεύθυνση διακομιστή</string>
+    <string name="private_dns_use_device_hostname">Χρήση διακομιστή συσκευής: %1$s</string>
+    <string name="private_dns_invalid_doh">Εισαγάγετε διεύθυνση που ξεκινά με https://</string>
+    <string name="private_dns_invalid_dot">Εισαγάγετε όνομα κεντρικού υπολογιστή, όπως dns.example.com</string>
+</resources>

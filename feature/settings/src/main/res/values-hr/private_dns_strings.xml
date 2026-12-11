@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Sigurni DNS</string>
+    <string name="private_dns_description">Koristi šifrirani DNS poslužitelj samo za StreamVault</string>
+    <string name="private_dns_help">StreamVault prema zadanim postavkama koristi DNS vašeg uređaja, uključujući Androidovu postavku Privatni DNS. Dolje odaberite siguran DNS poslužitelj koji će se koristiti samo za StreamVault, na primjer na televizorima koji skrivaju Privatni DNS.</string>
+    <string name="private_dns_device_status">Privatni DNS uređaja</string>
+    <string name="private_dns_device_off">Isključeno</string>
+    <string name="private_dns_device_automatic">Automatski</string>
+    <string name="private_dns_device_unknown">Ovaj uređaj to ne prijavljuje</string>
+    <string name="private_dns_option_device">DNS uređaja (zadano)</string>
+    <string name="private_dns_option_device_summary">Koristi DNS postavljen na vašem uređaju</string>
+    <string name="private_dns_option_preset_summary">Šifrirano pomoću DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Prilagođeni DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Prilagođeni DNS over TLS</string>
+    <string name="private_dns_not_set">Nije postavljeno</string>
+    <string name="private_dns_selected_value">Odabrano · %1$s</string>
+    <string name="private_dns_strict">Blokiraj veze ako sigurni DNS ne radi</string>
+    <string name="private_dns_strict_summary">Kad je isključeno, StreamVault koristi DNS vašeg uređaja dok sigurni DNS poslužitelj nije dostupan.</string>
+    <string name="private_dns_strict_unavailable">Najprije odaberite siguran DNS poslužitelj.</string>
+    <string name="private_dns_test">Testiraj DNS poslužitelj</string>
+    <string name="private_dns_test_idle">Provjerava odgovara li odabrani DNS poslužitelj</string>
+    <string name="private_dns_test_running">Testiranje…</string>
+    <string name="private_dns_test_working">Radi · %1$d ms</string>
+    <string name="private_dns_test_unreachable">DNS poslužitelj nije dostupan</string>
+    <string name="private_dns_test_invalid">Adresa poslužitelja nije valjana</string>
+    <string name="private_dns_save_failed">Postavku DNS-a nije moguće spremiti. Pokušajte ponovno.</string>
+    <string name="private_dns_doh_dialog_subtitle">Unesite punu https:// adresu DNS poslužitelja, na primjer https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Unesite naziv hosta DNS poslužitelja, isto kao u Androidovoj postavci Privatni DNS, na primjer dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Adresa poslužitelja</string>
+    <string name="private_dns_use_device_hostname">Koristi poslužitelj uređaja: %1$s</string>
+    <string name="private_dns_invalid_doh">Unesite adresu koja počinje s https://</string>
+    <string name="private_dns_invalid_dot">Unesite naziv hosta poput dns.example.com</string>
+</resources>

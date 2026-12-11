@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Güvenli DNS</string>
+    <string name="private_dns_description">Şifreli bir DNS sunucusunu yalnızca StreamVault için kullan</string>
+    <string name="private_dns_help">StreamVault varsayılan olarak cihazınızın DNS\'ini, Android\'in Özel DNS ayarı dahil, kullanır. Yalnızca StreamVault için kullanılacak güvenli bir DNS sunucusunu aşağıdan seçin; örneğin Özel DNS\'i gizleyen televizyonlarda.</string>
+    <string name="private_dns_device_status">Cihazın Özel DNS\'i</string>
+    <string name="private_dns_device_off">Kapalı</string>
+    <string name="private_dns_device_automatic">Otomatik</string>
+    <string name="private_dns_device_unknown">Bu cihaz tarafından bildirilmiyor</string>
+    <string name="private_dns_option_device">Cihaz DNS\'i (varsayılan)</string>
+    <string name="private_dns_option_device_summary">Cihazınızda ayarlı DNS\'i kullanır</string>
+    <string name="private_dns_option_preset_summary">DNS over HTTPS ile şifrelenir</string>
+    <string name="private_dns_option_custom_doh">Özel DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Özel DNS over TLS</string>
+    <string name="private_dns_not_set">Ayarlanmadı</string>
+    <string name="private_dns_selected_value">Seçildi · %1$s</string>
+    <string name="private_dns_strict">Güvenli DNS başarısız olursa bağlantıları engelle</string>
+    <string name="private_dns_strict_summary">Kapalıyken, güvenli DNS sunucusuna ulaşılamadığı sürece StreamVault cihazınızın DNS\'ini kullanır.</string>
+    <string name="private_dns_strict_unavailable">Önce güvenli bir DNS sunucusu seçin.</string>
+    <string name="private_dns_test">DNS sunucusunu test et</string>
+    <string name="private_dns_test_idle">Seçilen DNS sunucusunun yanıt verdiğini kontrol eder</string>
+    <string name="private_dns_test_running">Test ediliyor…</string>
+    <string name="private_dns_test_working">Çalışıyor · %1$d ms</string>
+    <string name="private_dns_test_unreachable">DNS sunucusuna ulaşılamadı</string>
+    <string name="private_dns_test_invalid">Sunucu adresi geçerli değil</string>
+    <string name="private_dns_save_failed">DNS ayarı kaydedilemedi. Tekrar deneyin.</string>
+    <string name="private_dns_doh_dialog_subtitle">DNS sunucusunun tam https:// adresini girin, örneğin https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">DNS sunucusunun ana makine adını Android\'in Özel DNS ayarındaki gibi girin, örneğin dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Sunucu adresi</string>
+    <string name="private_dns_use_device_hostname">Cihazın sunucusunu kullan: %1$s</string>
+    <string name="private_dns_invalid_doh">https:// ile başlayan bir adres girin</string>
+    <string name="private_dns_invalid_dot">dns.example.com gibi bir ana makine adı girin</string>
+</resources>

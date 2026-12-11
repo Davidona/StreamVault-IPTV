@@ -286,6 +286,8 @@ public fun SettingsContentPane(
                 } else {
                     if (page == SettingsPage.PLAYBACK_WEBHOOKS) {
                         item { PlaybackWebhookSettingsPage(modifier = if (activeSearchTarget != null) searchTargetModifier else Modifier) }
+                    } else if (page == SettingsPage.SECURE_DNS) {
+                        item { PrivateDnsSettingsPage(modifier = if (activeSearchTarget != null) searchTargetModifier else Modifier) }
                     } else if (page == SettingsPage.SPORTS_DATA_PROVIDERS) {
                         item { SportsDataProviderSettingsPage() }
                     } else if (page == SettingsPage.SOURCE_COMPATIBILITY) {

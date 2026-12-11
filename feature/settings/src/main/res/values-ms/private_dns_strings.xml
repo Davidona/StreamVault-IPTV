@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS Selamat</string>
+    <string name="private_dns_description">Gunakan pelayan DNS disulitkan untuk StreamVault sahaja</string>
+    <string name="private_dns_help">StreamVault menggunakan DNS peranti anda secara lalai, termasuk tetapan DNS Peribadi Android. Pilih pelayan DNS selamat di bawah untuk digunakan bagi StreamVault sahaja, contohnya pada TV yang menyembunyikan DNS Peribadi.</string>
+    <string name="private_dns_device_status">DNS Peribadi peranti</string>
+    <string name="private_dns_device_off">Mati</string>
+    <string name="private_dns_device_automatic">Automatik</string>
+    <string name="private_dns_device_unknown">Tidak dilaporkan oleh peranti ini</string>
+    <string name="private_dns_option_device">DNS peranti (lalai)</string>
+    <string name="private_dns_option_device_summary">Menggunakan DNS yang ditetapkan pada peranti anda</string>
+    <string name="private_dns_option_preset_summary">Disulitkan dengan DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS tersuai</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS tersuai</string>
+    <string name="private_dns_not_set">Tidak ditetapkan</string>
+    <string name="private_dns_selected_value">Dipilih · %1$s</string>
+    <string name="private_dns_strict">Sekat sambungan jika DNS selamat gagal</string>
+    <string name="private_dns_strict_summary">Apabila dimatikan, StreamVault menggunakan DNS peranti anda selagi pelayan DNS selamat tidak dapat dicapai.</string>
+    <string name="private_dns_strict_unavailable">Pilih pelayan DNS selamat dahulu.</string>
+    <string name="private_dns_test">Uji pelayan DNS</string>
+    <string name="private_dns_test_idle">Menyemak sama ada pelayan DNS yang dipilih menjawab</string>
+    <string name="private_dns_test_running">Menguji…</string>
+    <string name="private_dns_test_working">Berfungsi · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Tidak dapat mencapai pelayan DNS</string>
+    <string name="private_dns_test_invalid">Alamat pelayan tidak sah</string>
+    <string name="private_dns_save_failed">Tidak dapat menyimpan tetapan DNS. Cuba lagi.</string>
+    <string name="private_dns_doh_dialog_subtitle">Masukkan alamat https:// penuh pelayan DNS, contohnya https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Masukkan nama hos pelayan DNS, sama seperti dalam tetapan DNS Peribadi Android, contohnya dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Alamat pelayan</string>
+    <string name="private_dns_use_device_hostname">Gunakan pelayan peranti: %1$s</string>
+    <string name="private_dns_invalid_doh">Masukkan alamat yang bermula dengan https://</string>
+    <string name="private_dns_invalid_dot">Masukkan nama hos seperti dns.example.com</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Beveiligde DNS</string>
+    <string name="private_dns_description">Gebruik een versleutelde DNS-server alleen voor StreamVault</string>
+    <string name="private_dns_help">StreamVault gebruikt standaard de DNS van je apparaat, inclusief de Android-instelling Privé-DNS. Kies hieronder een beveiligde DNS-server die alleen voor StreamVault wordt gebruikt, bijvoorbeeld op tv\'s die Privé-DNS verbergen.</string>
+    <string name="private_dns_device_status">Privé-DNS van apparaat</string>
+    <string name="private_dns_device_off">Uit</string>
+    <string name="private_dns_device_automatic">Automatisch</string>
+    <string name="private_dns_device_unknown">Niet gemeld door dit apparaat</string>
+    <string name="private_dns_option_device">Apparaat-DNS (standaard)</string>
+    <string name="private_dns_option_device_summary">Gebruikt de DNS die op je apparaat is ingesteld</string>
+    <string name="private_dns_option_preset_summary">Versleuteld met DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Aangepaste DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Aangepaste DNS over TLS</string>
+    <string name="private_dns_not_set">Niet ingesteld</string>
+    <string name="private_dns_selected_value">Geselecteerd · %1$s</string>
+    <string name="private_dns_strict">Verbindingen blokkeren als beveiligde DNS mislukt</string>
+    <string name="private_dns_strict_summary">Als dit uit staat, gebruikt StreamVault de DNS van je apparaat zolang de beveiligde DNS-server niet bereikbaar is.</string>
+    <string name="private_dns_strict_unavailable">Kies eerst een beveiligde DNS-server.</string>
+    <string name="private_dns_test">DNS-server testen</string>
+    <string name="private_dns_test_idle">Controleert of de geselecteerde DNS-server antwoordt</string>
+    <string name="private_dns_test_running">Testen…</string>
+    <string name="private_dns_test_working">Werkt · %1$d ms</string>
+    <string name="private_dns_test_unreachable">DNS-server niet bereikbaar</string>
+    <string name="private_dns_test_invalid">Het serveradres is ongeldig</string>
+    <string name="private_dns_save_failed">De DNS-instelling kan niet worden opgeslagen. Probeer het opnieuw.</string>
+    <string name="private_dns_doh_dialog_subtitle">Voer het volledige https://-adres van de DNS-server in, bijvoorbeeld https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Voer de hostnaam van de DNS-server in, zoals in de Android-instelling Privé-DNS, bijvoorbeeld dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Serveradres</string>
+    <string name="private_dns_use_device_hostname">Server van apparaat gebruiken: %1$s</string>
+    <string name="private_dns_invalid_doh">Voer een adres in dat begint met https://</string>
+    <string name="private_dns_invalid_dot">Voer een hostnaam in zoals dns.example.com</string>
+</resources>

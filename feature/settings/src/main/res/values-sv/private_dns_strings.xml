@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Säker DNS</string>
+    <string name="private_dns_description">Använd en krypterad DNS-server endast för StreamVault</string>
+    <string name="private_dns_help">StreamVault använder enhetens DNS som standard, inklusive Androids inställning Privat DNS. Välj en säker DNS-server nedan för att använda den endast för StreamVault, till exempel på tv-apparater som döljer Privat DNS.</string>
+    <string name="private_dns_device_status">Enhetens privata DNS</string>
+    <string name="private_dns_device_off">Av</string>
+    <string name="private_dns_device_automatic">Automatisk</string>
+    <string name="private_dns_device_unknown">Rapporteras inte av den här enheten</string>
+    <string name="private_dns_option_device">Enhetens DNS (standard)</string>
+    <string name="private_dns_option_device_summary">Använder den DNS som enheten är inställd på</string>
+    <string name="private_dns_option_preset_summary">Krypterad med DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Anpassad DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Anpassad DNS over TLS</string>
+    <string name="private_dns_not_set">Inte inställd</string>
+    <string name="private_dns_selected_value">Vald · %1$s</string>
+    <string name="private_dns_strict">Blockera anslutningar om säker DNS misslyckas</string>
+    <string name="private_dns_strict_summary">När detta är av använder StreamVault enhetens DNS medan den säkra DNS-servern inte kan nås.</string>
+    <string name="private_dns_strict_unavailable">Välj en säker DNS-server först.</string>
+    <string name="private_dns_test">Testa DNS-server</string>
+    <string name="private_dns_test_idle">Kontrollerar att den valda DNS-servern svarar</string>
+    <string name="private_dns_test_running">Testar…</string>
+    <string name="private_dns_test_working">Fungerar · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Det gick inte att nå DNS-servern</string>
+    <string name="private_dns_test_invalid">Serveradressen är ogiltig</string>
+    <string name="private_dns_save_failed">Det gick inte att spara DNS-inställningen. Försök igen.</string>
+    <string name="private_dns_doh_dialog_subtitle">Ange DNS-serverns fullständiga https://-adress, till exempel https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Ange DNS-serverns värdnamn, som i Androids inställning Privat DNS, till exempel dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Serveradress</string>
+    <string name="private_dns_use_device_hostname">Använd enhetens server: %1$s</string>
+    <string name="private_dns_invalid_doh">Ange en adress som börjar med https://</string>
+    <string name="private_dns_invalid_dot">Ange ett värdnamn som dns.example.com</string>
+</resources>

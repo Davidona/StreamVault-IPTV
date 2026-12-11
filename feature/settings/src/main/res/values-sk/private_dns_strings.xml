@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Zabezpečené DNS</string>
+    <string name="private_dns_description">Používať šifrovaný server DNS iba pre StreamVault</string>
+    <string name="private_dns_help">StreamVault predvolene používa DNS vášho zariadenia vrátane nastavenia Android Súkromné DNS. Nižšie vyberte zabezpečený server DNS, ktorý sa použije iba pre StreamVault, napríklad na televízoroch, ktoré Súkromné DNS skrývajú.</string>
+    <string name="private_dns_device_status">Súkromné DNS zariadenia</string>
+    <string name="private_dns_device_off">Vypnuté</string>
+    <string name="private_dns_device_automatic">Automaticky</string>
+    <string name="private_dns_device_unknown">Toto zariadenie nehlási</string>
+    <string name="private_dns_option_device">DNS zariadenia (predvolené)</string>
+    <string name="private_dns_option_device_summary">Používa DNS nastavené v zariadení</string>
+    <string name="private_dns_option_preset_summary">Šifrované pomocou DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Vlastné DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Vlastné DNS over TLS</string>
+    <string name="private_dns_not_set">Nenastavené</string>
+    <string name="private_dns_selected_value">Vybrané · %1$s</string>
+    <string name="private_dns_strict">Blokovať pripojenia, ak zabezpečené DNS zlyhá</string>
+    <string name="private_dns_strict_summary">Keď je vypnuté, StreamVault používa DNS zariadenia, kým nie je zabezpečený server DNS dostupný.</string>
+    <string name="private_dns_strict_unavailable">Najprv vyberte zabezpečený server DNS.</string>
+    <string name="private_dns_test">Otestovať server DNS</string>
+    <string name="private_dns_test_idle">Overí, či vybraný server DNS odpovedá</string>
+    <string name="private_dns_test_running">Testovanie…</string>
+    <string name="private_dns_test_working">Funguje · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Server DNS nie je dostupný</string>
+    <string name="private_dns_test_invalid">Adresa servera nie je platná</string>
+    <string name="private_dns_save_failed">Nastavenie DNS sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="private_dns_doh_dialog_subtitle">Zadajte úplnú adresu servera DNS začínajúcu https://, napríklad https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Zadajte názov hostiteľa servera DNS rovnako ako v nastavení Android Súkromné DNS, napríklad dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Adresa servera</string>
+    <string name="private_dns_use_device_hostname">Použiť server zariadenia: %1$s</string>
+    <string name="private_dns_invalid_doh">Zadajte adresu začínajúcu https://</string>
+    <string name="private_dns_invalid_dot">Zadajte názov hostiteľa, napríklad dns.example.com</string>
+</resources>

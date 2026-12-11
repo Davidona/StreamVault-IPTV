@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Secure DNS</string>
+    <string name="private_dns_description">Gumamit ng naka-encrypt na DNS server para sa StreamVault lang</string>
+    <string name="private_dns_help">Ginagamit ng StreamVault ang DNS ng iyong device bilang default, kasama ang setting na Pribadong DNS ng Android. Pumili sa ibaba ng secure na DNS server para magamit ito sa StreamVault lang, halimbawa sa mga TV na nagtatago ng Pribadong DNS.</string>
+    <string name="private_dns_device_status">Pribadong DNS ng device</string>
+    <string name="private_dns_device_off">Naka-off</string>
+    <string name="private_dns_device_automatic">Awtomatiko</string>
+    <string name="private_dns_device_unknown">Hindi iniuulat ng device na ito</string>
+    <string name="private_dns_option_device">DNS ng device (default)</string>
+    <string name="private_dns_option_device_summary">Ginagamit ang DNS na naka-set sa iyong device</string>
+    <string name="private_dns_option_preset_summary">Naka-encrypt gamit ang DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Custom na DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Custom na DNS over TLS</string>
+    <string name="private_dns_not_set">Hindi naka-set</string>
+    <string name="private_dns_selected_value">Napili · %1$s</string>
+    <string name="private_dns_strict">I-block ang mga koneksyon kung pumalya ang secure na DNS</string>
+    <string name="private_dns_strict_summary">Kapag naka-off, gagamitin ng StreamVault ang DNS ng iyong device habang hindi maabot ang secure na DNS server.</string>
+    <string name="private_dns_strict_unavailable">Pumili muna ng secure na DNS server.</string>
+    <string name="private_dns_test">I-test ang DNS server</string>
+    <string name="private_dns_test_idle">Tinitiyak na sumasagot ang napiling DNS server</string>
+    <string name="private_dns_test_running">Sinusubukan…</string>
+    <string name="private_dns_test_working">Gumagana · %1$d ms</string>
+    <string name="private_dns_test_unreachable">Hindi maabot ang DNS server</string>
+    <string name="private_dns_test_invalid">Hindi valid ang address ng server</string>
+    <string name="private_dns_save_failed">Hindi na-save ang setting ng DNS. Subukan ulit.</string>
+    <string name="private_dns_doh_dialog_subtitle">Ilagay ang buong https:// address ng DNS server, halimbawa https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Ilagay ang host name ng DNS server, kapareho ng sa setting na Pribadong DNS ng Android, halimbawa dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Address ng server</string>
+    <string name="private_dns_use_device_hostname">Gamitin ang server ng device: %1$s</string>
+    <string name="private_dns_invalid_doh">Maglagay ng address na nagsisimula sa https://</string>
+    <string name="private_dns_invalid_dot">Maglagay ng host name tulad ng dns.example.com</string>
+</resources>
