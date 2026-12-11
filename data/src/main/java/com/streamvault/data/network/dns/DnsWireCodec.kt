@@ -11,6 +11,8 @@ import java.net.InetAddress
 internal object DnsWireCodec {
     const val TYPE_A = 1
     const val TYPE_AAAA = 28
+    const val RCODE_NOERROR = 0
+    const val RCODE_NXDOMAIN = 3
     private const val CLASS_IN = 1
     private const val HEADER_BYTES = 12
     private const val MIN_TTL_SECONDS = 30L
@@ -19,8 +21,19 @@ internal object DnsWireCodec {
     data class DnsWireResponse(
         val rcode: Int,
         val addresses: List<InetAddress>,
-        val minTtlSeconds: Long
-    )
+        val minTtlSeconds: Long,
+        val transactionId: Int = 0
+    ) {
+        /** The server answered authoritatively that the name has no address of this type. */
+        val isNegativeAnswer: Boolean
+            get() = addresses.isEmpty() && (rcode == RCODE_NXDOMAIN || rcode == RCODE_NOERROR)
+    }
+
+    /** Transaction id of an encoded or received packet. */
+    fun transactionIdOf(packet: ByteArray): Int {
+        require(packet.size >= 2) { "DNS packet truncated (${packet.size} bytes)" }
+        return readUInt16(packet, 0)
+    }
 
     fun encodeQuery(hostname: String, recordType: Int, transactionId: Int): ByteArray {
         val cleanHost = hostname.trim().trimEnd('.')
@@ -48,9 +61,19 @@ internal object DnsWireCodec {
         return buffer.toByteArray()
     }
 
-    fun decodeResponse(packet: ByteArray): DnsWireResponse {
+    /**
+     * Decodes a response. When [expectedId] is given, a packet with another transaction id is
+     * rejected, so a stray or spoofed answer can never be taken for this query's.
+     */
+    fun decodeResponse(packet: ByteArray, expectedId: Int? = null): DnsWireResponse {
         require(packet.size >= HEADER_BYTES) { "DNS packet truncated (${packet.size} bytes)" }
+        val transactionId = readUInt16(packet, 0)
+        if (expectedId != null && transactionId != (expectedId and 0xFFFF)) {
+            throw java.io.IOException("DNS response id $transactionId does not match query id $expectedId")
+        }
         val flags = readUInt16(packet, 2)
+        if (flags and 0x8000 == 0) throw java.io.IOException("DNS packet is a query, not a response")
+        if (flags and 0x0200 != 0) throw java.io.IOException("DNS response truncated by the server")
         val rcode = flags and 0x0F
         val qdCount = readUInt16(packet, 4)
         val anCount = readUInt16(packet, 6)
@@ -91,7 +114,8 @@ internal object DnsWireCodec {
         return DnsWireResponse(
             rcode = rcode,
             addresses = addresses,
-            minTtlSeconds = boundedTtl
+            minTtlSeconds = boundedTtl,
+            transactionId = transactionId
         )
     }
 

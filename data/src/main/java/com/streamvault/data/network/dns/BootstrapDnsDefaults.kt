@@ -23,7 +23,8 @@ internal object BootstrapDnsDefaults {
             val key = hostname.trim().trimEnd('.').lowercase()
             val pinned = literalHosts[key]
             return if (pinned != null) {
-                pinned.map { InetAddress.getByName(it) }
+                // IPv4 first so v4-only networks don't spend the DoT time limit on IPv6 attempts.
+                pinned.map { InetAddress.getByName(it) }.sortedBy { it is java.net.Inet6Address }
             } else {
                 systemDns.lookup(hostname)
             }

@@ -85,7 +85,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
         CrashReportStore.install(this)
         com.streamvault.core.ui.time.UiTimeFormatEnvironment.install(this)
         ProviderUrlProtocolResolver.configureDns(universalPrivateDnsResolver)
-        universalPrivateDnsResolver.startMonitoring()
+        universalPrivateDnsResolver.loadSettings()
         // Keep Application resources (view models, services, notifications, TV rows) on the
         // language chosen in Settings, not just the Compose tree.
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
