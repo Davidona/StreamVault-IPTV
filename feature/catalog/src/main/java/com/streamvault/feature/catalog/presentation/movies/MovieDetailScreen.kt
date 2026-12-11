@@ -51,6 +51,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.catalog.api.CatalogUiEvent
@@ -544,6 +545,7 @@ private fun MovieDetailHeroText(
     edgeGutterEnd: Dp = 0.dp
 ) {
     val hasTrailer = !movie.youtubeTrailer.isNullOrBlank()
+    val castAvailable = LocalCastAvailable.current
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -611,10 +613,12 @@ private fun MovieDetailHeroText(
             ) }
             item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
             item { DetailActionButton(stringResource(R.string.download_button_label), onDownload) }
-            item { DetailActionButton(
-                stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
-                onCast, enabled = !isCasting
-            ) }
+            if (castAvailable) {
+                item { DetailActionButton(
+                    stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
+                    onCast, enabled = !isCasting
+                ) }
+            }
             if (hasTrailer) {
                 item { DetailActionButton(stringResource(R.string.movie_detail_trailer), onPlayTrailer) }
             }

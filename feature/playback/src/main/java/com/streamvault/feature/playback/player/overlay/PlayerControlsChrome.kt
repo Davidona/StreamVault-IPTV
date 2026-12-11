@@ -71,6 +71,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.playback.player.rememberSupportsPictureInPicture
@@ -815,7 +816,7 @@ private fun PlayerLiveInfo(
     onOpenExternalPlayer: () -> Unit
 ) {
     val pictureInPictureAvailable = rememberSupportsPictureInPicture()
-    val castAvailable = true
+    val castAvailable = LocalCastAvailable.current
     val showTimeshiftControls = timeshiftUiState.available && !isCastConnected
     val appTimeFormat = LocalUiTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createTimeFormat() }
@@ -1075,7 +1076,7 @@ private fun PlayerVodInfo(
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val isTelevisionDevice = rememberIsTelevisionDevice()
     val pictureInPictureAvailable = rememberSupportsPictureInPicture()
-    val castAvailable = true
+    val castAvailable = LocalCastAvailable.current
     val compactControls = screenWidth < 700.dp
     val tabletControls = !isTelevisionDevice && screenWidth >= 700.dp && screenWidth < 1280.dp
     val transportButtonSize = when {

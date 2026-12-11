@@ -48,6 +48,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.components.shell.StatusPill
@@ -151,7 +152,7 @@ fun ChannelInfoOverlay(
         audioVideoSyncEnabled = audioVideoSyncEnabled,
         isCastConnected = isCastConnected,
         pictureInPictureAvailable = rememberSupportsPictureInPicture(),
-        castAvailable = true,
+        castAvailable = LocalCastAvailable.current,
         lastVisitedCategoryName = lastVisitedCategoryName,
         recordingStatus = currentRecordingStatus,
         canRestartProgram = canRestartProgram,

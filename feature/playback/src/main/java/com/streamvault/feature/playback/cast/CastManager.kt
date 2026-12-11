@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.cast
 
+import com.google.android.gms.common.ConnectionResult
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -14,6 +15,7 @@ import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
+import com.google.android.gms.common.GoogleApiAvailability
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.api.CastUrlRewriter
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -127,6 +129,19 @@ class CastManager @Inject constructor(
         override fun onSessionSuspended(session: CastSession, reason: Int) {
             _connectionState.value = CastConnectionState.CONNECTING
         }
+    }
+
+    /**
+     * True when Cast can start on this device: Google Play services present and current, and the Cast framework
+     * loads. Many Android TV boxes have no Play services; Cast buttons are hidden there. Call on the main thread.
+     */
+    fun isSupported(): Boolean {
+        val playServicesReady = runCatching {
+            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+        }.getOrDefault(false)
+        if (!playServicesReady) return false
+        ensureInitialized()
+        return castContext != null
     }
 
     fun ensureInitialized() {

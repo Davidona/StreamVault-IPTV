@@ -78,6 +78,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.catalog.api.CatalogUiEvent
@@ -766,6 +767,7 @@ private fun SeasonEpisodeRow(
     edgeGutter: Dp
 ) {
     val fallbackCover = series.backdropUrl ?: series.posterUrl
+    val castEpisode = onCastEpisode.takeIf { LocalCastAvailable.current }
     FocusSafeLazyRow(
         // Up leaves for the active season chip; spatial search alone skips chips that are not above the card.
         modifier = Modifier
@@ -797,7 +799,7 @@ private fun SeasonEpisodeRow(
                     onClick = { onEpisodeClick(episode) },
                     onDownload = { onDownloadEpisode(episode) },
                     onCopyUrl = onCopyEpisodeUrl?.let { copy -> { copy(episode) } },
-                    onCast = onCastEpisode?.let { cast -> { cast(episode) } },
+                    onCast = castEpisode?.let { cast -> { cast(episode) } },
                     isCasting = isCasting
                 )
                 versions?.let { episodeVersionList ->
@@ -955,6 +957,7 @@ private fun SeriesDetailActions(
     edgeGutterStart: Dp = 0.dp,
     edgeGutterEnd: Dp = 0.dp
 ) {
+    val castAvailable = LocalCastAvailable.current
     FocusSafeLazyRow(
         modifier = modifier.focusRestorer(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -985,11 +988,13 @@ private fun SeriesDetailActions(
                 )
             }
             item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
-            item {
-                DetailActionButton(
-                    stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
-                    onCast, enabled = !isCasting
-                )
+            if (castAvailable) {
+                item {
+                    DetailActionButton(
+                        stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
+                        onCast, enabled = !isCasting
+                    )
+                }
             }
         }
         item {
