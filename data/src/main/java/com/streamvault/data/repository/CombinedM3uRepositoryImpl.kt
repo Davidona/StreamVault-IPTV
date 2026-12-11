@@ -323,13 +323,9 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                         Triple(member, categories, hiddenCategoryIds)
                     }
                 }
-                combine(categoryFlows) { arrays ->
-                    arrays.toList()
-                        .map { it as Triple<*, *, *> }
-                        .flatMap { triple ->
-                            val member = triple.first as com.streamvault.domain.model.CombinedM3uProfileMember
-                            val categories = triple.second as List<Category>
-                            val hiddenCategoryIds = triple.third as Set<Long>
+                combine(categoryFlows) { memberCategories ->
+                    memberCategories.asList()
+                        .flatMap { (member, categories, hiddenCategoryIds) ->
                             categories
                                 .filter {
                                     !it.isVirtual &&
@@ -387,19 +383,56 @@ class CombinedM3uRepositoryImpl @Inject constructor(
             if (combinedCategories.isEmpty()) {
                 flowOf(emptyList())
             } else {
-                val memberships = combinedCategories.map { category ->
-                    combineMemberChannelFlows(profileId, category, query = null, applyOrder = false)
+                // Position of each member category in the combined category list. One channel flow
+                // per member replaces one per category per member (large Xtream catalogs have
+                // hundreds of categories); sorting by this position keeps the category-major order.
+                val categoryPositionByProvider = mutableMapOf<Long, MutableMap<Long, Int>>()
+                combinedCategories.forEachIndexed { position, combined ->
+                    combined.bindings.forEach { binding ->
+                        categoryPositionByProvider.getOrPut(binding.providerId) { mutableMapOf() }
+                            .putIfAbsent(binding.categoryId, position)
+                    }
                 }
-                val allMembership = combine(memberships) { arrays -> arrays.toList().flatten() }
                 buildCombinedProfileFlow(profileId).flatMapLatest { profile ->
-                    if (profile == null) flowOf(emptyList()) else orderCombinedMembership(
-                        profile = profile,
-                        category = Category(ChannelRepository.ALL_CHANNELS_ID, name = "", type = ContentType.LIVE),
-                        membership = allMembership
-                    )
+                    val members = profile?.members.orEmpty()
+                        .filter { it.enabled && it.providerId in categoryPositionByProvider }
+                    if (profile == null || members.isEmpty()) {
+                        flowOf(emptyList())
+                    } else {
+                        orderCombinedMembership(
+                            profile = profile,
+                            category = Category(ChannelRepository.ALL_CHANNELS_ID, name = "", type = ContentType.LIVE),
+                            membership = combinedAllMembership(members, categoryPositionByProvider)
+                        )
+                    }
                 }
             }
         }
+
+    private data class AllChannelsRow(val categoryPosition: Int, val memberPriority: Int, val channel: Channel)
+
+    private fun combinedAllMembership(
+        members: List<com.streamvault.domain.model.CombinedM3uProfileMember>,
+        categoryPositionByProvider: Map<Long, Map<Long, Int>>
+    ): Flow<List<Channel>> {
+        val memberFlows: List<Flow<List<AllChannelsRow>>> = members.map { member ->
+            val positions = categoryPositionByProvider.getValue(member.providerId)
+            channelRepository.getChannels(member.providerId).map { channels ->
+                channels.mapNotNull { channel ->
+                    channel.categoryId?.let(positions::get)?.let { position ->
+                        AllChannelsRow(position, member.priority, channel)
+                    }
+                }
+            }
+        }
+        return combine(memberFlows) { rows: Array<List<AllChannelsRow>> ->
+            rows.asList()
+                .flatten()
+                // Stable: within one category and member, the provider's own number order stays.
+                .sortedWith(compareBy<AllChannelsRow>({ it.categoryPosition }, { it.memberPriority }))
+                .map { it.channel }
+        }
+    }
 
     private fun combineMemberChannelFlows(
         profileId: Long,
@@ -423,9 +456,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                         priority to channels
                     }
                 }
-                val membership = combine(flows) { arrays ->
-                    arrays.toList()
-                        .map { it as Pair<Int, List<Channel>> }
+                val membership = combine(flows) { prioritizedChannels ->
+                    prioritizedChannels.asList()
                         .sortedBy { it.first }
                         .flatMap { it.second }
                 }

@@ -2,6 +2,7 @@ package com.streamvault.data.sync
 
 import android.content.Context
 import kotlinx.coroutines.asContextElement
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import android.database.sqlite.SQLiteException
 import android.util.Log
@@ -45,6 +46,8 @@ class StalkerIndexWorker(
         fun providerDao(): ProviderDao
         fun syncCommands(): ProviderSyncCommands
         fun providerWorkflowRunner(): ProviderWorkflowRunner
+        fun preferencesRepository(): com.streamvault.data.preferences.PreferencesRepository
+        fun combinedM3uProfileMemberDao(): com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
     }
 
     override suspend fun doWork(): Result {
@@ -74,8 +77,16 @@ class StalkerIndexWorker(
             val providers = if (requestedProviderId > 0L) {
                 entryPoint.providerDao().getById(requestedProviderId)?.let(::listOf).orEmpty()
             } else {
-                entryPoint.providerDao().getAllSync()
-                    .filter { provider -> provider.isActive && provider.type == ProviderType.STALKER_PORTAL }
+                backgroundIndexProviders(
+                    providers = entryPoint.providerDao().getAllSync(),
+                    type = ProviderType.STALKER_PORTAL,
+                    activeLiveSource = entryPoint.preferencesRepository().activeLiveSource.first(),
+                    enabledCombinedMemberIds = { profileId ->
+                        entryPoint.combinedM3uProfileMemberDao().getForProfileSync(profileId)
+                            .filter { it.enabled }
+                            .mapTo(mutableSetOf()) { it.providerId }
+                    }
+                )
             }
 
             var sawRetryableFailure = false
