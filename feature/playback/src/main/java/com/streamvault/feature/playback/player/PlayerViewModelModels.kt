@@ -7,6 +7,7 @@ import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelQualityOption
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalSubtitle
@@ -80,7 +81,8 @@ data class PlayerPreferencesUiState(
     val liveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val liveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,
     val backButtonVisibility: PlayerBackButtonVisibility = PlayerBackButtonVisibility.DEFAULT,
-    val confirmClosePlayback: Boolean = false
+    val confirmClosePlayback: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT
 )
 
 data class PlayerDiagnosticsUiState(

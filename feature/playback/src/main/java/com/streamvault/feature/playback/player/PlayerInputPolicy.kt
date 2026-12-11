@@ -1,5 +1,7 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.LiveRemoteLayout
+
 internal sealed interface PlayerInputKey {
     data object DpadCenter : PlayerInputKey
     data object Enter : PlayerInputKey
@@ -58,8 +60,12 @@ internal data class PlayerInputState(
     val showConnectionPrompt: Boolean = false,
     val showResumePrompt: Boolean = false,
     /** The playback error panel (Retry / Back) is shown and holds focus. */
-    val showErrorOverlay: Boolean = false
-)
+    val showErrorOverlay: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT
+) {
+    /** The Live TV arrows resolved to physical keys for the current layout direction. */
+    val liveKeyMap: LiveKeyMap get() = resolveLiveKeyMap(liveRemoteLayout, isRtl)
+}
 
 /**
  * Builds the input snapshot when an event is handled instead of reusing a
@@ -145,13 +151,23 @@ internal fun playerPreviewInputDecision(
 
     val notifyInteraction = state.showChannelInfoOverlay || state.showDiagnostics
     return when (key) {
-        PlayerInputKey.DpadUp,
         PlayerInputKey.ChannelUp,
-        PlayerInputKey.DpadUpRight -> PlayerInputDecision(PlayerInputAction.PlayNext, notifyInteraction)
-        PlayerInputKey.DpadDown,
+        PlayerInputKey.DpadUpRight -> PlayerInputDecision(channelKeyAction(state, isUp = true), notifyInteraction)
         PlayerInputKey.ChannelDown,
-        PlayerInputKey.DpadDownLeft -> PlayerInputDecision(PlayerInputAction.PlayPrevious, notifyInteraction)
-        else -> PlayerInputDecision(PlayerInputAction.Pass)
+        PlayerInputKey.DpadDownLeft -> PlayerInputDecision(channelKeyAction(state, isUp = false), notifyInteraction)
+        else -> {
+            val arrow = key.liveArrow() ?: return PlayerInputDecision(PlayerInputAction.Pass)
+            val tap = state.liveKeyMap.binding(arrow).tap
+            when {
+                !tap.isZap -> PlayerInputDecision(PlayerInputAction.Pass)
+                // Left/Right move focus in the channel info quick actions, the error panel and the
+                // resume prompt; zapping on them would make those buttons unreachable.
+                !arrow.isVertical &&
+                    (state.showChannelInfoOverlay || state.showErrorOverlay || state.showResumePrompt) ->
+                    PlayerInputDecision(PlayerInputAction.Pass)
+                else -> PlayerInputDecision(tap.toInputAction(), notifyInteraction)
+            }
+        }
     }
 }
 
@@ -231,10 +247,10 @@ internal fun playerInputDecision(
             PlayerInputDecision(action, notifyInteraction)
         }
 
-        PlayerInputKey.DpadLeft -> directionalInputDecision(state, isLeft = true)
-        PlayerInputKey.DpadRight -> directionalInputDecision(state, isLeft = false)
-        PlayerInputKey.DpadUp -> verticalInputDecision(state, isUp = true)
-        PlayerInputKey.DpadDown -> verticalInputDecision(state, isUp = false)
+        PlayerInputKey.DpadLeft -> directionalInputDecision(state, LiveArrow.LEFT)
+        PlayerInputKey.DpadRight -> directionalInputDecision(state, LiveArrow.RIGHT)
+        PlayerInputKey.DpadUp -> verticalInputDecision(state, LiveArrow.UP)
+        PlayerInputKey.DpadDown -> verticalInputDecision(state, LiveArrow.DOWN)
         PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.DelegateBack)
         PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)
         PlayerInputKey.MediaPlay -> PlayerInputDecision(PlayerInputAction.Play)
@@ -245,7 +261,7 @@ internal fun playerInputDecision(
         PlayerInputKey.MediaNext -> when {
             state.channelInfoSubPanelOpen -> PlayerInputDecision(PlayerInputAction.Consume)
             state.contentType == "LIVE" && !state.isCatchUpPlayback ->
-                PlayerInputDecision(PlayerInputAction.PlayNext)
+                PlayerInputDecision(channelKeyAction(state, isUp = true))
             state.contentType == "LIVE" -> PlayerInputDecision(PlayerInputAction.Pass)
             else -> PlayerInputDecision(PlayerInputAction.PlayNextEpisode)
         }
@@ -325,8 +341,9 @@ private fun PlayerInputKey.isDialogNavigationKey(): Boolean = when (this) {
 
 private fun directionalInputDecision(
     state: PlayerInputState,
-    isLeft: Boolean
+    arrow: LiveArrow
 ): PlayerInputDecision {
+    val isLeft = arrow == LiveArrow.LEFT
     val notifyInteraction = if (isLeft) {
         state.showChannelListOverlay ||
             state.showCategoryListOverlay ||
@@ -355,11 +372,12 @@ private fun directionalInputDecision(
         !state.showChannelInfoOverlay &&
         (isLeft.not() || !state.showCategoryListOverlay)
     if (liveWithoutOverlay) {
-        val openChannelList = if (isLeft) !state.isRtl else state.isRtl
-        return PlayerInputDecision(
-            if (openChannelList) PlayerInputAction.OpenChannelList else PlayerInputAction.OpenEpg,
-            notifyInteraction
-        )
+        val tap = state.liveKeyMap.binding(arrow).tap
+        // With the category list open, an arrow must not switch channels behind it.
+        if (tap.isZap && state.showCategoryListOverlay) {
+            return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
+        }
+        return PlayerInputDecision(tap.toInputAction(), notifyInteraction)
     }
 
     val noSeekBlockingOverlay = if (isLeft) {
@@ -389,15 +407,15 @@ private fun channelStepDecision(
 ): PlayerInputDecision = when {
     state.showDiagnostics || (state.showChannelInfoOverlay && state.channelInfoSubPanelOpen) ->
         PlayerInputDecision(PlayerInputAction.Consume)
-    state.contentType == "LIVE" ->
-        PlayerInputDecision(if (isUp) PlayerInputAction.PlayNext else PlayerInputAction.PlayPrevious)
+    state.contentType == "LIVE" -> PlayerInputDecision(channelKeyAction(state, isUp))
     else -> PlayerInputDecision(PlayerInputAction.Pass)
 }
 
 private fun verticalInputDecision(
     state: PlayerInputState,
-    isUp: Boolean
+    arrow: LiveArrow
 ): PlayerInputDecision {
+    val isUp = arrow == LiveArrow.UP
     val notifyInteraction = state.showChannelListOverlay ||
         state.showCategoryListOverlay ||
         state.showEpgOverlay ||
@@ -418,11 +436,35 @@ private fun verticalInputDecision(
         return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
     }
     val action = if (state.contentType == "LIVE" && !state.isCatchUpPlayback) {
-        if (isUp) PlayerInputAction.PlayNext else PlayerInputAction.PlayPrevious
+        val tap = state.liveKeyMap.binding(arrow).tap
+        // With Up/Down as panel keys the channel info overlay owns them for focus navigation.
+        if (!tap.isZap && state.showChannelInfoOverlay) {
+            return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
+        }
+        tap.toInputAction()
     } else if (isUp && state.canOpenEpisodePicker) {
         PlayerInputAction.ShowEpisodePicker
     } else {
         PlayerInputAction.ToggleControls
     }
     return PlayerInputDecision(action, notifyInteraction)
+}
+
+/** CH+/CH-, Media Next and the diagonal keys: CH+ is next channel unless the CH keys are swapped. */
+private fun channelKeyAction(state: PlayerInputState, isUp: Boolean): PlayerInputAction =
+    if (isUp != state.liveRemoteLayout.swapChannelKeys) PlayerInputAction.PlayNext else PlayerInputAction.PlayPrevious
+
+private fun PlayerInputKey.liveArrow(): LiveArrow? = when (this) {
+    PlayerInputKey.DpadUp -> LiveArrow.UP
+    PlayerInputKey.DpadDown -> LiveArrow.DOWN
+    PlayerInputKey.DpadLeft -> LiveArrow.LEFT
+    PlayerInputKey.DpadRight -> LiveArrow.RIGHT
+    else -> null
+}
+
+private fun LiveTapAction.toInputAction(): PlayerInputAction = when (this) {
+    LiveTapAction.NEXT_CHANNEL -> PlayerInputAction.PlayNext
+    LiveTapAction.PREVIOUS_CHANNEL -> PlayerInputAction.PlayPrevious
+    LiveTapAction.CHANNEL_LIST -> PlayerInputAction.OpenChannelList
+    LiveTapAction.GUIDE -> PlayerInputAction.OpenEpg
 }

@@ -693,7 +693,8 @@ fun PlayerScreen(
             showClosePlaybackConfirmation = showClosePlaybackConfirmation,
             showConnectionPrompt = connectionPrompt != null,
             showResumePrompt = resumePrompt.show,
-            showErrorOverlay = errorOverlayVisible
+            showErrorOverlay = errorOverlayVisible,
+            liveRemoteLayout = playerPreferences.liveRemoteLayout
         )
     }
 

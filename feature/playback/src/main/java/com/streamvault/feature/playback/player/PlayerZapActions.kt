@@ -181,18 +181,18 @@ fun PlayerViewModel.playNext() = stepLiveChannel(1)
 
 fun PlayerViewModel.playPrevious() = stepLiveChannel(-1)
 
+/** [direction] is final: the input policy has already applied the remote layout and any swap. */
 private fun PlayerViewModel.stepLiveChannel(direction: Int) {
     clearNumericChannelInput()
     if (channelList.isEmpty()) return
-    val step = if (invertLiveZapDirection) -direction else direction
     // While a recording-conflict check is pending the playing channel has not changed yet, so step
     // from the pending target; otherwise every press would recompute the same next channel.
     val pendingId = zapPendingTargetChannelId
     val pendingIndex = if (pendingId != null) channelList.indexOfFirst { it.id == pendingId } else -1
     val index = if (pendingIndex != -1) {
-        nextZappableChannelIndexFrom(pendingIndex, step)
+        nextZappableChannelIndexFrom(pendingIndex, direction)
     } else {
-        nextZappableChannelIndex(step)
+        nextZappableChannelIndex(direction)
     }
     if (index == -1) return
     if (isNoOpLiveStep(index, currentChannelIndex)) {
@@ -227,11 +227,10 @@ fun PlayerViewModel.stepLiveChannelFromKey(direction: Int, isRepeat: Boolean) {
     }
     clearNumericChannelInput()
     if (channelList.isEmpty()) return
-    val step = if (invertLiveZapDirection) -direction else direction
     zapRepeatDebouncer.onStep(
         scope = viewModelScope,
         baseIndex = currentChannelIndex,
-        nextIndex = { from -> nextZappableChannelIndexFrom(from, step) },
+        nextIndex = { from -> nextZappableChannelIndexFrom(from, direction) },
         outgoing = currentChannelFlow.value,
         onPreview = { index ->
             val channel = channelList.getOrNull(index) ?: return@onStep
