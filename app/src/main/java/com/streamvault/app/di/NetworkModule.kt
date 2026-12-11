@@ -9,10 +9,12 @@ import com.google.gson.GsonBuilder
 import com.streamvault.data.remote.NetworkTimeoutConfig
 import com.streamvault.data.manager.recording.RecordingHttpClientFactory
 import com.streamvault.data.manager.recording.RecordingNetworkProfile
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.remote.http.DefaultUserAgentInterceptor
 import com.streamvault.data.remote.http.buildAppRequestProfile
 import com.streamvault.data.remote.http.buildAppUserAgent
 import com.streamvault.data.remote.http.buildOpenSubtitlesUserAgent
+import com.streamvault.domain.network.PrivateDnsController
 import com.streamvault.data.remote.stalker.OkHttpStalkerApiService
 import com.streamvault.data.remote.stalker.StalkerApiService
 import com.streamvault.data.remote.stalker.StalkerRequestCoordinator
@@ -62,8 +64,15 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun providePrivateDnsController(
+        resolver: UniversalPrivateDnsResolver
+    ): PrivateDnsController = resolver
+
+    @Provides
+    @Singleton
     fun provideOkHttpClient(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        universalPrivateDnsResolver: UniversalPrivateDnsResolver
     ): OkHttpClient {
         val appUserAgent = buildAppUserAgent(BuildConfig.VERSION_NAME)
         val isDebuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -86,6 +95,7 @@ object NetworkModule {
                     maxSize = HTTP_CACHE_MAX_BYTES
                 )
             )
+            .dns(universalPrivateDnsResolver)
             .connectTimeout(NetworkTimeoutConfig.CONNECT_TIMEOUT_SECONDS, SECONDS)
             .readTimeout(NetworkTimeoutConfig.READ_TIMEOUT_SECONDS, SECONDS)
             .writeTimeout(NetworkTimeoutConfig.WRITE_TIMEOUT_SECONDS, SECONDS)

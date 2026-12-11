@@ -18,6 +18,7 @@ import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.domain.manager.BackupManager
 import com.streamvault.domain.manager.BackupExportPlan
@@ -45,6 +46,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import okhttp3.Dns
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -66,7 +68,8 @@ import javax.inject.Singleton
 
 private const val GOOGLE_DRIVE_API_BASE_URL = "https://www.googleapis.com"
 
-private fun buildDefaultDriveHttpClient(): OkHttpClient = OkHttpClient.Builder()
+private fun buildDefaultDriveHttpClient(dns: Dns = Dns.SYSTEM): OkHttpClient = OkHttpClient.Builder()
+    .dns(dns)
     .connectTimeout(20, TimeUnit.SECONDS)
     .readTimeout(60, TimeUnit.SECONDS)
     .writeTimeout(60, TimeUnit.SECONDS)
@@ -114,10 +117,11 @@ class GoogleDriveBackupSyncManager private constructor(
     constructor(
         @ApplicationContext context: Context,
         backupManager: BackupManager,
+        dnsResolver: UniversalPrivateDnsResolver,
     ) : this(
         context = context,
         backupManager = backupManager,
-        httpClient = buildDefaultDriveHttpClient(),
+        httpClient = buildDefaultDriveHttpClient(dnsResolver),
         driveApiBaseUrl = GOOGLE_DRIVE_API_BASE_URL,
         fixedAccessToken = null,
         authClientFactory = { buildDefaultGoogleDriveClient(context) },
