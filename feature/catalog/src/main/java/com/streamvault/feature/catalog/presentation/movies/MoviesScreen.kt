@@ -668,7 +668,7 @@ private fun MoviesVodContent(
             modifier = Modifier.fillMaxSize(),
             // The hero reaches under the floating bar by itself; without one the rows start below it.
             contentPadding = PaddingValues(
-                top = if (hasHero) 0.dp else topInset - FocusOverflowPadding,
+                top = if (hasHero) 0.dp else (topInset - FocusOverflowPadding).coerceAtLeast(0.dp),
                 bottom = 28.dp - FocusOverflowPadding
             ),
             topClearance = topInset,

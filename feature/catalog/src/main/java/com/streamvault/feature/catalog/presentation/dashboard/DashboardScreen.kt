@@ -340,7 +340,9 @@ fun DashboardScreen(
                 modifier = Modifier.fillMaxSize(),
                 // The hero reaches under the floating bar by itself; without one the rows start below it.
                 contentPadding = PaddingValues(
-                    top = if (heroTarget != null) 0.dp else LocalTopBarContentInset.current - FocusOverflowPadding,
+                    // The portrait layout has no floating bar, so its inset is 0 and the difference would be negative.
+                    top = if (heroTarget != null) 0.dp
+                    else (LocalTopBarContentInset.current - FocusOverflowPadding).coerceAtLeast(0.dp),
                     bottom = 28.dp - FocusOverflowPadding
                 ),
                 topClearance = LocalTopBarContentInset.current,
