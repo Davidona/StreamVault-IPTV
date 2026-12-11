@@ -20,6 +20,7 @@ import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 class PlayerContentResolutionSupportTest {
@@ -68,6 +69,61 @@ class PlayerContentResolutionSupportTest {
 
         assertThat(resolution.failureMessage)
             .isEqualTo("The provider returned no playable stream.")
+    }
+
+    @Test
+    fun `resolvePlayerPlaybackStreamInfo plays a readable local file instead of the catalog stream`() = runBlocking<Unit> {
+        val movieRepository: MovieRepository = mock()
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = "content://downloads/movie",
+            internalContentId = 42L,
+            providerId = 7L,
+            contentType = ContentType.MOVIE,
+            currentTitle = "Current Title",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = movieRepository,
+            seriesRepository = mock<SeriesRepository>(),
+            playerPlaybackResolver = mock<PlayerPlaybackResolver>(),
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" },
+            isReadableLocalMedia = { true }
+        )
+
+        assertThat(result.streamInfo?.url).isEqualTo("content://downloads/movie")
+        assertThat(result.streamInfo?.title).isEqualTo("Current Title")
+        assertThat(result.streamInfo?.playbackContentKind).isEqualTo(PlaybackContentKind.ON_DEMAND)
+        verifyNoInteractions(movieRepository)
+    }
+
+    @Test
+    fun `resolvePlayerPlaybackStreamInfo streams an episode whose local file is gone`() = runBlocking<Unit> {
+        val episode = episode(id = 21L, stableEpisodeId = 321L)
+        val seriesRepository: SeriesRepository = mock()
+        whenever(seriesRepository.getEpisodeById(21L)).thenReturn(episode)
+        whenever(seriesRepository.getEpisodeStreamInfo(eq(episode)))
+            .thenReturn(Result.success(StreamInfo(url = "https://example.test/episode.mkv")))
+
+        val result = resolvePlayerPlaybackStreamInfo(
+            logicalUrl = "content://downloads/deleted",
+            internalContentId = 21L,
+            providerId = episode.providerId,
+            contentType = ContentType.SERIES_EPISODE,
+            currentTitle = "Current Title",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = mock<ChannelRepository>(),
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = seriesRepository,
+            playerPlaybackResolver = mock<PlayerPlaybackResolver>(),
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" },
+            isReadableLocalMedia = { false }
+        )
+
+        assertThat(result.streamInfo?.url).isEqualTo("https://example.test/episode.mkv")
     }
 
     @Test

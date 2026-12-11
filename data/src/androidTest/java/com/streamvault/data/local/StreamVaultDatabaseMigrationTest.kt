@@ -2912,6 +2912,53 @@ class StreamVaultDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun migrate99To100_addsDownloadSeriesNameFromTheCatalog() {
+        val name = "streamvault-99-100-download-series-name"
+        migrationTestHelper.createDatabase(name, 99).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'Xtream', 'XTREAM_CODES', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO series (id, series_id, name, rating, last_modified, provider_id, is_adult, " +
+                    "is_user_protected, sync_fingerprint, cache_state, detail_hydrated_at, remote_stale_at, " +
+                    "catalog_origin) VALUES (20, 200, 'Harbour Lights', 0, 0, 1, 0, 0, 'fp', 'SUMMARY_ONLY', 0, 0, 'PROVIDER')"
+            )
+            // Ids: a catalog episode, an add-on episode with a colliding series id, an episode whose
+            // series is gone, and a movie.
+            listOf(
+                "('episode', 1, 'SERIES_EPISODE', 'PROVIDER', 20)",
+                "('addon', 1, 'SERIES_EPISODE', 'DIRECT_URL', 20)",
+                "('orphan', 1, 'SERIES_EPISODE', 'PROVIDER', 999)",
+                "('movie', 1, 'MOVIE', 'PROVIDER', NULL)"
+            ).forEach { values ->
+                val (id, providerId, contentType, sourceType, seriesId) =
+                    values.removeSurrounding("(", ")").split(", ")
+                execSQL(
+                    "INSERT INTO downloads (id, provider_id, content_type, content_id, content_name, stream_url, " +
+                        "source_type, status, bytes_written, supports_resume, retry_count, created_at, owner_epoch, " +
+                        "series_id) VALUES ($id, $providerId, $contentType, 1, 'Pilot', 'http://h/1.mp4', " +
+                        "$sourceType, 'COMPLETED', 0, 0, 0, 1, 0, $seriesId)"
+                )
+            }
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            100,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(4, countRows(migrated, "SELECT COUNT(*) FROM downloads"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM downloads WHERE id = 'episode' AND series_name = 'Harbour Lights'"))
+        assertEquals(3, countRows(migrated, "SELECT COUNT(*) FROM downloads WHERE series_name IS NULL"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
     private fun countRows(db: SupportSQLiteDatabase, sql: String): Int {
         val normalizedSql = sql.trim().replace(Regex("\\s+"), " ")
         tableValuedPragmaQuery(normalizedSql, "table_info")?.let { (table, whereClause) ->
