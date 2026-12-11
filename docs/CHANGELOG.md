@@ -8,7 +8,6 @@ All notable product changes are recorded in this document.
 - Long-press a Continue Watching item on Home to resume it, open its details, mark it as watched, or remove it from the row (after a confirmation). Removing a series takes the whole series off the row, and episodes you finished stay marked as watched. Long-press a Recent Channels card to open it, add or remove it from favourites, or remove it from Recent Channels. Thanks @DefiniteCoding (#393).
 - Jellyfin: subtitle files stored next to a movie or episode on the server (.srt, .vtt, .ass) now appear in the subtitle menu, listed first and marked "(External)". If the server is slow or the lookup fails, playback starts as usual without them. Movies and episodes saved by older versions also play the original file, with the full duration, every audio and subtitle track, and chapters. Thanks @DefiniteCoding (#387).
 - A "Show close button" option in Settings > App & Remote > Appearance & language adds a button at the end of the top bar and in Settings that closes the app. It is off by default.
-- Each episode on a series page now has Copy link and Cast buttons next to Download.
 
 ### Changed
 - New look for dialogs, buttons, chips, search and text fields across the app, with a clearer focus highlight and checked contrast in all nine themes. Dialogs fade in over one shared backdrop, and times use your language's digits (for example Persian or Arabic numerals). The close-app button is no longer in the top bar or the Settings header. Thanks @DefiniteCoding (#388).

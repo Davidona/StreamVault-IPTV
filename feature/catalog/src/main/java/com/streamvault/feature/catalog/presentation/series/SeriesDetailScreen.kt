@@ -939,7 +939,7 @@ private fun SeriesVersionSelector(
     }
 }
 
-/** Primary Play/Resume, secondary My list (Copy URL and Cast off TV only), then secondary Trakt actions. */
+/** Primary Play/Resume, secondary My list, Copy URL and Cast, then secondary Trakt actions. */
 @Composable
 private fun SeriesDetailActions(
     series: Series,
