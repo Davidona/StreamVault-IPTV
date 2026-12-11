@@ -12,7 +12,6 @@ import com.streamvault.feature.playback.cast.CastPlaybackReportMode
 import com.streamvault.domain.playback.isPlaybackComplete
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ChannelNumberingMode
-import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.CombinedCategory
 import com.streamvault.domain.model.CombinedM3uProfileMember
 import com.streamvault.domain.model.Program
@@ -1007,9 +1006,8 @@ class PlayerViewModel @Inject constructor(
                 .combine(playerPreferencesCoordinator.playerConfirmClosePlayback) { state, confirmClosePlayback ->
                     state.copy(confirmClosePlayback = confirmClosePlayback)
                 }
-                // Until the Live TV remote settings exist, the legacy reverse setting maps onto the layout.
-                .combine(playerPreferencesCoordinator.invertLiveZapDirection) { state, inverted ->
-                    state.copy(liveRemoteLayout = LiveRemoteLayout.fromLegacyInvert(inverted))
+                .combine(playerPreferencesCoordinator.liveRemoteLayout) { state, liveRemoteLayout ->
+                    state.copy(liveRemoteLayout = liveRemoteLayout)
                 }
                 .collect { state ->
                 _playerPreferencesUiState.value = state

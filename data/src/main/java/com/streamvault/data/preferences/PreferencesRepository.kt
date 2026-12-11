@@ -9,6 +9,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -35,6 +36,9 @@ import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.settings.SubtitleLanguageOrdering
 import com.streamvault.domain.model.GroupedChannelLabelMode
+import com.streamvault.domain.model.LiveHoldAction
+import com.streamvault.domain.model.LiveRemoteLayout
+import com.streamvault.domain.model.LiveZapAxis
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
@@ -564,7 +568,14 @@ class PreferencesRepository @Inject constructor(
         val XTREAM_BASE64_TEXT_COMPATIBILITY = booleanPreferencesKey("xtream_base64_text_compatibility")
         val XTREAM_TEXT_IMPORT_GENERATION = longPreferencesKey("xtream_text_import_generation")
         val ZAP_AUTO_REVERT = booleanPreferencesKey("zap_auto_revert")
+        /** Legacy: read only when no live_remote_* key exists; removed by the first layout write. */
         val INVERT_LIVE_ZAP_DIRECTION = booleanPreferencesKey("invert_live_zap_direction")
+        val LIVE_REMOTE_ZAP_AXIS = stringPreferencesKey("live_remote_zap_axis")
+        val LIVE_REMOTE_SWAP_ZAP = booleanPreferencesKey("live_remote_swap_zap")
+        val LIVE_REMOTE_SWAP_PANELS = booleanPreferencesKey("live_remote_swap_panels")
+        val LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY = stringPreferencesKey("live_remote_hold_channel_list_key")
+        val LIVE_REMOTE_HOLD_GUIDE_KEY = stringPreferencesKey("live_remote_hold_guide_key")
+        val LIVE_REMOTE_SWAP_CHANNEL_KEYS = booleanPreferencesKey("live_remote_swap_channel_keys")
         val PLAYER_REFRESH_RATE_MATCHING_ENABLED = booleanPreferencesKey("player_refresh_rate_matching_enabled")
         val PREVENT_STANDBY_DURING_PLAYBACK = booleanPreferencesKey("prevent_standby_during_playback")
         val AUTO_PLAY_NEXT_EPISODE = booleanPreferencesKey("auto_play_next_episode")
@@ -1246,9 +1257,12 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.ZAP_AUTO_REVERT] ?: true
     }.distinctUntilChanged()
 
-    override val invertLiveZapDirection: Flow<Boolean> = context.dataStore.data.map { preferences ->
-        preferences[PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION] ?: false
+    override val liveRemoteLayout: Flow<LiveRemoteLayout> = context.dataStore.data.map { preferences ->
+        readLiveRemoteLayout(preferences)
     }.distinctUntilChanged()
+
+    // The legacy toggle stays usable until the new settings UI replaces it.
+    override val invertLiveZapDirection: Flow<Boolean> = liveRemoteLayout.map { it.swapZap }.distinctUntilChanged()
 
     override val recordingWifiOnly: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.RECORDING_WIFI_ONLY] ?: false
@@ -1282,10 +1296,55 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    /** The old toggle reversed the D-pad and the CH keys together; keep that meaning. */
     override suspend fun setInvertLiveZapDirection(enabled: Boolean) {
         context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION] = enabled
+            val current = readLiveRemoteLayout(preferences)
+            writeLiveRemoteLayout(preferences, current.copy(swapZap = enabled, swapChannelKeys = enabled))
         }
+    }
+
+    override suspend fun setLiveRemoteLayout(layout: LiveRemoteLayout) {
+        context.dataStore.edit { preferences -> writeLiveRemoteLayout(preferences, layout) }
+    }
+
+    /**
+     * Until a layout has been written, the legacy reverse toggle decides (it reversed the D-pad and
+     * the CH keys together). Unknown stored enum names fall back to the default.
+     */
+    internal fun readLiveRemoteLayout(preferences: Preferences): LiveRemoteLayout {
+        val hasLayout = preferences.contains(PreferencesKeys.LIVE_REMOTE_ZAP_AXIS) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_SWAP_ZAP) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_SWAP_PANELS) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_HOLD_GUIDE_KEY) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_SWAP_CHANNEL_KEYS)
+        if (!hasLayout) {
+            return LiveRemoteLayout.fromLegacyInvert(preferences[PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION] ?: false)
+        }
+        val defaults = LiveRemoteLayout.DEFAULT
+        return LiveRemoteLayout(
+            zapAxis = preferences[PreferencesKeys.LIVE_REMOTE_ZAP_AXIS]
+                ?.let { name -> LiveZapAxis.entries.firstOrNull { it.name == name } } ?: defaults.zapAxis,
+            swapZap = preferences[PreferencesKeys.LIVE_REMOTE_SWAP_ZAP] ?: defaults.swapZap,
+            swapPanels = preferences[PreferencesKeys.LIVE_REMOTE_SWAP_PANELS] ?: defaults.swapPanels,
+            holdChannelListKey = preferences[PreferencesKeys.LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY]
+                ?.let { name -> LiveHoldAction.entries.firstOrNull { it.name == name } } ?: defaults.holdChannelListKey,
+            holdGuideKey = preferences[PreferencesKeys.LIVE_REMOTE_HOLD_GUIDE_KEY]
+                ?.let { name -> LiveHoldAction.entries.firstOrNull { it.name == name } } ?: defaults.holdGuideKey,
+            swapChannelKeys = preferences[PreferencesKeys.LIVE_REMOTE_SWAP_CHANNEL_KEYS] ?: defaults.swapChannelKeys
+        )
+    }
+
+    /** Writes every field, so a stored layout never mixes with defaults, and retires the legacy key. */
+    internal fun writeLiveRemoteLayout(preferences: MutablePreferences, layout: LiveRemoteLayout) {
+        preferences[PreferencesKeys.LIVE_REMOTE_ZAP_AXIS] = layout.zapAxis.name
+        preferences[PreferencesKeys.LIVE_REMOTE_SWAP_ZAP] = layout.swapZap
+        preferences[PreferencesKeys.LIVE_REMOTE_SWAP_PANELS] = layout.swapPanels
+        preferences[PreferencesKeys.LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY] = layout.holdChannelListKey.name
+        preferences[PreferencesKeys.LIVE_REMOTE_HOLD_GUIDE_KEY] = layout.holdGuideKey.name
+        preferences[PreferencesKeys.LIVE_REMOTE_SWAP_CHANNEL_KEYS] = layout.swapChannelKeys
+        preferences.remove(PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION)
     }
 
     override suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
