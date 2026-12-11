@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
     <string name="epg_updated_just_now">Updated just now</string>
     <string name="epg_updated_minutes_ago">%1$d min ago</string>
-    <string name="epg_source_combined_m3u">Combined M3U</string>
+    <string name="epg_source_combined_m3u">Combined source</string>
     <string name="epg_source_m3u_playlist">M3U Playlist</string>
-    <string name="epg_archive_summary_combined">Guide data is merged from each member playlist\'s own EPG sources.</string>
+    <string name="epg_archive_summary_combined">Guide data is merged from each member provider\'s own EPG sources.</string>
     <string name="epg_archive_summary_xtream">Xtream replay depends on archive-enabled channels and valid replay stream ids from the provider.</string>
     <string name="epg_archive_summary_m3u_limited">M3U replay is limited: archive depends on provider templates and guide coverage is weaker without XMLTV.</string>
     <string name="epg_archive_summary_m3u">M3U replay depends on the provider catch-up template and matching guide data.</string>

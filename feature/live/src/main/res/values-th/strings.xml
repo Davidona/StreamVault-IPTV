@@ -369,9 +369,9 @@
     <string name="live_parental_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
     <string name="epg_updated_just_now">เพิ่งอัปเดต</string>
     <string name="epg_updated_minutes_ago">%1$d นาทีที่แล้ว</string>
-    <string name="epg_source_combined_m3u">M3U รวม</string>
+    <string name="epg_source_combined_m3u">แหล่งรวม</string>
     <string name="epg_source_m3u_playlist">เพลย์ลิสต์ M3U</string>
-    <string name="epg_archive_summary_combined">ข้อมูลผังรายการถูกรวมจากแหล่ง EPG ของแต่ละเพลย์ลิสต์สมาชิก</string>
+    <string name="epg_archive_summary_combined">ข้อมูลผังรายการถูกรวมจากแหล่ง EPG ของผู้ให้บริการสมาชิกแต่ละราย</string>
     <string name="epg_archive_summary_xtream">การดูย้อนหลังของ Xtream ขึ้นอยู่กับช่องที่เปิดใช้คลังย้อนหลังและรหัสสตรีมย้อนหลังที่ถูกต้องจากผู้ให้บริการ</string>
     <string name="epg_archive_summary_m3u_limited">การดูย้อนหลังของ M3U มีข้อจำกัด: คลังย้อนหลังขึ้นอยู่กับเทมเพลตของผู้ให้บริการ และหากไม่มี XMLTV ความครอบคลุมของผังรายการจะน้อยลง</string>
     <string name="epg_archive_summary_m3u">การดูย้อนหลังของ M3U ขึ้นอยู่กับเทมเพลต catch-up ของผู้ให้บริการและข้อมูลผังรายการที่ตรงกัน</string>

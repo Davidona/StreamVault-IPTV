@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">בחרו לפחות קטע אחד לייבוא</string>
     <string name="setup_import_no_providers">הגיבוי יובא, אך לא נוספו ספקים.</string>
     <string name="setup_provider_saved_resume">הספק נשמר. הסנכרון יתחדש ברקע.</string>
-    <string name="setup_combined_attach_title">להוסיף את רשימת ההשמעה ל-M3U משולב?</string>
+    <string name="setup_combined_attach_title">להוסיף את הספק למקור המשולב?</string>
     <string name="setup_combined_attach_body">להוסיף את %1$s אל %2$s ולהשאיר את המקור המשולב פעיל לשידור חי?</string>
-    <string name="setup_combined_attach_default_playlist">רשימת ההשמעה הזו</string>
+    <string name="setup_combined_attach_default_playlist">הספק הזה</string>
     <string name="setup_combined_attach_default_source">המקור המשולב הפעיל</string>
     <string name="setup_combined_attach_not_now">לא עכשיו</string>
     <string name="setup_combined_attach_confirm">הוסף למשולב</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">טוען את %1$s...</string>
     <string name="setup_sync_indexing_section">יוצר אינדקס של %1$s...</string>
     <string name="setup_backup_section_providers">ספקים</string>
-    <string name="setup_backup_section_combined_m3u">פרופילי M3U משולבים</string>
+    <string name="setup_backup_section_combined_m3u">מקורות משולבים</string>
     <string name="setup_backup_section_epg_sources">מקורות מדריך שידורים</string>
     <string name="setup_backup_section_saved_library">ספרייה שמורה</string>
     <string name="setup_backup_section_playback_history">היסטוריית השמעה</string>

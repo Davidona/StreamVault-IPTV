@@ -231,4 +231,33 @@ class SettingsProviderActionsTest {
         assertThat(uiState.value.isDeletingProvider).isFalse()
         assertThat(uiState.value.userMessage).isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_provider_deleted}")
     }
+
+    private suspend fun createProfileFailsWith(error: Throwable?): String? {
+        whenever(combinedM3uRepository.createProfile(any(), any()))
+            .thenReturn(Result.error("raw repository message", error))
+        var errorCalled = false
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        actions.createCombinedProfile(scope, "Mix", listOf(1L), onError = { errorCalled = true })
+        assertThat(errorCalled).isTrue()
+        return uiState.value.userMessage
+    }
+
+    @Test
+    fun combinedProfileFailures_mapToLocalizedMessages() = runTest {
+        fun failure(f: com.streamvault.domain.model.CombinedSourceFailure) =
+            com.streamvault.domain.model.CombinedSourceException(f, "raw")
+
+        assertThat(createProfileFailsWith(failure(com.streamvault.domain.model.CombinedSourceFailure.NAME_REQUIRED)))
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_name_required}")
+        assertThat(createProfileFailsWith(failure(com.streamvault.domain.model.CombinedSourceFailure.NO_PROVIDERS_SELECTED)))
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_select_provider}")
+        assertThat(createProfileFailsWith(failure(com.streamvault.domain.model.CombinedSourceFailure.UNSUPPORTED_PROVIDER_TYPE)))
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_unsupported_provider}")
+        assertThat(createProfileFailsWith(failure(com.streamvault.domain.model.CombinedSourceFailure.STORAGE_FAILURE)))
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_update_failed}")
+        assertThat(createProfileFailsWith(IllegalStateException("boom")))
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_update_failed}")
+        assertThat(createProfileFailsWith(null))
+            .isEqualTo("res:${com.streamvault.feature.settings.R.string.settings_msg_combined_update_failed}")
+    }
 }

@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">حداقل یک بخش را برای درون‌ریزی انتخاب کنید</string>
     <string name="setup_import_no_providers">پشتیبان درون‌ریزی شد، اما هیچ ارائه‌دهنده‌ای اضافه نکرد.</string>
     <string name="setup_provider_saved_resume">ارائه‌دهنده ذخیره شد. همگام‌سازی در پس‌زمینه ادامه می‌یابد.</string>
-    <string name="setup_combined_attach_title">فهرست پخش به M3U ترکیبی اضافه شود؟</string>
+    <string name="setup_combined_attach_title">ارائه‌دهنده به منبع ترکیبی اضافه شود؟</string>
     <string name="setup_combined_attach_body">%1$s به %2$s اضافه شود و آن منبع ترکیبی برای تلویزیون زنده فعال بماند؟</string>
-    <string name="setup_combined_attach_default_playlist">این فهرست پخش</string>
+    <string name="setup_combined_attach_default_playlist">این ارائه‌دهنده</string>
     <string name="setup_combined_attach_default_source">منبع ترکیبی فعال</string>
     <string name="setup_combined_attach_not_now">اکنون نه</string>
     <string name="setup_combined_attach_confirm">افزودن به ترکیبی</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">در حال بارگذاری %1$s...</string>
     <string name="setup_sync_indexing_section">در حال نمایه‌سازی %1$s...</string>
     <string name="setup_backup_section_providers">ارائه‌دهندگان</string>
-    <string name="setup_backup_section_combined_m3u">پروفایل‌های M3U ترکیبی</string>
+    <string name="setup_backup_section_combined_m3u">منابع ترکیبی</string>
     <string name="setup_backup_section_epg_sources">منابع EPG</string>
     <string name="setup_backup_section_saved_library">کتابخانه ذخیره‌شده</string>
     <string name="setup_backup_section_playback_history">سابقه پخش</string>

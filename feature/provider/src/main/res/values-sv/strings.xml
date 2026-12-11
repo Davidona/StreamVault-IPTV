@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Välj minst ett avsnitt att importera</string>
     <string name="setup_import_no_providers">Säkerhetskopian importerades men lade inte till några leverantörer.</string>
     <string name="setup_provider_saved_resume">Leverantören har sparats. Synkroniseringen fortsätter i bakgrunden.</string>
-    <string name="setup_combined_attach_title">Lägga till spellistan i kombinerad M3U?</string>
+    <string name="setup_combined_attach_title">Lägga till leverantör i kombinerad källa?</string>
     <string name="setup_combined_attach_body">Lägga till %1$s i %2$s och behålla den kombinerade källan aktiv för live-tv?</string>
-    <string name="setup_combined_attach_default_playlist">den här spellistan</string>
+    <string name="setup_combined_attach_default_playlist">den här leverantören</string>
     <string name="setup_combined_attach_default_source">den aktiva kombinerade källan</string>
     <string name="setup_combined_attach_not_now">Inte nu</string>
     <string name="setup_combined_attach_confirm">Lägg till i kombinerad</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Läser in %1$s...</string>
     <string name="setup_sync_indexing_section">Indexerar %1$s...</string>
     <string name="setup_backup_section_providers">Leverantörer</string>
-    <string name="setup_backup_section_combined_m3u">Kombinerade M3U-profiler</string>
+    <string name="setup_backup_section_combined_m3u">Kombinerade källor</string>
     <string name="setup_backup_section_epg_sources">EPG-källor</string>
     <string name="setup_backup_section_saved_library">Sparat bibliotek</string>
     <string name="setup_backup_section_playback_history">Uppspelningshistorik</string>

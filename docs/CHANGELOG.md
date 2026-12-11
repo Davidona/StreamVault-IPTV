@@ -10,6 +10,7 @@ All notable product changes are recorded in this document.
 - A "Show close button" option in Settings > App & Remote > Appearance & language adds a button at the end of the top bar and in Settings that closes the app. It is off by default.
 - Downloads are grouped by series: each series has its own heading with its episodes in order, and movies are listed together below (#383).
 - Play on a download now opens it in StreamVault's own player instead of another video app, with resume for movies and episodes from your providers. If you chose an external player in Settings, downloads open there too (#383).
+- Combined sources (previously "Combined M3U") can now mix Xtream Codes accounts and Stalker portals with M3U playlists, so you can browse channels from several providers in Live TV without switching provider. The create and add dialogs show each provider's type, and the Live TV source switcher lists every M3U, Xtream and Stalker provider with its type. Each channel still plays, shows its guide and offers catch-up from its own provider. The Multiview channel picker now suggests favourites and recent channels from every provider in the active combined source.
 
 ### Changed
 - New look for dialogs, buttons, chips, search and text fields across the app, with a clearer focus highlight and checked contrast in all nine themes. Dialogs fade in over one shared backdrop, and times use your language's digits (for example Persian or Arabic numerals). The close-app button is no longer in the top bar or the Settings header. Thanks @DefiniteCoding (#388).
@@ -27,6 +28,7 @@ All notable product changes are recorded in this document.
 - Cast buttons are now hidden on devices that cannot cast (no Google Play services or no Cast support, which includes many Android TV devices). Before, pressing Cast there only showed an error.
 
 ### Fixed
+- Adding a Jellyfin server while a combined source is active no longer asks to add it to that combined source, which always failed. Combined-source errors in Settings are now shown in your language instead of English.
 - Fixed Back walking through every tab you had opened before reaching Home. Back from Live TV, Movies, Series or any other main screen now goes straight to Home.
 - Fixed Live TV opening on an empty Favorites list when you have no favourite channels. It now opens on All Channels.
 - Fixed the player's Resume button reading "CV" or "Curriculum" in German, Spanish, French, Hebrew and Portuguese. Thanks @DefiniteCoding (#403).

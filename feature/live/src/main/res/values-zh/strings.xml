@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">PIN 错误次数过多。请在 %1$d 分钟后重试。</string>
     <string name="epg_updated_just_now">刚刚更新</string>
     <string name="epg_updated_minutes_ago">%1$d 分钟前</string>
-    <string name="epg_source_combined_m3u">合并 M3U</string>
+    <string name="epg_source_combined_m3u">组合源</string>
     <string name="epg_source_m3u_playlist">M3U 播放列表</string>
-    <string name="epg_archive_summary_combined">节目指南数据由各成员播放列表自己的 EPG 来源合并而成。</string>
+    <string name="epg_archive_summary_combined">节目指南数据由各成员提供商自己的 EPG 来源合并而成。</string>
     <string name="epg_archive_summary_xtream">Xtream 回看取决于启用了存档的频道以及提供商提供的有效回看流 ID。</string>
     <string name="epg_archive_summary_m3u_limited">M3U 回看功能有限：存档取决于提供商的模板，没有 XMLTV 时节目指南覆盖范围较弱。</string>
     <string name="epg_archive_summary_m3u">M3U 回看取决于提供商的 catch-up 模板以及匹配的节目指南数据。</string>

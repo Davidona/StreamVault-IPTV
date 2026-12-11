@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
     <string name="epg_updated_just_now">Ενημερώθηκε μόλις τώρα</string>
     <string name="epg_updated_minutes_ago">πριν από %1$d λεπτά</string>
-    <string name="epg_source_combined_m3u">Συνδυασμένο M3U</string>
+    <string name="epg_source_combined_m3u">Συνδυασμένη πηγή</string>
     <string name="epg_source_m3u_playlist">Λίστα αναπαραγωγής M3U</string>
-    <string name="epg_archive_summary_combined">Τα δεδομένα του οδηγού συγχωνεύονται από τις δικές τους πηγές EPG κάθε λίστας-μέλους.</string>
+    <string name="epg_archive_summary_combined">Τα δεδομένα του οδηγού συγχωνεύονται από τις δικές τους πηγές EPG κάθε παρόχου-μέλους.</string>
     <string name="epg_archive_summary_xtream">Η αναπαραγωγή αρχείου Xtream εξαρτάται από κανάλια με ενεργό αρχείο και έγκυρα αναγνωριστικά ροών αναπαραγωγής από τον πάροχο.</string>
     <string name="epg_archive_summary_m3u_limited">Η αναπαραγωγή αρχείου M3U είναι περιορισμένη: το αρχείο εξαρτάται από τα πρότυπα του παρόχου και χωρίς XMLTV η κάλυψη του οδηγού είναι μικρότερη.</string>
     <string name="epg_archive_summary_m3u">Η αναπαραγωγή αρχείου M3U εξαρτάται από το πρότυπο catch-up του παρόχου και από αντίστοιχα δεδομένα οδηγού.</string>

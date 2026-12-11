@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">เลือกอย่างน้อยหนึ่งส่วนเพื่อนำเข้า</string>
     <string name="setup_import_no_providers">นำเข้าข้อมูลสำรองแล้ว แต่ไม่ได้เพิ่มผู้ให้บริการใดๆ</string>
     <string name="setup_provider_saved_resume">บันทึกผู้ให้บริการแล้ว การซิงค์จะดำเนินต่อในเบื้องหลัง</string>
-    <string name="setup_combined_attach_title">เพิ่มเพลย์ลิสต์ไปยัง M3U แบบรวมหรือไม่</string>
+    <string name="setup_combined_attach_title">เพิ่มผู้ให้บริการในแหล่งรวมหรือไม่?</string>
     <string name="setup_combined_attach_body">เพิ่ม %1$s ไปยัง %2$s และคงแหล่งที่มาแบบรวมนั้นให้ใช้งานสำหรับทีวีสดหรือไม่</string>
-    <string name="setup_combined_attach_default_playlist">เพลย์ลิสต์นี้</string>
+    <string name="setup_combined_attach_default_playlist">ผู้ให้บริการรายนี้</string>
     <string name="setup_combined_attach_default_source">แหล่งที่มาแบบรวมที่ใช้งานอยู่</string>
     <string name="setup_combined_attach_not_now">ไม่ใช่ตอนนี้</string>
     <string name="setup_combined_attach_confirm">เพิ่มลงในแบบรวม</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">กำลังโหลด%1$s...</string>
     <string name="setup_sync_indexing_section">กำลังสร้างดัชนี%1$s...</string>
     <string name="setup_backup_section_providers">ผู้ให้บริการ</string>
-    <string name="setup_backup_section_combined_m3u">โปรไฟล์ M3U รวม</string>
+    <string name="setup_backup_section_combined_m3u">แหล่งรวม</string>
     <string name="setup_backup_section_epg_sources">แหล่ง EPG</string>
     <string name="setup_backup_section_saved_library">คลังที่บันทึกไว้</string>
     <string name="setup_backup_section_playback_history">ประวัติการเล่น</string>

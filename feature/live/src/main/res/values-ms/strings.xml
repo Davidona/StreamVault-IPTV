@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
     <string name="epg_updated_just_now">Baru dikemas kini</string>
     <string name="epg_updated_minutes_ago">%1$d min lalu</string>
-    <string name="epg_source_combined_m3u">M3U Gabungan</string>
+    <string name="epg_source_combined_m3u">Sumber gabungan</string>
     <string name="epg_source_m3u_playlist">Senarai Main M3U</string>
-    <string name="epg_archive_summary_combined">Data panduan digabungkan daripada sumber EPG tersendiri bagi setiap senarai main ahli.</string>
+    <string name="epg_archive_summary_combined">Data panduan digabungkan daripada sumber EPG sendiri setiap penyedia ahli.</string>
     <string name="epg_archive_summary_xtream">Main semula Xtream bergantung pada saluran yang mendayakan arkib dan ID strim main semula yang sah daripada penyedia.</string>
     <string name="epg_archive_summary_m3u_limited">Main semula M3U terhad: arkib bergantung pada templat penyedia dan liputan panduan lebih lemah tanpa XMLTV.</string>
     <string name="epg_archive_summary_m3u">Main semula M3U bergantung pada templat catch-up penyedia dan data panduan yang sepadan.</string>

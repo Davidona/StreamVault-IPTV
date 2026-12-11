@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Vyberte aspoň jednu sekciu na import</string>
     <string name="setup_import_no_providers">Záloha bola importovaná, ale nepridala žiadnych poskytovateľov.</string>
     <string name="setup_provider_saved_resume">Poskytovateľ bol uložený. Synchronizácia bude pokračovať na pozadí.</string>
-    <string name="setup_combined_attach_title">Pridať zoznam skladieb do kombinovaného M3U?</string>
+    <string name="setup_combined_attach_title">Pridať poskytovateľa do kombinovaného zdroja?</string>
     <string name="setup_combined_attach_body">Pridať %1$s do %2$s a ponechať tento kombinovaný zdroj aktívny pre živé vysielanie?</string>
-    <string name="setup_combined_attach_default_playlist">tento zoznam skladieb</string>
+    <string name="setup_combined_attach_default_playlist">tohto poskytovateľa</string>
     <string name="setup_combined_attach_default_source">aktívny kombinovaný zdroj</string>
     <string name="setup_combined_attach_not_now">Teraz nie</string>
     <string name="setup_combined_attach_confirm">Pridať do kombinovaného</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Načítavanie: %1$s...</string>
     <string name="setup_sync_indexing_section">Indexuje sa: %1$s...</string>
     <string name="setup_backup_section_providers">Poskytovatelia</string>
-    <string name="setup_backup_section_combined_m3u">Kombinované profily M3U</string>
+    <string name="setup_backup_section_combined_m3u">Kombinované zdroje</string>
     <string name="setup_backup_section_epg_sources">Zdroje EPG</string>
     <string name="setup_backup_section_saved_library">Uložená knižnica</string>
     <string name="setup_backup_section_playback_history">História prehrávania</string>

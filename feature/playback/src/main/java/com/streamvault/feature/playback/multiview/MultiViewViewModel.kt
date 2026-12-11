@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.domain.playback.associateByAnyRawId
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.LiveWatchSample
@@ -16,6 +17,7 @@ import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.ChannelRepository
+import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -51,6 +53,7 @@ class MultiViewViewModel @Inject constructor(
     private val favoriteRepository: FavoriteRepository,
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val providerRepository: ProviderRepository,
+    private val combinedM3uRepository: CombinedM3uRepository,
     private val parentalControlManager: ParentalControlManager,
     private val unlockParentalCategory: UnlockParentalCategory,
     private val hardwareDecoderCapacity: HardwareDecoderCapacity
@@ -754,34 +757,56 @@ class MultiViewViewModel @Inject constructor(
 
     private fun observeReplacementCandidates() {
         viewModelScope.launch {
-            preferencesRepository.lastActiveProviderId.collectLatest { providerId ->
-                if (providerId == null || providerId <= 0L) {
-                    currentProviderId = null
-                    _uiState.value = _uiState.value.copy(replacementCandidates = emptyList())
-                    return@collectLatest
-                }
-                currentProviderId = providerId
-                combine(
-                    favoriteRepository.getFavorites(providerId, com.streamvault.domain.model.ContentType.LIVE),
-                    playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = 12)
-                ) { favorites, history ->
-                    val favoriteIds = favorites.map { it.contentId }
-                    val historyIds = history.map { it.contentId }
-                    (favoriteIds + historyIds)
-                        .distinct()
-                        .take(16)
-                }.collect { candidateIds ->
-                    if (candidateIds.isEmpty()) {
+            // currentProviderId stays the last active provider (picker categories and parental
+            // unlock clearing are per provider); only the candidate pool widens for combined sources.
+            combine(
+                preferencesRepository.lastActiveProviderId,
+                combinedM3uRepository.getActiveLiveSource()
+            ) { providerId, source -> providerId to source }
+                .collectLatest { (providerId, source) ->
+                    val activeProviderId = providerId?.takeIf { it > 0L }
+                    currentProviderId = activeProviderId
+                    val combinedProviderIds = (source as? ActiveLiveSource.CombinedM3uSource)?.let { combined ->
+                        combinedM3uRepository.getProfile(combined.profileId)
+                            ?.members
+                            .orEmpty()
+                            .filter { it.enabled }
+                            .map { it.providerId }
+                            .distinct()
+                    }.orEmpty()
+                    val candidateProviderIds = combinedProviderIds.ifEmpty { listOfNotNull(activeProviderId) }
+                    if (candidateProviderIds.isEmpty()) {
                         _uiState.value = _uiState.value.copy(replacementCandidates = emptyList())
+                        return@collectLatest
+                    }
+                    val favoritesFlow = if (combinedProviderIds.isEmpty()) {
+                        favoriteRepository.getFavorites(candidateProviderIds.first(), com.streamvault.domain.model.ContentType.LIVE)
                     } else {
-                        val channels = channelRepository.getChannelsByIds(candidateIds).first()
-                        val currentSlotIds = multiViewManager.slots.value.mapNotNull { it?.id }.toSet()
-                        _uiState.value = _uiState.value.copy(
-                            replacementCandidates = channels.filterNot { it.id in currentSlotIds }
-                        )
+                        favoriteRepository.getFavorites(candidateProviderIds, com.streamvault.domain.model.ContentType.LIVE)
+                    }
+                    val historyFlow = if (combinedProviderIds.isEmpty()) {
+                        playbackHistoryRepository.getRecentlyWatchedByProvider(candidateProviderIds.first(), limit = 12)
+                    } else {
+                        playbackHistoryRepository.getRecentlyWatchedByProviders(candidateProviderIds.toSet(), limit = 12)
+                    }
+                    combine(favoritesFlow, historyFlow) { favorites, history ->
+                        val favoriteIds = favorites.map { it.contentId }
+                        val historyIds = history.map { it.contentId }
+                        (favoriteIds + historyIds)
+                            .distinct()
+                            .take(16)
+                    }.collect { candidateIds ->
+                        if (candidateIds.isEmpty()) {
+                            _uiState.value = _uiState.value.copy(replacementCandidates = emptyList())
+                        } else {
+                            val channels = channelRepository.getChannelsByIds(candidateIds).first()
+                            val currentSlotIds = multiViewManager.slots.value.mapNotNull { it?.id }.toSet()
+                            _uiState.value = _uiState.value.copy(
+                                replacementCandidates = channels.filterNot { it.id in currentSlotIds }
+                            )
+                        }
                     }
                 }
-            }
         }
     }
 

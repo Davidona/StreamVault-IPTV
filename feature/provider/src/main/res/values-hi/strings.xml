@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">आयात करने के लिए कम से कम एक अनुभाग चुनें</string>
     <string name="setup_import_no_providers">बैकअप आयात हो गया, लेकिन उसने कोई प्रदाता नहीं जोड़ा।</string>
     <string name="setup_provider_saved_resume">प्रदाता सहेज लिया गया। सिंक पृष्ठभूमि में फिर से शुरू होगा।</string>
-    <string name="setup_combined_attach_title">प्लेलिस्ट को संयुक्त M3U में जोड़ें?</string>
+    <string name="setup_combined_attach_title">प्रोवाइडर को संयुक्त स्रोत में जोड़ें?</string>
     <string name="setup_combined_attach_body">%1$s को %2$s में जोड़ें और उस संयुक्त स्रोत को लाइव टीवी के लिए सक्रिय रखें?</string>
-    <string name="setup_combined_attach_default_playlist">यह प्लेलिस्ट</string>
+    <string name="setup_combined_attach_default_playlist">यह प्रोवाइडर</string>
     <string name="setup_combined_attach_default_source">सक्रिय संयुक्त स्रोत</string>
     <string name="setup_combined_attach_not_now">अभी नहीं</string>
     <string name="setup_combined_attach_confirm">संयुक्त में जोड़ें</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">%1$s लोड हो रहा है...</string>
     <string name="setup_sync_indexing_section">%1$s इंडेक्स हो रहा है...</string>
     <string name="setup_backup_section_providers">प्रदाता</string>
-    <string name="setup_backup_section_combined_m3u">संयुक्त M3U प्रोफ़ाइल</string>
+    <string name="setup_backup_section_combined_m3u">संयुक्त स्रोत</string>
     <string name="setup_backup_section_epg_sources">EPG स्रोत</string>
     <string name="setup_backup_section_saved_library">सहेजी गई लाइब्रेरी</string>
     <string name="setup_backup_section_playback_history">प्लेबैक इतिहास</string>

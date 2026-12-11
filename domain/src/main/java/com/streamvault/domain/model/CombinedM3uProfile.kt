@@ -39,7 +39,9 @@ data class ActiveLiveSourceOption(
     val source: ActiveLiveSource,
     val title: String,
     val subtitle: String? = null,
-    val isEnabled: Boolean = true
+    val isEnabled: Boolean = true,
+    /** Null means this option is a combined profile. */
+    val providerType: ProviderType? = null
 )
 
 data class CombinedCategoryBinding(
@@ -52,3 +54,25 @@ data class CombinedCategory(
     val category: Category,
     val bindings: List<CombinedCategoryBinding>
 )
+
+val COMBINABLE_PROVIDER_TYPES: Set<ProviderType> =
+    setOf(ProviderType.M3U, ProviderType.XTREAM_CODES, ProviderType.STALKER_PORTAL)
+
+val ProviderType.isCombinable: Boolean get() = this in COMBINABLE_PROVIDER_TYPES
+
+enum class CombinedSourceFailure {
+    NAME_REQUIRED,
+    NO_PROVIDERS_SELECTED,
+    UNSUPPORTED_PROVIDER_TYPE,
+    PROFILE_NOT_FOUND,
+    PROVIDER_NOT_FOUND,
+    MEMBER_NOT_FOUND,
+    INVALID_ORDER,
+    STORAGE_FAILURE
+}
+
+class CombinedSourceException(
+    val failure: CombinedSourceFailure,
+    message: String,
+    cause: Throwable? = null
+) : Exception(message, cause)

@@ -20,7 +20,7 @@ interface CombinedM3uRepository {
     suspend fun removeProvider(profileId: Long, providerId: Long): Result<Unit>
     suspend fun setMemberEnabled(profileId: Long, providerId: Long, enabled: Boolean): Result<Unit>
     suspend fun reorderMembers(profileId: Long, orderedProviderIds: List<Long>): Result<Unit>
-    fun getAvailableM3uProviders(): Flow<List<Provider>>
+    fun getCombinableProviders(): Flow<List<Provider>>
     fun getActiveLiveSource(): Flow<ActiveLiveSource?>
     suspend fun setActiveLiveSource(source: ActiveLiveSource?): Result<Unit>
     fun getActiveLiveSourceOptions(): Flow<List<ActiveLiveSourceOption>>

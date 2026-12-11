@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">Muitos PINs incorretos. Tente novamente em %1$d min.</string>
     <string name="epg_updated_just_now">Atualizado agora mesmo</string>
     <string name="epg_updated_minutes_ago">há %1$d min</string>
-    <string name="epg_source_combined_m3u">M3U combinada</string>
+    <string name="epg_source_combined_m3u">Origem combinada</string>
     <string name="epg_source_m3u_playlist">Lista M3U</string>
-    <string name="epg_archive_summary_combined">Os dados do guia são combinados a partir das fontes EPG de cada lista membro.</string>
+    <string name="epg_archive_summary_combined">Os dados do guia são combinados a partir das fontes EPG próprias de cada provedor membro.</string>
     <string name="epg_archive_summary_xtream">A repetição do Xtream depende de canais com arquivo ativado e de IDs de stream de repetição válidos do fornecedor.</string>
     <string name="epg_archive_summary_m3u_limited">A repetição M3U é limitada: o arquivo depende dos modelos do fornecedor e a cobertura do guia é menor sem XMLTV.</string>
     <string name="epg_archive_summary_m3u">A repetição M3U depende do modelo de catch-up do fornecedor e de dados de guia correspondentes.</string>

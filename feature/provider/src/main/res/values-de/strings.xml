@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Wähle mindestens einen Bereich zum Importieren aus</string>
     <string name="setup_import_no_providers">Backup importiert, aber es wurden keine Anbieter hinzugefügt.</string>
     <string name="setup_provider_saved_resume">Anbieter gespeichert. Die Synchronisierung wird im Hintergrund fortgesetzt.</string>
-    <string name="setup_combined_attach_title">Playlist zur kombinierten M3U hinzufügen?</string>
+    <string name="setup_combined_attach_title">Anbieter zur kombinierten Quelle hinzufügen?</string>
     <string name="setup_combined_attach_body">%1$s zu %2$s hinzufügen und diese kombinierte Quelle für Live-TV aktiv lassen?</string>
-    <string name="setup_combined_attach_default_playlist">diese Playlist</string>
+    <string name="setup_combined_attach_default_playlist">dieser Anbieter</string>
     <string name="setup_combined_attach_default_source">die aktive kombinierte Quelle</string>
     <string name="setup_combined_attach_not_now">Nicht jetzt</string>
     <string name="setup_combined_attach_confirm">Zur Kombination hinzufügen</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">%1$s wird geladen...</string>
     <string name="setup_sync_indexing_section">%1$s wird indiziert...</string>
     <string name="setup_backup_section_providers">Anbieter</string>
-    <string name="setup_backup_section_combined_m3u">Kombinierte M3U-Profile</string>
+    <string name="setup_backup_section_combined_m3u">Kombinierte Quellen</string>
     <string name="setup_backup_section_epg_sources">EPG-Quellen</string>
     <string name="setup_backup_section_saved_library">Gespeicherte Mediathek</string>
     <string name="setup_backup_section_playback_history">Wiedergabeverlauf</string>

@@ -369,9 +369,9 @@
     <string name="live_parental_pin_locked_out">Премногу погрешни PIN-кодови. Обидете се повторно за %1$d мин.</string>
     <string name="epg_updated_just_now">Штотуку ажурирано</string>
     <string name="epg_updated_minutes_ago">пред %1$d мин</string>
-    <string name="epg_source_combined_m3u">Комбиниран M3U</string>
+    <string name="epg_source_combined_m3u">Комбиниран извор</string>
     <string name="epg_source_m3u_playlist">M3U плејлиста</string>
-    <string name="epg_archive_summary_combined">Податоците од водичот се обединуваат од сопствените EPG извори на секоја плејлиста членка.</string>
+    <string name="epg_archive_summary_combined">Податоците од водичот се спојуваат од сопствените EPG извори на секој провајдер-член.</string>
     <string name="epg_archive_summary_xtream">Повторувањето кај Xtream зависи од канали со овозможена архива и важечки ID-а на текови за повторување од провајдерот.</string>
     <string name="epg_archive_summary_m3u_limited">Повторувањето кај M3U е ограничено: архивата зависи од шаблоните на провајдерот, а без XMLTV покриеноста на водичот е послаба.</string>
     <string name="epg_archive_summary_m3u">Повторувањето кај M3U зависи од catch-up шаблонот на провајдерот и соодветни податоци од водичот.</string>

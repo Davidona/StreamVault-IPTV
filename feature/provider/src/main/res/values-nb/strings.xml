@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Velg minst én del som skal importeres</string>
     <string name="setup_import_no_providers">Sikkerhetskopien ble importert, men la ikke til noen leverandører.</string>
     <string name="setup_provider_saved_resume">Leverandøren er lagret. Synkroniseringen fortsetter i bakgrunnen.</string>
-    <string name="setup_combined_attach_title">Legge spillelisten til kombinert M3U?</string>
+    <string name="setup_combined_attach_title">Legge til leverandør i kombinert kilde?</string>
     <string name="setup_combined_attach_body">Legge til %1$s i %2$s og beholde den kombinerte kilden aktiv for direkte-TV?</string>
-    <string name="setup_combined_attach_default_playlist">denne spillelisten</string>
+    <string name="setup_combined_attach_default_playlist">denne leverandøren</string>
     <string name="setup_combined_attach_default_source">den aktive kombinerte kilden</string>
     <string name="setup_combined_attach_not_now">Ikke nå</string>
     <string name="setup_combined_attach_confirm">Legg til i kombinert</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Laster inn %1$s...</string>
     <string name="setup_sync_indexing_section">Indekserer %1$s...</string>
     <string name="setup_backup_section_providers">Leverandører</string>
-    <string name="setup_backup_section_combined_m3u">Kombinerte M3U-profiler</string>
+    <string name="setup_backup_section_combined_m3u">Kombinerte kilder</string>
     <string name="setup_backup_section_epg_sources">EPG-kilder</string>
     <string name="setup_backup_section_saved_library">Lagret bibliotek</string>
     <string name="setup_backup_section_playback_history">Avspillingslogg</string>

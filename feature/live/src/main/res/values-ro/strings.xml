@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
     <string name="epg_updated_just_now">Actualizat chiar acum</string>
     <string name="epg_updated_minutes_ago">acum %1$d min</string>
-    <string name="epg_source_combined_m3u">M3U combinat</string>
+    <string name="epg_source_combined_m3u">Sursă combinată</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
-    <string name="epg_archive_summary_combined">Datele ghidului sunt îmbinate din sursele EPG proprii ale fiecărui playlist membru.</string>
+    <string name="epg_archive_summary_combined">Datele ghidului sunt îmbinate din sursele EPG proprii ale fiecărui furnizor membru.</string>
     <string name="epg_archive_summary_xtream">Reluarea Xtream depinde de canalele cu arhivă activată și de ID-uri valide ale fluxurilor de reluare de la furnizor.</string>
     <string name="epg_archive_summary_m3u_limited">Reluarea M3U este limitată: arhiva depinde de șabloanele furnizorului, iar acoperirea ghidului este mai slabă fără XMLTV.</string>
     <string name="epg_archive_summary_m3u">Reluarea M3U depinde de șablonul catch-up al furnizorului și de datele de ghid corespunzătoare.</string>

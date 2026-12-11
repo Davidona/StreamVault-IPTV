@@ -369,9 +369,9 @@
     <string name="live_parental_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
     <string name="epg_updated_just_now">Щойно оновлено</string>
     <string name="epg_updated_minutes_ago">%1$d хв тому</string>
-    <string name="epg_source_combined_m3u">Об’єднаний M3U</string>
+    <string name="epg_source_combined_m3u">Комбіноване джерело</string>
     <string name="epg_source_m3u_playlist">Плейлист M3U</string>
-    <string name="epg_archive_summary_combined">Дані програми передач об’єднуються з власних джерел EPG кожного плейлиста-учасника.</string>
+    <string name="epg_archive_summary_combined">Дані програми передач об’єднуються з власних джерел EPG кожного провайдера-учасника.</string>
     <string name="epg_archive_summary_xtream">Перегляд архіву Xtream залежить від каналів із увімкненим архівом і дійсних ідентифікаторів потоків архіву від провайдера.</string>
     <string name="epg_archive_summary_m3u_limited">Перегляд архіву M3U обмежений: архів залежить від шаблонів провайдера, а без XMLTV покриття програми слабше.</string>
     <string name="epg_archive_summary_m3u">Перегляд архіву M3U залежить від шаблону catch-up провайдера та відповідних даних програми.</string>

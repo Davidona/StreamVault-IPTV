@@ -200,7 +200,8 @@ class HomeViewModelTest {
         val options = listOf(
             com.streamvault.domain.model.ActiveLiveSourceOption(
                 source = ActiveLiveSource.ProviderSource(5L),
-                title = "M3U"
+                title = "Xtream",
+                providerType = com.streamvault.domain.model.ProviderType.XTREAM_CODES
             ),
             com.streamvault.domain.model.ActiveLiveSourceOption(
                 source = ActiveLiveSource.CombinedM3uSource(9L),

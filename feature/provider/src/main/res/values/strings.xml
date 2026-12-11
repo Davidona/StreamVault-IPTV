@@ -162,9 +162,9 @@
     <string name="setup_import_select_section">Select at least one section to import</string>
     <string name="setup_import_no_providers">Backup imported, but it did not add any providers.</string>
     <string name="setup_provider_saved_resume">Provider saved. Sync will resume in background.</string>
-    <string name="setup_combined_attach_title">Add playlist to combined M3U?</string>
+    <string name="setup_combined_attach_title">Add provider to combined source?</string>
     <string name="setup_combined_attach_body">Add %1$s to %2$s and keep that combined source active for Live TV?</string>
-    <string name="setup_combined_attach_default_playlist">this playlist</string>
+    <string name="setup_combined_attach_default_playlist">this provider</string>
     <string name="setup_combined_attach_default_source">the active combined source</string>
     <string name="setup_combined_attach_not_now">Not now</string>
     <string name="setup_combined_attach_confirm">Add to combined</string>
@@ -373,7 +373,7 @@
     <string name="setup_sync_loading_category">Loading %1$s...</string>
     <string name="setup_sync_indexing_section">Indexing %1$s...</string>
     <string name="setup_backup_section_providers">Providers</string>
-    <string name="setup_backup_section_combined_m3u">Combined M3U profiles</string>
+    <string name="setup_backup_section_combined_m3u">Combined sources</string>
     <string name="setup_backup_section_epg_sources">EPG sources</string>
     <string name="setup_backup_section_saved_library">Saved library</string>
     <string name="setup_backup_section_playback_history">Playback history</string>

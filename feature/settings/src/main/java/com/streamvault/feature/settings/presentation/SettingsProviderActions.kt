@@ -7,6 +7,8 @@ import com.streamvault.feature.settings.R
 import com.streamvault.feature.settings.api.SettingsSurfaceRefreshPort
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
+import com.streamvault.domain.model.CombinedSourceException
+import com.streamvault.domain.model.CombinedSourceFailure
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -50,6 +52,16 @@ internal class SettingsProviderActions(
 ) {
     private companion object {
         val AUTO_SWITCH_SYNC_STALE_AFTER_MS = 24.hours.inWholeMilliseconds
+    }
+
+    private fun combinedFailureMessage(result: Result.Error): String {
+        val resId = when ((result.exception as? CombinedSourceException)?.failure) {
+            CombinedSourceFailure.NAME_REQUIRED -> R.string.settings_msg_combined_name_required
+            CombinedSourceFailure.NO_PROVIDERS_SELECTED -> R.string.settings_msg_combined_select_provider
+            CombinedSourceFailure.UNSUPPORTED_PROVIDER_TYPE -> R.string.settings_msg_combined_unsupported_provider
+            else -> R.string.settings_msg_combined_update_failed
+        }
+        return appContext.getString(resId)
     }
 
     fun setActiveProvider(scope: CoroutineScope, providerId: Long) {
@@ -111,7 +123,7 @@ internal class SettingsProviderActions(
                     onSuccess()
                 }
                 is Result.Error -> {
-                    uiState.update { it.copy(userMessage = result.message) }
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                     onError()
                 }
                 Result.Loading -> Unit
@@ -123,7 +135,7 @@ internal class SettingsProviderActions(
         scope.launch {
             when (val result = combinedM3uRepository.deleteProfile(profileId)) {
                 is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_deleted)) }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }
@@ -137,7 +149,7 @@ internal class SettingsProviderActions(
                     onSuccess()
                 }
                 is Result.Error -> {
-                    uiState.update { it.copy(userMessage = result.message) }
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                     onError()
                 }
                 Result.Loading -> Unit
@@ -153,7 +165,7 @@ internal class SettingsProviderActions(
                     onSuccess()
                 }
                 is Result.Error -> {
-                    uiState.update { it.copy(userMessage = result.message) }
+                    uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                     onError()
                 }
                 Result.Loading -> Unit
@@ -176,7 +188,7 @@ internal class SettingsProviderActions(
             }
             when (val result = combinedM3uRepository.removeProvider(profileId, providerId)) {
                 is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_playlist_removed)) }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }
@@ -193,7 +205,7 @@ internal class SettingsProviderActions(
             java.util.Collections.swap(orderedProviderIds, currentIndex, targetIndex)
             when (val result = combinedM3uRepository.reorderMembers(profileId, orderedProviderIds)) {
                 is Result.Success -> uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_combined_order_updated)) }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }
@@ -219,7 +231,7 @@ internal class SettingsProviderActions(
                 is Result.Success -> uiState.update {
                     it.copy(userMessage = if (enabled) appContext.getString(R.string.settings_msg_combined_playlist_enabled) else appContext.getString(R.string.settings_msg_combined_playlist_disabled))
                 }
-                is Result.Error -> uiState.update { it.copy(userMessage = result.message) }
+                is Result.Error -> uiState.update { it.copy(userMessage = combinedFailureMessage(result)) }
                 Result.Loading -> Unit
             }
         }

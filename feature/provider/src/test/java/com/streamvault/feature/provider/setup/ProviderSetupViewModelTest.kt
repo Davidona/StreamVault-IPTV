@@ -369,6 +369,43 @@ class ProviderSetupViewModelTest {
     }
 
     @Test
+    fun `new jellyfin provider never gets the combined attach prompt`() = runTest {
+        val createdProvider = Provider(
+            id = 8L,
+            name = "Jelly",
+            type = ProviderType.JELLYFIN,
+            serverUrl = "https://example.com"
+        )
+        whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
+            flowOf(ActiveLiveSource.CombinedM3uSource(44L))
+        )
+        whenever(combinedM3uRepository.getProfile(44L)).thenReturn(
+            CombinedM3uProfile(id = 44L, name = "Weekend Set")
+        )
+        // The setup path under test is the shared Success branch; the stub type decides the provider type.
+        whenever(validateAndAddProvider.addM3u(any(), any())).thenReturn(
+            ValidateAndAddProviderResult.Success(createdProvider)
+        )
+
+        val viewModel = ProviderSetupViewModel(
+            appContext = fakeStringContext(),
+            providerRepository = providerRepository,
+            combinedM3uRepository = combinedM3uRepository,
+            validateAndAddProvider = validateAndAddProvider,
+            importBackup = importBackup,
+            driveBackupSyncManager = driveBackupSyncManager,
+            providerQrPairingManager = providerQrPairingManager,
+            settingsPreferences = settingsPreferences
+        )
+
+        viewModel.addM3u("https://example.com/list.m3u", "Jelly", "", "")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.pendingCombinedAttachProfileId).isNull()
+        assertThat(viewModel.uiState.value.loginSuccess).isTrue()
+    }
+
+    @Test
     fun `skipping combined attach after saved warning keeps onboarding in resuming state`() = runTest {
         val createdProvider = Provider(
             id = 7L,

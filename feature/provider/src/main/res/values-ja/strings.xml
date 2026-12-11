@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">インポートするセクションを1つ以上選択してください</string>
     <string name="setup_import_no_providers">バックアップをインポートしましたが、プロバイダーは追加されませんでした。</string>
     <string name="setup_provider_saved_resume">プロバイダーを保存しました。同期はバックグラウンドで再開されます。</string>
-    <string name="setup_combined_attach_title">プレイリストを結合M3Uに追加しますか？</string>
+    <string name="setup_combined_attach_title">プロバイダーを結合ソースに追加しますか？</string>
     <string name="setup_combined_attach_body">%1$sを%2$sに追加し、その結合ソースをライブTVで有効のままにしますか？</string>
-    <string name="setup_combined_attach_default_playlist">このプレイリスト</string>
+    <string name="setup_combined_attach_default_playlist">このプロバイダー</string>
     <string name="setup_combined_attach_default_source">現在の結合ソース</string>
     <string name="setup_combined_attach_not_now">今はしない</string>
     <string name="setup_combined_attach_confirm">結合に追加</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">%1$sを読み込んでいます...</string>
     <string name="setup_sync_indexing_section">%1$sをインデックス化しています...</string>
     <string name="setup_backup_section_providers">プロバイダー</string>
-    <string name="setup_backup_section_combined_m3u">結合M3Uプロファイル</string>
+    <string name="setup_backup_section_combined_m3u">結合ソース</string>
     <string name="setup_backup_section_epg_sources">EPGソース</string>
     <string name="setup_backup_section_saved_library">保存済みライブラリ</string>
     <string name="setup_backup_section_playback_history">再生履歴</string>

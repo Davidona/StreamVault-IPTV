@@ -33,7 +33,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.streamvault.domain.model.ProviderType
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -136,6 +138,15 @@ private fun LiveSourceItem(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
+    val subtitle = option.subtitle?.takeIf { it.isNotBlank() } ?: stringResource(
+        when (option.providerType) {
+            ProviderType.M3U -> R.string.epg_source_m3u_playlist
+            ProviderType.XTREAM_CODES -> R.string.epg_source_xtream
+            ProviderType.STALKER_PORTAL -> R.string.epg_source_stalker
+            // Null means a combined profile; other types are not offered as live sources.
+            else -> R.string.epg_source_combined_m3u
+        }
+    )
     val rowShape = RoundedCornerShape(4.dp)
     // Selected rows use the tonal selected pair (rule 10: the label text already names the state). Secondary text
     // follows the row fill: tertiary is only readable on the elevated panel, not on the selected or focused fills.
@@ -156,8 +167,8 @@ private fun LiveSourceItem(
     ) {
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = option.title, style = MaterialTheme.typography.bodyMedium, color = primaryInk)
-                option.subtitle?.takeIf { it.isNotBlank() }?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium, color = secondaryInk) }
+                Text(text = option.title, style = MaterialTheme.typography.bodyMedium, color = primaryInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = secondaryInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(text = when { isSelected -> selectedLabel; !option.isEnabled -> unavailableLabel; else -> "" }, style = MaterialTheme.typography.bodyMedium, color = secondaryInk)
         }

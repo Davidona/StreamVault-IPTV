@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Valitse tuotavaksi vähintään yksi osio</string>
     <string name="setup_import_no_providers">Varmuuskopio tuotiin, mutta se ei lisännyt yhtään palveluntarjoajaa.</string>
     <string name="setup_provider_saved_resume">Palveluntarjoaja tallennettu. Synkronointi jatkuu taustalla.</string>
-    <string name="setup_combined_attach_title">Lisätäänkö soittolista yhdistettyyn M3U:hun?</string>
+    <string name="setup_combined_attach_title">Lisätäänkö palveluntarjoaja yhdistettyyn lähteeseen?</string>
     <string name="setup_combined_attach_body">Lisätäänkö %1$s kohteeseen %2$s ja pidetäänkö kyseinen yhdistetty lähde aktiivisena suoralle tv:lle?</string>
-    <string name="setup_combined_attach_default_playlist">tämä soittolista</string>
+    <string name="setup_combined_attach_default_playlist">tämä palveluntarjoaja</string>
     <string name="setup_combined_attach_default_source">aktiivinen yhdistetty lähde</string>
     <string name="setup_combined_attach_not_now">Ei nyt</string>
     <string name="setup_combined_attach_confirm">Lisää yhdistettyyn</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Ladataan: %1$s...</string>
     <string name="setup_sync_indexing_section">Indeksoidaan: %1$s...</string>
     <string name="setup_backup_section_providers">Palveluntarjoajat</string>
-    <string name="setup_backup_section_combined_m3u">Yhdistetyt M3U-profiilit</string>
+    <string name="setup_backup_section_combined_m3u">Yhdistetyt lähteet</string>
     <string name="setup_backup_section_epg_sources">EPG-lähteet</string>
     <string name="setup_backup_section_saved_library">Tallennettu kirjasto</string>
     <string name="setup_backup_section_playback_history">Katseluhistoria</string>

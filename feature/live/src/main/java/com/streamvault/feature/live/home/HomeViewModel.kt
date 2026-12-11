@@ -326,7 +326,8 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             combinedM3uRepository.getActiveLiveSourceOptions().collectLatest { options ->
                 _uiState.update { state ->
-                    // The repository already limits provider options to M3U; filtering by
+                    // The repository already limits provider options to combinable provider types
+                    // (M3U, Xtream, Stalker) and tags each with its providerType; filtering by
                     // state.allProviders here dropped every option when it emitted before providers loaded.
                     state.copy(liveSourceOptions = options)
                 }

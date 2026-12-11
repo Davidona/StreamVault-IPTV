@@ -16,9 +16,11 @@ import com.streamvault.domain.model.CombinedCategory
 import com.streamvault.domain.model.CombinedCategoryBinding
 import com.streamvault.domain.model.CombinedCategoryIdentity
 import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedSourceException
+import com.streamvault.domain.model.CombinedSourceFailure
+import com.streamvault.domain.model.isCombinable
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
-import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.LiveWatchUsage
 import com.streamvault.domain.repository.ChannelRepository
@@ -87,17 +89,20 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         return try {
         val normalizedName = name.trim()
         if (normalizedName.isBlank()) {
-            return Result.error("Combined profile name is required.")
+            return combinedError(CombinedSourceFailure.NAME_REQUIRED, "Combined profile name is required.")
         }
         val distinctProviderIds = providerIds.distinct()
         if (distinctProviderIds.isEmpty()) {
-            return Result.error("Select at least one M3U provider.")
+            return combinedError(CombinedSourceFailure.NO_PROVIDERS_SELECTED, "Select at least one provider.")
         }
         val providers = distinctProviderIds.mapNotNull { providerId ->
             providerRepository.getProvider(providerId)
         }
-        if (providers.size != distinctProviderIds.size || providers.any { it.type != ProviderType.M3U }) {
-            return Result.error("Combined profiles support M3U providers only.")
+        if (providers.size != distinctProviderIds.size) {
+            return combinedError(CombinedSourceFailure.PROVIDER_NOT_FOUND, "One or more providers were not found.")
+        }
+        if (providers.any { !it.type.isCombinable }) {
+            return combinedError(CombinedSourceFailure.UNSUPPORTED_PROVIDER_TYPE, "Provider type cannot be combined.")
         }
         val now = System.currentTimeMillis()
         // One transaction: a failing member insert must not leave a profile with a partial member list.
@@ -125,22 +130,22 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         Result.success(getProfile(profileId)!!)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to create combined profile: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to create combined profile: ${e.message}", e)
     }
     }
 
     override suspend fun updateProfileName(profileId: Long, name: String): Result<Unit> {
         return try {
-        val current = profileDao.getById(profileId) ?: return Result.error("Combined profile not found.")
+        val current = profileDao.getById(profileId) ?: return combinedError(CombinedSourceFailure.PROFILE_NOT_FOUND, "Combined profile not found.")
         val normalizedName = name.trim()
         if (normalizedName.isBlank()) {
-            return Result.error("Combined profile name is required.")
+            return combinedError(CombinedSourceFailure.NAME_REQUIRED, "Combined profile name is required.")
         }
         profileDao.rename(current.id, normalizedName, System.currentTimeMillis())
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to update combined profile: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to update combined profile: ${e.message}", e)
     }
     }
 
@@ -154,17 +159,17 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to delete combined profile: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to delete combined profile: ${e.message}", e)
     }
     }
 
     override suspend fun addProvider(profileId: Long, providerId: Long): Result<Unit> {
         return try {
-        val profile = profileDao.getById(profileId) ?: return Result.error("Combined profile not found.")
+        val profile = profileDao.getById(profileId) ?: return combinedError(CombinedSourceFailure.PROFILE_NOT_FOUND, "Combined profile not found.")
         val provider = providerRepository.getProvider(providerId)
-            ?: return Result.error("Provider not found.")
-        if (provider.type != ProviderType.M3U) {
-            return Result.error("Only M3U providers can be added to a combined profile.")
+            ?: return combinedError(CombinedSourceFailure.PROVIDER_NOT_FOUND, "Provider not found.")
+        if (!provider.type.isCombinable) {
+            return combinedError(CombinedSourceFailure.UNSUPPORTED_PROVIDER_TYPE, "Provider type cannot be added to a combined profile.")
         }
         if (memberDao.getMember(profileId, providerId) != null) {
             return Result.success(Unit)
@@ -184,13 +189,13 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to update combined profile: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to update combined profile: ${e.message}", e)
     }
     }
 
     override suspend fun removeProvider(profileId: Long, providerId: Long): Result<Unit> {
         return try {
-        val profile = profileDao.getById(profileId) ?: return Result.error("Combined profile not found.")
+        val profile = profileDao.getById(profileId) ?: return combinedError(CombinedSourceFailure.PROFILE_NOT_FOUND, "Combined profile not found.")
         transactionRunner.inTransaction {
             memberDao.delete(profileId, providerId)
             profileDao.touch(profile.id, System.currentTimeMillis())
@@ -198,14 +203,14 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to update combined profile: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to update combined profile: ${e.message}", e)
     }
     }
 
     override suspend fun setMemberEnabled(profileId: Long, providerId: Long, enabled: Boolean): Result<Unit> {
         return try {
-        val profile = profileDao.getById(profileId) ?: return Result.error("Combined profile not found.")
-        val member = memberDao.getMember(profileId, providerId) ?: return Result.error("Member not found.")
+        val profile = profileDao.getById(profileId) ?: return combinedError(CombinedSourceFailure.PROFILE_NOT_FOUND, "Combined profile not found.")
+        val member = memberDao.getMember(profileId, providerId) ?: return combinedError(CombinedSourceFailure.MEMBER_NOT_FOUND, "Member not found.")
         transactionRunner.inTransaction {
             memberDao.update(member.copy(enabled = enabled))
             profileDao.touch(profile.id, System.currentTimeMillis())
@@ -213,16 +218,16 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to update combined profile: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to update combined profile: ${e.message}", e)
     }
     }
 
     override suspend fun reorderMembers(profileId: Long, orderedProviderIds: List<Long>): Result<Unit> {
         return try {
-        val profile = profileDao.getById(profileId) ?: return Result.error("Combined profile not found.")
+        val profile = profileDao.getById(profileId) ?: return combinedError(CombinedSourceFailure.PROFILE_NOT_FOUND, "Combined profile not found.")
         val currentMembers = memberDao.getForProfileSync(profileId)
         if (orderedProviderIds.toSet() != currentMembers.map { it.providerId }.toSet()) {
-            return Result.error("Combined profile reorder list is invalid.")
+            return combinedError(CombinedSourceFailure.INVALID_ORDER, "Combined profile reorder list is invalid.")
         }
         val reordered = orderedProviderIds.mapIndexed { index, providerId ->
             val existing = currentMembers.first { it.providerId == providerId }
@@ -241,13 +246,13 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to reorder combined profile: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to reorder combined profile: ${e.message}", e)
     }
     }
 
-    override fun getAvailableM3uProviders(): Flow<List<Provider>> =
+    override fun getCombinableProviders(): Flow<List<Provider>> =
         providerRepository.getProviders().map { providers ->
-            providers.filter { it.type == ProviderType.M3U }
+            providers.filter { it.type.isCombinable }
         }
 
     override fun getActiveLiveSource(): Flow<ActiveLiveSource?> =
@@ -268,19 +273,20 @@ class CombinedM3uRepositoryImpl @Inject constructor(
         Result.success(Unit)
     } catch (e: Exception) {
         e.rethrowIfCancellation()
-        Result.error("Failed to switch live source: ${e.message}", e)
+        combinedError(CombinedSourceFailure.STORAGE_FAILURE, "Failed to switch live source: ${e.message}", e)
     }
 
     override fun getActiveLiveSourceOptions(): Flow<List<ActiveLiveSourceOption>> =
-        combine(getAvailableM3uProviders(), getProfiles()) { providers, profiles ->
+        combine(getCombinableProviders(), getProfiles()) { providers, profiles ->
             buildList {
                 providers.forEach { provider ->
                     add(
                         ActiveLiveSourceOption(
                             source = ActiveLiveSource.ProviderSource(provider.id),
                             title = provider.name,
-                            subtitle = "M3U Provider",
-                            isEnabled = true
+                            subtitle = null,
+                            isEnabled = true,
+                            providerType = provider.type
                         )
                     )
                 }
@@ -289,8 +295,9 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                         ActiveLiveSourceOption(
                             source = ActiveLiveSource.CombinedM3uSource(profile.id),
                             title = profile.name,
-                            subtitle = "Combined M3U",
-                            isEnabled = profile.enabled && profile.members.any { it.enabled }
+                            subtitle = null,
+                            isEnabled = profile.enabled && profile.members.any { it.enabled },
+                            providerType = null
                         )
                     )
                 }
@@ -505,3 +512,9 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     }
 
 }
+
+private fun combinedError(
+    failure: CombinedSourceFailure,
+    message: String,
+    cause: Throwable? = null
+): Result.Error = Result.error(message, CombinedSourceException(failure, message, cause))

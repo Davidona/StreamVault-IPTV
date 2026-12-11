@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
     <string name="epg_updated_just_now">Uppdaterades nyss</string>
     <string name="epg_updated_minutes_ago">%1$d min sedan</string>
-    <string name="epg_source_combined_m3u">Kombinerad M3U</string>
+    <string name="epg_source_combined_m3u">Kombinerad källa</string>
     <string name="epg_source_m3u_playlist">M3U-spellista</string>
-    <string name="epg_archive_summary_combined">Tablåuppgifter slås ihop från varje medlemsspellistas egna EPG-källor.</string>
+    <string name="epg_archive_summary_combined">Tablåuppgifter slås ihop från varje medlemsleverantörs egna EPG-källor.</string>
     <string name="epg_archive_summary_xtream">Xtream-uppspelning i efterhand beror på kanaler med arkiv och giltiga ström-ID:n för återuppspelning från leverantören.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-uppspelning i efterhand är begränsad: arkivet beror på leverantörens mallar, och utan XMLTV är täckningen sämre.</string>
     <string name="epg_archive_summary_m3u">M3U-uppspelning i efterhand beror på leverantörens catch-up-mall och matchande tablådata.</string>
