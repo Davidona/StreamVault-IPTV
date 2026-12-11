@@ -5,19 +5,34 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.OnSurface
+import com.streamvault.core.ui.design.secondarySurfaceColors
+import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ActiveLiveSourceOption
+import com.streamvault.feature.live.R
 import com.streamvault.feature.live.presentation.components.LiveSourceSwitcher
 
 @Composable
@@ -35,7 +50,11 @@ fun LiveCategorySidebarHeader(
     selectedLabel: String,
     unavailableLabel: String,
     isReorderMode: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showQuickFilters: Boolean = false,
+    quickFilterActive: Boolean = false,
+    quickFiltersFocusRequester: FocusRequester? = null,
+    onQuickFilters: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -56,6 +75,14 @@ fun LiveCategorySidebarHeader(
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
+            if (showQuickFilters) {
+                Spacer(modifier = Modifier.width(8.dp))
+                LiveQuickFiltersButton(
+                    active = quickFilterActive,
+                    onClick = onQuickFilters,
+                    modifier = quickFiltersFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
+                )
+            }
             if (showSourceSwitcher) {
                 Spacer(modifier = Modifier.width(8.dp))
                 LiveSourceSwitcher(
@@ -77,5 +104,47 @@ fun LiveCategorySidebarHeader(
             modifier = Modifier.padding(bottom = 10.dp),
             enabled = !isReorderMode
         )
+    }
+}
+
+/**
+ * Opens the quick filters dialog. Sits in the Categories header, as before the pill row, so it costs no extra row of
+ * height. An applied filter adds a check icon, not just a colour change.
+ */
+@Composable
+private fun LiveQuickFiltersButton(
+    active: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TvClickableSurface(
+        onClick = onClick,
+        modifier = modifier.height(28.dp),
+        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
+        colors = secondarySurfaceColors(),
+        border = selectableFocusBorder(BrowseShapes.Control),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+    ) {
+        Row(
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (active) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = OnBackground,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text = stringResource(R.string.home_quick_filters_button),
+                style = MaterialTheme.typography.titleSmall,
+                color = OnBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

@@ -520,14 +520,12 @@ fun LiveHomeScreen(
                         categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
                     }
                 }
-                // Favourites and Recent live in the pill row, but a category search must still find them.
-                val listCategories = remember(visibleCategories, uiState.categorySearchQuery) {
-                    visibleCategories.forCategoryList(uiState.categorySearchQuery)
-                }
+                // Favourites and Recent are rows of the list again, as before the pill row.
+                val listCategories = visibleCategories
                 val selectedCategoryId = uiState.selectedCategory?.id
                 var lastFocusedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
                 // Entering the rail from the channel list lands on the selected category, else the last focused one
-                // (focus landing rule). A selection that is a filter pill, or hidden by the search, is not in the list.
+                // (focus landing rule). A selection hidden by the search is not in the list.
                 val railEntryTarget = remember(listCategories, selectedCategoryId) {
                     {
                         val ids = listCategories.map { it.id }
@@ -719,7 +717,7 @@ fun LiveHomeScreen(
                     viewModel.consumeInitialChannelFocusRequest()
                 }
 
-                // Pill categories have no list row, so closing their options returns focus to the pill, not the first channel.
+                // Options for Favourites and Recent from the channel header: closing them returns focus to the category.
                 fun openPillCategoryOptions(category: Category) {
                     lastFocusedCategoryId = category.id
                     preferredRestoreTarget = FocusRestoreTarget.CATEGORY.name
@@ -762,7 +760,7 @@ fun LiveHomeScreen(
                         preferred = restoreTarget,
                         canRestoreChannel = canRestoreChannel,
                         canRestoreCategory = canRestoreCategory,
-                        canRestoreQuickFiltersPill = isQuickFiltersPillShown,
+                        canRestoreQuickFiltersPill = isQuickFiltersPillShown && !isCategorySidebarHidden,
                         isCategorySidebarHidden = isCategorySidebarHidden,
                         hasChannels = uiState.filteredChannels.isNotEmpty(),
                         hasCategories = visibleCategories.isNotEmpty()
@@ -817,7 +815,7 @@ fun LiveHomeScreen(
                             preferred = restoreTarget,
                             canRestoreChannel = canRestoreChannel,
                             canRestoreCategory = canRestoreCategory,
-                            canRestoreQuickFiltersPill = isQuickFiltersPillShown,
+                            canRestoreQuickFiltersPill = isQuickFiltersPillShown && !isCategorySidebarHidden,
                             isCategorySidebarHidden = isCategorySidebarHidden,
                             hasChannels = uiState.filteredChannels.isNotEmpty(),
                             hasCategories = visibleCategories.isNotEmpty()
@@ -828,41 +826,6 @@ fun LiveHomeScreen(
                     }
                 ) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                if (!isReorderMode) {
-                    val favoritesCategory = remember(uiState.categories) {
-                        uiState.categories.firstOrNull { it.id == VirtualCategoryIds.FAVORITES }
-                    }
-                    val recentCategory = remember(uiState.categories) {
-                        uiState.categories.firstOrNull { it.id == VirtualCategoryIds.RECENT }
-                    }
-                    LiveFilterPillRow(
-                        favorites = favoritesCategory,
-                        recent = recentCategory,
-                        selectedCategoryId = uiState.selectedCategory?.id,
-                        activeCategoryFilter = uiState.activeCategoryFilter,
-                        showQuickFilters = isQuickFiltersPillShown,
-                        quickFiltersFocusRequester = quickFiltersPillFocusRequester,
-                        categoryFocusRequesters = categoryFocusRequesters,
-                        onCategory = { category ->
-                            if (isCategoryLocked(category)) {
-                                pendingUnlockCategory = category
-                                showPinDialog = true
-                            } else {
-                                val collapsed = collapseCategorySidebarForSelection()
-                                viewModel.selectCategory(category)
-                                pendingCategoryContentJumpCategoryId = category.id.takeIf { collapsed }
-                            }
-                        },
-                        onFocusedCategory = { lastFocusedCategoryId = it.id },
-                        onCategoryOptions = ::openPillCategoryOptions,
-                        onQuickFilters = {
-                            // The dialog chain (add filter, hidden lists) all closes back onto the pill that opened it.
-                            preferredRestoreTarget = FocusRestoreTarget.QUICK_FILTERS_PILL.name
-                            showQuickFiltersDialog = true
-                        },
-                        onGuide = { onNavigate(LiveRoutePatterns.EPG) }
-                    )
-                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -958,7 +921,15 @@ fun LiveHomeScreen(
                             noSourceLabel = stringResource(R.string.playlist_no_provider),
                             selectedLabel = stringResource(R.string.label_selected),
                             unavailableLabel = stringResource(R.string.live_source_unavailable_short),
-                            isReorderMode = isReorderMode
+                            isReorderMode = isReorderMode,
+                            showQuickFilters = isQuickFiltersPillShown,
+                            quickFilterActive = uiState.activeCategoryFilter != null,
+                            quickFiltersFocusRequester = quickFiltersPillFocusRequester,
+                            onQuickFilters = {
+                                // The dialog chain (add filter, hidden lists) all closes back onto this button.
+                                preferredRestoreTarget = FocusRestoreTarget.QUICK_FILTERS_PILL.name
+                                showQuickFiltersDialog = true
+                            }
                         )
 
                         LiveCategoryListHost(
