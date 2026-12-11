@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -56,7 +57,8 @@ internal fun PlayerNumericInputOverlayHost(
 @Composable
 internal fun BoxScope.PlayerLiveOverlayHost(
     viewModel: PlayerViewModel,
-    isRtl: Boolean,
+    /** Decides the physical side each panel docks on and the categories key inside the channel list. */
+    liveKeyMap: LiveKeyMap,
     sideOverlayWidth: Dp,
     channelListOverlayWidth: Dp,
     epgOverlayWidth: Dp,
@@ -95,13 +97,25 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     val nextProgram by viewModel.nextProgram.collectAsStateWithLifecycle()
     val upcomingPrograms by viewModel.upcomingPrograms.collectAsStateWithLifecycle()
 
+    // Panels dock on physical sides (AbsoluteAlignment, physical slide offsets) so the key that opens
+    // a panel points at it in every locale; Start/End would mirror a second time in RTL.
+    val channelListOnLeft = liveKeyMap.channelListSide == PanelSide.LEFT
+    val guideOnLeft = liveKeyMap.guideSide == PanelSide.LEFT
+    val channelListAlignment = if (channelListOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
+    val guideAlignment = if (guideOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
+    val channelListCategoriesKeyCode = if (liveKeyMap.categoriesArrow == LiveArrow.LEFT) {
+        android.view.KeyEvent.KEYCODE_DPAD_LEFT
+    } else {
+        android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+    }
+
     BrowseVisualStyle {
         AnimatedVisibility(
             visible = showChannelListOverlay,
-            enter = slideInHorizontally(initialOffsetX = { if (isRtl) it else -it }),
-            exit = slideOutHorizontally(targetOffsetX = { if (isRtl) it else -it }),
+            enter = slideInHorizontally(initialOffsetX = { if (channelListOnLeft) -it else it }),
+            exit = slideOutHorizontally(targetOffsetX = { if (channelListOnLeft) -it else it }),
             modifier = Modifier
-                .align(if (isRtl) Alignment.TopEnd else Alignment.TopStart)
+                .align(channelListAlignment)
                 .fillMaxHeight()
                 .width(channelListOverlayWidth)
                 .focusGroup()
@@ -115,6 +129,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 onOpenLastGroup = viewModel::openLastVisitedCategory,
                 onSelectChannel = viewModel::zapToChannel,
                 onOpenCategories = viewModel::openCategoryListOverlay,
+                categoriesKeyCode = channelListCategoriesKeyCode,
                 onDismiss = viewModel::closeOverlays,
                 onOverlayInteracted = viewModel::onLiveOverlayInteraction
             )
@@ -122,10 +137,10 @@ internal fun BoxScope.PlayerLiveOverlayHost(
 
         AnimatedVisibility(
             visible = showCategoryListOverlay,
-            enter = slideInHorizontally(initialOffsetX = { if (isRtl) it else -it }),
-            exit = slideOutHorizontally(targetOffsetX = { if (isRtl) it else -it }),
+            enter = slideInHorizontally(initialOffsetX = { if (channelListOnLeft) -it else it }),
+            exit = slideOutHorizontally(targetOffsetX = { if (channelListOnLeft) -it else it }),
             modifier = Modifier
-                .align(if (isRtl) Alignment.TopEnd else Alignment.TopStart)
+                .align(channelListAlignment)
                 .fillMaxHeight()
                 .width(channelListOverlayWidth)
                 .focusGroup()
@@ -145,10 +160,10 @@ internal fun BoxScope.PlayerLiveOverlayHost(
 
         AnimatedVisibility(
             visible = showEpgOverlay,
-            enter = slideInHorizontally(initialOffsetX = { if (isRtl) -it else it }),
-            exit = slideOutHorizontally(targetOffsetX = { if (isRtl) -it else it }),
+            enter = slideInHorizontally(initialOffsetX = { if (guideOnLeft) -it else it }),
+            exit = slideOutHorizontally(targetOffsetX = { if (guideOnLeft) -it else it }),
             modifier = Modifier
-                .align(if (isRtl) Alignment.TopStart else Alignment.TopEnd)
+                .align(guideAlignment)
                 .fillMaxHeight()
                 .width(epgOverlayWidth)
                 .focusGroup()

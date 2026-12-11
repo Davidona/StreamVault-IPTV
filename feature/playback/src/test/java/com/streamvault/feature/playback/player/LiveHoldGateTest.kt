@@ -140,11 +140,11 @@ class LiveHoldGateTest {
 
     @Test
     fun `holds land on up and down when left and right switch channels`() {
-        val layout = LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL, holdGuideKey = LiveHoldAction.FULL_GUIDE)
+        val layout = LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL, holdGuideKey = LiveHoldAction.AUDIO_TRACK)
         val clear = PlayerInputState(contentType = "LIVE", isCatchUpPlayback = false, isRtl = false, liveRemoteLayout = layout)
 
         assertThat(liveHoldRequest(clear, PlayerInputKey.DpadDown))
-            .isEqualTo(LiveHoldRequest(PlayerInputAction.OpenEpg, LiveHoldAction.FULL_GUIDE))
+            .isEqualTo(LiveHoldRequest(PlayerInputAction.OpenEpg, LiveHoldAction.AUDIO_TRACK))
         assertThat(liveHoldRequest(clear, PlayerInputKey.DpadUp)).isNull() // channel list key: hold off
         assertThat(liveHoldRequest(clear, PlayerInputKey.DpadRight)).isNull() // zap key
     }

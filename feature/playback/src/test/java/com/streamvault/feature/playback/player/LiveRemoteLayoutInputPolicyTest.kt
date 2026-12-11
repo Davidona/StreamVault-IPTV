@@ -214,6 +214,37 @@ class LiveRemoteLayoutInputPolicyTest {
     }
 
     /** What the screen ends up doing: the preview pass first, then the regular key pass. */
+    @Test
+    fun `inside the channel list the arrow toward its side opens categories`() {
+        allLayouts().forEach { (layout, isRtl) ->
+            val map = resolveLiveKeyMap(layout, isRtl)
+            val toward = arrows.getValue(map.categoriesArrow)
+            val away = arrows.getValue(if (map.categoriesArrow == LiveArrow.LEFT) LiveArrow.RIGHT else LiveArrow.LEFT)
+            val listOpen = state(layout, isRtl).copy(showChannelListOverlay = true)
+
+            assertWithMessage("$layout rtl=$isRtl").that(playerInputDecision(listOpen, toward).action)
+                .isEqualTo(PlayerInputAction.OpenCategoryList)
+            assertWithMessage("$layout rtl=$isRtl").that(handled(listOpen, away))
+                .isNotEqualTo(PlayerInputAction.OpenCategoryList)
+        }
+    }
+
+    @Test
+    fun `the category list owns the arrow toward its side and never zaps behind it`() {
+        allLayouts().forEach { (layout, isRtl) ->
+            val map = resolveLiveKeyMap(layout, isRtl)
+            val categoriesOpen = state(layout, isRtl).copy(showCategoryListOverlay = true)
+
+            assertWithMessage("$layout rtl=$isRtl")
+                .that(playerInputDecision(categoriesOpen, arrows.getValue(map.categoriesArrow)).action)
+                .isEqualTo(PlayerInputAction.Pass)
+            arrows.values.forEach { key ->
+                assertWithMessage("$layout rtl=$isRtl $key").that(playerInputDecision(categoriesOpen, key).action)
+                    .isNotIn(zapActions)
+            }
+        }
+    }
+
     private fun handled(state: PlayerInputState, key: PlayerInputKey): PlayerInputAction {
         val preview = playerPreviewInputDecision(state, key).action
         return if (preview != PlayerInputAction.Pass) preview else playerInputDecision(state, key).action

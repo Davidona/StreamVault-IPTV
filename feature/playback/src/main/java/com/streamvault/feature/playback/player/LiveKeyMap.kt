@@ -22,14 +22,27 @@ internal data class LiveArrowBinding(
     val hold: LiveHoldAction = LiveHoldAction.OFF
 )
 
+/** A physical side of the screen. Never mirrored. */
+internal enum class PanelSide { LEFT, RIGHT }
+
 /** [LiveRemoteLayout] resolved to physical keys for one layout direction. */
 internal data class LiveKeyMap(
     val up: LiveArrowBinding,
     val down: LiveArrowBinding,
     val left: LiveArrowBinding,
     val right: LiveArrowBinding,
-    val swapChannelKeys: Boolean
+    val swapChannelKeys: Boolean,
+    /** Where the channel list (and the category list that replaces it) docks. */
+    val channelListSide: PanelSide,
+    /** Where the mini guide docks: always opposite the channel list. */
+    val guideSide: PanelSide
 ) {
+    /**
+     * Inside the channel list, the arrow toward its side opens the categories ("press again to go
+     * deeper"). With Left/Right panels this is the key that opened the list.
+     */
+    val categoriesArrow: LiveArrow get() = channelListSide.arrow
+
     fun binding(arrow: LiveArrow): LiveArrowBinding = when (arrow) {
         LiveArrow.UP -> up
         LiveArrow.DOWN -> down
@@ -67,11 +80,27 @@ internal fun resolveLiveKeyMap(layout: LiveRemoteLayout, isRtl: Boolean): LiveKe
             LiveArrow.DOWN to panelSecond
         )
     }
+    // Horizontal panels dock on the side of the key that opens them, so the key points at the panel.
+    // Vertical panels (Left/Right zap) keep the default sides: channel list on the start side.
+    val channelListSide = when (layout.zapAxis) {
+        LiveZapAxis.VERTICAL -> if (bindings.getValue(LiveArrow.LEFT).tap == LiveTapAction.CHANNEL_LIST) {
+            PanelSide.LEFT
+        } else {
+            PanelSide.RIGHT
+        }
+        LiveZapAxis.HORIZONTAL -> startArrow.side
+    }
     return LiveKeyMap(
         up = bindings.getValue(LiveArrow.UP),
         down = bindings.getValue(LiveArrow.DOWN),
         left = bindings.getValue(LiveArrow.LEFT),
         right = bindings.getValue(LiveArrow.RIGHT),
-        swapChannelKeys = layout.swapChannelKeys
+        swapChannelKeys = layout.swapChannelKeys,
+        channelListSide = channelListSide,
+        guideSide = channelListSide.opposite
     )
 }
+
+private val PanelSide.arrow: LiveArrow get() = if (this == PanelSide.LEFT) LiveArrow.LEFT else LiveArrow.RIGHT
+private val PanelSide.opposite: PanelSide get() = if (this == PanelSide.LEFT) PanelSide.RIGHT else PanelSide.LEFT
+private val LiveArrow.side: PanelSide get() = if (this == LiveArrow.LEFT) PanelSide.LEFT else PanelSide.RIGHT

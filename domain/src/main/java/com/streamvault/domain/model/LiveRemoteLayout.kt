@@ -4,7 +4,7 @@ package com.streamvault.domain.model
 enum class LiveZapAxis { VERTICAL, HORIZONTAL }
 
 /** Action run when a panel key (the one opening the channel list or the guide) is held. */
-enum class LiveHoldAction { OFF, LAST_CHANNEL, CATEGORIES, FULL_GUIDE, AUDIO_TRACK, SUBTITLES }
+enum class LiveHoldAction { OFF, LAST_CHANNEL, CATEGORIES, AUDIO_TRACK, SUBTITLES }
 
 /**
  * How the remote's arrows behave on Live TV. A small set of switches instead of free key remapping,

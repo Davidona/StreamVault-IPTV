@@ -360,25 +360,21 @@ private fun directionalInputDecision(
     arrow: LiveArrow
 ): PlayerInputDecision {
     val isLeft = arrow == LiveArrow.LEFT
-    val notifyInteraction = if (isLeft) {
-        state.showChannelListOverlay ||
-            state.showCategoryListOverlay ||
-            state.showEpgOverlay ||
-            state.showChannelInfoOverlay ||
-            state.showDiagnostics
-    } else {
-        state.showChannelListOverlay ||
-            state.showEpgOverlay ||
-            state.showChannelInfoOverlay ||
-            state.showDiagnostics
-    }
+    // The arrow pointing at the channel list's docking side opens its categories, and the category
+    // list (docked on the same side) owns that arrow.
+    val towardChannelList = arrow == state.liveKeyMap.categoriesArrow
+    val notifyInteraction = state.showChannelListOverlay ||
+        (towardChannelList && state.showCategoryListOverlay) ||
+        state.showEpgOverlay ||
+        state.showChannelInfoOverlay ||
+        state.showDiagnostics
 
     // The prompt's buttons own D-pad navigation; a seek here would move the video behind it.
     if (state.showControls || state.showResumePrompt) {
         return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
     }
 
-    if (isLeft && state.showChannelListOverlay && state.contentType == "LIVE" && !state.isCatchUpPlayback) {
+    if (towardChannelList && state.showChannelListOverlay && state.contentType == "LIVE" && !state.isCatchUpPlayback) {
         return PlayerInputDecision(PlayerInputAction.OpenCategoryList, notifyInteraction)
     }
     val liveWithoutOverlay = state.contentType == "LIVE" &&
@@ -386,7 +382,7 @@ private fun directionalInputDecision(
         !state.showChannelListOverlay &&
         !state.showEpgOverlay &&
         !state.showChannelInfoOverlay &&
-        (isLeft.not() || !state.showCategoryListOverlay)
+        (!towardChannelList || !state.showCategoryListOverlay)
     if (liveWithoutOverlay) {
         val tap = state.liveKeyMap.binding(arrow).tap
         // With the category list open, an arrow must not switch channels behind it.
@@ -396,16 +392,10 @@ private fun directionalInputDecision(
         return PlayerInputDecision(tap.toInputAction(), notifyInteraction)
     }
 
-    val noSeekBlockingOverlay = if (isLeft) {
-        !state.showChannelListOverlay &&
-            !state.showCategoryListOverlay &&
-            !state.showEpgOverlay &&
-            !state.showChannelInfoOverlay
-    } else {
-        !state.showChannelListOverlay &&
-            !state.showEpgOverlay &&
-            !state.showChannelInfoOverlay
-    }
+    val noSeekBlockingOverlay = !state.showChannelListOverlay &&
+        (!towardChannelList || !state.showCategoryListOverlay) &&
+        !state.showEpgOverlay &&
+        !state.showChannelInfoOverlay
     if (!noSeekBlockingOverlay) {
         return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
     }

@@ -705,6 +705,10 @@ fun PlayerScreen(
         )
     }
 
+    val liveKeyMap = remember(playerPreferences.liveRemoteLayout, isRtl) {
+        resolveLiveKeyMap(playerPreferences.liveRemoteLayout, isRtl)
+    }
+
     // Tells a tap from a hold on Live TV panel keys that have a hold action (see LiveHoldGate).
     val liveHoldGate = remember { LiveHoldGate() }
     LaunchedEffect(anyOverlayVisible, showControls) {
@@ -727,7 +731,6 @@ fun PlayerScreen(
                     LiveHoldAction.OFF -> Unit
                     LiveHoldAction.LAST_CHANNEL -> viewModel.zapToLastChannelOrNotify()
                     LiveHoldAction.CATEGORIES -> viewModel.openCategoryListOverlay()
-                    LiveHoldAction.FULL_GUIDE -> viewModel.openFullGuideOverlay()
                     LiveHoldAction.AUDIO_TRACK ->
                         modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
                     LiveHoldAction.SUBTITLES ->
@@ -1306,7 +1309,7 @@ fun PlayerScreen(
         if (contentType == "LIVE") {
             PlayerLiveOverlayHost(
                 viewModel = viewModel,
-                isRtl = isRtl,
+                liveKeyMap = liveKeyMap,
                 sideOverlayWidth = sideOverlayWidth,
                 channelListOverlayWidth = channelListOverlayWidth,
                 epgOverlayWidth = epgOverlayWidth,

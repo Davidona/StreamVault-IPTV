@@ -79,13 +79,13 @@ class LiveKeyMapTest {
     fun `hold actions follow their panel and never land on zap keys`() {
         allLayouts(
             holdChannelListKey = LiveHoldAction.LAST_CHANNEL,
-            holdGuideKey = LiveHoldAction.FULL_GUIDE
+            holdGuideKey = LiveHoldAction.AUDIO_TRACK
         ).forEach { (layout, isRtl) ->
             val map = resolveLiveKeyMap(layout, isRtl)
             LiveArrow.entries.map(map::binding).forEach { binding ->
                 val expected = when (binding.tap) {
                     LiveTapAction.CHANNEL_LIST -> LiveHoldAction.LAST_CHANNEL
-                    LiveTapAction.GUIDE -> LiveHoldAction.FULL_GUIDE
+                    LiveTapAction.GUIDE -> LiveHoldAction.AUDIO_TRACK
                     LiveTapAction.NEXT_CHANNEL, LiveTapAction.PREVIOUS_CHANNEL -> LiveHoldAction.OFF
                 }
                 assertThat(binding.hold).isEqualTo(expected)
@@ -114,6 +114,59 @@ class LiveKeyMapTest {
 }
 
 /** All 16 arrow/CH layouts in LTR and RTL: the 32 resolved maps of the spec. */
+class LiveKeyMapPanelSideTest {
+
+    @Test
+    fun `default panels dock where they do today`() {
+        val ltr = resolveLiveKeyMap(LiveRemoteLayout.DEFAULT, isRtl = false)
+        assertThat(ltr.channelListSide).isEqualTo(PanelSide.LEFT)
+        assertThat(ltr.guideSide).isEqualTo(PanelSide.RIGHT)
+        assertThat(ltr.categoriesArrow).isEqualTo(LiveArrow.LEFT)
+
+        val rtl = resolveLiveKeyMap(LiveRemoteLayout.DEFAULT, isRtl = true)
+        assertThat(rtl.channelListSide).isEqualTo(PanelSide.RIGHT)
+        assertThat(rtl.guideSide).isEqualTo(PanelSide.LEFT)
+        assertThat(rtl.categoriesArrow).isEqualTo(LiveArrow.RIGHT)
+    }
+
+    @Test
+    fun `swapped horizontal panels dock on the side of the key that opens them`() {
+        val map = resolveLiveKeyMap(LiveRemoteLayout(swapPanels = true), isRtl = false)
+
+        assertThat(map.right.tap).isEqualTo(LiveTapAction.CHANNEL_LIST)
+        assertThat(map.channelListSide).isEqualTo(PanelSide.RIGHT)
+        assertThat(map.guideSide).isEqualTo(PanelSide.LEFT)
+        assertThat(map.categoriesArrow).isEqualTo(LiveArrow.RIGHT)
+    }
+
+    @Test
+    fun `every layout docks the panels on opposite sides`() {
+        allLayouts().forEach { (layout, isRtl) ->
+            val map = resolveLiveKeyMap(layout, isRtl)
+            assertThat(map.guideSide).isNotEqualTo(map.channelListSide)
+            assertThat(map.categoriesArrow.isVertical).isFalse()
+        }
+    }
+
+    @Test
+    fun `with left and right panels the opening key points at its panel`() {
+        allLayouts().filter { it.first.zapAxis == LiveZapAxis.VERTICAL }.forEach { (layout, isRtl) ->
+            val map = resolveLiveKeyMap(layout, isRtl)
+            val channelListArrow = if (map.left.tap == LiveTapAction.CHANNEL_LIST) LiveArrow.LEFT else LiveArrow.RIGHT
+            // Press the same key again to go deeper.
+            assertThat(map.categoriesArrow).isEqualTo(channelListArrow)
+        }
+    }
+
+    @Test
+    fun `with up and down panels the docking sides stay the locale default`() {
+        allLayouts().filter { it.first.zapAxis == LiveZapAxis.HORIZONTAL }.forEach { (layout, isRtl) ->
+            val map = resolveLiveKeyMap(layout, isRtl)
+            assertThat(map.channelListSide).isEqualTo(if (isRtl) PanelSide.RIGHT else PanelSide.LEFT)
+        }
+    }
+}
+
 internal fun allLayouts(
     holdChannelListKey: LiveHoldAction = LiveHoldAction.OFF,
     holdGuideKey: LiveHoldAction = LiveHoldAction.OFF

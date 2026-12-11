@@ -113,7 +113,7 @@ class PreferencesRepositoryLiveRemoteLayoutTest {
 
     @Test
     fun `layout round-trips through the data store`() = runBlocking {
-        val layout = LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL, holdGuideKey = LiveHoldAction.FULL_GUIDE)
+        val layout = LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL, holdGuideKey = LiveHoldAction.SUBTITLES)
 
         assertThat(repository.liveRemoteLayout.first()).isEqualTo(LiveRemoteLayout.DEFAULT)
         repository.setLiveRemoteLayout(layout)
