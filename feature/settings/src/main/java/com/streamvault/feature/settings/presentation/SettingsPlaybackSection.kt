@@ -20,6 +20,8 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveClockFont
 import com.streamvault.domain.model.LiveClockPosition
@@ -664,13 +666,15 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { showLiveStreamFormatDialog = true }
                 ,
                     modifier = if (targetItemId == "playback.live_format") targetFocusModifier else Modifier,)
-                SwitchSettingsRow(
-                    label = stringResource(R.string.settings_invert_live_zap_direction),
-                    value = stringResource(R.string.settings_invert_live_zap_direction_subtitle),
-                    checked = uiState.invertLiveZapDirection,
-                    onCheckedChange = viewModel::setInvertLiveZapDirection,
-                    modifier = if (targetItemId == "live.invert_zap_direction") targetFocusModifier else Modifier,
-                )
+                // Remote keys only matter with a D-pad; touch devices never see this section.
+                if (rememberIsTelevisionDevice()) {
+                    LiveRemoteSettingsSection(
+                        layout = uiState.liveRemoteLayout,
+                        onUpdate = viewModel::updateLiveRemoteLayout,
+                        onReset = { viewModel.setLiveRemoteLayout(LiveRemoteLayout.DEFAULT) },
+                        firstControlModifier = if (targetItemId == "live.remote_layout") targetFocusModifier else Modifier,
+                    )
+                }
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_zap_auto_revert),
                     value = stringResource(R.string.settings_zap_auto_revert_subtitle),

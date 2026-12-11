@@ -1261,9 +1261,6 @@ class PreferencesRepository @Inject constructor(
         readLiveRemoteLayout(preferences)
     }.distinctUntilChanged()
 
-    // The legacy toggle stays usable until the new settings UI replaces it.
-    override val invertLiveZapDirection: Flow<Boolean> = liveRemoteLayout.map { it.swapZap }.distinctUntilChanged()
-
     override val recordingWifiOnly: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.RECORDING_WIFI_ONLY] ?: false
     }.distinctUntilChanged()
@@ -1293,14 +1290,6 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setZapAutoRevert(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.ZAP_AUTO_REVERT] = enabled
-        }
-    }
-
-    /** The old toggle reversed the D-pad and the CH keys together; keep that meaning. */
-    override suspend fun setInvertLiveZapDirection(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
-            val current = readLiveRemoteLayout(preferences)
-            writeLiveRemoteLayout(preferences, current.copy(swapZap = enabled, swapChannelKeys = enabled))
         }
     }
 

@@ -119,22 +119,5 @@ class PreferencesRepositoryLiveRemoteLayoutTest {
         repository.setLiveRemoteLayout(layout)
 
         assertThat(repository.liveRemoteLayout.first()).isEqualTo(layout)
-        assertThat(repository.invertLiveZapDirection.first()).isFalse()
-    }
-
-    @Test
-    fun `the legacy toggle keeps reversing d-pad and channel keys and leaves the rest alone`() = runBlocking {
-        repository.setLiveRemoteLayout(LiveRemoteLayout(holdGuideKey = LiveHoldAction.LAST_CHANNEL))
-
-        repository.setInvertLiveZapDirection(true)
-
-        assertThat(repository.liveRemoteLayout.first()).isEqualTo(
-            LiveRemoteLayout(swapZap = true, swapChannelKeys = true, holdGuideKey = LiveHoldAction.LAST_CHANNEL)
-        )
-        assertThat(repository.invertLiveZapDirection.first()).isTrue()
-
-        repository.setInvertLiveZapDirection(false)
-        assertThat(repository.liveRemoteLayout.first())
-            .isEqualTo(LiveRemoteLayout(holdGuideKey = LiveHoldAction.LAST_CHANNEL))
     }
 }

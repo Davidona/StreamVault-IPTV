@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.model.LiveRemoteLayout
 import android.content.Context
 import com.streamvault.feature.settings.R
 import com.streamvault.domain.model.LiveTvChannelMode
@@ -141,7 +142,7 @@ data class SettingsPreferenceSnapshot(
     val playerRefreshRateMatchingEnabled: Boolean = true,
     val preventStandbyDuringPlayback: Boolean,
     val zapAutoRevert: Boolean,
-    val invertLiveZapDirection: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT,
     val autoPlayNextEpisode: Boolean,
     val autoCheckAppUpdates: Boolean,
     val autoDownloadAppUpdates: Boolean,

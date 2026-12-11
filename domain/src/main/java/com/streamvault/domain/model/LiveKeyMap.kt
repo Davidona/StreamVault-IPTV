@@ -1,32 +1,28 @@
-package com.streamvault.feature.playback.player
-
-import com.streamvault.domain.model.LiveHoldAction
-import com.streamvault.domain.model.LiveRemoteLayout
-import com.streamvault.domain.model.LiveZapAxis
+package com.streamvault.domain.model
 
 /** A physical arrow on the remote. Never mirrored: Left is the key on the left. */
-internal enum class LiveArrow(val isVertical: Boolean) {
+enum class LiveArrow(val isVertical: Boolean) {
     UP(true), DOWN(true), LEFT(false), RIGHT(false)
 }
 
-internal enum class LiveTapAction(val isZap: Boolean) {
+enum class LiveTapAction(val isZap: Boolean) {
     NEXT_CHANNEL(true),
     PREVIOUS_CHANNEL(true),
     CHANNEL_LIST(false),
     GUIDE(false)
 }
 
-internal data class LiveArrowBinding(
+data class LiveArrowBinding(
     val tap: LiveTapAction,
     /** Always [LiveHoldAction.OFF] on zap keys: holding a zap key already scrolls through channels. */
     val hold: LiveHoldAction = LiveHoldAction.OFF
 )
 
 /** A physical side of the screen. Never mirrored. */
-internal enum class PanelSide { LEFT, RIGHT }
+enum class PanelSide { LEFT, RIGHT }
 
 /** [LiveRemoteLayout] resolved to physical keys for one layout direction. */
-internal data class LiveKeyMap(
+data class LiveKeyMap(
     val up: LiveArrowBinding,
     val down: LiveArrowBinding,
     val left: LiveArrowBinding,
@@ -51,7 +47,7 @@ internal data class LiveKeyMap(
     }
 }
 
-internal fun resolveLiveKeyMap(layout: LiveRemoteLayout, isRtl: Boolean): LiveKeyMap {
+fun resolveLiveKeyMap(layout: LiveRemoteLayout, isRtl: Boolean): LiveKeyMap {
     // "Start" and "end" follow the reading direction; the result is expressed in physical keys.
     val startArrow = if (isRtl) LiveArrow.RIGHT else LiveArrow.LEFT
     val endArrow = if (isRtl) LiveArrow.LEFT else LiveArrow.RIGHT

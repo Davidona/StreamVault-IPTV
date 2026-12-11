@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.LiveArrow
 import com.streamvault.domain.model.LiveHoldAction
 
 /** A panel key whose tap would open [tap] and whose hold runs [hold] (never [LiveHoldAction.OFF]). */

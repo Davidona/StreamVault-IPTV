@@ -225,12 +225,8 @@ interface SettingsPreferences {
 
     val zapAutoRevert: Flow<Boolean>
 
-    /** Legacy reverse toggle; reads `swapZap` from [liveRemoteLayout]. Goes away with the new settings UI. */
-    val invertLiveZapDirection: Flow<Boolean>
-
-    /** How the remote's arrows behave on Live TV. The default derives from the legacy reverse setting. */
+    /** How the remote's arrows and CH keys behave on Live TV. */
     val liveRemoteLayout: Flow<LiveRemoteLayout>
-        get() = invertLiveZapDirection.map(LiveRemoteLayout::fromLegacyInvert)
 
     val recordingWifiOnly: Flow<Boolean>
 
@@ -244,9 +240,7 @@ interface SettingsPreferences {
 
     suspend fun setZapAutoRevert(enabled: Boolean)
 
-    suspend fun setInvertLiveZapDirection(enabled: Boolean)
-
-    suspend fun setLiveRemoteLayout(layout: LiveRemoteLayout) = Unit
+    suspend fun setLiveRemoteLayout(layout: LiveRemoteLayout)
 
     suspend fun setRecordingWifiOnly(enabled: Boolean)
 
