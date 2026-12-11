@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">در حال غیرفعال‌سازی %1$s...</string>
     <string name="plugins_review_settings">تنظیمات برجسته‌شده افزونه را بررسی کنید</string>
     <string name="plugins_operation_running">عملیات افزونه هنوز در حال اجراست</string>
+    <string name="downloads_section_movies">فیلم‌ها</string>
+    <string name="downloads_section_other_episodes">قسمت‌های دیگر</string>
 </resources>

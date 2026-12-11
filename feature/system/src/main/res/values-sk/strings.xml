@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Deaktivuje sa: %1$s...</string>
     <string name="plugins_review_settings">Skontrolujte zvýraznené nastavenia doplnku</string>
     <string name="plugins_operation_running">Operácia doplnku stále prebieha</string>
+    <string name="downloads_section_movies">Filmy</string>
+    <string name="downloads_section_other_episodes">Ďalšie epizódy</string>
 </resources>

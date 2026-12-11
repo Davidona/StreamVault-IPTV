@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Poistetaan käytöstä: %1$s...</string>
     <string name="plugins_review_settings">Tarkista korostetut laajennuksen asetukset</string>
     <string name="plugins_operation_running">Laajennuksen toiminto on vielä käynnissä</string>
+    <string name="downloads_section_movies">Elokuvat</string>
+    <string name="downloads_section_other_episodes">Muut jaksot</string>
 </resources>

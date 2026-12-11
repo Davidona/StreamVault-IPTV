@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">%1$s deactiveren...</string>
     <string name="plugins_review_settings">Controleer de gemarkeerde plug-in-instellingen</string>
     <string name="plugins_operation_running">De plug-in-bewerking wordt nog uitgevoerd</string>
+    <string name="downloads_section_movies">Films</string>
+    <string name="downloads_section_other_episodes">Overige afleveringen</string>
 </resources>

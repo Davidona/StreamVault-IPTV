@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Dezaktywowanie: %1$s...</string>
     <string name="plugins_review_settings">Sprawdź wyróżnione ustawienia wtyczki</string>
     <string name="plugins_operation_running">Operacja wtyczki jest nadal w toku</string>
+    <string name="downloads_section_movies">Filmy</string>
+    <string name="downloads_section_other_episodes">Pozostałe odcinki</string>
 </resources>

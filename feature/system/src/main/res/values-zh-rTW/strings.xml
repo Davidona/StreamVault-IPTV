@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">正在停用 %1$s...</string>
     <string name="plugins_review_settings">請檢查標示的外掛程式設定</string>
     <string name="plugins_operation_running">外掛程式作業仍在執行</string>
+    <string name="downloads_section_movies">電影</string>
+    <string name="downloads_section_other_episodes">其他集數</string>
 </resources>

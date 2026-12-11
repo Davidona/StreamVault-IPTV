@@ -38,6 +38,8 @@ internal fun safePlayerNavigationRequest(request: PlayerNavigationRequest?): Pla
 internal fun playbackCompletionDestination(request: PlayerNavigationRequest): AppDestination? {
     val origin = request.returnDestination
     if (origin is AppDestination.MovieDetail || origin is AppDestination.SeriesDetail) return origin
+    // A download may be watched offline, where the detail page has nothing to load.
+    if (origin == AppDestination.Downloads) return origin
     if (request.stremioPlaybackReference != null) return origin
     return when (request.contentType.uppercase()) {
         "MOVIE", "VOD" -> request.internalId.takeIf { it > 0L }

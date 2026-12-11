@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Deaktiverer %1$s...</string>
     <string name="plugins_review_settings">Se gjennom de uthevede innstillingene for programtillegget</string>
     <string name="plugins_operation_running">Operasjonen for programtillegget pågår fortsatt</string>
+    <string name="downloads_section_movies">Filmer</string>
+    <string name="downloads_section_other_episodes">Andre episoder</string>
 </resources>

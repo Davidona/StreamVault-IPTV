@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">กำลังปิดใช้งาน %1$s...</string>
     <string name="plugins_review_settings">ตรวจสอบการตั้งค่าปลั๊กอินที่ไฮไลต์ไว้</string>
     <string name="plugins_operation_running">การดำเนินการของปลั๊กอินยังคงทำงานอยู่</string>
+    <string name="downloads_section_movies">ภาพยนตร์</string>
+    <string name="downloads_section_other_episodes">ตอนอื่นๆ</string>
 </resources>

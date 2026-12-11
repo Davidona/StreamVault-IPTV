@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Menonaktifkan %1$s...</string>
     <string name="plugins_review_settings">Tinjau pengaturan plugin yang disorot</string>
     <string name="plugins_operation_running">Operasi plugin masih berjalan</string>
+    <string name="downloads_section_movies">Film</string>
+    <string name="downloads_section_other_episodes">Episode lainnya</string>
 </resources>

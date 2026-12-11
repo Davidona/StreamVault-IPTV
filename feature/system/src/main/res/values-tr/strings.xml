@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">%1$s devre dışı bırakılıyor...</string>
     <string name="plugins_review_settings">Vurgulanan eklenti ayarlarını gözden geçirin</string>
     <string name="plugins_operation_running">Eklenti işlemi hâlâ çalışıyor</string>
+    <string name="downloads_section_movies">Filmler</string>
+    <string name="downloads_section_other_episodes">Diğer bölümler</string>
 </resources>

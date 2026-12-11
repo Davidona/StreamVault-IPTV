@@ -56,7 +56,8 @@ class PlayerContentResolver @Inject constructor(
         seriesRepository = seriesRepository,
         playerPlaybackResolver = playerPlaybackResolver,
         unsupportedPlaybackPathMessage = { appContext.getString(R.string.player_portal_playback_path_unsupported) },
-        unexpectedResolutionFailureMessage = { appContext.getString(R.string.player_stream_resolution_failed) }
+        unexpectedResolutionFailureMessage = { appContext.getString(R.string.player_stream_resolution_failed) },
+        isReadableLocalMedia = { url -> isReadableLocalMedia(appContext, url) }
     )
 
     /** Localized episode title ("Title - S1E2") for playback, cast and preload surfaces. */
@@ -119,10 +120,23 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
     seriesRepository: SeriesRepository,
     playerPlaybackResolver: PlayerPlaybackResolver,
     unsupportedPlaybackPathMessage: () -> String,
-    unexpectedResolutionFailureMessage: () -> String
+    unexpectedResolutionFailureMessage: () -> String,
+    isReadableLocalMedia: suspend (String) -> Boolean = { false }
 ): PlayerPlaybackStreamResolution {
     var fallbackStreamId: Long? = null
     var fallbackContainerExtension: String? = null
+
+    // A file on the device (a download or a recording) plays as it is. The catalog lookup below would
+    // swap it for the provider's online stream. A file that is gone falls through to that stream.
+    if (contentType != ContentType.LIVE && isReadableLocalMedia(logicalUrl)) {
+        return PlayerPlaybackStreamResolution(
+            streamInfo = StreamInfo(
+                url = logicalUrl,
+                title = currentTitle,
+                playbackContentKind = PlaybackContentKind.ON_DEMAND
+            )
+        )
+    }
 
     if (providerId > 0L && internalContentId > 0L) {
         when (contentType) {
@@ -183,7 +197,8 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
                             it.id == internalContentId ||
                                 it.playbackEpisodeIdentity() == internalContentId
                         }
-                }
+                // Resuming a deleted download: the series isn't loaded yet and its URL leads nowhere.
+                } ?: if (isLocalMediaUrl(logicalUrl)) seriesRepository.getEpisodeById(internalContentId) else null
                 episode?.let {
                     fallbackStreamId = it.episodeId.takeIf { episodeId -> episodeId > 0L } ?: it.id
                     fallbackContainerExtension = it.containerExtension

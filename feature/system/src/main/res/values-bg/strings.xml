@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Деактивиране на %1$s...</string>
     <string name="plugins_review_settings">Прегледайте маркираните настройки на добавката</string>
     <string name="plugins_operation_running">Операцията с добавката още се изпълнява</string>
+    <string name="downloads_section_movies">Филми</string>
+    <string name="downloads_section_other_episodes">Други епизоди</string>
 </resources>

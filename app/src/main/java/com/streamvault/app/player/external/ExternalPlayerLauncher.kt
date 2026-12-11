@@ -68,6 +68,10 @@ object ExternalPlayerLauncher {
         return Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(parsed, inferExternalPlayerMimeType(trimmed))
             addCategory(Intent.CATEGORY_BROWSABLE)
+            // Downloads and recordings are content URIs the other app can't open without this.
+            if (parsed.scheme.equals("content", ignoreCase = true)) {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
         }
     }
 

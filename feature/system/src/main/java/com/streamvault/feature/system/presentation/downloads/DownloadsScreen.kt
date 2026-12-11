@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -65,7 +66,9 @@ import com.streamvault.feature.system.R
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.navigation.AppDestination
+import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.feature.system.api.SystemScaffoldContent
@@ -78,11 +81,11 @@ import com.streamvault.core.ui.interaction.TvTertiaryButton
 @Composable
 fun DownloadsScreen(
     scaffold: SystemScaffoldContent,
+    onPlay: (PlayerNavigationRequest) -> Unit,
     viewModel: DownloadsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let(viewModel::onFolderSelected)
@@ -107,7 +110,7 @@ fun DownloadsScreen(
             uiState = uiState,
             scaffold = scaffold,
             onChangeFolder = { folderPicker.launch(null) },
-            onOpen = { download -> viewModel.playDownload(download)?.let(context::startActivity) },
+            onOpen = { download -> viewModel.playbackRequest(download)?.let(onPlay) },
             onResume = viewModel::resumeDownload,
             onDelete = viewModel::showDeleteConfirm,
             onConfirmDelete = viewModel::confirmDelete,
@@ -382,6 +385,7 @@ private fun DownloadsGrid(
 ) {
     val minCardWidth = if (LocalConfiguration.current.screenWidthDp < 700) 180.dp else 250.dp
     val spacing = 12.dp
+    val sections = remember(downloads) { groupDownloads(downloads) }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         // As many columns as GridCells.Adaptive(minCardWidth) would give.
@@ -395,33 +399,57 @@ private fun DownloadsGrid(
             item(key = "header") {
                 header()
             }
-            items(downloads.chunked(columns), key = { row -> row.first().id }) { row ->
-                // The cards of a row share one height, so their buttons line up and Up/Down move straight between
-                // rows instead of sideways to whichever card's buttons happen to sit lower.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(spacing)
-                ) {
-                    row.forEach { download ->
-                        DownloadCard(
-                            download = download,
-                            onOpenClick = { onOpenClick(download) },
-                            onResumeClick = { onResumeClick(download) },
-                            onDeleteClick = { onDeleteClick(download) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                        )
-                    }
-                    repeat(columns - row.size) {
-                        Spacer(modifier = Modifier.weight(1f))
+            sections.forEach { section ->
+                item(key = "section:${section.key}") {
+                    DownloadSectionHeading(section)
+                }
+                items(section.items.chunked(columns), key = { row -> row.first().id }) { row ->
+                    // The cards of a row share one height, so their buttons line up and Up/Down move straight
+                    // between rows instead of sideways to whichever card's buttons happen to sit lower.
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(spacing)
+                    ) {
+                        row.forEach { download ->
+                            DownloadCard(
+                                download = download,
+                                onOpenClick = { onOpenClick(download) },
+                                onResumeClick = { onResumeClick(download) },
+                                onDeleteClick = { onDeleteClick(download) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                            )
+                        }
+                        repeat(columns - row.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DownloadSectionHeading(section: DownloadSection) {
+    Text(
+        text = when (section) {
+            is DownloadSection.Series -> section.name
+            is DownloadSection.OtherEpisodes -> stringResource(R.string.downloads_section_other_episodes)
+            is DownloadSection.Movies -> stringResource(R.string.downloads_section_movies)
+        },
+        style = MaterialTheme.typography.titleMedium,
+        color = AppColors.TextPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = LocalAppSpacing.current.xs)
+            .semantics { heading() }
+    )
 }
 
 @Composable

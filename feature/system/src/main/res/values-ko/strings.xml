@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">%1$s 비활성화하는 중...</string>
     <string name="plugins_review_settings">강조 표시된 플러그인 설정을 확인하세요</string>
     <string name="plugins_operation_running">플러그인 작업이 아직 실행 중입니다</string>
+    <string name="downloads_section_movies">영화</string>
+    <string name="downloads_section_other_episodes">기타 에피소드</string>
 </resources>

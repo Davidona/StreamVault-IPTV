@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Se dezactivează %1$s...</string>
     <string name="plugins_review_settings">Verificați setările evidențiate ale pluginului</string>
     <string name="plugins_operation_running">Operațiunea pluginului este încă în desfășurare</string>
+    <string name="downloads_section_movies">Filme</string>
+    <string name="downloads_section_other_episodes">Alte episoade</string>
 </resources>

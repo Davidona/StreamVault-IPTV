@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Deaktiverer %1$s...</string>
     <string name="plugins_review_settings">Gennemgå de markerede plugin-indstillinger</string>
     <string name="plugins_operation_running">Plugin-handlingen kører stadig</string>
+    <string name="downloads_section_movies">Film</string>
+    <string name="downloads_section_other_episodes">Andre afsnit</string>
 </resources>

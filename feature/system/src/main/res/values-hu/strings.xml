@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">%1$s deaktiválása...</string>
     <string name="plugins_review_settings">Ellenőrizze a kiemelt bővítménybeállításokat</string>
     <string name="plugins_operation_running">A bővítmény művelete még folyamatban van</string>
+    <string name="downloads_section_movies">Filmek</string>
+    <string name="downloads_section_other_episodes">Egyéb epizódok</string>
 </resources>

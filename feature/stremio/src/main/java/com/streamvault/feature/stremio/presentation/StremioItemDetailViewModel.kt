@@ -530,7 +530,8 @@ class StremioItemDetailViewModel @Inject constructor(
             seasonNumber = selectedVideo?.season,
             episodeNumber = selectedVideo?.episode,
             sourceType = sourceType,
-            requestHeaders = requestHeaders
+            requestHeaders = requestHeaders,
+            seriesName = current.displayName.takeIf { contentType == DownloadContentType.SERIES_EPISODE }
         )
 
         _state.update { it.copy(isEnqueueingDownload = true, downloadMessage = null) }

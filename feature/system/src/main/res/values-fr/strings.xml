@@ -81,4 +81,6 @@
     <string name="plugins_deactivating">Désactivation de %1$s...</string>
     <string name="plugins_review_settings">Vérifiez les réglages du plugin en surbrillance</string>
     <string name="plugins_operation_running">L\'opération du plugin est toujours en cours</string>
+    <string name="downloads_section_movies">Films</string>
+    <string name="downloads_section_other_episodes">Autres épisodes</string>
 </resources>

@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Деактивация: %1$s...</string>
     <string name="plugins_review_settings">Проверьте выделенные настройки плагина</string>
     <string name="plugins_operation_running">Операция с плагином ещё выполняется</string>
+    <string name="downloads_section_movies">Фильмы</string>
+    <string name="downloads_section_other_episodes">Другие серии</string>
 </resources>

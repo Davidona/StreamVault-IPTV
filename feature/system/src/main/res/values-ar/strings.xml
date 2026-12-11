@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">جارٍ تعطيل %1$s...</string>
     <string name="plugins_review_settings">راجع إعدادات الإضافة المميّزة</string>
     <string name="plugins_operation_running">عملية الإضافة لا تزال قيد التشغيل</string>
+    <string name="downloads_section_movies">الأفلام</string>
+    <string name="downloads_section_other_episodes">حلقات أخرى</string>
 </resources>

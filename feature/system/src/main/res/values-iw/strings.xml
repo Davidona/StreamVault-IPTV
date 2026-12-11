@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">משבית את %1$s...</string>
     <string name="plugins_review_settings">בדקו את הגדרות התוסף המסומנות</string>
     <string name="plugins_operation_running">פעולת התוסף עדיין רצה</string>
+    <string name="downloads_section_movies">סרטים</string>
+    <string name="downloads_section_other_episodes">פרקים נוספים</string>
 </resources>

@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Po çaktivizohet %1$s...</string>
     <string name="plugins_review_settings">Rishikoni cilësimet e theksuara të shtesës</string>
     <string name="plugins_operation_running">Veprimi i shtesës është ende në vazhdim</string>
+    <string name="downloads_section_movies">Filmat</string>
+    <string name="downloads_section_other_episodes">Episode të tjera</string>
 </resources>

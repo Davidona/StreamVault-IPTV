@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Inaktiverar %1$s...</string>
     <string name="plugins_review_settings">Granska de markerade tilläggsinställningarna</string>
     <string name="plugins_operation_running">Tilläggsåtgärden pågår fortfarande</string>
+    <string name="downloads_section_movies">Filmer</string>
+    <string name="downloads_section_other_episodes">Övriga avsnitt</string>
 </resources>

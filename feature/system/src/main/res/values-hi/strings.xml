@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">%1$s निष्क्रिय किया जा रहा है...</string>
     <string name="plugins_review_settings">हाइलाइट की गई प्लगइन सेटिंग की समीक्षा करें</string>
     <string name="plugins_operation_running">प्लगइन ऑपरेशन अभी चल रहा है</string>
+    <string name="downloads_section_movies">फ़िल्में</string>
+    <string name="downloads_section_other_episodes">अन्य एपिसोड</string>
 </resources>

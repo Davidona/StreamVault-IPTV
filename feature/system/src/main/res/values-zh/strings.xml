@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">正在停用 %1$s...</string>
     <string name="plugins_review_settings">请检查突出显示的插件设置</string>
     <string name="plugins_operation_running">插件操作仍在运行</string>
+    <string name="downloads_section_movies">电影</string>
+    <string name="downloads_section_other_episodes">其他剧集</string>
 </resources>

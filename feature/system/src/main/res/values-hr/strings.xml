@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Deaktiviranje: %1$s...</string>
     <string name="plugins_review_settings">Pregledajte istaknute postavke dodatka</string>
     <string name="plugins_operation_running">Operacija dodatka još traje</string>
+    <string name="downloads_section_movies">Filmovi</string>
+    <string name="downloads_section_other_episodes">Ostale epizode</string>
 </resources>

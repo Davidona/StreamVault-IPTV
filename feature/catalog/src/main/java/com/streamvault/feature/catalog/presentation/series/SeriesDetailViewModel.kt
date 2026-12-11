@@ -581,7 +581,8 @@ class SeriesDetailViewModel @Inject constructor(
                         posterUrl = episode.coverUrl,
                         seriesId = episode.seriesId.takeIf { it > 0 } ?: series.id,
                         seasonNumber = episode.seasonNumber,
-                        episodeNumber = episode.episodeNumber
+                        episodeNumber = episode.episodeNumber,
+                        seriesName = series.name
                     )
                     val result = downloadManager.enqueueDownload(request)
                     when (result) {

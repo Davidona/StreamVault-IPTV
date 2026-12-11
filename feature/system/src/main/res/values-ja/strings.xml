@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">%1$sを無効にしています...</string>
     <string name="plugins_review_settings">強調表示されたプラグイン設定を確認してください</string>
     <string name="plugins_operation_running">プラグインの操作はまだ実行中です</string>
+    <string name="downloads_section_movies">映画</string>
+    <string name="downloads_section_other_episodes">その他のエピソード</string>
 </resources>

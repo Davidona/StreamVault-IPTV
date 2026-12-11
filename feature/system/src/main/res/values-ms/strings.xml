@@ -80,4 +80,6 @@
     <string name="plugins_deactivating">Menyahaktifkan %1$s...</string>
     <string name="plugins_review_settings">Semak tetapan pemalam yang diserlahkan</string>
     <string name="plugins_operation_running">Operasi pemalam masih berjalan</string>
+    <string name="downloads_section_movies">Filem</string>
+    <string name="downloads_section_other_episodes">Episod lain</string>
 </resources>

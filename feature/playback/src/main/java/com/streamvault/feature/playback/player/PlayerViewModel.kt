@@ -1898,8 +1898,10 @@ class PlayerViewModel @Inject constructor(
                 var playbackContentId = internalChannelId
                 if (currentContentType == ContentType.SERIES_EPISODE && providerId > 0 && currentSeriesId != null) {
                     val providerType = playerProviderCoordinator.getProvider(providerId)?.type
-                    val shouldAwaitRefreshedEpisode = providerType == ProviderType.STALKER_PORTAL ||
-                        playerContentResolver.isInternalStreamUrl(streamUrl)
+                    // A downloaded episode keeps its file URL; a refreshed one would stream it instead.
+                    val shouldAwaitRefreshedEpisode = !isLocalMediaUrl(streamUrl) &&
+                        (providerType == ProviderType.STALKER_PORTAL ||
+                            playerContentResolver.isInternalStreamUrl(streamUrl))
                     if (shouldAwaitRefreshedEpisode) {
                         val resolvedEpisode = loadSeriesEpisodeContext(
                             requestVersion = requestVersion,

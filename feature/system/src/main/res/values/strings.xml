@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Deactivating %1$s...</string>
     <string name="plugins_review_settings">Review the highlighted plugin settings</string>
     <string name="plugins_operation_running">Plugin operation is still running</string>
+    <string name="downloads_section_movies">Movies</string>
+    <string name="downloads_section_other_episodes">Other episodes</string>
 </resources>

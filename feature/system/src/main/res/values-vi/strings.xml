@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Đang hủy kích hoạt %1$s...</string>
     <string name="plugins_review_settings">Hãy xem lại các cài đặt plugin được đánh dấu</string>
     <string name="plugins_operation_running">Thao tác plugin vẫn đang chạy</string>
+    <string name="downloads_section_movies">Phim</string>
+    <string name="downloads_section_other_episodes">Các tập khác</string>
 </resources>

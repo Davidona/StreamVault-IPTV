@@ -79,4 +79,6 @@
     <string name="plugins_deactivating">Dini-deactivate ang %1$s...</string>
     <string name="plugins_review_settings">Suriin ang mga naka-highlight na setting ng plugin</string>
     <string name="plugins_operation_running">Tumatakbo pa ang operasyon ng plugin</string>
+    <string name="downloads_section_movies">Mga Pelikula</string>
+    <string name="downloads_section_other_episodes">Iba pang episode</string>
 </resources>
