@@ -427,6 +427,18 @@ internal fun isSameChannel(candidate: Channel, target: Channel): Boolean =
     candidate.id == target.id &&
         (candidate.providerId <= 0L || target.providerId <= 0L || candidate.providerId == target.providerId)
 
+/**
+ * Last channel from a held remote key. Unlike Media Previous, a hold the viewer chose on purpose
+ * says so when there is nothing to go back to, instead of silently doing nothing.
+ */
+fun PlayerViewModel.zapToLastChannelOrNotify() {
+    if (!hasLastChannel()) {
+        showPlayerNotice(message = appContext.getString(R.string.player_no_last_channel))
+        return
+    }
+    zapToLastChannel()
+}
+
 fun PlayerViewModel.zapToLastChannel() {
     clearNumericChannelInput()
     if (!hasLastChannel()) return

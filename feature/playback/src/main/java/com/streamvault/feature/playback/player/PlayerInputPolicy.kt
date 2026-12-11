@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.LiveHoldAction
 import com.streamvault.domain.model.LiveRemoteLayout
 
 internal sealed interface PlayerInputKey {
@@ -466,6 +467,23 @@ private fun verticalInputDecision(
 }
 
 /**
+ * Non-null when [key] is a Live TV panel key with a hold action and, in [state], a tap would open
+ * its panel. The screen then lets [LiveHoldGate] tell a tap from a hold. Only on a clear screen (a
+ * passive channel info overlay counts as clear), never on zap keys, catch-up or VOD.
+ */
+internal fun liveHoldRequest(state: PlayerInputState, key: PlayerInputKey): LiveHoldRequest? {
+    val arrow = key.liveArrow() ?: return null
+    if (state.contentType != "LIVE" || state.isCatchUpPlayback || state.showCategoryListOverlay) return null
+    val binding = state.liveKeyMap.binding(arrow)
+    if (binding.tap.isZap || binding.hold == LiveHoldAction.OFF) return null
+    val tap = binding.tap.toInputAction()
+    // Gate only where the tap would really open the panel; anywhere else the key keeps its meaning.
+    if (playerPreviewInputDecision(state, key).action != PlayerInputAction.Pass) return null
+    if (playerInputDecision(state, key).action != tap) return null
+    return LiveHoldRequest(tap, binding.hold)
+}
+
+/**
  * A passive channel info overlay holds no focus and shows no buttons the viewer is using, so every
  * key behaves as on a clear screen: arrows zap or open panels, OK and Info make the overlay active.
  * An open sub-panel always counts as active.
@@ -481,7 +499,7 @@ private fun PlayerInputState.withPassiveChannelInfoAsClear(): PlayerInputState =
 private fun channelKeyAction(state: PlayerInputState, isUp: Boolean): PlayerInputAction =
     if (isUp != state.liveRemoteLayout.swapChannelKeys) PlayerInputAction.PlayNext else PlayerInputAction.PlayPrevious
 
-private fun PlayerInputKey.liveArrow(): LiveArrow? = when (this) {
+internal fun PlayerInputKey.liveArrow(): LiveArrow? = when (this) {
     PlayerInputKey.DpadUp -> LiveArrow.UP
     PlayerInputKey.DpadDown -> LiveArrow.DOWN
     PlayerInputKey.DpadLeft -> LiveArrow.LEFT

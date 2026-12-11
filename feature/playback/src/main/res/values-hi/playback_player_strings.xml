@@ -173,6 +173,7 @@
     <string name="player_jump_to_live">लाइव पर जाएँ</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">अंतिम चैनल</string>
+    <string name="player_no_last_channel">अभी तक कोई पिछला चैनल नहीं</string>
     <string name="player_last_group_hint">आप जिस अंतिम लाइव समूह को ब्राउज़ कर रहे थे, उस पर वापस जाएँ।</string>
     <string name="player_last_group_label">अंतिम: %1$s</string>
     <string name="player_live_buffer_depth">बफ़र %1$s</string>

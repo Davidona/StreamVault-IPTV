@@ -173,6 +173,7 @@
     <string name="player_jump_to_live">Префрли на живо</string>
     <string name="player_jump_to_live_short">ВО ЖИВО</string>
     <string name="player_last_channel_action">Последен канал</string>
+    <string name="player_no_last_channel">Сè уште нема претходен канал</string>
     <string name="player_last_group_hint">Вратете се на последната група во живо што ја разгледувавте.</string>
     <string name="player_last_group_label">Последно: %1$s</string>
     <string name="player_live_buffer_depth">Бафер %1$s</string>

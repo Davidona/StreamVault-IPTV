@@ -46,6 +46,7 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.theme.*
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.DecoderMode
+import com.streamvault.domain.model.LiveHoldAction
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.VideoFormat
 import com.streamvault.domain.repository.EpgRepository
@@ -704,6 +705,39 @@ fun PlayerScreen(
         )
     }
 
+    // Tells a tap from a hold on Live TV panel keys that have a hold action (see LiveHoldGate).
+    val liveHoldGate = remember { LiveHoldGate() }
+    LaunchedEffect(anyOverlayVisible, showControls) {
+        if (anyOverlayVisible || showControls) liveHoldGate.cancelPendingTap()
+    }
+    val runLiveHoldVerdict: (LiveHoldVerdict) -> Boolean = { verdict ->
+        when (verdict) {
+            LiveHoldVerdict.NotGated -> false
+            LiveHoldVerdict.Swallow -> true
+            is LiveHoldVerdict.RunTap -> {
+                when (verdict.action) {
+                    PlayerInputAction.OpenChannelList -> viewModel.openChannelListOverlay()
+                    PlayerInputAction.OpenEpg -> viewModel.openEpgOverlay()
+                    else -> Unit
+                }
+                true
+            }
+            is LiveHoldVerdict.RunHold -> {
+                when (verdict.action) {
+                    LiveHoldAction.OFF -> Unit
+                    LiveHoldAction.LAST_CHANNEL -> viewModel.zapToLastChannelOrNotify()
+                    LiveHoldAction.CATEGORIES -> viewModel.openCategoryListOverlay()
+                    LiveHoldAction.FULL_GUIDE -> viewModel.openFullGuideOverlay()
+                    LiveHoldAction.AUDIO_TRACK ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
+                    LiveHoldAction.SUBTITLES ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT))
+                }
+                true
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -739,13 +773,29 @@ fun PlayerScreen(
             // cases (non-LIVE content, sub-panel open). This is intentional ג€” the preview
             // handler returns false for those remaining cases, letting onKeyEvent run.
             .onPreviewKeyEvent { event ->
-                if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) {
-                    return@onPreviewKeyEvent false
+                val nativeEvent = event.nativeKeyEvent
+                val inputKey = playerInputKey(nativeEvent)
+                when (nativeEvent.action) {
+                    KeyEvent.ACTION_UP ->
+                        return@onPreviewKeyEvent runLiveHoldVerdict(liveHoldGate.onKeyUp(inputKey.liveArrow()))
+                    KeyEvent.ACTION_DOWN -> Unit
+                    else -> return@onPreviewKeyEvent false
                 }
                 viewModel.notifyUserActivity()
+                val inputState = playerInputState()
+                // Every key-down goes through the gate: another key abandons a pending press.
+                val holdVerdict = liveHoldGate.onKeyDown(
+                    arrow = inputKey.liveArrow(),
+                    repeatCount = nativeEvent.repeatCount,
+                    isLongPress = nativeEvent.isLongPress,
+                    request = if (!anyOverlayVisible && !showControls) liveHoldRequest(inputState, inputKey) else null
+                )
+                if (holdVerdict != LiveHoldVerdict.NotGated) {
+                    return@onPreviewKeyEvent runLiveHoldVerdict(holdVerdict)
+                }
                 val decision = playerPreviewInputDecision(
-                    state = playerInputState(),
-                    key = playerInputKey(event.nativeKeyEvent)
+                    state = inputState,
+                    key = inputKey
                 )
                 if (decision.notifyLiveOverlayInteraction) {
                     viewModel.onLiveOverlayInteraction()

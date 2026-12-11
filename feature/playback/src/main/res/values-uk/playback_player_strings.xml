@@ -118,6 +118,7 @@
     <string name="player_jump_to_live">Перейти до прямого ефіру</string>
     <string name="player_jump_to_live_short">НАЖИВО</string>
     <string name="player_last_channel_action">Останній канал</string>
+    <string name="player_no_last_channel">Попереднього каналу ще немає</string>
     <string name="player_last_group_hint">Поверніться до останньої групи прямих ефірів, яку ви переглядали.</string>
     <string name="player_last_group_label">Остання: %1$s</string>
     <string name="player_live_buffer_depth">Буфер %1$s</string>
