@@ -138,13 +138,8 @@ internal fun PrivateDnsSettingsPage(
     val colors = SettingsDesignTokens.colors(AppColors.current)
     val selected = PrivateDnsOption.selectedIn(settings)
     var editing by rememberSaveable { mutableStateOf<String?>(null) } // "doh" or "dot"
-    val entryFocus = remember { FocusRequester() }
-
-    // Initial focus: the selected choice, so the current setting is what the remote lands on.
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        runCatching { entryFocus.requestFocus() }
-    }
+    // Initial focus is owned by SettingsContentPane (page header, then Down to the first option),
+    // like every other settings page. A second request here raced it and landed on a random row.
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8)) {
         Text(
@@ -170,8 +165,7 @@ internal fun PrivateDnsSettingsPage(
                         PrivateDnsOption.CustomDot -> editing = "dot"
                         else -> viewModel.select(option)
                     }
-                },
-                modifier = if (option == selected) Modifier.focusRequester(entryFocus) else Modifier
+                }
             )
         }
 
@@ -234,6 +228,9 @@ private fun PrivateDnsAddressDialog(
 ) {
     var value by rememberSaveable { mutableStateOf(initialValue) }
     val valid = isValid(value)
+    // Decided once, when the dialog opens: re-deciding on every keystroke would pull focus to
+    // Save the moment a half-typed address becomes valid.
+    val openedValid = rememberSaveable { isValid(initialValue) }
     val colors = SettingsDesignTokens.colors(AppColors.current)
     val fieldFocus = remember { FocusRequester() }
     val saveFocus = remember { FocusRequester() }
@@ -243,7 +240,7 @@ private fun PrivateDnsAddressDialog(
         onDismissRequest = onDismiss,
         widthFraction = 0.5f,
         // Rule 17: the primary takes focus when it can act; otherwise the field that unlocks it.
-        initialBodyFocusRequester = if (valid) null else fieldFocus,
+        initialBodyFocusRequester = if (openedValid) null else fieldFocus,
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8)) {
                 Text(
@@ -296,7 +293,7 @@ private fun PrivateDnsAddressDialog(
             }
         }
     )
-    if (valid) {
+    if (openedValid) {
         LaunchedEffect(Unit) {
             withFrameNanos { }
             runCatching { saveFocus.requestFocus() }
