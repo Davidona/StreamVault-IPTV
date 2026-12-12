@@ -29,6 +29,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 - Adding a Jellyfin server while a combined source is active no longer asks to add it to that combined source, which always failed. Combined-source errors in Settings are now shown in your language instead of English.
+- Provider types on checked rows in the combined-source dialogs are now readable in every theme.
 - Fixed Back walking through every tab you had opened before reaching Home. Back from Live TV, Movies, Series or any other main screen now goes straight to Home.
 - Fixed Live TV opening on an empty Favorites list when you have no favourite channels. It now opens on All Channels.
 - Fixed the player's Resume button reading "CV" or "Curriculum" in German, Spanish, French, Hebrew and Portuguese. Thanks @DefiniteCoding (#403).

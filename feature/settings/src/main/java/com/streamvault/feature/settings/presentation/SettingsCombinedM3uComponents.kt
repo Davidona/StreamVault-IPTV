@@ -470,7 +470,8 @@ public fun CreateCombinedM3uDialog(
                                     Text(
                                         text = stringResource(providerTypeLabelRes(provider.type)),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary,
+                                        // TextSecondary drops below 4.5:1 on the selected tint in some themes (forest).
+                                        color = if (isSelected) OnSurface else TextSecondary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -480,7 +481,7 @@ public fun CreateCombinedM3uDialog(
                                             else R.string.settings_combined_member_include_action
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary,
+                                        color = if (isSelected) OnSurface else TextSecondary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -589,7 +590,8 @@ public fun AddCombinedProviderDialog(
                                     Text(
                                         text = stringResource(providerTypeLabelRes(provider.type)),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary,
+                                        // TextSecondary drops below 4.5:1 on the selected tint in some themes (forest).
+                                        color = if (isSelected) OnSurface else TextSecondary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
