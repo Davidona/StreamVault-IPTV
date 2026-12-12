@@ -194,7 +194,7 @@
     <string name="settings_show_favorites_category">הצג קטגוריית מועדפים</string>
     <string name="settings_show_favorites_category_subtitle">הצג את קבוצת המועדפים הווירטואלית בגלישת Live TV.</string>
     <string name="settings_show_live_source_switcher">הצג דפדפן מקורות Live</string>
-    <string name="settings_show_live_source_switcher_subtitle">הצג את מחליף מקור ה-M3U מעל קטגוריות Live TV.</string>
+    <string name="settings_show_live_source_switcher_subtitle">הצג בורר ספקים בחלונית הקטגוריות של Live TV כדי להחליף ספק במהירות.</string>
     <string name="settings_show_recent_channels_category">הצג קטגוריית ערוצים אחרונים</string>
     <string name="settings_show_recent_channels_category_subtitle">הצג ערוצים שנצפו לאחרונה בגלישת Live TV ובמסך הבית.</string>
     <string name="settings_time_format">פורמט שעה</string>

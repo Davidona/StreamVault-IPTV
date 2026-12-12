@@ -272,14 +272,15 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     }
 
     override fun getActiveLiveSourceOptions(): Flow<List<ActiveLiveSourceOption>> =
-        combine(getAvailableM3uProviders(), getProfiles()) { providers, profiles ->
+        // Every saved provider is a live source, whatever its type: picking one also makes it the active provider.
+        combine(providerRepository.getProviders(), getProfiles()) { providers, profiles ->
             buildList {
                 providers.forEach { provider ->
                     add(
                         ActiveLiveSourceOption(
                             source = ActiveLiveSource.ProviderSource(provider.id),
                             title = provider.name,
-                            subtitle = "M3U Provider",
+                            providerType = provider.type,
                             isEnabled = true
                         )
                     )
@@ -289,7 +290,6 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                         ActiveLiveSourceOption(
                             source = ActiveLiveSource.CombinedM3uSource(profile.id),
                             title = profile.name,
-                            subtitle = "Combined M3U",
                             isEnabled = profile.enabled && profile.members.any { it.enabled }
                         )
                     )

@@ -6,10 +6,14 @@ import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
 import com.streamvault.data.local.entity.CombinedM3uProfileMemberEntity
+import com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider
+import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ProviderRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -81,5 +85,34 @@ class CombinedM3uRepositoryImplTest {
         // The exception leaves the transaction block, so Room rolls the profile insert back.
         assertThat(result is Result.Error).isTrue()
         assertThat(transactionsStarted).isEqualTo(1)
+    }
+    @Test
+    fun `live source options list every provider type, then combined profiles`() = runTest {
+        whenever(providerRepository.getProviders()).thenReturn(
+            flowOf(
+                listOf(
+                    LegacyProvider(id = 1L, name = "Xtream A", type = ProviderType.XTREAM_CODES, serverUrl = "https://a"),
+                    LegacyProvider(id = 2L, name = "Playlist B", type = ProviderType.M3U, serverUrl = "https://b"),
+                    LegacyProvider(id = 3L, name = "Portal C", type = ProviderType.STALKER_PORTAL, serverUrl = "https://c")
+                )
+            )
+        )
+        whenever(profileDao.getAll()).thenReturn(flowOf(listOf(CombinedM3uProfileEntity(id = 9L, name = "Mix"))))
+        whenever(memberDao.getForProfile(9L)).thenReturn(
+            flowOf(listOf(CombinedM3uProfileMemberWithProvider(id = 1L, profileId = 9L, providerId = 2L, priority = 0, enabled = true, providerName = "Playlist B")))
+        )
+
+        val options = repository.getActiveLiveSourceOptions().first()
+
+        assertThat(options.map { it.source }).containsExactly(
+            ActiveLiveSource.ProviderSource(1L),
+            ActiveLiveSource.ProviderSource(2L),
+            ActiveLiveSource.ProviderSource(3L),
+            ActiveLiveSource.CombinedM3uSource(9L)
+        ).inOrder()
+        assertThat(options.map { it.providerType }).containsExactly(
+            ProviderType.XTREAM_CODES, ProviderType.M3U, ProviderType.STALKER_PORTAL, null
+        ).inOrder()
+        assertThat(options.all { it.isEnabled }).isTrue()
     }
 }

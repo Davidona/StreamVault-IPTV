@@ -35,10 +35,14 @@ sealed interface ActiveLiveSource {
     ) : ActiveLiveSource
 }
 
+/**
+ * One entry of the Live TV source switcher. [providerType] is set for a single provider and null for a combined
+ * M3U profile; the UI turns it into a localized label, so the domain carries no display text beyond the user's names.
+ */
 data class ActiveLiveSourceOption(
     val source: ActiveLiveSource,
     val title: String,
-    val subtitle: String? = null,
+    val providerType: ProviderType? = null,
     val isEnabled: Boolean = true
 )
 

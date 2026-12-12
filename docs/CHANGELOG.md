@@ -27,6 +27,7 @@ All notable product changes are recorded in this document.
 - Cast buttons are now hidden on devices that cannot cast (no Google Play services or no Cast support, which includes many Android TV devices). Before, pressing Cast there only showed an error.
 
 ### Fixed
+- Fixed the Live TV source switcher (Settings > Live TV > Channel list & guide > Show Live Source Browser) listing only M3U playlists and showing "No Provider" for Xtream, Stalker and Jellyfin. It now lists every saved provider and Combined M3U profile, with its type, and picking one makes it the active provider. The list opens below the switcher at the full width of the Categories panel instead of squeezing names one letter per line, and Quick filters is hidden while it is open.
 - Fixed Back walking through every tab you had opened before reaching Home. Back from Live TV, Movies, Series or any other main screen now goes straight to Home.
 - Fixed Live TV opening on an empty Favorites list when you have no favourite channels. It now opens on All Channels.
 - Fixed the player's Resume button reading "CV" or "Curriculum" in German, Spanish, French, Hebrew and Portuguese. Thanks @DefiniteCoding (#403).

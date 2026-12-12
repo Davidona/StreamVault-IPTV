@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -25,6 +29,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.secondarySurfaceColors
@@ -56,6 +61,7 @@ fun LiveCategorySidebarHeader(
     quickFiltersFocusRequester: FocusRequester? = null,
     onQuickFilters: () -> Unit = {},
 ) {
+    var sourceListOpen by remember { mutableStateOf(false) }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -65,18 +71,22 @@ fun LiveCategorySidebarHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 8.dp, start = 4.dp, end = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = OnSurface,
-                maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
-            if (showQuickFilters) {
-                Spacer(modifier = Modifier.width(8.dp))
+            // With the source switcher on, the current source name stands in for the Categories title.
+            if (!showSourceSwitcher) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = OnSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            // Browsing sources is its own task: the open list takes the whole row, so Quick filters steps aside.
+            if (showQuickFilters && !(showSourceSwitcher && sourceListOpen)) {
                 LiveQuickFiltersButton(
                     active = quickFilterActive,
                     onClick = onQuickFilters,
@@ -84,15 +94,16 @@ fun LiveCategorySidebarHeader(
                 )
             }
             if (showSourceSwitcher) {
-                Spacer(modifier = Modifier.width(8.dp))
                 LiveSourceSwitcher(
                     currentSource = currentSource,
                     options = sourceOptions,
                     onSourceSelected = onSourceSelected,
-                    compact = true,
+                    expanded = sourceListOpen,
+                    onExpandedChange = { sourceListOpen = it },
                     noSourceLabel = noSourceLabel,
                     selectedLabel = selectedLabel,
-                    unavailableLabel = unavailableLabel
+                    unavailableLabel = unavailableLabel,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

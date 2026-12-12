@@ -194,7 +194,7 @@
     <string name="settings_show_favorites_category">Показувати категорію «Обране»</string>
     <string name="settings_show_favorites_category_subtitle">Відображати віртуальну групу «Обране» під час перегляду Прямого ефіру.</string>
     <string name="settings_show_live_source_switcher">Показувати браузер джерел Live</string>
-    <string name="settings_show_live_source_switcher_subtitle">Показувати перемикач джерел M3U над категоріями Live TV.</string>
+    <string name="settings_show_live_source_switcher_subtitle">Показувати вибір провайдера на панелі категорій Live TV для швидкого перемикання між провайдерами.</string>
     <string name="settings_show_recent_channels_category">Показати категорію нещодавніх каналів</string>
     <string name="settings_show_recent_channels_category_subtitle">Відображати нещодавно переглянуті канали при перегляді Live TV та на головному екрані.</string>
     <string name="settings_time_format">Формат часу</string>
