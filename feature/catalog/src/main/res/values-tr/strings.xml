@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Filmlere Taşı</string>
   <string name="m3u_move_to_series">Dizilere Taşı</string>
   <string name="m3u_organize_items">M3U Öğelerini Düzenle</string>
+  <string name="movie_detail_also_on">Şurada da var</string>
+  <string name="movie_detail_also_on_open">%1$s üzerindeki kopyayı aç</string>
   <string name="movie_detail_back">Kütüphaneye dön</string>
   <string name="movie_detail_cast">Oyuncular:</string>
   <string name="movie_detail_director">Yönetmen:</string>

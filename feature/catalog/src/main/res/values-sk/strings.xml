@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Presunúť do filmov</string>
   <string name="m3u_move_to_series">Presunúť do seriálov</string>
   <string name="m3u_organize_items">Usporiadať položky M3U</string>
+  <string name="movie_detail_also_on">Aj u</string>
+  <string name="movie_detail_also_on_open">Otvoriť kópiu u poskytovateľa %1$s</string>
   <string name="movie_detail_back">Späť do knižnice</string>
   <string name="movie_detail_cast">Obsadenie:</string>
   <string name="movie_detail_director">Réžia:</string>

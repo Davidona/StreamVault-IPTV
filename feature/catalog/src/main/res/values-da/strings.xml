@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Flyt til film</string>
   <string name="m3u_move_to_series">Flyt til serier</string>
   <string name="m3u_organize_items">Organisér M3U-elementer</string>
+  <string name="movie_detail_also_on">Også hos</string>
+  <string name="movie_detail_also_on_open">Åbn kopien hos %1$s</string>
   <string name="movie_detail_back">Tilbage til biblioteket</string>
   <string name="movie_detail_cast">Medvirkende:</string>
   <string name="movie_detail_director">Instruktør:</string>

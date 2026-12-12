@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">移至電影</string>
   <string name="m3u_move_to_series">移至影集</string>
   <string name="m3u_organize_items">整理 M3U 項目</string>
+  <string name="movie_detail_also_on">也可在</string>
+  <string name="movie_detail_also_on_open">開啟 %1$s 上的副本</string>
   <string name="movie_detail_back">返回媒體庫</string>
   <string name="movie_detail_cast">演員：</string>
   <string name="movie_detail_director">導演：</string>

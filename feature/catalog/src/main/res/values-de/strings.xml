@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Zu Filme verschieben</string>
   <string name="m3u_move_to_series">Zu Serien verschieben</string>
   <string name="m3u_organize_items">M3U-Elemente organisieren</string>
+  <string name="movie_detail_also_on">Auch bei</string>
+  <string name="movie_detail_also_on_open">Kopie bei %1$s öffnen</string>
   <string name="movie_detail_back">Zurück zur Mediathek</string>
   <string name="movie_detail_cast">Besetzung:</string>
   <string name="movie_detail_director">Regie:</string>

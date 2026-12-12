@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -46,11 +48,13 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.feature.catalog.R
 
 private val detailPanelShape = RoundedCornerShape(20.dp)
@@ -114,7 +118,8 @@ fun DetailActionButton(
     primary: Boolean = false,
     enabled: Boolean = true,
     icon: ImageVector? = if (primary) Icons.Default.PlayArrow else null,
-    compact: Boolean = false
+    compact: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE
 ) {
     val spacing = LocalAppSpacing.current
     TvButton(
@@ -148,8 +153,51 @@ fun DetailActionButton(
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+/**
+ * "Also on": one secondary chip per other provider of the active combined source that holds this title.
+ * Renders nothing when [copies] is empty. Chips are secondary [DetailActionButton]s (no stroke at rest,
+ * focus ring on focus), so the row adds no primary action.
+ */
+@Composable
+fun DetailAlsoOnRow(
+    copies: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
+    modifier: Modifier = Modifier,
+    edgeGutterStart: Dp = 0.dp,
+    edgeGutterEnd: Dp = 0.dp
+) {
+    if (copies.isEmpty()) return
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+    ) {
+        Text(
+            text = stringResource(R.string.movie_detail_also_on),
+            style = MaterialTheme.typography.titleMedium,
+            color = AppColors.TextPrimary
+        )
+        FocusSafeLazyRow(
+            horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+            edgeGutterStart = edgeGutterStart,
+            edgeGutterEnd = edgeGutterEnd
+        ) {
+            items(copies, key = { it.providerId }) { copy ->
+                val description = stringResource(R.string.movie_detail_also_on_open, copy.providerName)
+                DetailActionButton(
+                    label = copy.providerName,
+                    onClick = { onOpenCopy(copy) },
+                    modifier = Modifier.semantics { contentDescription = description },
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 

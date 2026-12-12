@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Mutați la Filme</string>
   <string name="m3u_move_to_series">Mutați la Seriale</string>
   <string name="m3u_organize_items">Organizați elementele M3U</string>
+  <string name="movie_detail_also_on">Disponibil și la</string>
+  <string name="movie_detail_also_on_open">Deschide copia de la %1$s</string>
   <string name="movie_detail_back">Înapoi la bibliotecă</string>
   <string name="movie_detail_cast">Distribuție:</string>
   <string name="movie_detail_director">Regizat de:</string>

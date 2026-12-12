@@ -295,6 +295,8 @@
   <string name="m3u_move_to_movies">Move to Movies</string>
   <string name="m3u_move_to_series">Move to Series</string>
   <string name="m3u_organize_items">Organize M3U Items</string>
+  <string name="movie_detail_also_on">Also on</string>
+  <string name="movie_detail_also_on_open">Open the copy on %1$s</string>
   <string name="movie_detail_back">Back to library</string>
   <string name="movie_detail_cast">Cast:</string>
   <string name="movie_detail_director">Directed By:</string>

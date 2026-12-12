@@ -72,6 +72,9 @@ abstract class RepositoryModule {
     abstract fun bindCombinedM3uRepository(impl: CombinedM3uRepositoryImpl): CombinedM3uRepository
 
     @Binds @Singleton
+    abstract fun bindVodCopyRepository(impl: VodCopyRepositoryImpl): VodCopyRepository
+
+    @Binds @Singleton
     abstract fun bindMovieRepository(impl: MovieRepositoryImpl): MovieRepository
 
     @Binds @Singleton

@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">फ़िल्मों में ले जाएँ</string>
   <string name="m3u_move_to_series">सीरीज़ में ले जाएँ</string>
   <string name="m3u_organize_items">M3U आइटम व्यवस्थित करें</string>
+  <string name="movie_detail_also_on">यह यहाँ भी उपलब्ध है</string>
+  <string name="movie_detail_also_on_open">%1$s पर मौजूद कॉपी खोलें</string>
   <string name="movie_detail_back">लाइब्रेरी पर वापस जाएँ</string>
   <string name="movie_detail_cast">कलाकार:</string>
   <string name="movie_detail_director">निर्देशक:</string>

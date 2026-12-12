@@ -13,6 +13,11 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.model.ActiveLiveSource
+import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedM3uProfileMember
+import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.model.Program
@@ -57,6 +62,7 @@ class SearchViewModelTest {
     private val categoryRepository: CategoryRepository = mock()
     private val recordingManager: RecordingManager = mock()
     private val epgRepository: EpgRepository = mock()
+    private val combinedM3uRepository: CombinedM3uRepository = mock()
 
     private lateinit var viewModel: SearchViewModel
 
@@ -64,6 +70,7 @@ class SearchViewModelTest {
     fun setup() {
         Dispatchers.setMain(StandardTestDispatcher())
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
+        whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(flowOf(null))
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
@@ -83,7 +90,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
     }
 
@@ -243,7 +251,8 @@ class SearchViewModelTest {
         categoryRepository,
         recordingManager,
         com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-        epgRepository
+        epgRepository,
+        combinedM3uRepository
     )
 
     @Test
@@ -268,7 +277,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -311,7 +321,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -362,7 +373,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -401,7 +413,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -464,7 +477,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -499,7 +513,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -557,7 +572,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -596,7 +612,8 @@ class SearchViewModelTest {
             categoryRepository,
             recordingManager,
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
-            epgRepository
+            epgRepository,
+            combinedM3uRepository
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -637,11 +654,12 @@ class SearchViewModelTest {
             recordingManager,
             favorites,
             epgRepository,
+            combinedM3uRepository
         )
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
-        viewModel.toggleFavorite(20L, ContentType.MOVIE, currentlyFavorite = false, tmdbId = 603L)
+        viewModel.toggleFavorite(5L, 20L, ContentType.MOVIE, currentlyFavorite = false, tmdbId = 603L)
         advanceUntilIdle()
 
         verify(favoriteRepository).addFavorite(5L, 20L, ContentType.MOVIE)
@@ -649,6 +667,175 @@ class SearchViewModelTest {
             TraktFavoriteIdentity(TraktFavoriteType.MOVIE, 603L) to true,
         )
         collectorJob.cancel()
+    }
+
+    // ── Combined source search ───────────────────────────────────────────────────────────────────────────
+
+    private fun combinedProfile(options: CombinedSourceOptions = CombinedSourceOptions()) = CombinedM3uProfile(
+        id = 9L,
+        name = "Combined",
+        members = listOf(
+            CombinedM3uProfileMember(profileId = 9L, providerId = 5L, priority = 0, providerName = "Alpha"),
+            CombinedM3uProfileMember(profileId = 9L, providerId = 6L, priority = 1, providerName = "Beta")
+        ),
+        options = options
+    )
+
+    /** Active provider 5 (a member) in a combined source; each provider answers with its own channel, movie and series. */
+    private fun givenCombinedSource(options: CombinedSourceOptions = CombinedSourceOptions()) {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Alpha", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(combinedM3uRepository.getActiveLiveSource())
+            .thenReturn(flowOf(ActiveLiveSource.CombinedM3uSource(9L)))
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(listOf(combinedProfile(options))))
+        for (providerId in listOf(5L, 6L)) {
+            whenever(searchContent.invoke(eq(providerId), any(), any(), any())).thenReturn(
+                flowOf(
+                    SearchContentResult(
+                        channels = listOf(Channel(id = providerId * 10, name = "News $providerId", streamUrl = "u", providerId = providerId, categoryId = 1L)),
+                        movies = listOf(Movie(id = providerId * 10 + 1, name = "News Movie $providerId", providerId = providerId)),
+                        series = listOf(Series(id = providerId * 10 + 2, name = "News Show $providerId", providerId = providerId))
+                    )
+                )
+            )
+        }
+    }
+
+    private fun kotlinx.coroutines.test.TestScope.searchFor(query: String): SearchUiState {
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange(query)
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        collectorJob.cancel()
+        return state
+    }
+
+    @Test
+    fun `combined source searches live in every member and vod in the active provider only`() = runTest {
+        givenCombinedSource()
+
+        val state = searchFor("news")
+
+        assertThat(state.channels.map { it.providerId }).containsExactly(5L, 6L).inOrder()
+        assertThat(state.movies.map { it.providerId }).containsExactly(5L)
+        assertThat(state.series.map { it.providerId }).containsExactly(5L)
+        // Provider 6 only contributes Live, provider 5 contributes everything.
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any())
+        verify(searchContent).invoke(eq(6L), eq("news"), eq(SearchContentScope.LIVE), any())
+    }
+
+    @Test
+    fun `combined source with movies included searches movies in every member`() = runTest {
+        givenCombinedSource(CombinedSourceOptions(includeMovies = true))
+
+        val state = searchFor("news")
+
+        assertThat(state.movies.map { it.providerId }).containsExactly(5L, 6L).inOrder()
+        assertThat(state.series.map { it.providerId }).containsExactly(5L)
+        assertThat(state.channels.map { it.providerId }).containsExactly(5L, 6L).inOrder()
+    }
+
+    @Test
+    fun `combined source with series included searches series in every member`() = runTest {
+        givenCombinedSource(CombinedSourceOptions(includeSeries = true))
+
+        val state = searchFor("news")
+
+        assertThat(state.series.map { it.providerId }).containsExactly(5L, 6L).inOrder()
+        assertThat(state.movies.map { it.providerId }).containsExactly(5L)
+    }
+
+    @Test
+    fun `hidden channels and categories apply to their own provider only`() = runTest {
+        givenCombinedSource()
+        // Id 10 is hidden in provider 6 and category 1 is hidden in provider 5; neither may leak across.
+        whenever(preferencesRepository.getHiddenChannelIds(eq(6L))).thenReturn(flowOf(setOf(50L)))
+        whenever(preferencesRepository.getHiddenCategoryIds(eq(5L), eq(ContentType.LIVE))).thenReturn(flowOf(setOf(1L)))
+        whenever(searchContent.invoke(eq(5L), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(
+                        Channel(id = 50L, name = "Alpha 50", streamUrl = "u", providerId = 5L, categoryId = 2L),
+                        Channel(id = 51L, name = "Alpha hidden category", streamUrl = "u", providerId = 5L, categoryId = 1L)
+                    )
+                )
+            )
+        )
+        whenever(searchContent.invoke(eq(6L), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(
+                        Channel(id = 50L, name = "Beta hidden", streamUrl = "u", providerId = 6L, categoryId = 1L),
+                        Channel(id = 52L, name = "Beta visible", streamUrl = "u", providerId = 6L, categoryId = 1L)
+                    )
+                )
+            )
+        )
+
+        val state = searchFor("news")
+
+        assertThat(state.channels.map { it.name }).containsExactly("Alpha 50", "Beta visible").inOrder()
+    }
+
+    @Test
+    fun `provider names are flagged only when a section spans providers`() = runTest {
+        givenCombinedSource()
+
+        val state = searchFor("news")
+
+        assertThat(state.providerNames).containsExactly(5L, "Alpha", 6L, "Beta")
+        assertThat(state.channelsSpanProviders).isTrue()
+        assertThat(state.moviesSpanProviders).isFalse()
+        assertThat(state.seriesSpanProviders).isFalse()
+        assertThat(state.providerLabel(6L, state.channelsSpanProviders)).isEqualTo("Beta")
+        assertThat(state.providerLabel(5L, state.moviesSpanProviders)).isNull()
+    }
+
+    @Test
+    fun `a single provider source never shows provider labels`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Alpha", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(SearchContentResult(channels = listOf(Channel(id = 1L, name = "News", streamUrl = "u", providerId = 5L))))
+        )
+
+        val state = searchFor("news")
+
+        assertThat(state.channels).hasSize(1)
+        assertThat(state.channelsSpanProviders).isFalse()
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any())
+    }
+
+    @Test
+    fun `favorite on a result from another member uses that member's provider id`() = runTest {
+        givenCombinedSource()
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+
+        viewModel.toggleFavorite(6L, 60L, ContentType.LIVE, currentlyFavorite = false)
+        advanceUntilIdle()
+
+        verify(favoriteRepository).addFavorite(6L, 60L, ContentType.LIVE)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `hiding a category and unlocking use the result's own provider`() = runTest {
+        givenCombinedSource()
+        viewModel = newViewModel()
+
+        viewModel.hideItemCategory(6L, 7L, ContentType.LIVE)
+        viewModel.unlockCategory(6L, 7L)
+        advanceUntilIdle()
+
+        verify(preferencesRepository).setCategoryHidden(6L, ContentType.LIVE, 7L, true)
+        verify(parentalControlManager).unlockCategory(6L, 7L)
     }
 
     private class RecordingTraktFavorites : TraktFavorites {

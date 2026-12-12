@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Flytta till filmer</string>
   <string name="m3u_move_to_series">Flytta till serier</string>
   <string name="m3u_organize_items">Organisera M3U-objekt</string>
+  <string name="movie_detail_also_on">Finns även hos</string>
+  <string name="movie_detail_also_on_open">Öppna kopian hos %1$s</string>
   <string name="movie_detail_back">Tillbaka till biblioteket</string>
   <string name="movie_detail_cast">Rollista:</string>
   <string name="movie_detail_director">Regisserad av:</string>

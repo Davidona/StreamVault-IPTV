@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Siirrä elokuviin</string>
   <string name="m3u_move_to_series">Siirrä sarjoihin</string>
   <string name="m3u_organize_items">Järjestä M3U-kohteet</string>
+  <string name="movie_detail_also_on">Myös palvelussa</string>
+  <string name="movie_detail_also_on_open">Avaa kopio palvelusta %1$s</string>
   <string name="movie_detail_back">Takaisin kirjastoon</string>
   <string name="movie_detail_cast">Näyttelijät:</string>
   <string name="movie_detail_director">Ohjaaja:</string>

@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">انتقال به فیلم‌ها</string>
   <string name="m3u_move_to_series">انتقال به سریال‌ها</string>
   <string name="m3u_organize_items">سازمان‌دهی موارد M3U</string>
+  <string name="movie_detail_also_on">همچنین در</string>
+  <string name="movie_detail_also_on_open">باز کردن نسخه در %1$s</string>
   <string name="movie_detail_back">بازگشت به کتابخانه</string>
   <string name="movie_detail_cast">بازیگران:</string>
   <string name="movie_detail_director">کارگردان:</string>

@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Zhvendos te Filmat</string>
   <string name="m3u_move_to_series">Zhvendos te Serialet</string>
   <string name="m3u_organize_items">Organizo elementet M3U</string>
+  <string name="movie_detail_also_on">Gjithashtu te</string>
+  <string name="movie_detail_also_on_open">Hap kopjen te %1$s</string>
   <string name="movie_detail_back">Kthehu në bibliotekë</string>
   <string name="movie_detail_cast">Aktorët:</string>
   <string name="movie_detail_director">Regjia:</string>

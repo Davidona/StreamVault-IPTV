@@ -61,6 +61,7 @@ import com.streamvault.feature.catalog.presentation.components.DetailActionButto
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailInfoPanel
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
@@ -97,6 +98,7 @@ import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodMovieVariant
 import com.streamvault.domain.trakt.TraktCustomListItem
 import com.streamvault.domain.trakt.TraktCustomListItemIdentity
@@ -169,6 +171,7 @@ fun MovieDetailScreen(
                 externalRatings = uiState.externalRatings,
                 isLoadingExternalRatings = uiState.isLoadingExternalRatings,
                 relatedContent = uiState.relatedContent,
+                alsoOn = uiState.alsoOn,
                 traktWatchlistConnected = uiState.traktWatchlistConnected,
                 traktWatchlistLoaded = uiState.traktWatchlistLoaded,
                 traktWatchlisted = uiState.traktWatchlisted,
@@ -191,6 +194,10 @@ fun MovieDetailScreen(
                 onToggleFavorite = viewModel::toggleFavorite,
                 onSelectVariant = viewModel::selectMovieVariant,
                 onRelatedClick = onOpenRelatedMovie,
+                // A copy opens like any other movie: its detail page resolves the provider from the row id.
+                onOpenCopy = { copy ->
+                    onOpenRelatedMovie(Movie(id = copy.contentId, name = movie.name, providerId = copy.providerId))
+                },
                 onBack = onBack,
                 viewModel = viewModel
             )
@@ -219,6 +226,7 @@ private fun MovieDetailContent(
     externalRatings: ExternalRatings,
     isLoadingExternalRatings: Boolean,
     relatedContent: List<Movie>,
+    alsoOn: List<VodCopy>,
     traktWatchlistConnected: Boolean,
     traktWatchlistLoaded: Boolean,
     traktWatchlisted: Boolean,
@@ -234,6 +242,7 @@ private fun MovieDetailContent(
     onToggleFavorite: () -> Unit,
     onSelectVariant: (Long) -> Unit,
     onRelatedClick: (Movie) -> Unit,
+    onOpenCopy: (VodCopy) -> Unit,
     onBack: () -> Unit,
     viewModel: MovieDetailViewModel
 ) {
@@ -336,6 +345,8 @@ private fun MovieDetailContent(
                                     onCast = onCast,
                                     onToggleFavorite = onToggleFavorite,
                                     onSelectVariant = onSelectVariant,
+                                    alsoOn = alsoOn,
+                                    onOpenCopy = onOpenCopy,
                                     playButtonModifier = playButtonModifier,
                                     onPlayTrailer = {
                                         resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
@@ -370,6 +381,8 @@ private fun MovieDetailContent(
                                     onCast = onCast,
                                     onToggleFavorite = onToggleFavorite,
                                     onSelectVariant = onSelectVariant,
+                                    alsoOn = alsoOn,
+                                    onOpenCopy = onOpenCopy,
                                     playButtonModifier = playButtonModifier,
                                     onPlayTrailer = {
                                         resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
@@ -538,6 +551,8 @@ private fun MovieDetailHeroText(
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
     onSelectVariant: (Long) -> Unit,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     onPlayTrailer: () -> Unit,
     modifier: Modifier = Modifier,
     playButtonModifier: Modifier = Modifier,
@@ -590,6 +605,13 @@ private fun MovieDetailHeroText(
             variants = movie.variants,
             selectedVariantId = movie.selectedVariantId ?: movie.id,
             onSelectVariant = onSelectVariant,
+            edgeGutterStart = edgeGutterStart,
+            edgeGutterEnd = edgeGutterEnd
+        )
+
+        DetailAlsoOnRow(
+            copies = alsoOn,
+            onOpenCopy = onOpenCopy,
             edgeGutterStart = edgeGutterStart,
             edgeGutterEnd = edgeGutterEnd
         )

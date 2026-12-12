@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Премести у филмове</string>
   <string name="m3u_move_to_series">Премести у серије</string>
   <string name="m3u_organize_items">Уреди M3U ставке</string>
+  <string name="movie_detail_also_on">Такође код</string>
+  <string name="movie_detail_also_on_open">Отвори копију код %1$s</string>
   <string name="movie_detail_back">Назад на библиотеку</string>
   <string name="movie_detail_cast">Улоге:</string>
   <string name="movie_detail_director">Режија:</string>

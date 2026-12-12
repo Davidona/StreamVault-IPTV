@@ -118,6 +118,8 @@ import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
 import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.VodCopy
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import kotlinx.coroutines.launch
 
 @Composable
@@ -126,6 +128,7 @@ fun SeriesDetailScreen(
     onResumeClick: ((Episode) -> Unit)? = null,
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSeriesCopy: (Series) -> Unit = {},
     platformHost: CatalogPlatformHost? = null,
     viewModel: SeriesDetailViewModel = hiltViewModel()
 ) {
@@ -177,6 +180,11 @@ fun SeriesDetailScreen(
 
     SeriesDetailContent(
         series = series,
+        alsoOn = uiState.alsoOn,
+        // A copy opens like any other series: its detail page resolves the provider from the row id.
+        onOpenCopy = { copy ->
+            onOpenSeriesCopy(Series(id = copy.contentId, name = series.name, providerId = copy.providerId))
+        },
         selectedSeason = uiState.selectedSeason,
         resumeEpisode = uiState.resumeEpisode,
         unwatchedEpisodeCount = uiState.unwatchedEpisodeCount,
@@ -259,6 +267,8 @@ private fun SeriesDetailsUnavailableContent(
 @Composable
 private fun SeriesDetailContent(
     series: Series,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     selectedSeason: Season?,
     resumeEpisode: Episode?,
     unwatchedEpisodeCount: Int,
@@ -517,6 +527,12 @@ private fun SeriesDetailContent(
                                         edgeGutterStart = screenGutter,
                                         edgeGutterEnd = screenGutter
                                     )
+                                    DetailAlsoOnRow(
+                                        copies = alsoOn,
+                                        onOpenCopy = onOpenCopy,
+                                        edgeGutterStart = screenGutter,
+                                        edgeGutterEnd = screenGutter
+                                    )
                                     Text(
                                         text = series.plot ?: stringResource(R.string.series_plot_fallback),
                                         style = MaterialTheme.typography.bodyLarge,
@@ -606,6 +622,11 @@ private fun SeriesDetailContent(
                                         onSelectVariant = onSelectVariant,
                                         activeVariantFocus = selectedVersionFocus,
                                         listState = versionsState,
+                                        edgeGutterEnd = screenGutter
+                                    )
+                                    DetailAlsoOnRow(
+                                        copies = alsoOn,
+                                        onOpenCopy = onOpenCopy,
                                         edgeGutterEnd = screenGutter
                                     )
                                     Text(

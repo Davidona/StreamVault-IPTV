@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">영화로 이동</string>
   <string name="m3u_move_to_series">시리즈로 이동</string>
   <string name="m3u_organize_items">M3U 항목 정리</string>
+  <string name="movie_detail_also_on">다른 공급자</string>
+  <string name="movie_detail_also_on_open">%1$s의 사본 열기</string>
   <string name="movie_detail_back">라이브러리로 돌아가기</string>
   <string name="movie_detail_cast">출연:</string>
   <string name="movie_detail_director">감독:</string>

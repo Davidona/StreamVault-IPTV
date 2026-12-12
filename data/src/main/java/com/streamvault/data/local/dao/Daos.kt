@@ -1213,6 +1213,8 @@ interface MovieDao : UserContentBindingQueries {
     suspend fun getByTmdbIdsSync(ids: List<Long>): List<MovieEntity>
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND tmdb_id IN (:ids)")
     suspend fun getByProviderTmdbIdsSync(providerId: Long, ids: List<Long>): List<MovieEntity>
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND sort_name = :sortName LIMIT 20")
+    suspend fun getByProviderSortNameSync(providerId: Long, sortName: String): List<MovieEntity>
     @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY added_at DESC, name ASC, id ASC")
     fun getByProvider(providerId: Long): Flow<List<MovieBrowseEntity>>
 
@@ -2215,6 +2217,8 @@ interface SeriesDao : UserContentBindingQueries {
     suspend fun getByTmdbIdsSync(ids: List<Long>): List<SeriesEntity>
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND tmdb_id IN (:ids)")
     suspend fun getByProviderTmdbIdsSync(providerId: Long, ids: List<Long>): List<SeriesEntity>
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND sort_name = :sortName LIMIT 20")
+    suspend fun getByProviderSortNameSync(providerId: Long, sortName: String): List<SeriesEntity>
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY last_modified DESC, name ASC, id ASC")
     fun getByProvider(providerId: Long): Flow<List<SeriesBrowseEntity>>
 

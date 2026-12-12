@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Премести във Филми</string>
   <string name="m3u_move_to_series">Премести в Сериали</string>
   <string name="m3u_organize_items">Организирай M3U елементи</string>
+  <string name="movie_detail_also_on">Също в</string>
+  <string name="movie_detail_also_on_open">Отваряне на копието в %1$s</string>
   <string name="movie_detail_back">Назад към библиотеката</string>
   <string name="movie_detail_cast">В ролите:</string>
   <string name="movie_detail_director">Режисьор:</string>

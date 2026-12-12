@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">העבר לסרטים</string>
   <string name="m3u_move_to_series">העבר לסדרות</string>
   <string name="m3u_organize_items">ארגן פריטי M3U</string>
+  <string name="movie_detail_also_on">זמין גם אצל</string>
+  <string name="movie_detail_also_on_open">פתיחת העותק ב-%1$s</string>
   <string name="movie_detail_back">חזרה לספרייה</string>
   <string name="movie_detail_cast">שחקנים:</string>
   <string name="movie_detail_director">בימוי:</string>
