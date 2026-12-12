@@ -194,7 +194,7 @@
     <string name="settings_show_favorites_category">Categorie Favorieten tonen</string>
     <string name="settings_show_favorites_category_subtitle">Toon de virtuele groep Favorieten in het Live TV-browsen.</string>
     <string name="settings_show_live_source_switcher">Live-bronbrowser tonen</string>
-    <string name="settings_show_live_source_switcher_subtitle">Toon de bronwisselaar in het Live-tv-overzicht.</string>
+    <string name="settings_show_live_source_switcher_subtitle">Toon een providerkiezer in het Live TV-categoriepaneel om snel van provider te wisselen.</string>
     <string name="settings_show_recent_channels_category">Categorie Recente Zenders weergeven</string>
     <string name="settings_show_recent_channels_category_subtitle">Toon recent bekeken zenders in Live TV en op het startscherm.</string>
     <string name="settings_time_format">Tijdformaat</string>

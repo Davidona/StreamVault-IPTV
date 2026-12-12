@@ -6,6 +6,7 @@ import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
 import com.streamvault.data.local.entity.CombinedM3uProfileMemberEntity
+import com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedSourceException
 import com.streamvault.domain.model.CombinedSourceFailure
@@ -164,25 +165,6 @@ class CombinedM3uRepositoryImplTest {
     }
 
     @Test
-    fun `getActiveLiveSourceOptions sets provider type and leaves subtitles empty`() = runTest {
-        whenever(providerRepository.getProviders()).thenReturn(
-            flowOf(listOf(provider(1L, ProviderType.XTREAM_CODES), provider(4L, ProviderType.JELLYFIN)))
-        )
-        whenever(profileDao.getAll()).thenReturn(flowOf(listOf(CombinedM3uProfileEntity(id = 5L, name = "Mix"))))
-        whenever(memberDao.getForProfile(5L)).thenReturn(flowOf(emptyList()))
-
-        val options = repository.getActiveLiveSourceOptions().first()
-
-        assertThat(options).hasSize(2)
-        val providerOption = options.first { it.source is ActiveLiveSource.ProviderSource }
-        assertThat(providerOption.providerType).isEqualTo(ProviderType.XTREAM_CODES)
-        assertThat(providerOption.subtitle).isNull()
-        val profileOption = options.first { it.source is ActiveLiveSource.CombinedM3uSource }
-        assertThat(profileOption.providerType).isNull()
-        assertThat(profileOption.subtitle).isNull()
-    }
-
-    @Test
     fun `createProfile stores options and defaults to not merging live categories`() = runTest {
         whenever(providerRepository.getProvider(1L)).thenReturn(provider(1L, ProviderType.M3U))
         whenever(profileDao.insert(any())).thenReturn(5L)
@@ -220,5 +202,35 @@ class CombinedM3uRepositoryImplTest {
         val result = repository.updateProfileOptions(9L, CombinedSourceOptions())
 
         assertThat(failureOf(result)).isEqualTo(CombinedSourceFailure.PROFILE_NOT_FOUND)
+    }
+
+    @Test
+    fun `live source options list every provider type, then combined profiles`() = runTest {
+        whenever(providerRepository.getProviders()).thenReturn(
+            flowOf(
+                listOf(
+                    LegacyProvider(id = 1L, name = "Xtream A", type = ProviderType.XTREAM_CODES, serverUrl = "https://a"),
+                    LegacyProvider(id = 2L, name = "Playlist B", type = ProviderType.M3U, serverUrl = "https://b"),
+                    LegacyProvider(id = 3L, name = "Portal C", type = ProviderType.STALKER_PORTAL, serverUrl = "https://c")
+                )
+            )
+        )
+        whenever(profileDao.getAll()).thenReturn(flowOf(listOf(CombinedM3uProfileEntity(id = 9L, name = "Mix"))))
+        whenever(memberDao.getForProfile(9L)).thenReturn(
+            flowOf(listOf(CombinedM3uProfileMemberWithProvider(id = 1L, profileId = 9L, providerId = 2L, priority = 0, enabled = true, providerName = "Playlist B")))
+        )
+
+        val options = repository.getActiveLiveSourceOptions().first()
+
+        assertThat(options.map { it.source }).containsExactly(
+            ActiveLiveSource.ProviderSource(1L),
+            ActiveLiveSource.ProviderSource(2L),
+            ActiveLiveSource.ProviderSource(3L),
+            ActiveLiveSource.CombinedM3uSource(9L)
+        ).inOrder()
+        assertThat(options.map { it.providerType }).containsExactly(
+            ProviderType.XTREAM_CODES, ProviderType.M3U, ProviderType.STALKER_PORTAL, null
+        ).inOrder()
+        assertThat(options.all { it.isEnabled }).isTrue()
     }
 }

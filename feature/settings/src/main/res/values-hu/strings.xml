@@ -194,7 +194,7 @@
     <string name="settings_show_favorites_category">Kedvencek kategória megjelenítése</string>
     <string name="settings_show_favorites_category_subtitle">A virtuális Kedvencek csoport megjelenítése az élő TV böngészésben.</string>
     <string name="settings_show_live_source_switcher">Élő forrás böngésző megjelenítése</string>
-    <string name="settings_show_live_source_switcher_subtitle">A forrásváltó megjelenítése az Élő TV böngészése közben.</string>
+    <string name="settings_show_live_source_switcher_subtitle">Szolgáltatóválasztó megjelenítése az Élő TV kategóriapaneljén a szolgáltatók gyors váltásához.</string>
     <string name="settings_show_recent_channels_category">Legutóbbi csatornák kategória megjelenítése</string>
     <string name="settings_show_recent_channels_category_subtitle">A nemrég nézett csatornák megjelenítése az élő TV böngészőben és a főképernyőn.</string>
     <string name="settings_time_format">Időformátum</string>

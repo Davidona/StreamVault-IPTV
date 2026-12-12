@@ -194,7 +194,7 @@
     <string name="settings_show_favorites_category">Mostra categoria Preferiti</string>
     <string name="settings_show_favorites_category_subtitle">Mostra il gruppo virtuale Preferiti nella navigazione della TV in diretta.</string>
     <string name="settings_show_live_source_switcher">Mostra browser sorgente live</string>
-    <string name="settings_show_live_source_switcher_subtitle">Mostra il selettore di sorgente nella navigazione di Live TV.</string>
+    <string name="settings_show_live_source_switcher_subtitle">Mostra un selettore del provider nel pannello delle categorie TV in diretta per cambiare provider rapidamente.</string>
     <string name="settings_show_recent_channels_category">Mostra categoria Canali recenti</string>
     <string name="settings_show_recent_channels_category_subtitle">Mostra i canali visualizzati di recente nella navigazione TV live e nella schermata Home.</string>
     <string name="settings_time_format">Formato ora</string>

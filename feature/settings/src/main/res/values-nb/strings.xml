@@ -194,7 +194,7 @@
     <string name="settings_show_favorites_category">Vis Favoritter-kategorien</string>
     <string name="settings_show_favorites_category_subtitle">Vis den virtuelle Favoritter-gruppen i Live TV-navigasjonen.</string>
     <string name="settings_show_live_source_switcher">Vis nettleser for direktesendingskilder</string>
-    <string name="settings_show_live_source_switcher_subtitle">Vis kildebytteren i direktesendt TV.</string>
+    <string name="settings_show_live_source_switcher_subtitle">Vis en leverandørvelger i Live TV-kategoripanelet for å bytte leverandør raskt.</string>
     <string name="settings_show_recent_channels_category">Vis Nylige kanaler-kategorien</string>
     <string name="settings_show_recent_channels_category_subtitle">Vis nylig sette kanaler i Live TV og på startskjermen.</string>
     <string name="settings_time_format">Tidsformat</string>
