@@ -83,6 +83,7 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.vod.TraktListMedia
 import com.streamvault.feature.catalog.presentation.components.HeroTrailingGap
 import com.streamvault.feature.catalog.presentation.components.RowHeaderTopPadding
 import com.streamvault.feature.catalog.presentation.components.RowEndCard
@@ -226,6 +227,9 @@ fun DashboardScreen(
     }
 
     val orderedSections = rememberDashboardSections(uiState)
+    val traktListShelves = remember(uiState.traktListShelves, uiState.homeDashboardShelves) {
+        resolveVisibleTraktListShelves(uiState)
+    }
     // The update notice owns the screen's one primary button, so the hero steps aside while it shows.
     val heroTarget = remember(
         uiState.continueWatching,
@@ -617,6 +621,35 @@ fun DashboardScreen(
                     }
                 }
             }
+                items(
+                    items = traktListShelves,
+                    key = { it.key },
+                    contentType = { "trakt_list_shelf" }
+                ) { shelf ->
+                    when (shelf.media) {
+                        TraktListMedia.MOVIE -> CategoryRow(
+                            title = shelf.title,
+                            items = shelf.movies,
+                            keySelector = { it.id },
+                            onSeeAll = { onDestinationRequested(AppDestination.Movies) }
+                        ) { movie ->
+                            MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                        }
+
+                        TraktListMedia.SERIES -> CategoryRow(
+                            title = shelf.title,
+                            items = shelf.series,
+                            keySelector = { it.id },
+                            onSeeAll = { onDestinationRequested(AppDestination.Series) }
+                        ) { series ->
+                            SeriesCard(
+                                series = series,
+                                subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
+                                onClick = { onSeriesClick(series) }
+                            )
+                        }
+                    }
+                }
             }
         }
 

@@ -71,6 +71,18 @@ object VodBrowseDefaults {
     val TRAKT_TRENDING_SERIES = TraktDiscoveryCategory(TraktDiscoveryMedia.SHOW, TraktDiscoveryKind.TRENDING)
     val TRAKT_POPULAR_SERIES = TraktDiscoveryCategory(TraktDiscoveryMedia.SHOW, TraktDiscoveryKind.POPULAR)
     val FULL_LIBRARY_CATEGORY = VodCategoryKey("${VodCategoryKey.RESERVED_PREFIX}full_library")
+    private const val TRAKT_LIST_PREFIX = "${VodCategoryKey.RESERVED_PREFIX}trakt_list:"
+
+    /** Dynamic key for one of the connected account's Trakt custom lists. */
+    fun traktListCategory(listId: Long): VodCategoryKey = VodCategoryKey("$TRAKT_LIST_PREFIX$listId")
+
+    /** List id of a [traktListCategory] key, null for every other key or a malformed id. */
+    fun traktListId(key: VodCategoryKey?): Long? = key?.value
+        ?.takeIf { it.startsWith(TRAKT_LIST_PREFIX) }
+        ?.removePrefix(TRAKT_LIST_PREFIX)
+        ?.toLongOrNull()
+        ?.takeIf { it > 0L }
+
     const val PREVIEW_ROW_LIMIT = 18
     const val SELECTED_CATEGORY_PAGE_SIZE = 60
 

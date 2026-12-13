@@ -35,6 +35,10 @@ import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.trakt.TraktAccount
 import com.streamvault.domain.trakt.TraktAccountState
+import com.streamvault.domain.trakt.TraktCustomListItemsRefreshResult
+import com.streamvault.domain.trakt.TraktCustomLists
+import com.streamvault.domain.trakt.TraktCustomListsFailure
+import com.streamvault.domain.trakt.TraktCustomListsState
 import com.streamvault.domain.trakt.TraktWatchlist
 import com.streamvault.domain.trakt.TraktWatchlistRefreshResult
 import com.streamvault.domain.trakt.TraktWatchlistState
@@ -67,6 +71,12 @@ import com.streamvault.feature.catalog.presentation.vod.setVodFavorite
 import com.streamvault.feature.catalog.presentation.vod.updateVodGroupMembership
 import com.streamvault.feature.catalog.presentation.vod.VodBrowseDefaults
 import com.streamvault.feature.catalog.presentation.vod.VodCategoryKey
+import com.streamvault.feature.catalog.presentation.vod.TraktListCategory
+import com.streamvault.feature.catalog.presentation.vod.TraktListMedia
+import com.streamvault.feature.catalog.presentation.vod.traktCustomListsBelongToAccount
+import com.streamvault.feature.catalog.presentation.vod.traktListCategories
+import com.streamvault.feature.catalog.presentation.vod.traktListTmdbIds
+import com.streamvault.feature.catalog.presentation.dashboard.orderedDiscoveryItems
 import com.streamvault.feature.catalog.presentation.vod.vodCategoryForKey
 import com.streamvault.feature.catalog.presentation.vod.vodCategoryLabel
 import com.streamvault.feature.catalog.presentation.vod.orderedTraktDiscoveryItems
@@ -128,6 +138,7 @@ class SeriesViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
     private val traktAccount: TraktAccount,
     private val traktWatchlist: TraktWatchlist,
+    private val traktCustomLists: TraktCustomLists,
     private val traktDiscovery: TraktDiscovery,
 ) : ViewModel() {
     private companion object {
@@ -232,6 +243,39 @@ class SeriesViewModel @Inject constructor(
                     _uiState.update { it.copy(traktWatchlistConnected = username != null) }
                     if (username != null) traktWatchlist.refresh()
                 }
+        }
+
+        viewModelScope.launch {
+            traktAccount.state
+                .map { state -> state.username.takeIf { state.connected } }
+                .distinctUntilChanged()
+                .collectLatest { username ->
+                    if (username != null) traktCustomLists.refreshLists()
+                }
+        }
+
+        viewModelScope.launch {
+            combine(traktAccount.state, traktCustomLists.state) { account, lists ->
+                traktListCategories(account, lists, TraktListMedia.SERIES) to
+                    (!account.connected || lists.listsLoaded)
+            }.distinctUntilChanged().collect { (categories, authoritative) ->
+                _uiState.update { state ->
+                    val selectedListId = VodBrowseDefaults.traktListId(state.selectedCategory)
+                    // A selected list that disappeared (deleted, account disconnected or switched) falls back to the shelves.
+                    val dropSelected = authoritative && selectedListId != null &&
+                        categories.none { it.id == selectedListId }
+                    state.copy(
+                        traktListCategories = categories,
+                        selectedCategory = if (dropSelected) null else state.selectedCategory,
+                        selectedCategoryItems = if (dropSelected) emptyList() else state.selectedCategoryItems,
+                        selectedCategoryLoadedCount = if (dropSelected) 0 else state.selectedCategoryLoadedCount,
+                        selectedCategoryTotalCount = if (dropSelected) 0 else state.selectedCategoryTotalCount,
+                        canLoadMoreSelectedCategory = if (dropSelected) false else state.canLoadMoreSelectedCategory,
+                        isLoadingSelectedCategory = if (dropSelected) false else state.isLoadingSelectedCategory,
+                        isLoadingMoreSelectedCategory = if (dropSelected) false else state.isLoadingMoreSelectedCategory
+                    )
+                }
+            }
         }
 
         viewModelScope.launch {
@@ -449,6 +493,7 @@ class SeriesViewModel @Inject constructor(
                         }
                         preserveSelectedCategory ||
                             selected == _uiState.value.fullLibraryCategoryKey ||
+                            VodBrowseDefaults.traktListId(selected) != null ||
                             selected in snapshot.categoryKeys ||
                             selected in providerCategoryKeys ||
                             selected in customCategoryKeys
@@ -558,6 +603,8 @@ class SeriesViewModel @Inject constructor(
                         )
                     }.combine(traktDiscovery.state) { dependencies, discoveryState ->
                         dependencies.copy(traktDiscoveryState = discoveryState)
+                    }.combine(traktCustomLists.state) { dependencies, listsState ->
+                        dependencies.copy(traktListsState = listsState)
                     }.combine(
                         combine(
                             _uiState.map { it.selectedCategory }.distinctUntilChanged(),
@@ -594,6 +641,11 @@ class SeriesViewModel @Inject constructor(
                             hiddenCategoryIds = dependencies.hiddenCategoryIds,
                             traktAccountState = dependencies.traktAccountState,
                             traktWatchlistState = dependencies.traktWatchlistState,
+                            traktListsState = if (VodBrowseDefaults.traktListId(selection.selectedCategory) != null) {
+                                dependencies.traktListsState
+                            } else {
+                                TraktCustomListsState()
+                            },
                             traktDiscoveryState = dependencies.traktDiscoveryState
                         )
                     }
@@ -808,6 +860,26 @@ class SeriesViewModel @Inject constructor(
                                 }
                             )
                         }
+                    }
+                }
+            }
+            return
+        }
+        val traktListId = VodBrowseDefaults.traktListId(categoryKey)
+        if (traktListId != null) {
+            viewModelScope.launch {
+                val result = traktCustomLists.refreshItems(traktListId)
+                if (result is TraktCustomListItemsRefreshResult.Failure) {
+                    _uiState.update {
+                        it.copy(
+                            userMessage = appContext.getString(
+                                if (result.reason == TraktCustomListsFailure.DISCONNECTED) {
+                                    R.string.trakt_watchlist_connect
+                                } else {
+                                    R.string.trakt_custom_lists_failed
+                                }
+                            )
+                        )
                     }
                 }
             }
@@ -1500,7 +1572,10 @@ class SeriesViewModel @Inject constructor(
             .map { it.contentId }
             .toSet()
 
-        val (selectedItems, totalCount, hasMoreRemote) = when (request.selectedCategory) {
+        val traktListId = VodBrowseDefaults.traktListId(request.selectedCategory)
+        val (selectedItems, totalCount, hasMoreRemote) = if (traktListId != null) {
+            loadTraktListSeries(request, traktListId, effectiveQuery)
+        } else when (request.selectedCategory) {
             VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY -> {
                 val account = request.traktAccountState
                 val watchlist = request.traktWatchlistState
@@ -1674,10 +1749,43 @@ class SeriesViewModel @Inject constructor(
             canLoadMore = totalCount > enrichedItems.size || hasMoreRemote,
             isLoading = request.selectedCategory == VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY &&
                 request.traktWatchlistState.isRefreshing ||
+                (traktListId != null && traktListId in request.traktListsState.loadingItems) ||
                 VodBrowseDefaults.traktDiscoveryCategory(request.selectedCategory)?.let {
                     it in request.traktDiscoveryState.refreshing
                 } == true
         )
+    }
+
+    private suspend fun loadTraktListSeries(
+        request: SelectedSeriesCategoryRequest,
+        listId: Long,
+        effectiveQuery: String
+    ): Triple<List<Series>, Int, Boolean> {
+        val lists = request.traktListsState
+        if (!traktCustomListsBelongToAccount(request.traktAccountState, lists) ||
+            lists.list(listId) == null || !lists.itemsLoaded(listId)
+        ) {
+            return Triple(emptyList(), 0, false)
+        }
+        val tmdbIds = traktListTmdbIds(lists.itemsByList[listId].orEmpty(), TraktListMedia.SERIES)
+        if (tmdbIds.isEmpty()) return Triple(emptyList(), 0, false)
+        val catalogItems = seriesRepository.getSeriesByTmdbIds(request.providerId, tmdbIds)
+            .filterNot { series -> series.categoryId in request.hiddenCategoryIds }
+        val listSeries = orderedDiscoveryItems(
+            tmdbIds = tmdbIds,
+            catalogItems = catalogItems,
+            tmdbIdOf = Series::tmdbId,
+            idOf = Series::id,
+            limit = Int.MAX_VALUE
+        )
+        val filteredItems = applyLocalBrowseToSeries(
+            listSeries,
+            request.history,
+            request.filterType,
+            request.sortBy,
+            effectiveQuery
+        )
+        return Triple(filteredItems.take(request.loadLimit), filteredItems.size, false)
     }
 
     private fun validateGroupName(name: String, currentGroupId: Long? = null): String? {
@@ -1830,6 +1938,7 @@ private data class SeriesCategorySelectionDependencies(
     val hiddenCategoryIds: Set<Long>,
     val traktAccountState: TraktAccountState = TraktAccountState(),
     val traktWatchlistState: TraktWatchlistState = TraktWatchlistState(),
+    val traktListsState: TraktCustomListsState = TraktCustomListsState(),
     val traktDiscoveryState: TraktDiscoveryState = TraktDiscoveryState()
 )
 
@@ -1848,6 +1957,7 @@ private data class SelectedSeriesCategoryRequest(
     val hiddenCategoryIds: Set<Long>,
     val traktAccountState: TraktAccountState,
     val traktWatchlistState: TraktWatchlistState,
+    val traktListsState: TraktCustomListsState,
     val traktDiscoveryState: TraktDiscoveryState
 )
 
@@ -1877,6 +1987,8 @@ data class SeriesUiState(
     val libraryCount: Int = 0,
     val traktWatchlistConnected: Boolean = false,
     val traktWatchlistCount: Int = 0,
+    /** The connected account's custom lists, offered next to the watchlist; empty when disconnected. */
+    val traktListCategories: List<TraktListCategory> = emptyList(),
     val traktTrendingCount: Int = 0,
     val traktPopularCount: Int = 0,
     val traktTrendingFailed: Boolean = false,
@@ -1931,6 +2043,7 @@ data class SeriesUiState(
 ) {
     /** Name shown for [key]; null for reserved keys, which the UI localizes. */
     fun categoryLabel(key: VodCategoryKey): String? =
-        vodCategoryLabel(key, categoryLabels, providerCategories, categories)
+        VodBrowseDefaults.traktListId(key)?.let { id -> traktListCategories.firstOrNull { it.id == id }?.name }
+            ?: vodCategoryLabel(key, categoryLabels, providerCategories, categories)
 }
 

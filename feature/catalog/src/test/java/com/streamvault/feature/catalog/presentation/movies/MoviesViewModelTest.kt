@@ -8,6 +8,7 @@ import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.FavoriteRepository
@@ -16,13 +17,18 @@ import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.trakt.TraktAccount
 import com.streamvault.domain.trakt.TraktAccountState
+import com.streamvault.domain.trakt.TraktCustomList
+import com.streamvault.domain.trakt.TraktCustomListItemType
 import com.streamvault.domain.trakt.TraktDiscovery
 import com.streamvault.domain.trakt.TraktDiscoveryState
 import com.streamvault.domain.usecase.GetContinueWatching
 import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.CatalogMainDispatcherRule
+import com.streamvault.feature.catalog.presentation.FakeTraktCustomLists
 import com.streamvault.feature.catalog.presentation.NoopTraktFavorites
+import com.streamvault.feature.catalog.presentation.customListItem
+import com.streamvault.feature.catalog.presentation.vod.VodBrowseDefaults
 import com.streamvault.feature.catalog.presentation.NoopTraktWatchlist
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -89,9 +95,12 @@ class MoviesViewModelTest {
         whenever(repository.getLibraryCount(any())).thenReturn(flowOf(10))
     }
 
-    private fun createViewModel(): MoviesViewModel {
+    private fun createViewModel(
+        accountState: MutableStateFlow<TraktAccountState> = MutableStateFlow(TraktAccountState()),
+        customLists: com.streamvault.domain.trakt.TraktCustomLists = FakeTraktCustomLists(),
+    ): MoviesViewModel {
         val account: TraktAccount = mock()
-        whenever(account.state).thenReturn(MutableStateFlow(TraktAccountState()))
+        whenever(account.state).thenReturn(accountState)
         val discovery: TraktDiscovery = mock()
         whenever(discovery.state).thenReturn(MutableStateFlow(TraktDiscoveryState()))
         return MoviesViewModel(
@@ -110,6 +119,7 @@ class MoviesViewModelTest {
             traktFavorites = NoopTraktFavorites(),
             traktAccount = account,
             traktWatchlist = NoopTraktWatchlist(),
+            traktCustomLists = customLists,
             traktDiscovery = discovery,
         )
     }
@@ -203,6 +213,127 @@ class MoviesViewModelTest {
         try {
             runCurrent()
             assertThat(viewModel.uiState.value.errorMessage).isNull()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    private val dana = TraktAccountState(connected = true, username = "dana")
+    private val traktLists = listOf(
+        TraktCustomList(id = 11L, name = "Weekend picks"),
+        TraktCustomList(id = 12L, name = "Classics"),
+    )
+
+    @Test
+    fun `custom lists become categories for the connected account and vanish on disconnect`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        val account = MutableStateFlow(TraktAccountState())
+        val lists = FakeTraktCustomLists(username = "dana", served = traktLists)
+
+        val viewModel = createViewModel(account, lists)
+        try {
+            runCurrent()
+            assertThat(viewModel.uiState.value.traktListCategories).isEmpty()
+            assertThat(lists.refreshedLists).isEmpty()
+
+            account.value = dana
+            runCurrent()
+            assertThat(lists.refreshedLists).hasSize(1)
+            assertThat(viewModel.uiState.value.traktListCategories.map { it.name })
+                .containsExactly("Weekend picks", "Classics").inOrder()
+            assertThat(viewModel.uiState.value.categoryLabel(VodBrowseDefaults.traktListCategory(12L))).isEqualTo("Classics")
+
+            account.value = TraktAccountState()
+            runCurrent()
+            assertThat(viewModel.uiState.value.traktListCategories).isEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `selecting a list refreshes its items and shows matched titles in Trakt order without hidden categories`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(setOf(99L)))
+        whenever(repository.getMoviesByTmdbIds(any(), any())).thenReturn(
+            listOf(
+                Movie(id = 501L, name = "A", tmdbId = 1L, categoryId = 5L),
+                Movie(id = 502L, name = "B", tmdbId = 2L, categoryId = 5L),
+                Movie(id = 503L, name = "Hidden", tmdbId = 3L, categoryId = 99L),
+                Movie(id = 504L, name = "D", tmdbId = 4L, categoryId = 5L),
+            )
+        )
+        val account = MutableStateFlow(dana)
+        val lists = FakeTraktCustomLists(
+            username = "dana", served = traktLists,
+            servedItems = mapOf(11L to listOf(
+                customListItem(TraktCustomListItemType.MOVIE, 4L),
+                customListItem(TraktCustomListItemType.SHOW, 2L),
+                customListItem(TraktCustomListItemType.MOVIE, 3L),
+                customListItem(TraktCustomListItemType.MOVIE, 1L),
+                customListItem(TraktCustomListItemType.MOVIE, 777L),
+            )),
+        )
+
+        val viewModel = createViewModel(account, lists)
+        try {
+            runCurrent()
+            viewModel.selectCategory(VodBrowseDefaults.traktListCategory(11L))
+            runCurrent()
+
+            assertThat(lists.refreshedItems).containsExactly(11L)
+            assertThat(viewModel.uiState.value.selectedCategoryItems.map { it.id }).containsExactly(504L, 501L).inOrder()
+            assertThat(viewModel.uiState.value.selectedCategoryTotalCount).isEqualTo(2)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a selected list that disappears falls back to the shelves`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        val account = MutableStateFlow(dana)
+        val lists = FakeTraktCustomLists(username = "dana", served = traktLists, servedItems = mapOf(11L to emptyList()))
+
+        val viewModel = createViewModel(account, lists)
+        try {
+            runCurrent()
+            viewModel.selectCategory(VodBrowseDefaults.traktListCategory(11L))
+            runCurrent()
+            assertThat(viewModel.uiState.value.selectedCategory).isEqualTo(VodBrowseDefaults.traktListCategory(11L))
+
+            lists.mutableState.value = lists.mutableState.value.copy(lists = traktLists.filter { it.id != 11L })
+            runCurrent()
+            assertThat(viewModel.uiState.value.selectedCategory).isNull()
+
+            viewModel.selectCategory(VodBrowseDefaults.traktListCategory(12L))
+            runCurrent()
+            account.value = TraktAccountState()
+            runCurrent()
+            assertThat(viewModel.uiState.value.selectedCategory).isNull()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a list from a different account shows nothing`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        val stale = com.streamvault.domain.trakt.TraktCustomListsState(
+            accountUsername = "someone-else", connected = true, lists = traktLists, listsLoadedAtMs = 1L,
+        )
+        val viewModel = createViewModel(MutableStateFlow(dana), FakeTraktCustomLists(initial = stale))
+        try {
+            runCurrent()
+            assertThat(viewModel.uiState.value.traktListCategories).isEmpty()
         } finally {
             viewModel.viewModelScope.cancel()
         }
