@@ -44,6 +44,10 @@ All notable product changes are recorded in this document.
 - Cast buttons are now hidden on devices that cannot cast (no Google Play services or no Cast support, which includes many Android TV devices). Before, pressing Cast there only showed an error.
 
 ### Fixed
+- Fixed Live TV sometimes opening with the remote's focus in the wrong place. With a default category set, Live TV now always opens on that category's first channel (it often stayed on the category list); without one, it always opens on the selected category.
+- Fixed Downloads on a TV usually leaving the remote's focus on the Downloads tab in the top menu. It now opens on the Change download folder button.
+- Fixed a live channel that stopped for good showing a short message and then a frozen picture. The player now keeps an error panel with Retry on screen.
+- Fixed M3U channels offering "Try another path", or switching to it on their own when a channel failed to start, and then failing with "Malformed URL". That fallback is only used for Xtream channels now.
 - Fixed DRM-protected M3U channels failing with an unsupported-format error when the stream link has no file extension (for example `https://host/mpd/123` with a ClearKey or Widevine license but no `manifest_type`). They now open as DASH.
 - Fixed M3U channels marked as Smooth Streaming (`inputstream.adaptive.manifest_type=ism`) losing that setting after the playlist was saved, so they were opened as the wrong stream type.
 - Fixed Back walking through every tab you had opened before reaching Home. Back from Live TV, Movies, Series or any other main screen now goes straight to Home.
