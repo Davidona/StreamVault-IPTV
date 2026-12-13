@@ -14,7 +14,12 @@ internal data class PlaybackBufferPolicy(
     val targetBufferBytes: Int,
     val prioritizeTimeOverSizeThresholds: Boolean,
     val qualityReason: String = "baseline",
-    val lowMemoryCapped: Boolean = false
+    val lowMemoryCapped: Boolean = false,
+    /**
+     * Already-played media kept in memory, so a short seek back plays without a new request.
+     * Media3 reads it once when the player is built. 0 for live, raw TS and local timeshift.
+     */
+    val backBufferMs: Int = 0
 )
 
 internal object PlaybackBufferPolicies {
@@ -57,6 +62,10 @@ internal object PlaybackBufferPolicies {
     private const val LARGE_LIVE_PLAYBACK_BUFFER_MS = 5_000
     private const val LARGE_LIVE_REBUFFER_MS = 15_000
     private const val RAW_TS_LOADING_WINDOW_MS = 2_000
+    // Back buffer: three 10 s seek-back steps, fewer on smaller buffers and low-memory devices.
+    private const val VOD_BACK_BUFFER_MS = 30_000
+    private const val MEDIUM_VOD_BACK_BUFFER_MS = 20_000
+    private const val LOW_MEMORY_VOD_BACK_BUFFER_MS = 10_000
 
     fun forPlayback(
         isLive: Boolean,
@@ -106,6 +115,24 @@ internal object PlaybackBufferPolicies {
         streamInfo: StreamInfo? = null
     ): PlaybackBufferPolicy {
         val kind = streamInfo?.playbackContentKind ?: PlaybackContentKind.UNKNOWN
+        val policy = selectPolicy(resolvedStreamType, compatibilityMode, lowMemoryDevice, bufferMode, streamInfo, kind)
+        // Raw TS holds one continuous response open, and local timeshift media is already on the
+        // device (or the heap, for memory timeshift), so keeping played media buys nothing there.
+        return if (resolvedStreamType == ResolvedStreamType.MPEG_TS_LIVE || kind == PlaybackContentKind.TIMESHIFT_LOCAL) {
+            policy.copy(backBufferMs = 0)
+        } else {
+            policy
+        }
+    }
+
+    private fun selectPolicy(
+        resolvedStreamType: ResolvedStreamType,
+        compatibilityMode: Boolean,
+        lowMemoryDevice: Boolean,
+        bufferMode: PlaybackBufferMode,
+        streamInfo: StreamInfo?,
+        kind: PlaybackContentKind
+    ): PlaybackBufferPolicy {
         val isLive = isLivePlayback(kind, resolvedStreamType)
         // A user-selected MEDIUM/LARGE buffer preference overrides the low-memory VOD policy.
         // Live routes already honor MEDIUM/LARGE above; VOD previously stayed capped regardless
@@ -119,7 +146,8 @@ internal object PlaybackBufferPolicies {
                 rebufferMs = MEDIUM_VOD_REBUFFER_MS,
                 targetBufferBytes = DEFAULT_TARGET_BUFFER_BYTES,
                 prioritizeTimeOverSizeThresholds = false,
-                qualityReason = "user-medium"
+                qualityReason = "user-medium",
+                backBufferMs = MEDIUM_VOD_BACK_BUFFER_MS
             )
         }
         if (bufferMode == PlaybackBufferMode.LARGE && !isLive) {
@@ -131,7 +159,8 @@ internal object PlaybackBufferPolicies {
                 rebufferMs = VOD_REBUFFER_MS,
                 targetBufferBytes = DEFAULT_TARGET_BUFFER_BYTES,
                 prioritizeTimeOverSizeThresholds = false,
-                qualityReason = "user-large"
+                qualityReason = "user-large",
+                backBufferMs = VOD_BACK_BUFFER_MS
             )
         }
         if (bufferMode == PlaybackBufferMode.MEDIUM && isLive) {
@@ -148,7 +177,11 @@ internal object PlaybackBufferPolicies {
                 compatibilityMode = compatibilityMode,
                 lowMemoryDevice = lowMemoryDevice,
                 isLive = true
-            ).copy(label = "vod-hls-initial", qualityReason = "finite-content")
+            ).copy(
+                label = "vod-hls-initial",
+                qualityReason = "finite-content",
+                backBufferMs = if (lowMemoryDevice) LOW_MEMORY_VOD_BACK_BUFFER_MS else VOD_BACK_BUFFER_MS
+            )
         }
         if (bufferMode == PlaybackBufferMode.AUTO && resolvedStreamType == ResolvedStreamType.HLS) {
             val qualityReason = highQualityLiveHlsReason(streamInfo)
@@ -219,7 +252,8 @@ internal object PlaybackBufferPolicies {
                 playbackBufferMs = LOW_MEMORY_PLAYBACK_BUFFER_MS,
                 rebufferMs = LOW_MEMORY_REBUFFER_MS,
                 targetBufferBytes = DEFAULT_TARGET_BUFFER_BYTES,
-                prioritizeTimeOverSizeThresholds = false
+                prioritizeTimeOverSizeThresholds = false,
+                backBufferMs = LOW_MEMORY_VOD_BACK_BUFFER_MS
             )
         resolvedStreamType == ResolvedStreamType.MPEG_TS_LIVE ->
             PlaybackBufferPolicy(
@@ -259,7 +293,8 @@ internal object PlaybackBufferPolicies {
                 playbackBufferMs = VOD_PLAYBACK_BUFFER_MS,
                 rebufferMs = VOD_REBUFFER_MS,
                 targetBufferBytes = DEFAULT_TARGET_BUFFER_BYTES,
-                prioritizeTimeOverSizeThresholds = false
+                prioritizeTimeOverSizeThresholds = false,
+                backBufferMs = VOD_BACK_BUFFER_MS
             )
     }
 

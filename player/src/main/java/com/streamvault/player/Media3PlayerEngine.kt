@@ -35,6 +35,8 @@ import androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
@@ -218,6 +220,7 @@ class Media3PlayerEngine @Inject constructor(
         private const val KNOWN_BAD_FAILURE_THRESHOLD = 3
         private const val MEDIA_SESSION_ID_PREFIX = "streamvault"
         private const val SESSION_SEEK_INCREMENT_MS = 10_000L
+        private const val SEEK_LOAD_DIAGNOSTIC_WINDOW_MS = 2_000L
         private val nextMediaSessionInstanceId = AtomicLong(1L)
     }
 
@@ -289,6 +292,10 @@ class Media3PlayerEngine @Inject constructor(
     /** The preference baked into the current player's renderers and audio sink. */
     private var playerAudioOutputPreference: AudioOutputPreference? = null
     private var playerAudioVideoSyncSink: Boolean? = null
+    /** Media3 reads the back buffer once, when the player is built. */
+    private var playerBackBufferMs: Int? = null
+    /** Elapsed-realtime of the last seek, for the short seek-load diagnostic window. */
+    private var lastSeekRealtimeMs = 0L
     private var audioSinkCheckPending = false
     private var audioSinkErrorsDuringCheck = 0
     private var compatibilityMemoryEnabled: Boolean = true
@@ -1953,7 +1960,9 @@ class Media3PlayerEngine @Inject constructor(
             // Passthrough mode is fixed in the renderers factory and audio sink at player creation.
             (exoPlayer != null && playerAudioOutputPreference != audioOutputPreference) ||
             // The A/V offset sink is only installed by the renderers factory at player creation.
-            (exoPlayer != null && audioVideoSyncSinkNeedsRebuild(playerAudioVideoSyncSink, _audioVideoSyncEnabled.value))
+            (exoPlayer != null && audioVideoSyncSinkNeedsRebuild(playerAudioVideoSyncSink, _audioVideoSyncEnabled.value)) ||
+            // The back buffer is read once at player creation; labels can share a policy with a different value.
+            (exoPlayer != null && playerBackBufferMs != nextBufferPolicy.backBufferMs)
         activeAudioDecoderMode = preferredAudioDecoderMode
         activeVideoDecoderMode = preferredVideoDecoderMode
         if (previousVideoDecoderPolicy != nextVideoDecoderPolicy) trackController.clearQualityConsent()
@@ -2228,6 +2237,7 @@ class Media3PlayerEngine @Inject constructor(
             it.setMemoryTimeshiftActive(liveTimeshiftManager.state.value.isMemoryTimeshiftHoldingMedia())
             playbackLoadControl = it
         }
+        playerBackBufferMs = bufferPolicy.backBufferMs
         val livePlaybackSpeedControl = createLivePlaybackSpeedControl()
 
         val preloadManager = Media3PreloadWindowManager(
@@ -2306,13 +2316,16 @@ class Media3PlayerEngine @Inject constructor(
         }.getOrElse { androidx.media3.datasource.DefaultDataSource.Factory(context) }
     }
 
+    private fun isWithinSeekDiagnosticWindow(): Boolean =
+        lastSeekRealtimeMs > 0L && SystemClock.elapsedRealtime() - lastSeekRealtimeMs <= SEEK_LOAD_DIAGNOSTIC_WINDOW_MS
+
     private fun PlaybackBufferPolicy.describeForLog(
         resolvedStreamType: ResolvedStreamType,
         bufferMode: PlaybackBufferMode
     ): String {
         return "buffer-policy label=$label streamType=$resolvedStreamType mode=$bufferMode " +
             "reason=$qualityReason minMs=$minBufferMs maxMs=$maxBufferMs " +
-            "playbackMs=$playbackBufferMs rebufferMs=$rebufferMs " +
+            "playbackMs=$playbackBufferMs rebufferMs=$rebufferMs backMs=$backBufferMs " +
             "byteHint=$targetBufferBytes sizing=selected-bitrate-and-heap sizePriority=true lowMemoryCapped=$lowMemoryCapped"
     }
 
@@ -2576,6 +2589,31 @@ class Media3PlayerEngine @Inject constructor(
                 statsCollector.onBandwidthEstimate(bitrateEstimate)
             }
 
+            // Seek diagnostics: a seek served from the back buffer cancels nothing and starts no
+            // load at the seek target. Logged only briefly after a seek, without the request URI.
+            override fun onLoadCanceled(
+                eventTime: AnalyticsListener.EventTime,
+                loadEventInfo: LoadEventInfo,
+                mediaLoadData: MediaLoadData
+            ) {
+                if (!isWithinSeekDiagnosticWindow()) return
+                Log.i(TAG, "seek-load canceled dataType=${mediaLoadData.dataType} mediaStartMs=${mediaLoadData.mediaStartTimeMs}")
+            }
+
+            override fun onLoadStarted(
+                eventTime: AnalyticsListener.EventTime,
+                loadEventInfo: LoadEventInfo,
+                mediaLoadData: MediaLoadData,
+                retryCount: Int
+            ) {
+                if (!isWithinSeekDiagnosticWindow()) return
+                Log.i(
+                    TAG,
+                    "seek-load started dataType=${mediaLoadData.dataType} mediaStartMs=${mediaLoadData.mediaStartTimeMs} " +
+                        "byteOffset=${loadEventInfo.dataSpec.position} retry=$retryCount"
+                )
+            }
+
             override fun onRenderedFirstFrame(
                 eventTime: AnalyticsListener.EventTime,
                 output: Any,
@@ -2711,7 +2749,15 @@ class Media3PlayerEngine @Inject constructor(
                 newPosition: Player.PositionInfo,
                 reason: Int
             ) {
-                if (reason == Player.DISCONTINUITY_REASON_SEEK) bufferingTracker.onSeek()
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                    bufferingTracker.onSeek()
+                    lastSeekRealtimeMs = SystemClock.elapsedRealtime()
+                    Log.i(
+                        TAG,
+                        "seek fromMs=${oldPosition.positionMs} toMs=${newPosition.positionMs} " +
+                            "backBufferMs=${playerBackBufferMs ?: 0}"
+                    )
+                }
                 adaptiveDecodePressurePolicy.discontinuity()
                 _currentPosition.value = newPosition.positionMs
                 syncTimeshiftState()
