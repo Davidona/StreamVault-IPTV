@@ -96,6 +96,7 @@ import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.components.AppDialogButton
+import com.streamvault.core.ui.components.shell.OnTabReselected
 import com.streamvault.core.ui.components.shell.AppMessageState
 import com.streamvault.core.ui.components.shell.LocalTopBarContentInset
 import com.streamvault.core.ui.components.shell.LocalTopBarDownTarget
@@ -130,6 +131,11 @@ import java.util.Locale
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 private data class PendingProtectedChannel(
     val channel: Channel,
@@ -266,6 +272,24 @@ fun DashboardScreen(
         initialFocusRequester.requestFocusSafely(tag = "DashboardScreen", target = "Home initial card")
     }
 
+    // The hero arrives after the shelves and is inserted above them, which leaves the list scrolled past it. With
+    // keys the initial focus request above scrolls the hero back into view. Under touch nothing takes focus, so the
+    // list is put at the top here, unless the user has already scrolled further down.
+    val homeListState = rememberLazyListState()
+    val inputModeManager = LocalInputModeManager.current
+    val touchLayout = currentAppLayout() != AppLayout.Tv
+    val isPhoneLayout = currentAppLayout().isPhone
+    val hasHero = heroTarget != null
+    // The hero is inserted above the shelves after the first layout. With a remote, focus landing on its button
+    // scrolls it into view. Under a finger nothing takes focus, so the list is put at its top here. Never on TV.
+    LaunchedEffect(hasHero) {
+        if (touchLayout && hasHero && inputModeManager.inputMode == InputMode.Touch &&
+            homeListState.firstVisibleItemIndex <= 1
+        ) {
+            homeListState.scrollToItem(0)
+        }
+    }
+
     LaunchedEffect(uiState.recentChannels) {
         recentChannelRequesters.keys.retainAll(uiState.recentChannels.mapTo(HashSet()) { it.id })
         val (removedId, neighborId) = recentRemovalHandoff ?: return@LaunchedEffect
@@ -296,6 +320,32 @@ fun DashboardScreen(
             true,
             false
         ) {
+            // Phone shell only: tapping the Home tab again returns to the top. Nothing provides the signal on TV.
+            OnTabReselected { homeListState.animateScrollToItem(0) }
+            if (isPhoneLayout) {
+                DashboardScreenPhone(
+                    uiState = uiState,
+                    orderedSections = orderedSections,
+                    heroTarget = heroTarget,
+                    listState = homeListState,
+                    nowMs = nowMs,
+                    isIncognito = isIncognito,
+                    recordingChannelIds = recordingChannelIds,
+                    scheduledChannelIds = scheduledChannelIds,
+                    viewModel = viewModel,
+                    requestChannelPlay = requestChannelPlay,
+                    onChannelMenu = { channel -> channelMenuTarget = channel },
+                    onDestinationRequested = onDestinationRequested,
+                    onAddProvider = onAddProvider,
+                    onMovieClick = onMovieClick,
+                    onPlayMovie = onPlayMovie,
+                    onSeriesClick = onSeriesClick,
+                    onPlaybackHistoryClick = onPlaybackHistoryClick,
+                    onOpenHistoryDetails = onOpenHistoryDetails,
+                    stremioContent = stremioContent
+                )
+                return@scaffold
+            }
             val downTarget = LocalTopBarDownTarget.current
             DisposableEffect(downTarget, hasInitialTarget) {
                 // Without a target node the requester would be empty, and default focus search already works.
@@ -338,6 +388,7 @@ fun DashboardScreen(
             val fadeBackdropAt = rememberBrowseFadeBackdrop()
             FocusSafeLazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = homeListState,
                 // The hero reaches under the floating bar by itself; without one the rows start below it.
                 contentPadding = PaddingValues(
                     // The portrait layout has no floating bar, so its inset is 0 and the difference would be negative.
@@ -614,7 +665,7 @@ fun DashboardScreen(
     }
 }
 
-private fun List<Series>.presentedFor(history: PlaybackHistory): Series? {
+internal fun List<Series>.presentedFor(history: PlaybackHistory): Series? {
     val rawSeriesId = history.seriesId ?: history.contentId
     val isSeriesHistory = history.contentType == com.streamvault.domain.model.ContentType.SERIES ||
         history.contentType == com.streamvault.domain.model.ContentType.SERIES_EPISODE

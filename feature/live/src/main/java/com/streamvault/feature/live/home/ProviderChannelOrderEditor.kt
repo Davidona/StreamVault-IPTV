@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.items
@@ -55,6 +56,9 @@ fun ProviderChannelOrderEditor(
     var showTools by remember { mutableStateOf(false) }
     var showResetConfirmation by remember { mutableStateOf(false) }
     var showPhone by remember { mutableStateOf(false) }
+    // Ordering from a second device makes no sense on the phone itself, so the phone layouts do not offer it.
+    val offerPhoneOrdering = !currentAppLayout().isPhone
+    val touchMoveButtons = currentAppLayout().isPhone
     var dragging by remember { mutableStateOf<Channel?>(null) }
     var pickupPosition by remember { mutableIntStateOf(0) }
     var focused by remember { mutableStateOf<Long?>(null) }
@@ -105,7 +109,7 @@ fun ProviderChannelOrderEditor(
                             OrderEditorAction(stringResource(R.string.live_order_redo),
                                 enabled = !state.saving && (state.draft?.canRedo == true || state.canRedoReset), onClick = viewModel::redo)
                         }
-                        item {
+                        if (offerPhoneOrdering) item {
                             OrderEditorAction(stringResource(R.string.live_phone_start), enabled = !state.saving && !viewModel.hasChanges(),
                                 onClick = { showPhone = true })
                         }
@@ -118,7 +122,7 @@ fun ProviderChannelOrderEditor(
                                 enabled = !state.saving, onClick = { showResetConfirmation = true })
                         }
                     }
-                    Text(stringResource(R.string.live_reorder_subtitle),
+                    Text(stringResource(if (offerPhoneOrdering) R.string.live_reorder_subtitle else R.string.live_order_editor_hint_phone),
                         modifier = Modifier.fillMaxWidth().background(AppColors.Surface, RoundedCornerShape(spacing.xs)).padding(spacing.xs),
                         style = MaterialTheme.typography.bodyMedium, color = AppColors.TextPrimary)
                 }
@@ -138,6 +142,12 @@ fun ProviderChannelOrderEditor(
                                 OrderEditorRow(name = channel.name, showLogo = true, logoUrl = channel.logoUrl,
                                     position = rowPositions[channel.id] ?: 0,
                                     badge = if (pickedUp) stringResource(R.string.badge_moving) else null,
+                                    onMoveUp = if (touchMoveButtons && pickedUp) {
+                                        { viewModel.move(channel, state.channels.indexOfFirst { it.id == channel.id }) }
+                                    } else null,
+                                    onMoveDown = if (touchMoveButtons && pickedUp) {
+                                        { viewModel.move(channel, state.channels.indexOfFirst { it.id == channel.id } + 2) }
+                                    } else null,
                                     enabled = !state.saving, modifier = Modifier.focusRequester(requester)
                                         .onFocusChanged { if (it.isFocused) focused = channel.id }, onClick = {
                                         if (pickedUp) { viewModel.finishMove(); dragging = null }

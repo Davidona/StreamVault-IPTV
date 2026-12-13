@@ -25,6 +25,7 @@ internal class PlayerRecoveryExecutionPortAdapter(
     private val appendRecoveryAction: (String) -> Unit,
     private val buildRecoveryActions: (PlayerRecoveryType) -> List<PlayerNoticeAction>,
     private val showPlayerNotice: (String, PlayerRecoveryType, List<PlayerNoticeAction>, Boolean) -> Unit,
+    private val showPlaybackFailure: (String) -> Unit,
     private val markStreamFailure: (String) -> Unit,
     private val incrementChannelErrorCount: suspend (Long) -> Result<Unit>,
     private val logRepositoryFailure: (String, Result<Unit>) -> Unit,
@@ -92,6 +93,10 @@ internal class PlayerRecoveryExecutionPortAdapter(
         isRetryNotice: Boolean,
     ) {
         showPlayerNotice.invoke(message, recoveryType, actions, isRetryNotice)
+    }
+
+    override fun showPlaybackFailure(message: String) {
+        showPlaybackFailure.invoke(message)
     }
 
     override fun markStreamFailure(streamUrl: String) {

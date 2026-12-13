@@ -172,6 +172,7 @@
     <string name="player_jump_to_live">跳至直播</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">上一個頻道</string>
+    <string name="player_no_last_channel">還沒有上一個頻道</string>
     <string name="player_last_group_hint">跳回你上次瀏覽的直播群組。</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">緩衝 %1$s</string>

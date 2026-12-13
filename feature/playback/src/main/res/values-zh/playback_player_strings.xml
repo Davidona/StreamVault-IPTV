@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">跳转到直播</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">上一个频道</string>
+    <string name="player_no_last_channel">还没有上一个频道</string>
     <string name="player_last_group_hint">返回你上次浏览的直播分组。</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">缓冲 %1$s</string>

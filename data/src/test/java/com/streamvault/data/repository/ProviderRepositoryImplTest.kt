@@ -931,6 +931,7 @@ class ProviderRepositoryImplTest {
         whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(1))
+        whenever(channelDao.getSecondaryMembershipsSync(9L)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(9L)).thenReturn(
             listOf(ChannelEntity(id = 444L, streamId = 800L, name = "News", categoryId = 51L, providerId = 9L))
         )
@@ -974,6 +975,7 @@ class ProviderRepositoryImplTest {
         whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(1))
+        whenever(channelDao.getSecondaryMembershipsSync(9L)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(9L)).thenReturn(listOf(
             ChannelEntity(id = 444L, streamId = 800L, name = "News", categoryId = 51L, providerId = 9L)))
         whenever(categoryDao.getByProviderAndTypeSync(9L, ContentType.LIVE.name)).thenReturn(listOf(

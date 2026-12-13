@@ -35,4 +35,14 @@
     <string name="player_portal_playback_path_unsupported">Ten portal wymaga innej ścieżki odtwarzania niż polecenie domyślne.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Jasność %1$d%%</string>
+    <string name="player_phone_volume_percent">Głośność %1$d%%</string>
+    <string name="player_phone_unlock">Odblokuj sterowanie</string>
+    <string name="player_phone_next_channel">Następny kanał</string>
+    <string name="player_phone_previous_channel">Poprzedni kanał</string>
+    <string name="player_phone_back">Wstecz</string>
+    <string name="player_phone_lock">Zablokuj sterowanie</string>
+    <string name="player_phone_rotate">Obróć ekran</string>
+    <string name="player_phone_fullscreen">Pełny ekran</string>
+    <string name="player_phone_channels">Kanały</string>
 </resources>

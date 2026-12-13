@@ -30,6 +30,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.domain.model.RemoteColorButton
@@ -125,7 +126,7 @@ internal fun SettingsSearchSurface(
                     ClickableSettingsRow(
                         label = result.label,
                         value = buildString {
-                            append(stringResource(result.category.title))
+                            append(stringResource(result.category.titleFor(currentAppLayout().isPhone)))
                             result.page?.let {
                                 append(" · ")
                                 append(stringResource(it.title))
@@ -149,6 +150,25 @@ internal fun SettingsSearchSurface(
     }
 }
 
+/**
+ * Catalog entries whose rows are not composed on a phone: refresh-rate matching, the live zap direction, the close
+ * button toggle and Close app action, and the remote colour-button shortcuts with their page.
+ */
+private fun ResolvedSettingsCatalogEntry.isTelevisionOnlySetting(): Boolean =
+    id == "playback.refresh_rate_matching" ||
+        id == "live.remote_layout" ||
+        id == "appearance.close_button" ||
+        id == "about.close_app" ||
+        id == "page.${SettingsPage.REMOTE.name.lowercase()}" ||
+        page == SettingsPage.REMOTE
+
+/** Catalog entries whose rows exist only on a phone: the touch settings of the phone player. */
+private fun ResolvedSettingsCatalogEntry.isPhoneOnlySetting(): Boolean =
+    id == "playback.phone_rotate_on_start" ||
+        id == "playback.phone_level_gestures" ||
+        id == "playback.phone_double_tap_seek" ||
+        id == "live.phone_reverse_channel_swipe"
+
 @Composable
 private fun resolvedSettingsCatalog(
     unavailableIds: Set<String>,
@@ -156,7 +176,8 @@ private fun resolvedSettingsCatalog(
 ): List<ResolvedSettingsCatalogEntry> {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    return remember(configuration, unavailableIds, disabledExplanations) {
+    val isPhone = currentAppLayout().isPhone
+    return remember(configuration, unavailableIds, disabledExplanations, isPhone) {
     val pageEntries = SettingsPage.entries.map { page ->
         val category = SettingsCategory.fromId(page.categoryId)
         ResolvedSettingsCatalogEntry(
@@ -275,7 +296,11 @@ private fun resolvedSettingsCatalog(
         setting("live.timeshift_backend", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_live_timeshift_backend),
         setting("live.m3u_catchup_query_format", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_m3u_catchup_query_format, "archive query format"),
         setting("live.zap_auto_revert", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_zap_auto_revert, "bad channel return"),
-        setting("live.invert_zap_direction", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_invert_live_zap_direction, "invert zap reverse channel up down"),
+        setting("live.remote_layout", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_live_remote_title, "remote d-pad dpad arrows keys zap invert reverse swap hold channel up down left right"),
+        setting("live.phone_reverse_channel_swipe", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_phone_reverse_channel_swipe, "invert zap reverse channel swipe"),
+        setting("playback.phone_rotate_on_start", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_rotate_on_start, "landscape", "orientation", "auto rotate"),
+        setting("playback.phone_level_gestures", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_level_gestures, "swipe", "brightness", "volume", "gesture"),
+        setting("playback.phone_double_tap_seek", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_double_tap_seek, "double tap", "skip", "seek", "rewind", "forward"),
         setting("live.clock_enabled", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock),
         setting("live.clock_position", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock_position),
         setting("live.clock_size", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock_size),
@@ -363,6 +388,9 @@ private fun resolvedSettingsCatalog(
     (pageEntries + controlEntries).map { entry ->
         when {
             entry.id in unavailableIds -> entry.copy(available = false)
+            // Television-only settings are not composed on a phone, so search must not land on them.
+            isPhone && entry.isTelevisionOnlySetting() -> entry.copy(available = false)
+            !isPhone && entry.isPhoneOnlySetting() -> entry.copy(available = false)
             entry.id in disabledExplanations -> entry.copy(
                 enabled = false,
                 disabledExplanation = disabledExplanations.getValue(entry.id),

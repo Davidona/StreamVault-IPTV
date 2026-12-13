@@ -48,3 +48,11 @@ private val EXIT_PROMPT_ROUTES = setOf(
  */
 internal fun shouldArmExitPrompt(route: String?, hasPreviousEntry: Boolean): Boolean =
     !hasPreviousEntry && route != null && route.substringBefore('?') in EXIT_PROMPT_ROUTES
+
+/**
+ * Phones only: Back on a top-level tab other than Home goes to Home instead of showing the exit prompt, so the
+ * prompt is only ever one Back away from Home. False when the user removed Home from the navigation.
+ */
+internal fun shouldReturnHomeOnBack(route: String?, hasPreviousEntry: Boolean, homeAvailable: Boolean): Boolean =
+    homeAvailable && shouldArmExitPrompt(route, hasPreviousEntry) &&
+        route?.substringBefore('?') != AppRoutePatterns.HOME

@@ -367,4 +367,7 @@
     <string name="external_link_other_provider">Táto položka patrí inému poskytovateľovi. Ak chcete pokračovať, prepnite na tohto poskytovateľa.</string>
     <string name="exit_press_back_again">Opätovným stlačením tlačidla Späť aplikáciu ukončíte</string>
     <string name="nav_close_app">Zavrieť aplikáciu</string>
+    <string name="nav_live_tv_short">Živá TV</string>
+    <string name="nav_home_short">Domov</string>
+    <string name="nav_movies_short">Filmy</string>
 </resources>

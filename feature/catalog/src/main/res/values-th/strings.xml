@@ -547,4 +547,10 @@
   <string name="search_hint">ค้นหา...</string>
   <string name="search_ready_title">ค้นหาในคลัง</string>
   <string name="search_results_title">%1$d ผลลัพธ์</string>
+  <string name="detail_plot_show_more">แสดงเพิ่มเติม</string>
+  <string name="detail_plot_show_less">แสดงน้อยลง</string>
+  <string name="series_episode_more_cd">การดำเนินการเพิ่มเติม: %1$s</string>
+  <string name="vod_phone_item_menu">ตัวเลือกเพิ่มเติม: %1$s</string>
+  <string name="vod_phone_category_menu">ตัวเลือก: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">ใช้ลูกศรเพื่อย้ายรายการไปก่อนหน้าหรือหลัง แล้วบันทึกลำดับของกลุ่มนี้</string>
 </resources>

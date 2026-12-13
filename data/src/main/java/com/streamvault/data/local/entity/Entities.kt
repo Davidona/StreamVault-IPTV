@@ -241,7 +241,8 @@ data class ChannelEntity(
     @ColumnInfo(name = "playback_metadata_json") val playbackMetadataJson: String? = null,
     @ColumnInfo(name = "sync_fingerprint") val syncFingerprint: String = "",
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
-    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0
+    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
 )
 
 data class ChannelBrowseEntity(
@@ -267,13 +268,21 @@ data class ChannelBrowseEntity(
     @ColumnInfo(name = "logical_group_id") val logicalGroupId: String = "",
     @ColumnInfo(name = "error_count") val errorCount: Int = 0,
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
-    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0
+    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
 )
 
 data class ChannelGuideLookupEntity(
     val id: Long = 0,
     @ColumnInfo(name = "stream_id") val streamId: Long = 0,
-    @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null
+    @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
+)
+
+/** Channel id with its per-channel guide offset (M3U `tvg-shift`), minutes. */
+data class ChannelEpgShiftEntity(
+    val id: Long = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
 )
 
 data class ChannelGuideSyncEntity(
@@ -688,7 +697,64 @@ data class ChannelImportStageEntity(
     @ColumnInfo(name = "playback_metadata_json") val playbackMetadataJson: String? = null,
     @ColumnInfo(name = "sync_fingerprint") val syncFingerprint: String = "",
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
-    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0
+    @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
+    @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
+)
+
+/**
+ * Secondary category membership of an M3U channel that lists several groups in one `group-title`
+ * (semicolon separated). The first group stays the channel's primary category in
+ * `channels.category_id`; only the remaining groups are stored here. `category_id` is the provider
+ * category id (same value space as `channels.category_id` / `categories.category_id`).
+ */
+@Entity(
+    tableName = "channel_category_memberships",
+    primaryKeys = ["channel_id", "category_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = ChannelEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["channel_id"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = ProviderEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["provider_id"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [
+        Index(value = ["provider_id", "category_id", "channel_id"]),
+        Index(value = ["channel_id"])
+    ]
+)
+data class ChannelCategoryMembershipEntity(
+    @ColumnInfo(name = "channel_id") val channelId: Long,
+    @ColumnInfo(name = "provider_id") val providerId: Long,
+    @ColumnInfo(name = "category_id") val categoryId: Long
+)
+
+/** Staged secondary memberships of an in-flight M3U import, keyed by the channel's stream id. */
+@Entity(
+    tableName = "channel_category_import_stage",
+    primaryKeys = ["session_id", "provider_id", "stream_id", "category_id"],
+    foreignKeys = [ForeignKey(
+        entity = ProviderEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["provider_id"],
+        onDelete = ForeignKey.CASCADE
+    )],
+    indices = [
+        Index(value = ["provider_id"]),
+        Index(value = ["session_id", "provider_id"])
+    ]
+)
+data class ChannelCategoryImportStageEntity(
+    @ColumnInfo(name = "session_id") val sessionId: Long,
+    @ColumnInfo(name = "provider_id") val providerId: Long,
+    @ColumnInfo(name = "stream_id") val streamId: Long,
+    @ColumnInfo(name = "category_id") val categoryId: Long
 )
 
 @Entity(
@@ -910,6 +976,13 @@ data class VirtualGroupEntity(
     @ColumnInfo(name = "content_type") val contentType: ContentType = ContentType.LIVE,
     @ColumnInfo(name = "identity_key", defaultValue = "''")
     val identityKey: String = java.util.UUID.randomUUID().toString()
+)
+
+/** Live category count: [itemCount] lists secondary memberships too, [primaryCount] does not. */
+data class LiveCategoryCount(
+    @ColumnInfo(name = "category_id") val categoryId: Long,
+    @ColumnInfo(name = "item_count") val itemCount: Int,
+    @ColumnInfo(name = "primary_count") val primaryCount: Int
 )
 
 data class CategoryCount(

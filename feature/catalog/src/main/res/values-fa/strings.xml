@@ -553,4 +553,10 @@
   <string name="search_hint">جست‌وجو...</string>
   <string name="search_ready_title">جست‌وجو در کتابخانه</string>
   <string name="search_results_title">%1$d نتیجه</string>
+  <string name="detail_plot_show_more">نمایش بیشتر</string>
+  <string name="detail_plot_show_less">نمایش کمتر</string>
+  <string name="series_episode_more_cd">اقدامات بیشتر: %1$s</string>
+  <string name="vod_phone_item_menu">گزینه‌های بیشتر: %1$s</string>
+  <string name="vod_phone_category_menu">گزینه‌ها: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">با فلش‌ها عنوان‌ها را جلوتر یا عقب‌تر ببرید، سپس ترتیب این گروه را ذخیره کنید.</string>
 </resources>

@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Dieses Element gehört zu einem anderen Anbieter. Wechseln Sie zu diesem Anbieter, um fortzufahren.</string>
     <string name="exit_press_back_again">Zum Beenden erneut „Zurück“ drücken</string>
     <string name="nav_close_app">App schließen</string>
+    <string name="nav_live_tv_short">Live-TV</string>
+    <string name="nav_home_short">Zuhause</string>
+    <string name="nav_movies_short">Filme</string>
 </resources>

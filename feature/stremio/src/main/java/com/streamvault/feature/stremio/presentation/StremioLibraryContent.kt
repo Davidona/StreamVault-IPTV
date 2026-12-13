@@ -45,6 +45,21 @@ internal fun StremioLibraryContent(onBack: () -> Unit, onOpenItem: (Long, Stremi
             else -> rows.sortedByDescending { it.lastWatchedAt }
         }
     }
+    if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        StremioLibraryPhone(
+            rows = sorted,
+            loading = loading,
+            isEmpty = rows.isEmpty(),
+            sort = sort,
+            onSortChange = { sort = it },
+            notificationsGranted = notificationsGranted,
+            onRequestNotifications = { permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) },
+            onBack = onBack,
+            onOpenItem = onOpenItem,
+            onToggleNotifications = viewModel::toggleNotifications
+        )
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TvButton(onClick = onBack) { Text(stringResource(R.string.stremio_browse)) }
         if(!notificationsGranted) TvButton(onClick={ permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) {

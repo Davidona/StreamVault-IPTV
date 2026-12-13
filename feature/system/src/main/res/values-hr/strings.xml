@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">Operacija dodatka još traje</string>
     <string name="downloads_section_movies">Filmovi</string>
     <string name="downloads_section_other_episodes">Ostale epizode</string>
+  <string name="welcome_phone_title">Premium IPTV, gdje god bili</string>
+  <string name="welcome_phone_subtitle">Gledajte kanale uživo, filmove i serije od svog davatelja usluge. Dodajte davatelja da biste započeli.</string>
 </resources>

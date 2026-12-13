@@ -441,4 +441,13 @@
         <item quantity="many">%d قناة</item>
         <item quantity="other">%d قناة</item>
     </plurals>
+    <string name="live_phone_all_categories">كل الفئات</string>
+    <string name="live_phone_pinned">مثبّت</string>
+    <string name="live_phone_sources_title">المصدر</string>
+    <string name="live_phone_multi_view">عرض متعدد</string>
+    <string name="live_phone_move_up">تحريك %1$s للأعلى</string>
+    <string name="live_phone_move_down">تحريك %1$s للأسفل</string>
+    <string name="live_phone_item_options">خيارات %1$s</string>
+    <string name="epg_phone_schedule_for_channel">جدول %1$s</string>
+    <string name="live_order_editor_hint_phone">انقر على صف ثم استخدم الأسهم لتحريكه. احفظ الترتيب عند الانتهاء.</string>
 </resources>

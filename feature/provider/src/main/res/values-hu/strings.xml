@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">A biztonsági mentési fájl nem tartalmaz importálható adatot.</string>
     <string name="setup_backup_issue_checksum">A biztonsági mentési fájl sérült (ellenőrzőösszeg-eltérés).</string>
     <string name="setup_backup_issue_failed">A biztonsági mentést nem sikerült beolvasni.</string>
+    <string name="setup_paste">Beillesztés</string>
 </resources>

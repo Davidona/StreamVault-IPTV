@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Този портал изисква различен път за възпроизвеждане от командата по подразбиране.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Яркост %1$d%%</string>
+    <string name="player_phone_volume_percent">Сила на звука %1$d%%</string>
+    <string name="player_phone_unlock">Отключване на контролите</string>
+    <string name="player_phone_next_channel">Следващ канал</string>
+    <string name="player_phone_previous_channel">Предишен канал</string>
+    <string name="player_phone_back">Назад</string>
+    <string name="player_phone_lock">Заключване на контролите</string>
+    <string name="player_phone_rotate">Завъртане на екрана</string>
+    <string name="player_phone_fullscreen">Цял екран</string>
+    <string name="player_phone_channels">Канали</string>
 </resources>

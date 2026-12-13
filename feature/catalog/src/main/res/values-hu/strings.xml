@@ -567,4 +567,10 @@
   <string name="search_hint">Keresés...</string>
   <string name="search_ready_title">Keressen a könyvtárban</string>
   <string name="search_results_title">%1$d eredmények</string>
+  <string name="detail_plot_show_more">Több megjelenítése</string>
+  <string name="detail_plot_show_less">Kevesebb megjelenítése</string>
+  <string name="series_episode_more_cd">További műveletek: %1$s</string>
+  <string name="vod_phone_item_menu">További lehetőségek: %1$s</string>
+  <string name="vod_phone_category_menu">Lehetőségek: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">A nyilakkal mozgasd a címeket előrébb vagy hátrébb, majd mentsd a csoport sorrendjét.</string>
 </resources>

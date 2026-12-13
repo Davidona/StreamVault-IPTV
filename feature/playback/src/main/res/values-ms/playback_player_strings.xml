@@ -172,6 +172,7 @@
     <string name="player_jump_to_live">Lompat ke Langsung</string>
     <string name="player_jump_to_live_short">LANGSUNG</string>
     <string name="player_last_channel_action">Saluran Terakhir</string>
+    <string name="player_no_last_channel">Belum ada saluran sebelumnya</string>
     <string name="player_last_group_hint">Lompat kembali ke kumpulan langsung terakhir yang anda layari.</string>
     <string name="player_last_group_label">Terakhir: %1$s</string>
     <string name="player_live_buffer_depth">Penimbal %1$s</string>

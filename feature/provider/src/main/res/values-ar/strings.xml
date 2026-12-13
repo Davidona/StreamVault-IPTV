@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">لا يحتوي ملف النسخة الاحتياطية على أي بيانات قابلة للاستيراد.</string>
     <string name="setup_backup_issue_checksum">ملف النسخة الاحتياطية تالف (عدم تطابق المجموع الاختباري).</string>
     <string name="setup_backup_issue_failed">تعذرت قراءة النسخة الاحتياطية.</string>
+    <string name="setup_paste">لصق</string>
 </resources>

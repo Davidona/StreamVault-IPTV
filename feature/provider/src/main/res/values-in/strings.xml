@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">File cadangan tidak berisi data yang dapat diimpor.</string>
     <string name="setup_backup_issue_checksum">File cadangan rusak (checksum tidak cocok).</string>
     <string name="setup_backup_issue_failed">Cadangan tidak dapat dibaca.</string>
+    <string name="setup_paste">Tempel</string>
 </resources>

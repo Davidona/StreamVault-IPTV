@@ -388,12 +388,15 @@ class BackupManagerImpl @Inject constructor(
             put("playerRefreshRateMatchingEnabled", preferencesRepository.playerRefreshRateMatchingEnabled.first().toString())
             put("preventStandbyDuringPlayback", preferencesRepository.preventStandbyDuringPlayback.first().toString())
             put("zapAutoRevert", preferencesRepository.zapAutoRevert.first().toString())
-            put("invertLiveZapDirection", preferencesRepository.invertLiveZapDirection.first().toString())
+            putAll(LiveRemoteLayoutBackupCodec.encode(preferencesRepository.liveRemoteLayout.first()))
             put("autoPlayNextEpisode", preferencesRepository.autoPlayNextEpisode.first().toString())
             put("autoCheckAppUpdates", preferencesRepository.autoCheckAppUpdates.first().toString())
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
             put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
+            put("phoneRotateOnPlaybackStart", preferencesRepository.phoneRotateOnPlaybackStart.first().toString())
+            put("phonePlayerLevelGestures", preferencesRepository.phonePlayerLevelGestures.first().toString())
+            put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
@@ -4479,12 +4482,15 @@ class BackupManagerImpl @Inject constructor(
             put("playerRefreshRateMatchingEnabled", preferencesRepository.playerRefreshRateMatchingEnabled.first().toString())
             put("preventStandbyDuringPlayback", preferencesRepository.preventStandbyDuringPlayback.first().toString())
             put("zapAutoRevert", preferencesRepository.zapAutoRevert.first().toString())
-            put("invertLiveZapDirection", preferencesRepository.invertLiveZapDirection.first().toString())
+            putAll(LiveRemoteLayoutBackupCodec.encode(preferencesRepository.liveRemoteLayout.first()))
             put("autoPlayNextEpisode", preferencesRepository.autoPlayNextEpisode.first().toString())
             put("autoCheckAppUpdates", preferencesRepository.autoCheckAppUpdates.first().toString())
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
             put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
+            put("phoneRotateOnPlaybackStart", preferencesRepository.phoneRotateOnPlaybackStart.first().toString())
+            put("phonePlayerLevelGestures", preferencesRepository.phonePlayerLevelGestures.first().toString())
+            put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
@@ -4841,6 +4847,10 @@ class BackupManagerImpl @Inject constructor(
                         categories[provider.id].orEmpty().filter { it.type == ContentType.LIVE && !it.isVirtual }
                     }
                     val providerChannels = channels.getByProviderSync(provider.id).map { it.toDomain() }
+                    // Channels listed under a category as a secondary M3U group belong to its order scope too.
+                    val secondaryMembers = channels.getSecondaryMembershipsSync(provider.id)
+                        .groupBy({ it.categoryId }, { it.channelId })
+                        .mapValues { it.value.toSet() }
                     val sourceOrders = portable.liveChannelOrders.filter {
                         it.provider == providerReference && !it.isFavorites && it.group == null
                     }
@@ -4901,7 +4911,9 @@ class BackupManagerImpl @Inject constructor(
                             return
                         }
                         val completeRows = completeRowsOverride ?: if (categoryReference == null) providerChannels else {
-                            providerChannels.filter { it.categoryId == category.id }
+                            providerChannels.filter {
+                                it.categoryId == category.id || it.id in secondaryMembers[category.id].orEmpty()
+                            }
                         }
                         val completeKeys = completeRows.asSequence()
                             .mapNotNull { it.streamId.takeIf { streamId -> streamId != 0L }?.let { streamId -> "stream:$streamId" } }
@@ -5068,10 +5080,20 @@ class BackupManagerImpl @Inject constructor(
                                 .toSet()
                         }
                     } else emptyMap()
+                    val secondaryCategoriesByChannel = if (isCategory) {
+                        memberProviders.mapValues { (_, provider) ->
+                            channels.getSecondaryMembershipsSync(provider.id)
+                                .groupBy({ it.channelId }, { it.categoryId })
+                        }
+                    } else emptyMap()
                     fun isInScope(providerId: Long, channel: Channel): Boolean = when (saved.categoryKey) {
                         "live:all" -> true
                         "live:favorites" -> channel.id in favoriteIdsByProvider[providerId].orEmpty()
-                        else -> channel.categoryId in categoryIdsByProvider[providerId].orEmpty()
+                        else -> {
+                            val categoryIds = categoryIdsByProvider[providerId].orEmpty()
+                            channel.categoryId in categoryIds ||
+                                secondaryCategoriesByChannel[providerId]?.get(channel.id).orEmpty().any { it in categoryIds }
+                        }
                     }
                     val completeRows = enabledMemberIds.flatMap { providerId ->
                         localRows[providerId].orEmpty().filter { isInScope(providerId, it) }
@@ -5812,8 +5834,8 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setPreventStandbyDuringPlayback(it) }
         prefs["zapAutoRevert"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setZapAutoRevert(it) }
-        prefs["invertLiveZapDirection"]?.toBooleanStrictOrNull()
-            ?.let { preferencesRepository.setInvertLiveZapDirection(it) }
+        // Also maps a pre-layout backup's legacy reverse toggle.
+        LiveRemoteLayoutBackupCodec.decode(prefs)?.let { preferencesRepository.setLiveRemoteLayout(it) }
         prefs["autoPlayNextEpisode"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setAutoPlayNextEpisode(it) }
         prefs["autoCheckAppUpdates"]?.toBooleanStrictOrNull()
@@ -5824,6 +5846,12 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setRecordingWifiOnly(it) }
         prefs["pauseDownloadsDuringPlayback"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPauseDownloadsDuringPlayback(it) }
+        prefs["phoneRotateOnPlaybackStart"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPhoneRotateOnPlaybackStart(it) }
+        prefs["phonePlayerLevelGestures"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPhonePlayerLevelGestures(it) }
+        prefs["phoneDoubleTapSeekSeconds"]?.toIntOrNull()
+            ?.let { preferencesRepository.setPhoneDoubleTapSeekSeconds(it) }
         prefs["recordingPaddingBeforeMinutes"]?.toIntOrNull()
             ?.let { preferencesRepository.setRecordingPaddingBeforeMinutes(it) }
         prefs["recordingPaddingAfterMinutes"]?.toIntOrNull()

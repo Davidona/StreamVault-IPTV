@@ -412,6 +412,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                     roomId = CombinedCategoryIdentity.idForKey(first.third),
                                     name = first.second.name,
                                     count = group.sumOf { it.second.count },
+                                    primaryCount = group.sumOf { it.second.countForTotals },
                                     isVirtual = false,
                                     isAdult = group.any { it.second.isAdult },
                                     isUserProtected = group.any { it.second.isUserProtected }

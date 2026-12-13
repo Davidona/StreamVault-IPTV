@@ -32,4 +32,14 @@
     <string name="player_portal_playback_path_unsupported">Acest portal necesită o altă cale de redare decât comanda implicită.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Luminozitate %1$d %%</string>
+    <string name="player_phone_volume_percent">Volum %1$d %%</string>
+    <string name="player_phone_unlock">Deblochează comenzile</string>
+    <string name="player_phone_next_channel">Canalul următor</string>
+    <string name="player_phone_previous_channel">Canalul anterior</string>
+    <string name="player_phone_back">Înapoi</string>
+    <string name="player_phone_lock">Blochează comenzile</string>
+    <string name="player_phone_rotate">Rotește ecranul</string>
+    <string name="player_phone_fullscreen">Ecran complet</string>
+    <string name="player_phone_channels">Canale</string>
 </resources>

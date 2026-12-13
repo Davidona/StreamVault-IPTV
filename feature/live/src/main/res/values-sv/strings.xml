@@ -433,4 +433,13 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanaler</item>
     </plurals>
+    <string name="live_phone_all_categories">Alla kategorier</string>
+    <string name="live_phone_pinned">Fäst</string>
+    <string name="live_phone_sources_title">Källa</string>
+    <string name="live_phone_multi_view">Multivy</string>
+    <string name="live_phone_move_up">Flytta %1$s uppåt</string>
+    <string name="live_phone_move_down">Flytta %1$s nedåt</string>
+    <string name="live_phone_item_options">Alternativ för %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Tablå för %1$s</string>
+    <string name="live_order_editor_hint_phone">Tryck på en rad och flytta den med pilarna. Spara ordningen när du är klar.</string>
 </resources>

@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Den här portalen kräver en annan uppspelningsväg än standardkommandot.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Ljusstyrka %1$d %%</string>
+    <string name="player_phone_volume_percent">Volym %1$d %%</string>
+    <string name="player_phone_unlock">Lås upp kontrollerna</string>
+    <string name="player_phone_next_channel">Nästa kanal</string>
+    <string name="player_phone_previous_channel">Föregående kanal</string>
+    <string name="player_phone_back">Tillbaka</string>
+    <string name="player_phone_lock">Lås kontrollerna</string>
+    <string name="player_phone_rotate">Rotera skärmen</string>
+    <string name="player_phone_fullscreen">Helskärm</string>
+    <string name="player_phone_channels">Kanaler</string>
 </resources>

@@ -432,4 +432,13 @@
     <plurals name="epg_picker_channels_count">
         <item quantity="other">%d ช่อง</item>
     </plurals>
+    <string name="live_phone_all_categories">ทุกหมวดหมู่</string>
+    <string name="live_phone_pinned">ปักหมุดแล้ว</string>
+    <string name="live_phone_sources_title">แหล่งที่มา</string>
+    <string name="live_phone_multi_view">มุมมองหลายจอ</string>
+    <string name="live_phone_move_up">ย้าย %1$s ขึ้น</string>
+    <string name="live_phone_move_down">ย้าย %1$s ลง</string>
+    <string name="live_phone_item_options">ตัวเลือกสำหรับ %1$s</string>
+    <string name="epg_phone_schedule_for_channel">ตารางรายการของ %1$s</string>
+    <string name="live_order_editor_hint_phone">แตะแถว แล้วใช้ลูกศรเพื่อย้าย บันทึกลำดับเมื่อจัดเสร็จ</string>
 </resources>

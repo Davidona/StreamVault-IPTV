@@ -368,4 +368,7 @@
     <string name="external_link_other_provider">Item ini milik penyedia lain. Tukar kepada penyedia itu untuk meneruskan.</string>
     <string name="exit_press_back_again">Tekan kembali sekali lagi untuk keluar</string>
     <string name="nav_close_app">Tutup aplikasi</string>
+    <string name="nav_live_tv_short">Langsung</string>
+    <string name="nav_home_short">Utama</string>
+    <string name="nav_movies_short">Filem</string>
 </resources>

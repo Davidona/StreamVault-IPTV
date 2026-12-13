@@ -559,4 +559,10 @@
   <string name="search_hint">Pretraži...</string>
   <string name="search_ready_title">Pretražite biblioteku</string>
   <string name="search_results_title">%1$d rezultata</string>
+  <string name="detail_plot_show_more">Prikaži više</string>
+  <string name="detail_plot_show_less">Prikaži manje</string>
+  <string name="series_episode_more_cd">Više radnji: %1$s</string>
+  <string name="vod_phone_item_menu">Više opcija: %1$s</string>
+  <string name="vod_phone_category_menu">Opcije: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Strelicama pomaknite naslove ranije ili kasnije, a zatim spremite redoslijed ove grupe.</string>
 </resources>

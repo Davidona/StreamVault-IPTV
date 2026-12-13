@@ -561,4 +561,10 @@
   <string name="search_hint">검색...</string>
   <string name="search_ready_title">라이브러리 검색</string>
   <string name="search_results_title">%1$d개 결과</string>
+  <string name="detail_plot_show_more">더보기</string>
+  <string name="detail_plot_show_less">접기</string>
+  <string name="series_episode_more_cd">추가 작업: %1$s</string>
+  <string name="vod_phone_item_menu">옵션 더보기: %1$s</string>
+  <string name="vod_phone_category_menu">옵션: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">화살표로 제목을 앞이나 뒤로 옮긴 다음 이 그룹의 순서를 저장하세요.</string>
 </resources>

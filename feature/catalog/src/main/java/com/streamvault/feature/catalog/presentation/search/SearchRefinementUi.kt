@@ -54,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -78,6 +77,7 @@ import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.feature.catalog.R
+import com.streamvault.core.ui.interaction.TvMaterialButton
 
 private val SheetWidth = 320.dp
 private val SheetScrollFadeHeight = 16.dp
@@ -86,7 +86,7 @@ private val ScrimColor = Color.Black.copy(alpha = 0.6f)
 private const val SelectedChipFocusScale = 1.03f
 
 @get:StringRes
-private val SearchSort.labelRes: Int
+internal val SearchSort.labelRes: Int
     get() = when (this) {
         SearchSort.RELEVANCE -> R.string.search_sort_relevance
         SearchSort.NAME_ASC -> R.string.favorites_sort_title_alpha
@@ -95,7 +95,7 @@ private val SearchSort.labelRes: Int
     }
 
 /** Live TV channels carry no date or rating, so only Relevance and A-Z apply there. */
-private fun sortOptionsFor(tab: SearchTab): List<SearchSort> =
+internal fun sortOptionsFor(tab: SearchTab): List<SearchSort> =
     if (tab == SearchTab.LIVE) {
         listOf(SearchSort.RELEVANCE, SearchSort.NAME_ASC)
     } else {
@@ -502,7 +502,7 @@ private fun FiltersFooter(
     val spacing = LocalAppSpacing.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
         // The one primary action of the sheet (rule 12).
-        Button(
+        TvMaterialButton(
             onClick = onShowResults,
             modifier = Modifier.fillMaxWidth(),
             colors = browsePrimaryButtonColors(),
@@ -517,7 +517,7 @@ private fun FiltersFooter(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Button(
+        TvMaterialButton(
             onClick = onReset,
             modifier = Modifier.fillMaxWidth(),
             colors = secondaryButtonColors(),
@@ -734,7 +734,7 @@ private fun RemoveFiltersButton(
     focusRequester: FocusRequester,
     onClick: () -> Unit
 ) {
-    Button(
+    TvMaterialButton(
         onClick = onClick,
         modifier = Modifier.focusRequester(focusRequester),
         colors = browsePrimaryButtonColors(),
@@ -752,16 +752,16 @@ private fun RemoveFiltersButton(
 }
 
 @Composable
-private fun decadeLabel(decade: Int): String =
+internal fun decadeLabel(decade: Int): String =
     if (decade == OLDER_DECADE) {
         stringResource(R.string.search_filter_older)
     } else {
         stringResource(R.string.search_filter_decade, decade, decade + 9)
     }
 
-private fun Set<Int>.toggled(value: Int): Set<Int> = if (value in this) this - value else this + value
+internal fun Set<Int>.toggled(value: Int): Set<Int> = if (value in this) this - value else this + value
 
-private fun Set<String>.toggledIgnoringCase(value: String): Set<String> =
+internal fun Set<String>.toggledIgnoringCase(value: String): Set<String> =
     if (any { it.equals(value, ignoreCase = true) }) {
         filterNot { it.equals(value, ignoreCase = true) }.toSet()
     } else {

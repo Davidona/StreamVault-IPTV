@@ -26,4 +26,14 @@
     <string name="player_portal_playback_path_unsupported">このポータルでは、デフォルトのコマンドとは異なる再生パスが必要です。</string>
     <string name="player_episode_title_format">%1$s - シーズン%2$d 第%3$d話</string>
     <string name="player_episode_code_format">シーズン%1$d 第%2$d話</string>
+    <string name="player_phone_brightness_percent">明るさ %1$d%%</string>
+    <string name="player_phone_volume_percent">音量 %1$d%%</string>
+    <string name="player_phone_unlock">操作のロックを解除</string>
+    <string name="player_phone_next_channel">次のチャンネル</string>
+    <string name="player_phone_previous_channel">前のチャンネル</string>
+    <string name="player_phone_back">戻る</string>
+    <string name="player_phone_lock">操作をロック</string>
+    <string name="player_phone_rotate">画面を回転</string>
+    <string name="player_phone_fullscreen">全画面</string>
+    <string name="player_phone_channels">チャンネル</string>
 </resources>

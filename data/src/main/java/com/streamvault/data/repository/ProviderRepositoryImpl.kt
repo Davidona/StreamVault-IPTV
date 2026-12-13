@@ -1976,6 +1976,7 @@ class ProviderRepositoryImpl @Inject constructor(
         val provider = loadLegacyProvider(providerId) ?: return
         val categories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.LIVE.name)
         val channels = channelDao.getByProviderSync(providerId)
+        val secondaryMembers = secondaryMemberIdsByCategory(providerId)
         fun keys(rows: List<ChannelEntity>): List<String> = rows.asSequence()
             .mapNotNull { row -> row.streamId.takeIf { it != 0L }?.let { "stream:$it" } }
             .distinct()
@@ -1989,11 +1990,20 @@ class ProviderRepositoryImpl @Inject constructor(
         categories.forEach { category ->
             val orderCategory = Category(id = category.categoryId, name = category.name, type = ContentType.LIVE)
             completeMembership[liveChannelOrderScope(provider, orderCategory).categoryKey] =
-                keys(channels.filter { it.categoryId == category.categoryId })
+                keys(channels.filter { it.isMemberOf(category.categoryId, secondaryMembers) })
         }
         liveChannelOrderRepository.reconcileCompleteCatalog(sourceKey, completeMembership)
         reconcileCombinedLiveChannelOrders(providerId)
     }
+
+    /** Channel ids per category for channels listed under it as a secondary M3U group. */
+    private suspend fun secondaryMemberIdsByCategory(providerId: Long): Map<Long, Set<Long>> =
+        channelDao.getSecondaryMembershipsSync(providerId)
+            .groupBy({ it.categoryId }, { it.channelId })
+            .mapValues { it.value.toSet() }
+
+    private fun ChannelEntity.isMemberOf(categoryId: Long, secondaryMembers: Map<Long, Set<Long>>): Boolean =
+        this.categoryId == categoryId || id in secondaryMembers[categoryId].orEmpty()
 
     /** Combined scopes are reconciled from raw member catalogs, retaining hidden categories. */
     private suspend fun reconcileCombinedLiveChannelOrders(changedProviderId: Long) {
@@ -2013,13 +2023,14 @@ class ProviderRepositoryImpl @Inject constructor(
                 val provider = loadLegacyProvider(member.providerId) ?: return@forEach
                 val identity = com.streamvault.domain.policy.liveProviderOrderIdentity(provider)
                 val rows = channelDao.getByProviderSync(member.providerId)
+                val secondaryMembers = secondaryMemberIdsByCategory(member.providerId)
                 fun keys(channels: List<ChannelEntity>) = channels.mapNotNull { channel ->
                     channel.streamId.takeIf { it != 0L }?.let { "$identity|stream:$it" }
                 }
                 all += keys(rows)
                 categoryDao.getByProviderAndTypeSync(member.providerId, ContentType.LIVE.name).forEach { category ->
                     val key = "live:category:${CombinedCategoryIdentity.keyForName(category.name)}"
-                    membership.getOrPut(key) { mutableListOf() } += keys(rows.filter { it.categoryId == category.categoryId })
+                    membership.getOrPut(key) { mutableListOf() } += keys(rows.filter { it.isMemberOf(category.categoryId, secondaryMembers) })
                 }
             }
             liveChannelOrderRepository.reconcileCompleteCatalog("combined:${profile.identityKey}",

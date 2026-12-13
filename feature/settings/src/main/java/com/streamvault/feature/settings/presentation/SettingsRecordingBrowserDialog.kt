@@ -35,6 +35,7 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.theme.ErrorColor
@@ -69,6 +70,23 @@ public fun RecordingBrowserDialog(
     appTimeFormat: AppTimeFormat,
     isTelevisionDevice: Boolean
 ) {
+    if (currentAppLayout().isPhone) {
+        RecordingBrowserPhone(
+            recordingItems = recordingItems,
+            selectedRecordingId = selectedRecordingId,
+            onSelectedRecordingChange = onSelectedRecordingChange,
+            onDismiss = onDismiss,
+            onPlay = onPlay,
+            onStop = onStop,
+            onCancel = onCancel,
+            onSkipOccurrence = onSkipOccurrence,
+            onDelete = onDelete,
+            onRetry = onRetry,
+            onToggleSchedule = onToggleSchedule,
+            appTimeFormat = appTimeFormat
+        )
+        return
+    }
     Dialog(
         // The dialog draws its own full-screen scrim; the window dim would stack on it.
         dimAmount = 0f,

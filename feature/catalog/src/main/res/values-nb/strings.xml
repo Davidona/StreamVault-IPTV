@@ -567,4 +567,10 @@
   <string name="search_hint">Søk...</string>
   <string name="search_ready_title">Søk i biblioteket</string>
   <string name="search_results_title">%1$d resultater</string>
+  <string name="detail_plot_show_more">Vis mer</string>
+  <string name="detail_plot_show_less">Vis mindre</string>
+  <string name="series_episode_more_cd">Flere handlinger: %1$s</string>
+  <string name="vod_phone_item_menu">Flere alternativer: %1$s</string>
+  <string name="vod_phone_category_menu">Alternativer: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Bruk pilene til å flytte titler tidligere eller senere, og lagre deretter rekkefølgen for denne gruppen.</string>
 </resources>

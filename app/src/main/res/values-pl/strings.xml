@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Ten element należy do innego dostawcy. Aby kontynuować, przełącz się na tego dostawcę.</string>
     <string name="exit_press_back_again">Naciśnij ponownie Wstecz, aby wyjść</string>
     <string name="nav_close_app">Zamknij aplikację</string>
+    <string name="nav_live_tv_short">Na żywo</string>
+    <string name="nav_home_short">Dom</string>
+    <string name="nav_movies_short">Filmy</string>
 </resources>

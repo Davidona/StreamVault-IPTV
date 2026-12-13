@@ -34,8 +34,10 @@ internal class SeekTargetTracker(
         direction: SeekDirection,
         enginePositionMs: Long,
         durationMs: Long,
-        nowMs: Long
+        nowMs: Long,
+        stepOverrideMs: Long? = null
     ): SeekFeedbackEvent? {
+        val stepMs = stepOverrideMs ?: this.stepMs
         val lastAt = lastPressAtMs
         val fromMs = if (lastAt != null && nowMs - lastAt <= stackWindowMs) lastTargetMs else enginePositionMs
         val requestedMs = if (direction == SeekDirection.FORWARD) fromMs + stepMs else fromMs - stepMs

@@ -33,7 +33,13 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.layout.isPortraitLayout
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.ui.text.style.TextOverflow
+
+// Minimum touch target on a phone.
+internal val SettingsPhoneTouchTarget = 48.dp
 
 @Composable
 internal fun SettingsLocalHeader(
@@ -46,9 +52,15 @@ internal fun SettingsLocalHeader(
     searchModifier: Modifier = Modifier,
     backModifier: Modifier = Modifier,
     badge: String? = null,
+    // Spoken label for the back button when "Back to <parent>" would read badly (the root's parent is just "Back").
+    backDescription: String? = null,
 ) {
     val colors = SettingsDesignTokens.colors(AppColors.current)
-    val portrait = isPortraitLayout()
+    val layout = currentAppLayout()
+    val phone = layout.isPhone
+    // A phone always uses the compact header: a phone on its side is short, and a tablet's second pane is narrow.
+    val portrait = isPortraitLayout() || phone
+    val phoneLandscape = layout == AppLayout.PhoneLandscape
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Row(
         modifier = Modifier
@@ -60,7 +72,7 @@ internal fun SettingsLocalHeader(
         if (onBack != null && parentTitle != null) {
             TvClickableSurface(
                 onClick = onBack,
-                modifier = backModifier,
+                modifier = if (phone) backModifier.sizeIn(minWidth = SettingsPhoneTouchTarget, minHeight = SettingsPhoneTouchTarget) else backModifier,
                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SettingsDesignTokens.groupRadius)),
                 colors = ClickableSurfaceDefaults.colors(
                     containerColor = colors.groupSurface,
@@ -75,16 +87,22 @@ internal fun SettingsLocalHeader(
                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
             ) {
                 Row(
-                    modifier = Modifier.padding(
+                    // The surface does not hand its minimum size to its content: the row takes it, so the arrow is centred.
+                    modifier = (if (phone) Modifier.sizeIn(minWidth = SettingsPhoneTouchTarget, minHeight = SettingsPhoneTouchTarget) else Modifier).padding(
                         horizontal = SettingsDesignTokens.space12,
                         vertical = SettingsDesignTokens.space8,
                     ),
-                    horizontalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8),
+                    horizontalArrangement = if (phone) {
+                        Arrangement.spacedBy(SettingsDesignTokens.space8, Alignment.CenterHorizontally)
+                    } else {
+                        Arrangement.spacedBy(SettingsDesignTokens.space8)
+                    },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.settings_back_to_category, parentTitle),
+                        contentDescription = backDescription
+                            ?: stringResource(R.string.settings_back_to_category, parentTitle),
                         tint = colors.primaryText,
                         modifier = Modifier.size(20.dp),
                     )
@@ -132,7 +150,10 @@ internal fun SettingsLocalHeader(
             }
         }
         if (onSearch != null) {
-            TvIconButton(onClick = onSearch, modifier = searchModifier) {
+            TvIconButton(
+                onClick = onSearch,
+                modifier = if (phone) searchModifier.size(SettingsPhoneTouchTarget) else searchModifier,
+            ) {
                 Icon(
                     Icons.Rounded.Search,
                     contentDescription = stringResource(R.string.settings_search_action),
@@ -140,7 +161,8 @@ internal fun SettingsLocalHeader(
                 )
             }
         }
-        if (onExit != null) {
+        // Closing the app is a television action: a phone leaves through the system gesture.
+        if (onExit != null && !phone) {
             TvIconButton(onClick = onExit) {
                 Icon(
                     Icons.Rounded.Close,
@@ -151,7 +173,18 @@ internal fun SettingsLocalHeader(
         }
     }
     if (portrait && description.isNotBlank()) {
-        Text(description, style = MaterialTheme.typography.bodyMedium, color = colors.secondaryText)
+        if (phone) {
+            Text(
+                description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.secondaryText,
+                // Height is scarce on its side: one line there, two upright.
+                maxLines = if (phoneLandscape) 1 else 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = colors.secondaryText)
+        }
     }
     }
 }

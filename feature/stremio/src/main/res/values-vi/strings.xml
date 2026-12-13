@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Lưu</string>
     <string name="stremio_parental_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
     <string name="stremio_parental_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
+    <string name="stremio_more_actions">Thêm thao tác</string>
+    <string name="stremio_open_link">Mở trong trình duyệt</string>
 </resources>

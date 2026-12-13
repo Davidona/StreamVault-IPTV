@@ -34,6 +34,7 @@ import com.streamvault.player.PlaybackState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.*
@@ -1027,6 +1028,137 @@ class HomeViewModelTest {
 
         viewModel.consumeInitialChannelFocusRequest()
 
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isFalse()
+    }
+
+    @Test
+    fun `sync state does not end channel loading before the default category delivers its channels`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val channel = Channel(id = 1L, name = "Sports One", providerId = provider.id, streamUrl = "http://stream")
+        val pages = MutableStateFlow<ChannelPage?>(null)
+        val syncState = MutableStateFlow<SyncState>(SyncState.Idle)
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(sportsCategory)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(sportsCategory.id), any()))
+            .thenReturn(pages.filterNotNull())
+        whenever(syncManager.syncStateForProvider(provider.id)).thenReturn(syncState)
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(sportsCategory.id)
+
+        // A sync state arrives while the channel list is still on its way.
+        syncState.value = SyncState.Syncing()
+        advanceUntilIdle()
+        syncState.value = SyncState.Idle
+        advanceUntilIdle()
+
+        // Still loading: "loaded and empty" here made the screen drop the first channel request.
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        assertThat(viewModel.uiState.value.hasChannels).isFalse()
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isTrue()
+
+        pages.value = ChannelPage(listOf(channel), 1)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.hasChannels).isTrue()
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.id }).containsExactly(channel.id)
+    }
+
+    @Test
+    fun `sync state ends channel loading once the category delivered an empty list`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val syncState = MutableStateFlow<SyncState>(SyncState.Syncing())
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(sportsCategory)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(sportsCategory.id), any()))
+            .thenReturn(flowOf(ChannelPage(emptyList(), 0)))
+        whenever(syncManager.syncStateForProvider(provider.id)).thenReturn(syncState)
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        // Empty while syncing: keep the loading state, channels may still be imported.
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+
+        syncState.value = SyncState.Idle
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.hasChannels).isFalse()
+    }
+
+    @Test
+    fun `loading state for a sync change keeps a pending channel load loading`() {
+        fun resolve(isLoading: Boolean, hasChannels: Boolean, isSyncing: Boolean, pending: Boolean, selected: Boolean = true) =
+            resolveLoadingForSyncState(
+                isLoading = isLoading,
+                hasChannels = hasChannels,
+                hasSelectedCategory = selected,
+                isSyncing = isSyncing,
+                channelLoadPending = pending
+            )
+
+        assertThat(resolve(isLoading = true, hasChannels = false, isSyncing = false, pending = true)).isTrue()
+        assertThat(resolve(isLoading = false, hasChannels = false, isSyncing = false, pending = true)).isFalse()
+        // Unchanged rules.
+        assertThat(resolve(isLoading = true, hasChannels = true, isSyncing = true, pending = false)).isFalse()
+        assertThat(resolve(isLoading = false, hasChannels = false, isSyncing = true, pending = false)).isTrue()
+        assertThat(resolve(isLoading = true, hasChannels = false, isSyncing = false, pending = false)).isFalse()
+        assertThat(resolve(isLoading = true, hasChannels = false, isSyncing = true, pending = false, selected = false)).isTrue()
+        assertThat(resolve(isLoading = false, hasChannels = false, isSyncing = true, pending = false, selected = false)).isFalse()
+    }
+
+    @Test
+    fun `category from navigation that arrives after the default category drops the first channel request`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val newsCategory = Category(id = 13L, name = "News", type = ContentType.LIVE)
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(sportsCategory, newsCategory)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), any(), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(sportsCategory.id)
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isTrue()
+
+        viewModel.setPreferredInitialCategory(newsCategory.id)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(newsCategory.id)
+        assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isFalse()
+    }
+
+    @Test
+    fun `category from navigation that is known before the categories load never requests the first channel`() = runTest {
+        val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
+        val sportsCategory = Category(id = 12L, name = "Sports", type = ContentType.LIVE)
+        val newsCategory = Category(id = 13L, name = "News", type = ContentType.LIVE)
+        val categories = MutableStateFlow<List<Category>>(emptyList())
+
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(categories)
+        whenever(preferencesRepository.showRecentChannelsCategory).thenReturn(flowOf(false))
+        whenever(preferencesRepository.showAllChannelsCategory).thenReturn(flowOf(false))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(sportsCategory.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), any(), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.setPreferredInitialCategory(newsCategory.id)
+        categories.value = listOf(sportsCategory, newsCategory)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(newsCategory.id)
         assertThat(viewModel.uiState.value.shouldAutoFocusFirstChannelOnEntry).isFalse()
     }
 

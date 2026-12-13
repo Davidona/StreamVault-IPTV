@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Säkerhetskopian innehåller inga importerbara data.</string>
     <string name="setup_backup_issue_checksum">Säkerhetskopian är skadad (kontrollsumman stämmer inte).</string>
     <string name="setup_backup_issue_failed">Säkerhetskopian kunde inte läsas.</string>
+    <string name="setup_paste">Klistra in</string>
 </resources>

@@ -433,4 +433,13 @@
         <item quantity="one">%d개 채널</item>
         <item quantity="other">%d개 채널</item>
     </plurals>
+    <string name="live_phone_all_categories">모든 카테고리</string>
+    <string name="live_phone_pinned">고정됨</string>
+    <string name="live_phone_sources_title">소스</string>
+    <string name="live_phone_multi_view">멀티뷰</string>
+    <string name="live_phone_move_up">%1$s 위로 이동</string>
+    <string name="live_phone_move_down">%1$s 아래로 이동</string>
+    <string name="live_phone_item_options">%1$s 옵션</string>
+    <string name="epg_phone_schedule_for_channel">%1$s 편성표</string>
+    <string name="live_order_editor_hint_phone">행을 탭한 다음 화살표로 이동하세요. 완료되면 순서를 저장하세요.</string>
 </resources>

@@ -50,7 +50,7 @@ fun StremioHomeShelf(onOpen: (Long, StremioPlaybackHistory) -> Unit,
     Column(Modifier.fillMaxWidth().padding(HomeShelfPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(if (state.watching.isEmpty()) R.string.stremio_recently_watched else R.string.stremio_continue_watching))
-            TvButton(onClick = { showAll = true }) { Text(stringResource(R.string.stremio_recently_watched)) }
+            TvButton(onClick = { showAll = true }, modifier = Modifier.stremioPhoneTouchHeight()) { Text(stringResource(R.string.stremio_recently_watched)) }
         }
         ViewingRow(state.watching.ifEmpty { state.history.take(8) }, viewModel, onOpen, onDetails)
     }
@@ -64,6 +64,10 @@ internal fun StremioViewingContent(onBack: () -> Unit, onOpen: (Long, StremioPla
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshIfStale() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tab by remember { mutableIntStateOf(initialTab) }
+    if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        StremioViewingPhone(state, tab, { tab = it }, viewModel, onBack, onOpen, onDetails)
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FocusSafeLazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item { TvButton(onClick = onBack) { Text(stringResource(R.string.stremio_browse)) } }
@@ -108,7 +112,7 @@ private fun ViewingRow(rows: List<ViewingCard>, viewModel: StremioViewingViewMod
         edgeGutterEnd = gutter
     ) {
         items(rows, key = { it.history.contentKey }) { row ->
-            Box(Modifier.width(270.dp)) { ViewingCardContent(row, viewModel, onOpen, onDetails) }
+            Box(Modifier.width(if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) 200.dp else 270.dp)) { ViewingCardContent(row, viewModel, onOpen, onDetails) }
         }
     }
 }
@@ -135,10 +139,10 @@ private fun ViewingCardContent(row: ViewingCard, viewModel: StremioViewingViewMo
     }
     if (menu) PremiumDialog(title = row.preview.name, onDismissRequest = { menu = false }, content = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TvButton(onClick = { menu = false; onOpen(row.addonId,row.history) }) { Text(stringResource(if (row.history.watched || row.upNext) R.string.stremio_item_play else R.string.stremio_resume)) }
-            TvButton(onClick = { menu = false; viewModel.startOver(row) { onOpen(row.addonId,row.history) } }) { Text(stringResource(R.string.stremio_start_over)) }
-            TvButton(onClick = { menu = false; onDetails(row.addonId,row.preview) }) { Text(stringResource(R.string.stremio_details)) }
-            TvButton(onClick = { menu = false; viewModel.dismiss(row) }) { Text(stringResource(R.string.stremio_dismiss)) }
+            TvButton(onClick = { menu = false; onOpen(row.addonId,row.history) }, modifier = Modifier.stremioPhoneTouchHeight()) { Text(stringResource(if (row.history.watched || row.upNext) R.string.stremio_item_play else R.string.stremio_resume)) }
+            TvButton(onClick = { menu = false; viewModel.startOver(row) { onOpen(row.addonId,row.history) } }, modifier = Modifier.stremioPhoneTouchHeight()) { Text(stringResource(R.string.stremio_start_over)) }
+            TvButton(onClick = { menu = false; onDetails(row.addonId,row.preview) }, modifier = Modifier.stremioPhoneTouchHeight()) { Text(stringResource(R.string.stremio_details)) }
+            TvButton(onClick = { menu = false; viewModel.dismiss(row) }, modifier = Modifier.stremioPhoneTouchHeight()) { Text(stringResource(R.string.stremio_dismiss)) }
         }
     }, footer = { PremiumDialogFooterButton(label = stringResource(R.string.stremio_cancel), onClick = { menu = false }) })
 }

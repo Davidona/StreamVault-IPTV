@@ -6,7 +6,7 @@ import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
-import com.streamvault.data.local.entity.CategoryCount
+import com.streamvault.data.local.entity.LiveCategoryCount
 import com.streamvault.data.local.entity.ChannelBrowseEntity
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
@@ -71,6 +71,31 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `All Channels counts a channel listed under several groups once`() = runTest {
+        whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(
+            flowOf(listOf(categoryEntity(id = 10L, name = "News"), categoryEntity(id = 20L, name = "HD")))
+        )
+        whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
+            flowOf(
+                listOf(
+                    LiveCategoryCount(categoryId = 10L, itemCount = 4, primaryCount = 4),
+                    // Two of HD's five channels are also listed in a primary category elsewhere.
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 3)
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+
+        val result = createRepository().getCategories(7L).first()
+
+        assertThat(result.map { it.name to it.count }).containsExactly(
+            "All Channels" to 7,
+            "News" to 4,
+            "HD" to 5
+        ).inOrder()
+    }
+
+    @Test
     fun `getCategories uses grouped counts without loading all channels`() = runTest {
         whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(
             flowOf(
@@ -83,8 +108,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 4),
-                    CategoryCount(categoryId = 20L, item_count = 6)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 4, primaryCount = 4),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 6, primaryCount = 6)
                 )
             )
         )
@@ -110,7 +135,7 @@ class ChannelRepositoryImplTest {
         )
         whenever(preferencesRepository.hideDecorativeLiveRows).thenReturn(flowOf(false))
         whenever(channelDao.getRawGroupedCategoryCounts(7L)).thenReturn(
-            flowOf(listOf(CategoryCount(categoryId = 10L, item_count = 5)))
+            flowOf(listOf(LiveCategoryCount(categoryId = 10L, itemCount = 5, primaryCount = 5)))
         )
         whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
 
@@ -139,8 +164,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 3),
-                    CategoryCount(categoryId = 20L, item_count = 5)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 3, primaryCount = 3),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 5)
                 )
             )
         )
@@ -172,8 +197,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 3),
-                    CategoryCount(categoryId = 20L, item_count = 5)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 3, primaryCount = 3),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 5)
                 )
             )
         )
@@ -196,7 +221,7 @@ class ChannelRepositoryImplTest {
             listOf(categoryEntity(id = 10L, name = "Old"))
         )
         val categoryCounts = kotlinx.coroutines.flow.MutableStateFlow(
-            listOf(CategoryCount(categoryId = 10L, item_count = 1))
+            listOf(LiveCategoryCount(categoryId = 10L, itemCount = 1, primaryCount = 1))
         )
         whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(categoryEntities)
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(categoryCounts)
@@ -207,7 +232,7 @@ class ChannelRepositoryImplTest {
         verify(categoryFlowCache, times(1)).getOrCreate(eq(7L), any())
 
         categoryEntities.value = listOf(categoryEntity(id = 20L, name = "New"))
-        categoryCounts.value = listOf(CategoryCount(categoryId = 20L, item_count = 2))
+        categoryCounts.value = listOf(LiveCategoryCount(categoryId = 20L, itemCount = 2, primaryCount = 2))
 
         assertThat(repository.getCategoriesSnapshot(7L).map { it.name })
             .containsExactly("All Channels", "New")
@@ -229,8 +254,8 @@ class ChannelRepositoryImplTest {
         whenever(channelDao.getGroupedCategoryCounts(7L)).thenReturn(
             flowOf(
                 listOf(
-                    CategoryCount(categoryId = 10L, item_count = 3),
-                    CategoryCount(categoryId = 20L, item_count = 5)
+                    LiveCategoryCount(categoryId = 10L, itemCount = 3, primaryCount = 3),
+                    LiveCategoryCount(categoryId = 20L, itemCount = 5, primaryCount = 5)
                 )
             )
         )

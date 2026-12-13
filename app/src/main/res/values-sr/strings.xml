@@ -367,4 +367,7 @@
     <string name="external_link_other_provider">Ova stavka pripada drugom provajderu. Prebacite se na tog provajdera da biste nastavili.</string>
     <string name="exit_press_back_again">Притисните назад поново да бисте изашли</string>
     <string name="nav_close_app">Затвори апликацију</string>
+    <string name="nav_live_tv_short">ТВ уживо</string>
+    <string name="nav_home_short">Почетна</string>
+    <string name="nav_movies_short">Филмови</string>
 </resources>

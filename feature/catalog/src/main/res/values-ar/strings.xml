@@ -591,4 +591,10 @@
   <string name="search_hint">بحث...</string>
   <string name="search_ready_title">ابحث في المكتبة</string>
   <string name="search_results_title">%1$d نتيجة</string>
+  <string name="detail_plot_show_more">عرض المزيد</string>
+  <string name="detail_plot_show_less">عرض أقل</string>
+  <string name="series_episode_more_cd">إجراءات إضافية: %1$s</string>
+  <string name="vod_phone_item_menu">خيارات إضافية: %1$s</string>
+  <string name="vod_phone_category_menu">خيارات: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">استخدم الأسهم لنقل العناوين إلى الأمام أو الخلف، ثم احفظ ترتيب هذه المجموعة.</string>
 </resources>

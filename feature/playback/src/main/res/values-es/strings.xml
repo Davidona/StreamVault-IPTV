@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Este portal requiere una ruta de reproducción distinta del comando predeterminado.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Brillo %1$d %%</string>
+    <string name="player_phone_volume_percent">Volumen %1$d %%</string>
+    <string name="player_phone_unlock">Desbloquear controles</string>
+    <string name="player_phone_next_channel">Canal siguiente</string>
+    <string name="player_phone_previous_channel">Canal anterior</string>
+    <string name="player_phone_back">Atrás</string>
+    <string name="player_phone_lock">Bloquear controles</string>
+    <string name="player_phone_rotate">Girar pantalla</string>
+    <string name="player_phone_fullscreen">Pantalla completa</string>
+    <string name="player_phone_channels">Canales</string>
 </resources>

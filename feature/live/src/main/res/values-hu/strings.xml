@@ -433,4 +433,13 @@
         <item quantity="one">%d csatorna</item>
         <item quantity="other">%d csatorna</item>
     </plurals>
+    <string name="live_phone_all_categories">Minden kategória</string>
+    <string name="live_phone_pinned">Kitűzve</string>
+    <string name="live_phone_sources_title">Forrás</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">%1$s mozgatása felfelé</string>
+    <string name="live_phone_move_down">%1$s mozgatása lefelé</string>
+    <string name="live_phone_item_options">Beállítások: %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Műsor: %1$s</string>
+    <string name="live_order_editor_hint_phone">Koppints egy sorra, majd mozgasd a nyilakkal. Mentsd a sorrendet, ha végeztél.</string>
 </resources>

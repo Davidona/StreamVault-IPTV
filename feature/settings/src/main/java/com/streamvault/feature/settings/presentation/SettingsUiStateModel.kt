@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveTvChannelMode
 import com.streamvault.domain.model.LiveTvQuickFilterVisibilityMode
 import com.streamvault.domain.model.VodViewMode
@@ -170,6 +171,9 @@ data class SettingsUiState(
     val recordingStorageState: RecordingStorageState = RecordingStorageState(),
     val wifiOnlyRecording: Boolean = false,
     val pauseDownloadsDuringPlayback: Boolean = false,
+    val phoneRotateOnPlaybackStart: Boolean = false,
+    val phonePlayerLevelGestures: Boolean = true,
+    val phoneDoubleTapSeekSeconds: Int = com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT,
     val recordingPaddingBeforeMinutes: Int = 0,
     val recordingPaddingAfterMinutes: Int = 0,
     val hideStremioAddons: Boolean = false,
@@ -208,7 +212,7 @@ data class SettingsUiState(
     val playerRefreshRateMatchingEnabled: Boolean = true,
     val preventStandbyDuringPlayback: Boolean = true,
     val zapAutoRevert: Boolean = true,
-    val invertLiveZapDirection: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT,
     val autoPlayNextEpisode: Boolean = true,
     val categorySortModes: Map<ContentType, CategorySortMode> = emptyMap(),
     val hiddenCategories: List<Category> = emptyList(),

@@ -553,4 +553,10 @@
   <string name="search_hint">Maghanap...</string>
   <string name="search_ready_title">Maghanap sa library</string>
   <string name="search_results_title">%1$d resulta</string>
+  <string name="detail_plot_show_more">Magpakita pa</string>
+  <string name="detail_plot_show_less">Magpakita nang mas kaunti</string>
+  <string name="series_episode_more_cd">Higit pang aksyon: %1$s</string>
+  <string name="vod_phone_item_menu">Higit pang opsyon: %1$s</string>
+  <string name="vod_phone_category_menu">Mga opsyon: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Gamitin ang mga arrow para ilipat ang mga pamagat nang mas maaga o mas huli, pagkatapos ay i-save ang ayos ng grupong ito.</string>
 </resources>

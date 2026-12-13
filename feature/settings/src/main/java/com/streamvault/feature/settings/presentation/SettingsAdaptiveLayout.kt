@@ -1,6 +1,8 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.layout.isPortraitLayout
+import com.streamvault.core.ui.layout.isWidePhoneLayout
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -23,13 +25,17 @@ internal fun SettingsScreenFrame(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    if (isPortraitLayout() && destinations.isNotEmpty()) {
+    // A phone on its side gets the shell too, so the other destinations stay one tap away.
+    if ((isPortraitLayout() || currentAppLayout().isPhone) && destinations.isNotEmpty()) {
         CoreAppScreenScaffold(
             currentDestinationId = currentRoute,
             destinations = destinations,
             onDestinationSelected = onNavigate,
             title = stringResource(R.string.settings_title),
             modifier = modifier,
+            // Settings draws its own title row with Back and search. Read by the phone frame only: the television
+            // never reaches this call.
+            topBarVisible = false,
             showScreenHeader = false
         ) {
             Box(Modifier.fillMaxSize(), content = content)
@@ -45,8 +51,17 @@ internal fun SettingsAdaptiveLayout(
     navigation: @Composable (compact: Boolean) -> Unit,
     content: @Composable (compact: Boolean) -> Unit
 ) {
+    val phone = currentAppLayout().isPhone
+    // Phones decide here, on purpose: a phone on its side and an upright tablet (600dp or wider) get a 200dp category
+    // list beside the content; an upright phone keeps one pane at a time. The television rules below are untouched.
+    val phoneTwoPane = phone && isWidePhoneLayout()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (isPortraitLayout() || settingsLayoutMode(maxWidth.value.toInt()) == SettingsLayoutMode.COMPACT) {
+        val compactLayout = if (phone) {
+            !phoneTwoPane
+        } else {
+            isPortraitLayout() || settingsLayoutMode(maxWidth.value.toInt()) == SettingsLayoutMode.COMPACT
+        }
+        if (compactLayout) {
             Box(Modifier.fillMaxSize()) {
                 if (compactNavigationVisible) navigation(true) else content(true)
             }

@@ -22,8 +22,9 @@ import com.streamvault.core.ui.design.rememberAppLocale
 import com.streamvault.core.ui.design.rememberAppTypeTokens
 import com.streamvault.core.ui.design.rememberAppTypography
 import com.streamvault.core.ui.layout.isPortraitLayout
-import com.streamvault.core.ui.design.AppSpacing
-import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.design.appSpacingFor
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.layout.isRoomyPhoneLayout
 
 @Composable
 fun StreamVaultTheme(
@@ -78,10 +79,11 @@ fun StreamVaultTheme(
         AppColors.current = palette
     }
     CompositionLocalProvider(
-        LocalAppSpacing provides if (isPortraitLayout()) AppSpacing(
-            lg = 16.dp, xl = 24.dp, screenGutter = 12.dp, sectionGap = 20.dp,
-            safeTop = 12.dp, safeBottom = 12.dp, safeHoriz = 12.dp
-        ) else AppSpacing(),
+        LocalAppSpacing provides appSpacingFor(
+            currentAppLayout(),
+            legacyPortrait = isPortraitLayout(),
+            roomy = isRoomyPhoneLayout(),
+        ),
         LocalAppShapes provides AppShapes(),
         LocalAppTypeTokens provides typeTokens,
         LocalReducedEffects provides rememberReducedMotionEnabled()

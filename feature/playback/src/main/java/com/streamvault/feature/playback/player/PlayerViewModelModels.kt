@@ -7,6 +7,7 @@ import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelQualityOption
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalSubtitle
@@ -36,6 +37,13 @@ data class NumericChannelInputState(
     val matchedChannelName: String? = null,
     val invalid: Boolean = false
 )
+
+/**
+ * How the channel info overlay was opened. A channel change shows it [PASSIVE]: information only,
+ * no focus, so every remote key keeps its clear-screen meaning. OK or Info shows it [ACTIVE], with
+ * focus in its quick actions.
+ */
+enum class ChannelInfoOverlayMode { PASSIVE, ACTIVE }
 
 enum class ExternalSubtitleSearchStage {
     LANGUAGES,
@@ -80,7 +88,8 @@ data class PlayerPreferencesUiState(
     val liveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val liveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,
     val backButtonVisibility: PlayerBackButtonVisibility = PlayerBackButtonVisibility.DEFAULT,
-    val confirmClosePlayback: Boolean = false
+    val confirmClosePlayback: Boolean = false,
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT
 )
 
 data class PlayerDiagnosticsUiState(
@@ -275,7 +284,8 @@ enum class PlayerNoticeAction {
 sealed interface PlaybackResolutionUiState {
     data object Idle : PlaybackResolutionUiState
     data object Resolving : PlaybackResolutionUiState
-    data class Failure(val message: String) : PlaybackResolutionUiState
+    /** [duringPlayback]: the item had started and died, as opposed to never resolving a stream. */
+    data class Failure(val message: String, val duringPlayback: Boolean = false) : PlaybackResolutionUiState
 }
 
 /** [modeName] is the stable English name; show [labelRes] to the user. */

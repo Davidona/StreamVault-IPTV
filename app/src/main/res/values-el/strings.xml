@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Αυτό το στοιχείο ανήκει σε άλλον πάροχο. Αλλάξτε σε αυτόν τον πάροχο για να συνεχίσετε.</string>
     <string name="exit_press_back_again">Πατήστε ξανά πίσω για έξοδο</string>
     <string name="nav_close_app">Κλείσιμο εφαρμογής</string>
+    <string name="nav_live_tv_short">Ζωντανή TV</string>
+    <string name="nav_home_short">Αρχική</string>
+    <string name="nav_movies_short">Ταινίες</string>
 </resources>

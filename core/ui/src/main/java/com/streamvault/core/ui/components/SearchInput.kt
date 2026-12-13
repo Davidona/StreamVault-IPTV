@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import kotlin.math.pow
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.R
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.design.AppColors
@@ -70,6 +73,8 @@ import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.core.ui.theme.SurfaceHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 
 /**
  * A TV-optimized search input field.
@@ -85,7 +90,9 @@ fun SearchInput(
     focusRequester: FocusRequester = remember { FocusRequester() },
     imeAction: ImeAction = ImeAction.Search,
     onSearch: () -> Unit = {},
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    // Phones and tablets only: start editing as soon as the field is on screen, as if it had been tapped.
+    activateOnEntry: Boolean = false
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
     var hasContainerFocus by remember { mutableStateOf(false) }
@@ -101,6 +108,9 @@ fun SearchInput(
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
     val isFocused = enabled && (hasContainerFocus || hasInputFocus)
+    // The shell is a stop for the D-pad. Under a finger it must not hold focus, or its ring shows with nothing typed.
+    val inputModeManager = LocalInputModeManager.current
+    val shellFocusable = isTelevisionDevice || inputModeManager.inputMode != InputMode.Touch
 
     fun requestBringIntoView(delayMillis: Long = 0L) {
         coroutineScope.launch {
@@ -149,6 +159,18 @@ fun SearchInput(
         }
     }
 
+    // Never on a television: there the field is entered with the remote's confirm key.
+    if (activateOnEntry && !isTelevisionDevice) {
+        LaunchedEffect(Unit) {
+            if (!enabled) return@LaunchedEffect
+            acceptsInput = true
+            // The field turns editable on the next frame; only then can it take focus and the keyboard.
+            withFrameNanos { }
+            inputFocusRequester.requestFocusSafely()
+            keyboardController?.show()
+        }
+    }
+
     LaunchedEffect(acceptsInput, pendingInputActivation) {
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) {
             return@LaunchedEffect
@@ -192,9 +214,15 @@ fun SearchInput(
                 hasContainerFocus = enabled && it.isFocused
             }
             .focusProperties {
-                canFocus = enabled
+                canFocus = enabled && shellFocusable
             }
-            .mouseClickable(enabled = enabled, focusRequester = focusRequester) {
+            // Until editing starts the read-only field inside would swallow the tap. Once it accepts input the
+            // field keeps its own gestures (cursor placement, the paste toolbar).
+            .mouseClickable(
+                enabled = enabled,
+                focusRequester = focusRequester,
+                claimTapsFromChildren = !acceptsInput,
+            ) {
                 activateInput()
             }
             .clickable(
@@ -204,7 +232,7 @@ fun SearchInput(
             ) {
                 activateInput()
             }
-            .focusable(enabled = enabled)
+            .focusable(enabled = enabled && shellFocusable)
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -272,17 +300,26 @@ fun SearchInput(
                 )
             }
 
+            val canClear = enabled && value.isNotBlank()
             Icon(
                 imageVector = if (value.isBlank()) Icons.Default.Search else Icons.Default.Close,
-                contentDescription = null,
+                // With text in the field this is the clear button and a screen reader names it; with an empty field
+                // it is decoration and is not offered as a button at all.
+                contentDescription = if (canClear) stringResource(R.string.search_input_clear) else null,
                 tint = colors.icon,
                 modifier = Modifier
                     .padding(start = 6.dp)
-                    .clickable(enabled = enabled && value.isNotBlank()) {
-                        textFieldValue = TextFieldValue(text = "", selection = TextRange(0))
-                        onValueChange("")
-                        activateInput()
-                    }
+                    .then(
+                        if (canClear) {
+                            Modifier.clickable {
+                                textFieldValue = TextFieldValue(text = "", selection = TextRange(0))
+                                onValueChange("")
+                                activateInput()
+                            }
+                        } else {
+                            Modifier
+                        }
+                    )
             )
         }
     }

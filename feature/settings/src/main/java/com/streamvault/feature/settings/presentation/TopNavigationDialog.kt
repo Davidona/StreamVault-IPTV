@@ -29,6 +29,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
@@ -125,6 +126,30 @@ private fun TopNavigationDialogRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        PhoneReorderRow(
+            title = stringResource(destination.labelResId()),
+            status = if (destination.isRequired) {
+                stringResource(R.string.settings_top_navigation_required)
+            } else if (enabled) {
+                stringResource(R.string.settings_top_navigation_visible)
+            } else {
+                stringResource(R.string.settings_top_navigation_hidden)
+            },
+            actionLabel = stringResource(
+                if (enabled) R.string.settings_top_navigation_visible else R.string.settings_top_navigation_hidden
+            ),
+            actionSelected = enabled,
+            actionEnabled = !destination.isRequired,
+            onAction = { onEnabledChange(!enabled) },
+            showMoveButtons = true,
+            canMoveUp = canMoveUp,
+            canMoveDown = canMoveDown,
+            onMoveUp = onMoveUp,
+            onMoveDown = onMoveDown
+        )
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()

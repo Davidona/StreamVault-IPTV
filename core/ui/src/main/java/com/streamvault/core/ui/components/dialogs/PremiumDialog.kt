@@ -75,9 +75,12 @@ import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
+import com.streamvault.core.ui.interaction.phoneCenteredButtonContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 internal val LocalDialogCanInteract = compositionLocalOf { true }
 
@@ -110,7 +113,7 @@ private fun Modifier.clipBleed(inset: Dp): Modifier = layout { measurable, const
     }
 }
 
-private val dialogPalette: AppPalette
+internal val dialogPalette: AppPalette
     @Composable get() = if (LocalBrowseVisuals.current) BrowseColors.current else AppColors.current
 
 /**
@@ -143,7 +146,7 @@ internal class DialogPanelBackdrop {
     }
 }
 
-private fun Modifier.dialogPanelGradient(palette: AppPalette, backdrop: DialogPanelBackdrop): Modifier = this
+internal fun Modifier.dialogPanelGradient(palette: AppPalette, backdrop: DialogPanelBackdrop): Modifier = this
     .onGloballyPositioned {
         backdrop.top = it.positionInRoot().y
         backdrop.height = it.size.height.toFloat().coerceAtLeast(1f)
@@ -169,8 +172,10 @@ fun PremiumDialog(
     content: @Composable ColumnScope.() -> Unit,
     footer: @Composable RowScope.() -> Unit = {}
 ) {
-    var canInteract by remember { mutableStateOf(false) }
     val isTelevisionDevice = rememberIsTelevisionDevice()
+    // The delay keeps a held OK key from acting on the dialog it opened. A finger has left the screen by then.
+    var canInteract by remember { mutableStateOf(!isTelevisionDevice) }
+    val appLayout = currentAppLayout()
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
     val panelBackdrop = remember { DialogPanelBackdrop() }
     LaunchedEffect(Unit) { delay(500); canInteract = true }
@@ -238,6 +243,20 @@ fun PremiumDialog(
                         }
                     }
                 }
+            } else if (appLayout.isPhone) {
+                PremiumDialogPhoneSheet(
+                    title = title,
+                    subtitle = subtitle,
+                    landscape = appLayout == AppLayout.PhoneLandscape,
+                    onDismissRequest = onDismissRequest,
+                    modifier = modifier,
+                    bodyScrollHint = bodyScrollHint,
+                    initialBodyFocusRequester = initialBodyFocusRequester,
+                    panelBackdrop = panelBackdrop,
+                    blockOpenGesture = blockOpenGesture,
+                    content = content,
+                    footer = footer,
+                )
             } else {
                 BoxWithConstraints(
                     modifier = Modifier.fillMaxWidth(),
@@ -329,7 +348,7 @@ private fun Modifier.stepScrollOnDpad(
 private const val DpadScrollStepPx = 240
 
 @Composable
-private fun ColumnScope.PremiumDialogScrollableBody(
+internal fun ColumnScope.PremiumDialogScrollableBody(
     panelBackdrop: DialogPanelBackdrop,
     maxHeight: androidx.compose.ui.unit.Dp,
     scrollHint: String?,
@@ -466,6 +485,14 @@ private fun PremiumDialogButtonColors.toButtonColors() = ButtonDefaults.colors(
     disabledContentColor = disabledContent
 )
 
+// Any standard-height button qualifies for phone label centring; see phoneCenteredButtonContent.
+private val PhoneCenteredFrom = 44.dp
+
+/** Phone layouts need 48dp touch targets. The television keeps the button's own height: the modifier is untouched there. */
+@Composable
+private fun Modifier.phoneMinTouchHeight(): Modifier =
+    if (currentAppLayout().isPhone) this.heightIn(min = 48.dp) else this
+
 @Composable
 fun PremiumDialogActionButton(
     label: String,
@@ -487,7 +514,7 @@ fun PremiumDialogActionButton(
     Button(
         onClick = { if (canInteract) onClick() },
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
+        modifier = modifier.fillMaxWidth().phoneMinTouchHeight().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
         shape = if (LocalBrowseVisuals.current) ButtonDefaults.shape(BrowseShapes.Control) else ButtonDefaults.shape(),
         colors = buttonColors.toButtonColors(),
         border = ButtonDefaults.border(
@@ -495,13 +522,15 @@ fun PremiumDialogActionButton(
                 border = BorderStroke(if (LocalBrowseVisuals.current) BrowseFocusSpec.SelectableRingWidth else FocusSpec.BorderWidth, dialogPalette.focus)
             )
         ),
-        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
+        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale),
+        // Phone only: keeps the label centred in the 48dp touch target. The television gets the lambda as is.
+        content = phoneCenteredButtonContent(ButtonDefaults.ContentPadding, PhoneCenteredFrom) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+    )
 }
 
 /**
@@ -529,6 +558,7 @@ fun PremiumDialogCheckRow(
         onClick = { if (canInteract) onToggle() },
         modifier = modifier
             .fillMaxWidth()
+            .phoneMinTouchHeight()
             .mouseClickable(onClick = { if (canInteract) onToggle() })
             .semantics {
                 role = Role.Checkbox
@@ -600,7 +630,7 @@ fun PremiumDialogFooterButton(
     Button(
         onClick = { if (canInteract) onClick() },
         enabled = enabled,
-        modifier = modifier.mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
+        modifier = modifier.phoneMinTouchHeight().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
         shape = if (LocalBrowseVisuals.current) ButtonDefaults.shape(BrowseShapes.Control) else ButtonDefaults.shape(),
         colors = buttonColors.toButtonColors(),
         border = ButtonDefaults.border(
@@ -608,8 +638,9 @@ fun PremiumDialogFooterButton(
                 border = BorderStroke(if (LocalBrowseVisuals.current) BrowseFocusSpec.SelectableRingWidth else FocusSpec.BorderWidth, dialogPalette.focus)
             )
         ),
-        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale)
-    ) {
-        Text(text = label, style = MaterialTheme.typography.labelLarge)
-    }
+        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale),
+        content = phoneCenteredButtonContent(ButtonDefaults.ContentPadding, PhoneCenteredFrom) {
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
+        }
+    )
 }

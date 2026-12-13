@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Ugrás az élőhöz</string>
     <string name="player_jump_to_live_short">ÉLŐ</string>
     <string name="player_last_channel_action">Utolsó csatorna</string>
+    <string name="player_no_last_channel">Még nincs előző csatorna</string>
     <string name="player_last_group_hint">Ugorjon vissza az utoljára böngészett élő csoporthoz.</string>
     <string name="player_last_group_label">Utolsó: %1$s</string>
     <string name="player_live_buffer_depth">Puffer: %1$s</string>

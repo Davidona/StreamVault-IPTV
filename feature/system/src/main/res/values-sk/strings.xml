@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">Operácia doplnku stále prebieha</string>
     <string name="downloads_section_movies">Filmy</string>
     <string name="downloads_section_other_episodes">Ďalšie epizódy</string>
+  <string name="welcome_phone_title">Prémiové IPTV, kdekoľvek ste</string>
+  <string name="welcome_phone_subtitle">Sledujte živé kanály, filmy a seriály od svojho poskytovateľa. Na začiatok pridajte poskytovateľa.</string>
 </resources>

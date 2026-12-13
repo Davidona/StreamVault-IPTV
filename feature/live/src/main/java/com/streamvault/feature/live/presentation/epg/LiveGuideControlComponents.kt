@@ -285,7 +285,7 @@ fun LiveGuideFavoritesRow(
 }
 
 @Composable
-private fun dayRelativeLabel(dayStart: Long, labels: LiveGuideDayLabels): String {
+internal fun dayRelativeLabel(dayStart: Long, labels: LiveGuideDayLabels): String {
     val zoneId = rememberSystemZoneId()
     val today = rememberTodayDate(zoneId)
     return when (dayRelativeOffset(dayStart, today, zoneId)) {

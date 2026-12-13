@@ -433,4 +433,13 @@
         <item quantity="one">%d κανάλι</item>
         <item quantity="other">%d κανάλια</item>
     </plurals>
+    <string name="live_phone_all_categories">Όλες οι κατηγορίες</string>
+    <string name="live_phone_pinned">Καρφιτσωμένο</string>
+    <string name="live_phone_sources_title">Πηγή</string>
+    <string name="live_phone_multi_view">Πολλαπλή προβολή</string>
+    <string name="live_phone_move_up">Μετακίνηση του %1$s προς τα πάνω</string>
+    <string name="live_phone_move_down">Μετακίνηση του %1$s προς τα κάτω</string>
+    <string name="live_phone_item_options">Επιλογές για %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Πρόγραμμα για %1$s</string>
+    <string name="live_order_editor_hint_phone">Πατήστε μια γραμμή και μετακινήστε τη με τα βέλη. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
 </resources>

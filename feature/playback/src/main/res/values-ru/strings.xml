@@ -35,4 +35,14 @@
     <string name="player_portal_playback_path_unsupported">Этому порталу требуется иной путь воспроизведения, чем команда по умолчанию.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Яркость %1$d %%</string>
+    <string name="player_phone_volume_percent">Громкость %1$d %%</string>
+    <string name="player_phone_unlock">Разблокировать управление</string>
+    <string name="player_phone_next_channel">Следующий канал</string>
+    <string name="player_phone_previous_channel">Предыдущий канал</string>
+    <string name="player_phone_back">Назад</string>
+    <string name="player_phone_lock">Заблокировать управление</string>
+    <string name="player_phone_rotate">Повернуть экран</string>
+    <string name="player_phone_fullscreen">Во весь экран</string>
+    <string name="player_phone_channels">Каналы</string>
 </resources>

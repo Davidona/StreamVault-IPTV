@@ -370,4 +370,7 @@
     <string name="external_link_other_provider">Този елемент е от друг доставчик. Превключете към този доставчик, за да продължите.</string>
     <string name="exit_press_back_again">Натиснете „Назад“ отново, за да излезете</string>
     <string name="nav_close_app">Затваряне на приложението</string>
+    <string name="nav_live_tv_short">ТВ на живо</string>
+    <string name="nav_home_short">Начало</string>
+    <string name="nav_movies_short">Филми</string>
 </resources>

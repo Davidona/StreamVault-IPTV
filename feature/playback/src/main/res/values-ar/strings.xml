@@ -41,4 +41,14 @@
     <string name="player_portal_playback_path_unsupported">تتطلب هذه البوابة مسار تشغيل مختلفًا عن الأمر الافتراضي.</string>
     <string name="player_episode_title_format">%1$s - الموسم %2$d الحلقة %3$d</string>
     <string name="player_episode_code_format">الموسم %1$d الحلقة %2$d</string>
+    <string name="player_phone_brightness_percent">السطوع %1$d%%</string>
+    <string name="player_phone_volume_percent">مستوى الصوت %1$d%%</string>
+    <string name="player_phone_unlock">إلغاء قفل عناصر التحكم</string>
+    <string name="player_phone_next_channel">القناة التالية</string>
+    <string name="player_phone_previous_channel">القناة السابقة</string>
+    <string name="player_phone_back">رجوع</string>
+    <string name="player_phone_lock">قفل عناصر التحكم</string>
+    <string name="player_phone_rotate">تدوير الشاشة</string>
+    <string name="player_phone_fullscreen">ملء الشاشة</string>
+    <string name="player_phone_channels">القنوات</string>
 </resources>

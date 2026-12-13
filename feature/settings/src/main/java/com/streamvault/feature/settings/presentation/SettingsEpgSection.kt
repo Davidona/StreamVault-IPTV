@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.sizeIn
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -61,6 +63,9 @@ fun LazyListScope.epgSourcesSection(
     firstFocusModifier: Modifier = Modifier,
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
+    // False on phones: the QR pairing session (add a guide source from a second device) is a television flow, and
+    // nothing here may start it there.
+    showAddFromPhoneQr: Boolean = true,
 ) {
     val epgSources = uiState.epgSources
     val providers = uiState.providers
@@ -89,7 +94,7 @@ fun LazyListScope.epgSourcesSection(
         )
     }
 
-    item {
+    if (showAddFromPhoneQr) item {
         val phoneState by viewModel.phoneAddState.collectAsStateWithLifecycle()
         PhoneAddQrPanel(
             url = phoneState.url.takeIf { phoneState.kind == PhoneAddKind.EPG },
@@ -288,9 +293,10 @@ private fun PolicyChip(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val phone = currentAppLayout().isPhone
     TvClickableSurface(
         onClick = onClick,
-        modifier = Modifier,
+        modifier = if (phone) Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else Modifier,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(999.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Primary.copy(alpha = 0.22f) else SurfaceElevated,
@@ -305,7 +311,12 @@ private fun PolicyChip(
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = if (phone) {
+                // The surface does not hand its minimum size to its content: 16dp above and below a 16sp line is 48dp.
+                Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
+            } else {
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            },
             style = MaterialTheme.typography.labelMedium,
             color = OnSurface
         )
@@ -346,6 +357,7 @@ private fun EpgTimeShiftCard(
     modifier: Modifier = Modifier,
 ) {
     val settingsColors = SettingsDesignTokens.colors(com.streamvault.core.ui.design.AppColors.current)
+    val phone = currentAppLayout().isPhone
     var editingTimezone by remember(providerName) { mutableStateOf(false) }
     var timezoneInput by remember(providerName, timezoneId) { mutableStateOf(timezoneId.orEmpty()) }
     var timezoneInvalid by remember(providerName) { mutableStateOf(false) }
@@ -380,7 +392,11 @@ private fun EpgTimeShiftCard(
                     text = providerName,
                     style = MaterialTheme.typography.titleSmall,
                     color = settingsColors.primaryText,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    // A long provider name must not push the shift label off a phone's width.
+                    modifier = if (phone) Modifier.weight(1f) else Modifier,
+                    maxLines = if (phone) 2 else Int.MAX_VALUE,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
                     text = formatShiftLabel(shiftMinutes),
@@ -496,9 +512,10 @@ private fun ShiftAdjustButton(
     modifier: Modifier = Modifier,
 ) {
     val settingsColors = SettingsDesignTokens.colors(com.streamvault.core.ui.design.AppColors.current)
+    val phone = currentAppLayout().isPhone
     TvClickableSurface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = if (phone) modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else modifier,
         enabled = enabled,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
@@ -520,7 +537,12 @@ private fun ShiftAdjustButton(
     ) {
         Text(
             text = label,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = if (phone) {
+                // The surface does not hand its minimum size to its content: 16dp above and below a 16sp line is 48dp.
+                Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
+            } else {
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            },
             style = MaterialTheme.typography.labelMedium,
             color = if (enabled) settingsColors.primaryText else settingsColors.disabledText,
             maxLines = 1,

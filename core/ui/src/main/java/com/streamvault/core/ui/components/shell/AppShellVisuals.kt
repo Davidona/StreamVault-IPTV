@@ -126,6 +126,8 @@ import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.interaction.rememberTvInteractionSounds
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.layout.isPortraitLayout
 import java.util.Locale
 
@@ -138,7 +140,9 @@ data class UiDestination(
     val id: String,
     val label: String,
     val icon: ImageVector,
-    val selectedIcon: ImageVector = icon
+    val selectedIcon: ImageVector = icon,
+    /** A label of ten characters or fewer for the phone bar and rail, where [label] would be cut off. */
+    val shortLabel: String = label,
 )
 
 /** Search drawn as an icon-only glass pill before the top bar. Its destination never appears as a tab there. */
@@ -177,9 +181,12 @@ fun CoreAppScreenScaffold(
     brand: (@Composable () -> Unit)? = null,
     topBarSearch: TopBarSearch? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    phoneBrandTitle: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val spacing = LocalAppSpacing.current
+    // The one place the shell chooses between the television frame and the phone frame.
+    val appLayout = currentAppLayout()
 
     Box(
         modifier = modifier
@@ -189,7 +196,25 @@ fun CoreAppScreenScaffold(
             .testTag("streamvault.destination:$currentDestinationId")
             .browseBackdrop()
     ) {
-        if (isPortraitLayout()) {
+        if (appLayout.isPhone) {
+            PhoneScaffold(
+                landscape = appLayout == AppLayout.PhoneLandscape,
+                currentDestinationId = currentDestinationId,
+                destinations = destinations,
+                onDestinationSelected = onDestinationSelected,
+                title = title,
+                subtitle = subtitle,
+                topBarVisible = topBarVisible,
+                showScreenHeader = showScreenHeader,
+                header = header,
+                topBarActions = topBarActions,
+                // The brand mark stands in for the title on Home only; other screens name themselves.
+                brand = brand.takeIf { phoneBrandTitle },
+                topBarSearch = topBarSearch,
+                contentPadding = contentPadding,
+                content = content,
+            )
+        } else if (isPortraitLayout()) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                     if (showScreenHeader) {

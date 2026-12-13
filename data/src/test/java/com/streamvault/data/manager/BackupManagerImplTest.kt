@@ -2318,6 +2318,7 @@ class BackupManagerImplTest {
         whenever(context.contentResolver).thenReturn(contentResolver)
         whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
         whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(
             listOf(
                 ChannelEntity(
@@ -2433,6 +2434,7 @@ class BackupManagerImplTest {
         whenever(context.contentResolver).thenReturn(contentResolver)
         whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
         whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(
             listOf(
                 ChannelEntity(
@@ -2679,6 +2681,7 @@ class BackupManagerImplTest {
                 providerId = provider.id
             )
         )
+        whenever(channelDao.getSecondaryMembershipsSync(provider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(provider.id)).thenReturn(listOf(
             ChannelEntity(id = 40L, streamId = 900L, name = "Preferred News", streamUrl = "https://example.com/live/900", providerId = provider.id),
             ChannelEntity(id = 41L, streamId = 801L, name = "Other News", streamUrl = "https://example.com/live/801", providerId = provider.id)
@@ -2843,6 +2846,7 @@ class BackupManagerImplTest {
             flowOf(listOf(Category(id = 51L, name = "News", type = ContentType.LIVE)))
         )
         whenever(categoryDao.getByProviderAndTypeSync(targetProvider.id, ContentType.LIVE.name)).thenReturn(listOf(category))
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(targetChannels)
         whenever(orders.observe(any())).thenReturn(flowOf(LiveChannelOrder(catalogRevision = "catalog-token")))
         whenever(orders.save(any(), any(), any())).thenAnswer { invocation ->
@@ -2929,6 +2933,7 @@ class BackupManagerImplTest {
         whenever(context.contentResolver).thenReturn(contentResolver)
         whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
         whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(targetRows)
         whenever(favoriteDao.getAllByType(targetProvider.id, ContentType.LIVE.name)).thenReturn(flowOf(listOf(
             com.streamvault.data.local.entity.FavoriteEntity(
@@ -3029,6 +3034,7 @@ class BackupManagerImplTest {
                 providerName = targetProvider.name
             )
         ))
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(listOf(
             ChannelEntity(id = 405L, streamId = 7401L, name = "One", providerId = targetProvider.id)
         ))
@@ -3356,6 +3362,7 @@ class BackupManagerImplTest {
             )
         ))
         whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(listOf(
             ChannelEntity(id = 405L, streamId = 7401L, name = "One", providerId = targetProvider.id)
         ))
@@ -3539,6 +3546,7 @@ class BackupManagerImplTest {
             )
         )
         val channelDao: ChannelDao = mock()
+        whenever(channelDao.getSecondaryMembershipsSync(sourceProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(sourceProvider.id)).thenReturn(emptyList())
 
         val result = backupManagerForValidation(
@@ -3796,6 +3804,7 @@ class BackupManagerImplTest {
             providerChannels.clear()
             existingProvider.id
         }
+        whenever(channelDao.getSecondaryMembershipsSync(existingProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(existingProvider.id)).thenAnswer { providerChannels.toList() }
         whenever(categoryRepository.getCategories(existingProvider.id)).thenReturn(flowOf(emptyList()))
         whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { it.arguments.first() as String }
@@ -4100,6 +4109,7 @@ class BackupManagerImplTest {
                 )
             )
         )
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(
             listOf(
                 ChannelEntity(
@@ -4194,6 +4204,7 @@ class BackupManagerImplTest {
         whenever(context.contentResolver).thenReturn(contentResolver)
         whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
         whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+        whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
         whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(emptyList())
         whenever(virtualGroupDao.getByType(targetProvider.id, ContentType.LIVE.name)).thenReturn(
             flowOf(
@@ -4313,6 +4324,7 @@ class BackupManagerImplTest {
             }.whenever(providerDao).update(any())
             whenever(credentialCrypto.encryptIfNeeded(any())).thenReturn("")
             whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(flowOf(emptyList()))
+            whenever(channelDao.getSecondaryMembershipsSync(targetProvider.id)).thenReturn(emptyList())
             whenever(channelDao.getByProviderSync(targetProvider.id)).thenReturn(emptyList())
             whenever(contentResolver.openInputStream(Uri.parse(uriString))).thenReturn(
                 ByteArrayInputStream(

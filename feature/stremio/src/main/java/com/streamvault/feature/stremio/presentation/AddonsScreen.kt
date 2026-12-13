@@ -81,6 +81,7 @@ import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.browsePanel
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvIconButton
 import androidx.tv.material3.ButtonDefaults
@@ -119,14 +120,15 @@ fun AddonsScreen(
 ) {
     var showAccount by remember { mutableStateOf(false) }
     if (showAccount) {
-        scaffold(AppDestination.Addons,stringResource(R.string.stremio_account),null,true,false,true) {
+        // The phone page has its own back bar with the title, so the shell's title bar would repeat it.
+        scaffold(AppDestination.Addons,stringResource(R.string.stremio_account),null,true,false,!currentAppLayout().isPhone) {
             StremioAccountContent(onBack={ showAccount=false })
         }
         return
     }
     var showDirectory by remember { mutableStateOf(false) }
     if (showDirectory) {
-        scaffold(AppDestination.Addons, stringResource(R.string.stremio_discover), null, true, false, true) {
+        scaffold(AppDestination.Addons, stringResource(R.string.stremio_discover), null, true, false, !currentAppLayout().isPhone) {
             StremioDirectoryContent(onBack = { showDirectory = false }, onInstall = { url ->
                 showDirectory = false
                 viewModel.showInstallDialog()
@@ -137,7 +139,8 @@ fun AddonsScreen(
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val phoneAddState by viewModel.phoneAddState.collectAsStateWithLifecycle()
-    DisposableEffect(Unit) { onDispose { viewModel.stopPhoneAdd() } }
+    // A phone never shows the QR pairing panel, so it never has a pairing session to stop.
+    if (!currentAppLayout().isPhone) DisposableEffect(Unit) { onDispose { viewModel.stopPhoneAdd() } }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         viewModel.refreshStaleManifests()
     }
@@ -192,6 +195,17 @@ fun AddonsScreen(
         false,
         true
     ) {
+        if (currentAppLayout().isPhone) {
+            AddonsPhoneBody(
+                state = state,
+                viewModel = viewModel,
+                onNavigateToPlugins = onNavigateToPlugins,
+                onOpenBrowse = onOpenBrowse,
+                onOpenDirectory = { showDirectory = true },
+                onOpenAccount = { showAccount = true },
+                onRemove = { pendingRemoval = it }
+            )
+        } else
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ExtensionsSectionTabs(
                 selectedIndex = 1,
@@ -608,7 +622,7 @@ private fun AddonCard(
 }
 
 @Composable
-private fun stremioSwitchColors() = SwitchDefaults.colors(
+internal fun stremioSwitchColors() = SwitchDefaults.colors(
     checkedThumbColor = AppColors.OnPrimary,
     checkedTrackColor = AppColors.Brand,
     checkedBorderColor = AppColors.Brand,
@@ -738,7 +752,7 @@ private fun AddonUrlField(
 }
 
 @Composable
-private fun MessageBanner(message: String, onClick: () -> Unit) {
+internal fun MessageBanner(message: String, onClick: () -> Unit) {
     TvClickableSurface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),

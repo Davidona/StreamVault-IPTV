@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Het back-upbestand bevat geen importeerbare gegevens.</string>
     <string name="setup_backup_issue_checksum">Het back-upbestand is beschadigd (checksum komt niet overeen).</string>
     <string name="setup_backup_issue_failed">De back-up kon niet worden gelezen.</string>
+    <string name="setup_paste">Plakken</string>
 </resources>

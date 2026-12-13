@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Tämä kohde kuuluu toiselle palveluntarjoajalle. Vaihda kyseiseen palveluntarjoajaan jatkaaksesi.</string>
     <string name="exit_press_back_again">Poistu painamalla takaisin uudelleen</string>
     <string name="nav_close_app">Sulje sovellus</string>
+    <string name="nav_live_tv_short">Live-TV</string>
+    <string name="nav_home_short">Kotiin</string>
+    <string name="nav_movies_short">Elokuvat</string>
 </resources>

@@ -8,6 +8,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.layout.AdaptiveRow
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import androidx.compose.foundation.layout.FlowRow
 
@@ -216,6 +217,22 @@ internal fun PluginsContent(
         true,
         false
     ) {
+      if (currentAppLayout().isPhone) {
+        PluginsPhoneContent(
+            uiState = uiState,
+            onNavigateToStremioAddons = onNavigateToStremioAddons,
+            showInstallUrlDialog = showInstallUrlDialog,
+            showInstallOptionsDialog = showInstallOptionsDialog,
+            onShowInstallOptionsDialog = onShowInstallOptionsDialog,
+            onDismissInstallOptionsDialog = onDismissInstallOptionsDialog,
+            onChooseInstallFromUrl = onChooseInstallFromUrl,
+            onShowInstallUrlDialog = onShowInstallUrlDialog,
+            onDismissInstallUrlDialog = onDismissInstallUrlDialog,
+            onInstallFromFile = onInstallFromFile,
+            actions = actions,
+            modifier = modifier.weight(1f)
+        )
+      } else {
         Column(
             modifier = modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -341,6 +358,7 @@ internal fun PluginsContent(
                 }
             }
         }
+      }
         snackbarHostState?.let { hostState ->
             SnackbarHost(hostState = hostState)
         }
@@ -418,7 +436,7 @@ private fun PluginButton(
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun PluginInstallUrlDialog(
+internal fun PluginInstallUrlDialog(
     installUrl: String,
     isInstalling: Boolean,
     onInstallUrlChange: (String) -> Unit,
@@ -901,7 +919,7 @@ private fun PluginConfigurationSelectField(
 }
 
 @Composable
-private fun PluginConfigurationTextField(
+internal fun PluginConfigurationTextField(
     field: PluginConfigurationField,
     value: String,
     error: String?,

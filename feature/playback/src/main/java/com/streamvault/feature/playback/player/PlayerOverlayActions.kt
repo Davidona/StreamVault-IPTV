@@ -126,8 +126,15 @@ fun PlayerViewModel.playChannelFromGuideOverlay(
     closeOverlays()
 }
 
-fun PlayerViewModel.openChannelInfoOverlay() {
+/**
+ * [mode] is [ChannelInfoOverlayMode.PASSIVE] when the overlay only reports a channel change and
+ * [ChannelInfoOverlayMode.ACTIVE] when the viewer asked for it (OK, Info, a tap). A channel change
+ * always ends passive, even from an active overlay.
+ */
+fun PlayerViewModel.openChannelInfoOverlay(mode: ChannelInfoOverlayMode) {
     clearNumericChannelInput()
+    // Set the mode first: the screen must never see a visible overlay with the previous mode.
+    channelInfoOverlayModeFlow.value = mode
     showChannelInfoOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
     showEpgOverlayFlow.value = false

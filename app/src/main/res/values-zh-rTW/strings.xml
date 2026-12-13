@@ -336,4 +336,7 @@
     <string name="external_link_other_provider">此項目屬於其他供應商。請切換至該供應商以繼續。</string>
     <string name="exit_press_back_again">再按一次返回鍵即可退出</string>
     <string name="nav_close_app">關閉應用程式</string>
+    <string name="nav_live_tv_short">直播電視</string>
+    <string name="nav_home_short">首頁</string>
+    <string name="nav_movies_short">電影</string>
 </resources>

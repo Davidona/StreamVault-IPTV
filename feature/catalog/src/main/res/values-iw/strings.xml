@@ -573,4 +573,10 @@
   <string name="search_hint">חפש...</string>
   <string name="search_ready_title">חפש בספרייה</string>
   <string name="search_results_title">%1$d תוצאות</string>
+  <string name="detail_plot_show_more">הצג עוד</string>
+  <string name="detail_plot_show_less">הצג פחות</string>
+  <string name="series_episode_more_cd">פעולות נוספות: %1$s</string>
+  <string name="vod_phone_item_menu">אפשרויות נוספות: %1$s</string>
+  <string name="vod_phone_category_menu">אפשרויות: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">השתמש בחצים כדי להזיז כותרים קדימה או אחורה, ואז שמור את הסדר של הקבוצה.</string>
 </resources>

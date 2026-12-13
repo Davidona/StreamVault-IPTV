@@ -433,4 +433,13 @@
         <item quantity="one">%d channel</item>
         <item quantity="other">%d channel</item>
     </plurals>
+    <string name="live_phone_all_categories">Lahat ng Kategorya</string>
+    <string name="live_phone_pinned">Naka-pin</string>
+    <string name="live_phone_sources_title">Source</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Ilipat pataas ang %1$s</string>
+    <string name="live_phone_move_down">Ilipat pababa ang %1$s</string>
+    <string name="live_phone_item_options">Mga opsyon para sa %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Iskedyul ng %1$s</string>
+    <string name="live_order_editor_hint_phone">I-tap ang isang row, pagkatapos ay gamitin ang mga arrow para ilipat ito. I-save ang pagkakasunod-sunod kapag tapos na.</string>
 </resources>

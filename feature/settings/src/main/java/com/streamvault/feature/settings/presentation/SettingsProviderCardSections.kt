@@ -1,5 +1,11 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -181,6 +187,7 @@ private fun ProviderWarningRetryButton(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ProviderActionButtons(
     isActive: Boolean,
@@ -196,7 +203,7 @@ public fun ProviderActionButtons(
     primaryFocusRequester: FocusRequester? = null,
 ) {
     val primaryModifier = primaryFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val buttons: @Composable () -> Unit = {
         // One call site for the primary: Connect becomes Sync in place when the provider turns active, so the focused
         // node survives the change. Two branches would swap the node and drop focus to the Settings back arrow.
         val showsConnect = !isActive && !liveOnboardingIncomplete
@@ -230,6 +237,15 @@ public fun ProviderActionButtons(
             onClick = onDelete,
             modifier = if (targetItemId == "sources.delete") targetFocusModifier else Modifier,
         )
+    }
+    if (currentAppLayout().isPhone) {
+        // Four actions do not fit one line on a phone: they wrap, so none is squeezed or pushed off the card.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+            verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+        ) { buttons() }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { buttons() }
     }
 }
 
@@ -272,10 +288,19 @@ private fun ProviderActionButton(
         border = selectableFocusBorder(SettingsDetailShapes.Control),
         scale = ClickableSurfaceDefaults.scale(focusedScale = FocusSpec.FocusedScale)
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-        )
+        if (currentAppLayout().isPhone) {
+            Box(
+                modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        } else {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+            )
+        }
     }
 }

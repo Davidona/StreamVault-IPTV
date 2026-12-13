@@ -35,4 +35,14 @@
     <string name="player_portal_playback_path_unsupported">Цьому порталу потрібен інший шлях відтворення, ніж команда за замовчуванням.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Яскравість %1$d %%</string>
+    <string name="player_phone_volume_percent">Гучність %1$d %%</string>
+    <string name="player_phone_unlock">Розблокувати керування</string>
+    <string name="player_phone_next_channel">Наступний канал</string>
+    <string name="player_phone_previous_channel">Попередній канал</string>
+    <string name="player_phone_back">Назад</string>
+    <string name="player_phone_lock">Заблокувати керування</string>
+    <string name="player_phone_rotate">Повернути екран</string>
+    <string name="player_phone_fullscreen">На весь екран</string>
+    <string name="player_phone_channels">Канали</string>
 </resources>

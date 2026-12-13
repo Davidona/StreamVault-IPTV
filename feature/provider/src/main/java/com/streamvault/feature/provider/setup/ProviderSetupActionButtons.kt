@@ -25,6 +25,7 @@ import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.core.ui.design.browse.TextPrimary
 import androidx.compose.foundation.layout.height
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.ui.Alignment
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -82,7 +83,8 @@ private fun ProviderActionButton(
         enabled = !isLoading,
         modifier = androidx.compose.ui.Modifier
             .fillMaxWidth()
-            .height(height),
+            // Phone: the 40dp secondary button grows to the 48dp touch target.
+            .height(if (currentAppLayout().isPhone) maxOf(height, 48.dp) else height),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = when {

@@ -42,4 +42,14 @@
     <string name="player_portal_playback_path_unsupported">This portal requires a different playback path than the default command.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Brightness %1$d%%</string>
+    <string name="player_phone_volume_percent">Volume %1$d%%</string>
+    <string name="player_phone_unlock">Unlock controls</string>
+    <string name="player_phone_next_channel">Next channel</string>
+    <string name="player_phone_previous_channel">Previous channel</string>
+    <string name="player_phone_back">Back</string>
+    <string name="player_phone_lock">Lock controls</string>
+    <string name="player_phone_rotate">Rotate screen</string>
+    <string name="player_phone_fullscreen">Full screen</string>
+    <string name="player_phone_channels">Channels</string>
 </resources>

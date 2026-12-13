@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Kaydet</string>
     <string name="stremio_parental_pin_not_set">Ebeveyn PIN\'i ayarlanmamış. Korumalı içeriği açmak için Ayarlar &gt; Gizlilik bölümünden bir PIN oluşturun.</string>
     <string name="stremio_parental_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
+    <string name="stremio_more_actions">Diğer eylemler</string>
+    <string name="stremio_open_link">Tarayıcıda aç</string>
 </resources>

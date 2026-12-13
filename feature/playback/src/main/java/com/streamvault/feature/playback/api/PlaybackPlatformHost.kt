@@ -2,12 +2,20 @@ package com.streamvault.feature.playback.api
 
 import kotlinx.coroutines.flow.StateFlow
 
+enum class PlaybackPictureInPictureAction { REWIND, PLAY, PAUSE, FORWARD, PREVIOUS, NEXT }
+
+data class PlaybackPictureInPictureControl(
+    val action: PlaybackPictureInPictureAction,
+    val label: String
+)
+
 data class PlaybackPictureInPictureState(
     val enabled: Boolean,
     val isPlaying: Boolean,
     val videoWidth: Int,
     val videoHeight: Int,
-    val pixelWidthHeightRatio: Float
+    val pixelWidthHeightRatio: Float,
+    val controls: List<PlaybackPictureInPictureControl> = emptyList()
 )
 
 /** Result of asking the platform to open a stream in another app. */
@@ -24,6 +32,9 @@ interface PlaybackPlatformHost {
     fun updatePictureInPictureState(state: PlaybackPictureInPictureState)
 
     fun clearPictureInPictureState()
+
+    /** Receives taps on the picture-in-picture window's controls. Pass null to stop listening. */
+    fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {}
 
     fun enterPictureInPicture(): Boolean
 

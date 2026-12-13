@@ -160,4 +160,6 @@
     <string name="stremio_service_save">保存</string>
     <string name="stremio_parental_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
     <string name="stremio_parental_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
+    <string name="stremio_more_actions">その他の操作</string>
+    <string name="stremio_open_link">ブラウザで開く</string>
 </resources>

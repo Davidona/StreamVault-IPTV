@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Item ini milik penyedia lain. Beralih ke penyedia tersebut untuk melanjutkan.</string>
     <string name="exit_press_back_again">Tekan kembali lagi untuk keluar</string>
     <string name="nav_close_app">Tutup aplikasi</string>
+    <string name="nav_live_tv_short">Langsung</string>
+    <string name="nav_home_short">Rumah</string>
+    <string name="nav_movies_short">Film</string>
 </resources>

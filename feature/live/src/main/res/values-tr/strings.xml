@@ -435,4 +435,13 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanal</item>
     </plurals>
+    <string name="live_phone_all_categories">Tüm Kategoriler</string>
+    <string name="live_phone_pinned">Sabitlendi</string>
+    <string name="live_phone_sources_title">Kaynak</string>
+    <string name="live_phone_multi_view">Çoklu Ekran</string>
+    <string name="live_phone_move_up">%1$s öğesini yukarı taşı</string>
+    <string name="live_phone_move_down">%1$s öğesini aşağı taşı</string>
+    <string name="live_phone_item_options">%1$s seçenekleri</string>
+    <string name="epg_phone_schedule_for_channel">%1$s yayın akışı</string>
+    <string name="live_order_editor_hint_phone">Bir satıra dokunun, ardından oklarla taşıyın. İşiniz bitince sıralamayı kaydedin.</string>
 </resources>

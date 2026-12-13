@@ -174,6 +174,7 @@
     <string name="player_jump_to_live">Canlıya Git</string>
     <string name="player_jump_to_live_short">CANLI</string>
     <string name="player_last_channel_action">Son Kanal</string>
+    <string name="player_no_last_channel">Henüz önceki kanal yok</string>
     <string name="player_last_group_hint">Göz attığınız son canlı gruba geri dönün.</string>
     <string name="player_last_group_label">Son: %1$s</string>
     <string name="player_live_buffer_depth">Arabellek %1$s</string>

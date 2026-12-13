@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.AppTextSize
 import android.content.Context
 import android.content.Intent
@@ -1096,15 +1097,40 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setInvertLiveZapDirection(enabled: Boolean) {
+    fun setLiveRemoteLayout(layout: LiveRemoteLayout) {
         viewModelScope.launch {
-            preferencesRepository.setInvertLiveZapDirection(enabled)
+            preferencesRepository.setLiveRemoteLayout(layout)
+        }
+    }
+
+    /** Applies [change] to the stored layout, so quick successive edits never overwrite each other. */
+    fun updateLiveRemoteLayout(change: (LiveRemoteLayout) -> LiveRemoteLayout) {
+        viewModelScope.launch {
+            preferencesRepository.setLiveRemoteLayout(change(preferencesRepository.liveRemoteLayout.first()))
         }
     }
 
     fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPauseDownloadsDuringPlayback(enabled)
+        }
+    }
+
+    fun setPhoneRotateOnPlaybackStart(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPhoneRotateOnPlaybackStart(enabled)
+        }
+    }
+
+    fun setPhonePlayerLevelGestures(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPhonePlayerLevelGestures(enabled)
+        }
+    }
+
+    fun setPhoneDoubleTapSeekSeconds(seconds: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setPhoneDoubleTapSeekSeconds(seconds)
         }
     }
 

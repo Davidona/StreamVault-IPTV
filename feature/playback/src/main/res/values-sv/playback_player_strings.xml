@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Hoppa till live</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Sista kanalen</string>
+    <string name="player_no_last_channel">Ingen tidigare kanal än</string>
     <string name="player_last_group_hint">Hoppa tillbaka till den senaste livegruppen du bläddrade i.</string>
     <string name="player_last_group_label">Senaste: %1$s</string>
     <string name="player_live_buffer_depth">Buffert %1$s</string>

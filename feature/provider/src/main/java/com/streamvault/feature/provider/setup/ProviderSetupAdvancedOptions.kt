@@ -531,7 +531,8 @@ internal fun AdvancedProviderOptionsSection(
                                 autoCorrectEnabled = false,
                                 keyboardType = KeyboardType.Ascii,
                                 imeAction = ImeAction.Next
-                            )
+                            ),
+                            autofill = ProviderFieldAutofill.Username
                         )
                         ProviderTextField(
                             value = password,
@@ -547,7 +548,8 @@ internal fun AdvancedProviderOptionsSection(
                                 autoCorrectEnabled = false,
                                 keyboardType = KeyboardType.Password,
                                 imeAction = ImeAction.Next
-                            )
+                            ),
+                            autofill = ProviderFieldAutofill.Password
                         )
                     }
                     ProviderTextField(

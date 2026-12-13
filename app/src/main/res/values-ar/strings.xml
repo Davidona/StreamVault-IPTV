@@ -316,4 +316,7 @@
     <string name="external_link_other_provider">هذا العنصر يخص مزوّدًا آخر. بدّل إلى ذلك المزوّد للمتابعة.</string>
     <string name="exit_press_back_again">اضغط رجوع مرة أخرى للخروج</string>
     <string name="nav_close_app">إغلاق التطبيق</string>
+    <string name="nav_live_tv_short">مباشر</string>
+    <string name="nav_home_short">الرئيسية</string>
+    <string name="nav_movies_short">الأفلام</string>
 </resources>

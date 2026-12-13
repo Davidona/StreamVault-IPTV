@@ -579,4 +579,10 @@
   <string name="search_hint">Пошук...</string>
   <string name="search_ready_title">Пошук у бібліотеці</string>
   <string name="search_results_title">%1$d результатів</string>
+  <string name="detail_plot_show_more">Показати більше</string>
+  <string name="detail_plot_show_less">Показати менше</string>
+  <string name="series_episode_more_cd">Інші дії: %1$s</string>
+  <string name="vod_phone_item_menu">Інші параметри: %1$s</string>
+  <string name="vod_phone_category_menu">Параметри: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Переміщуйте назви стрілками раніше або пізніше, а потім збережіть порядок цієї групи.</string>
 </resources>

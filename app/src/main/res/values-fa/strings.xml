@@ -370,4 +370,7 @@
     <string name="external_link_other_provider">این مورد متعلق به ارائه‌دهنده دیگری است. برای ادامه به آن ارائه‌دهنده تغییر دهید.</string>
     <string name="exit_press_back_again">برای خروج، دوباره بازگشت را فشار دهید</string>
     <string name="nav_close_app">بستن برنامه</string>
+    <string name="nav_live_tv_short">پخش زنده</string>
+    <string name="nav_home_short">خانه</string>
+    <string name="nav_movies_short">فیلم‌ها</string>
 </resources>

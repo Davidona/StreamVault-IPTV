@@ -12,7 +12,7 @@ import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.ChannelBrowseEntity
-import com.streamvault.data.local.entity.CategoryCount
+import com.streamvault.data.local.entity.LiveCategoryCount
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.provider.ProviderConfigurationCodec
@@ -109,10 +109,10 @@ class ChannelRepositoryImpl @Inject constructor(
         }
 
     override fun getChannelsByCategory(providerId: Long, categoryId: Long): Flow<List<Channel>> =
-        observeChannels(channelFlow(providerId, categoryId), providerId)
+        observeChannels(channelFlow(providerId, categoryId), providerId, categoryId)
 
     override fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<ChannelPage> =
-        observeChannelPage(channelFlowPage(providerId, categoryId, limit), providerId)
+        observeChannelPage(channelFlowPage(providerId, categoryId, limit), providerId, categoryId)
 
     override fun searchChannelsByCategoryPaged(
         providerId: Long,
@@ -121,15 +121,16 @@ class ChannelRepositoryImpl @Inject constructor(
         limit: Int
     ): Flow<ChannelPage> = observeChannelPage(
         searchChannelEntities(providerId, categoryId, query, limit),
-        providerId
+        providerId,
+        categoryId
     )
 
     override fun getChannelsByNumber(providerId: Long, categoryId: Long): Flow<List<Channel>> =
-        observeChannels(channelFlow(providerId, categoryId), providerId)
+        observeChannels(channelFlow(providerId, categoryId), providerId, categoryId)
             .map(::sortChannelsByNumber)
 
     override fun getChannelsWithoutErrors(providerId: Long, categoryId: Long): Flow<List<Channel>> =
-        observeChannels(channelFlowWithoutErrors(providerId, categoryId), providerId)
+        observeChannels(channelFlowWithoutErrors(providerId, categoryId), providerId, categoryId)
             .map(::sortChannelsByNumber)
 
     override fun getChannelsWithoutErrorsPage(
@@ -137,7 +138,7 @@ class ChannelRepositoryImpl @Inject constructor(
         categoryId: Long,
         limit: Int
     ): Flow<List<Channel>> =
-        observeChannels(channelFlowWithoutErrorsPage(providerId, categoryId, limit), providerId)
+        observeChannels(channelFlowWithoutErrorsPage(providerId, categoryId, limit), providerId, categoryId)
             .map(::sortChannelsByNumber)
 
     override suspend fun getChannelsByCategoryPageOffset(
@@ -179,12 +180,14 @@ class ChannelRepositoryImpl @Inject constructor(
             if (withoutErrors) channelDao.getByCategoryWithoutErrorsBrowsePageOffset(providerId, categoryId, limit, offset)
             else channelDao.getByCategoryBrowsePageOffset(providerId, categoryId, limit, offset)
         }
-        val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows)
+        val categoryUnlocked = isBrowsedCategoryUnlocked(categoryId, unlockedCats)
+        val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
             .filterNot { it.id in hiddenIds }
         val presented = buildPresentedChannels(
             filtered,
             settings,
             unlockedCats,
+            categoryUnlocked = categoryUnlocked,
             stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
         )
         ChannelPage(applyNumbering(presented, settings.numberingMode, offset), rawRowCount = entities.size)
@@ -192,7 +195,7 @@ class ChannelRepositoryImpl @Inject constructor(
 
     override fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>> =
         searchChannelEntities(providerId, categoryId, query, CATEGORY_SEARCH_LIMIT)
-            .let { flow -> observeChannels(flow, providerId) }
+            .let { flow -> observeChannels(flow, providerId, categoryId) }
 
     override fun getCategories(providerId: Long): Flow<List<Category>> =
         categoryFlowCache.getOrCreate(providerId) { buildCategoriesFlow(providerId) }
@@ -206,12 +209,13 @@ class ChannelRepositoryImpl @Inject constructor(
             decorativeAwareCategoryCountFlow(providerId),
             preferencesRepository.parentalControlLevel,
             parentalControlManager.unlockedCategoriesForProvider(providerId)
-        ) { categories: List<CategoryEntity>, categoryCounts: List<CategoryCount>, level: Int, unlockedCats: Set<Long> ->
+        ) { categories: List<CategoryEntity>, categoryCounts: List<LiveCategoryCount>, level: Int, unlockedCats: Set<Long> ->
             Trace.beginSection(CATEGORY_FLOW_BUILD_TRACE)
             try {
-                val countMap = categoryCounts.associate { count -> count.categoryId to count.item_count }
+                val countMap = categoryCounts.associateBy { count -> count.categoryId }
                 val countedCategories = categories.map { entity ->
-                    entity.toDomain().copy(count = countMap[entity.categoryId] ?: 0)
+                    val counts = countMap[entity.categoryId]
+                    entity.toDomain().copy(count = counts?.itemCount ?: 0, primaryCount = counts?.primaryCount ?: 0)
                 }
                 val visibleCategories = if (level >= 3) {
                     countedCategories.filter { category -> !category.isAdult && !category.isUserProtected }
@@ -230,7 +234,8 @@ class ChannelRepositoryImpl @Inject constructor(
                     id = ChannelRepository.ALL_CHANNELS_ID,
                     name = "All Channels",
                     type = ContentType.LIVE,
-                    count = filteredCategories.sumOf(Category::count)
+                    // A channel listed under several groups is in each group count but belongs to one primary.
+                    count = filteredCategories.sumOf(Category::countForTotals)
                 )
 
                 listOf(allChannelsCategory) + filteredCategories
@@ -387,8 +392,9 @@ class ChannelRepositoryImpl @Inject constructor(
 
     private fun observeChannels(
         source: Flow<List<ChannelBrowseEntity>>,
-        providerId: Long
-    ): Flow<List<Channel>> = observeChannelPage(source, providerId).map { it.channels }
+        providerId: Long,
+        browsedCategoryId: Long? = null
+    ): Flow<List<Channel>> = observeChannelPage(source, providerId, browsedCategoryId).map { it.channels }
 
     /**
      * Like [observeChannels], but keeps the number of rows [source] emitted before the
@@ -396,7 +402,8 @@ class ChannelRepositoryImpl @Inject constructor(
      */
     private fun observeChannelPage(
         source: Flow<List<ChannelBrowseEntity>>,
-        providerId: Long
+        providerId: Long,
+        browsedCategoryId: Long? = null
     ): Flow<ChannelPage> = combine(
         combine(
             source,
@@ -415,7 +422,8 @@ class ChannelRepositoryImpl @Inject constructor(
         val unlockedCats = values[2] as Set<Long>
         val settings = values[3] as ChannelPresentationSettings
         val hiddenIds = values[4] as Set<Long>
-        val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows)
+        val categoryUnlocked = isBrowsedCategoryUnlocked(browsedCategoryId, unlockedCats)
+        val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
             .filterNot { it.id in hiddenIds }
         ChannelPage(
             channels = applyNumbering(
@@ -423,6 +431,7 @@ class ChannelRepositoryImpl @Inject constructor(
                     filtered,
                     settings,
                     unlockedCats,
+                    categoryUnlocked = categoryUnlocked,
                     stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
                 ),
                 settings.numberingMode
@@ -431,7 +440,7 @@ class ChannelRepositoryImpl @Inject constructor(
         )
     }.flowOn(Dispatchers.Default)
 
-    private fun decorativeAwareCategoryCountFlow(providerId: Long): Flow<List<CategoryCount>> =
+    private fun decorativeAwareCategoryCountFlow(providerId: Long): Flow<List<LiveCategoryCount>> =
         combine(
             preferencesRepository.liveChannelGroupingMode,
             preferencesRepository.hideDecorativeLiveRows
@@ -542,7 +551,8 @@ class ChannelRepositoryImpl @Inject constructor(
         entities: List<ChannelBrowseEntity>,
         settings: ChannelPresentationSettings,
         unlockedCats: Set<Long>,
-        stalkerPortalUrlForProvider: (Long) -> String?
+        stalkerPortalUrlForProvider: (Long) -> String?,
+        categoryUnlocked: Boolean = false
     ): List<Channel> {
         // Resolve once per provider for this presentation pass, including absent portal configs.
         // The callback may query Room, so invoking it for every channel is very expensive.
@@ -561,7 +571,7 @@ class ChannelRepositoryImpl @Inject constructor(
             buildGroupedChannels(entities, settings, portalRootForProvider)
         }
         return base.map { channel ->
-            if (channel.categoryId != null && unlockedCats.contains(channel.categoryId)) {
+            if (categoryUnlocked || (channel.categoryId != null && unlockedCats.contains(channel.categoryId))) {
                 channel.copy(isUserProtected = false, isAdult = false)
             } else {
                 channel
@@ -630,6 +640,7 @@ class ChannelRepositoryImpl @Inject constructor(
                 catchUpSource = selectedVariant.catchUpSource,
                 catchUpType = selectedVariant.catchUpType,
                 catchUpCorrectionSeconds = selectedVariant.catchUpCorrectionSeconds,
+                epgShiftMinutes = selectedVariant.epgShiftMinutes,
                 catchUpFallbackAvailable = settings.catchUpFallbackAvailable,
                 providerId = representative.providerId,
                 isAdult = representative.isAdult,
@@ -779,11 +790,20 @@ class ChannelRepositoryImpl @Inject constructor(
             }
         }
 
+    /**
+     * A channel listed under several M3U groups is unlocked while the unlocked category being
+     * browsed lists it, even when its primary category is still locked.
+     */
+    private fun isBrowsedCategoryUnlocked(browsedCategoryId: Long?, unlockedCats: Set<Long>): Boolean =
+        browsedCategoryId != null && browsedCategoryId != ChannelRepository.ALL_CHANNELS_ID &&
+            unlockedCats.contains(browsedCategoryId)
+
     private fun applyVisibilityFilter(
         entities: List<ChannelBrowseEntity>,
         level: Int,
         unlockedCats: Set<Long>,
-        hideDecorativeRows: Boolean
+        hideDecorativeRows: Boolean,
+        categoryUnlocked: Boolean = false
     ): List<ChannelBrowseEntity> {
         val usable = if (hideDecorativeRows) {
             entities.filterNot { entity ->
@@ -794,7 +814,7 @@ class ChannelRepositoryImpl @Inject constructor(
         }
         return if (level >= 3) {
             usable.filter { entity ->
-                val isUnlocked = entity.categoryId != null && unlockedCats.contains(entity.categoryId)
+                val isUnlocked = categoryUnlocked || (entity.categoryId != null && unlockedCats.contains(entity.categoryId))
                 (!entity.isAdult && !entity.isUserProtected) || isUnlocked
             }
         } else {
@@ -923,6 +943,7 @@ class ChannelRepositoryImpl @Inject constructor(
             catchUpSource = catchUpSource,
             catchUpType = catchUpType,
             catchUpCorrectionSeconds = catchUpCorrectionSeconds,
+            epgShiftMinutes = epgShiftMinutes,
             categoryId = categoryId,
             isAdult = isAdult,
             isUserProtected = isUserProtected,
@@ -954,6 +975,7 @@ class ChannelRepositoryImpl @Inject constructor(
             catchUpSource = catchUpSource,
             catchUpType = catchUpType,
             catchUpCorrectionSeconds = catchUpCorrectionSeconds,
+            epgShiftMinutes = epgShiftMinutes,
             catchUpFallbackAvailable = catchUpFallbackAvailable,
             providerId = providerId,
             isAdult = isAdult,

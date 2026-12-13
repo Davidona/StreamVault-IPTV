@@ -159,7 +159,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -179,7 +179,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -199,7 +199,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -220,7 +220,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -241,7 +241,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -251,7 +251,7 @@ abstract class ChannelDao {
         JOIN providers p ON p.id = c.provider_id
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
-        WHERE c.provider_id = :providerId AND c.category_id = :categoryId
+        WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
         ORDER BY c.number ASC, c.id ASC
         LIMIT :limit
         """
@@ -265,7 +265,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -275,7 +275,7 @@ abstract class ChannelDao {
         JOIN providers p ON p.id = c.provider_id
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
-        WHERE c.provider_id = :providerId AND c.category_id = :categoryId
+        WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
         ORDER BY c.number ASC, c.id ASC
         """
     )
@@ -285,7 +285,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -295,7 +295,7 @@ abstract class ChannelDao {
         JOIN providers p ON p.id = c.provider_id
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
-        WHERE c.provider_id = :providerId AND c.category_id = :categoryId AND c.error_count = 0
+        WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) AND c.error_count = 0
         ORDER BY c.number ASC, c.id ASC
         """
     )
@@ -305,7 +305,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -315,7 +315,7 @@ abstract class ChannelDao {
         JOIN providers p ON p.id = c.provider_id
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
-        WHERE c.provider_id = :providerId AND c.category_id = :categoryId AND c.error_count = 0
+        WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) AND c.error_count = 0
         ORDER BY c.number ASC, c.id ASC
         LIMIT :limit
         """
@@ -330,7 +330,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -363,7 +363,7 @@ abstract class ChannelDao {
         """
         SELECT id, name, group_title, category_name
         FROM channels
-        WHERE provider_id = :providerId AND category_id = :categoryId AND id > :lastId
+        WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) AND id > :lastId
         ORDER BY id ASC
         LIMIT :limit
         """
@@ -379,7 +379,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -398,7 +398,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -419,7 +419,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -429,7 +429,7 @@ abstract class ChannelDao {
         JOIN providers p ON p.id = c.provider_id
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
-        WHERE c.provider_id = :providerId AND c.category_id = :categoryId
+        WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
         ORDER BY c.number ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
@@ -440,7 +440,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -450,21 +450,21 @@ abstract class ChannelDao {
         JOIN providers p ON p.id = c.provider_id
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
-        WHERE c.provider_id = :providerId AND c.category_id = :categoryId AND c.error_count = 0
+        WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) AND c.error_count = 0
         ORDER BY c.number ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
     abstract suspend fun getByCategoryWithoutErrorsBrowsePageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<ChannelBrowseEntity>
 
-    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY number ASC, id ASC LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) ORDER BY number ASC, id ASC LIMIT :limit OFFSET :offset")
     abstract fun getByCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<ChannelEntity>>
 
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -487,7 +487,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -513,7 +513,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -525,7 +525,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-          AND c.category_id = :categoryId
+          AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
           AND channels_fts MATCH :query
         ORDER BY c.name ASC, c.id ASC
         LIMIT :limit
@@ -537,7 +537,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -548,7 +548,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-          AND c.category_id = :categoryId
+          AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
           AND (
               LOWER(c.name) LIKE LOWER(:queryLike) ESCAPE '\'
               OR LOWER(COALESCE(c.group_title, '')) LIKE LOWER(:queryLike) ESCAPE '\'
@@ -573,7 +573,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -591,12 +591,20 @@ abstract class ChannelDao {
 
     @Query(
         """
-        SELECT id, stream_id, epg_channel_id
+        SELECT id, stream_id, epg_channel_id, epg_shift_minutes
         FROM channels
         WHERE id IN (:ids)
         """
     )
     abstract suspend fun getGuideLookupsByIds(ids: List<Long>): List<ChannelGuideLookupEntity>
+
+    /** Channels of the provider that carry a per-channel guide offset; every other channel has none. */
+    @Query("SELECT id, epg_shift_minutes FROM channels WHERE provider_id = :providerId AND epg_shift_minutes != 0")
+    abstract suspend fun getNonZeroEpgShifts(providerId: Long): List<ChannelEpgShiftEntity>
+
+    /** Offsets of the given channels (internal ids), including zero. */
+    @Query("SELECT id, epg_shift_minutes FROM channels WHERE id IN (:ids)")
+    abstract suspend fun getEpgShiftsByIds(ids: List<Long>): List<ChannelEpgShiftEntity>
 
     @Query(
         """
@@ -611,8 +619,12 @@ abstract class ChannelDao {
     @Query("SELECT * FROM channels WHERE provider_id = :providerId")
     abstract suspend fun getByProviderSync(providerId: Long): List<ChannelEntity>
 
-    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id = :categoryId")
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)")
     abstract suspend fun getByCategorySync(providerId: Long, categoryId: Long): List<ChannelEntity>
+
+    /** Secondary (non-primary) category memberships of the provider's channels. */
+    @Query("SELECT * FROM channel_category_memberships WHERE provider_id = :providerId")
+    abstract suspend fun getSecondaryMembershipsSync(providerId: Long): List<ChannelCategoryMembershipEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertAll(channels: List<ChannelEntity>)
@@ -656,7 +668,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -675,7 +687,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -695,7 +707,7 @@ abstract class ChannelDao {
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
                c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
-               c.catch_up_type, c.catch_up_correction_seconds,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
                (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
@@ -711,20 +723,45 @@ abstract class ChannelDao {
     )
     abstract suspend fun getByLogicalGroupId(providerId: Long, logicalGroupId: String): List<ChannelBrowseEntity>
 
-    @Query("SELECT category_id, COUNT(*) as item_count FROM channels WHERE provider_id = :providerId AND category_id IS NOT NULL GROUP BY category_id")
-    abstract fun getRawCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
+    // Category counts include secondary memberships (a channel listed under several M3U groups).
+    @Query(
+        """
+        SELECT category_id, COUNT(*) as item_count, SUM(is_primary) AS primary_count
+        FROM (
+            SELECT category_id, id, name, logical_group_id, 1 AS is_primary
+            FROM channels
+            WHERE provider_id = :providerId
+            UNION ALL
+            SELECT m.category_id, c.id, c.name, c.logical_group_id, 0 AS is_primary
+            FROM channel_category_memberships AS m
+            JOIN channels AS c ON c.id = m.channel_id
+            WHERE m.provider_id = :providerId
+        ) AS channels
+        WHERE category_id IS NOT NULL
+        GROUP BY category_id
+        """
+    )
+    abstract fun getRawCategoryCounts(providerId: Long): Flow<List<LiveCategoryCount>>
 
     @Query(
         """
-        SELECT category_id, COUNT(*) as item_count
-        FROM channels
-        WHERE provider_id = :providerId
-          AND category_id IS NOT NULL
+        SELECT category_id, COUNT(*) as item_count, SUM(is_primary) AS primary_count
+        FROM (
+            SELECT category_id, id, name, logical_group_id, 1 AS is_primary
+            FROM channels
+            WHERE provider_id = :providerId
+            UNION ALL
+            SELECT m.category_id, c.id, c.name, c.logical_group_id, 0 AS is_primary
+            FROM channel_category_memberships AS m
+            JOIN channels AS c ON c.id = m.channel_id
+            WHERE m.provider_id = :providerId
+        ) AS channels
+        WHERE category_id IS NOT NULL
           AND NOT (TRIM(name) LIKE '##%' AND TRIM(name) LIKE '%##')
         GROUP BY category_id
         """
     )
-    abstract fun getCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
+    abstract fun getCategoryCounts(providerId: Long): Flow<List<LiveCategoryCount>>
 
     @Query(
         """
@@ -735,14 +772,29 @@ abstract class ChannelDao {
                     WHEN logical_group_id IS NOT NULL AND logical_group_id != '' THEN logical_group_id
                     ELSE CAST(id AS TEXT)
                 END
-            ) AS item_count
-        FROM channels
-        WHERE provider_id = :providerId
-          AND category_id IS NOT NULL
+            ) AS item_count,
+            COUNT(
+                DISTINCT CASE
+                    WHEN is_primary = 0 THEN NULL
+                    WHEN logical_group_id IS NOT NULL AND logical_group_id != '' THEN logical_group_id
+                    ELSE CAST(id AS TEXT)
+                END
+            ) AS primary_count
+        FROM (
+            SELECT category_id, id, name, logical_group_id, 1 AS is_primary
+            FROM channels
+            WHERE provider_id = :providerId
+            UNION ALL
+            SELECT m.category_id, c.id, c.name, c.logical_group_id, 0 AS is_primary
+            FROM channel_category_memberships AS m
+            JOIN channels AS c ON c.id = m.channel_id
+            WHERE m.provider_id = :providerId
+        ) AS channels
+        WHERE category_id IS NOT NULL
         GROUP BY category_id
         """
     )
-    abstract fun getRawGroupedCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
+    abstract fun getRawGroupedCategoryCounts(providerId: Long): Flow<List<LiveCategoryCount>>
 
     @Query(
         """
@@ -753,15 +805,30 @@ abstract class ChannelDao {
                     WHEN logical_group_id IS NOT NULL AND logical_group_id != '' THEN logical_group_id
                     ELSE CAST(id AS TEXT)
                 END
-            ) AS item_count
-        FROM channels
-        WHERE provider_id = :providerId
-          AND category_id IS NOT NULL
+            ) AS item_count,
+            COUNT(
+                DISTINCT CASE
+                    WHEN is_primary = 0 THEN NULL
+                    WHEN logical_group_id IS NOT NULL AND logical_group_id != '' THEN logical_group_id
+                    ELSE CAST(id AS TEXT)
+                END
+            ) AS primary_count
+        FROM (
+            SELECT category_id, id, name, logical_group_id, 1 AS is_primary
+            FROM channels
+            WHERE provider_id = :providerId
+            UNION ALL
+            SELECT m.category_id, c.id, c.name, c.logical_group_id, 0 AS is_primary
+            FROM channel_category_memberships AS m
+            JOIN channels AS c ON c.id = m.channel_id
+            WHERE m.provider_id = :providerId
+        ) AS channels
+        WHERE category_id IS NOT NULL
           AND NOT (TRIM(name) LIKE '##%' AND TRIM(name) LIKE '%##')
         GROUP BY category_id
         """
     )
-    abstract fun getGroupedCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
+    abstract fun getGroupedCategoryCounts(providerId: Long): Flow<List<LiveCategoryCount>>
 
     @Query("SELECT COUNT(*) FROM channels WHERE provider_id = :providerId")
     abstract fun getRawCount(providerId: Long): Flow<Int>
@@ -779,7 +846,35 @@ abstract class ChannelDao {
     @Query("SELECT COALESCE(MAX(catch_up_days), 0) FROM channels WHERE catch_up_supported = 1")
     abstract suspend fun getMaxCatchUpDaysAcrossAllProviders(): Int
 
-    @Query("UPDATE channels SET is_user_protected = :isProtected WHERE provider_id = :providerId AND category_id = :categoryId")
+    // A channel is protected when any of its categories (primary or secondary) is protected, so
+    // unprotecting one category keeps a channel protected while another of its categories still is.
+    @Query(
+        """
+        UPDATE channels
+        SET is_user_protected = CASE
+            WHEN :isProtected = 1 THEN 1
+            WHEN EXISTS (
+                SELECT 1 FROM categories AS cat
+                WHERE cat.provider_id = :providerId AND cat.type = 'LIVE' AND cat.is_user_protected = 1
+                  AND cat.category_id <> :categoryId
+                  AND (
+                      cat.category_id = channels.category_id
+                      OR cat.category_id IN (
+                          SELECT m.category_id FROM channel_category_memberships AS m WHERE m.channel_id = channels.id
+                      )
+                  )
+            ) THEN 1
+            ELSE 0
+        END
+        WHERE provider_id = :providerId
+          AND id IN (
+              SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId
+              UNION ALL
+              SELECT channel_id FROM channel_category_memberships
+              WHERE provider_id = :providerId AND category_id = :categoryId
+          )
+        """
+    )
     abstract suspend fun updateProtectionStatus(providerId: Long, categoryId: Long, isProtected: Boolean)
 
     @Query("UPDATE channels SET is_user_protected = :isProtected WHERE id = :id AND provider_id = :providerId")
@@ -791,7 +886,21 @@ abstract class ChannelDao {
     @Query("UPDATE channels SET is_user_protected = 0 WHERE provider_id = :providerId")
     abstract suspend fun clearItemProtectionByProvider(providerId: Long)
 
-    @Query("UPDATE channels SET is_user_protected = CASE WHEN category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type = 'LIVE' AND is_user_protected = 1) THEN 1 ELSE 0 END WHERE provider_id = :providerId")
+    @Query(
+        """
+        UPDATE channels
+        SET is_user_protected = CASE
+            WHEN category_id IN (
+                SELECT category_id FROM categories WHERE provider_id = :providerId AND type = 'LIVE' AND is_user_protected = 1
+            ) OR id IN (
+                SELECT m.channel_id FROM channel_category_memberships AS m
+                WHERE m.provider_id = :providerId AND m.category_id IN (
+                    SELECT category_id FROM categories WHERE provider_id = :providerId AND type = 'LIVE' AND is_user_protected = 1
+                )
+            ) THEN 1 ELSE 0 END
+        WHERE provider_id = :providerId
+        """
+    )
     abstract suspend fun resetProtectionToCategoryState(providerId: Long)
 
     @Query("UPDATE channels SET error_count = error_count + 1 WHERE id = :id")
@@ -3552,7 +3661,12 @@ interface ProgramDao {
                OR CAST(channels.stream_id AS TEXT) = programs.channel_id
            )
         WHERE programs.provider_id = :providerId
-          AND channels.category_id = :categoryId
+          AND channels.id IN (
+              SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId
+              UNION ALL
+              SELECT channel_id FROM channel_category_memberships
+              WHERE provider_id = :providerId AND category_id = :categoryId
+          )
           AND programs.end_time > :startTime
           AND programs.start_time < :endTime
         ORDER BY channels.number ASC, programs.channel_id ASC, programs.start_time ASC
@@ -3596,7 +3710,12 @@ interface ProgramDao {
                         channels.epg_channel_id = programs.channel_id
                         OR CAST(channels.stream_id AS TEXT) = programs.channel_id
                     )
-                    AND channels.category_id = :categoryId
+                    AND channels.id IN (
+                      SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId
+                      UNION ALL
+                      SELECT channel_id FROM channel_category_memberships
+                      WHERE provider_id = :providerId AND category_id = :categoryId
+                  )
               )
           )
         ORDER BY programs.start_time ASC, programs.channel_id ASC

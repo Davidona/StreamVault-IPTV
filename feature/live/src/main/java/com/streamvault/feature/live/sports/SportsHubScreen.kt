@@ -122,7 +122,7 @@ fun SportsHubScreen(
     val viewModel: SportsHubViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     scaffold(LiveRoutePatterns.SPORTS, stringResource(R.string.nav_sports), null) {
-        SportsHubContent(
+        SportsHubLayoutContent(
             state = state,
             onRetry = viewModel::retry,
             onSearchQueryChanged = viewModel::setSearchQuery,
@@ -555,7 +555,7 @@ private fun SportsProviderCredits(event: SportsEvent) {
     event.attributionCredits.forEach { attribution -> SportsAttributionLine(attribution) }
 }
 
-private data class SportsAttributionCredit(
+internal data class SportsAttributionCredit(
     val sourceName: String,
     val format: ProviderAttributionFormat,
     val sourceUrl: String? = null,
@@ -564,7 +564,7 @@ private data class SportsAttributionCredit(
     val lineCount: Int get() = if (format == ProviderAttributionFormat.ODBL) 2 else 1
 }
 
-private val SportsEvent.attributionCredits: List<SportsAttributionCredit>
+internal val SportsEvent.attributionCredits: List<SportsAttributionCredit>
     get() = (providerAttributions.map {
         SportsAttributionCredit(it.sourceName, it.format, it.sourceUrl, it.licenseUrl)
     } + listOfNotNull(metadataAttributionName?.let {
@@ -601,7 +601,7 @@ private fun SportsAttributionLine(
 }
 
 @Composable
-private fun attributionText(attribution: SportsAttributionCredit): String = when (attribution.format) {
+internal fun attributionText(attribution: SportsAttributionCredit): String = when (attribution.format) {
     ProviderAttributionFormat.SOURCE_NAME, ProviderAttributionFormat.ODBL -> stringResource(
         R.string.live_sports_standings_attribution, attribution.sourceName,
     )
@@ -610,7 +610,7 @@ private fun attributionText(attribution: SportsAttributionCredit): String = when
     )
 }
 
-private fun SportsEvent.isLiveAt(nowMillis: Long): Boolean =
+internal fun SportsEvent.isLiveAt(nowMillis: Long): Boolean =
     provenance.status?.value?.state == ProviderGameState.LIVE ||
         broadcastStatusAt(nowMillis) == SportsBroadcastStatus.ON_AIR
 
@@ -624,7 +624,7 @@ internal fun sportsLeagueLabels(): Map<String, String> = mapOf(
     "copa-sul-americana" to stringResource(R.string.live_sports_league_copa_sul_americana),
 )
 
-private fun SportsEvent.localizedLeagueName(localizedLeagueNames: Map<String, String>): String? =
+internal fun SportsEvent.localizedLeagueName(localizedLeagueNames: Map<String, String>): String? =
     leagueInfo?.id?.let(localizedLeagueNames::get) ?: league ?: leagueInfo?.displayName
 
 internal fun SportsEvent.scoreFor(competitor: SportsCompetitor): String? {
@@ -1089,7 +1089,7 @@ private fun SportsStandingsContent(loaded: LoadedSportsStandings) {
 }
 
 @Composable
-private fun localizedTableColumn(key: String): String? = when (key) {
+internal fun localizedTableColumn(key: String): String? = when (key) {
     "intPlayed", "played", "games_played" -> stringResource(R.string.live_sports_table_played)
     "intWin", "won", "wins" -> stringResource(R.string.live_sports_table_won)
     "intDraw", "drawn", "ties" -> stringResource(R.string.live_sports_table_drawn)
@@ -1345,7 +1345,7 @@ private fun SportsErrorState(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun formatEventTime(event: SportsEvent, showDate: Boolean): String {
+internal fun formatEventTime(event: SportsEvent, showDate: Boolean): String {
     val flags = DateUtils.FORMAT_SHOW_TIME or if (showDate) {
         DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
     } else {

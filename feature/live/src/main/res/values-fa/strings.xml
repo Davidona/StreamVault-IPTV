@@ -433,4 +433,13 @@
         <item quantity="one">%d کانال</item>
         <item quantity="other">%d کانال</item>
     </plurals>
+    <string name="live_phone_all_categories">همه دسته‌ها</string>
+    <string name="live_phone_pinned">سنجاق‌شده</string>
+    <string name="live_phone_sources_title">منبع</string>
+    <string name="live_phone_multi_view">نمایش چندگانه</string>
+    <string name="live_phone_move_up">انتقال %1$s به بالا</string>
+    <string name="live_phone_move_down">انتقال %1$s به پایین</string>
+    <string name="live_phone_item_options">گزینه‌های %1$s</string>
+    <string name="epg_phone_schedule_for_channel">برنامهٔ %1$s</string>
+    <string name="live_order_editor_hint_phone">روی یک ردیف ضربه بزنید و با پیکان‌ها آن را جابه‌جا کنید. پس از پایان، ترتیب را ذخیره کنید.</string>
 </resources>

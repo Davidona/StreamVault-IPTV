@@ -76,6 +76,11 @@ internal fun StremioAccountContent(onBack:()->Unit,viewModel:StremioAccountViewM
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uri=LocalUriHandler.current
     val scrollState=rememberScrollState()
+    if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        // No QR panel on a phone: the sign-in link is a public address, offered as an Open in browser button.
+        StremioAccountPhone(state, viewModel, onBack)
+        return
+    }
     // Mixed text and buttons, so the column keeps its own scroll; the fade marks the cut edge and the focused control
     // is scrolled clear of it.
     ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {

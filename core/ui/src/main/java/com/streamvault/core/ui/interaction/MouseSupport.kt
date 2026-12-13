@@ -2,7 +2,7 @@ package com.streamvault.core.ui.interaction
 
 import android.view.InputDevice
 import android.view.MotionEvent
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
 import com.streamvault.core.ui.device.isTelevisionDevice
@@ -20,15 +19,22 @@ import com.streamvault.core.ui.device.isTelevisionDevice
  * (mouse/trackpad) and finger-touch input.
  *
  * - **TV / no touchscreen**: existing `pointerInteropFilter` path (mouse pointer clicks).
- * - **Phone / tablet**: `pointerInput + detectTapGestures` fires [onClick] on the FIRST
- *   tap (and [onLongClick] on a long-press) by intercepting the pointer event before the
- *   TV Surface's focus-first machinery can suppress it.  `detectTapGestures` consumes
- *   the event so the inner TV Surface's `combinedClickable` does not double-fire.
+ * - **Phone / tablet**: [touchClickable]. A TV Material surface has no touch handling of its
+ *   own (it reacts to the D-pad only), so this is what makes it tappable at all. It also
+ *   gives the pressed feedback and keeps the TV focus ring away from a finger.
+ *
+ * [focusRequester] moves focus to the item on a mouse press and is used on TV only: under
+ * touch nothing takes focus. [interactionSource] should be the surface's own, so the surface
+ * shows its pressed colours while a finger is down; it is not used on TV.
+ * [claimTapsFromChildren] is for a shell around a child that swallows taps (a text field);
+ * see [touchClickable]. It is not used on TV, where the pointer path always runs first.
  */
 fun Modifier.mouseClickable(
     enabled: Boolean = true,
     focusRequester: FocusRequester? = null,
     onLongClick: (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
+    claimTapsFromChildren: Boolean = false,
     onClick: () -> Unit,
 ): Modifier = composed {
     val context = LocalContext.current
@@ -36,42 +42,13 @@ fun Modifier.mouseClickable(
     var pressedFromPointer by remember { mutableStateOf(false) }
 
     if (!isTv) {
-        if (!enabled) {
-            this
-        } else if (onLongClick != null) {
-            // Phone / tablet path with long-press support.
-            this.pointerInput(onClick, onLongClick) {
-                detectTapGestures(
-                    onTap = { _ -> onClick() },
-                    onLongPress = onLongClick?.let { lc -> { _ -> lc() } }
-                )
-            }
-        } else {
-            // Phone / tablet path for simple clicks. Interop receives the raw
-            // down/up pair before TV Material's focus-first touch handling.
-            this.pointerInteropFilter { event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN,
-                    MotionEvent.ACTION_BUTTON_PRESS -> {
-                        pressedFromPointer = true
-                        focusRequester?.requestFocus()
-                        true
-                    }
-                    MotionEvent.ACTION_UP,
-                    MotionEvent.ACTION_BUTTON_RELEASE -> {
-                        val shouldClick = pressedFromPointer
-                        pressedFromPointer = false
-                        if (shouldClick) onClick()
-                        shouldClick
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        pressedFromPointer = false
-                        false
-                    }
-                    else -> false
-                }
-            }
-        }
+        touchClickable(
+            enabled = enabled,
+            onLongClick = onLongClick,
+            interactionSource = interactionSource,
+            claimTapsFromChildren = claimTapsFromChildren,
+            onClick = onClick,
+        )
     } else {
         // TV path: existing mouse / pointer-device interop filter.
         this.pointerInteropFilter { event ->

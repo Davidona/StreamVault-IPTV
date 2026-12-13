@@ -438,4 +438,13 @@
         <item quantity="many">%d каналов</item>
         <item quantity="other">%d канала</item>
     </plurals>
+    <string name="live_phone_all_categories">Все категории</string>
+    <string name="live_phone_pinned">Закреплено</string>
+    <string name="live_phone_sources_title">Источник</string>
+    <string name="live_phone_multi_view">Мультиэкран</string>
+    <string name="live_phone_move_up">Переместить %1$s вверх</string>
+    <string name="live_phone_move_down">Переместить %1$s вниз</string>
+    <string name="live_phone_item_options">Параметры: %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Программа: %1$s</string>
+    <string name="live_order_editor_hint_phone">Нажмите на строку, затем переместите её стрелками. Сохраните порядок, когда закончите.</string>
 </resources>

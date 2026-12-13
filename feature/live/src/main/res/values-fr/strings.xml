@@ -433,4 +433,13 @@
         <item quantity="one">%d chaîne</item>
         <item quantity="other">%d chaînes</item>
     </plurals>
+    <string name="live_phone_all_categories">Toutes les catégories</string>
+    <string name="live_phone_pinned">Épinglé</string>
+    <string name="live_phone_sources_title">Source</string>
+    <string name="live_phone_multi_view">Multivue</string>
+    <string name="live_phone_move_up">Monter %1$s</string>
+    <string name="live_phone_move_down">Descendre %1$s</string>
+    <string name="live_phone_item_options">Options pour %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programme de %1$s</string>
+    <string name="live_order_editor_hint_phone">Touchez une ligne, puis déplacez-la avec les flèches. Enregistrez l’ordre lorsque vous avez terminé.</string>
 </resources>

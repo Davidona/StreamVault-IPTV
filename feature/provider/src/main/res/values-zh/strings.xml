@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">备份文件不包含任何可导入的数据。</string>
     <string name="setup_backup_issue_checksum">备份文件已损坏（校验和不匹配）。</string>
     <string name="setup_backup_issue_failed">无法读取备份。</string>
+    <string name="setup_paste">粘贴</string>
 </resources>

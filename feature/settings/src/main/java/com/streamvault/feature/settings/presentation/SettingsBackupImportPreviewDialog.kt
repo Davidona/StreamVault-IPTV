@@ -5,7 +5,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.tv.material3.Icon
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,7 +101,23 @@ fun BackupImportPreviewDialog(
                 style = MaterialTheme.typography.titleSmall,
                 color = Primary
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (currentAppLayout().isPhone) {
+                // Two chips side by side do not fit a 360dp sheet in longer translations: stack them, full width.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BackupStrategyChip(
+                        title = stringResource(R.string.settings_backup_keep_existing),
+                        selected = plan.conflictStrategy == BackupConflictStrategy.KEEP_EXISTING,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onStrategySelected(BackupConflictStrategy.KEEP_EXISTING) }
+                    )
+                    BackupStrategyChip(
+                        title = stringResource(R.string.settings_backup_replace_existing),
+                        selected = plan.conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onStrategySelected(BackupConflictStrategy.REPLACE_EXISTING) }
+                    )
+                }
+            } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BackupStrategyChip(
                     title = stringResource(R.string.settings_backup_keep_existing),
                     selected = plan.conflictStrategy == BackupConflictStrategy.KEEP_EXISTING,
@@ -151,7 +177,7 @@ private fun BackupPreviewRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        Column(modifier = if (currentAppLayout().isPhone) Modifier.weight(1f).padding(end = 12.dp) else Modifier) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = OnBackground)
             Text(
                 text = if (conflictCount > 0) {
@@ -187,7 +213,34 @@ private fun BackupStrategyChip(
             focusedContainerColor = Primary.copy(alpha = 0.35f)
         )
     ) {
-        Text(
+        if (currentAppLayout().isPhone) {
+            // 48dp tall; the selected chip also shows a check, so the state is not carried by colour alone.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (selected) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = Primary
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) Primary else OnBackground,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        } else Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
             color = if (selected) Primary else OnBackground,
@@ -205,13 +258,27 @@ internal fun BackupToggleRow(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    val phone = currentAppLayout().isPhone
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = if (phone) {
+            // Phone: the whole 48dp row toggles, not only the switch, and a long label wraps instead of pushing it out.
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+        } else {
+            Modifier.fillMaxWidth()
+        },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = OnBackground)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = OnBackground,
+            modifier = if (phone) Modifier.weight(1f).padding(end = 12.dp) else Modifier
+        )
         Switch(
             checked = checked,
             enabled = enabled,

@@ -49,6 +49,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -133,9 +136,17 @@ fun ProviderSetupScreen(
     val fileImportFailedMessage = stringResource(R.string.setup_file_import_failed)
     val coroutineScope = rememberCoroutineScope()
 
-    DisposableEffect(viewModel) {
-        // A phone add that outlived the previous screen is attached to this one again.
-        viewModel.attachPhonePairing()
+    val isPhoneLayout = currentAppLayout().isPhone
+    // On a phone with a finger on it nothing should be focused on its own (no TV focus ring on a chip or field).
+    // Decided once, on entry: a hardware key pressed later (a Bluetooth keyboard) switches the input mode, and must not
+    // pull focus off the field being typed in.
+    val inputModeManager = LocalInputModeManager.current
+    val skipEntryFocus = remember(isPhoneLayout) { isPhoneLayout && inputModeManager.inputMode == InputMode.Touch }
+
+    DisposableEffect(viewModel, isPhoneLayout) {
+        // A phone add that outlived the previous screen is attached to this one again. A phone is the device that
+        // scans or sends the pairing, so it never serves it: the LAN pairing server is not started there.
+        if (!isPhoneLayout) viewModel.attachPhonePairing()
         onDispose { viewModel.stopPhonePairing() }
     }
 
@@ -388,11 +399,13 @@ fun ProviderSetupScreen(
     val sourceFocusRequester = remember { FocusRequester() }
     val firstFieldFocusRequester = remember { FocusRequester() }
     var pendingFirstFieldFocus by remember { mutableStateOf(false) }
-    TvInitialFocus(if (uiState.isEditing) firstFieldFocusRequester else sourceFocusRequester)
+    TvInitialFocus(if (uiState.isEditing) firstFieldFocusRequester else sourceFocusRequester, enabled = !skipEntryFocus)
     LaunchedEffect(pendingFirstFieldFocus) {
         if (pendingFirstFieldFocus) {
             withFrameNanos { }
-            firstFieldFocusRequester.requestFocusSafely(target = "Provider setup first field")
+            if (!skipEntryFocus) {
+                firstFieldFocusRequester.requestFocusSafely(target = "Provider setup first field")
+            }
             pendingFirstFieldFocus = false
         }
     }
@@ -456,7 +469,8 @@ fun ProviderSetupScreen(
         editFormBaseline.let { baseline -> baseline != null && baseline != providerFormFingerprint() }
     val hasUnsavedDraft = hasUnsavedNewDraft || hasUnsavedEdits
 
-    BackHandler {
+    // Shared by the system Back and by the phone top bar's back arrow.
+    fun backOrConfirmDiscard() {
         if (hasUnsavedDraft) {
             showDiscardDraftDialog = true
         } else {
@@ -464,8 +478,89 @@ fun ProviderSetupScreen(
         }
     }
 
+    BackHandler { backOrConfirmDiscard() }
+
     // ?? Layout ????????????????????????????????????????????????????????????????
-    BoxWithConstraints(
+    if (isPhoneLayout) {
+        val onLoginXtream: () -> Unit = { viewModel.loginXtream(serverUrl, username, password, name, httpUserAgent, httpHeaders) }
+        val onLoginStalker: () -> Unit = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId) }
+        val onRepairStalker: () -> Unit = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId, repairConnection = true) }
+        val onAddM3u: () -> Unit = { viewModel.addM3u(m3uUrl, name, httpUserAgent, httpHeaders) }
+        val onLoginJellyfin: () -> Unit = { viewModel.loginJellyfin(serverUrl, username, password, name) }
+        ProviderSetupPhoneLayout(
+            sourceType = sourceType,
+            isEditing = uiState.isEditing,
+            isLoading = uiState.isLoading,
+            onBack = { backOrConfirmDiscard() },
+            onSelectSource = ::onSourceTypeSelected,
+            onImportClick = { showImportOptionsDialog = true },
+            selectedFocusRequester = sourceFocusRequester,
+            onPrimaryClick = when (sourceType) {
+                SourceType.XTREAM -> onLoginXtream
+                SourceType.STALKER -> onLoginStalker
+                SourceType.M3U_URL, SourceType.M3U_FILE -> onAddM3u
+                SourceType.JELLYFIN -> onLoginJellyfin
+            },
+            form = { formModifier ->
+                ProviderFormContent(
+                    sourceType = sourceType,
+                    firstFieldFocusRequester = firstFieldFocusRequester,
+                    uiState = uiState,
+                    pairingState = pairingState,
+                    name = name, onNameChange = { name = ProviderInputSanitizer.sanitizeProviderNameForEditing(it) },
+                    serverUrl = serverUrl, onServerUrlChange = { serverUrl = ProviderInputSanitizer.sanitizeUrlForEditing(it) },
+                    username = username, onUsernameChange = { username = ProviderInputSanitizer.sanitizeUsernameForEditing(it) },
+                    password = password, onPasswordChange = { password = ProviderInputSanitizer.sanitizePasswordForEditing(it) },
+                    m3uUrl = m3uUrl, onM3uUrlChange = { m3uUrl = ProviderInputSanitizer.sanitizeUrlForEditing(it) },
+                    httpUserAgent = httpUserAgent, onHttpUserAgentChange = { httpUserAgent = ProviderInputSanitizer.sanitizeHttpUserAgentForEditing(it) },
+                    httpHeaders = httpHeaders, onHttpHeadersChange = { httpHeaders = ProviderInputSanitizer.sanitizeHttpHeadersForEditing(it) },
+                    stalkerMacAddress = stalkerMacAddress, onStalkerMacAddressChange = { stalkerMacAddress = ProviderInputSanitizer.sanitizeMacAddressForEditing(it) },
+                    stalkerAuthMode = stalkerAuthMode, onStalkerAuthModeChange = { stalkerAuthMode = it },
+                    stalkerDeviceProfile = stalkerDeviceProfile, onStalkerDeviceProfileChange = { stalkerDeviceProfile = ProviderInputSanitizer.sanitizeDeviceProfileForEditing(it) },
+                    stalkerDeviceTimezone = stalkerDeviceTimezone, onStalkerDeviceTimezoneChange = { stalkerDeviceTimezone = ProviderInputSanitizer.sanitizeTimezoneForEditing(it) },
+                    stalkerDeviceLocale = stalkerDeviceLocale, onStalkerDeviceLocaleChange = { stalkerDeviceLocale = ProviderInputSanitizer.sanitizeLocaleForEditing(it) },
+                    stalkerSerialNumber = stalkerSerialNumber, onStalkerSerialNumberChange = { stalkerSerialNumber = ProviderInputSanitizer.sanitizeStalkerSerialForEditing(it) },
+                    stalkerDeviceId = stalkerDeviceId, onStalkerDeviceIdChange = { stalkerDeviceId = ProviderInputSanitizer.sanitizeStalkerDeviceIdForEditing(it) },
+                    stalkerDeviceId2 = stalkerDeviceId2, onStalkerDeviceId2Change = { stalkerDeviceId2 = ProviderInputSanitizer.sanitizeStalkerDeviceIdForEditing(it) },
+                    stalkerSignature = stalkerSignature, onStalkerSignatureChange = { stalkerSignature = ProviderInputSanitizer.sanitizeStalkerSignatureForEditing(it) },
+                    stalkerHwVersion = stalkerHwVersion, onStalkerHwVersionChange = { stalkerHwVersion = it },
+                    stalkerApiUserAgent = stalkerApiUserAgent, onStalkerApiUserAgentChange = { stalkerApiUserAgent = ProviderInputSanitizer.sanitizeHttpUserAgentForEditing(it) },
+                    stalkerPlayerUserAgent = stalkerPlayerUserAgent, onStalkerPlayerUserAgentChange = { stalkerPlayerUserAgent = ProviderInputSanitizer.sanitizeHttpUserAgentForEditing(it) },
+                    stalkerPlayerHeaders = stalkerPlayerHeaders, onStalkerPlayerHeadersChange = { stalkerPlayerHeaders = ProviderInputSanitizer.sanitizeHttpHeadersForEditing(it) },
+                    stalkerXUserAgentLink = stalkerXUserAgentLink, onStalkerXUserAgentLinkChange = { stalkerXUserAgentLink = it },
+                    stalkerProxyEnabled = stalkerProxyEnabled, onStalkerProxyEnabledChange = { stalkerProxyEnabled = it },
+                    stalkerProxyHost = stalkerProxyHost, onStalkerProxyHostChange = { stalkerProxyHost = it.trim() },
+                    stalkerProxyPort = stalkerProxyPort, onStalkerProxyPortChange = { stalkerProxyPort = it.filter(Char::isDigit).take(5) },
+                    stalkerRequestRules = stalkerRequestRules,
+                    onAddStalkerRequestRule = { stalkerRequestRules.add(StalkerRequestRuleUiState()) },
+                    onUpdateStalkerRequestRule = { index, rule -> if (index in stalkerRequestRules.indices) stalkerRequestRules[index] = rule },
+                    onRemoveStalkerRequestRule = { index -> if (index in stalkerRequestRules.indices) stalkerRequestRules.removeAt(index) },
+                    fileImportError = fileImportError,
+                    onFilePick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                    onLoginXtream = onLoginXtream,
+                    onLoginStalker = onLoginStalker,
+                    onRepairStalker = onRepairStalker,
+                    onAddM3u = onAddM3u,
+                    onLoginJellyfin = onLoginJellyfin,
+                    quickConnectCode = uiState.jellyfinQuickConnectCode,
+                    onQuickConnectRequest = { viewModel.loginJellyfinQuickConnect(serverUrl.trim(), name.trim()) },
+                    onStartPhonePairing = viewModel::startPhonePairing,
+                    onStopPhonePairing = viewModel::stopPhonePairing,
+                    onToggleM3uVodClassification = { viewModel.updateM3uVodClassificationEnabled(!uiState.m3uVodClassificationEnabled) },
+                    onSelectEpgSyncMode = viewModel::updateEpgSyncMode,
+                    onSelectStalkerCatalogMode = viewModel::updateStalkerCatalogMode,
+                    onSelectStalkerCatalogLoadOrder = viewModel::updateStalkerCatalogLoadOrder,
+                    onSelectStalkerProtocolPreference = viewModel::updateStalkerProtocolPreference,
+                    onSelectStalkerProfile = viewModel::updateStalkerRequestedProfile,
+                    onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
+                    onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
+                    onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
+                    modifier = formModifier,
+                    phoneLayout = true
+                )
+            }
+        )
+    } else BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .browseBackdrop()

@@ -8,7 +8,9 @@ import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.rememberCoroutineScope
+import com.streamvault.core.ui.interaction.mouseClickable
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
@@ -565,9 +567,11 @@ private fun VodBrowseOptionChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.mouseClickable(onClick = onClick, interactionSource = interactionSource),
+        interactionSource = interactionSource,
         colors = if (selected) selectableSurfaceColors(selected = true) else secondarySurfaceColors(),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
         border = selectableFocusBorder(BrowseShapes.Control),

@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Dieses Portal erfordert einen anderen Wiedergabepfad als den Standardbefehl.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Helligkeit %1$d %%</string>
+    <string name="player_phone_volume_percent">Lautstärke %1$d %%</string>
+    <string name="player_phone_unlock">Steuerung entsperren</string>
+    <string name="player_phone_next_channel">Nächster Sender</string>
+    <string name="player_phone_previous_channel">Vorheriger Sender</string>
+    <string name="player_phone_back">Zurück</string>
+    <string name="player_phone_lock">Steuerung sperren</string>
+    <string name="player_phone_rotate">Bildschirm drehen</string>
+    <string name="player_phone_fullscreen">Vollbild</string>
+    <string name="player_phone_channels">Sender</string>
 </resources>

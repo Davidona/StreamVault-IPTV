@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.streamvault.feature.catalog.presentation.components.heroEdgeBleed
+import com.streamvault.core.ui.components.shell.OnTabReselected
 import com.streamvault.core.ui.components.shell.LocalTopBarContentInset
 import com.streamvault.core.ui.components.shell.LocalTopBarDownTarget
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -123,6 +124,7 @@ import com.streamvault.feature.catalog.presentation.components.rememberLibraryFi
 import com.streamvault.feature.catalog.presentation.components.rememberLibrarySortChips
 import com.streamvault.feature.catalog.presentation.components.rememberInlineLibrarySortChips
 import com.streamvault.feature.catalog.presentation.vod.vodReorderMoveDirection
+import com.streamvault.core.ui.layout.currentAppLayout
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -200,6 +202,29 @@ fun MoviesScreen(
             true,
             false
         ) {
+        if (currentAppLayout().isPhone) {
+            MoviesScreenPhone(
+                uiState = uiState,
+                viewModel = viewModel,
+                isIncognito = isIncognito,
+                onMovieClick = onMovieClick,
+                onPlayMovie = onPlayMovie,
+                onContinueWatchingPlay = onContinueWatchingPlay,
+                onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
+                onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
+                onProtectedMovieClick = { movie ->
+                    pendingCategory = null
+                    pendingMovie = movie
+                    showPinDialog = true
+                },
+                onProtectedCategoryClick = { category ->
+                    pendingMovie = null
+                    pendingCategory = category
+                    showPinDialog = true
+                }
+            )
+            return@scaffold
+        }
         val topInset = LocalTopBarContentInset.current
         // The floating bar's Down key needs an explicit target; it falls through when nothing carries the requester.
         val downTarget = LocalTopBarDownTarget.current
@@ -649,6 +674,7 @@ private fun MoviesVodContent(
 
     if (shouldShowVodPreview(uiState.selectedCategory, uiState.isReorderMode)) {
         val previewListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        OnTabReselected { previewListState.animateScrollToItem(0) }
         val pinKeeper = remember { PinnedRowFocusKeeper() }
         val pinnedRowKeys = remember(pinnedCatEntries) { pinnedCatEntries.map { it.key.value } }
         val unpinnedRowKeys = remember(unpinnedCatEntries) { unpinnedCatEntries.map { it.key.value } }
@@ -981,6 +1007,7 @@ private fun MoviesVodContent(
     }
 
     val modernGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    OnTabReselected { modernGridState.animateScrollToItem(0) }
     val gridToTop = rememberGridToTopScroller(modernGridState)
     InfiniteScrollEffect(
         gridState = modernGridState,
@@ -1544,6 +1571,7 @@ private fun MoviesVodClassicContent(
             }
 
             val classicGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            OnTabReselected { classicGridState.animateScrollToItem(0) }
             InfiniteScrollEffect(
                 gridState = classicGridState,
                 enabled = uiState.vodInfiniteScroll && !uiState.isReorderMode,

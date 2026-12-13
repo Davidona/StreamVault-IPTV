@@ -20,6 +20,8 @@ import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.SkippableChapterType
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.SkipChapterOverlayPhone
 
 @Composable
 fun SkipChapterOverlay(
@@ -27,6 +29,10 @@ fun SkipChapterOverlay(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        SkipChapterOverlayPhone(chapterType, onSkip, modifier)
+        return
+    }
     val focusRequester = remember { FocusRequester() }
     val label = when (chapterType) {
         SkippableChapterType.INTRO -> stringResource(R.string.player_skip_intro)

@@ -367,4 +367,7 @@
     <string name="external_link_other_provider">Bu öğe başka bir sağlayıcıya ait. Devam etmek için o sağlayıcıya geçin.</string>
     <string name="exit_press_back_again">Çıkmak için tekrar geri tuşuna basın</string>
     <string name="nav_close_app">Uygulamayı kapat</string>
+    <string name="nav_live_tv_short">Canlı TV</string>
+    <string name="nav_home_short">Ana Sayfa</string>
+    <string name="nav_movies_short">Filmler</string>
 </resources>

@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Dette elementet tilhører en annen leverandør. Bytt til den leverandøren for å fortsette.</string>
     <string name="exit_press_back_again">Trykk tilbake igjen for å avslutte</string>
     <string name="nav_close_app">Lukk appen</string>
+    <string name="nav_live_tv_short">Direkte</string>
+    <string name="nav_home_short">Hjem</string>
+    <string name="nav_movies_short">Filmer</string>
 </resources>

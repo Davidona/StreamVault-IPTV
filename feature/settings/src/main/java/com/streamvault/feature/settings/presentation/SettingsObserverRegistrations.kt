@@ -128,6 +128,24 @@ internal fun registerRecordingObservers(
     }
 
     scope.launch {
+        preferencesRepository.phoneRotateOnPlaybackStart.collect { enabled ->
+            uiState.update { it.copy(phoneRotateOnPlaybackStart = enabled) }
+        }
+    }
+
+    scope.launch {
+        preferencesRepository.phonePlayerLevelGestures.collect { enabled ->
+            uiState.update { it.copy(phonePlayerLevelGestures = enabled) }
+        }
+    }
+
+    scope.launch {
+        preferencesRepository.phoneDoubleTapSeekSeconds.collect { seconds ->
+            uiState.update { it.copy(phoneDoubleTapSeekSeconds = seconds) }
+        }
+    }
+
+    scope.launch {
         preferencesRepository.recordingPaddingBeforeMinutes.collect { minutes ->
             uiState.update { it.copy(recordingPaddingBeforeMinutes = minutes) }
         }

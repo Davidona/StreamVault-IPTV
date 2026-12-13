@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Chuyển Đến Trực Tiếp</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Kênh trước</string>
+    <string name="player_no_last_channel">Chưa có kênh trước</string>
     <string name="player_last_group_hint">Quay lại nhóm trực tiếp cuối cùng bạn đã xem.</string>
     <string name="player_last_group_label">Gần nhất: %1$s</string>
     <string name="player_live_buffer_depth">Bộ đệm %1$s</string>

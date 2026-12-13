@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Le fichier de sauvegarde ne contient aucune donnée importable.</string>
     <string name="setup_backup_issue_checksum">Le fichier de sauvegarde est corrompu (somme de contrôle incorrecte).</string>
     <string name="setup_backup_issue_failed">Impossible de lire la sauvegarde.</string>
+    <string name="setup_paste">Coller</string>
 </resources>

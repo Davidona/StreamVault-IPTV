@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Aller au direct</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Dernière chaîne</string>
+    <string name="player_no_last_channel">Pas encore de chaîne précédente</string>
     <string name="player_last_group_hint">Revenez au dernier groupe en direct que vous parcouriez.</string>
     <string name="player_last_group_label">Dernier : %1$s</string>
     <string name="player_live_buffer_depth">Tampon %1$s</string>

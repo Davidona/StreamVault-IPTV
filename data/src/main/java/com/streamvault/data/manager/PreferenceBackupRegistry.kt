@@ -55,10 +55,14 @@ internal object PreferenceBackupRegistry {
         "player_timeshift_backend", "default_stop_playback_timer_minutes",
         "default_idle_standby_timer_minutes", "guide_scheduled_only", "xtream_text_classification",
         "xtream_base64_text_compatibility", "zap_auto_revert", "invert_live_zap_direction",
+        "live_remote_zap_axis", "live_remote_swap_zap", "live_remote_first_key_press",
+        "live_remote_first_key_hold", "live_remote_second_key_press", "live_remote_second_key_hold",
+        "live_remote_swap_channel_keys",
         "prevent_standby_during_playback",
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
-        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback"
+        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback",
+        "phone_rotate_on_playback_start", "phone_player_level_gestures", "phone_double_tap_seek_seconds"
     )
     private val deviceBoundStorageKeys = setOf(
         "download_tree_uri",
@@ -141,8 +145,12 @@ internal object PreferenceBackupRegistry {
         "playerTimeshiftEnabled", "playerTimeshiftDepthMinutes", "playerTimeshiftBackend",
         "defaultStopPlaybackTimerMinutes", "defaultIdleStandbyTimerMinutes", "preventStandbyDuringPlayback",
         "playerRefreshRateMatchingEnabled",
-        "zapAutoRevert", "invertLiveZapDirection", "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
+        "zapAutoRevert", "invertLiveZapDirection",
+        "liveRemoteZapAxis", "liveRemoteSwapZap", "liveRemoteFirstKeyPress", "liveRemoteFirstKeyHold",
+        "liveRemoteSecondKeyPress", "liveRemoteSecondKeyHold", "liveRemoteSwapChannelKeys",
+        "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
         "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
+        "phoneRotateOnPlaybackStart", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
         "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
         "guideScheduledOnly", "guideAnchorTime"

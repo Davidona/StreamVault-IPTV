@@ -561,4 +561,10 @@
   <string name="search_hint">搜索...</string>
   <string name="search_ready_title">搜索媒体库</string>
   <string name="search_results_title">%1$d 个结果</string>
+  <string name="detail_plot_show_more">显示更多</string>
+  <string name="detail_plot_show_less">收起</string>
+  <string name="series_episode_more_cd">更多操作：%1$s</string>
+  <string name="vod_phone_item_menu">更多选项：%1$s</string>
+  <string name="vod_phone_category_menu">选项：%1$s</string>
+  <string name="vod_phone_reorder_subtitle">使用箭头将标题前移或后移，然后保存此分组的顺序。</string>
 </resources>

@@ -23,6 +23,7 @@ import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.domain.model.LiveTvChannelMode
 import com.streamvault.domain.model.LiveTvQuickFilterVisibilityMode
 import com.streamvault.core.ui.theme.OnBackground
@@ -44,6 +45,9 @@ public fun ParentalControlCard(
     firstActionModifier: Modifier = Modifier,
     secondActionModifier: Modifier = Modifier,
 ) {
+    val phone = currentAppLayout().isPhone
+    // 16dp above and below a 16sp line makes the 48dp touch target on a phone.
+    val actionVerticalPadding = if (phone) 16.dp else 10.dp
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -56,7 +60,7 @@ public fun ParentalControlCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = if (phone) Modifier.weight(1f).padding(end = 12.dp) else Modifier) {
                 Text(stringResource(R.string.settings_protection_level), style = MaterialTheme.typography.bodyLarge, color = OnBackground)
                 Text(
                     text = when (level) {
@@ -82,7 +86,7 @@ public fun ParentalControlCard(
                 Text(
                     text = stringResource(R.string.settings_change),
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = actionVerticalPadding)
                 )
             }
         }
@@ -107,7 +111,7 @@ public fun ParentalControlCard(
                 Text(
                     text = stringResource(if (hasParentalPin) R.string.settings_change_pin else R.string.settings_set_pin),
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = actionVerticalPadding)
                 )
             }
         }

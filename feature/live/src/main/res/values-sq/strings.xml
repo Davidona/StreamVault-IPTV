@@ -433,4 +433,13 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanale</item>
     </plurals>
+    <string name="live_phone_all_categories">Të gjitha kategoritë</string>
+    <string name="live_phone_pinned">I fiksuar</string>
+    <string name="live_phone_sources_title">Burimi</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Lëviz %1$s lart</string>
+    <string name="live_phone_move_down">Lëviz %1$s poshtë</string>
+    <string name="live_phone_item_options">Opsionet për %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programi për %1$s</string>
+    <string name="live_order_editor_hint_phone">Prek një rresht, pastaj lëvize me shigjetat. Ruaj renditjen kur të mbarosh.</string>
 </resources>

@@ -173,6 +173,7 @@
     <string name="player_jump_to_live">پرش به زنده</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">آخرین کانال</string>
+    <string name="player_no_last_channel">هنوز کانال قبلی وجود ندارد</string>
     <string name="player_last_group_hint">به آخرین گروه زندهای که مرور میکردید بازگردید.</string>
     <string name="player_last_group_label">آخرین: %1$s</string>
     <string name="player_live_buffer_depth">بافر %1$s</string>

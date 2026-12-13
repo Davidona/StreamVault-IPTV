@@ -562,4 +562,10 @@
   <string name="search_hint">Претрага...</string>
   <string name="search_ready_title">Претражите библиотеку</string>
   <string name="search_results_title">%1$d резултата</string>
+  <string name="detail_plot_show_more">Прикажи више</string>
+  <string name="detail_plot_show_less">Прикажи мање</string>
+  <string name="series_episode_more_cd">Још радњи: %1$s</string>
+  <string name="vod_phone_item_menu">Још опција: %1$s</string>
+  <string name="vod_phone_category_menu">Опције: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Стрелицама померите наслове раније или касније, а затим сачувајте редослед ове групе.</string>
 </resources>

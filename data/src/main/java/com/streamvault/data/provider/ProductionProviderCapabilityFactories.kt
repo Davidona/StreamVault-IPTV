@@ -22,6 +22,9 @@ import com.streamvault.domain.model.JellyfinConfig
 import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Program
+import com.streamvault.domain.model.overlapsWindow
+import com.streamvault.domain.model.shiftedByMinutes
+import com.streamvault.domain.model.storedGuideWindow
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderSnapshot
 import com.streamvault.domain.model.ProviderType
@@ -307,11 +310,9 @@ private class M3uCapabilityAdapter(
         categoryDao.getByProviderAndTypeSync(providerId, ContentType.LIVE.name).map { it.toDomain() }
     )
     override suspend fun getLiveStreams(categoryId: Long?): Result<List<Channel>> = Result.success(
-        channelDao.getByProviderSync(providerId)
-            .asSequence()
-            .filter { categoryId == null || it.categoryId == categoryId }
+        // A channel listed under several M3U groups is returned for each of them.
+        (if (categoryId == null) channelDao.getByProviderSync(providerId) else channelDao.getByCategorySync(providerId, categoryId))
             .map { it.toDomain() }
-            .toList()
     )
     override suspend fun getVodCategories(): Result<List<Category>> = Result.success(
         categoryDao.getByProviderAndTypeSync(providerId, ContentType.MOVIE.name).map { it.toDomain() }
@@ -327,19 +328,30 @@ private class M3uCapabilityAdapter(
         movieDao.getByStreamId(providerId, vodId)?.toDomain()?.let(Result.Companion::success)
             ?: Result.error("M3U movie was not found in the imported catalog")
     override suspend fun hydrateVod(reference: ProviderContentReference, current: Movie): Result<Movie> = Result.success(current)
-    override suspend fun getEpg(channelId: String): Result<List<Program>> {
-        val now = System.currentTimeMillis()
-        return Result.success(
-            programDao.getForChannel(
-                providerId,
-                channelId,
-                now - GUIDE_LOOKBACK_MILLIS,
-                now + GUIDE_LOOKAHEAD_MILLIS
-            ).first().map { it.toDomain() }
-        )
-    }
+    override suspend fun getEpg(channelId: String): Result<List<Program>> = loadGuide(channelId, epgShiftMinutes = 0)
     override suspend fun getShortEpg(channelId: String, limit: Int): Result<List<Program>> =
         getEpg(channelId).map { it.take(limit.coerceAtLeast(0)) }
+
+    // Channels sharing one XMLTV id ("Eurosport", "Eurosport +1") can only be told apart by stream id,
+    // so the per-channel `tvg-shift` offset is applied on the request overloads, not on the bare id.
+    override suspend fun getEpg(request: GuideRequest): Result<List<Program>> =
+        loadGuide(request.guideKey(), channelDao.getByStreamId(providerId, request.streamId)?.epgShiftMinutes ?: 0)
+    override suspend fun getShortEpg(request: GuideRequest): Result<List<Program>> =
+        getEpg(request).map { it.take(request.limit.coerceAtLeast(0)) }
+
+    private fun GuideRequest.guideKey(): String = epgChannelId?.takeIf(String::isNotBlank) ?: streamId.toString()
+
+    private suspend fun loadGuide(channelId: String, epgShiftMinutes: Int): Result<List<Program>> {
+        val now = System.currentTimeMillis()
+        val windowStart = now - GUIDE_LOOKBACK_MILLIS
+        val windowEnd = now + GUIDE_LOOKAHEAD_MILLIS
+        val (storedStart, storedEnd) = storedGuideWindow(windowStart, windowEnd, listOf(epgShiftMinutes))
+        return Result.success(
+            programDao.getForChannel(providerId, channelId, storedStart, storedEnd).first()
+                .map { it.toDomain().shiftedByMinutes(epgShiftMinutes) }
+                .filter { it.overlapsWindow(windowStart, windowEnd) }
+        )
+    }
     override suspend fun buildStreamUrl(streamId: Long, containerExtension: String?): String = ""
     override suspend fun resolve(request: PlaybackRequest): Result<ResolvedPlayback> {
         if (request.sourceUrl.isBlank()) return Result.error("M3U playback URL is missing")

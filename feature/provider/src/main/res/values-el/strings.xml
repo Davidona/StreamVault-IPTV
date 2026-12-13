@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Το αρχείο αντιγράφου ασφαλείας δεν περιέχει δεδομένα που μπορούν να εισαχθούν.</string>
     <string name="setup_backup_issue_checksum">Το αρχείο αντιγράφου ασφαλείας είναι κατεστραμμένο (ασυμφωνία αθροίσματος ελέγχου).</string>
     <string name="setup_backup_issue_failed">Δεν ήταν δυνατή η ανάγνωση του αντιγράφου ασφαλείας.</string>
+    <string name="setup_paste">Επικόλληση</string>
 </resources>

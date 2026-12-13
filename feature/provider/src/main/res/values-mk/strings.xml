@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Датотеката со резервна копија не содржи податоци што може да се увезат.</string>
     <string name="setup_backup_issue_checksum">Датотеката со резервна копија е оштетена (несовпаѓање на контролниот збир).</string>
     <string name="setup_backup_issue_failed">Резервната копија не можеше да се прочита.</string>
+    <string name="setup_paste">Залепи</string>
 </resources>

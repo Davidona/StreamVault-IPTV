@@ -435,4 +435,13 @@
         <item quantity="two">%d ערוצים</item>
         <item quantity="other">%d ערוצים</item>
     </plurals>
+    <string name="live_phone_all_categories">כל הקטגוריות</string>
+    <string name="live_phone_pinned">מוצמד</string>
+    <string name="live_phone_sources_title">מקור</string>
+    <string name="live_phone_multi_view">ריבוי צפיות</string>
+    <string name="live_phone_move_up">העברת %1$s למעלה</string>
+    <string name="live_phone_move_down">העברת %1$s למטה</string>
+    <string name="live_phone_item_options">אפשרויות עבור %1$s</string>
+    <string name="epg_phone_schedule_for_channel">לוח שידורים של %1$s</string>
+    <string name="live_order_editor_hint_phone">הקש על שורה ואז השתמש בחצים כדי להזיז אותה. שמור את הסדר כשתסיים.</string>
 </resources>

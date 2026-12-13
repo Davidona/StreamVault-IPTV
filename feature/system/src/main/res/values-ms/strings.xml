@@ -82,4 +82,6 @@
     <string name="plugins_operation_running">Operasi pemalam masih berjalan</string>
     <string name="downloads_section_movies">Filem</string>
     <string name="downloads_section_other_episodes">Episod lain</string>
+  <string name="welcome_phone_title">IPTV premium, di mana sahaja anda berada</string>
+  <string name="welcome_phone_subtitle">Tonton saluran langsung, filem dan siri daripada penyedia anda sendiri. Tambah penyedia untuk bermula.</string>
 </resources>

@@ -12,7 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
+import com.streamvault.core.ui.components.shell.LocalPhoneContentGutter
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.layout.isRoomyPhoneLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuidePhoneGridMetrics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,17 +75,26 @@ fun LiveGuideGrid(
     onProgramFocused: (Channel, Program, Boolean) -> Unit,
     onRequestMoreChannels: () -> Unit = {},
     onRequestChannelWindow: (Long) -> Boolean = { false },
-    onVisibleChannelsChanged: (List<Long>) -> Unit = {}
+    onVisibleChannelsChanged: (List<Long>) -> Unit = {},
+    horizontalScrollState: ScrollState = rememberScrollState()
 ) {
     val portrait = isPortraitLayout()
-    val channelRailWidth = if (portrait) 112.dp else 180.dp
+    // The phone layouts (a phone on its side, an upright tablet) size the grid for touch. The in-player guide
+    // (transparentOverlay) and TV/Wide keep their own sizes.
+    val phone = currentAppLayout().isPhone && !transparentOverlay
+    val tablet = phone && isRoomyPhoneLayout()
+    val channelRailWidth = if (phone) LiveGuidePhoneGridMetrics.railWidth(tablet) else if (portrait) 112.dp else 180.dp
     val timelineGap = 4.dp
-    val rowHeight = when (density) {
+    val rowHeight = if (phone) LiveGuidePhoneGridMetrics.rowHeight(tablet) else when (density) {
         GuideDensity.COMPACT -> 38.dp
         GuideDensity.COMFORTABLE -> 44.dp
         GuideDensity.CINEMATIC -> 52.dp
     }
-    val horizontalScrollState = rememberScrollState()
+    val phoneInset = if (phone) {
+        (LocalAppSpacing.current.screenGutter - LocalPhoneContentGutter.current).coerceAtLeast(0.dp)
+    } else {
+        0.dp
+    }
     val verticalListState = rememberLazyListState()
     // The window is always the same width, so an old pixel offset points at a different time once the
     // window start moves (Jump to now, day/page jumps). Reset to the fresh-open offset on a change.
@@ -132,11 +147,11 @@ fun LiveGuideGrid(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .padding(horizontal = if (phone) phoneInset else 12.dp, vertical = 2.dp)
     ) {
-        val timelineViewportWidth = (maxWidth - channelRailWidth - timelineGap).coerceAtLeast(if (portrait) 1.dp else 640.dp)
+        val timelineViewportWidth = (maxWidth - channelRailWidth - timelineGap).coerceAtLeast(if (phone || portrait) 1.dp else 640.dp)
         val totalDuration = (guideWindowEnd - guideWindowStart).coerceAtLeast(1L)
-        val visibleDurationMs = (if (portrait) 1 else 3) * 60 * 60 * 1000L
+        val visibleDurationMs = (if (phone) LiveGuidePhoneGridMetrics.visibleHours(tablet) else if (portrait) 1 else 3) * 60 * 60 * 1000L
         val calculatedTimelineWidth = timelineViewportWidth * (totalDuration.toFloat() / visibleDurationMs.toFloat())
         val totalTimelineWidth = if (calculatedTimelineWidth > timelineViewportWidth) {
             calculatedTimelineWidth
@@ -154,7 +169,8 @@ fun LiveGuideGrid(
                 timelineViewportWidth = timelineViewportWidth,
                 totalTimelineWidth = totalTimelineWidth,
                 markerStepMs = markerStepMs,
-                scrollState = horizontalScrollState
+                scrollState = horizontalScrollState,
+                phone = phone
             )
             Spacer(modifier = Modifier.height(4.dp))
             LazyColumn(
@@ -197,7 +213,9 @@ fun LiveGuideGrid(
                         onChannelLongClick = onChannelLongClick?.let { cb -> { prog -> cb(channel, prog) } },
                         onChannelFocused = { onChannelFocused(channel, it, isFirstRow) },
                         onProgramClick = { program -> onProgramClick(channel, program) },
-                        onProgramFocused = { program -> onProgramFocused(channel, program, isFirstRow) }
+                        onProgramFocused = { program -> onProgramFocused(channel, program, isFirstRow) },
+                        phone = phone,
+                        phoneTablet = tablet
                     )
                 }
             }

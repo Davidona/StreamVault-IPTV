@@ -246,7 +246,7 @@ fun ContinueWatchingRemovalDialog(
 }
 
 @Composable
-private fun continueWatchingMenuEntries(
+internal fun continueWatchingMenuEntries(
     history: PlaybackHistory,
     menu: ContinueWatchingMenuActions,
     onBeforeLeaveShelf: () -> Unit,
@@ -274,7 +274,7 @@ private fun continueWatchingMenuEntries(
 }
 
 @Composable
-private fun ContinueWatchingCard(
+internal fun ContinueWatchingCard(
     history: PlaybackHistory,
     modifier: Modifier,
     onClick: () -> Unit,

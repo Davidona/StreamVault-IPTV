@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">ไฟล์สำรองข้อมูลไม่มีข้อมูลที่นำเข้าได้</string>
     <string name="setup_backup_issue_checksum">ไฟล์สำรองข้อมูลเสียหาย (ค่าตรวจสอบไม่ตรงกัน)</string>
     <string name="setup_backup_issue_failed">ไม่สามารถอ่านข้อมูลสำรองได้</string>
+    <string name="setup_paste">วาง</string>
 </resources>

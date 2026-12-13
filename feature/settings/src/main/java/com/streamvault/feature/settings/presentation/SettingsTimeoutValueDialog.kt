@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -41,6 +42,7 @@ import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
@@ -155,7 +157,16 @@ private fun NumericSettingsTextField(
             .fillMaxWidth()
             .onFocusChanged { hasContainerFocus = it.isFocused }
     ) {
-        Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        val phone = currentAppLayout().isPhone
+        Box(
+            // Phone: a 48dp tall field with the text centred in it.
+            modifier = if (phone) {
+                Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp)
+            } else {
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+            },
+            contentAlignment = if (phone) Alignment.CenterStart else Alignment.TopStart
+        ) {
             if (value.isEmpty() && !isFocused) {
                 Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
             }

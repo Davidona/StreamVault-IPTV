@@ -83,4 +83,6 @@
     <string name="plugins_operation_running">L\'opération du plugin est toujours en cours</string>
     <string name="downloads_section_movies">Films</string>
     <string name="downloads_section_other_episodes">Autres épisodes</string>
+  <string name="welcome_phone_title">IPTV premium, où que vous soyez</string>
+  <string name="welcome_phone_subtitle">Regardez des chaînes en direct, des films et des séries depuis votre fournisseur. Ajoutez-en un pour commencer.</string>
 </resources>

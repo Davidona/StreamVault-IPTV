@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Datoteka sigurnosne kopije ne sadrži podatke koji se mogu uvesti.</string>
     <string name="setup_backup_issue_checksum">Datoteka sigurnosne kopije je oštećena (kontrolni zbroj se ne podudara).</string>
     <string name="setup_backup_issue_failed">Sigurnosnu kopiju nije bilo moguće pročitati.</string>
+    <string name="setup_paste">Zalijepi</string>
 </resources>

@@ -20,10 +20,13 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.AppDialogButton
 import com.streamvault.core.ui.components.dialogs.AppDialog
+import com.streamvault.core.ui.components.sheets.AppActionSheet
+import com.streamvault.core.ui.components.sheets.AppSheetAction
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.layout.currentAppLayout
 import kotlinx.coroutines.delay
 
 // The long press that opens the menu ends with a key-up on the first row; ignore input until it has settled.
@@ -42,6 +45,15 @@ fun ActionMenuDialog(
     entries: List<ActionMenuEntry>,
     onDismissRequest: () -> Unit
 ) {
+    // On a phone the same actions open as a bottom sheet; the 34% wide TV panel would cut the labels off.
+    if (currentAppLayout().isPhone) {
+        AppActionSheet(
+            title = title,
+            actions = entries.map { entry -> AppSheetAction(label = entry.label, onClick = entry.onClick) },
+            onDismissRequest = onDismissRequest
+        )
+        return
+    }
     val spacing = LocalAppSpacing.current
     var canInteract by remember { mutableStateOf(false) }
     val firstEntryFocusRequester = remember { FocusRequester() }

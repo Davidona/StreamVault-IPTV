@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Plik kopii zapasowej nie zawiera danych możliwych do zaimportowania.</string>
     <string name="setup_backup_issue_checksum">Plik kopii zapasowej jest uszkodzony (niezgodność sumy kontrolnej).</string>
     <string name="setup_backup_issue_failed">Nie można odczytać kopii zapasowej.</string>
+    <string name="setup_paste">Wklej</string>
 </resources>

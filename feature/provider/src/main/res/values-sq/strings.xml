@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Skedari i kopjes rezervë nuk përmban të dhëna të importueshme.</string>
     <string name="setup_backup_issue_checksum">Skedari i kopjes rezervë është i dëmtuar (mospërputhje e shumës kontrolluese).</string>
     <string name="setup_backup_issue_failed">Kopja rezervë nuk mund të lexohej.</string>
+    <string name="setup_paste">Ngjit</string>
 </resources>

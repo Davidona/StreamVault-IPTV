@@ -22,6 +22,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
@@ -65,7 +66,10 @@ public fun LazyListScope.settingsBackupSection(
                 BackupActionCard(
                     icon = "\u21aa",
                     title = stringResource(R.string.settings_backup_share_data),
-                    subtitle = stringResource(R.string.settings_backup_share_subtitle),
+                    subtitle = stringResource(
+                        if (currentAppLayout().isPhone) R.string.settings_backup_share_subtitle_phone
+                        else R.string.settings_backup_share_subtitle
+                    ),
                     accent = Primary,
                     onClick = onShareBackup,
                     modifier = Modifier.fillMaxWidth().then(
@@ -247,7 +251,29 @@ public fun LazyListScope.settingsDriveBackupSection(
                         color = TextSecondary,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Row(
+                    // Two cards side by side do not fit a phone's width: they stack there.
+                    if (currentAppLayout().isPhone) {
+                        BackupActionCard(
+                            icon = "\u2191",
+                            title = stringResource(R.string.settings_drive_push),
+                            subtitle = stringResource(R.string.settings_drive_push_subtitle),
+                            accent = Primary,
+                            onClick = onPush,
+                            modifier = Modifier.fillMaxWidth().then(
+                                if (targetItemId == "backup.drive_push") targetFocusModifier else Modifier
+                            )
+                        )
+                        BackupActionCard(
+                            icon = "\u2193",
+                            title = stringResource(R.string.settings_drive_pull),
+                            subtitle = stringResource(R.string.settings_drive_pull_subtitle),
+                            accent = Secondary,
+                            onClick = onPull,
+                            modifier = Modifier.fillMaxWidth().then(
+                                if (targetItemId == "backup.drive_pull") targetFocusModifier else Modifier
+                            )
+                        )
+                    } else Row(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -342,7 +368,11 @@ private fun DriveAccountRow(
         ) {
             Text(
                 text = stringResource(R.string.settings_drive_signout),
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                // 14dp above and below a 20dp line makes the 48dp touch target on a phone.
+                modifier = Modifier.padding(
+                    horizontal = 14.dp,
+                    vertical = if (currentAppLayout().isPhone) 14.dp else 10.dp,
+                ),
                 style = MaterialTheme.typography.labelLarge,
                 color = OnSurface
             )
@@ -428,6 +458,8 @@ public fun LazyListScope.settingsAboutSection(
     onCloseApp: () -> Unit = {},
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
+    // False on phones: closing the app is a television action.
+    showCloseApp: Boolean = true,
 ) {
     if (page == null || page == SettingsPage.UPDATES) item {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -558,7 +590,12 @@ public fun LazyListScope.settingsAboutSection(
 
     if (page == null || page == SettingsPage.APP_INFO) item {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SettingsRow(label = stringResource(R.string.settings_build), value = stringResource(R.string.settings_build_desc))
+            SettingsRow(
+                label = stringResource(R.string.settings_build),
+                value = stringResource(
+                    if (currentAppLayout().isPhone) R.string.settings_build_desc_phone else R.string.settings_build_desc
+                ),
+            )
             SettingsRow(label = stringResource(R.string.settings_build_verification), value = buildVerificationLabel)
             SettingsRow(label = stringResource(R.string.settings_developed_by), value = stringResource(R.string.settings_developer_name))
             ClickableSettingsRow(
@@ -585,7 +622,7 @@ public fun LazyListScope.settingsAboutSection(
                 onClick = { onOpenUri(context.getString(R.string.settings_donate_url)) }
             ,
                 modifier = if (targetItemId == "about.donate") targetFocusModifier else Modifier,)
-            ClickableSettingsRow(
+            if (showCloseApp) ClickableSettingsRow(
                 label = stringResource(R.string.settings_close_app),
                 value = "",
                 onClick = onCloseApp

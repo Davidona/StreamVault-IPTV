@@ -173,6 +173,7 @@
     <string name="player_jump_to_live">Lumipat sa Live</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Huling Channel</string>
+    <string name="player_no_last_channel">Wala pang naunang channel</string>
     <string name="player_last_group_hint">Bumalik sa huling live group na ini-browse mo.</string>
     <string name="player_last_group_label">Huli: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>

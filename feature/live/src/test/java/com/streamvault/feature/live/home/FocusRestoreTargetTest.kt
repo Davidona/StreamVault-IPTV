@@ -43,4 +43,55 @@ class FocusRestoreTargetTest {
             resolve(FocusRestoreTarget.CHANNEL, canRestoreChannel = false, canRestoreCategory = false, hasChannels = false, hasCategories = false)
         ).isNull()
     }
+
+    @Test
+    fun `before anything was focused the category to restore is the selected one`() {
+        assertThat(categoryRestoreId(lastFocusedCategoryId = null, lastFocusedChannelId = null, selectedCategoryId = 7L))
+            .isEqualTo(7L)
+        assertThat(categoryRestoreId(lastFocusedCategoryId = null, lastFocusedChannelId = null, selectedCategoryId = null))
+            .isNull()
+    }
+
+    @Test
+    fun `a focused category or channel replaces the entry rule`() {
+        assertThat(categoryRestoreId(lastFocusedCategoryId = 3L, lastFocusedChannelId = null, selectedCategoryId = 7L))
+            .isEqualTo(3L)
+        assertThat(categoryRestoreId(lastFocusedCategoryId = 3L, lastFocusedChannelId = 40L, selectedCategoryId = 7L))
+            .isEqualTo(3L)
+        // Opened on the first channel (default category): no category row has been focused, so none is restorable.
+        assertThat(categoryRestoreId(lastFocusedCategoryId = null, lastFocusedChannelId = 40L, selectedCategoryId = 7L))
+            .isNull()
+    }
+
+    @Test
+    fun `entry without a first channel request lands on the selected category whether or not channels have loaded`() {
+        listOf(true, false).forEach { channelsLoaded ->
+            val categoryId = categoryRestoreId(lastFocusedCategoryId = null, lastFocusedChannelId = null, selectedCategoryId = 7L)
+            assertThat(
+                resolve(
+                    FocusRestoreTarget.CHANNEL,
+                    canRestoreChannel = false,
+                    canRestoreCategory = categoryId != null,
+                    hasChannels = channelsLoaded
+                )
+            ).isEqualTo(FocusRestoreTarget.CATEGORY)
+        }
+    }
+
+    @Test
+    fun `first channel request waits until the channel list is published`() {
+        assertThat(resolveEntryChannelFocus(isLoading = true, hasChannels = false, publishedChannelCount = 0))
+            .isEqualTo(EntryChannelFocus.WAIT)
+        // The load finished and reported channels, but the list has not reached the state yet.
+        assertThat(resolveEntryChannelFocus(isLoading = false, hasChannels = true, publishedChannelCount = 0))
+            .isEqualTo(EntryChannelFocus.WAIT)
+        assertThat(resolveEntryChannelFocus(isLoading = false, hasChannels = true, publishedChannelCount = 12))
+            .isEqualTo(EntryChannelFocus.FOCUS_FIRST_CHANNEL)
+    }
+
+    @Test
+    fun `first channel request ends without a channel when the category is empty`() {
+        assertThat(resolveEntryChannelFocus(isLoading = false, hasChannels = false, publishedChannelCount = 0))
+            .isEqualTo(EntryChannelFocus.NO_CHANNEL)
+    }
 }

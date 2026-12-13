@@ -567,4 +567,10 @@
   <string name="search_hint">Hae...</string>
   <string name="search_ready_title">Hae kirjastosta</string>
   <string name="search_results_title">%1$d tuloksia</string>
+  <string name="detail_plot_show_more">Näytä lisää</string>
+  <string name="detail_plot_show_less">Näytä vähemmän</string>
+  <string name="series_episode_more_cd">Lisää toimintoja: %1$s</string>
+  <string name="vod_phone_item_menu">Lisää vaihtoehtoja: %1$s</string>
+  <string name="vod_phone_category_menu">Vaihtoehdot: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Siirrä nimikkeitä nuolilla aiemmaksi tai myöhemmäksi ja tallenna sitten tämän ryhmän järjestys.</string>
 </resources>

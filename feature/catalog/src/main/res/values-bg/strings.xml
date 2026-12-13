@@ -553,4 +553,10 @@
   <string name="search_hint">Търсене...</string>
   <string name="search_ready_title">Търсете в библиотеката</string>
   <string name="search_results_title">%1$d резултата</string>
+  <string name="detail_plot_show_more">Покажи още</string>
+  <string name="detail_plot_show_less">Покажи по-малко</string>
+  <string name="series_episode_more_cd">Още действия: %1$s</string>
+  <string name="vod_phone_item_menu">Още опции: %1$s</string>
+  <string name="vod_phone_category_menu">Опции: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Използвайте стрелките, за да местите заглавията по-напред или по-назад, след което запазете реда за тази група.</string>
 </resources>

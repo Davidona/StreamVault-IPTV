@@ -561,4 +561,10 @@
   <string name="search_hint">Cari...</string>
   <string name="search_ready_title">Cari di perpustakaan</string>
   <string name="search_results_title">%1$d hasil</string>
+  <string name="detail_plot_show_more">Tampilkan lebih banyak</string>
+  <string name="detail_plot_show_less">Tampilkan lebih sedikit</string>
+  <string name="series_episode_more_cd">Tindakan lainnya: %1$s</string>
+  <string name="vod_phone_item_menu">Opsi lainnya: %1$s</string>
+  <string name="vod_phone_category_menu">Opsi: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Gunakan panah untuk memindahkan judul lebih awal atau lebih akhir, lalu simpan urutan grup ini.</string>
 </resources>

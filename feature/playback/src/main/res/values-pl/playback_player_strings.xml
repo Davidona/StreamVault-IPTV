@@ -112,6 +112,7 @@
     <string name="player_jump_to_live">Przejdź do transmisji na żywo</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Ostatni kanał</string>
+    <string name="player_no_last_channel">Brak jeszcze poprzedniego kanału</string>
     <string name="player_last_group_hint">Wróć do ostatniej grupy kanałów na żywo, którą przeglądałeś.</string>
     <string name="player_last_group_label">Ostatni: %1$s</string>
     <string name="player_live_buffer_depth">Bufor %1$s</string>

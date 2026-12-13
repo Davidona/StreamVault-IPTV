@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">ライブに移動</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">最後のチャンネル</string>
+    <string name="player_no_last_channel">前のチャンネルはまだありません</string>
     <string name="player_last_group_hint">最後に閲覧していたライブグループに戻ります。</string>
     <string name="player_last_group_label">最後: %1$s</string>
     <string name="player_live_buffer_depth">バッファー %1$s</string>

@@ -23,6 +23,16 @@ enum class SettingsCategory(val legacyId: Int, val title: Int, val description: 
     }
 }
 
+/**
+ * A phone hides the remote pages, so there the App category drops "Remote" from its name and description.
+ * The television keeps the names it had.
+ */
+internal fun SettingsCategory.titleFor(phone: Boolean): Int =
+    if (phone && this == SettingsCategory.APP) R.string.settings_domain_app_phone else title
+
+internal fun SettingsCategory.descriptionFor(phone: Boolean): Int =
+    if (phone && this == SettingsCategory.APP) R.string.settings_app_description_phone else description
+
 enum class SettingsPage(val categoryId: Int, val title: Int, val description: Int) {
     PLAYBACK_WEBHOOKS(9, R.string.webhook_title, R.string.webhook_description),
     LOCAL_BACKUP(5, R.string.settings_page_local_backup, R.string.settings_page_local_backup_description),

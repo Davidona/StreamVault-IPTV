@@ -223,6 +223,9 @@ class PlayerViewModel @Inject constructor(
     internal val showChannelInfoOverlayFlow = MutableStateFlow(false)
     val showChannelInfoOverlay: StateFlow<Boolean> = showChannelInfoOverlayFlow.asStateFlow()
 
+    internal val channelInfoOverlayModeFlow = MutableStateFlow(ChannelInfoOverlayMode.ACTIVE)
+    val channelInfoOverlayMode: StateFlow<ChannelInfoOverlayMode> = channelInfoOverlayModeFlow.asStateFlow()
+
     internal val numericChannelInputFlow = MutableStateFlow<NumericChannelInputState?>(null)
     val numericChannelInput: StateFlow<NumericChannelInputState?> = numericChannelInputFlow.asStateFlow()
 
@@ -349,6 +352,7 @@ class PlayerViewModel @Inject constructor(
                 isRetryNotice = isRetryNotice
             )
         },
+        showPlaybackFailure = { message -> showPlaybackFailure(message) },
         markStreamFailure = { streamUrl -> markStreamFailure(streamUrl) },
         incrementChannelErrorCount = { channelId ->
             playerChannelCoordinator.incrementChannelErrorCount(channelId)
@@ -537,7 +541,10 @@ class PlayerViewModel @Inject constructor(
     internal var endOfEpisodeAutoPlayTriggered: Boolean = false
     internal val watchTimeTracker = PlaybackWatchTimeTracker()
     internal var zapAutoRevertEnabled: Boolean = true
-    internal var invertLiveZapDirection: Boolean = false
+    // Phone player settings. Only the phone gesture layer and frame read them; a television never does.
+    internal val phoneRotateOnPlaybackStart = MutableStateFlow(false)
+    internal val phonePlayerLevelGestures = MutableStateFlow(true)
+    internal val phoneDoubleTapSeekMs = MutableStateFlow(SEEK_STEP_MS)
     internal var autoPlayNextEpisodeEnabled: Boolean = true
     internal var isAppInForeground: Boolean = true
     internal var isLiveUsageScreenActive: Boolean = false
@@ -739,6 +746,7 @@ class PlayerViewModel @Inject constructor(
             activePlayerEngineFlow.flatMapLatest { it.playbackState }.collect { state ->
                 reportLiveUsage()
                 _playerDiagnostics.update { it.copy(playbackStateLabel = state.name.replace('_', ' ')) }
+                clearPlaybackFailureOnRestart(state)
                 if (state == PlaybackState.ENDED && lastObservedPlaybackState != PlaybackState.ENDED) {
                     reportTraktPlayback(state)
                     reportWebhookPlayback(state)
@@ -880,7 +888,13 @@ class PlayerViewModel @Inject constructor(
             playerPreferencesCoordinator.zapAutoRevert.collect { zapAutoRevertEnabled = it }
         }
         viewModelScope.launch {
-            playerPreferencesCoordinator.invertLiveZapDirection.collect { invertLiveZapDirection = it }
+            playerPreferencesCoordinator.phoneRotateOnPlaybackStart.collect { phoneRotateOnPlaybackStart.value = it }
+        }
+        viewModelScope.launch {
+            playerPreferencesCoordinator.phonePlayerLevelGestures.collect { phonePlayerLevelGestures.value = it }
+        }
+        viewModelScope.launch {
+            playerPreferencesCoordinator.phoneDoubleTapSeekSeconds.collect { phoneDoubleTapSeekMs.value = it * 1_000L }
         }
         viewModelScope.launch {
             playerPreferencesCoordinator.autoPlayNextEpisode.collect { autoPlayNextEpisodeEnabled = it }
@@ -1006,6 +1020,9 @@ class PlayerViewModel @Inject constructor(
                 }
                 .combine(playerPreferencesCoordinator.playerConfirmClosePlayback) { state, confirmClosePlayback ->
                     state.copy(confirmClosePlayback = confirmClosePlayback)
+                }
+                .combine(playerPreferencesCoordinator.liveRemoteLayout) { state, liveRemoteLayout ->
+                    state.copy(liveRemoteLayout = liveRemoteLayout)
                 }
                 .collect { state ->
                 _playerPreferencesUiState.value = state
@@ -2027,7 +2044,7 @@ class PlayerViewModel @Inject constructor(
         }
         
         // Only LIVE auto-hides this overlay. For VOD the flag would stay set and block D-pad seeks.
-        if (currentContentType == ContentType.LIVE) openChannelInfoOverlay()
+        if (currentContentType == ContentType.LIVE) openChannelInfoOverlay(ChannelInfoOverlayMode.PASSIVE)
 
         if (providerId > 0) {
             playbackSessionScope(requestVersion)?.launch {
@@ -2170,6 +2187,23 @@ class PlayerViewModel @Inject constructor(
         if (_playbackResolutionUiState.value is PlaybackResolutionUiState.Failure) {
             _playbackResolutionUiState.value = PlaybackResolutionUiState.Idle
         }
+    }
+
+    /** Puts up the error panel for a playback that failed for good. */
+    private fun showPlaybackFailure(message: String) {
+        dismissPlayerNotice()
+        // An engine that stayed in ERROR already has its own panel on screen.
+        if (playerEngine.playbackState.value != PlaybackState.ERROR) {
+            _playbackResolutionUiState.value =
+                PlaybackResolutionUiState.Failure(message, duringPlayback = true)
+        }
+    }
+
+    /** The engine can restart on its own (play() after a return to the app); uncover the video then. */
+    private fun clearPlaybackFailureOnRestart(state: PlaybackState) {
+        if (state != PlaybackState.BUFFERING && state != PlaybackState.READY) return
+        val failure = _playbackResolutionUiState.value as? PlaybackResolutionUiState.Failure
+        if (failure?.duringPlayback == true) clearPlaybackResolutionFailure()
     }
 
     internal fun clearEpgState() {

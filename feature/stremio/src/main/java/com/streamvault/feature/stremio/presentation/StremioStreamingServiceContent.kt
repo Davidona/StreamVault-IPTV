@@ -42,8 +42,8 @@ internal fun StremioStreamingServiceContent(viewModel:StremioStreamingServiceVie
         TvOutlinedTextField(value=url,onValueChange={ url=it },singleLine=true,modifier=Modifier.fillMaxWidth(),
             label={ Text(stringResource(R.string.stremio_service_url)) },colors={ containerFocused -> tvOutlinedFieldColors(containerFocused) })
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            TvButton(onClick={ viewModel.save(url) },enabled=state.ready && url.isNotBlank()) { Text(stringResource(R.string.stremio_service_save)) }
-            TvButton(onClick=viewModel::clear,enabled=state.url!=null) { Text(stringResource(R.string.stremio_remove)) }
+            TvButton(onClick={ viewModel.save(url) },enabled=state.ready && url.isNotBlank(),modifier=Modifier.stremioPhoneTouchHeight()) { Text(stringResource(R.string.stremio_service_save)) }
+            TvButton(onClick=viewModel::clear,enabled=state.url!=null,modifier=Modifier.stremioPhoneTouchHeight()) { Text(stringResource(R.string.stremio_remove)) }
         }
         if(state.error) Text(stringResource(R.string.stremio_error_generic))
     }

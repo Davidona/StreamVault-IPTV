@@ -51,6 +51,8 @@ import androidx.tv.material3.Icon
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Category
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuideCategoryPickerSheetPhone
 
 data class LiveGuideCategoryPickerLabels(
     val title: String,
@@ -73,6 +75,17 @@ fun LiveGuideCategoryPickerDialog(
     onDismiss: () -> Unit,
     onCategorySelected: (Category) -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        LiveGuideCategoryPickerSheetPhone(
+            categories = categories,
+            selectedCategoryId = selectedCategoryId,
+            labels = labels,
+            isCategoryLocked = isCategoryLocked,
+            onDismiss = onDismiss,
+            onCategorySelected = onCategorySelected
+        )
+        return
+    }
     val spacing = LocalAppSpacing.current
     var query by rememberSaveable { mutableStateOf("") }
     var shouldFocusFirstCategory by rememberSaveable { mutableStateOf(true) }

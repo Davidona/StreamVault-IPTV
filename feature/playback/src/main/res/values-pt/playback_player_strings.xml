@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Ir para ao vivo</string>
     <string name="player_jump_to_live_short">AO VIVO</string>
     <string name="player_last_channel_action">Último canal</string>
+    <string name="player_no_last_channel">Ainda não há canal anterior</string>
     <string name="player_last_group_hint">Volte para o último grupo ao vivo que você estava navegando.</string>
     <string name="player_last_group_label">Último: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>

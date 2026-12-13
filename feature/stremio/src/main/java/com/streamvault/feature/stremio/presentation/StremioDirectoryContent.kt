@@ -32,6 +32,18 @@ internal fun StremioDirectoryContent(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     var openFailed by remember { mutableStateOf(false) }
+    if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        StremioDirectoryPhone(
+            state = state,
+            openFailed = openFailed,
+            onBack = onBack,
+            onRefresh = viewModel::load,
+            onSelectSource = viewModel::select,
+            onInstall = onInstall,
+            onConfigure = { url -> openFailed = url == null || runCatching { uriHandler.openUri(url) }.isFailure }
+        )
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TvButton(onClick = onBack) { Text(stringResource(R.string.stremio_browse)) }

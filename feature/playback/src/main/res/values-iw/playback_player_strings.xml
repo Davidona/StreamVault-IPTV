@@ -117,6 +117,7 @@
     <string name="player_jump_to_live">קפוץ ל-LIVE</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">הערוץ האחרון</string>
+    <string name="player_no_last_channel">עדיין אין ערוץ קודם</string>
     <string name="player_last_group_hint">קפוץ חזרה לקבוצה החיה האחרונה שגלשתם.</string>
     <string name="player_last_group_label">אחרון: %1$s</string>
     <string name="player_live_buffer_depth">באפר %1$s</string>

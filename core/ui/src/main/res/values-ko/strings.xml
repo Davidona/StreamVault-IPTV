@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">탐색 메뉴</string>
+    <string name="navigation_more">더보기</string>
     <string name="season_number_label">시즌 %1$d</string>
     <string name="episode_number_label">에피소드 %1$d</string>
     <string name="pin_entry_backspace">마지막 숫자 삭제</string>
+    <string name="search_input_clear">검색어 지우기</string>
 </resources>

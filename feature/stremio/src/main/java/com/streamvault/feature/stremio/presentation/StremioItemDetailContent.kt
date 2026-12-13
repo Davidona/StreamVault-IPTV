@@ -125,6 +125,24 @@ internal fun StremioItemDetailScreen(
         false,
         false
     ) {
+      if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        StremioItemDetailPhone(
+            state = state,
+            onBack = onBack,
+            onToggleLibrary = viewModel::toggleLibrary,
+            onToggleWatched = viewModel::toggleWatched,
+            onLoadMovieStreams = { viewModel.loadStreams(if (state.preview.type == StremioMediaType.TV || state.metadata?.isLive == true) state.preview.id else state.metadata?.defaultVideoId ?: state.preview.id) },
+            onLoadEpisodeStreams = viewModel::loadStreams,
+            onClearSelectedEpisode = viewModel::clearSelectedEpisode,
+            onRetryAllStreams = { videoId -> viewModel.loadStreams(videoId) },
+            onRetryMetadata = viewModel::retryMetadata,
+            onSetSeasonWatched = viewModel::setSeasonWatched,
+            onRetryAddon = viewModel::retryStreamsForAddon,
+            onDownload = viewModel::enqueueDownload,
+            onPlay = onPlay,
+            prepareStream = { serviceState; serviceViewModel.prepare(it) }
+        )
+      } else {
         Row(
             modifier = Modifier.fillMaxWidth().height(40.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -160,6 +178,7 @@ internal fun StremioItemDetailScreen(
             onPlay = onPlay,
             prepareStream = { serviceState; serviceViewModel.prepare(it) }
         )
+      }
     }
 }
 
@@ -709,14 +728,14 @@ private fun StremioDetailMessage(message: String, error: Boolean = false) {
     }
 }
 
-private fun episodeLabel(video: com.streamvault.domain.model.stremio.StremioVideo): String {
+internal fun episodeLabel(video: com.streamvault.domain.model.stremio.StremioVideo): String {
     val number = listOfNotNull(video.season?.let { "S$it" }, video.episode?.let { "E$it" })
         .joinToString("")
     return listOfNotNull(number.takeIf(String::isNotBlank), video.title ?: video.id).joinToString(" · ")
 }
 
 @Composable
-private fun unsupportedStreamLabel(stream: StremioStream): String {
+internal fun unsupportedStreamLabel(stream: StremioStream): String {
     val stringRes = when {
     stream.kind == StremioStreamKind.ARCHIVE || stream.kind == StremioStreamKind.USENET -> R.string.stremio_service_required
     stream.kind == StremioStreamKind.DIRECT && stream.url?.let {
@@ -786,7 +805,7 @@ internal fun buildHandoff(
     )
 }
 
-private fun StremioStreamKind.labelResource(): Int = when (this) {
+internal fun StremioStreamKind.labelResource(): Int = when (this) {
     StremioStreamKind.DIRECT -> R.string.stremio_stream_kind_direct
     StremioStreamKind.TORRENT -> R.string.stremio_stream_kind_torrent
     StremioStreamKind.YOUTUBE -> R.string.stremio_stream_kind_youtube

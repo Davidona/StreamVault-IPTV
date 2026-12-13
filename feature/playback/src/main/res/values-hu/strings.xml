@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Ez a portál az alapértelmezett parancstól eltérő lejátszási útvonalat igényel.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Fényerő %1$d%%</string>
+    <string name="player_phone_volume_percent">Hangerő %1$d%%</string>
+    <string name="player_phone_unlock">Vezérlők feloldása</string>
+    <string name="player_phone_next_channel">Következő csatorna</string>
+    <string name="player_phone_previous_channel">Előző csatorna</string>
+    <string name="player_phone_back">Vissza</string>
+    <string name="player_phone_lock">Vezérlők zárolása</string>
+    <string name="player_phone_rotate">Képernyő elforgatása</string>
+    <string name="player_phone_fullscreen">Teljes képernyő</string>
+    <string name="player_phone_channels">Csatornák</string>
 </resources>

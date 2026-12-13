@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.streamvault.feature.catalog.presentation.components.heroEdgeBleed
+import com.streamvault.core.ui.components.shell.OnTabReselected
 import com.streamvault.core.ui.components.shell.LocalTopBarContentInset
 import com.streamvault.core.ui.components.shell.LocalTopBarDownTarget
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -124,6 +125,7 @@ import com.streamvault.feature.catalog.presentation.components.rememberLibraryFi
 import com.streamvault.feature.catalog.presentation.components.rememberLibrarySortChips
 import com.streamvault.feature.catalog.presentation.components.rememberInlineLibrarySortChips
 import com.streamvault.feature.catalog.presentation.vod.vodReorderMoveDirection
+import com.streamvault.core.ui.layout.currentAppLayout
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -201,6 +203,29 @@ fun SeriesScreen(
             true,
             false
         ) {
+        if (currentAppLayout().isPhone) {
+            SeriesScreenPhone(
+                uiState = uiState,
+                viewModel = viewModel,
+                isIncognito = isIncognito,
+                onSeriesClick = onSeriesClick,
+                onSeriesIdClick = onSeriesIdClick,
+                onFeaturedPlay = onFeaturedPlay,
+                onContinueWatchingPlay = onContinueWatchingPlay,
+                onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
+                onProtectedSeriesClick = { series ->
+                    pendingCategory = null
+                    pendingSeries = series
+                    showPinDialog = true
+                },
+                onProtectedCategoryClick = { category ->
+                    pendingSeries = null
+                    pendingCategory = category
+                    showPinDialog = true
+                }
+            )
+            return@scaffold
+        }
         val topInset = LocalTopBarContentInset.current
         // The floating bar's Down key needs an explicit target; it falls through when nothing carries the requester.
         val downTarget = LocalTopBarDownTarget.current
@@ -648,6 +673,7 @@ private fun SeriesVodContent(
 
     if (shouldShowVodPreview(uiState.selectedCategory, uiState.isReorderMode)) {
         val previewListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        OnTabReselected { previewListState.animateScrollToItem(0) }
         val pinKeeper = remember { PinnedRowFocusKeeper() }
         val pinnedRowKeys = remember(pinnedCatEntries) { pinnedCatEntries.map { it.key.value } }
         val unpinnedRowKeys = remember(unpinnedCatEntries) { unpinnedCatEntries.map { it.key.value } }
@@ -1013,6 +1039,7 @@ private fun SeriesVodContent(
     }
 
     val modernGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    OnTabReselected { modernGridState.animateScrollToItem(0) }
     val gridToTop = rememberGridToTopScroller(modernGridState)
     InfiniteScrollEffect(
         gridState = modernGridState,
@@ -1577,6 +1604,7 @@ private fun SeriesVodClassicContent(
             }
 
             val classicGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            OnTabReselected { classicGridState.animateScrollToItem(0) }
             InfiniteScrollEffect(
                 gridState = classicGridState,
                 enabled = uiState.vodInfiniteScroll && !uiState.isReorderMode,
@@ -1724,7 +1752,7 @@ private fun seriesLibraryLensLabel(lens: SeriesLibraryLens): String =
         SeriesLibraryLens.FRESH -> stringResource(R.string.library_lens_fresh_series)
     }
 
-private fun Series.rawSeriesIdsForNavigation(): List<Long> =
+internal fun Series.rawSeriesIdsForNavigation(): List<Long> =
     variants.map { it.rawSeriesId }.ifEmpty { listOf(selectedVariantId ?: id) }
 
 

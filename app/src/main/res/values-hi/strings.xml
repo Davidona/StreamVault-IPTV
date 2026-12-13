@@ -367,4 +367,7 @@
     <string name="external_link_other_provider">यह आइटम किसी अन्य प्रदाता का है। जारी रखने के लिए उस प्रदाता पर स्विच करें।</string>
     <string name="exit_press_back_again">बाहर निकलने के लिए वापस दोबारा दबाएं</string>
     <string name="nav_close_app">ऐप बंद करें</string>
+    <string name="nav_live_tv_short">लाइव TV</string>
+    <string name="nav_home_short">होम</string>
+    <string name="nav_movies_short">फ़िल्में</string>
 </resources>

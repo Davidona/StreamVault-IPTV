@@ -23,11 +23,27 @@ import com.streamvault.app.playback.rememberPlaybackPlatformHost
 import com.streamvault.app.ui.components.shell.LocalAppDestinationItems
 import com.streamvault.app.ui.components.shell.rememberAppDestinationItems
 import com.streamvault.core.navigation.AppDestination
+import com.streamvault.core.ui.components.shell.LocalShellEdgeInsets
 import com.streamvault.core.ui.components.shell.LocalTopBarClose
+import com.streamvault.core.ui.components.shell.ShellEdgeInsets
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import com.streamvault.core.ui.components.shell.TopBarClose
+import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.settings.api.SettingsPlatformHost
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.Modifier
+import com.streamvault.core.ui.design.browseBackdrop
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.LocalAppLayout
 
 @Composable
 fun AppNavigation(
@@ -36,6 +52,7 @@ fun AppNavigation(
     catalogPlatformHost: CatalogPlatformHost? = null,
     onCloseApp: () -> Unit,
     showCloseButton: Boolean = false,
+    onImmersiveRouteChanged: (Boolean) -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
     val navigator = remember(navController) { NavControllerNavigator(navController) }
@@ -57,6 +74,15 @@ fun AppNavigation(
         hasPreviousEntry = navController.previousBackStackEntry != null
     )
     ExitOnDoubleBackHandler(enabled = isExitPromptRoot, onExit = onCloseApp)
+    // Phones: Back on any other tab goes to Home first, and Home then shows the exit prompt. Registered after
+    // the exit handler, so it wins over it, and before the NavHost, so inner handlers still win over this.
+    BackHandler(
+        enabled = LocalAppLayout.current?.isPhone == true && shouldReturnHomeOnBack(
+            route = currentBackStackEntry?.destination?.route,
+            hasPreviousEntry = navController.previousBackStackEntry != null,
+            homeAvailable = AppTopLevelDestination.HOME in state.topLevelDestinations
+        )
+    ) { coordinator.requestTopLevelNavigation(AppDestination.Home) }
 
     NavigationCommandEffect(
         pending = pending,
@@ -85,25 +111,83 @@ fun AppNavigation(
         LocalTopBarClose provides topBarClose
     ) {
         val route = currentBackStackEntry?.destination?.route.orEmpty()
+        val appLayout = LocalAppLayout.current
+        val touchWindow = appLayout != null && appLayout != AppLayout.Tv
+        // The upright player is a page (video on top, list under it), so it keeps the system bars.
+        val immersiveRoute = isImmersiveRoute(route) && !isUprightPlayerPage(route, appLayout)
+        if (touchWindow) {
+            LaunchedEffect(immersiveRoute) { onImmersiveRouteChanged(immersiveRoute) }
+        }
         BrowseVisualStyle(enabled = !route.startsWith(AppRoutePatterns.SETTINGS) &&
             !route.startsWith("parental_control_groups") && route != AppRoutePatterns.PLAYER) {
-            AppNavHost(
-                navController = navController,
-                actions = navigator,
-                catalogDetailActions = navigator,
-                payloads = navigator,
-                playbackPlatformHost = playbackPlatformHost,
-                settingsPlatformHost = settingsPlatformHost,
-                catalogPlatformHost = catalogPlatformHost,
-                navigationDestinations = navigationDestinations,
-                startupReady = state.startupTarget != null,
-                onStartupNavigationRequested = coordinator::requestStartupNavigation,
-                onTopLevelDestinationRequested = coordinator::requestTopLevelNavigation,
-                onCloseApp = onCloseApp
-            )
+            // Phones and tablets show the system bars while browsing, so content is kept clear of them, of the
+            // gesture area and of a display cutout. The keyboard is left to each screen, as before. Only the player and multi-view take the whole screen. On a
+            // television the host is composed exactly as before, with no wrapper.
+            if (touchWindow) {
+                val edgeInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                val density = LocalDensity.current
+                val layoutDirection = LocalLayoutDirection.current
+                // The same distances the box below pads by, for the phone bar and rail to paint over.
+                val shellEdge = if (immersiveRoute) ShellEdgeInsets() else with(density) {
+                    ShellEdgeInsets(
+                        left = edgeInsets.getLeft(this, layoutDirection).toDp(),
+                        top = edgeInsets.getTop(this).toDp(),
+                        right = edgeInsets.getRight(this, layoutDirection).toDp(),
+                        bottom = edgeInsets.getBottom(this).toDp()
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (immersiveRoute) Modifier
+                            else Modifier.browseBackdrop().windowInsetsPadding(edgeInsets)
+                        )
+                ) {
+                CompositionLocalProvider(LocalShellEdgeInsets provides shellEdge) {
+                AppNavHost(
+                    navController = navController,
+                    actions = navigator,
+                    catalogDetailActions = navigator,
+                    payloads = navigator,
+                    playbackPlatformHost = playbackPlatformHost,
+                    settingsPlatformHost = settingsPlatformHost,
+                    catalogPlatformHost = catalogPlatformHost,
+                    navigationDestinations = navigationDestinations,
+                    startupReady = state.startupTarget != null,
+                    onStartupNavigationRequested = coordinator::requestStartupNavigation,
+                    onTopLevelDestinationRequested = coordinator::requestTopLevelNavigation,
+                    onCloseApp = onCloseApp
+                )
+                }
+                }
+            } else {
+                AppNavHost(
+                    navController = navController,
+                    actions = navigator,
+                    catalogDetailActions = navigator,
+                    payloads = navigator,
+                    playbackPlatformHost = playbackPlatformHost,
+                    settingsPlatformHost = settingsPlatformHost,
+                    catalogPlatformHost = catalogPlatformHost,
+                    navigationDestinations = navigationDestinations,
+                    startupReady = state.startupTarget != null,
+                    onStartupNavigationRequested = coordinator::requestStartupNavigation,
+                    onTopLevelDestinationRequested = coordinator::requestTopLevelNavigation,
+                    onCloseApp = onCloseApp
+                )
+            }
         }
     }
 }
+
+/** Routes that take the whole screen on a phone or tablet: system bars hidden, no inset padding. */
+internal fun isImmersiveRoute(route: String?): Boolean =
+    route == AppRoutePatterns.PLAYER || route == AppRoutePatterns.MULTI_VIEW
+
+/** The player in an upright window: the video takes a band at the top and the rest is a normal page. */
+internal fun isUprightPlayerPage(route: String?, layout: AppLayout?): Boolean =
+    route == AppRoutePatterns.PLAYER && layout == AppLayout.PhonePortrait
 
 /**
  * On the last screen the first Back only shows a prompt; the exit happens on a second Back

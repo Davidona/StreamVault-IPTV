@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Menu ng nabigasyon</string>
+    <string name="navigation_more">Higit pa</string>
     <string name="season_number_label">Season %1$d</string>
     <string name="episode_number_label">Episode %1$d</string>
     <string name="pin_entry_backspace">Burahin ang huling digit</string>
+    <string name="search_input_clear">I-clear ang paghahanap</string>
 </resources>

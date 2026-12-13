@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">קובץ הגיבוי אינו מכיל נתונים הניתנים לייבוא.</string>
     <string name="setup_backup_issue_checksum">קובץ הגיבוי פגום (אי-התאמה בסכום הביקורת).</string>
     <string name="setup_backup_issue_failed">לא ניתן היה לקרוא את הגיבוי.</string>
+    <string name="setup_paste">הדבק</string>
 </resources>

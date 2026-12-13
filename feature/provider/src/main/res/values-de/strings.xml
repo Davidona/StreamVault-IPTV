@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Die Backup-Datei enthält keine importierbaren Daten.</string>
     <string name="setup_backup_issue_checksum">Die Backup-Datei ist beschädigt (Prüfsumme stimmt nicht überein).</string>
     <string name="setup_backup_issue_failed">Das Backup konnte nicht gelesen werden.</string>
+    <string name="setup_paste">Einfügen</string>
 </resources>

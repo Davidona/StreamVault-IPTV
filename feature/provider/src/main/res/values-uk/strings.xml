@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Файл резервної копії не містить даних для імпорту.</string>
     <string name="setup_backup_issue_checksum">Файл резервної копії пошкоджено (контрольна сума не збігається).</string>
     <string name="setup_backup_issue_failed">Не вдалося прочитати резервну копію.</string>
+    <string name="setup_paste">Вставити</string>
 </resources>

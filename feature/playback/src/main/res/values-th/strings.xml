@@ -26,4 +26,14 @@
     <string name="player_portal_playback_path_unsupported">พอร์ทัลนี้ต้องใช้เส้นทางการเล่นที่ต่างจากคำสั่งเริ่มต้น</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">ความสว่าง %1$d%%</string>
+    <string name="player_phone_volume_percent">ระดับเสียง %1$d%%</string>
+    <string name="player_phone_unlock">ปลดล็อกปุ่มควบคุม</string>
+    <string name="player_phone_next_channel">ช่องถัดไป</string>
+    <string name="player_phone_previous_channel">ช่องก่อนหน้า</string>
+    <string name="player_phone_back">ย้อนกลับ</string>
+    <string name="player_phone_lock">ล็อกปุ่มควบคุม</string>
+    <string name="player_phone_rotate">หมุนหน้าจอ</string>
+    <string name="player_phone_fullscreen">เต็มหน้าจอ</string>
+    <string name="player_phone_channels">ช่อง</string>
 </resources>

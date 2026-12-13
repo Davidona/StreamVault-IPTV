@@ -735,6 +735,31 @@ class M3uParserTest {
     }
 
     @Test
+    fun `EXTHTTP headers attach to their entry before or after EXTINF`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="a",A
+            #EXTVLCOPT:http-user-agent=Agent
+            #EXTHTTP:{"Cookie":"token=1","Origin":"https://o.example","Referer":"https://o.example/"}
+            http://x.example/a.m3u8
+            #EXTHTTP:{"Cookie":"token=2"}
+            #EXTINF:-1 tvg-id="b",B
+            http://x.example/b.m3u8
+            #EXTINF:-1 tvg-id="c",C
+            http://x.example/c.m3u8
+        """.trimIndent()
+
+        val (a, b, c) = parseEntries(m3u)
+
+        assertThat(a.playbackMetadata?.commonHeaders)
+            .containsExactly("Cookie", "token=1", "Origin", "https://o.example")
+        assertThat(a.playbackMetadata?.referer).isEqualTo("https://o.example/")
+        assertThat(a.playbackMetadata?.userAgent).isEqualTo("Agent")
+        assertThat(b.playbackMetadata?.commonHeaders).containsExactly("Cookie", "token=2")
+        assertThat(c.playbackMetadata).isNull()
+    }
+
+    @Test
     fun `SYNC-04 directives after EXTINF win over directives before it`() {
         val m3u = """
             #EXTM3U
@@ -876,6 +901,93 @@ class M3uParserTest {
             sb.append("$url\n")
         }
         return sb.toString()
+    }
+
+    @Test
+    fun `parse_tvgShiftConvertsHoursToMinutes`() {
+        val entries = parseEntries(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-id="euro" tvg-shift="+1",Eurosport +1
+                https://stream.example.com/a.ts
+                #EXTINF:-1 tvg-id="euro" tvg-shift="-4.5",Minus Channel
+                https://stream.example.com/b.ts
+                #EXTINF:-1 tvg-id="euro" tvg-shift="2",Plain Channel
+                https://stream.example.com/c.ts
+                #EXTINF:-1 tvg-id="euro" tvg-shift="99",Clamped Channel
+                https://stream.example.com/d.ts
+                #EXTINF:-1 tvg-id="euro",No Shift
+                https://stream.example.com/e.ts
+            """.trimIndent()
+        )
+
+        assertThat(entries.map { it.epgShiftMinutes }).containsExactly(60, -270, 120, 24 * 60, 0).inOrder()
+    }
+
+    @Test
+    fun `parse_tvgShiftUnquotedValueEndsAtTheNextAttribute`() {
+        val entries = parseEntries(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-shift=-1.5 group-title="Sport",Unquoted Channel
+                https://stream.example.com/a.ts
+            """.trimIndent()
+        )
+
+        assertThat(entries.single().epgShiftMinutes).isEqualTo(-90)
+        assertThat(entries.single().groupTitle).isEqualTo("Sport")
+    }
+
+    @Test
+    fun `parse_tvgShiftInvalidValueMeansNoShift`() {
+        val entries = parseEntries(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-shift="abc",Invalid
+                https://stream.example.com/a.ts
+                #EXTINF:-1 tvg-shift="",Blank
+                https://stream.example.com/b.ts
+                #EXTINF:-1 tvg-shift="NaN",Not A Number
+                https://stream.example.com/c.ts
+            """.trimIndent()
+        )
+
+        assertThat(entries.map { it.epgShiftMinutes }).containsExactly(0, 0, 0)
+    }
+
+    @Test
+    fun `parse_tvgShiftHeaderIsTheDefaultAndEntryOverridesIt`() {
+        val result = parser.parse(
+            """
+                #EXTM3U tvg-shift="1"
+                #EXTINF:-1,Inherits Header
+                https://stream.example.com/a.ts
+                #EXTINF:-1 tvg-shift="-0.5",Own Value
+                https://stream.example.com/b.ts
+                #EXTINF:-1 tvg-shift="0",Explicit Zero
+                https://stream.example.com/c.ts
+                #EXTINF:-1 tvg-shift="bad",Invalid Falls Back To Header
+                https://stream.example.com/d.ts
+            """.trimIndent().byteInputStream()
+        )
+
+        assertThat(result.header.epgShiftMinutes).isEqualTo(60)
+        assertThat(result.entries.map { it.epgShiftMinutes }).containsExactly(60, -30, 0, 60).inOrder()
+    }
+
+    @Test
+    fun `parseToChannels_carriesTvgShiftAndLeavesCatchUpTimeshiftAlone`() {
+        val channels = parser.parseToChannels(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-shift="+1" timeshift="3",Shifted
+                https://stream.example.com/a.ts
+            """.trimIndent().byteInputStream(),
+            providerId = 9L
+        )
+
+        assertThat(channels.single().epgShiftMinutes).isEqualTo(60)
+        assertThat(channels.single().catchUpDays).isEqualTo(3)
     }
 
     private fun parseEntries(m3u: String): List<M3uParser.M3uEntry> {

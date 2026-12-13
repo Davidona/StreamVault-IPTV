@@ -315,4 +315,7 @@
     <string name="external_link_other_provider">この項目は別のプロバイダーのものです。続行するにはそのプロバイダーに切り替えてください。</string>
     <string name="exit_press_back_again">もう一度戻るを押すと終了します</string>
     <string name="nav_close_app">アプリを閉じる</string>
+    <string name="nav_live_tv_short">ライブテレビ</string>
+    <string name="nav_home_short">ホーム</string>
+    <string name="nav_movies_short">映画</string>
 </resources>

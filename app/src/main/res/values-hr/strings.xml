@@ -367,4 +367,7 @@
     <string name="external_link_other_provider">Ova stavka pripada drugom pružatelju. Prebacite se na tog pružatelja za nastavak.</string>
     <string name="exit_press_back_again">Ponovno pritisnite natrag za izlaz</string>
     <string name="nav_close_app">Zatvori aplikaciju</string>
+    <string name="nav_live_tv_short">TV uživo</string>
+    <string name="nav_home_short">Početna</string>
+    <string name="nav_movies_short">Filmovi</string>
 </resources>

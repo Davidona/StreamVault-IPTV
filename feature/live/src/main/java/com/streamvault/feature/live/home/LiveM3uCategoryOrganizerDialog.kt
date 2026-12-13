@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -19,6 +18,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.domain.repository.M3uClassificationTarget
+import com.streamvault.core.ui.interaction.TvMaterialButton
 
 data class LiveM3uCategoryOrganizerLabels(
     val subtitle: String,
@@ -83,7 +83,7 @@ private fun LiveM3uOrganizerAction(
     contentColor: Color = Color.Black,
     onClick: () -> Unit
 ) {
-    Button(
+    TvMaterialButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.colors(

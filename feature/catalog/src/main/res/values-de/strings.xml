@@ -567,4 +567,10 @@
   <string name="search_hint">Suchen...</string>
   <string name="search_ready_title">Durchsuchen Sie die Bibliothek</string>
   <string name="search_results_title">%1$d Ergebnisse</string>
+  <string name="detail_plot_show_more">Mehr anzeigen</string>
+  <string name="detail_plot_show_less">Weniger anzeigen</string>
+  <string name="series_episode_more_cd">Weitere Aktionen: %1$s</string>
+  <string name="vod_phone_item_menu">Weitere Optionen: %1$s</string>
+  <string name="vod_phone_category_menu">Optionen: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Verschiebe Titel mit den Pfeilen nach vorn oder hinten und speichere dann die Reihenfolge dieser Gruppe.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -231,7 +232,9 @@ fun LiveHomeDialogsHost(
             } else null,
             onReorderCategories = onReorderCategories,
             onManageOnPhone = if (!isCategoryLocked && category.id != VirtualCategoryIds.RECENT &&
-                !uiState.isCombinedLiveSource && uiState.provider != null && onManageOnPhone != null) {
+                !uiState.isCombinedLiveSource && uiState.provider != null && onManageOnPhone != null &&
+                // Ordering from a second device makes no sense on the phone itself.
+                !currentAppLayout().isPhone) {
                 { onManageOnPhone?.invoke(category) }
             } else null,
             onUseDefaultChannelOrder = if (!isCategoryLocked && category.id != VirtualCategoryIds.RECENT) {
