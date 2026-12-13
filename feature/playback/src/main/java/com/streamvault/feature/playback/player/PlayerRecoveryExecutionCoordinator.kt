@@ -10,6 +10,7 @@ import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlayerError
+import com.streamvault.player.PlayerErrorReason
 import com.streamvault.player.playback.ResolvedStreamType
 import com.streamvault.player.playback.StreamTypeResolver
 import kotlinx.coroutines.CoroutineScope
@@ -70,6 +71,11 @@ internal interface PlayerRecoveryExecutionPort {
         actions: List<PlayerNoticeAction> = emptyList(),
         isRetryNotice: Boolean = false,
     )
+    /**
+     * Live playback failed with nothing left to try: shows the error panel, which stays until the
+     * viewer retries, changes channel or leaves. Replaces the timed notice.
+     */
+    fun showPlaybackFailure(message: String)
     fun markStreamFailure(streamUrl: String)
     suspend fun incrementChannelErrorCount(channelId: Long): Result<Unit>
     fun logRepositoryFailure(operation: String, result: Result<Unit>)
@@ -122,10 +128,11 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                     )
                     if (!error.isDeferredLiveStall) {
                         port.setLastFailureReason(error.message)
-                        port.showPlayerNotice(
+                        showFinalFailure(
+                            request = request,
+                            port = port,
                             message = port.localize(resolvePlaybackErrorMessage(error)),
-                            recoveryType = PlayerRecoveryType.DECODER,
-                            actions = port.buildRecoveryActions(PlayerRecoveryType.DECODER)
+                            recoveryType = PlayerRecoveryType.DECODER
                         )
                     }
                     return null
@@ -209,10 +216,11 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
             if (recoveryType == PlayerRecoveryType.DRM) {
                 if (!port.isActivePlaybackSession(request.requestVersion, request.playbackUrl)) return@launch
                 port.onRecoveryExhausted()
-                port.showPlayerNotice(
+                showFinalFailure(
+                    request = request,
+                    port = port,
                     message = port.localize(UiMessage.of(R.string.player_recovery_drm_unavailable)),
-                    recoveryType = PlayerRecoveryType.DRM,
-                    actions = port.buildRecoveryActions(PlayerRecoveryType.DRM)
+                    recoveryType = PlayerRecoveryType.DRM
                 )
                 return@launch
             }
@@ -220,10 +228,11 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
             if (request.contentType != ContentType.LIVE || channel == null) {
                 if (!port.isActivePlaybackSession(request.requestVersion, request.playbackUrl)) return@launch
                 port.onRecoveryExhausted()
-                port.showPlayerNotice(
+                showFinalFailure(
+                    request = request,
+                    port = port,
                     message = port.localize(resolvePlaybackErrorMessage(error)),
-                    recoveryType = recoveryType,
-                    actions = port.buildRecoveryActions(recoveryType)
+                    recoveryType = recoveryType
                 )
                 return@launch
             }
@@ -308,14 +317,40 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 )
             } else {
                 port.onRecoveryExhausted()
-                port.showPlayerNotice(
+                showFinalFailure(
+                    request = request,
+                    port = port,
                     message = port.localize(resolvePlaybackErrorMessage(error)),
-                    recoveryType = recoveryType,
-                    actions = port.buildRecoveryActions(recoveryType)
+                    recoveryType = recoveryType
                 )
             }
         }
         return recoveryJob
+    }
+
+    /**
+     * The last word on a failed playback. A dead live channel gets the persistent error panel;
+     * everything else keeps the timed notice. So do video stalls, which the engine resolves itself
+     * (it re-prepares, or stays in ERROR, see [PlayerErrorReason.VIDEO_STALL]).
+     */
+    private fun showFinalFailure(
+        request: PlayerRecoveryRequest,
+        port: PlayerRecoveryExecutionPort,
+        message: String,
+        recoveryType: PlayerRecoveryType,
+    ) {
+        val deadLiveChannel = request.contentType == ContentType.LIVE &&
+            !request.isCatchUp &&
+            request.error.reason != PlayerErrorReason.VIDEO_STALL
+        if (deadLiveChannel) {
+            port.showPlaybackFailure(message)
+        } else {
+            port.showPlayerNotice(
+                message = message,
+                recoveryType = recoveryType,
+                actions = port.buildRecoveryActions(recoveryType)
+            )
+        }
     }
 
     private fun logInfo(message: String) {
