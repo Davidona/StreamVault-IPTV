@@ -13,6 +13,7 @@ import com.streamvault.data.local.dao.TmdbIdentityDao
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.CategoryImportStageEntity
 import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.entity.ChannelCategoryImportStageEntity
 import com.streamvault.data.local.entity.ChannelImportStageEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.MovieImportStageEntity
@@ -417,6 +418,18 @@ internal class SyncCatalogStore(
 
     /** M3U-only staging uses the stage-table key for bounded-memory duplicate detection. */
     suspend fun stageM3uChannelBatch(providerId: Long, sessionId: Long, channels: List<ChannelEntity>): Int =
+        stageM3uChannelBatch(providerId, sessionId, channels, emptyMap())
+
+    /**
+     * [secondaryCategories] holds, per row (keyed by stream id and primary category id), the further
+     * categories of a multi-group `group-title`; they are staged in the same transaction.
+     */
+    suspend fun stageM3uChannelBatch(
+        providerId: Long,
+        sessionId: Long,
+        channels: List<ChannelEntity>,
+        secondaryCategories: Map<Pair<Long, Long?>, List<Long>>
+    ): Int =
         timed(providerId, "m3u-channel-staging-batch(${channels.size})") {
             providerTransaction(providerId) {
                 val currentCount = catalogSyncDao.countChannelStages(providerId, sessionId)
@@ -428,7 +441,14 @@ internal class SyncCatalogStore(
                     withStreamId = { channel, id -> channel.copy(streamId = id) },
                     toStages = { rows -> buildChannelStages(providerId, sessionId, rows) },
                     insert = catalogSyncDao::insertM3uChannelStagesIgnoringConflicts,
-                    stagedCategories = { ids -> catalogSyncDao.getStagedChannelCategories(providerId, sessionId, ids) }
+                    stagedCategories = { ids -> catalogSyncDao.getStagedChannelCategories(providerId, sessionId, ids) },
+                    onGroupCopy = { copy ->
+                        // The stream is now listed in this category by its own row: drop a secondary
+                        // membership of the original row for it so the channel is not listed twice.
+                        copy.categoryId?.let { categoryId ->
+                            catalogSyncDao.deleteChannelCategoryStage(providerId, sessionId, copy.originStreamId, categoryId)
+                        }
+                    }
                 )
                 requireStageCapacity(
                     currentCount = currentCount,
@@ -436,6 +456,9 @@ internal class SyncCatalogStore(
                     maximum = sizeLimits.maxChannelsPerProvider,
                     label = "channel"
                 )
+                if (secondaryCategories.isNotEmpty()) {
+                    stageChannelSecondaryCategories(providerId, sessionId, channels, secondaryCategories)
+                }
                 insertedCount
             }
         }
@@ -583,6 +606,10 @@ internal class SyncCatalogStore(
                 stageCategories(providerId, sessionId, liveCategories.orEmpty())
                 applyCategories(providerId, sessionId, "LIVE")
                 applyChannels(providerId, sessionId)
+                // Membership changes do not change a channel's fingerprint, so always rebuild.
+                catalogSyncDao.clearChannelCategoryMemberships(providerId)
+                catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
+                catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
                 catalogSyncDao.rebuildChannelFts()
             }
             if (includeMovies) {
@@ -719,6 +746,7 @@ internal class SyncCatalogStore(
     suspend fun clearProviderStaging(providerId: Long) {
         providerTransaction(providerId) {
             catalogSyncDao.clearProviderChannelStages(providerId)
+            catalogSyncDao.clearProviderChannelCategoryStages(providerId)
             catalogSyncDao.clearProviderMovieStages(providerId)
             catalogSyncDao.clearProviderSeriesStages(providerId)
             catalogSyncDao.clearProviderCategoryStages(providerId)
@@ -863,6 +891,7 @@ internal class SyncCatalogStore(
         withContext(NonCancellable) {
             transactionRunner.inTransaction {
                 catalogSyncDao.clearChannelStages(providerId, sessionId)
+                catalogSyncDao.clearChannelCategoryStages(providerId, sessionId)
                 catalogSyncDao.clearMovieStages(providerId, sessionId)
                 catalogSyncDao.clearSeriesStages(providerId, sessionId)
                 catalogSyncDao.clearCategoryStages(providerId, sessionId)
@@ -895,6 +924,7 @@ internal class SyncCatalogStore(
                     catchUpSource = channel.catchUpSource,
                     catchUpType = channel.catchUpType,
                     catchUpCorrectionSeconds = channel.catchUpCorrectionSeconds,
+                    epgShiftMinutes = channel.epgShiftMinutes,
                     isAdult = channel.isAdult,
                     logicalGroupId = channel.logicalGroupId,
                     errorCount = channel.errorCount,
@@ -1094,6 +1124,40 @@ internal class SyncCatalogStore(
     }
 
     /**
+     * Stages the secondary categories of the rows of one M3U channel batch. A secondary is skipped
+     * when the same stream is already listed in that category by a staged row (its own id or a
+     * group copy), so a channel that the playlist lists in a group both ways is not shown twice.
+     */
+    private suspend fun stageChannelSecondaryCategories(
+        providerId: Long,
+        sessionId: Long,
+        channels: List<ChannelEntity>,
+        secondaryCategories: Map<Pair<Long, Long?>, List<Long>>
+    ) {
+        val rows = ArrayList<ChannelCategoryImportStageEntity>()
+        for (channel in channels.distinctBy { it.streamId to it.categoryId }) {
+            val secondaries = secondaryCategories[channel.streamId to channel.categoryId] ?: continue
+            // Resolve the id this row was staged under: its own, or the group copy id.
+            val copyId = M3uSourceIdentity.groupCopyStreamId(providerId, channel.streamId, channel.categoryId)
+            val candidates = listOf(channel.streamId, copyId) +
+                secondaries.map { M3uSourceIdentity.groupCopyStreamId(providerId, channel.streamId, it) }
+            val staged = catalogSyncDao.getStagedChannelCategories(providerId, sessionId, candidates.distinct())
+                .associate { it.streamId to it.categoryId }
+            val ownStreamId = when {
+                staged[channel.streamId] == channel.categoryId -> channel.streamId
+                staged[copyId] == channel.categoryId -> copyId
+                else -> continue
+            }
+            for (categoryId in secondaries) {
+                val alreadyListed = staged[channel.streamId] == categoryId ||
+                    staged[M3uSourceIdentity.groupCopyStreamId(providerId, channel.streamId, categoryId)] == categoryId
+                if (!alreadyListed) rows += ChannelCategoryImportStageEntity(sessionId, providerId, ownStreamId, categoryId)
+            }
+        }
+        rows.chunked(STAGE_BATCH_SIZE).forEach { catalogSyncDao.insertChannelCategoryStages(it) }
+    }
+
+    /**
      * Stages M3U rows, dropping true duplicates (same stream id and category) while keeping a
      * stream that the playlist lists again in another category. The first occurrence keeps its
      * id; each later category gets [M3uSourceIdentity.groupCopyStreamId], which is stable
@@ -1107,7 +1171,8 @@ internal class SyncCatalogStore(
         withStreamId: (E, Long) -> E,
         toStages: (List<E>) -> List<S>,
         insert: suspend (List<S>) -> List<Long>,
-        stagedCategories: suspend (List<Long>) -> List<StagedStreamCategory>
+        stagedCategories: suspend (List<Long>) -> List<StagedStreamCategory>,
+        onGroupCopy: suspend (GroupCopy) -> Unit = {}
     ): Int {
         val uniqueRows = rows.distinctBy { streamIdOf(it) to categoryIdOf(it) }
         val seenStreamIds = HashSet<Long>()
@@ -1139,8 +1204,16 @@ internal class SyncCatalogStore(
             }
         // A conflict here means this stream was already staged in the same category.
         insertedCount += insertStageRowsIgnoringConflicts(toStages(groupCopies), insert)
+        conflictingRows.forEach { row ->
+            val streamId = streamIdOf(row)
+            if (!stagedCategoryByStreamId.containsKey(streamId) || stagedCategoryByStreamId[streamId] != categoryIdOf(row)) {
+                onGroupCopy(GroupCopy(streamId, categoryIdOf(row)))
+            }
+        }
         return insertedCount
     }
+
+    private data class GroupCopy(val originStreamId: Long, val categoryId: Long?)
 
     private fun movieStageEntity(
         providerId: Long,
@@ -1244,6 +1317,7 @@ internal class SyncCatalogStore(
             rawUrlForFingerprint(channel.catchUpSource),
             channel.catchUpType.orEmpty(),
             channel.catchUpCorrectionSeconds.toString(),
+            channel.epgShiftMinutes.toString(),
             channel.isAdult.toString(),
             M3uPlaybackMetadataCodec.fingerprint(channel.playbackMetadataJson)
         )

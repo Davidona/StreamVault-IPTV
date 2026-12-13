@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.resolveLiveKeyMap
 import com.streamvault.core.navigation.PlaybackStartMode
 
 import android.view.KeyEvent
@@ -46,6 +47,7 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.theme.*
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.DecoderMode
+import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.VideoFormat
 import com.streamvault.domain.repository.EpgRepository
@@ -212,6 +214,7 @@ fun PlayerScreen(
     val showEpgOverlay by viewModel.showEpgOverlay.collectAsStateWithLifecycle()
     val displayChannelNumber by viewModel.displayChannelNumber.collectAsStateWithLifecycle()
     val showChannelInfoOverlay by viewModel.showChannelInfoOverlay.collectAsStateWithLifecycle()
+    val channelInfoOverlayMode by viewModel.channelInfoOverlayMode.collectAsStateWithLifecycle()
     val aspectRatio by viewModel.aspectRatio.collectAsStateWithLifecycle()
     val aspectRatioContext = androidx.compose.ui.platform.LocalContext.current
     val aspectRatioChangeLabels = remember(viewModel, aspectRatioContext) {
@@ -397,7 +400,11 @@ fun PlayerScreen(
     )
 
     // Consolidated focus management for all overlays
-    val liveOverlayVisible = contentType == "LIVE" && (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay || showChannelInfoOverlay)
+    // A passive channel info overlay (shown after a channel change) takes no focus: the root keeps
+    // it, so every key keeps its clear-screen meaning. Only an active one counts as a focus owner.
+    val channelInfoActive = showChannelInfoOverlay && channelInfoOverlayMode == ChannelInfoOverlayMode.ACTIVE
+    val channelInfoPassive = showChannelInfoOverlay && channelInfoOverlayMode == ChannelInfoOverlayMode.PASSIVE
+    val liveOverlayVisible = contentType == "LIVE" && (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay || channelInfoActive)
     val channelInfoOverlayVisible = contentType == "LIVE" && showChannelInfoOverlay
     val nextEpisodeCountdownVisible = !isInPictureInPictureMode && autoPlayCountdown != null
     // The error panel owns focus (its Retry button), so the root must not take it back.
@@ -420,14 +427,14 @@ fun PlayerScreen(
         channelInfoOverlayVisible = channelInfoOverlayVisible
     )
 
-    LaunchedEffect(contentType, showCategoryListOverlay, showChannelListOverlay, showEpgOverlay, showChannelInfoOverlay) {
-        if (contentType == "LIVE" && (showCategoryListOverlay || showChannelListOverlay || showEpgOverlay || showChannelInfoOverlay)) {
+    LaunchedEffect(contentType, showCategoryListOverlay, showChannelListOverlay, showEpgOverlay, channelInfoActive) {
+        if (contentType == "LIVE" && (showCategoryListOverlay || showChannelListOverlay || showEpgOverlay || channelInfoActive)) {
             // Give overlays a moment to animate in before requesting focus
             delay(150)
             when {
                 showCategoryListOverlay -> categoryListFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Category list overlay")
                 showChannelListOverlay -> channelListFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel list overlay")
-                showChannelInfoOverlay -> channelInfoFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel info overlay")
+                channelInfoActive -> channelInfoFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel info overlay")
             }
         }
     }
@@ -712,8 +719,54 @@ fun PlayerScreen(
             showClosePlaybackConfirmation = showClosePlaybackConfirmation,
             showConnectionPrompt = connectionPrompt != null,
             showResumePrompt = resumePrompt.show,
-            showErrorOverlay = errorOverlayVisible
+            showErrorOverlay = errorOverlayVisible,
+            channelInfoPassive = channelInfoPassive,
+            liveRemoteLayout = playerPreferences.liveRemoteLayout
         )
+    }
+
+    val liveKeyMap = remember(playerPreferences.liveRemoteLayout, isRtl) {
+        resolveLiveKeyMap(playerPreferences.liveRemoteLayout, isRtl)
+    }
+
+    // Tells a tap from a hold on Live TV panel keys that have a hold action (see LiveHoldGate).
+    val liveHoldGate = remember { LiveHoldGate() }
+    LaunchedEffect(anyOverlayVisible, showControls) {
+        if (anyOverlayVisible || showControls) liveHoldGate.cancelPendingTap()
+    }
+    val runLiveHoldVerdict: (LiveHoldVerdict) -> Boolean = { verdict ->
+        when (verdict) {
+            LiveHoldVerdict.NotGated -> false
+            LiveHoldVerdict.Swallow -> true
+            is LiveHoldVerdict.RunTap -> {
+                when (verdict.action) {
+                    PlayerInputAction.OpenChannelList -> viewModel.openChannelListOverlay()
+                    PlayerInputAction.OpenEpg -> viewModel.openEpgOverlay()
+                    PlayerInputAction.ZapToLastChannelOrNotify -> viewModel.zapToLastChannelOrNotify()
+                    PlayerInputAction.OpenCategoryList -> viewModel.openCategoryListOverlay()
+                    PlayerInputAction.OpenAudioTracks ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
+                    PlayerInputAction.OpenSubtitleTracks ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT))
+                    else -> Unit
+                }
+                true
+            }
+            is LiveHoldVerdict.RunHold -> {
+                when (verdict.action) {
+                    LiveKeyAction.NONE -> Unit
+                    LiveKeyAction.CHANNEL_LIST -> viewModel.openChannelListOverlay()
+                    LiveKeyAction.GUIDE -> viewModel.openEpgOverlay()
+                    LiveKeyAction.LAST_CHANNEL -> viewModel.zapToLastChannelOrNotify()
+                    LiveKeyAction.CATEGORIES -> viewModel.openCategoryListOverlay()
+                    LiveKeyAction.AUDIO_TRACK ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
+                    LiveKeyAction.SUBTITLES ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT))
+                }
+                true
+            }
+        }
     }
 
     // Television values on a television and on a tablet on its side; tighter ones in the phone layouts.
@@ -761,7 +814,8 @@ fun PlayerScreen(
                     when {
                         anyOverlayVisible -> return@detectTapGestures
                         showControls -> viewModel.toggleControls()
-                        contentType == "LIVE" && !isCatchUpPlayback -> viewModel.openChannelInfoOverlay()
+                        contentType == "LIVE" && !isCatchUpPlayback ->
+                            viewModel.openChannelInfoOverlay(ChannelInfoOverlayMode.ACTIVE)
                         else -> viewModel.toggleControls()
                     }
                 }
@@ -779,13 +833,29 @@ fun PlayerScreen(
             // cases (non-LIVE content, sub-panel open). This is intentional ג€” the preview
             // handler returns false for those remaining cases, letting onKeyEvent run.
             .onPreviewKeyEvent { event ->
-                if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) {
-                    return@onPreviewKeyEvent false
+                val nativeEvent = event.nativeKeyEvent
+                val inputKey = playerInputKey(nativeEvent)
+                when (nativeEvent.action) {
+                    KeyEvent.ACTION_UP ->
+                        return@onPreviewKeyEvent runLiveHoldVerdict(liveHoldGate.onKeyUp(inputKey.liveArrow()))
+                    KeyEvent.ACTION_DOWN -> Unit
+                    else -> return@onPreviewKeyEvent false
                 }
                 viewModel.notifyUserActivity()
+                val inputState = playerInputState()
+                // Every key-down goes through the gate: another key abandons a pending press.
+                val holdVerdict = liveHoldGate.onKeyDown(
+                    arrow = inputKey.liveArrow(),
+                    repeatCount = nativeEvent.repeatCount,
+                    isLongPress = nativeEvent.isLongPress,
+                    request = if (!anyOverlayVisible && !showControls) liveHoldRequest(inputState, inputKey) else null
+                )
+                if (holdVerdict != LiveHoldVerdict.NotGated) {
+                    return@onPreviewKeyEvent runLiveHoldVerdict(holdVerdict)
+                }
                 val decision = playerPreviewInputDecision(
-                    state = playerInputState(),
-                    key = playerInputKey(event.nativeKeyEvent)
+                    state = inputState,
+                    key = inputKey
                 )
                 if (decision.notifyLiveOverlayInteraction) {
                     viewModel.onLiveOverlayInteraction()
@@ -847,7 +917,7 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.OpenChannelInfo -> {
-                        viewModel.openChannelInfoOverlay()
+                        viewModel.openChannelInfoOverlay(ChannelInfoOverlayMode.ACTIVE)
                         true
                     }
                     PlayerInputAction.CloseChannelInfoPanel -> {
@@ -917,6 +987,18 @@ fun PlayerScreen(
                     }
                     PlayerInputAction.ZapToLastChannel -> {
                         viewModel.zapToLastChannel()
+                        true
+                    }
+                    PlayerInputAction.ZapToLastChannelOrNotify -> {
+                        viewModel.zapToLastChannelOrNotify()
+                        true
+                    }
+                    PlayerInputAction.OpenAudioTracks -> {
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
+                        true
+                    }
+                    PlayerInputAction.OpenSubtitleTracks -> {
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT))
                         true
                     }
                     PlayerInputAction.ShowEpisodePicker -> {
@@ -1311,7 +1393,7 @@ fun PlayerScreen(
         if (contentType == "LIVE") {
             PlayerLiveOverlayHost(
                 viewModel = viewModel,
-                isRtl = isRtl,
+                liveKeyMap = liveKeyMap,
                 sideOverlayWidth = sideOverlayWidth,
                 channelListOverlayWidth = channelListOverlayWidth,
                 epgOverlayWidth = epgOverlayWidth,

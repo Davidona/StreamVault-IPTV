@@ -317,8 +317,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(preventStandbyDuringPlayback = preventStandby)
     }.combine(preferencesRepository.zapAutoRevert) { snapshot, zapAutoRevert ->
         snapshot.copy(zapAutoRevert = zapAutoRevert)
-    }.combine(preferencesRepository.invertLiveZapDirection) { snapshot, inverted ->
-        snapshot.copy(invertLiveZapDirection = inverted)
+    }.combine(preferencesRepository.liveRemoteLayout) { snapshot, liveRemoteLayout ->
+        snapshot.copy(liveRemoteLayout = liveRemoteLayout)
     }.combine(preferencesRepository.autoPlayNextEpisode) { snapshot, autoPlayNextEpisode ->
         snapshot.copy(autoPlayNextEpisode = autoPlayNextEpisode)
     }.combine(preferencesRepository.autoCheckAppUpdates) { snapshot, autoCheckAppUpdates ->

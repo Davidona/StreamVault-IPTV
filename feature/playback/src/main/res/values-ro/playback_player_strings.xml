@@ -117,6 +117,7 @@
     <string name="player_jump_to_live">Salt la LIVE</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Ultimul canal</string>
+    <string name="player_no_last_channel">Încă nu există un canal anterior</string>
     <string name="player_last_group_hint">Reveniți la ultimul grup live pe care îl navigați.</string>
     <string name="player_last_group_label">Ultima: %1$s</string>
     <string name="player_live_buffer_depth">Tampon %1$s</string>

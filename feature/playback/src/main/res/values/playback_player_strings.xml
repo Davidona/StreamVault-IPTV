@@ -173,6 +173,7 @@
     <string name="player_jump_to_live">Jump to Live</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Last Channel</string>
+    <string name="player_no_last_channel">No previous channel yet</string>
     <string name="player_last_group_hint">Jump back to the last live group you were browsing.</string>
     <string name="player_last_group_label">Last: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>

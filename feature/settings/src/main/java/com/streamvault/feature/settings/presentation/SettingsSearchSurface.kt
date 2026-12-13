@@ -156,7 +156,7 @@ internal fun SettingsSearchSurface(
  */
 private fun ResolvedSettingsCatalogEntry.isTelevisionOnlySetting(): Boolean =
     id == "playback.refresh_rate_matching" ||
-        id == "live.invert_zap_direction" ||
+        id == "live.remote_layout" ||
         id == "appearance.close_button" ||
         id == "about.close_app" ||
         id == "page.${SettingsPage.REMOTE.name.lowercase()}" ||
@@ -296,7 +296,7 @@ private fun resolvedSettingsCatalog(
         setting("live.timeshift_backend", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_live_timeshift_backend),
         setting("live.m3u_catchup_query_format", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_m3u_catchup_query_format, "archive query format"),
         setting("live.zap_auto_revert", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_zap_auto_revert, "bad channel return"),
-        setting("live.invert_zap_direction", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_invert_live_zap_direction, "invert zap reverse channel up down"),
+        setting("live.remote_layout", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_live_remote_title, "remote d-pad dpad arrows keys zap invert reverse swap hold channel up down left right"),
         setting("live.phone_reverse_channel_swipe", SettingsCategory.LIVE_TV, SettingsPage.TIMESHIFT, R.string.settings_phone_reverse_channel_swipe, "invert zap reverse channel swipe"),
         setting("playback.phone_rotate_on_start", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_rotate_on_start, "landscape", "orientation", "auto rotate"),
         setting("playback.phone_level_gestures", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_level_gestures, "swipe", "brightness", "volume", "gesture"),

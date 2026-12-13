@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">라이브로 이동</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">마지막 채널</string>
+    <string name="player_no_last_channel">아직 이전 채널이 없습니다</string>
     <string name="player_last_group_hint">마지막으로 보던 라이브 그룹으로 돌아갑니다.</string>
     <string name="player_last_group_label">마지막: %1$s</string>
     <string name="player_live_buffer_depth">버퍼 %1$s</string>

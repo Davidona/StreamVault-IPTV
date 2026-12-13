@@ -120,6 +120,7 @@
     <string name="player_jump_to_live">الانتقال إلى البث المباشر</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">القناة الأخيرة</string>
+    <string name="player_no_last_channel">لا توجد قناة سابقة بعد</string>
     <string name="player_last_group_hint">ارجع إلى آخر مجموعة مباشرة كنت تتصفحها.</string>
     <string name="player_last_group_label">الأخير: %1$s</string>
     <string name="player_live_buffer_depth">مؤقت %1$s</string>

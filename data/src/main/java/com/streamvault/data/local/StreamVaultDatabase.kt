@@ -12,7 +12,7 @@ import org.json.JSONObject
 import java.net.URI
 import java.security.MessageDigest
 
-internal const val STREAM_VAULT_DATABASE_VERSION = 100
+internal const val STREAM_VAULT_DATABASE_VERSION = 102
 
 @Database(
     entities = [
@@ -78,7 +78,9 @@ internal const val STREAM_VAULT_DATABASE_VERSION = 100
         StremioAddonEntity::class,
         StremioPlaybackHistoryEntity::class,
         VodGroupMemberEntity::class,
-        VodGroupIndexStateEntity::class
+        VodGroupIndexStateEntity::class,
+        ChannelCategoryMembershipEntity::class,
+        ChannelCategoryImportStageEntity::class
     ],
     version = STREAM_VAULT_DATABASE_VERSION,
     exportSchema = true   // ← was false; schema JSON now tracked in version control

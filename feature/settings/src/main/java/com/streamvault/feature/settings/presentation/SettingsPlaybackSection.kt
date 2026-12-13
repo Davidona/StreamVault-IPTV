@@ -21,6 +21,8 @@ import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveClockFont
 import com.streamvault.domain.model.LiveClockPosition
@@ -711,21 +713,23 @@ public fun LazyListScope.settingsPlaybackSection(
                 ,
                     modifier = if (targetItemId == "playback.live_format") targetFocusModifier else Modifier,)
                 // Channel up/down zapping is a remote-control gesture. A phone changes channel by swiping on the video,
-                // which follows the same preference, so the phone row names the swipe instead.
+                // which follows the remote layout's swap setting, so the phone row names the swipe instead.
                 if (isPhone) SwitchSettingsRow(
                     label = stringResource(R.string.settings_phone_reverse_channel_swipe),
                     value = stringResource(R.string.settings_phone_reverse_channel_swipe_subtitle),
-                    checked = uiState.invertLiveZapDirection,
-                    onCheckedChange = viewModel::setInvertLiveZapDirection,
+                    checked = uiState.liveRemoteLayout.swapZap,
+                    onCheckedChange = { checked -> viewModel.updateLiveRemoteLayout { it.copy(swapZap = checked) } },
                     modifier = if (targetItemId == "live.phone_reverse_channel_swipe") targetFocusModifier else Modifier,
                 )
-                if (!isPhone) SwitchSettingsRow(
-                    label = stringResource(R.string.settings_invert_live_zap_direction),
-                    value = stringResource(R.string.settings_invert_live_zap_direction_subtitle),
-                    checked = uiState.invertLiveZapDirection,
-                    onCheckedChange = viewModel::setInvertLiveZapDirection,
-                    modifier = if (targetItemId == "live.invert_zap_direction") targetFocusModifier else Modifier,
-                )
+                // Remote keys only matter with a D-pad; touch devices never see this section.
+                if (rememberIsTelevisionDevice()) {
+                    LiveRemoteSettingsSection(
+                        layout = uiState.liveRemoteLayout,
+                        onUpdate = viewModel::updateLiveRemoteLayout,
+                        onReset = { viewModel.setLiveRemoteLayout(LiveRemoteLayout.DEFAULT) },
+                        firstControlModifier = if (targetItemId == "live.remote_layout") targetFocusModifier else Modifier,
+                    )
+                }
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_zap_auto_revert),
                     value = stringResource(R.string.settings_zap_auto_revert_subtitle),

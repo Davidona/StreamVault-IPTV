@@ -51,6 +51,8 @@ fun ChannelListOverlay(
     lastVisitedCategoryName: String? = null,
     onOpenLastGroup: () -> Unit = {},
     onOpenCategories: () -> Unit = {},
+    /** The arrow toward the panel's side; pressing it on a channel opens the categories. */
+    categoriesKeyCode: Int = KeyEvent.KEYCODE_DPAD_LEFT,
     onSelectChannel: (Long) -> Unit,
     onDismiss: () -> Unit,
     onOverlayInteracted: () -> Unit = {}
@@ -175,10 +177,7 @@ fun ChannelListOverlay(
                     modifier = Modifier.fillMaxWidth()
                         .heightIn(min = spacing.channelListMinTouchTarget)
                         .onPreviewKeyEvent { event ->
-                            val categoriesKey = if (layoutDirection == LayoutDirection.Rtl) {
-                                KeyEvent.KEYCODE_DPAD_RIGHT
-                            } else KeyEvent.KEYCODE_DPAD_LEFT
-                            if (event.nativeKeyEvent.keyCode == categoriesKey) {
+                            if (event.nativeKeyEvent.keyCode == categoriesKeyCode) {
                                 if (event.nativeKeyEvent.action == KeyEvent.ACTION_UP) {
                                     onOverlayInteracted()
                                     onOpenCategories()

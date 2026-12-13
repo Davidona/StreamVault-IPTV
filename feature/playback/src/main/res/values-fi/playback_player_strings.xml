@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Hyppää LIVE:hen</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Viimeinen kanava</string>
+    <string name="player_no_last_channel">Edellistä kanavaa ei vielä ole</string>
     <string name="player_last_group_hint">Siirry takaisin edelliseen live-ryhmään, jota selaat.</string>
     <string name="player_last_group_label">Viimeisin: %1$s</string>
     <string name="player_live_buffer_depth">Puskuri %1$s</string>

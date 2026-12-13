@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Naar live gaan</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Laatste kanaal</string>
+    <string name="player_no_last_channel">Nog geen vorig kanaal</string>
     <string name="player_last_group_hint">Ga terug naar de laatste livegroep waar je doorheen bladerde.</string>
     <string name="player_last_group_label">Laatste: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>

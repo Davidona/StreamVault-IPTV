@@ -72,6 +72,7 @@ import com.streamvault.feature.playback.player.pause
 import com.streamvault.feature.playback.player.play
 import com.streamvault.feature.playback.player.playNext
 import com.streamvault.feature.playback.player.playPrevious
+import com.streamvault.feature.playback.player.reverseChannelSwipe
 import com.streamvault.feature.playback.player.refreshControlsAutoHide
 import com.streamvault.feature.playback.player.SEEK_STEP_MS
 import com.streamvault.feature.playback.player.SeekDirection
@@ -363,7 +364,7 @@ private class PlayerGestureController(
                         }
                         GestureMode.Channel -> {
                             if (abs(total.x) > width * ChannelChangeWidthFraction) {
-                                if (total.x < 0f) viewModel.playNext() else viewModel.playPrevious()
+                                if ((total.x < 0f) != viewModel.reverseChannelSwipe) viewModel.playNext() else viewModel.playPrevious()
                             } else {
                                 hud = null
                             }
@@ -443,7 +444,7 @@ private class PlayerGestureController(
                     GestureMode.Channel -> {
                         hud = if (abs(total.x) > width * ChannelChangeWidthFraction) {
                             // The readout names where the swipe will land, so it turns around with the reverse setting.
-                            GestureHud.Channel(next = (total.x < 0f) != viewModel.invertLiveZapDirection)
+                            GestureHud.Channel(next = (total.x < 0f) != viewModel.reverseChannelSwipe)
                         } else {
                             null
                         }

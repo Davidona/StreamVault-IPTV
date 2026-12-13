@@ -32,7 +32,9 @@ class M3uParser {
     data class M3uHeader(
         val tvgUrls: List<String> = emptyList(),
         val userAgent: String? = null,
-        val catchUpCorrectionSeconds: Int = 0
+        val catchUpCorrectionSeconds: Int = 0,
+        /** Default `tvg-shift` (minutes) for channels that do not carry their own. */
+        val epgShiftMinutes: Int = 0
     ) {
         val tvgUrl: String? get() = tvgUrls.firstOrNull()
     }
@@ -59,6 +61,8 @@ class M3uParser {
         val playbackMetadata: M3uPlaybackMetadata? = null,
         val catchUpType: String? = catchUp,
         val catchUpCorrectionSeconds: Int = 0,
+        /** Per-channel EPG offset in minutes from `tvg-shift` (hours in the playlist). */
+        val epgShiftMinutes: Int = 0,
         /**
          * Raw `tvg-id ?: tvg-name` exactly as the pre-normalization parser produced it: a blank
          * `tvg-id=""` stays "" (so it does NOT fall through to tvg-name). Persisted M3U identities
@@ -129,6 +133,7 @@ class M3uParser {
                                 resolver.resolve(streamUrl),
                                 header.userAgent,
                                 header.catchUpCorrectionSeconds,
+                                header.epgShiftMinutes,
                                 pendingPlaybackMetadata?.build()
                             )?.let(entries::add)
                             pendingExtinf = null
@@ -228,6 +233,7 @@ class M3uParser {
                             resolvedUrl,
                             header.userAgent,
                             header.catchUpCorrectionSeconds,
+                            header.epgShiftMinutes,
                             pendingPlaybackMetadata?.build()
                         )
                         when {
@@ -253,7 +259,7 @@ class M3uParser {
     }
 
     /**
-     * `#KODIPROP` / `#EXTVLCOPT` / `#EXTGRP` lines that appear BEFORE their `#EXTINF` (common in
+     * `#KODIPROP` / `#EXTVLCOPT` / `#EXTHTTP` / `#EXTGRP` lines that appear BEFORE their `#EXTINF` (common in
      * Kodi-style playlists). They are replayed into the entry created at the next `#EXTINF` and
      * dropped at every URL line. Precedence on conflict: header User-Agent < pre-EXTINF
      * directives < directives after `#EXTINF`; a pre-EXTINF `#EXTGRP` only fills a missing
@@ -269,7 +275,8 @@ class M3uParser {
                     parseStandaloneGroupTitle(line)?.let { groupTitle = it }
                 }
                 line.startsWith("#KODIPROP:", ignoreCase = true) ||
-                    line.startsWith("#EXTVLCOPT:", ignoreCase = true) -> {
+                    line.startsWith("#EXTVLCOPT:", ignoreCase = true) ||
+                    line.startsWith("#EXTHTTP:", ignoreCase = true) -> {
                     if (lines.size < MAX_PRE_DIRECTIVES) lines += line
                 }
             }
@@ -335,6 +342,7 @@ class M3uParser {
                 catchUpSource = entry.catchUpSource,
                 catchUpType = entry.catchUpType,
                 catchUpCorrectionSeconds = entry.catchUpCorrectionSeconds,
+                epgShiftMinutes = entry.epgShiftMinutes,
                 providerId = providerId,
                 logicalGroupId = ChannelNormalizer.getLogicalGroupId(entry.name, providerId)
             )
@@ -346,6 +354,7 @@ class M3uParser {
         url: String,
         globalUserAgent: String?,
         globalCatchUpCorrectionSeconds: Int,
+        globalEpgShiftMinutes: Int,
         playbackMetadata: M3uPlaybackMetadata?
     ): M3uEntry? {
         if (url.isBlank()) return null
@@ -384,6 +393,7 @@ class M3uParser {
                 ?: extinf.timeshift?.toIntOrNull()?.takeIf { it > 0 }?.let { "shift" },
             catchUpCorrectionSeconds = parseCatchUpCorrectionSeconds(extinf.catchUpCorrection)
                 ?: globalCatchUpCorrectionSeconds,
+            epgShiftMinutes = parseEpgShiftMinutes(extinf.tvgShift) ?: globalEpgShiftMinutes,
             identityExternalId = extinf.identityExternalId
         )
     }
@@ -406,6 +416,13 @@ class M3uParser {
         val hours = value?.trim()?.toDoubleOrNull() ?: return null
         if (!hours.isFinite()) return null
         return (hours.coerceIn(-12.0, 14.0) * 3_600.0).toInt()
+    }
+
+    /** `tvg-shift` is decimal hours ("+1", "-4.5"); returns whole minutes clamped to +-24h. */
+    private fun parseEpgShiftMinutes(value: String?): Int? {
+        val hours = value?.trim()?.removePrefix("+")?.toDoubleOrNull() ?: return null
+        if (!hours.isFinite()) return null
+        return Math.round(hours.coerceIn(-24.0, 24.0) * 60.0).toInt()
     }
 
     private fun applyPendingDirective(extinf: ParsedExtinf, line: String): ParsedExtinf {
@@ -431,6 +448,7 @@ class M3uParser {
         val catchUpDays: String?,
         val catchUpSource: String?,
         val catchUpCorrection: String?,
+        val tvgShift: String?,
         val timeshift: String?,
         val userAgent: String?,
         val rating: String?,
@@ -445,7 +463,8 @@ class M3uParser {
         return M3uHeader(
             tvgUrls = extractHeaderEpgUrls(attributes),
             userAgent = attributes["user-agent"],
-            catchUpCorrectionSeconds = parseCatchUpCorrectionSeconds(attributes["catchup-correction"]) ?: 0
+            catchUpCorrectionSeconds = parseCatchUpCorrectionSeconds(attributes["catchup-correction"]) ?: 0,
+            epgShiftMinutes = parseEpgShiftMinutes(attributes["tvg-shift"]) ?: 0
         )
     }
 
@@ -598,6 +617,7 @@ class M3uParser {
             catchUpDays = attributes["catchup-days"],
             catchUpSource = attributes["catchup-source"],
             catchUpCorrection = attributes["catchup-correction"],
+            tvgShift = attributes["tvg-shift"],
             timeshift = attributes["timeshift"],
             userAgent = attributes["user-agent"],
             rating = attributes["rating"],
@@ -909,6 +929,7 @@ class M3uParser {
             "catchup-days",
             "catchup-source",
             "catchup-correction",
+            "tvg-shift",
             "timeshift",
             "user-agent",
             "rating",

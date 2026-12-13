@@ -116,6 +116,7 @@
     <string name="player_jump_to_live">Zu Live springen</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Letzter Kanal</string>
+    <string name="player_no_last_channel">Noch kein vorheriger Kanal</string>
     <string name="player_last_group_hint">Zurück zur letzten Live-Gruppe, die Sie durchsucht haben.</string>
     <string name="player_last_group_label">Zuletzt: %1$s</string>
     <string name="player_live_buffer_depth">Puffer %1$s</string>

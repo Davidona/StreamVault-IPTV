@@ -16,6 +16,7 @@ import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
 import com.streamvault.domain.model.LiveClockFont
+import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveClockPosition
 import com.streamvault.domain.model.LiveClockSize
 import com.streamvault.domain.model.AppTopLevelDestination
@@ -230,7 +231,8 @@ interface SettingsPreferences {
 
     val zapAutoRevert: Flow<Boolean>
 
-    val invertLiveZapDirection: Flow<Boolean>
+    /** How the remote's arrows and CH keys behave on Live TV. */
+    val liveRemoteLayout: Flow<LiveRemoteLayout>
 
     val recordingWifiOnly: Flow<Boolean>
 
@@ -256,7 +258,7 @@ interface SettingsPreferences {
 
     suspend fun setZapAutoRevert(enabled: Boolean)
 
-    suspend fun setInvertLiveZapDirection(enabled: Boolean)
+    suspend fun setLiveRemoteLayout(layout: LiveRemoteLayout)
 
     suspend fun setRecordingWifiOnly(enabled: Boolean)
 

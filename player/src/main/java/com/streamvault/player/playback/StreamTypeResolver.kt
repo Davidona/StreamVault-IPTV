@@ -55,8 +55,19 @@ object StreamTypeResolver {
             StreamType.PROGRESSIVE -> ResolvedStreamType.PROGRESSIVE
             StreamType.RTSP -> ResolvedStreamType.RTSP
             else -> resolve(url = streamInfo.url, mimeType = mimeType, isLive = isLive(streamInfo))
+                .let { resolved -> if (resolved == ResolvedStreamType.UNKNOWN) drmFallback(streamInfo) else resolved }
         }
     }
+
+    /**
+     * A DRM-protected source behind an extensionless URL (`https://host/mpd/959` with a Kodi
+     * `license_type` but no `manifest_type`) is treated as DASH: progressive media cannot use a
+     * license configuration, and DRM-protected HLS is in practice served with a `.m3u8` path (or
+     * an explicit manifest type), which resolves before this fallback. Without it the URL is
+     * opened as a progressive source and fails with an unrecognized format.
+     */
+    private fun drmFallback(streamInfo: StreamInfo): ResolvedStreamType =
+        if (streamInfo.drmInfo != null) ResolvedStreamType.DASH else ResolvedStreamType.UNKNOWN
 
     fun resolve(url: String, mimeType: String? = null, isLive: Boolean = false): ResolvedStreamType {
         val normalizedMimeType = mimeType?.trim()?.lowercase(Locale.ROOT)

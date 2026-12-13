@@ -223,6 +223,9 @@ class PlayerViewModel @Inject constructor(
     internal val showChannelInfoOverlayFlow = MutableStateFlow(false)
     val showChannelInfoOverlay: StateFlow<Boolean> = showChannelInfoOverlayFlow.asStateFlow()
 
+    internal val channelInfoOverlayModeFlow = MutableStateFlow(ChannelInfoOverlayMode.ACTIVE)
+    val channelInfoOverlayMode: StateFlow<ChannelInfoOverlayMode> = channelInfoOverlayModeFlow.asStateFlow()
+
     internal val numericChannelInputFlow = MutableStateFlow<NumericChannelInputState?>(null)
     val numericChannelInput: StateFlow<NumericChannelInputState?> = numericChannelInputFlow.asStateFlow()
 
@@ -537,7 +540,6 @@ class PlayerViewModel @Inject constructor(
     internal var endOfEpisodeAutoPlayTriggered: Boolean = false
     internal val watchTimeTracker = PlaybackWatchTimeTracker()
     internal var zapAutoRevertEnabled: Boolean = true
-    internal var invertLiveZapDirection: Boolean = false
     // Phone player settings. Only the phone gesture layer and frame read them; a television never does.
     internal val phoneRotateOnPlaybackStart = MutableStateFlow(false)
     internal val phonePlayerLevelGestures = MutableStateFlow(true)
@@ -884,9 +886,6 @@ class PlayerViewModel @Inject constructor(
             playerPreferencesCoordinator.zapAutoRevert.collect { zapAutoRevertEnabled = it }
         }
         viewModelScope.launch {
-            playerPreferencesCoordinator.invertLiveZapDirection.collect { invertLiveZapDirection = it }
-        }
-        viewModelScope.launch {
             playerPreferencesCoordinator.phoneRotateOnPlaybackStart.collect { phoneRotateOnPlaybackStart.value = it }
         }
         viewModelScope.launch {
@@ -1019,6 +1018,9 @@ class PlayerViewModel @Inject constructor(
                 }
                 .combine(playerPreferencesCoordinator.playerConfirmClosePlayback) { state, confirmClosePlayback ->
                     state.copy(confirmClosePlayback = confirmClosePlayback)
+                }
+                .combine(playerPreferencesCoordinator.liveRemoteLayout) { state, liveRemoteLayout ->
+                    state.copy(liveRemoteLayout = liveRemoteLayout)
                 }
                 .collect { state ->
                 _playerPreferencesUiState.value = state
@@ -2040,7 +2042,7 @@ class PlayerViewModel @Inject constructor(
         }
         
         // Only LIVE auto-hides this overlay. For VOD the flag would stay set and block D-pad seeks.
-        if (currentContentType == ContentType.LIVE) openChannelInfoOverlay()
+        if (currentContentType == ContentType.LIVE) openChannelInfoOverlay(ChannelInfoOverlayMode.PASSIVE)
 
         if (providerId > 0) {
             playbackSessionScope(requestVersion)?.launch {

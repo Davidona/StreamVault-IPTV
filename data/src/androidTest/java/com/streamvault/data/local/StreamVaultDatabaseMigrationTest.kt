@@ -2959,6 +2959,68 @@ class StreamVaultDatabaseMigrationTest {
         migrated.close()
     }
 
+    @Test
+    fun migrate100To101_addsEpgShiftMinutesToChannelsAndImportStage() {
+        val name = "streamvault-100-101-epg-shift"
+        migrationTestHelper.createDatabase(name, 100).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'M3U', 'M3U', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
+                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint) " +
+                    "VALUES (1, 7, 'Eurosport +1', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp')"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            101,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channels WHERE id = 1 AND epg_shift_minutes = 0"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM pragma_table_info('channel_import_stage') WHERE name = 'epg_shift_minutes'"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate101To102_createsCategoryMembershipTables() {
+        val name = "streamvault-101-102-category-memberships"
+        migrationTestHelper.createDatabase(name, 101).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'M3U', 'M3U', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
+                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint) " +
+                    "VALUES (1, 7, 'Eurosport', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp')"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            102,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channels WHERE id = 1"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_memberships"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_import_stage"))
+        migrated.execSQL("INSERT INTO channel_category_memberships (channel_id, provider_id, category_id) VALUES (1, 1, 9)")
+        migrated.execSQL("DELETE FROM channels WHERE id = 1")
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_memberships"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
     private fun countRows(db: SupportSQLiteDatabase, sql: String): Int {
         val normalizedSql = sql.trim().replace(Regex("\\s+"), " ")
         tableValuedPragmaQuery(normalizedSql, "table_info")?.let { (table, whereClause) ->

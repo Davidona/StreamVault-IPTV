@@ -172,6 +172,7 @@
     <string name="player_jump_to_live">ข้ามไปชมสด</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">ช่องล่าสุด</string>
+    <string name="player_no_last_channel">ยังไม่มีช่องก่อนหน้า</string>
     <string name="player_last_group_hint">กลับไปยังกลุ่มช่องสดล่าสุดที่คุณกำลังเรียกดู</string>
     <string name="player_last_group_label">ล่าสุด: %1$s</string>
     <string name="player_live_buffer_depth">บัฟเฟอร์ %1$s</string>

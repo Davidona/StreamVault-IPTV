@@ -118,6 +118,7 @@
     <string name="player_jump_to_live">Přejít na živé vysílání</string>
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Poslední kanál</string>
+    <string name="player_no_last_channel">Zatím žádný předchozí kanál</string>
     <string name="player_last_group_hint">Vraťte se zpět do poslední živé skupiny, kterou jste procházeli.</string>
     <string name="player_last_group_label">Poslední: %1$s</string>
     <string name="player_live_buffer_depth">Vyrovnávací paměť %1$s</string>
