@@ -175,6 +175,9 @@ class HomeViewModel @Inject constructor(
         val id: Long, val providerId: Long, val streamId: Long, val epgChannelId: String?
     )
     private var loadChannelsJob: Job? = null
+    // True from the request for a category's channels until its first list (or an error) arrives. Only that
+    // result may end the loading state: before it, "not syncing" does not mean the category is empty.
+    private var channelLoadPending = false
     // True while the category search or a quick filter hides the selected category and its
     // channel list was cleared. Showing the category again reloads its channels.
     private var selectedCategoryHiddenByFilter = false
@@ -484,11 +487,13 @@ class HomeViewModel @Inject constructor(
                     _uiState.update { state ->
                         state.copy(
                             isSyncing = isSyncing,
-                            isLoading = when {
-                                state.hasChannels -> false
-                                isSyncing && state.selectedCategory != null -> true
-                                else -> state.isLoading && isSyncing
-                            }
+                            isLoading = resolveLoadingForSyncState(
+                                isLoading = state.isLoading,
+                                hasChannels = state.hasChannels,
+                                hasSelectedCategory = state.selectedCategory != null,
+                                isSyncing = isSyncing,
+                                channelLoadPending = channelLoadPending
+                            )
                         )
                     }
                 }
@@ -789,6 +794,9 @@ class HomeViewModel @Inject constructor(
 
         val matchingCategory = _uiState.value.categories.firstOrNull { it.id == categoryId }
         if (matchingCategory != null) {
+            // A category from navigation opens on its row. When the categories loaded first, the default category
+            // has already asked for the first channel; that request must not carry over to this category.
+            consumeInitialChannelFocusRequest()
             if (_uiState.value.selectedCategory?.id != matchingCategory.id) {
                 selectCategory(matchingCategory)
             }
@@ -807,6 +815,7 @@ class HomeViewModel @Inject constructor(
 
     private fun loadChannelsForCategory(category: Category) {
         loadChannelsJob?.cancel()
+        channelLoadPending = true
         selectedCategoryHiddenByFilter = false
         _channelBrowseLimit.value = CHANNEL_PAGE_SIZE
         _channelSearchLimit.value = CHANNEL_SEARCH_PAGE_SIZE
@@ -857,7 +866,10 @@ class HomeViewModel @Inject constructor(
                     }
                     combinedChannels.map { channels -> LoadedChannelList(channels) }
                 } else if (category.isVirtual) {
-                    val providerId = _uiState.value.provider?.id ?: return@launch
+                    val providerId = _uiState.value.provider?.id ?: run {
+                        channelLoadPending = false
+                        return@launch
+                    }
                     val orderedFlow = if (category.id == VirtualCategoryIds.RECENT) {
                         playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = RECENT_CHANNEL_LIMIT)
                             .map { it.toRecentLiveContentIds() }
@@ -877,8 +889,11 @@ class HomeViewModel @Inject constructor(
                         }
                     }.map { channels -> LoadedChannelList(channels) }
                 } else {
-                    val providerId = _uiState.value.provider?.id ?: return@launch
-                    val provider = _uiState.value.provider ?: return@launch
+                    val provider = _uiState.value.provider ?: run {
+                        channelLoadPending = false
+                        return@launch
+                    }
+                    val providerId = provider.id
                     channelOrdering.observeSettings(liveChannelOrderScope(provider, category), providerId)
                         .flatMapLatest { snapshot ->
                         if (snapshot.effectiveMode != LiveChannelOrderMode.PROVIDER) {
@@ -978,6 +993,7 @@ class HomeViewModel @Inject constructor(
                     // Paged sources report "has more" from the unfiltered row count. Non-paged
                     // sources (combined, virtual) return every row and never have a next page.
                     val hasMore = resolveHasMoreChannels(loaded.hasMore)
+                    channelLoadPending = false
                     _localChannels.value = displayedChannels
                     _uiState.update {
                         if (it.isChannelReorderMode) it else it.copy(
@@ -1007,6 +1023,7 @@ class HomeViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                channelLoadPending = false
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -1071,6 +1088,7 @@ class HomeViewModel @Inject constructor(
         if (isHidden) {
             if (!selectedCategoryHiddenByFilter) {
                 loadChannelsJob?.cancel()
+                channelLoadPending = false
                 clearVisibleChannelsForFilteredCategories()
                 selectedCategoryHiddenByFilter = true
             }
@@ -2630,6 +2648,24 @@ private data class LoadedChannelList(
  * true forever once they hold that many rows.
  */
 internal fun resolveHasMoreChannels(pagedHasMore: Boolean?): Boolean = pagedHasMore ?: false
+
+/**
+ * The channel loading state after a sync state change. While the selected category still waits for its first channel
+ * list, the sync state leaves the flag alone: clearing it there showed "no channels" for a moment and made Live TV
+ * drop the request to open on the default category's first channel.
+ */
+internal fun resolveLoadingForSyncState(
+    isLoading: Boolean,
+    hasChannels: Boolean,
+    hasSelectedCategory: Boolean,
+    isSyncing: Boolean,
+    channelLoadPending: Boolean
+): Boolean = when {
+    hasChannels -> false
+    isSyncing && hasSelectedCategory -> true
+    channelLoadPending -> isLoading
+    else -> isLoading && isSyncing
+}
 
 private data class CategorySelectionContext(
     val categories: List<Category>,
