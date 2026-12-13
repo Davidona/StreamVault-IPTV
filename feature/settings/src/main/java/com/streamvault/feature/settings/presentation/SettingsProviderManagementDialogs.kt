@@ -35,9 +35,9 @@ public fun SettingsProviderManagementDialogs(
             providers = uiState.availableM3uProviders,
             isSubmitting = isCreating,
             onDismiss = { providerState.showCreateCombinedDialog = false },
-            onCreate = { name, providerIds ->
+            onCreate = { name, providerIds, options ->
                 isCreating = true
-                viewModel.createCombinedProfile(name, providerIds,
+                viewModel.createCombinedProfile(name, providerIds, options,
                     onSuccess = { providerState.showCreateCombinedDialog = false },
                     onError = { isCreating = false }
                 )
@@ -58,6 +58,25 @@ public fun SettingsProviderManagementDialogs(
                     viewModel.renameCombinedProfile(selectedProfile.id, name,
                         onSuccess = { providerState.showRenameCombinedDialog = false },
                         onError = { isRenaming = false }
+                    )
+                }
+            )
+        }
+    }
+
+    if (providerState.showCombinedOptionsDialog) {
+        val selectedProfile = uiState.combinedProfiles.firstOrNull { it.id == providerState.selectedCombinedProfileId }
+        if (selectedProfile != null) {
+            var isSavingOptions by remember(selectedProfile.id) { mutableStateOf(false) }
+            CombinedSourceOptionsDialog(
+                profile = selectedProfile,
+                isSubmitting = isSavingOptions,
+                onDismiss = { providerState.showCombinedOptionsDialog = false },
+                onSave = { options ->
+                    isSavingOptions = true
+                    viewModel.updateCombinedProfileOptions(selectedProfile.id, options,
+                        onSuccess = { providerState.showCombinedOptionsDialog = false },
+                        onError = { isSavingOptions = false }
                     )
                 }
             )

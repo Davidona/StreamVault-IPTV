@@ -25,6 +25,18 @@ interface CombinedM3uProfileDao {
     @Query("UPDATE combined_m3u_profiles SET name = :name, updated_at = :updatedAt WHERE id = :profileId")
     suspend fun rename(profileId: Long, name: String, updatedAt: Long)
 
+    @Query(
+        "UPDATE combined_m3u_profiles SET merge_live_categories = :mergeLiveCategories, " +
+            "include_movies = :includeMovies, include_series = :includeSeries, updated_at = :updatedAt WHERE id = :id"
+    )
+    suspend fun updateOptions(
+        id: Long,
+        mergeLiveCategories: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        updatedAt: Long
+    )
+
     @Query("UPDATE combined_m3u_profiles SET updated_at = :updatedAt WHERE id = :profileId")
     suspend fun touch(profileId: Long, updatedAt: Long)
 

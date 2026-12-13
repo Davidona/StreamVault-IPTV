@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Pindah ke Filem</string>
   <string name="m3u_move_to_series">Pindah ke Siri</string>
   <string name="m3u_organize_items">Susun Item M3U</string>
+  <string name="movie_detail_also_on">Juga di</string>
+  <string name="movie_detail_also_on_open">Buka salinan di %1$s</string>
   <string name="movie_detail_back">Kembali ke pustaka</string>
   <string name="movie_detail_cast">Pelakon:</string>
   <string name="movie_detail_director">Diarahkan Oleh:</string>

@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
     <string name="epg_updated_just_now">剛剛更新</string>
     <string name="epg_updated_minutes_ago">%1$d 分鐘前</string>
-    <string name="epg_source_combined_m3u">合併 M3U</string>
+    <string name="epg_source_combined_m3u">組合來源</string>
     <string name="epg_source_m3u_playlist">M3U 播放清單</string>
-    <string name="epg_archive_summary_combined">節目表資料由各成員播放清單自己的 EPG 來源合併而成。</string>
+    <string name="epg_archive_summary_combined">節目表資料由各成員供應商自己的 EPG 來源合併而成。</string>
     <string name="epg_archive_summary_xtream">Xtream 回看取決於已啟用封存的頻道，以及供應商提供的有效回看串流 ID。</string>
     <string name="epg_archive_summary_m3u_limited">M3U 回看功能有限：封存取決於供應商的範本，沒有 XMLTV 時節目表涵蓋範圍較弱。</string>
     <string name="epg_archive_summary_m3u">M3U 回看取決於供應商的 catch-up 範本與相符的節目表資料。</string>

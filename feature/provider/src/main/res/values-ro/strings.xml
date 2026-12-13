@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Selectați cel puțin o secțiune de importat</string>
     <string name="setup_import_no_providers">Copia de rezervă a fost importată, dar nu a adăugat niciun furnizor.</string>
     <string name="setup_provider_saved_resume">Furnizorul a fost salvat. Sincronizarea va continua în fundal.</string>
-    <string name="setup_combined_attach_title">Adăugați lista de redare la M3U combinat?</string>
+    <string name="setup_combined_attach_title">Adăugați furnizorul la sursa combinată?</string>
     <string name="setup_combined_attach_body">Adăugați %1$s la %2$s și păstrați sursa combinată activă pentru TV live?</string>
-    <string name="setup_combined_attach_default_playlist">această listă de redare</string>
+    <string name="setup_combined_attach_default_playlist">acest furnizor</string>
     <string name="setup_combined_attach_default_source">sursa combinată activă</string>
     <string name="setup_combined_attach_not_now">Nu acum</string>
     <string name="setup_combined_attach_confirm">Adaugă la combinat</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Se încarcă %1$s...</string>
     <string name="setup_sync_indexing_section">Se indexează %1$s...</string>
     <string name="setup_backup_section_providers">Furnizori</string>
-    <string name="setup_backup_section_combined_m3u">Profiluri M3U combinate</string>
+    <string name="setup_backup_section_combined_m3u">Surse combinate</string>
     <string name="setup_backup_section_epg_sources">Surse EPG</string>
     <string name="setup_backup_section_saved_library">Bibliotecă salvată</string>
     <string name="setup_backup_section_playback_history">Istoric de redare</string>

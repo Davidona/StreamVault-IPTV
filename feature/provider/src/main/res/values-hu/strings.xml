@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Válasszon ki legalább egy importálandó szakaszt</string>
     <string name="setup_import_no_providers">A biztonsági mentés importálva lett, de nem adott hozzá szolgáltatót.</string>
     <string name="setup_provider_saved_resume">A szolgáltató mentve lett. A szinkronizálás a háttérben folytatódik.</string>
-    <string name="setup_combined_attach_title">Hozzáadja a lejátszási listát az összevont M3U-hoz?</string>
+    <string name="setup_combined_attach_title">Hozzáadja a szolgáltatót az összevont forráshoz?</string>
     <string name="setup_combined_attach_body">Hozzáadja a(z) %1$s elemet ide: %2$s, és aktívan tartja az összevont forrást az élő tévéhez?</string>
-    <string name="setup_combined_attach_default_playlist">ez a lejátszási lista</string>
+    <string name="setup_combined_attach_default_playlist">ez a szolgáltató</string>
     <string name="setup_combined_attach_default_source">az aktív összevont forrás</string>
     <string name="setup_combined_attach_not_now">Most nem</string>
     <string name="setup_combined_attach_confirm">Hozzáadás az összevonthoz</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">%1$s betöltése...</string>
     <string name="setup_sync_indexing_section">%1$s indexelése...</string>
     <string name="setup_backup_section_providers">Szolgáltatók</string>
-    <string name="setup_backup_section_combined_m3u">Kombinált M3U profilok</string>
+    <string name="setup_backup_section_combined_m3u">Összevont források</string>
     <string name="setup_backup_section_epg_sources">EPG-források</string>
     <string name="setup_backup_section_saved_library">Mentett könyvtár</string>
     <string name="setup_backup_section_playback_history">Lejátszási előzmények</string>

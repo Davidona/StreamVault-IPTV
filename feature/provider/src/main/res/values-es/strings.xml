@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Selecciona al menos una sección para importar</string>
     <string name="setup_import_no_providers">Se importó la copia de seguridad, pero no añadió ningún proveedor.</string>
     <string name="setup_provider_saved_resume">Proveedor guardado. La sincronización continuará en segundo plano.</string>
-    <string name="setup_combined_attach_title">¿Añadir la lista a la M3U combinada?</string>
+    <string name="setup_combined_attach_title">¿Añadir proveedor a la fuente combinada?</string>
     <string name="setup_combined_attach_body">¿Añadir %1$s a %2$s y mantener esa fuente combinada activa para TV en vivo?</string>
-    <string name="setup_combined_attach_default_playlist">esta lista</string>
+    <string name="setup_combined_attach_default_playlist">este proveedor</string>
     <string name="setup_combined_attach_default_source">la fuente combinada activa</string>
     <string name="setup_combined_attach_not_now">Ahora no</string>
     <string name="setup_combined_attach_confirm">Añadir a la combinada</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Cargando %1$s...</string>
     <string name="setup_sync_indexing_section">Indexando %1$s...</string>
     <string name="setup_backup_section_providers">Proveedores</string>
-    <string name="setup_backup_section_combined_m3u">Perfiles M3U combinados</string>
+    <string name="setup_backup_section_combined_m3u">Fuentes combinadas</string>
     <string name="setup_backup_section_epg_sources">Fuentes EPG</string>
     <string name="setup_backup_section_saved_library">Biblioteca guardada</string>
     <string name="setup_backup_section_playback_history">Historial de reproducción</string>

@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">نقل إلى الأفلام</string>
   <string name="m3u_move_to_series">نقل إلى المسلسلات</string>
   <string name="m3u_organize_items">تنظيم عناصر M3U</string>
+  <string name="movie_detail_also_on">متاح أيضًا على</string>
+  <string name="movie_detail_also_on_open">فتح النسخة على %1$s</string>
   <string name="movie_detail_back">العودة إلى المكتبة</string>
   <string name="movie_detail_cast">طاقم التمثيل:</string>
   <string name="movie_detail_director">إخراج:</string>

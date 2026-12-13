@@ -14,9 +14,9 @@ Every schema change must satisfy this checklist before the database version is a
 
 ## Current verification requirements
 
-- Current schema: v102.
-- Exported historical origins: v1 and v3-v101; v2 has no committed Room schema export.
-- Required migration coverage: `StreamVaultDatabaseMigrationTest` must validate exported origins through v102 plus populated direct/multi-hop preservation fixtures and the legacy Stremio schema fixture described below.
+- Current schema: v103.
+- Exported historical origins: v1 and v3-v102; v2 has no committed Room schema export.
+- Required migration coverage: `StreamVaultDatabaseMigrationTest` must validate exported origins through v103 plus populated direct/multi-hop preservation fixtures and the legacy Stremio schema fixture described below.
 - Migration 78 → 79 scopes episode uniqueness to the owning series and expires hydrated series detail timestamps.
 - Migration 79 → 80 adds the four Xtream live receipt columns; migration 80 → 81 creates the durable Stalker live-category retry table and its provider index.
 - Migration 82 → 83 stores playback-quality preferences. Migration 83 → 84 repairs legacy Stremio schema variants and adds the recording network profile. Migration 84 → 85 adds Stremio add-on/history tables and download request metadata. Migration 85 → 86 normalizes databases upgraded from either branch lineage.
@@ -29,6 +29,7 @@ Every schema change must satisfy this checklist before the database version is a
 - Migration 99 → 100 adds the nullable `downloads.series_name` column. Provider episodes (`source_type = 'PROVIDER'`) are backfilled from `series.name` where `series.id` and `provider_id` both match; add-on episodes and episodes whose series is gone stay NULL.
 - Migration 100 → 101 adds `epg_shift_minutes INTEGER NOT NULL DEFAULT 0` to `channels` and `channel_import_stage` (per-channel guide offset from the M3U `tvg-shift` attribute, added on top of the provider EPG shift). Existing rows stay 0 until the next sync; the value is part of the M3U channel sync fingerprint so a changed shift updates the row.
 - Migration 101 → 102 creates `channel_category_memberships` (secondary categories of an M3U channel whose `group-title` lists several `;`-separated groups; the first group stays in `channels.category_id`, so only secondaries are stored and nothing is backfilled) and its import staging table `channel_category_import_stage`. Both cascade from `providers`; memberships also cascade from `channels`.
+- Migration 102 → 103 adds three `NOT NULL` columns to `combined_m3u_profiles` for combined source options: `merge_live_categories` (`DEFAULT 1`), `include_movies` (`DEFAULT 0`) and `include_series` (`DEFAULT 0`). The defaults are the backfill: existing profiles keep merging same-named Live categories and do not include Movies or Series. New profiles created from the dialog write `merge_live_categories = 0` explicitly.
 - The pre-merge Stremio branch independently exported schema v80 with the same version number but no Xtream receipt columns, the old `(provider_id, episode_id)` episode index, and Stremio add-on/history tables. The migration path repairs that variant, preserving Stremio rows and invalidating affected hydrated-series cache timestamps; keep its populated migration fixture.
 ## Validation (2026-10-10)
 

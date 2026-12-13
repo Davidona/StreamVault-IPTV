@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">İçe aktarmak için en az bir bölüm seçin</string>
     <string name="setup_import_no_providers">Yedek içe aktarıldı ancak hiçbir sağlayıcı eklenmedi.</string>
     <string name="setup_provider_saved_resume">Sağlayıcı kaydedildi. Senkronizasyon arka planda devam edecek.</string>
-    <string name="setup_combined_attach_title">Oynatma listesi birleşik M3U\'ya eklensin mi?</string>
+    <string name="setup_combined_attach_title">Sağlayıcı birleşik kaynağa eklensin mi?</string>
     <string name="setup_combined_attach_body">%1$s, %2$s içine eklensin ve bu birleşik kaynak Canlı TV için etkin kalsın mı?</string>
-    <string name="setup_combined_attach_default_playlist">bu oynatma listesi</string>
+    <string name="setup_combined_attach_default_playlist">bu sağlayıcı</string>
     <string name="setup_combined_attach_default_source">etkin birleşik kaynak</string>
     <string name="setup_combined_attach_not_now">Şimdi değil</string>
     <string name="setup_combined_attach_confirm">Birleşiğe ekle</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">%1$s yükleniyor...</string>
     <string name="setup_sync_indexing_section">%1$s dizinleniyor...</string>
     <string name="setup_backup_section_providers">Sağlayıcılar</string>
-    <string name="setup_backup_section_combined_m3u">Birleşik M3U profilleri</string>
+    <string name="setup_backup_section_combined_m3u">Birleşik kaynaklar</string>
     <string name="setup_backup_section_epg_sources">EPG kaynakları</string>
     <string name="setup_backup_section_saved_library">Kayıtlı kitaplık</string>
     <string name="setup_backup_section_playback_history">Oynatma geçmişi</string>

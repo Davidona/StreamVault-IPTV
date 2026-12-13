@@ -30,6 +30,7 @@ import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.isCombinable
 import com.streamvault.domain.provider.PluginProviderSource
 import com.streamvault.domain.provider.PluginSourceIdentity
 import com.streamvault.domain.provider.ProviderSource
@@ -848,13 +849,13 @@ class StreamVaultPluginManager @Inject constructor(
     }
 
     private suspend fun attachProviderToLiveSource(providerId: Long, activeSource: ActiveLiveSource?) {
-        when (activeSource) {
-            is ActiveLiveSource.CombinedM3uSource -> {
+        val combinable = providerRepository.getProvider(providerId)?.type?.isCombinable == true
+        when {
+            activeSource is ActiveLiveSource.CombinedM3uSource && combinable -> {
                 combinedM3uRepository.addProvider(activeSource.profileId, providerId)
                 combinedM3uRepository.setActiveLiveSource(activeSource)
             }
-            is ActiveLiveSource.ProviderSource,
-            null -> combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(providerId))
+            else -> combinedM3uRepository.setActiveLiveSource(ActiveLiveSource.ProviderSource(providerId))
         }
     }
 

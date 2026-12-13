@@ -420,6 +420,10 @@ class SeriesDetailViewModelCastingTest {
             traktShowLookup = object : com.streamvault.domain.trakt.TraktShowLookup {
                 override suspend fun findShowTmdbId(imdbId: String?, title: String, year: Int?): Long? = null
             },
+            vodCopyRepository = object : com.streamvault.domain.repository.VodCopyRepository {
+                override suspend fun otherMovieCopies(movie: com.streamvault.domain.model.Movie) = emptyList<com.streamvault.domain.model.VodCopy>()
+                override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
+            },
         )
     }
 

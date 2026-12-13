@@ -46,7 +46,12 @@ fun CombinedM3uProfileEntity.toDomain(
     enabled = enabled,
     members = members,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    options = com.streamvault.domain.model.CombinedSourceOptions(
+        mergeLiveCategories = mergeLiveCategories,
+        includeMovies = includeMovies,
+        includeSeries = includeSeries
+    )
 )
 
 fun CombinedM3uProfileMemberWithProvider.toDomain() = CombinedM3uProfileMember(

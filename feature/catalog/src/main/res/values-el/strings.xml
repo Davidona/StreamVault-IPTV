@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Μετακίνηση στις Ταινίες</string>
   <string name="m3u_move_to_series">Μετακίνηση στις Σειρές</string>
   <string name="m3u_organize_items">Οργάνωση στοιχείων M3U</string>
+  <string name="movie_detail_also_on">Διαθέσιμο και σε</string>
+  <string name="movie_detail_also_on_open">Άνοιγμα του αντιγράφου στο %1$s</string>
   <string name="movie_detail_back">Πίσω στη βιβλιοθήκη</string>
   <string name="movie_detail_cast">Πρωταγωνιστές:</string>
   <string name="movie_detail_director">Σκηνοθεσία:</string>

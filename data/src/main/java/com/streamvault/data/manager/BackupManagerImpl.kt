@@ -3281,7 +3281,10 @@ class BackupManagerImpl @Inject constructor(
                     )
                 },
                 createdAt = profile.createdAt,
-                updatedAt = profile.updatedAt
+                updatedAt = profile.updatedAt,
+                mergeLiveCategories = profile.mergeLiveCategories,
+                includeMovies = profile.includeMovies,
+                includeSeries = profile.includeSeries
             )
         }
     }
@@ -6636,7 +6639,10 @@ class BackupManagerImpl @Inject constructor(
                     name = backup.name,
                     enabled = backup.enabled,
                     createdAt = backup.createdAt.takeIf { it > 0L } ?: existing?.createdAt ?: now,
-                    updatedAt = backup.updatedAt.takeIf { it > 0L } ?: now
+                    updatedAt = backup.updatedAt.takeIf { it > 0L } ?: now,
+                    mergeLiveCategories = backup.mergeLiveCategories ?: true,
+                    includeMovies = backup.includeMovies ?: false,
+                    includeSeries = backup.includeSeries ?: false
                 )
                 val id = if (existing == null) profileDao.insert(entity) else {
                     profileDao.update(entity)

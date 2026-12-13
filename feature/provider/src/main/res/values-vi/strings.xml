@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Chọn ít nhất một phần để nhập</string>
     <string name="setup_import_no_providers">Đã nhập bản sao lưu nhưng không thêm nhà cung cấp nào.</string>
     <string name="setup_provider_saved_resume">Đã lưu nhà cung cấp. Quá trình đồng bộ sẽ tiếp tục ở chế độ nền.</string>
-    <string name="setup_combined_attach_title">Thêm danh sách phát vào M3U kết hợp?</string>
+    <string name="setup_combined_attach_title">Thêm nhà cung cấp vào nguồn kết hợp?</string>
     <string name="setup_combined_attach_body">Thêm %1$s vào %2$s và giữ nguồn kết hợp đó hoạt động cho TV trực tiếp?</string>
-    <string name="setup_combined_attach_default_playlist">danh sách phát này</string>
+    <string name="setup_combined_attach_default_playlist">nhà cung cấp này</string>
     <string name="setup_combined_attach_default_source">nguồn kết hợp đang hoạt động</string>
     <string name="setup_combined_attach_not_now">Không phải bây giờ</string>
     <string name="setup_combined_attach_confirm">Thêm vào kết hợp</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Đang tải %1$s...</string>
     <string name="setup_sync_indexing_section">Đang lập chỉ mục %1$s...</string>
     <string name="setup_backup_section_providers">Nhà cung cấp</string>
-    <string name="setup_backup_section_combined_m3u">Hồ sơ M3U kết hợp</string>
+    <string name="setup_backup_section_combined_m3u">Nguồn kết hợp</string>
     <string name="setup_backup_section_epg_sources">Nguồn EPG</string>
     <string name="setup_backup_section_saved_library">Thư viện đã lưu</string>
     <string name="setup_backup_section_playback_history">Lịch sử phát</string>

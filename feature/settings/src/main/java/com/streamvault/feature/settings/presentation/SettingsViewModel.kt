@@ -557,8 +557,23 @@ class SettingsViewModel @Inject constructor(
         providerActions.setActiveCombinedProfile(viewModelScope, profileId)
     }
 
-    fun createCombinedProfile(name: String, providerIds: List<Long>, onSuccess: () -> Unit = {}, onError: () -> Unit = {}) {
-        providerActions.createCombinedProfile(viewModelScope, name, providerIds, onSuccess, onError)
+    fun createCombinedProfile(
+        name: String,
+        providerIds: List<Long>,
+        options: com.streamvault.domain.model.CombinedSourceOptions = com.streamvault.domain.model.CombinedSourceOptions(),
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
+    ) {
+        providerActions.createCombinedProfile(viewModelScope, name, providerIds, options, onSuccess, onError)
+    }
+
+    fun updateCombinedProfileOptions(
+        profileId: Long,
+        options: com.streamvault.domain.model.CombinedSourceOptions,
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
+    ) {
+        providerActions.updateCombinedProfileOptions(viewModelScope, profileId, options, onSuccess, onError)
     }
 
     fun deleteCombinedProfile(profileId: Long) {

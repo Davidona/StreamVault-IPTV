@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Áthelyezés a Filmek közé</string>
   <string name="m3u_move_to_series">Áthelyezés a Sorozatok közé</string>
   <string name="m3u_organize_items">M3U-elemek rendezése</string>
+  <string name="movie_detail_also_on">Elérhető itt is</string>
+  <string name="movie_detail_also_on_open">A(z) %1$s példányának megnyitása</string>
   <string name="movie_detail_back">Vissza a könyvtárba</string>
   <string name="movie_detail_cast">Szereplők:</string>
   <string name="movie_detail_director">Rendező:</string>

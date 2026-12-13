@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Selecteer minimaal één onderdeel om te importeren</string>
     <string name="setup_import_no_providers">Back-up geïmporteerd, maar er zijn geen aanbieders toegevoegd.</string>
     <string name="setup_provider_saved_resume">Aanbieder opgeslagen. De synchronisatie wordt op de achtergrond hervat.</string>
-    <string name="setup_combined_attach_title">Afspeellijst toevoegen aan gecombineerde M3U?</string>
+    <string name="setup_combined_attach_title">Aanbieder toevoegen aan gecombineerde bron?</string>
     <string name="setup_combined_attach_body">%1$s toevoegen aan %2$s en die gecombineerde bron actief houden voor live-tv?</string>
-    <string name="setup_combined_attach_default_playlist">deze afspeellijst</string>
+    <string name="setup_combined_attach_default_playlist">deze aanbieder</string>
     <string name="setup_combined_attach_default_source">de actieve gecombineerde bron</string>
     <string name="setup_combined_attach_not_now">Niet nu</string>
     <string name="setup_combined_attach_confirm">Toevoegen aan gecombineerd</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">%1$s laden...</string>
     <string name="setup_sync_indexing_section">%1$s indexeren...</string>
     <string name="setup_backup_section_providers">Providers</string>
-    <string name="setup_backup_section_combined_m3u">Gecombineerde M3U-profielen</string>
+    <string name="setup_backup_section_combined_m3u">Gecombineerde bronnen</string>
     <string name="setup_backup_section_epg_sources">EPG-bronnen</string>
     <string name="setup_backup_section_saved_library">Opgeslagen bibliotheek</string>
     <string name="setup_backup_section_playback_history">Afspeelgeschiedenis</string>

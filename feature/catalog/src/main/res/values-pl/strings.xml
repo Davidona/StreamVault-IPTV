@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Przenieś do filmów</string>
   <string name="m3u_move_to_series">Przenieś do seriali</string>
   <string name="m3u_organize_items">Organizuj elementy M3U</string>
+  <string name="movie_detail_also_on">Także u</string>
+  <string name="movie_detail_also_on_open">Otwórz kopię u dostawcy %1$s</string>
   <string name="movie_detail_back">Wstecz do biblioteki</string>
   <string name="movie_detail_cast">Obsada:</string>
   <string name="movie_detail_director">Reżyser:</string>

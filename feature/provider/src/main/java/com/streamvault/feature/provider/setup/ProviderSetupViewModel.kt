@@ -21,6 +21,7 @@ import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.isCombinable
 import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
@@ -823,7 +824,7 @@ class ProviderSetupViewModel @Inject constructor(
                     // Only prompt to attach to the active combined profile for newly created
                     // providers; edits should never re-trigger the attach dialog because the
                     // decision was already made when the provider was first onboarded.
-                    val activeCombinedProfileId = if (existingId == null) {
+                    val activeCombinedProfileId = if (existingId == null && result.provider.type.isCombinable) {
                         (combinedM3uRepository.getActiveLiveSource().first()
                             as? ActiveLiveSource.CombinedM3uSource)?.profileId
                     } else {
@@ -849,7 +850,7 @@ class ProviderSetupViewModel @Inject constructor(
                 }
                 is ValidateAndAddProviderResult.SavedWithWarning -> {
                     // Same combined-attach guard: only for new providers, not edits.
-                    val activeCombinedProfileId = if (existingId == null) {
+                    val activeCombinedProfileId = if (existingId == null && result.provider.type.isCombinable) {
                         (combinedM3uRepository.getActiveLiveSource().first()
                             as? ActiveLiveSource.CombinedM3uSource)?.profileId
                     } else {

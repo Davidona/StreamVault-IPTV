@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Zgjidhni të paktën një seksion për importim</string>
     <string name="setup_import_no_providers">Kopja rezervë u importua, por nuk shtoi asnjë ofrues.</string>
     <string name="setup_provider_saved_resume">Ofruesi u ruajt. Sinkronizimi do të vazhdojë në prapaskenë.</string>
-    <string name="setup_combined_attach_title">Të shtohet lista e luajtjes te M3U e kombinuar?</string>
+    <string name="setup_combined_attach_title">Të shtohet ofruesi te burimi i kombinuar?</string>
     <string name="setup_combined_attach_body">Të shtohet %1$s te %2$s dhe ta mbani atë burim të kombinuar aktiv për TV live?</string>
-    <string name="setup_combined_attach_default_playlist">kjo listë luajtjeje</string>
+    <string name="setup_combined_attach_default_playlist">ky ofrues</string>
     <string name="setup_combined_attach_default_source">burimi i kombinuar aktiv</string>
     <string name="setup_combined_attach_not_now">Jo tani</string>
     <string name="setup_combined_attach_confirm">Shto te e kombinuara</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Po ngarkohet: %1$s...</string>
     <string name="setup_sync_indexing_section">Po indeksohet: %1$s...</string>
     <string name="setup_backup_section_providers">Ofruesit</string>
-    <string name="setup_backup_section_combined_m3u">Profilet e kombinuara M3U</string>
+    <string name="setup_backup_section_combined_m3u">Burime të kombinuara</string>
     <string name="setup_backup_section_epg_sources">Burimet EPG</string>
     <string name="setup_backup_section_saved_library">Biblioteka e ruajtur</string>
     <string name="setup_backup_section_playback_history">Historiku i luajtjes</string>

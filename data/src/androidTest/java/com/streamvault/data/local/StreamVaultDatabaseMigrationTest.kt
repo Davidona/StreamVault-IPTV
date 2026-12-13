@@ -2969,8 +2969,8 @@ class StreamVaultDatabaseMigrationTest {
             )
             execSQL(
                 "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
-                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint) " +
-                    "VALUES (1, 7, 'Eurosport +1', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp')"
+                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint, catch_up_correction_seconds) " +
+                    "VALUES (1, 7, 'Eurosport +1', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp', 0)"
             )
             close()
         }
@@ -2998,8 +2998,8 @@ class StreamVaultDatabaseMigrationTest {
             )
             execSQL(
                 "INSERT INTO channels (id, stream_id, name, stream_url, number, catch_up_supported, catch_up_days, " +
-                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint) " +
-                    "VALUES (1, 7, 'Eurosport', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp')"
+                    "logical_group_id, error_count, provider_id, is_adult, is_user_protected, sync_fingerprint, catch_up_correction_seconds, epg_shift_minutes) " +
+                    "VALUES (1, 7, 'Eurosport', 'http://h/7.ts', 7, 0, 0, '', 0, 1, 0, 0, 'fp', 0, 0)"
             )
             close()
         }
@@ -3014,9 +3014,43 @@ class StreamVaultDatabaseMigrationTest {
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM channels WHERE id = 1"))
         assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_memberships"))
         assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_import_stage"))
+        // The cascade only runs with foreign keys on; the helper's connection leaves them off.
+        migrated.execSQL("PRAGMA foreign_keys = ON")
         migrated.execSQL("INSERT INTO channel_category_memberships (channel_id, provider_id, category_id) VALUES (1, 1, 9)")
         migrated.execSQL("DELETE FROM channels WHERE id = 1")
         assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM channel_category_memberships"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
+    fun migrate102To103_addsCombinedSourceOptionsAndKeepsExistingProfilesMerging() {
+        val name = "streamvault-102-103-combined-source-options"
+        migrationTestHelper.createDatabase(name, 102).apply {
+            execSQL(
+                "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
+                    "(1, 'Xtream', 'XTREAM_CODES', 1, 'ACTIVE', 100, 1)"
+            )
+            execSQL(
+                "INSERT INTO combined_m3u_profiles (id, identity_key, name, enabled, created_at, updated_at) VALUES " +
+                    "(1, 'profile-1', 'Mix', 1, 1, 1)"
+            )
+            execSQL(
+                "INSERT INTO combined_m3u_profile_members (id, profile_id, provider_id, priority, enabled) VALUES " +
+                    "(1, 1, 1, 0, 1)"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            103,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
+        )
+
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM combined_m3u_profiles WHERE id = 1 AND merge_live_categories = 1 AND include_movies = 0 AND include_series = 0"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM combined_m3u_profile_members WHERE profile_id = 1"))
         assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
         migrated.close()
     }

@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Chuyển vào Phim</string>
   <string name="m3u_move_to_series">Chuyển vào Series</string>
   <string name="m3u_organize_items">Sắp xếp mục M3U</string>
+  <string name="movie_detail_also_on">Cũng có trên</string>
+  <string name="movie_detail_also_on_open">Mở bản sao trên %1$s</string>
   <string name="movie_detail_back">Quay lại thư viện</string>
   <string name="movie_detail_cast">Diễn viên:</string>
   <string name="movie_detail_director">Đạo diễn:</string>

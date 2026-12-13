@@ -57,6 +57,7 @@ class SettingsScreenDialogState(
     private val showCreateCombinedDialogState: MutableState<Boolean>,
     private val showAddCombinedMemberDialogState: MutableState<Boolean>,
     private val showRenameCombinedDialogState: MutableState<Boolean>,
+    private val showCombinedOptionsDialogState: MutableState<Boolean>,
     private val selectedCombinedProfileIdState: MutableState<Long?>,
     private val pendingSyncProviderIdState: MutableState<Long?>,
     private val customSyncSelectionsState: MutableState<Set<ProviderSyncSelection>>,
@@ -124,6 +125,7 @@ class SettingsScreenDialogState(
     var showCreateCombinedDialog by showCreateCombinedDialogState
     var showAddCombinedMemberDialog by showAddCombinedMemberDialogState
     var showRenameCombinedDialog by showRenameCombinedDialogState
+    var showCombinedOptionsDialog by showCombinedOptionsDialogState
     var selectedCombinedProfileId by selectedCombinedProfileIdState
     var pendingSyncProviderId by pendingSyncProviderIdState
     var customSyncSelections by customSyncSelectionsState
@@ -175,6 +177,12 @@ class SettingsProviderSectionState(
         get() = dialogState.showRenameCombinedDialog
         set(value) {
             dialogState.showRenameCombinedDialog = value
+        }
+
+    var showCombinedOptionsDialog: Boolean
+        get() = dialogState.showCombinedOptionsDialog
+        set(value) {
+            dialogState.showCombinedOptionsDialog = value
         }
 
     var selectedCombinedProfileId: Long?
@@ -259,6 +267,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
     val showCreateCombinedDialogState = rememberSaveable { mutableStateOf(false) }
     val showAddCombinedMemberDialogState = rememberSaveable { mutableStateOf(false) }
     val showRenameCombinedDialogState = rememberSaveable { mutableStateOf(false) }
+    val showCombinedOptionsDialogState = rememberSaveable { mutableStateOf(false) }
     val selectedCombinedProfileIdState = rememberSaveable { mutableStateOf<Long?>(null) }
     val pendingSyncProviderIdState = rememberSaveable { mutableStateOf<Long?>(null) }
     val customSyncSelectionsState = rememberSaveable {
@@ -335,6 +344,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
         showCreateCombinedDialogState = showCreateCombinedDialogState,
         showAddCombinedMemberDialogState = showAddCombinedMemberDialogState,
         showRenameCombinedDialogState = showRenameCombinedDialogState,
+        showCombinedOptionsDialogState = showCombinedOptionsDialogState,
         selectedCombinedProfileIdState = selectedCombinedProfileIdState,
         pendingSyncProviderIdState = pendingSyncProviderIdState,
         customSyncSelectionsState = customSyncSelectionsState,

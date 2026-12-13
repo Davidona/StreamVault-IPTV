@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">ย้ายไปภาพยนตร์</string>
   <string name="m3u_move_to_series">ย้ายไปซีรีส์</string>
   <string name="m3u_organize_items">จัดระเบียบรายการ M3U</string>
+  <string name="movie_detail_also_on">มีใน</string>
+  <string name="movie_detail_also_on_open">เปิดสำเนาจาก %1$s</string>
   <string name="movie_detail_back">กลับไปคลัง</string>
   <string name="movie_detail_cast">นักแสดง:</string>
   <string name="movie_detail_director">กำกับโดย:</string>

@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Verplaatsen naar Films</string>
   <string name="m3u_move_to_series">Verplaatsen naar Series</string>
   <string name="m3u_organize_items">M3U-items ordenen</string>
+  <string name="movie_detail_also_on">Ook bij</string>
+  <string name="movie_detail_also_on_open">Kopie bij %1$s openen</string>
   <string name="movie_detail_back">Terug naar bibliotheek</string>
   <string name="movie_detail_cast">Cast:</string>
   <string name="movie_detail_director">Geregisseerd door:</string>

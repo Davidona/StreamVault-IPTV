@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">请至少选择一个要导入的部分</string>
     <string name="setup_import_no_providers">备份已导入，但未添加任何服务提供商。</string>
     <string name="setup_provider_saved_resume">服务提供商已保存。同步将在后台继续。</string>
-    <string name="setup_combined_attach_title">将播放列表添加到组合 M3U？</string>
+    <string name="setup_combined_attach_title">将提供商添加到组合源？</string>
     <string name="setup_combined_attach_body">将 %1$s 添加到 %2$s，并保持该组合源用于直播电视？</string>
-    <string name="setup_combined_attach_default_playlist">此播放列表</string>
+    <string name="setup_combined_attach_default_playlist">此提供商</string>
     <string name="setup_combined_attach_default_source">当前的组合源</string>
     <string name="setup_combined_attach_not_now">暂不</string>
     <string name="setup_combined_attach_confirm">添加到组合</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">正在加载%1$s...</string>
     <string name="setup_sync_indexing_section">正在为%1$s建立索引...</string>
     <string name="setup_backup_section_providers">提供商</string>
-    <string name="setup_backup_section_combined_m3u">合并的 M3U 配置文件</string>
+    <string name="setup_backup_section_combined_m3u">组合源</string>
     <string name="setup_backup_section_epg_sources">EPG 来源</string>
     <string name="setup_backup_section_saved_library">已保存的媒体库</string>
     <string name="setup_backup_section_playback_history">播放历史</string>

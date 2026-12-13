@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Pilih setidaknya satu bagian untuk diimpor</string>
     <string name="setup_import_no_providers">Cadangan diimpor, tetapi tidak menambahkan penyedia apa pun.</string>
     <string name="setup_provider_saved_resume">Penyedia disimpan. Sinkronisasi akan dilanjutkan di latar belakang.</string>
-    <string name="setup_combined_attach_title">Tambahkan daftar putar ke M3U gabungan?</string>
+    <string name="setup_combined_attach_title">Tambahkan penyedia ke sumber gabungan?</string>
     <string name="setup_combined_attach_body">Tambahkan %1$s ke %2$s dan biarkan sumber gabungan itu tetap aktif untuk TV Langsung?</string>
-    <string name="setup_combined_attach_default_playlist">daftar putar ini</string>
+    <string name="setup_combined_attach_default_playlist">penyedia ini</string>
     <string name="setup_combined_attach_default_source">sumber gabungan aktif</string>
     <string name="setup_combined_attach_not_now">Nanti saja</string>
     <string name="setup_combined_attach_confirm">Tambahkan ke gabungan</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Memuat %1$s...</string>
     <string name="setup_sync_indexing_section">Mengindeks %1$s...</string>
     <string name="setup_backup_section_providers">Penyedia</string>
-    <string name="setup_backup_section_combined_m3u">Profil M3U gabungan</string>
+    <string name="setup_backup_section_combined_m3u">Sumber gabungan</string>
     <string name="setup_backup_section_epg_sources">Sumber EPG</string>
     <string name="setup_backup_section_saved_library">Pustaka tersimpan</string>
     <string name="setup_backup_section_playback_history">Riwayat pemutaran</string>

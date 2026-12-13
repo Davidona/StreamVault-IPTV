@@ -19,6 +19,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.SeriesDetailPresentationHint
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodSeriesVariant
 import com.streamvault.domain.repository.DownloadManager
 import com.streamvault.domain.repository.ExternalRatingsRepository
@@ -27,6 +28,7 @@ import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesDetailsUnavailableException
 import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.domain.repository.VodCopyRepository
 import com.streamvault.domain.trakt.TraktFavoriteActionResult
 import com.streamvault.domain.trakt.TraktFavoriteFailure
 import com.streamvault.domain.trakt.TraktFavoriteIdentity
@@ -94,6 +96,7 @@ class SeriesDetailViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
     private val traktRatings: TraktRatings,
     private val traktShowLookup: TraktShowLookup,
+    private val vodCopyRepository: VodCopyRepository,
 ) : ViewModel() {
 
     private val seriesId: Long = checkNotNull(
@@ -119,6 +122,7 @@ class SeriesDetailViewModel @Inject constructor(
     private var episodeHistory: Map<Long, PlaybackHistory> = emptyMap()
     private var activeProviderId: Long? = null
     private var groupedEpisodesJob: Job? = null
+    private var alsoOnJob: Job? = null
     private val detailsByVersion = mutableMapOf<Long, Series>()
 
     init {
@@ -129,6 +133,7 @@ class SeriesDetailViewModel @Inject constructor(
             providerRepository.getActiveProvider().collect { provider ->
                 providerDetailJob?.cancel()
                 groupedEpisodesJob?.cancel()
+                alsoOnJob?.cancel()
                 unwatchedCountJob?.cancel()
                 traktLookupJob?.cancel()
                 traktLookupSeriesId = null
@@ -276,6 +281,21 @@ class SeriesDetailViewModel @Inject constructor(
         }
     }
 
+    /** Other members of the active combined source that hold this title; empty when none or not combined. */
+    private fun loadAlsoOn(series: Series) {
+        alsoOnJob?.cancel()
+        alsoOnJob = viewModelScope.launch {
+            val copies = try {
+                vodCopyRepository.otherSeriesCopies(series)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+            _uiState.update { it.copy(alsoOn = copies) }
+        }
+    }
+
     private suspend fun resolveEffectiveProviderId(fallbackProviderId: Long): Long {
         return seriesRepository.getSeriesById(seriesId)?.providerId?.takeIf { it > 0L }
             ?: fallbackProviderId
@@ -313,6 +333,7 @@ class SeriesDetailViewModel @Inject constructor(
                     refreshTraktRatings()
                     resolveTraktShowIdIfNeeded()
                     loadGroupedEpisodes(result.data)
+                    loadAlsoOn(series)
                     result
                 }
                 is Result.Error -> {
@@ -791,6 +812,7 @@ data class SeriesDetailUiState(
     @StringRes val errorResId: Int? = null,
     val detailsUnavailable: Boolean = false,
     val availableVariants: List<VodSeriesVariant> = emptyList(),
+    val alsoOn: List<VodCopy> = emptyList(),
     internal val episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     val isCasting: Boolean = false,
     val isLoadingExternalRatings: Boolean = false,

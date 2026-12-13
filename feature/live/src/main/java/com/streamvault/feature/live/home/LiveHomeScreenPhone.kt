@@ -77,6 +77,7 @@ import com.streamvault.core.ui.layout.isWidePhoneLayout
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.LiveTvChannelMode
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.feature.live.R
 import com.streamvault.feature.live.presentation.home.HomeUiState
 import com.streamvault.feature.live.presentation.home.isLiveHomeCategoryLocked
@@ -428,11 +429,21 @@ internal fun ColumnScope.LiveHomePhoneContent(
                     title = stringResource(R.string.live_phone_sources_title),
                     actions = uiState.liveSourceOptions.map { option ->
                         val isSelected = option.source == uiState.activeLiveSource
+                        // Same type label as the TV source switcher; null is a combined source.
+                        val typeLabel = stringResource(
+                            when (option.providerType) {
+                                ProviderType.XTREAM_CODES -> R.string.epg_source_xtream
+                                ProviderType.M3U -> R.string.epg_source_m3u_playlist
+                                ProviderType.STALKER_PORTAL -> R.string.epg_source_stalker
+                                ProviderType.JELLYFIN -> R.string.epg_source_jellyfin
+                                null -> R.string.epg_source_combined_m3u
+                            }
+                        )
                         AppSheetAction(
                             label = option.title,
                             icon = if (isSelected) Icons.Default.Check else null,
                             supportingText = listOfNotNull(
-                                option.subtitle?.takeIf { it.isNotBlank() },
+                                typeLabel,
                                 when {
                                     isSelected -> selectedLabel
                                     !option.isEnabled -> unavailableLabel

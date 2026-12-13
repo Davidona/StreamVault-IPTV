@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Mover a Películas</string>
   <string name="m3u_move_to_series">Mover a Series</string>
   <string name="m3u_organize_items">Organizar elementos M3U</string>
+  <string name="movie_detail_also_on">También en</string>
+  <string name="movie_detail_also_on_open">Abrir la copia en %1$s</string>
   <string name="movie_detail_back">Volver a la biblioteca</string>
   <string name="movie_detail_cast">Reparto:</string>
   <string name="movie_detail_director">Dirigida por:</string>

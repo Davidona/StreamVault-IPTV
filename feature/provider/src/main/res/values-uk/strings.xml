@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Виберіть принаймні один розділ для імпорту</string>
     <string name="setup_import_no_providers">Резервну копію імпортовано, але вона не додала жодного постачальника.</string>
     <string name="setup_provider_saved_resume">Постачальника збережено. Синхронізація продовжиться у фоновому режимі.</string>
-    <string name="setup_combined_attach_title">Додати плейлист до об\'єднаного M3U?</string>
+    <string name="setup_combined_attach_title">Додати провайдера до комбінованого джерела?</string>
     <string name="setup_combined_attach_body">Додати %1$s до %2$s і залишити це об\'єднане джерело активним для ефірного ТВ?</string>
-    <string name="setup_combined_attach_default_playlist">цей плейлист</string>
+    <string name="setup_combined_attach_default_playlist">цього провайдера</string>
     <string name="setup_combined_attach_default_source">активне об\'єднане джерело</string>
     <string name="setup_combined_attach_not_now">Не зараз</string>
     <string name="setup_combined_attach_confirm">Додати до об\'єднаного</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Завантаження: %1$s...</string>
     <string name="setup_sync_indexing_section">Індексація: %1$s...</string>
     <string name="setup_backup_section_providers">Провайдери</string>
-    <string name="setup_backup_section_combined_m3u">Об\'єднані профілі M3U</string>
+    <string name="setup_backup_section_combined_m3u">Комбіновані джерела</string>
     <string name="setup_backup_section_epg_sources">Джерела EPG</string>
     <string name="setup_backup_section_saved_library">Збережена бібліотека</string>
     <string name="setup_backup_section_playback_history">Історія відтворення</string>

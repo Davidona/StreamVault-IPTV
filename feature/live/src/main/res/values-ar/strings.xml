@@ -368,9 +368,9 @@
     <string name="live_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
     <string name="epg_updated_just_now">تم التحديث للتو</string>
     <string name="epg_updated_minutes_ago">قبل %1$d د</string>
-    <string name="epg_source_combined_m3u">M3U مدمجة</string>
+    <string name="epg_source_combined_m3u">مصدر مدمج</string>
     <string name="epg_source_m3u_playlist">قائمة تشغيل M3U</string>
-    <string name="epg_archive_summary_combined">يتم دمج بيانات الدليل من مصادر EPG الخاصة بكل قائمة تشغيل عضو.</string>
+    <string name="epg_archive_summary_combined">يتم دمج بيانات الدليل من مصادر EPG الخاصة بكل مزوّد عضو.</string>
     <string name="epg_archive_summary_xtream">تعتمد إعادة التشغيل في Xtream على القنوات التي تدعم الأرشيف ومعرّفات بث إعادة التشغيل الصالحة من المزوّد.</string>
     <string name="epg_archive_summary_m3u_limited">إعادة التشغيل في M3U محدودة: يعتمد الأرشيف على قوالب المزوّد، وتكون تغطية الدليل أضعف بدون XMLTV.</string>
     <string name="epg_archive_summary_m3u">تعتمد إعادة التشغيل في M3U على قالب catch-up الخاص بالمزوّد وبيانات الدليل المطابقة.</string>

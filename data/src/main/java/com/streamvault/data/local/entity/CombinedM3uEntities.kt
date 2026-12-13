@@ -18,7 +18,10 @@ data class CombinedM3uProfileEntity(
     val name: String,
     val enabled: Boolean = true,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
-    @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis()
+    @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "merge_live_categories", defaultValue = "1") val mergeLiveCategories: Boolean = true,
+    @ColumnInfo(name = "include_movies", defaultValue = "0") val includeMovies: Boolean = false,
+    @ColumnInfo(name = "include_series", defaultValue = "0") val includeSeries: Boolean = false
 )
 
 @Entity(

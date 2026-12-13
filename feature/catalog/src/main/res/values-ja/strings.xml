@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">映画へ移動</string>
   <string name="m3u_move_to_series">シリーズへ移動</string>
   <string name="m3u_organize_items">M3U 項目を整理</string>
+  <string name="movie_detail_also_on">他の提供元</string>
+  <string name="movie_detail_also_on_open">%1$s のコピーを開く</string>
   <string name="movie_detail_back">ライブラリに戻る</string>
   <string name="movie_detail_cast">出演:</string>
   <string name="movie_detail_director">監督:</string>

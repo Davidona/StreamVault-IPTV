@@ -255,6 +255,8 @@
   <string name="m3u_move_to_movies">Ilipat sa Mga Pelikula</string>
   <string name="m3u_move_to_series">Ilipat sa Mga Serye</string>
   <string name="m3u_organize_items">Isaayos ang mga M3U Item</string>
+  <string name="movie_detail_also_on">Nasa</string>
+  <string name="movie_detail_also_on_open">Buksan ang kopya sa %1$s</string>
   <string name="movie_detail_back">Bumalik sa library</string>
   <string name="movie_detail_cast">Cast:</string>
   <string name="movie_detail_director">Direktor:</string>

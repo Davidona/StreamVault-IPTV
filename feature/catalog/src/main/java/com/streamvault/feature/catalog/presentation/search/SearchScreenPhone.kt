@@ -145,7 +145,7 @@ internal fun SearchScreenPhone(
     recentQueries: List<String>,
     uiState: SearchUiState,
     nowMs: Long,
-    isLocked: (categoryId: Long?, isAdult: Boolean, isUserProtected: Boolean) -> Boolean,
+    isLocked: (providerId: Long, categoryId: Long?, isAdult: Boolean, isUserProtected: Boolean) -> Boolean,
     onChannelActivate: (Channel, Boolean) -> Unit,
     onMovieActivate: (Movie, Boolean) -> Unit,
     onSeriesActivate: (Series, Boolean) -> Unit,
@@ -675,7 +675,7 @@ private fun PhoneSearchResults(
     nowMs: Long,
     availableWidth: Dp,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    isLocked: (Long?, Boolean, Boolean) -> Boolean,
+    isLocked: (Long, Long?, Boolean, Boolean) -> Boolean,
     recordingChannelIds: Set<Long>,
     scheduledChannelIds: Set<Long>,
     onSeeAll: (SearchTab) -> Unit,
@@ -730,7 +730,7 @@ private fun PhoneSearchResults(
                 columns = if (roomy) 2 else 1,
                 gap = spacing.cardGap,
             ) { channel ->
-                val locked = isLocked(channel.categoryId, channel.isAdult, channel.isUserProtected)
+                val locked = isLocked(channel.providerId, channel.categoryId, channel.isAdult, channel.isUserProtected)
                 PhoneChannelRow(
                     channel = channel,
                     nowMs = nowMs,
@@ -760,7 +760,7 @@ private fun PhoneSearchResults(
                 gap = spacing.cardGap,
                 maxRows = posterRowLimit,
             ) { movie ->
-                val locked = isLocked(movie.categoryId, movie.isAdult, movie.isUserProtected)
+                val locked = isLocked(movie.providerId, movie.categoryId, movie.isAdult, movie.isUserProtected)
                 PhonePosterCell(width = spec.cardWidth, height = spec.cardHeight, onActions = { onMovieActions(movie) }) {
                     MovieCard(
                         movie = movie,
@@ -791,7 +791,7 @@ private fun PhoneSearchResults(
                 gap = spacing.cardGap,
                 maxRows = posterRowLimit,
             ) { seriesItem ->
-                val locked = isLocked(seriesItem.categoryId, seriesItem.isAdult, seriesItem.isUserProtected)
+                val locked = isLocked(seriesItem.providerId, seriesItem.categoryId, seriesItem.isAdult, seriesItem.isUserProtected)
                 PhonePosterCell(width = spec.cardWidth, height = spec.cardHeight, onActions = { onSeriesActions(seriesItem) }) {
                     SeriesCard(
                         series = seriesItem,

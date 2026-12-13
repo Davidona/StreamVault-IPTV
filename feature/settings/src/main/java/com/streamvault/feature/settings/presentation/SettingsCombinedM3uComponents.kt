@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
@@ -48,8 +51,10 @@ import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.isCombinable
 
 @Composable
 public fun CombinedM3uProfilesCard(
@@ -62,6 +67,7 @@ public fun CombinedM3uProfilesCard(
     onActivateProfile: (Long) -> Unit,
     onDeleteProfile: (Long) -> Unit,
     onRenameProfile: (Long) -> Unit,
+    onOptionsProfile: (Long) -> Unit,
     onAddProvider: (Long) -> Unit,
     onRemoveProvider: (Long, Long) -> Unit,
     onToggleProviderEnabled: (Long, Long, Boolean) -> Unit,
@@ -153,6 +159,11 @@ public fun CombinedM3uProfilesCard(
                             onClick = { onRenameProfile(selectedProfile.id) }
                         )
                         CompactSettingsActionChip(
+                            label = stringResource(R.string.settings_combined_options),
+                            accent = OnBackground,
+                            onClick = { onOptionsProfile(selectedProfile.id) }
+                        )
+                        CompactSettingsActionChip(
                             label = stringResource(R.string.settings_combined_add_playlist),
                             accent = OnBackground,
                             onClick = { onAddProvider(selectedProfile.id) },
@@ -203,7 +214,22 @@ public fun CombinedM3uProfilesCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(providerName, style = MaterialTheme.typography.bodyMedium, color = OnSurface)
+                                    Text(
+                                        providerName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = OnSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    availableProviders.firstOrNull { it.id == member.providerId }?.let { memberProvider ->
+                                        Text(
+                                            stringResource(providerTypeLabelRes(memberProvider.type)),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = TextSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                     Text(
                                 stringResource(
                                     if (member.enabled) R.string.settings_combined_member_enabled
@@ -282,22 +308,87 @@ public fun RenameCombinedM3uDialog(
 }
 
 @Composable
+private fun CombinedMergeCategoriesSwitchRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
+    SwitchSettingsRow(
+        label = stringResource(R.string.settings_combined_merge_categories_title),
+        value = stringResource(
+            if (checked) R.string.settings_combined_merge_categories_on
+            else R.string.settings_combined_merge_categories_off
+        ),
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+public fun CombinedSourceOptionsDialog(
+    profile: CombinedM3uProfile,
+    isSubmitting: Boolean = false,
+    onDismiss: () -> Unit,
+    onSave: (CombinedSourceOptions) -> Unit
+) {
+    var mergeCategories by rememberSaveable(profile.id) { mutableStateOf(profile.options.mergeLiveCategories) }
+    val switchFocusRequester = remember { FocusRequester() }
+    val displayName = remember(profile.name) {
+        if (profile.name.length > 40) profile.name.take(40).trimEnd() + "…" else profile.name
+    }
+
+    PremiumDialog(
+        title = stringResource(R.string.settings_combined_options_title, displayName),
+        subtitle = stringResource(R.string.settings_combined_options_description),
+        onDismissRequest = onDismiss,
+        widthFraction = 0.52f,
+        initialBodyFocusRequester = switchFocusRequester,
+        content = {
+            CombinedMergeCategoriesSwitchRow(
+                checked = mergeCategories,
+                onCheckedChange = { mergeCategories = it },
+                enabled = !isSubmitting,
+                modifier = Modifier.focusRequester(switchFocusRequester)
+            )
+        },
+        footer = {
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.settings_cancel),
+                onClick = onDismiss,
+                enabled = !isSubmitting
+            )
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.settings_combined_save),
+                onClick = { onSave(profile.options.copy(mergeLiveCategories = mergeCategories)) },
+                enabled = !isSubmitting,
+                emphasized = true
+            )
+        }
+    )
+}
+
+@Composable
 public fun CreateCombinedM3uDialog(
     providers: List<Provider>,
     isSubmitting: Boolean = false,
     onDismiss: () -> Unit,
-    onCreate: (String, List<Long>) -> Unit
+    onCreate: (String, List<Long>, CombinedSourceOptions) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
+    var mergeCategories by rememberSaveable { mutableStateOf(false) }
     var selectedProviderIds by rememberSaveable { mutableStateOf(setOf<Long>()) }
-    val m3uProviders = remember(providers) { providers.filter { it.type == ProviderType.M3U } }
+    val combinableProviders = remember(providers) { providers.filter { it.type.isCombinable } }
+    val firstItemFocusRequester = remember { FocusRequester() }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val effectiveName = remember(name, selectedProviderIds, m3uProviders, context) {
+    val effectiveName = remember(name, selectedProviderIds, combinableProviders, context) {
         val manualName = name.trim()
         if (manualName.isNotBlank()) {
             manualName
         } else {
-            val selectedProviders = m3uProviders.filter { it.id in selectedProviderIds }
+            val selectedProviders = combinableProviders.filter { it.id in selectedProviderIds }
             when {
                 selectedProviders.isEmpty() -> ""
                 selectedProviders.size == 1 ->
@@ -318,6 +409,7 @@ public fun CreateCombinedM3uDialog(
         subtitle = stringResource(R.string.settings_combined_create_description),
         onDismissRequest = onDismiss,
         widthFraction = 0.52f,
+        initialBodyFocusRequester = firstItemFocusRequester.takeIf { combinableProviders.isNotEmpty() },
         content = {
             EpgSourceTextField(
                 value = name,
@@ -325,7 +417,7 @@ public fun CreateCombinedM3uDialog(
             placeholder = effectiveName.ifBlank { stringResource(R.string.settings_combined_name_hint) }
             )
 
-            if (m3uProviders.isEmpty()) {
+            if (combinableProviders.isEmpty()) {
                 Text(
                     text = stringResource(R.string.settings_combined_no_playlists),
                     style = MaterialTheme.typography.bodySmall,
@@ -338,7 +430,7 @@ public fun CreateCombinedM3uDialog(
                         .heightIn(max = 360.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(m3uProviders, key = { it.id }) { provider ->
+                    items(combinableProviders, key = { it.id }) { provider ->
                         val isSelected = provider.id in selectedProviderIds
                         TvClickableSurface(
                             onClick = {
@@ -348,7 +440,9 @@ public fun CreateCombinedM3uDialog(
                                     selectedProviderIds + provider.id
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(if (provider.id == combinableProviders.first().id) Modifier.focusRequester(firstItemFocusRequester) else Modifier),
                             shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = choiceOptionContainer(com.streamvault.core.ui.design.AppColors.current, isSelected),
@@ -365,22 +459,31 @@ public fun CreateCombinedM3uDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = provider.name,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = OnSurface
+                                        color = OnSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                    text = stringResource(
-                                        if (isSelected) R.string.settings_combined_member_included
-                                        else R.string.settings_combined_member_include_action
-                                    ),
+                                        text = stringResource(providerTypeLabelRes(provider.type)),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary
+                                        // TextSecondary drops below 4.5:1 on the selected tint in some themes (forest).
+                                        color = if (isSelected) OnSurface else TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            if (isSelected) R.string.settings_combined_member_included
+                                            else R.string.settings_combined_member_include_action
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (isSelected) OnSurface else TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 Checkbox(
@@ -392,6 +495,11 @@ public fun CreateCombinedM3uDialog(
                     }
                 }
             }
+            CombinedMergeCategoriesSwitchRow(
+                checked = mergeCategories,
+                onCheckedChange = { mergeCategories = it },
+                enabled = !isSubmitting
+            )
         },
         footer = {
             PremiumDialogFooterButton(
@@ -401,7 +509,13 @@ public fun CreateCombinedM3uDialog(
             )
             PremiumDialogFooterButton(
                 label = stringResource(R.string.settings_combined_create),
-                onClick = { onCreate(effectiveName, selectedProviderIds.toList()) },
+                onClick = {
+                    onCreate(
+                        effectiveName,
+                        selectedProviderIds.toList(),
+                        CombinedSourceOptions(mergeLiveCategories = mergeCategories)
+                    )
+                },
                 enabled = selectedProviderIds.isNotEmpty() && effectiveName.isNotBlank() && !isSubmitting,
                 emphasized = true
             )
@@ -418,14 +532,16 @@ public fun AddCombinedProviderDialog(
     onAddProvider: (Long) -> Unit
 ) {
     val candidateProviders = remember(profile, availableProviders) {
-        availableProviders.filter { provider -> profile.members.none { it.providerId == provider.id } }
+        availableProviders.filter { provider -> provider.type.isCombinable && profile.members.none { it.providerId == provider.id } }
     }
     var selectedProviderId by rememberSaveable(profile.id) { mutableStateOf(candidateProviders.firstOrNull()?.id) }
+    val firstItemFocusRequester = remember { FocusRequester() }
     PremiumDialog(
         title = stringResource(R.string.settings_combined_add_title, profile.name),
         subtitle = stringResource(R.string.settings_combined_add_description),
         onDismissRequest = onDismiss,
         widthFraction = 0.52f,
+        initialBodyFocusRequester = firstItemFocusRequester.takeIf { candidateProviders.isNotEmpty() },
         content = {
             if (candidateProviders.isEmpty()) {
                 Text(
@@ -444,7 +560,9 @@ public fun AddCombinedProviderDialog(
                         val isSelected = selectedProviderId == provider.id
                         TvClickableSurface(
                             onClick = { selectedProviderId = provider.id },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(if (provider.id == candidateProviders.first().id) Modifier.focusRequester(firstItemFocusRequester) else Modifier),
                             shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = choiceOptionContainer(com.streamvault.core.ui.design.AppColors.current, isSelected),
@@ -461,12 +579,23 @@ public fun AddCombinedProviderDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = provider.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = OnSurface,
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = provider.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = OnSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = stringResource(providerTypeLabelRes(provider.type)),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        // TextSecondary drops below 4.5:1 on the selected tint in some themes (forest).
+                                        color = if (isSelected) OnSurface else TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                                 RadioButton(
                                     selected = isSelected,
                                     onClick = { selectedProviderId = provider.id }
@@ -518,4 +647,11 @@ private fun ProviderChip(
             )
         }
     }
+}
+
+private fun providerTypeLabelRes(type: ProviderType): Int = when (type) {
+    ProviderType.M3U -> R.string.settings_provider_source_m3u
+    ProviderType.XTREAM_CODES -> R.string.settings_provider_source_xtream
+    ProviderType.STALKER_PORTAL -> R.string.settings_provider_source_stalker
+    else -> R.string.settings_provider_source_m3u
 }

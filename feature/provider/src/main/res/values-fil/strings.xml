@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Pumili ng kahit isang seksyon na i-import</string>
     <string name="setup_import_no_providers">Na-import ang backup, ngunit walang provider na naidagdag.</string>
     <string name="setup_provider_saved_resume">Na-save ang provider. Magpapatuloy ang pag-sync sa background.</string>
-    <string name="setup_combined_attach_title">Idagdag ang playlist sa pinagsamang M3U?</string>
+    <string name="setup_combined_attach_title">Idagdag ang provider sa combined source?</string>
     <string name="setup_combined_attach_body">Idagdag ang %1$s sa %2$s at panatilihing aktibo ang pinagsamang source na iyon para sa Live TV?</string>
-    <string name="setup_combined_attach_default_playlist">itong playlist</string>
+    <string name="setup_combined_attach_default_playlist">itong provider</string>
     <string name="setup_combined_attach_default_source">aktibong pinagsamang source</string>
     <string name="setup_combined_attach_not_now">Hindi ngayon</string>
     <string name="setup_combined_attach_confirm">Idagdag sa pinagsama</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Nilo-load ang %1$s...</string>
     <string name="setup_sync_indexing_section">Ini-index ang %1$s...</string>
     <string name="setup_backup_section_providers">Mga provider</string>
-    <string name="setup_backup_section_combined_m3u">Pinagsamang M3U profile</string>
+    <string name="setup_backup_section_combined_m3u">Mga combined source</string>
     <string name="setup_backup_section_epg_sources">Mga source ng EPG</string>
     <string name="setup_backup_section_saved_library">Naka-save na library</string>
     <string name="setup_backup_section_playback_history">Kasaysayan ng pag-playback</string>

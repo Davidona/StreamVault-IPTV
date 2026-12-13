@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">Επιλέξτε τουλάχιστον μία ενότητα για εισαγωγή</string>
     <string name="setup_import_no_providers">Το αντίγραφο ασφαλείας εισήχθη, αλλά δεν προσέθεσε κανέναν πάροχο.</string>
     <string name="setup_provider_saved_resume">Ο πάροχος αποθηκεύτηκε. Ο συγχρονισμός θα συνεχιστεί στο παρασκήνιο.</string>
-    <string name="setup_combined_attach_title">Προσθήκη της λίστας στο συνδυασμένο M3U;</string>
+    <string name="setup_combined_attach_title">Προσθήκη παρόχου στη συνδυασμένη πηγή;</string>
     <string name="setup_combined_attach_body">Προσθήκη του %1$s στο %2$s και διατήρηση της συνδυασμένης πηγής ενεργής για ζωντανή τηλεόραση;</string>
-    <string name="setup_combined_attach_default_playlist">αυτή η λίστα</string>
+    <string name="setup_combined_attach_default_playlist">αυτός ο πάροχος</string>
     <string name="setup_combined_attach_default_source">η ενεργή συνδυασμένη πηγή</string>
     <string name="setup_combined_attach_not_now">Όχι τώρα</string>
     <string name="setup_combined_attach_confirm">Προσθήκη στο συνδυασμένο</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">Φόρτωση %1$s...</string>
     <string name="setup_sync_indexing_section">Δημιουργία ευρετηρίου %1$s...</string>
     <string name="setup_backup_section_providers">Πάροχοι</string>
-    <string name="setup_backup_section_combined_m3u">Συνδυασμένα προφίλ M3U</string>
+    <string name="setup_backup_section_combined_m3u">Συνδυασμένες πηγές</string>
     <string name="setup_backup_section_epg_sources">Πηγές EPG</string>
     <string name="setup_backup_section_saved_library">Αποθηκευμένη βιβλιοθήκη</string>
     <string name="setup_backup_section_playback_history">Ιστορικό αναπαραγωγής</string>

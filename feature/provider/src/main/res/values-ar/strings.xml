@@ -163,9 +163,9 @@
     <string name="setup_import_select_section">حدد قسمًا واحدًا على الأقل للاستيراد</string>
     <string name="setup_import_no_providers">تم استيراد النسخة الاحتياطية، لكنها لم تضف أي مزوّدين.</string>
     <string name="setup_provider_saved_resume">تم حفظ المزوّد. ستُستأنف المزامنة في الخلفية.</string>
-    <string name="setup_combined_attach_title">إضافة قائمة التشغيل إلى M3U المدمج؟</string>
+    <string name="setup_combined_attach_title">إضافة المزوّد إلى المصدر المدمج؟</string>
     <string name="setup_combined_attach_body">هل تريد إضافة %1$s إلى %2$s وإبقاء هذا المصدر المدمج نشطًا للبث المباشر؟</string>
-    <string name="setup_combined_attach_default_playlist">قائمة التشغيل هذه</string>
+    <string name="setup_combined_attach_default_playlist">هذا المزوّد</string>
     <string name="setup_combined_attach_default_source">المصدر المدمج النشط</string>
     <string name="setup_combined_attach_not_now">ليس الآن</string>
     <string name="setup_combined_attach_confirm">إضافة إلى المدمج</string>
@@ -374,7 +374,7 @@
     <string name="setup_sync_loading_category">جارٍ تحميل %1$s...</string>
     <string name="setup_sync_indexing_section">جارٍ فهرسة %1$s...</string>
     <string name="setup_backup_section_providers">المزوّدون</string>
-    <string name="setup_backup_section_combined_m3u">ملفات M3U المدمجة</string>
+    <string name="setup_backup_section_combined_m3u">المصادر المدمجة</string>
     <string name="setup_backup_section_epg_sources">مصادر EPG</string>
     <string name="setup_backup_section_saved_library">المكتبة المحفوظة</string>
     <string name="setup_backup_section_playback_history">سجل التشغيل</string>

@@ -85,7 +85,7 @@ internal fun registerCombinedProfileObservers(
     }
 
     scope.launch {
-        combinedM3uRepository.getAvailableM3uProviders().collect { providers ->
+        combinedM3uRepository.getCombinableProviders().collect { providers ->
             uiState.update { it.copy(availableM3uProviders = providers) }
         }
     }

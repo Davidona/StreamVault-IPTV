@@ -237,12 +237,26 @@ class MovieDetailViewModelCastingTest {
         }
     }
 
+    @Test
+    fun `other provider copies reach the ui state`() = runBlocking {
+        val copies = listOf(com.streamvault.domain.model.VodCopy(providerId = 2L, providerName = "Provider B", contentId = 77L))
+        val viewModel = createViewModel(vodCopies = copies)
+
+        try {
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.alsoOn.isNotEmpty() } }
+            assertThat(state.alsoOn).isEqualTo(copies)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
     private suspend fun createViewModel(
         movie: Movie = movie(),
         streamInfo: StreamInfo = StreamInfo(url = "https://example.test/movie.m3u8"),
         castPort: FakeCatalogCastPort = FakeCatalogCastPort(),
         traktFavorites: TraktFavorites = com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
         traktRatings: TraktRatings = com.streamvault.feature.catalog.presentation.NoopTraktRatings(),
+        vodCopies: List<com.streamvault.domain.model.VodCopy> = emptyList(),
     ): MovieDetailViewModel {
         val provider = Provider(
             id = movie.providerId,
@@ -299,6 +313,10 @@ class MovieDetailViewModelCastingTest {
             traktWatchlist = com.streamvault.feature.catalog.presentation.NoopTraktWatchlist(),
             traktFavorites = traktFavorites,
             traktRatings = traktRatings,
+            vodCopyRepository = object : com.streamvault.domain.repository.VodCopyRepository {
+                override suspend fun otherMovieCopies(movie: com.streamvault.domain.model.Movie) = vodCopies
+                override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
+            },
         )
     }
 

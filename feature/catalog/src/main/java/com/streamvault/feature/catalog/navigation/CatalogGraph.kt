@@ -210,6 +210,15 @@ fun NavGraphBuilder.registerCatalogGraph(
             },
             onBack = { actions.returnTo(returnDestination) },
             onOpenSettings = { onTopLevelDestinationRequested(AppDestination.Settings(openTrakt = true)) },
+            onOpenSeriesCopy = { copy ->
+                onOpenSeriesDetail(
+                    copy,
+                    AppDestination.SeriesDetail(
+                        seriesId = seriesId,
+                        returnDestination = returnDestination,
+                    )
+                )
+            },
             platformHost = platformHost,
         )
     }
