@@ -176,6 +176,8 @@ data class StalkerProviderProfile(
     val fallbackRecipeUsed: Boolean = false,
     val rediscoveryAttempted: Boolean = false,
     val ambiguousState: Boolean = false,
+    /** True when authentication succeeded using the MAC-derived device identity. */
+    val macDerivedIdentity: Boolean = false,
     val compatibilityProfileId: String = StalkerCompatibilityProfileIds.CLASSIC_MAG250_GENERIC,
     val profileRevision: Int = StalkerCompatibilityRegistry.REVISION,
     val profileVerification: StalkerProfileVerification = StalkerProfileVerification.UNVERIFIED,

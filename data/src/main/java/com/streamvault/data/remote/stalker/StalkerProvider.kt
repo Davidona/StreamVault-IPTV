@@ -373,6 +373,7 @@ internal companion object {
                 val catalogLayout = catalogDetection.layout
                 resolvedCategorySnapshot = resolvedCategorySnapshot?.copy(layout = catalogLayout)
                 val learnedDeviceProfile = buildLearnedDeviceProfile(profile)
+                val persistedAdvancedOptionsJson = advancedOptionsJsonFor(profile)
                 val hostLabel = portalUrl.substringAfter("://").substringBefore('/').ifBlank { "portal" }
                 val providerName = profile.accountName?.takeUnless { it.isBlank() || it == "0" }
                     ?: normalizedUsername().takeIf { it.isNotBlank() }
@@ -393,7 +394,7 @@ internal companion object {
                         stalkerDeviceId = learnedDeviceProfile.deviceId,
                         stalkerDeviceId2 = learnedDeviceProfile.deviceId2,
                         stalkerSignature = learnedDeviceProfile.signature,
-                        stalkerAdvancedOptionsJson = stalkerAdvancedOptionsJson,
+                        stalkerAdvancedOptionsJson = persistedAdvancedOptionsJson,
                         stalkerAuthMode = profile.effectiveAuthMode,
                         stalkerPortalProfile = profile.portalProfile,
                         stalkerPortalFingerprint = profile.portalFingerprint,
@@ -2139,6 +2140,19 @@ is Result.Success -> {
         )
     }
 
+    /**
+     * When authentication only succeeded with the MAC-derived identity, keep using it: the
+     * flag is stored with the provider so every later login sends the same identity and hash.
+     */
+    private fun advancedOptionsJsonFor(profile: StalkerProviderProfile): String =
+        if (profile.macDerivedIdentity) {
+            StalkerAdvancedOptionsCodec.encode(
+                StalkerAdvancedOptionsCodec.decode(stalkerAdvancedOptionsJson).copy(macDerivedIdentity = true)
+            )
+        } else {
+            stalkerAdvancedOptionsJson
+        }
+
     private fun buildLearnedDeviceProfile(profile: StalkerProviderProfile): StalkerDeviceProfile {
         val learnedCompatibilityProfileId = learnedCompatibilityProfileId(profile)
         return buildStalkerDeviceProfile(
@@ -2162,7 +2176,7 @@ is Result.Success -> {
             deviceIdOverride = normalizedDeviceId(),
             deviceId2Override = normalizedDeviceId2(),
             signatureOverride = normalizedSignature(),
-            stalkerAdvancedOptionsJson = stalkerAdvancedOptionsJson,
+            stalkerAdvancedOptionsJson = advancedOptionsJsonFor(profile),
             protocolPreference = protocolPreference,
             transportGrant = transportGrant,
             requestedProfileId = learnedCompatibilityProfileId,

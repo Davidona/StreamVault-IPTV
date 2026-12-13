@@ -89,6 +89,38 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun authenticateWithDerivedIdentityPersistsFlagAndLiteralsButKeepsUserValues() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room", macDerivedIdentity = true)
+        )
+        val provider = StalkerProvider(
+            providerId = 0L, api = api, portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56", deviceProfile = "MAG250", timezone = "UTC", locale = "en",
+            serialNumber = "MYSERIAL"
+        )
+        val saved = (provider.authenticate() as Result.Success).data
+        assertThat(saved.stalkerSerialNumber).isEqualTo("MYSERIAL")
+        assertThat(saved.stalkerDeviceId)
+            .isEqualTo("667094E7E8FF0347F6EC27A8E8115BE76E2AA9CD5C8F13C6FA00BCEDFAC02B41")
+        assertThat(saved.stalkerDeviceId2)
+            .isEqualTo("76BB47AD943CD405AE0D7B464481A95DAE3BF121E88D2C2AD0238B8335BD186D")
+        assertThat(StalkerAdvancedOptionsCodec.decode(saved.stalkerAdvancedOptionsJson).macDerivedIdentity).isTrue()
+    }
+
+    @Test
+    fun authenticateWithoutDerivedIdentityLeavesStoredIdentityBlank() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        val provider = StalkerProvider(
+            providerId = 0L, api = api, portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56", deviceProfile = "MAG250", timezone = "UTC", locale = "en"
+        )
+        val saved = (provider.authenticate() as Result.Success).data
+        assertThat(saved.stalkerSerialNumber).isEmpty()
+        assertThat(saved.stalkerDeviceId).isEmpty()
+        assertThat(saved.stalkerAdvancedOptionsJson).isEmpty()
+    }
+
+    @Test
     fun unifiedLayoutReusesSuccessfulVodProbe() = runTest {
         val api = FakeStalkerApiService(
             profile = StalkerProviderProfile(accountName = "Room"),

@@ -139,6 +139,9 @@ class OkHttpStalkerApiService @Inject constructor(
     ): Result<Pair<StalkerSession, StalkerProviderProfile>> {
         var lastError: Throwable? = null
         val failedHandshakeAttempts = mutableSetOf<String>()
+        // Once a portal asks for the full MAG identity, every later attempt of this login
+        // sends it too, so discovery does not re-learn the same rejection per recipe.
+        var derivedIdentityRequired = false
         val hintedLoadUrls = probePortalBaseHintCandidates(profile)
         val authModes = candidateAuthModes(profile)
         for (effectiveAuthMode in authModes) {
@@ -148,6 +151,7 @@ class OkHttpStalkerApiService @Inject constructor(
                 val attempt = attempts.removeFirst()
                 val recipeIndex = attempt.recipeIndex
                 val recipe = attempt.recipe
+                val deriveIdentity = attempt.deriveIdentity || derivedIdentityRequired
                 var loadUrl = attempt.loadUrl
                 var endpointFamily = endpointPreferenceFor(loadUrl).name
                 val profileLabel = StalkerCompatibilityRegistry.find(recipe.compatibilityProfileId)
@@ -170,7 +174,8 @@ class OkHttpStalkerApiService @Inject constructor(
                     hashDiscoveryHeaderPolicy(profile),
                     profile.transportGrant?.origin?.authority.orEmpty(),
                     profile.transportGrant?.spkiSha256.orEmpty(),
-                    profile.transportGrant?.consentedAt?.toString().orEmpty()
+                    profile.transportGrant?.consentedAt?.toString().orEmpty(),
+                    deriveIdentity.toString()
                 ).joinToString("|")
                 if (handshakeAttemptKey in failedHandshakeAttempts) {
                     continue
@@ -178,7 +183,7 @@ class OkHttpStalkerApiService @Inject constructor(
                     var referer = StalkerUrlFactory.portalReferer(loadUrl)
                     val evidence = mutableListOf<String>()
                     val recipeEvidence = mutableListOf("recipe:${recipe.recipe.name}", "preset:${recipe.magPreset.name}")
-                    val attemptProfile = profile.withRecipe(recipe, effectiveAuthMode)
+                    val attemptProfile = profile.withRecipe(recipe, effectiveAuthMode, deriveIdentity)
                     val sessionScope = sessionScopeFor(attemptProfile)
                     sessionScope.cookieJar.clear()
                     sessionScope.restoredCookieHeader = ""
@@ -314,7 +319,7 @@ class OkHttpStalkerApiService @Inject constructor(
                                 profile = attemptProfile,
                                 handshakeRandom = handshakeRandom
                             )
-                        )
+                        ).also { it.ensureNoPortalError() }
                     }.getOrElse { error ->
                         if (error is CancellationException) throw error
                         StalkerTelemetry.authenticationAttempt(
@@ -326,9 +331,26 @@ class OkHttpStalkerApiService @Inject constructor(
                         )
                         if (error.isTerminalStalkerDiscoveryFailure()) return Result.error(error.message.orEmpty(), error)
                         lastError = preferredAuthenticationFailure(lastError, error)
+                        // The portal wants the full MAG identity: retry this same attempt once
+                        // with serial/device IDs/hash derived from the MAC (user values win).
+                        if (error is StalkerApiError.DeviceIdentityRejected &&
+                            !error.invalidHash &&
+                            !attemptProfile.advancedOptions.macDerivedIdentity &&
+                            deriveStalkerIdentity(profile.macAddress) != null &&
+                            !derivedIdentityRequired
+                        ) {
+                            derivedIdentityRequired = true
+                            attempts.addFirst(attempt.copy(deriveIdentity = true))
+                            StalkerTelemetry.authenticationAttempt(
+                                profile.providerId,
+                                recipe.compatibilityProfileId,
+                                endpointFamily,
+                                "PROFILE",
+                                "DERIVED_IDENTITY_RETRY"
+                            )
+                        }
                         continue
                     }
-                    profilePayload.ensureNoPortalError()
                     evidence += "get_profile"
                     profile.onProgress?.invoke(
                         ProviderSetupProgress.Step(
@@ -615,6 +637,7 @@ class OkHttpStalkerApiService @Inject constructor(
                         ),
                         ambiguousState = ambiguousState,
                         compatibilityProfileId = recipe.compatibilityProfileId,
+                        macDerivedIdentity = attemptProfile.advancedOptions.macDerivedIdentity,
                         profileRevision = StalkerCompatibilityRegistry.REVISION,
                         profileVerification = StalkerCompatibilityRegistry.find(recipe.compatibilityProfileId)
                             ?.verification ?: com.streamvault.domain.model.StalkerProfileVerification.UNVERIFIED,
@@ -2412,6 +2435,7 @@ class OkHttpStalkerApiService @Inject constructor(
             .filter { it.isNotEmpty() }
             .joinToString(" ")
         val normalizedMsg = (msg ?: "").lowercase(Locale.ROOT)
+        val normalizedDetail = detail.lowercase(Locale.ROOT)
         return when {
             status == 2 -> StalkerApiError.DeviceNotRegistered(
                 message = "Portal does not recognize this device (registration is required). " +
@@ -2448,12 +2472,23 @@ class OkHttpStalkerApiService @Inject constructor(
                 normalizedMsg.contains("banned") ||
                 normalizedMsg.contains("not allowed") ->
                 StalkerApiError.AccountBlocked(detail, msg)
+            isDeviceIdentityRejection(normalizedDetail) -> StalkerApiError.DeviceIdentityRejected(
+                message = "Portal rejected the device identity: $detail",
+                reason = msg ?: blockMsg,
+                invalidHash = isInvalidHashMessage(normalizedDetail)
+            )
             else -> StalkerApiError.Authorization(
                 message = "Portal rejected the device profile: $detail",
                 portalReason = msg
             )
         }
     }
+
+    private fun isDeviceIdentityRejection(normalized: String): Boolean =
+        normalized.contains("hash") || normalized.contains("metrics") || normalized.contains("firmware")
+
+    private fun isInvalidHashMessage(normalized: String): Boolean =
+        normalized.contains("invalid hash") || normalized.contains("wrong hash") || normalized.contains("bad hash")
 
     private fun stripPortalHtml(raw: String): String {
         val withBreaks = raw.replace(Regex("<\\s*br\\s*/?\\s*>", RegexOption.IGNORE_CASE), " ")
@@ -2618,6 +2653,16 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun authorizationMessage(raw: String): StalkerApiError.Authorization? {
         val normalized = raw.trim().lowercase(Locale.ROOT)
+        if (isDeviceIdentityRejection(normalized) &&
+            listOf("old firmware", "missing", "invalid", "wrong", "bad").any(normalized::contains)
+        ) {
+            val text = raw.trim()
+            return StalkerApiError.DeviceIdentityRejected(
+                message = "Portal rejected the device identity: $text",
+                reason = text,
+                invalidHash = isInvalidHashMessage(normalized)
+            )
+        }
         val isAuthorizationFailure = listOf(
             "authorization failed",
             "unauthorized",
@@ -2790,6 +2835,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun authenticationFailureRank(error: Throwable): Int = when (error) {
         is StalkerApiError.DeviceConflict -> 115
+        is StalkerApiError.DeviceIdentityRejected -> 112
         is StalkerApiError.DeviceNotRegistered -> 110
         is StalkerApiError.ClockSkew -> 105
         is StalkerApiError.PartialAuthorization -> 100
@@ -2807,6 +2853,7 @@ class OkHttpStalkerApiService @Inject constructor(
 
     private fun authenticationFailureOutcome(error: Throwable): String = when (error) {
         is StalkerApiError.DeviceConflict -> "DEVICE_CONFLICT"
+        is StalkerApiError.DeviceIdentityRejected -> "DEVICE_IDENTITY_REJECTED"
         is StalkerApiError.DeviceNotRegistered -> "DEVICE_NOT_REGISTERED"
         is StalkerApiError.ClockSkew -> "CLOCK_SKEW"
         is StalkerApiError.PartialAuthorization -> "PARTIAL_AUTHORIZATION"
@@ -2982,9 +3029,14 @@ class OkHttpStalkerApiService @Inject constructor(
             "hw_version" to hwVersion,
             "not_valid_token" to "0",
             "metrics" to metrics,
-            // Real MAG hardware computes this with gSTB.GetHashVersion1(metrics, random).
-            // An empty value is truthful; substituting the hardware version is not a valid hash.
-            "hw_version_2" to "",
+            // Real MAG firmware computes this with a secret function we cannot reproduce.
+            // Default is empty; providers flagged macDerivedIdentity send the SHA-1 of the
+            // MAC, the convention third-party MAG clients use and portals tend to accept.
+            "hw_version_2" to if (profile.advancedOptions.macDerivedIdentity) {
+                deriveStalkerIdentity(profile.macAddress)?.hardwareHash.orEmpty()
+            } else {
+                ""
+            },
             "timestamp" to timestamp,
             "api_signature" to preset.apiSignature,
             "prehash" to "false",
@@ -4296,7 +4348,9 @@ class OkHttpStalkerApiService @Inject constructor(
     private data class StalkerAuthAttempt(
         val recipeIndex: Int,
         val recipe: StalkerRecipeSpec,
-        val loadUrl: String
+        val loadUrl: String,
+        /** True for the one-shot retry that sends the MAC-derived device identity. */
+        val deriveIdentity: Boolean = false
     )
 
     private fun endpointPreferenceFor(loadUrl: String): StalkerEndpointPreference =
@@ -4403,7 +4457,7 @@ class OkHttpStalkerApiService @Inject constructor(
         private const val MAX_INLINE_EPG_RECORDS = 1500
         private val FORM_URL_ENCODED_MEDIA_TYPE = "application/x-www-form-urlencoded".toMediaType()
         private const val DEFAULT_VERSION_STRING =
-            "ImageDescription: 0.2.18-r19-pub-250; ImageDate: Mon Jun 12 11:04:49 EEST 2017; PORTAL version: 5.6.10; API Version: JS API version: 343; STB API version: 146; Player Engine version: 0x23"
+            "ImageDescription: 0.2.18-r14-pub-250; ImageDate: Fri Jan 15 15:20:44 EET 2016; PORTAL version: 5.6.0; API Version: JS API version: 328; STB API version: 134; Player Engine version: 0x566"
     }
 }
 
@@ -4516,6 +4570,7 @@ internal fun buildStalkerDeviceProfile(
     val normalizedTimezone = timezone.ifBlank { java.util.TimeZone.getDefault().id }
     val normalizedLocale = locale.ifBlank { Locale.getDefault().language.ifBlank { "en" } }
     val normalizedMac = macAddress.uppercase(Locale.ROOT)
+    val derivedIdentity = if (advancedOptions.macDerivedIdentity) deriveStalkerIdentity(normalizedMac) else null
     val normalizedUsername = username.trim()
     val normalizedHttpUserAgent = httpUserAgentOverride.trim()
     val normalizedHttpHeaders = httpHeadersOverride.trim()
@@ -4550,9 +4605,12 @@ internal fun buildStalkerDeviceProfile(
         deviceProfile = normalizedProfile,
         timezone = normalizedTimezone,
         locale = normalizedLocale,
-        serialNumber = serialNumberOverride.trim().uppercase(Locale.ROOT),
-        deviceId = deviceIdOverride.trim().uppercase(Locale.ROOT),
-        deviceId2 = deviceId2Override.trim().uppercase(Locale.ROOT),
+        serialNumber = serialNumberOverride.trim().uppercase(Locale.ROOT)
+            .ifBlank { derivedIdentity?.serialNumber.orEmpty() },
+        deviceId = deviceIdOverride.trim().uppercase(Locale.ROOT)
+            .ifBlank { derivedIdentity?.deviceId.orEmpty() },
+        deviceId2 = deviceId2Override.trim().uppercase(Locale.ROOT)
+            .ifBlank { derivedIdentity?.deviceId2.orEmpty() },
         signature = signatureOverride.trim().uppercase(Locale.ROOT),
         userAgent = apiUserAgent,
         playerUserAgent = playerUserAgent,
@@ -4604,7 +4662,8 @@ private fun sanitizeStalkerAuthMode(
 
 private fun StalkerDeviceProfile.withRecipe(
     recipe: StalkerRecipeSpec,
-    effectiveAuthMode: StalkerAuthMode
+    effectiveAuthMode: StalkerAuthMode,
+    deriveIdentity: Boolean = false
 ): StalkerDeviceProfile {
     return buildStalkerDeviceProfile(
         portalUrl = portalUrl,
@@ -4633,7 +4692,9 @@ private fun StalkerDeviceProfile.withRecipe(
         deviceIdOverride = deviceId,
         deviceId2Override = deviceId2,
         signatureOverride = signature,
-        stalkerAdvancedOptionsJson = StalkerAdvancedOptionsCodec.encode(advancedOptions),
+        stalkerAdvancedOptionsJson = StalkerAdvancedOptionsCodec.encode(
+            if (deriveIdentity) advancedOptions.copy(macDerivedIdentity = true) else advancedOptions
+        ),
         protocolPreference = protocolPreference,
         transportGrant = transportGrant,
         requestedProfileId = recipe.compatibilityProfileId,

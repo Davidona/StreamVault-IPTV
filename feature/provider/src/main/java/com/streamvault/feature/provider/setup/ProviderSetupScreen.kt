@@ -371,6 +371,8 @@ fun ProviderSetupScreen(
         ProviderStalkerAdvancedOptionsCodec.encode(
             ProviderStalkerAdvancedOptions(
                 catalogLoadOrder = uiState.stalkerCatalogLoadOrder,
+                macDerivedIdentity = ProviderStalkerAdvancedOptionsCodec
+                    .decode(uiState.stalkerAdvancedOptionsJson).macDerivedIdentity,
                 hwVersion = stalkerHwVersion.trim(),
                 apiUserAgent = stalkerApiUserAgent.trim(),
                 playerUserAgent = stalkerPlayerUserAgent.trim(),

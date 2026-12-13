@@ -25,6 +25,8 @@ internal data class ProviderStalkerAdvancedOptions(
     val proxyPort: Int? = null,
     val requestRules: List<ProviderStalkerRequestRule> = emptyList(),
     val catalogLoadOrder: StalkerCatalogLoadOrder = StalkerCatalogLoadOrder.PARALLEL,
+    /** Set by the data layer after a login that needed the MAC-derived identity; only round-tripped here. */
+    val macDerivedIdentity: Boolean = false,
 ) {
     val normalizedLink: String
         get() = if (xUserAgentLink.equals(LINK_WIFI, ignoreCase = true)) LINK_WIFI else LINK_ETHERNET
@@ -85,6 +87,9 @@ internal object ProviderStalkerAdvancedOptionsCodec {
             if (options.catalogLoadOrder != StalkerCatalogLoadOrder.PARALLEL) {
                 put("catalogLoadOrder", options.catalogLoadOrder.name)
             }
+            if (options.macDerivedIdentity) {
+                put("macDerivedIdentity", true)
+            }
             put("hwVersion", options.hwVersion)
             put("apiUserAgent", options.apiUserAgent)
             put("playerUserAgent", options.playerUserAgent)
@@ -139,6 +144,7 @@ internal object ProviderStalkerAdvancedOptionsCodec {
         ProviderStalkerAdvancedOptions(
             catalogLoadOrder = runCatching { StalkerCatalogLoadOrder.valueOf(root.string("catalogLoadOrder")) }
                 .getOrDefault(StalkerCatalogLoadOrder.PARALLEL),
+            macDerivedIdentity = root.boolean("macDerivedIdentity") ?: false,
             hwVersion = root.string("hwVersion"),
             apiUserAgent = root.string("apiUserAgent"),
             playerUserAgent = root.string("playerUserAgent"),
