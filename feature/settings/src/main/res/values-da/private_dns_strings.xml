@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Sikker DNS</string>
+    <string name="private_dns_description">Brug en krypteret DNS-server kun til StreamVault</string>
+    <string name="private_dns_help">StreamVault bruger som standard enhedens DNS, herunder Androids indstilling Privat DNS. Vælg en sikker DNS-server nedenfor for kun at bruge den til StreamVault, f.eks. på tv, der skjuler Privat DNS.</string>
+    <string name="private_dns_device_status">Enhedens private DNS</string>
+    <string name="private_dns_device_off">Fra</string>
+    <string name="private_dns_device_automatic">Automatisk</string>
+    <string name="private_dns_device_unknown">Rapporteres ikke af denne enhed</string>
+    <string name="private_dns_option_device">Enhedens DNS (standard)</string>
+    <string name="private_dns_option_device_summary">Bruger den DNS, din enhed er indstillet til</string>
+    <string name="private_dns_option_preset_summary">Krypteret med DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">Brugerdefineret DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">Brugerdefineret DNS over TLS</string>
+    <string name="private_dns_not_set">Ikke angivet</string>
+    <string name="private_dns_selected_value">Valgt · %1$s</string>
+    <string name="private_dns_strict">Bloker forbindelser, hvis sikker DNS fejler</string>
+    <string name="private_dns_strict_summary">Når den er slået fra, bruger StreamVault enhedens DNS, mens den sikre DNS-server ikke kan nås.</string>
+    <string name="private_dns_strict_unavailable">Vælg først en sikker DNS-server.</string>
+    <string name="private_dns_test">Test DNS-server</string>
+    <string name="private_dns_test_idle">Kontrollerer, at den valgte DNS-server svarer</string>
+    <string name="private_dns_test_running">Tester…</string>
+    <string name="private_dns_test_working">Fungerer · %1$d ms</string>
+    <string name="private_dns_test_unreachable">DNS-serveren kunne ikke nås</string>
+    <string name="private_dns_test_invalid">Serveradressen er ugyldig</string>
+    <string name="private_dns_save_failed">DNS-indstillingen kunne ikke gemmes. Prøv igen.</string>
+    <string name="private_dns_doh_dialog_subtitle">Indtast den fulde https://-adresse på DNS-serveren, f.eks. https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Indtast DNS-serverens værtsnavn, ligesom i Androids indstilling Privat DNS, f.eks. dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Serveradresse</string>
+    <string name="private_dns_use_device_hostname">Brug enhedens server: %1$s</string>
+    <string name="private_dns_invalid_doh">Indtast en adresse, der starter med https://</string>
+    <string name="private_dns_invalid_dot">Indtast et værtsnavn som dns.example.com</string>
+</resources>

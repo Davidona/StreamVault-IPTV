@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">DNS الآمن</string>
+    <string name="private_dns_description">استخدام خادم DNS مشفّر لتطبيق StreamVault فقط</string>
+    <string name="private_dns_help">يستخدم StreamVault خادم DNS الخاص بجهازك افتراضيًا، بما في ذلك إعداد DNS الخاص في Android. اختر خادم DNS آمنًا أدناه لاستخدامه مع StreamVault فقط، مثلًا على أجهزة التلفزيون التي تخفي إعداد DNS الخاص.</string>
+    <string name="private_dns_device_status">DNS الخاص بالجهاز</string>
+    <string name="private_dns_device_off">معطّل</string>
+    <string name="private_dns_device_automatic">تلقائي</string>
+    <string name="private_dns_device_unknown">لم يبلغ عنه هذا الجهاز</string>
+    <string name="private_dns_option_device">DNS الجهاز (افتراضي)</string>
+    <string name="private_dns_option_device_summary">يستخدم خادم DNS المضبوط على جهازك</string>
+    <string name="private_dns_option_preset_summary">مشفّر عبر DNS over HTTPS</string>
+    <string name="private_dns_option_custom_doh">DNS over HTTPS مخصص</string>
+    <string name="private_dns_option_custom_dot">DNS over TLS مخصص</string>
+    <string name="private_dns_not_set">غير مضبوط</string>
+    <string name="private_dns_selected_value">المحدد · %1$s</string>
+    <string name="private_dns_strict">حظر الاتصالات إذا فشل DNS الآمن</string>
+    <string name="private_dns_strict_summary">عند الإيقاف، يستخدم StreamVault خادم DNS الخاص بجهازك طالما تعذّر الوصول إلى خادم DNS الآمن.</string>
+    <string name="private_dns_strict_unavailable">اختر خادم DNS آمنًا أولًا.</string>
+    <string name="private_dns_test">اختبار خادم DNS</string>
+    <string name="private_dns_test_idle">يتحقق من استجابة خادم DNS المحدد</string>
+    <string name="private_dns_test_running">جارٍ الاختبار…</string>
+    <string name="private_dns_test_working">يعمل · %1$d مللي ثانية</string>
+    <string name="private_dns_test_unreachable">تعذّر الوصول إلى خادم DNS</string>
+    <string name="private_dns_test_invalid">عنوان الخادم غير صالح</string>
+    <string name="private_dns_save_failed">تعذّر حفظ إعداد DNS. حاول مرة أخرى.</string>
+    <string name="private_dns_doh_dialog_subtitle">أدخل عنوان https:// الكامل لخادم DNS، مثل https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">أدخل اسم مضيف خادم DNS كما في إعداد DNS الخاص في Android، مثل dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">عنوان الخادم</string>
+    <string name="private_dns_use_device_hostname">استخدام خادم الجهاز: %1$s</string>
+    <string name="private_dns_invalid_doh">أدخل عنوانًا يبدأ بـ https://</string>
+    <string name="private_dns_invalid_dot">أدخل اسم مضيف مثل dns.example.com</string>
+</resources>

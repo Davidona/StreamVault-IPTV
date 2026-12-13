@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">安全 DNS</string>
+    <string name="private_dns_description">僅為 StreamVault 使用加密的 DNS 伺服器</string>
+    <string name="private_dns_help">StreamVault 預設使用裝置的 DNS，包括 Android 的「私人 DNS」設定。請在下方選擇安全的 DNS 伺服器，僅供 StreamVault 使用，例如在隱藏「私人 DNS」的電視上。</string>
+    <string name="private_dns_device_status">裝置私人 DNS</string>
+    <string name="private_dns_device_off">關閉</string>
+    <string name="private_dns_device_automatic">自動</string>
+    <string name="private_dns_device_unknown">此裝置未提供</string>
+    <string name="private_dns_option_device">裝置 DNS（預設）</string>
+    <string name="private_dns_option_device_summary">使用裝置上設定的 DNS</string>
+    <string name="private_dns_option_preset_summary">透過 DNS over HTTPS 加密</string>
+    <string name="private_dns_option_custom_doh">自訂 DNS over HTTPS</string>
+    <string name="private_dns_option_custom_dot">自訂 DNS over TLS</string>
+    <string name="private_dns_not_set">未設定</string>
+    <string name="private_dns_selected_value">已選取 · %1$s</string>
+    <string name="private_dns_strict">安全 DNS 失敗時封鎖連線</string>
+    <string name="private_dns_strict_summary">關閉後，當無法連線至安全 DNS 伺服器時，StreamVault 會使用裝置的 DNS。</string>
+    <string name="private_dns_strict_unavailable">請先選擇安全的 DNS 伺服器。</string>
+    <string name="private_dns_test">測試 DNS 伺服器</string>
+    <string name="private_dns_test_idle">檢查所選 DNS 伺服器是否有回應</string>
+    <string name="private_dns_test_running">正在測試…</string>
+    <string name="private_dns_test_working">正常 · %1$d 毫秒</string>
+    <string name="private_dns_test_unreachable">無法連線至 DNS 伺服器</string>
+    <string name="private_dns_test_invalid">伺服器位址無效</string>
+    <string name="private_dns_save_failed">無法儲存 DNS 設定。請再試一次。</string>
+    <string name="private_dns_doh_dialog_subtitle">請輸入 DNS 伺服器的完整 https:// 位址，例如 https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">請輸入 DNS 伺服器的主機名稱，與 Android「私人 DNS」設定中的相同，例如 dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">伺服器位址</string>
+    <string name="private_dns_use_device_hostname">使用裝置的伺服器：%1$s</string>
+    <string name="private_dns_invalid_doh">請輸入以 https:// 開頭的位址</string>
+    <string name="private_dns_invalid_dot">請輸入主機名稱，例如 dns.example.com</string>
+</resources>

@@ -2,6 +2,7 @@ package com.streamvault.app.di
 
 import android.content.Context
 import com.streamvault.app.BuildConfig
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.trakt.EncryptedTraktTokenStore
 import com.streamvault.data.trakt.TraktApiClient
@@ -77,18 +78,22 @@ object TraktModule {
     fun scrobbler(account: TraktAccount): TraktScrobbler = account as TraktScrobbler
 
     @Provides @Singleton
-    fun showLookup(): TraktShowLookup {
+    fun showLookup(dnsResolver: UniversalPrivateDnsResolver): TraktShowLookup {
         val config = TraktConfig(BuildConfig.TRAKT_CLIENT_ID, BuildConfig.TRAKT_REDIRECT_URI)
-        val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS)
+        val client = OkHttpClient.Builder().dns(dnsResolver).connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false).followRedirects(false).followSslRedirects(false).build()
         return TraktShowLookupClient(config, client, userAgent = "StreamVault/${BuildConfig.VERSION_NAME}")
     }
 
     @Provides @Singleton
-    fun account(@ApplicationContext context: Context, crypto: CredentialCrypto): TraktAccount {
+    fun account(
+        @ApplicationContext context: Context,
+        crypto: CredentialCrypto,
+        dnsResolver: UniversalPrivateDnsResolver
+    ): TraktAccount {
         val config = TraktConfig(BuildConfig.TRAKT_CLIENT_ID, BuildConfig.TRAKT_REDIRECT_URI)
-        val client = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS)
+        val client = OkHttpClient.Builder().dns(dnsResolver).connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS).callTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false).followRedirects(false).followSslRedirects(false).build()
         return TraktAuthService(config, EncryptedTraktTokenStore(context, crypto),

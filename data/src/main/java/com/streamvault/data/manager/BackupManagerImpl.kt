@@ -264,7 +264,9 @@ class BackupManagerImpl @Inject constructor(
     // tests) the work simply runs in the caller's coroutine.
     private val applicationScope: CoroutineScope? = null,
     // A committed password change must drop the learned portal session, as ProviderRepositoryImpl does.
-    private val stalkerPortalStateStore: com.streamvault.data.remote.stalker.StalkerPortalStateStore? = null
+    private val stalkerPortalStateStore: com.streamvault.data.remote.stalker.StalkerPortalStateStore? = null,
+    // Secure DNS settings live in the resolver's own store; they travel with Preferences.
+    private val privateDnsResolver: com.streamvault.data.network.dns.UniversalPrivateDnsResolver? = null
 ) : BackupManager {
 
     internal suspend fun automaticSyncPreferenceBackup(providerEntities: List<ProviderEntity>): Map<String, String> {
@@ -299,6 +301,7 @@ class BackupManagerImpl @Inject constructor(
                 preferencesRepository.appTopLevelDestinations.first().joinToString(",") { it.storageValue }
             )
             putAll(sportsSourcePreferenceBackup())
+            privateDnsResolver?.let { putAll(it.backupValues()) }
             put(
                 "appHomeDashboardShelves",
                 preferencesRepository.appHomeDashboardShelves.first().joinToString(",") { it.storageValue }
@@ -4393,6 +4396,7 @@ class BackupManagerImpl @Inject constructor(
             put("dontAskProviderSetupAgain", preferencesRepository.dontAskProviderSetupAgain.first().toString())
             put("appTopLevelDestinations", preferencesRepository.appTopLevelDestinations.first().joinToString(",") { it.storageValue })
             putAll(sportsSourcePreferenceBackup())
+            privateDnsResolver?.let { putAll(it.backupValues()) }
             put("appHomeDashboardShelves", preferencesRepository.appHomeDashboardShelves.first().joinToString(",") { it.storageValue })
             put("remoteShortcutPreferences", gson.toJson(preferencesRepository.remoteShortcutPreferences.first()))
             put("liveTvCategoryFilters", preferencesRepository.liveTvCategoryFilters.first().joinToString("\n"))
@@ -5532,6 +5536,7 @@ class BackupManagerImpl @Inject constructor(
         skipSportsProviderReferences: Boolean = false,
         parentalVerified: Boolean = false
     ) {
+        privateDnsResolver?.restoreFromBackup(prefs)
         prefs["automaticSyncDefaults"]?.let { encoded ->
             val settings = gson.fromJson(encoded, com.streamvault.domain.sync.AutomaticSyncSettings::class.java)
             preferencesRepository.setAutomaticSyncSettings(null, settings.normalized())

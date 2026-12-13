@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="private_dns_title">Защитен DNS</string>
+    <string name="private_dns_description">Използване на криптиран DNS сървър само за StreamVault</string>
+    <string name="private_dns_help">StreamVault използва DNS на устройството ви по подразбиране, включително настройката „Частен DNS“ на Android. Изберете защитен DNS сървър по-долу, за да го използвате само за StreamVault, например на телевизори, които скриват „Частен DNS“.</string>
+    <string name="private_dns_device_status">Частен DNS на устройството</string>
+    <string name="private_dns_device_off">Изкл.</string>
+    <string name="private_dns_device_automatic">Автоматично</string>
+    <string name="private_dns_device_unknown">Не се отчита от това устройство</string>
+    <string name="private_dns_option_device">DNS на устройството (по подразбиране)</string>
+    <string name="private_dns_option_device_summary">Използва DNS, зададен на устройството ви</string>
+    <string name="private_dns_option_preset_summary">Криптиран с DNS през HTTPS</string>
+    <string name="private_dns_option_custom_doh">Персонализиран DNS през HTTPS</string>
+    <string name="private_dns_option_custom_dot">Персонализиран DNS през TLS</string>
+    <string name="private_dns_not_set">Не е зададен</string>
+    <string name="private_dns_selected_value">Избран · %1$s</string>
+    <string name="private_dns_strict">Блокиране на връзките при неуспех на защитения DNS</string>
+    <string name="private_dns_strict_summary">При изключване StreamVault използва DNS на устройството ви, докато защитеният DNS сървър е недостъпен.</string>
+    <string name="private_dns_strict_unavailable">Първо изберете защитен DNS сървър.</string>
+    <string name="private_dns_test">Тест на DNS сървъра</string>
+    <string name="private_dns_test_idle">Проверява дали избраният DNS сървър отговаря</string>
+    <string name="private_dns_test_running">Тестване…</string>
+    <string name="private_dns_test_working">Работи · %1$d ms</string>
+    <string name="private_dns_test_unreachable">DNS сървърът не е достъпен</string>
+    <string name="private_dns_test_invalid">Адресът на сървъра е невалиден</string>
+    <string name="private_dns_save_failed">DNS настройката не можа да се запази. Опитайте отново.</string>
+    <string name="private_dns_doh_dialog_subtitle">Въведете пълния https:// адрес на DNS сървъра, например https://dns.nextdns.io/abc123</string>
+    <string name="private_dns_dot_dialog_subtitle">Въведете името на хоста на DNS сървъра, както в настройката „Частен DNS“ на Android, например dns.adguard-dns.com</string>
+    <string name="private_dns_address_label">Адрес на сървъра</string>
+    <string name="private_dns_use_device_hostname">Използване на сървъра на устройството: %1$s</string>
+    <string name="private_dns_invalid_doh">Въведете адрес, който започва с https://</string>
+    <string name="private_dns_invalid_dot">Въведете име на хост, например dns.example.com</string>
+</resources>

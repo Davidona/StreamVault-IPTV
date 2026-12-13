@@ -15,9 +15,11 @@ import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.diagnostics.RuntimeDiagnosticsManager
 import com.streamvault.core.ui.accessibility.isReducedMotionEnabled
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.streamvault.data.network.dns.UniversalPrivateDnsResolver
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.data.remote.jellyfin.JellyfinImageAuthInterceptor
+import com.streamvault.data.util.ProviderUrlProtocolResolver
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,9 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var parentalControlManager: dagger.Lazy<ParentalControlManager>
 
+    @Inject
+    lateinit var universalPrivateDnsResolver: UniversalPrivateDnsResolver
+
     private val imageOkHttpClient: OkHttpClient by lazy {
         okHttpClient.get().newBuilder()
             .addInterceptor(jellyfinImageAuthInterceptor.get())
@@ -79,6 +84,8 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         CrashReportStore.install(this)
         com.streamvault.core.ui.time.UiTimeFormatEnvironment.install(this)
+        ProviderUrlProtocolResolver.configureDns(universalPrivateDnsResolver)
+        universalPrivateDnsResolver.loadSettings()
         // Keep Application resources (view models, services, notifications, TV rows) on the
         // language chosen in Settings, not just the Compose tree.
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
@@ -101,6 +108,7 @@ class StreamVaultApp : Application(), SingletonImageLoader.Factory {
     }
 
     override fun onTerminate() {
+        universalPrivateDnsResolver.stopMonitoring()
         runtimeDiagnosticsManager.stop()
         super.onTerminate()
     }
