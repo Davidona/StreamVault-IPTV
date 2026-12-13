@@ -46,6 +46,7 @@ All notable product changes are recorded in this document.
 - Cast buttons are now hidden on devices that cannot cast (no Google Play services or no Cast support, which includes many Android TV devices). Before, pressing Cast there only showed an error.
 
 ### Fixed
+- Stalker portals that refused the login with "Old firmware, missing metrics or hash" or "Your device is not supported", while other apps connected, now connect. When a portal asks for the full MAG device identity, StreamVault now retries once with a serial number, device IDs and device hash derived from your MAC address, the way other MAG apps do, and keeps them for that provider. Values you entered yourself are never replaced. The app also reports a current MAG250 firmware version instead of a very old one.
 - Fixed Live TV sometimes opening with the remote's focus in the wrong place. With a default category set, Live TV now always opens on that category's first channel (it often stayed on the category list); without one, it always opens on the selected category.
 - Fixed Downloads on a TV usually leaving the remote's focus on the Downloads tab in the top menu. It now opens on the Change download folder button.
 - Fixed a live channel that stopped for good showing a short message and then a frozen picture. The player now keeps an error panel with Retry on screen.
