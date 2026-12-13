@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.parental
 
+import androidx.compose.foundation.layout.heightIn
 import com.streamvault.feature.settings.presentation.localizedName
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -61,6 +62,7 @@ import com.streamvault.core.ui.design.BrowseVisualStyle
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvSecondaryButton
@@ -76,7 +78,7 @@ import com.streamvault.feature.settings.presentation.SettingsFocusCoordinator
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 
-private enum class CategoryControlsMode {
+internal enum class CategoryControlsMode {
     PROTECTION,
     VISIBILITY,
     CHANNEL_ORDER
@@ -176,7 +178,34 @@ fun ParentalControlGroupScreen(
         }
     }
 
-    Box(
+    if (currentAppLayout().isPhone) {
+        ParentalControlGroupBodyPhone(
+            uiState = uiState,
+            viewModel = viewModel,
+            selectedType = selectedType,
+            onTypeSelected = {
+                selectedType = it
+                if (it != ContentType.LIVE && currentMode == CategoryControlsMode.CHANNEL_ORDER) {
+                    currentMode = CategoryControlsMode.PROTECTION
+                }
+            },
+            currentMode = currentMode,
+            onModeSelected = { currentMode = it },
+            filteredCategories = filteredCategories,
+            hiddenCount = hiddenCount,
+            visibleCount = visibleCount,
+            showChannelOrderMode = selectedType == ContentType.LIVE && channelOrderContent != null,
+            showCategoryOrderAction = selectedType == ContentType.LIVE && categoryOrderContent != null,
+            onOpenCategoryOrder = { showCategoryOrder = true },
+            channelOrderSummaryContent = channelOrderSummaryContent,
+            onChannelOrderRequested = { category, openModePicker ->
+                categoryToReorder = category
+                openModePickerOnStart = openModePicker
+            },
+            onSave = ::openSavePinDialog,
+            snackbarHostState = snackbarHostState
+        )
+    } else Box(
         modifier = Modifier.fillMaxSize().background(AppColors.Canvas),
     ) {
         Column(
@@ -481,7 +510,7 @@ private fun ContentTypeSelectorRow(
 }
 
 @Composable
-private fun contentTypeTabLabel(type: ContentType): String = when (type) {
+internal fun contentTypeTabLabel(type: ContentType): String = when (type) {
     ContentType.LIVE -> stringResource(R.string.nav_live_tv)
     ContentType.MOVIE -> stringResource(R.string.nav_movies)
     ContentType.VOD -> stringResource(R.string.nav_vod)
@@ -519,7 +548,7 @@ private fun ModeSelectorRow(
 }
 
 @Composable
-private fun CategoryModeChip(
+internal fun CategoryModeChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -541,7 +570,9 @@ private fun CategoryModeChip(
         border = ClickableSurfaceDefaults.border(),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Row(Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+        // TV Material surfaces do not centre their content in extra height, so on a phone the row carries the 48dp.
+        val phoneMinHeight = if (currentAppLayout().isPhone) Modifier.heightIn(min = 48.dp) else Modifier
+        Row(phoneMinHeight.padding(horizontal = spacing.md, vertical = spacing.sm),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
             if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = colors.primaryText)
             Text(text = label, style = MaterialTheme.typography.labelLarge, color = colors.primaryText,
@@ -775,7 +806,7 @@ private fun CategoryVisibilityCard(
 }
 
 @Composable
-private fun EmptyCategoryMessage() {
+internal fun EmptyCategoryMessage() {
     val colors = SettingsDesignTokens.colors(AppColors.current)
     Box(
         modifier = Modifier

@@ -51,6 +51,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
@@ -130,6 +131,17 @@ fun MovieDetailScreen(
                 ).show()
             }
         }
+    }
+
+    if (currentAppLayout().isPhone && (uiState.isLoading || movie == null)) {
+        MovieDetailPhoneStatus(
+            isLoading = uiState.isLoading,
+            errorMessage = uiState.error
+                ?: uiState.errorResId?.let { stringResource(it) }
+                ?: stringResource(R.string.movie_not_found),
+            onBack = onBack
+        )
+        return
     }
 
     when {
@@ -237,6 +249,34 @@ private fun MovieDetailContent(
     onBack: () -> Unit,
     viewModel: MovieDetailViewModel
 ) {
+    if (currentAppLayout().isPhone) {
+        MovieDetailPhone(
+            movie = movie,
+            hasResume = hasResume,
+            resumePositionMs = resumePositionMs,
+            isCasting = isCasting,
+            externalRatings = externalRatings,
+            isLoadingExternalRatings = isLoadingExternalRatings,
+            relatedContent = relatedContent,
+            traktWatchlistConnected = traktWatchlistConnected,
+            traktWatchlistLoaded = traktWatchlistLoaded,
+            traktWatchlisted = traktWatchlisted,
+            traktWatchlistBusy = traktWatchlistBusy,
+            traktUserRating = traktUserRating,
+            traktRatingBusy = traktRatingBusy,
+            onToggleTraktWatchlist = onToggleTraktWatchlist,
+            onRateOnTrakt = onRateOnTrakt,
+            onPlay = onPlay,
+            onCopyUrl = onCopyUrl,
+            onDownload = onDownload,
+            onCast = onCast,
+            onToggleFavorite = onToggleFavorite,
+            onSelectVariant = onSelectVariant,
+            onRelatedClick = onRelatedClick,
+            onBack = onBack
+        )
+        return
+    }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -493,7 +533,7 @@ private fun MovieDetailContent(
     }
 }
 
-private fun Movie.traktCustomListItem(): TraktCustomListItem? {
+internal fun Movie.traktCustomListItem(): TraktCustomListItem? {
     val showTmdbId = tmdbId?.takeIf { it > 0L } ?: return null
     return TraktCustomListItem(
         identity = TraktCustomListItemIdentity(TraktCustomListItemType.MOVIE, showTmdbId),
@@ -637,7 +677,7 @@ private fun MovieDetailHeroText(
 }
 
 @Composable
-private fun MovieVersionSelector(
+internal fun MovieVersionSelector(
     variants: List<VodMovieVariant>,
     selectedVariantId: Long,
     onSelectVariant: (Long) -> Unit,
@@ -687,7 +727,7 @@ internal fun copyStreamUrlToClipboard(context: android.content.Context, url: Str
     Toast.makeText(context, context.getString(R.string.stream_url_copied), Toast.LENGTH_SHORT).show()
 }
 
-private fun resolveTrailerUrl(rawTrailer: String?): String? {
+internal fun resolveTrailerUrl(rawTrailer: String?): String? {
     val trailer = rawTrailer?.trim().orEmpty()
     if (trailer.isBlank()) return null
     return when {

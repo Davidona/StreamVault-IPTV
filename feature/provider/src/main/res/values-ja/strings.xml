@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">バックアップファイルにインポート可能なデータが含まれていません。</string>
     <string name="setup_backup_issue_checksum">バックアップファイルが破損しています（チェックサムが一致しません）。</string>
     <string name="setup_backup_issue_failed">バックアップを読み込めませんでした。</string>
+    <string name="setup_paste">貼り付け</string>
 </resources>

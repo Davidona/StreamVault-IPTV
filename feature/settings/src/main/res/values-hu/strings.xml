@@ -1203,4 +1203,16 @@
     <string name="settings_backup_issue_failed">A biztonsági mentést nem sikerült beolvasni.</string>
     <string name="settings_show_close_button">Bezárás gomb megjelenítése</string>
     <string name="settings_show_close_button_subtitle">Gombot ad a felső sáv végéhez és a beállításokhoz, amely bezárja az alkalmazást.</string>
+    <string name="settings_phone_rotate_on_start">Fekvő tájolásra váltás a lejátszás indulásakor</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Videó megnyitásakor fekvő helyzetbe fordítja a képernyőt. Bármikor visszafordíthatod.</string>
+    <string name="settings_phone_level_gestures">Fényerő- és hangerőkézmozdulatok</string>
+    <string name="settings_phone_level_gestures_subtitle">Húzd az ujjad fel vagy le a videón: az egyik oldal a fényerőt, a másik a hangerőt állítja.</string>
+    <string name="settings_phone_double_tap_seek">Ugrás hossza dupla koppintásra</string>
+    <string name="settings_phone_reverse_channel_swipe">Csatornaváltó húzás megfordítása</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">A következő csatornához húzd az ujjad a másik irányba.</string>
+    <string name="settings_domain_app_phone">Alkalmazás</string>
+    <string name="settings_app_description_phone">Szabja testre a megjelenést, a kezdőképernyőt és a navigációt.</string>
+    <string name="settings_no_providers_subtitle_phone">Adj hozzá egy szolgáltatót a lejátszás, az EPG-adatok és az alkalmazás többi részének feloldásához.</string>
+    <string name="settings_build_desc_phone">StreamVault Androidhoz</string>
+    <string name="settings_backup_share_subtitle_phone">Biztonsági mentési fájl küldése fájlkezelőbe vagy másik alkalmazásba.</string>
 </resources>

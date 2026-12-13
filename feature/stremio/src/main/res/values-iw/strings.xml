@@ -160,4 +160,6 @@
     <string name="stremio_service_save">שמור</string>
     <string name="stremio_parental_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
     <string name="stremio_parental_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
+    <string name="stremio_more_actions">פעולות נוספות</string>
+    <string name="stremio_open_link">פתיחה בדפדפן</string>
 </resources>

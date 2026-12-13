@@ -577,4 +577,10 @@
   <string name="search_hint">Szukaj...</string>
   <string name="search_ready_title">Przeszukaj bibliotekę</string>
   <string name="search_results_title">%1$d wyników</string>
+  <string name="detail_plot_show_more">Pokaż więcej</string>
+  <string name="detail_plot_show_less">Pokaż mniej</string>
+  <string name="series_episode_more_cd">Więcej działań: %1$s</string>
+  <string name="vod_phone_item_menu">Więcej opcji: %1$s</string>
+  <string name="vod_phone_category_menu">Opcje: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Użyj strzałek, aby przesunąć tytuły wcześniej lub później, a następnie zapisz kolejność tej grupy.</string>
 </resources>

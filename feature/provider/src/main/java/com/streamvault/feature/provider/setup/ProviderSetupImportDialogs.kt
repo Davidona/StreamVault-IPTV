@@ -32,6 +32,7 @@ import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.domain.manager.DriveBackupSnapshot
 import androidx.compose.foundation.BorderStroke
 import androidx.tv.material3.Border
@@ -174,7 +175,8 @@ private fun ImportDialogActionButton(
     isLoading: Boolean,
     onClick: () -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxWidth(0.72f)) {
+    // Phone: the dialog is a sheet, so the buttons take its full width.
+    Box(modifier = Modifier.fillMaxWidth(if (currentAppLayout().isPhone) 1f else 0.72f)) {
         SmallActionButton(
             text = text,
             isLoading = isLoading,
@@ -198,7 +200,10 @@ internal fun FileSelectorCard(
 
     TvSurface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(80.dp).mouseClickable(onClick = onClick),
+        // Phone: a long file name or a longer translation wraps instead of clipping, so 80dp is a minimum there.
+        modifier = Modifier.fillMaxWidth()
+            .then(if (currentAppLayout().isPhone) Modifier.heightIn(min = 80.dp) else Modifier.height(80.dp))
+            .mouseClickable(onClick = onClick),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
         border = ClickableSurfaceDefaults.border(
             // Rule 14: no stroke at rest; the filled container tells the card apart.
@@ -208,7 +213,12 @@ internal fun FileSelectorCard(
         colors = ClickableSurfaceDefaults.colors(containerColor = bgColor, focusedContainerColor = bgColor)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
+            // Phone: the card has only a minimum height, so the column carries that minimum itself to stay centred.
+            modifier = if (currentAppLayout().isPhone) {
+                Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(16.dp)
+            } else {
+                Modifier.fillMaxSize().padding(16.dp)
+            },
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

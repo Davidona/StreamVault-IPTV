@@ -1200,4 +1200,16 @@
     <string name="settings_backup_issue_failed">Không thể đọc bản sao lưu.</string>
     <string name="settings_show_close_button">Hiện nút đóng</string>
     <string name="settings_show_close_button_subtitle">Thêm một nút ở cuối thanh trên cùng và trong Cài đặt để đóng ứng dụng.</string>
+    <string name="settings_phone_rotate_on_start">Xoay ngang khi bắt đầu phát</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Xoay ngang màn hình khi mở video. Bạn có thể xoay lại bất cứ lúc nào.</string>
+    <string name="settings_phone_level_gestures">Cử chỉ độ sáng và âm lượng</string>
+    <string name="settings_phone_level_gestures_subtitle">Vuốt lên hoặc xuống trên video: một bên đổi độ sáng, bên kia đổi âm lượng.</string>
+    <string name="settings_phone_double_tap_seek">Khoảng tua khi chạm hai lần</string>
+    <string name="settings_phone_reverse_channel_swipe">Đảo chiều vuốt chuyển kênh</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Vuốt theo chiều ngược lại để sang kênh tiếp theo.</string>
+    <string name="settings_domain_app_phone">Ứng dụng</string>
+    <string name="settings_app_description_phone">Tùy chỉnh giao diện, màn hình chính và điều hướng.</string>
+    <string name="settings_no_providers_subtitle_phone">Thêm nhà cung cấp để mở khóa phát lại, dữ liệu hướng dẫn và các tính năng còn lại của ứng dụng.</string>
+    <string name="settings_build_desc_phone">StreamVault cho Android</string>
+    <string name="settings_backup_share_subtitle_phone">Gửi tệp sao lưu đến trình quản lý tệp hoặc ứng dụng khác.</string>
 </resources>

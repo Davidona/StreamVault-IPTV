@@ -367,4 +367,7 @@
     <string name="external_link_other_provider">Ky artikull i përket një ofruesi tjetër. Kaloni te ai ofrues për të vazhduar.</string>
     <string name="exit_press_back_again">Shtypni përsëri prapa për të dalë</string>
     <string name="nav_close_app">Mbyll aplikacionin</string>
+    <string name="nav_live_tv_short">Live TV</string>
+    <string name="nav_home_short">Kryefaqja</string>
+    <string name="nav_movies_short">Filmat</string>
 </resources>

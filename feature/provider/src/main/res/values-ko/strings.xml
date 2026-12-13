@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">백업 파일에 가져올 수 있는 데이터가 없습니다.</string>
     <string name="setup_backup_issue_checksum">백업 파일이 손상되었습니다(체크섬 불일치).</string>
     <string name="setup_backup_issue_failed">백업을 읽을 수 없습니다.</string>
+    <string name="setup_paste">붙여넣기</string>
 </resources>

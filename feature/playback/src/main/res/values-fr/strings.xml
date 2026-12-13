@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Ce portail nécessite un chemin de lecture différent de la commande par défaut.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Luminosité %1$d %%</string>
+    <string name="player_phone_volume_percent">Volume %1$d %%</string>
+    <string name="player_phone_unlock">Déverrouiller les commandes</string>
+    <string name="player_phone_next_channel">Chaîne suivante</string>
+    <string name="player_phone_previous_channel">Chaîne précédente</string>
+    <string name="player_phone_back">Retour</string>
+    <string name="player_phone_lock">Verrouiller les commandes</string>
+    <string name="player_phone_rotate">Faire pivoter l\'écran</string>
+    <string name="player_phone_fullscreen">Plein écran</string>
+    <string name="player_phone_channels">Chaînes</string>
 </resources>

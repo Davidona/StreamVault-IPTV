@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">เมนูนำทาง</string>
+    <string name="navigation_more">เพิ่มเติม</string>
     <string name="season_number_label">ซีซัน %1$d</string>
     <string name="episode_number_label">ตอนที่ %1$d</string>
     <string name="pin_entry_backspace">ลบหลักสุดท้าย</string>
+    <string name="search_input_clear">ล้างการค้นหา</string>
 </resources>

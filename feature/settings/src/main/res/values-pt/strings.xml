@@ -1199,4 +1199,16 @@
     <string name="settings_backup_issue_failed">Não foi possível ler o backup.</string>
     <string name="settings_show_close_button">Mostrar botão de fechar</string>
     <string name="settings_show_close_button_subtitle">Adiciona um botão no fim da barra superior e nas Configurações que fecha o aplicativo.</string>
+    <string name="settings_phone_rotate_on_start">Rodar para horizontal ao iniciar a reprodução</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Roda o ecrã para horizontal quando um vídeo abre. Pode voltar a rodá-lo a qualquer momento.</string>
+    <string name="settings_phone_level_gestures">Gestos de brilho e volume</string>
+    <string name="settings_phone_level_gestures_subtitle">Deslize para cima ou para baixo no vídeo: um lado altera o brilho, o outro o volume.</string>
+    <string name="settings_phone_double_tap_seek">Salto com duplo toque</string>
+    <string name="settings_phone_reverse_channel_swipe">Inverter o deslize de canais</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Deslize no sentido contrário para ir para o canal seguinte.</string>
+    <string name="settings_domain_app_phone">App</string>
+    <string name="settings_app_description_phone">Personalize a aparência, a tela inicial e a navegação.</string>
+    <string name="settings_no_providers_subtitle_phone">Adicione um provedor para desbloquear a reprodução, os dados do guia e o resto do aplicativo.</string>
+    <string name="settings_build_desc_phone">StreamVault para Android</string>
+    <string name="settings_backup_share_subtitle_phone">Envie um arquivo de backup para um gerenciador de arquivos ou outro app.</string>
 </resources>

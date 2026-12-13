@@ -1209,4 +1209,16 @@
     <string name="settings_backup_issue_failed">Nie można odczytać kopii zapasowej.</string>
     <string name="settings_show_close_button">Pokaż przycisk zamykania</string>
     <string name="settings_show_close_button_subtitle">Dodaje przycisk na końcu górnego paska i w ustawieniach, który zamyka aplikację.</string>
+    <string name="settings_phone_rotate_on_start">Obróć do poziomu po rozpoczęciu odtwarzania</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Obraca ekran do poziomu po otwarciu filmu. W każdej chwili możesz go obrócić z powrotem.</string>
+    <string name="settings_phone_level_gestures">Gesty jasności i głośności</string>
+    <string name="settings_phone_level_gestures_subtitle">Przesuń w górę lub w dół po filmie: jedna strona zmienia jasność, druga głośność.</string>
+    <string name="settings_phone_double_tap_seek">Przeskok po dwukrotnym dotknięciu</string>
+    <string name="settings_phone_reverse_channel_swipe">Odwróć przesuwanie kanałów</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Przesuń w przeciwną stronę, aby przejść do następnego kanału.</string>
+    <string name="settings_domain_app_phone">Aplikacja</string>
+    <string name="settings_app_description_phone">Dostosuj wygląd, ekran główny i nawigację.</string>
+    <string name="settings_no_providers_subtitle_phone">Dodaj dostawcę, aby odblokować odtwarzanie, dane programu i pozostałe funkcje aplikacji.</string>
+    <string name="settings_build_desc_phone">StreamVault dla Androida</string>
+    <string name="settings_backup_share_subtitle_phone">Wyślij plik kopii zapasowej do menedżera plików lub innej aplikacji.</string>
 </resources>

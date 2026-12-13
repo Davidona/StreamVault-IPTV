@@ -93,6 +93,7 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.core.ui.accessibility.rememberReducedMotionEnabled
+import com.streamvault.core.ui.layout.currentAppLayout
 
 @Composable
 fun FavoritesScreen(
@@ -389,7 +390,25 @@ fun FavoritesScreen(
             true,
             false
         ) {
-            when {
+            if (currentAppLayout().isPhone) {
+                FavoritesPhoneContent(
+                    uiState = uiState,
+                    filteredSections = filteredSections,
+                    visibleContinueWatching = visibleContinueWatching,
+                    visibleRecentLive = visibleRecentLive,
+                    visibleManagedGroups = visibleManagedGroups,
+                    hasVisibleContent = hasVisibleContent,
+                    viewModel = viewModel,
+                    onOpenFavorite = { item ->
+                        if (item.favorite.contentType == ContentType.SERIES) {
+                            onDestinationRequested(AppDestination.SeriesDetail(item.favorite.contentId))
+                        } else {
+                            onItemClick(item)
+                        }
+                    },
+                    onHistoryClick = onHistoryClick
+                )
+            } else when {
                 uiState.isLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
@@ -662,7 +681,7 @@ fun FavoritesScreen(
         }
     }
 
-    uiState.itemDialogItem?.let { item ->
+    uiState.itemDialogItem?.takeUnless { currentAppLayout().isPhone }?.let { item ->
         SavedItemOptionsDialog(
             item = item,
             moveTargets = uiState.itemMoveTargets,

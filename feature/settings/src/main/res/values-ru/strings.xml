@@ -1209,4 +1209,16 @@
     <string name="settings_backup_issue_failed">Не удалось прочитать резервную копию.</string>
     <string name="settings_show_close_button">Показывать кнопку закрытия</string>
     <string name="settings_show_close_button_subtitle">Добавляет кнопку в конце верхней панели и в настройках для закрытия приложения.</string>
+    <string name="settings_phone_rotate_on_start">Поворачивать в альбомный режим при начале воспроизведения</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Поворачивает экран в альбомный режим при открытии видео. Его можно повернуть обратно в любой момент.</string>
+    <string name="settings_phone_level_gestures">Жесты яркости и громкости</string>
+    <string name="settings_phone_level_gestures_subtitle">Проведите вверх или вниз по видео: одна сторона меняет яркость, другая — громкость.</string>
+    <string name="settings_phone_double_tap_seek">Шаг перемотки двойным касанием</string>
+    <string name="settings_phone_reverse_channel_swipe">Обратный свайп каналов</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Проведите в обратную сторону, чтобы перейти к следующему каналу.</string>
+    <string name="settings_domain_app_phone">Приложение</string>
+    <string name="settings_app_description_phone">Настройте внешний вид, главный экран и навигацию.</string>
+    <string name="settings_no_providers_subtitle_phone">Добавьте провайдера, чтобы открыть воспроизведение, данные телегида и остальные возможности приложения.</string>
+    <string name="settings_build_desc_phone">StreamVault для Android</string>
+    <string name="settings_backup_share_subtitle_phone">Отправить файл резервной копии в файловый менеджер или другое приложение.</string>
 </resources>

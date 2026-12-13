@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">बैकअप फ़ाइल में आयात करने योग्य कोई डेटा नहीं है।</string>
     <string name="setup_backup_issue_checksum">बैकअप फ़ाइल दूषित है (चेकसम मेल नहीं खाता)।</string>
     <string name="setup_backup_issue_failed">बैकअप पढ़ा नहीं जा सका।</string>
+    <string name="setup_paste">चिपकाएँ</string>
 </resources>

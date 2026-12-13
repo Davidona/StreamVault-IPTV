@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Запази</string>
     <string name="stremio_parental_pin_not_set">Няма зададен родителски ПИН. Създайте го в Настройки &gt; Поверителност, за да отворите защитеното съдържание.</string>
     <string name="stremio_parental_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
+    <string name="stremio_more_actions">Още действия</string>
+    <string name="stremio_open_link">Отваряне в браузър</string>
 </resources>

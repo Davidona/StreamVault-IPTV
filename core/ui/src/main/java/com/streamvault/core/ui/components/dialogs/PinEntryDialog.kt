@@ -60,8 +60,15 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.theme.ErrorColor
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.Dp
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 private const val PIN_LENGTH = 4
+private val PhonePortraitKeyHeight = 56.dp
+private val PhoneLandscapeKeyHeight = 48.dp
+private const val PhoneLandscapeWidthFraction = 0.7f
 private const val BACKSPACE_KEY = "\u232B"
 
 /** Maps the remote's / keyboard's digit keys (including numpad) to a digit string, or null. */
@@ -81,9 +88,17 @@ fun PinEntryDialog(
     error: String? = null
 ) {
     var pin by remember { mutableStateOf("") }
-    var canInteract by remember { mutableStateOf(false) }
-    val firstKeyFocusRequester = remember { FocusRequester() }
     val isTelevisionDevice = rememberIsTelevisionDevice()
+    // The delay keeps a held OK key from typing into the dialog it opened. A finger has left the screen by then.
+    var canInteract by remember { mutableStateOf(!isTelevisionDevice) }
+    val firstKeyFocusRequester = remember { FocusRequester() }
+    val appLayout = currentAppLayout()
+    // Keys are finger-sized on a phone; the shorter landscape key lets the keypad fit a 360dp-tall screen.
+    val keyMinHeight = when (appLayout) {
+        AppLayout.PhonePortrait -> PhonePortraitKeyHeight
+        AppLayout.PhoneLandscape -> PhoneLandscapeKeyHeight
+        else -> Dp.Unspecified
+    }
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
 
     LaunchedEffect(Unit) {
@@ -142,10 +157,7 @@ fun PinEntryDialog(
                     .padding(spacing.lg),
                 contentAlignment = Alignment.Center
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(spacing.md)
-                ) {
+                val prompt: @Composable () -> Unit = {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
@@ -176,6 +188,8 @@ fun PinEntryDialog(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                }
+                val keypad: @Composable () -> Unit = {
                     // Numeric keypads keep 1-2-3 left to right in RTL locales, like a phone or ATM keypad.
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
@@ -191,6 +205,10 @@ fun PinEntryDialog(
                                                 Button(
                                                     onClick = { handleKeyPress(key) },
                                                     modifier = Modifier.fillMaxWidth()
+                                                        .then(
+                                                            if (keyMinHeight != Dp.Unspecified) Modifier.heightIn(min = keyMinHeight)
+                                                            else Modifier
+                                                        )
                                                         .then(if (isFirst) Modifier.focusRequester(firstKeyFocusRequester) else Modifier)
                                                         .then(
                                                             if (isBackspace) Modifier.semantics { contentDescription = backspaceDescription }
@@ -221,6 +239,8 @@ fun PinEntryDialog(
                             }
                         }
                     }
+                }
+                val cancel: @Composable () -> Unit = {
                     val dismissHandler = { if (canInteract) onDismissRequest() }
                     // Tertiary: text only, no stroke at rest; focus adds the ring and a filled container.
                     Button(
@@ -236,6 +256,32 @@ fun PinEntryDialog(
                         scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
                     ) { Text(text = cancelLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
+                if (appLayout == AppLayout.PhoneLandscape) {
+                    // A landscape phone is too short for the stacked layout: the keypad sits beside the prompt.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.md)
+                        ) {
+                            prompt()
+                            cancel()
+                        }
+                        Box(modifier = Modifier.weight(1f)) { keypad() }
+                    }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing.md)
+                    ) {
+                        prompt()
+                        keypad()
+                        cancel()
+                    }
+                }
             }
         }
         if (isTelevisionDevice) {
@@ -243,6 +289,7 @@ fun PinEntryDialog(
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val dialogModifier = when {
+                    appLayout == AppLayout.PhoneLandscape -> Modifier.fillMaxWidth(PhoneLandscapeWidthFraction)
                     maxWidth < 700.dp -> Modifier.fillMaxWidth(0.9f)
                     maxWidth < 1280.dp -> Modifier.fillMaxWidth(0.54f)
                     else -> Modifier.width(360.dp)

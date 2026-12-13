@@ -160,4 +160,6 @@
     <string name="stremio_service_save">บันทึก</string>
     <string name="stremio_parental_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
     <string name="stremio_parental_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
+    <string name="stremio_more_actions">การดำเนินการเพิ่มเติม</string>
+    <string name="stremio_open_link">เปิดในเบราว์เซอร์</string>
 </resources>

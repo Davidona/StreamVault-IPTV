@@ -20,6 +20,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.streamvault.feature.playback.cast.CastConnectionState
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.PlayerPhoneLiveSideSheets
+import com.streamvault.feature.playback.player.phone.PlayerPhoneZapBanner
 import com.streamvault.feature.playback.player.overlay.ChannelInfoOverlay
 import com.streamvault.feature.playback.player.overlay.ChannelListOverlay
 import com.streamvault.feature.playback.player.overlay.CategoryListOverlay
@@ -96,6 +99,29 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     val upcomingPrograms by viewModel.upcomingPrograms.collectAsStateWithLifecycle()
 
     BrowseVisualStyle {
+        // The phone layouts replace the side overlays with touch sheets and the channel panel with a small
+        // banner (the phone controls carry the panel's actions). Everything else keeps the overlays below.
+        if (LocalPlayerPhoneState.current != null) {
+            PlayerPhoneLiveSideSheets(
+                viewModel = viewModel,
+                showChannelListOverlay = showChannelListOverlay,
+                showCategoryListOverlay = showCategoryListOverlay,
+                showEpgOverlay = showEpgOverlay,
+                currentChannel = currentChannel,
+                internalChannelId = internalChannelId,
+                displayChannelNumber = displayChannelNumber,
+                onOpenArchive = {
+                    onOpenModal(PlayerModal.ProgramHistory)
+                    viewModel.closeOverlays()
+                }
+            )
+            PlayerPhoneZapBanner(
+                visible = showChannelInfoOverlay,
+                currentChannel = currentChannel,
+                displayChannelNumber = displayChannelNumber,
+                currentProgram = currentProgram
+            )
+        } else {
         AnimatedVisibility(
             visible = showChannelListOverlay,
             enter = slideInHorizontally(initialOffsetX = { if (isRtl) it else -it }),
@@ -269,6 +295,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 showBackButton = showBackButton,
                 onBackToMenu = onBackToMenu
             )
+        }
         }
     }
 }

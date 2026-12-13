@@ -181,10 +181,18 @@ fun PlayerViewModel.playNext() = stepLiveChannel(1)
 
 fun PlayerViewModel.playPrevious() = stepLiveChannel(-1)
 
-private fun PlayerViewModel.stepLiveChannel(direction: Int) {
+/**
+ * Next and previous in list order, whatever the reverse preference says. On a phone that preference only turns
+ * the swipe around, so a button labelled "Next channel" still goes to the next channel.
+ */
+internal fun PlayerViewModel.playNextInListOrder() = stepLiveChannel(1, honorReverse = false)
+
+internal fun PlayerViewModel.playPreviousInListOrder() = stepLiveChannel(-1, honorReverse = false)
+
+private fun PlayerViewModel.stepLiveChannel(direction: Int, honorReverse: Boolean = true) {
     clearNumericChannelInput()
     if (channelList.isEmpty()) return
-    val step = if (invertLiveZapDirection) -direction else direction
+    val step = if (honorReverse && invertLiveZapDirection) -direction else direction
     // While a recording-conflict check is pending the playing channel has not changed yet, so step
     // from the pending target; otherwise every press would recompute the same next channel.
     val pendingId = zapPendingTargetChannelId

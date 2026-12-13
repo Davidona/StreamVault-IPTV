@@ -1201,4 +1201,16 @@
     <string name="settings_backup_issue_failed">پشتیبان خوانده نشد.</string>
     <string name="settings_show_close_button">نمایش دکمه بستن</string>
     <string name="settings_show_close_button_subtitle">دکمه‌ای در انتهای نوار بالایی و در تنظیمات اضافه می‌کند که برنامه را می‌بندد.</string>
+    <string name="settings_phone_rotate_on_start">چرخش به حالت افقی هنگام شروع پخش</string>
+    <string name="settings_phone_rotate_on_start_subtitle">هنگام بازشدن ویدیو صفحه را افقی می‌کند. هر زمان بخواهید می‌توانید آن را برگردانید.</string>
+    <string name="settings_phone_level_gestures">ژست‌های روشنایی و صدا</string>
+    <string name="settings_phone_level_gestures_subtitle">روی ویدیو به بالا یا پایین بکشید: یک سمت روشنایی و سمت دیگر صدا را تغییر می‌دهد.</string>
+    <string name="settings_phone_double_tap_seek">مقدار جابه‌جایی با دو ضربه</string>
+    <string name="settings_phone_reverse_channel_swipe">وارونه‌کردن کشیدن برای تغییر کانال</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">برای رفتن به کانال بعدی در جهت مخالف بکشید.</string>
+    <string name="settings_domain_app_phone">برنامه</string>
+    <string name="settings_app_description_phone">ظاهر، صفحه اصلی و پیمایش را شخصی‌سازی کنید.</string>
+    <string name="settings_no_providers_subtitle_phone">برای فعال کردن پخش، داده‌های راهنما و بقیه بخش‌های برنامه، یک ارائه‌دهنده اضافه کنید.</string>
+    <string name="settings_build_desc_phone">StreamVault برای Android</string>
+    <string name="settings_backup_share_subtitle_phone">ارسال فایل پشتیبان به مدیر فایل یا برنامه دیگر.</string>
 </resources>

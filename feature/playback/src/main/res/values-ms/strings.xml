@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Portal ini memerlukan laluan main balik yang berbeza daripada arahan lalai.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Kecerahan %1$d%%</string>
+    <string name="player_phone_volume_percent">Kelantangan %1$d%%</string>
+    <string name="player_phone_unlock">Buka kunci kawalan</string>
+    <string name="player_phone_next_channel">Saluran seterusnya</string>
+    <string name="player_phone_previous_channel">Saluran sebelumnya</string>
+    <string name="player_phone_back">Kembali</string>
+    <string name="player_phone_lock">Kunci kawalan</string>
+    <string name="player_phone_rotate">Putar skrin</string>
+    <string name="player_phone_fullscreen">Skrin penuh</string>
+    <string name="player_phone_channels">Saluran</string>
 </resources>

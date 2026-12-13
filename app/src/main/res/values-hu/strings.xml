@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Ez az elem egy másik szolgáltatóhoz tartozik. A folytatáshoz váltson arra a szolgáltatóra.</string>
     <string name="exit_press_back_again">A kilépéshez nyomja meg még egyszer a Vissza gombot</string>
     <string name="nav_close_app">Alkalmazás bezárása</string>
+    <string name="nav_live_tv_short">Élő TV</string>
+    <string name="nav_home_short">Otthon</string>
+    <string name="nav_movies_short">Filmek</string>
 </resources>

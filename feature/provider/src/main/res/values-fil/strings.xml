@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Walang anumang maaaring i-import na data ang backup file.</string>
     <string name="setup_backup_issue_checksum">Sira ang backup file (hindi tugma ang checksum).</string>
     <string name="setup_backup_issue_failed">Hindi mabasa ang backup.</string>
+    <string name="setup_paste">I-paste</string>
 </resources>

@@ -15,6 +15,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import java.net.URLEncoder
@@ -38,6 +43,38 @@ internal fun JellyfinProviderForm(
     onQuickConnectRequest: () -> Unit,
     isEditing: Boolean
 ) {
+    // Phone only: keyboards that match the field (Next between fields, Done on the last), and autofill kinds.
+    val isPhoneLayout = currentAppLayout().isPhone
+    val phoneUrlKeyboard = if (isPhoneLayout) {
+        KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Uri,
+            imeAction = ImeAction.Next
+        )
+    } else {
+        KeyboardOptions.Default
+    }
+    val phoneUsernameKeyboard = if (isPhoneLayout) {
+        KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Next
+        )
+    } else {
+        KeyboardOptions.Default
+    }
+    val phonePasswordKeyboard = if (isPhoneLayout) {
+        KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done
+        )
+    } else {
+        KeyboardOptions.Default
+    }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             text = stringResource(R.string.setup_tab_jellyfin),
@@ -49,7 +86,9 @@ internal fun JellyfinProviderForm(
         ProviderTextField(
             value = serverUrl,
             onValueChange = onServerUrlChange,
-            placeholder = stringResource(R.string.setup_server_url)
+            placeholder = stringResource(R.string.setup_server_url),
+            keyboardOptions = phoneUrlKeyboard,
+            isUrlField = true
         )
 
         // Quick Connect button + QR code display. Full width: Compose's Down search weighs the distance between
@@ -106,13 +145,17 @@ internal fun JellyfinProviderForm(
         ProviderTextField(
             value = username,
             onValueChange = onUsernameChange,
-            placeholder = stringResource(R.string.setup_username)
+            placeholder = stringResource(R.string.setup_username),
+            keyboardOptions = phoneUsernameKeyboard,
+            autofill = ProviderFieldAutofill.Username
         )
         ProviderTextField(
             value = password,
             onValueChange = onPasswordChange,
             placeholder = stringResource(R.string.setup_password),
-            isPassword = true
+            isPassword = true,
+            keyboardOptions = phonePasswordKeyboard,
+            autofill = ProviderFieldAutofill.Password
         )
     }
 }

@@ -565,4 +565,10 @@
   <string name="search_hint">Zoeken...</string>
   <string name="search_ready_title">Zoek in de bibliotheek</string>
   <string name="search_results_title">%1$d resultaten</string>
+  <string name="detail_plot_show_more">Meer weergeven</string>
+  <string name="detail_plot_show_less">Minder weergeven</string>
+  <string name="series_episode_more_cd">Meer acties: %1$s</string>
+  <string name="vod_phone_item_menu">Meer opties: %1$s</string>
+  <string name="vod_phone_category_menu">Opties: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Gebruik de pijlen om titels naar voren of naar achteren te verplaatsen en sla daarna de volgorde van deze groep op.</string>
 </resources>

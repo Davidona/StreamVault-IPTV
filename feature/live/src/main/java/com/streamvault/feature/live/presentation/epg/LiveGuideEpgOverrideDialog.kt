@@ -47,6 +47,8 @@ import com.streamvault.domain.model.ChannelEpgMapping
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.model.EpgSourceType
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuideOverrideSheetPhone
 
 data class LiveGuideEpgOverrideLabels(
     val title: String,
@@ -113,6 +115,23 @@ fun LiveGuideEpgOverrideDialog(
     onCandidateSelected: (EpgOverrideCandidate) -> Unit,
     onClearOverride: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        LiveGuideOverrideSheetPhone(
+            channel = channel,
+            currentMapping = currentMapping,
+            searchQuery = searchQuery,
+            candidates = candidates,
+            isLoading = isLoading,
+            isSaving = isSaving,
+            error = error,
+            labels = labels,
+            onDismiss = onDismiss,
+            onQueryChange = onQueryChange,
+            onCandidateSelected = onCandidateSelected,
+            onClearOverride = onClearOverride
+        )
+        return
+    }
     val currentCandidate = remember(currentMapping, candidates) {
         candidates.firstOrNull {
             it.epgSourceId == currentMapping?.epgSourceId &&

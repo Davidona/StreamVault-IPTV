@@ -160,4 +160,6 @@
     <string name="stremio_service_save">I-save</string>
     <string name="stremio_parental_pin_not_set">Walang nakatakdang parental PIN. Gumawa nito sa Mga Setting &gt; Privacy para mabuksan ang protektadong content.</string>
     <string name="stremio_parental_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
+    <string name="stremio_more_actions">Higit pang aksyon</string>
+    <string name="stremio_open_link">Buksan sa browser</string>
 </resources>

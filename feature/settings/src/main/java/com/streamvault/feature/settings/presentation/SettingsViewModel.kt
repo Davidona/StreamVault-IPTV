@@ -1093,6 +1093,24 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setPhoneRotateOnPlaybackStart(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPhoneRotateOnPlaybackStart(enabled)
+        }
+    }
+
+    fun setPhonePlayerLevelGestures(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPhonePlayerLevelGestures(enabled)
+        }
+    }
+
+    fun setPhoneDoubleTapSeekSeconds(seconds: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setPhoneDoubleTapSeekSeconds(seconds)
+        }
+    }
+
     fun setRecordingWifiOnly(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setRecordingWifiOnly(enabled)

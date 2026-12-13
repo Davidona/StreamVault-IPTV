@@ -25,6 +25,7 @@ import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
@@ -260,7 +261,8 @@ private fun BackupDialogManagementRow(
         ) {
             Text(
                 text = stringResource(R.string.settings_delete),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
+                // A phone needs a 48dp target: 16dp above and below the 16dp line.
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = if (currentAppLayout().isPhone) 16.dp else 11.dp),
                 style = MaterialTheme.typography.labelLarge,
                 color = OnSurface,
             )

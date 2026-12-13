@@ -577,4 +577,10 @@
   <string name="search_hint">Hledat...</string>
   <string name="search_ready_title">Prohledejte knihovnu</string>
   <string name="search_results_title">%1$d výsledků</string>
+  <string name="detail_plot_show_more">Zobrazit více</string>
+  <string name="detail_plot_show_less">Zobrazit méně</string>
+  <string name="series_episode_more_cd">Další akce: %1$s</string>
+  <string name="vod_phone_item_menu">Další možnosti: %1$s</string>
+  <string name="vod_phone_category_menu">Možnosti: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Pomocí šipek přesuňte tituly dopředu nebo dozadu a pak uložte pořadí této skupiny.</string>
 </resources>

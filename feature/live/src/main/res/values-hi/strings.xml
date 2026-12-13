@@ -434,4 +434,13 @@
         <item quantity="one">%d चैनल</item>
         <item quantity="other">%d चैनल</item>
     </plurals>
+    <string name="live_phone_all_categories">सभी श्रेणियाँ</string>
+    <string name="live_phone_pinned">पिन किया गया</string>
+    <string name="live_phone_sources_title">स्रोत</string>
+    <string name="live_phone_multi_view">मल्टीव्यू</string>
+    <string name="live_phone_move_up">%1$s को ऊपर ले जाएं</string>
+    <string name="live_phone_move_down">%1$s को नीचे ले जाएं</string>
+    <string name="live_phone_item_options">%1$s के विकल्प</string>
+    <string name="epg_phone_schedule_for_channel">%1$s का कार्यक्रम</string>
+    <string name="live_order_editor_hint_phone">किसी पंक्ति पर टैप करें, फिर उसे खिसकाने के लिए तीरों का उपयोग करें। पूरा होने पर क्रम सहेजें।</string>
 </resources>

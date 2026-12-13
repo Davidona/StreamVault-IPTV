@@ -1201,4 +1201,16 @@
     <string name="settings_backup_issue_failed">बैकअप पढ़ा नहीं जा सका।</string>
     <string name="settings_show_close_button">बंद करें बटन दिखाएँ</string>
     <string name="settings_show_close_button_subtitle">ऊपरी बार के अंत में और सेटिंग में एक बटन जोड़ता है जो ऐप को बंद करता है।</string>
+    <string name="settings_phone_rotate_on_start">प्लेबैक शुरू होने पर लैंडस्केप में घुमाएं</string>
+    <string name="settings_phone_rotate_on_start_subtitle">वीडियो खुलने पर स्क्रीन को लैंडस्केप में घुमाता है। आप इसे कभी भी वापस घुमा सकते हैं।</string>
+    <string name="settings_phone_level_gestures">चमक और वॉल्यूम के जेस्चर</string>
+    <string name="settings_phone_level_gestures_subtitle">वीडियो पर ऊपर या नीचे स्वाइप करें: एक तरफ़ चमक बदलती है, दूसरी तरफ़ वॉल्यूम।</string>
+    <string name="settings_phone_double_tap_seek">डबल-टैप से आगे-पीछे करने की अवधि</string>
+    <string name="settings_phone_reverse_channel_swipe">चैनल स्वाइप की दिशा उलटें</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">अगले चैनल पर जाने के लिए उलटी दिशा में स्वाइप करें।</string>
+    <string name="settings_domain_app_phone">ऐप</string>
+    <string name="settings_app_description_phone">रूप, होम स्क्रीन और नेविगेशन को अपने अनुसार बनाएं।</string>
+    <string name="settings_no_providers_subtitle_phone">प्लेबैक, गाइड डेटा और ऐप के बाकी हिस्से अनलॉक करने के लिए प्रोवाइडर जोड़ें।</string>
+    <string name="settings_build_desc_phone">Android के लिए StreamVault</string>
+    <string name="settings_backup_share_subtitle_phone">बैकअप फ़ाइल किसी फ़ाइल मैनेजर या अन्य ऐप को भेजें।</string>
 </resources>

@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Цей елемент належить іншому постачальнику. Перемкніться на нього, щоб продовжити.</string>
     <string name="exit_press_back_again">Натисніть «Назад» ще раз, щоб вийти</string>
     <string name="nav_close_app">Закрити додаток</string>
+    <string name="nav_live_tv_short">Ефір</string>
+    <string name="nav_home_short">Головна</string>
+    <string name="nav_movies_short">Фільми</string>
 </resources>

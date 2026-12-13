@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">Thao tác plugin vẫn đang chạy</string>
     <string name="downloads_section_movies">Phim</string>
     <string name="downloads_section_other_episodes">Các tập khác</string>
+  <string name="welcome_phone_title">IPTV cao cấp, dù bạn ở đâu</string>
+  <string name="welcome_phone_subtitle">Xem kênh trực tiếp, phim và series từ nhà cung cấp của bạn. Thêm nhà cung cấp để bắt đầu.</string>
 </resources>

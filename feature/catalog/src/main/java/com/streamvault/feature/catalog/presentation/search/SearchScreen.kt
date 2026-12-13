@@ -11,11 +11,13 @@ import androidx.compose.runtime.remember
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
+import com.streamvault.core.ui.interaction.TvMaterialButton
 import com.streamvault.feature.catalog.presentation.components.DetailCloseButton
 
 import androidx.compose.foundation.layout.FlowRow
 
 import com.streamvault.core.ui.layout.isPortraitLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import android.widget.Toast
 import com.streamvault.core.ui.design.BrowseShapes
@@ -935,6 +937,46 @@ fun SearchScreen(
         true,
         false
     ) {
+        if (currentAppLayout().isPhone) {
+            SearchScreenPhone(
+                viewModel = viewModel,
+                initialQuery = initialQuery,
+                query = query,
+                selectedTab = selectedTab,
+                recentQueries = recentQueries,
+                uiState = uiState,
+                nowMs = nowMs,
+                isLocked = { categoryId, isAdult, isUserProtected -> isLocked(categoryId, isAdult, isUserProtected) },
+                onChannelActivate = { channel, locked ->
+                    if (locked) {
+                        pendingChannel = channel
+                        showPinDialog = true
+                    } else {
+                        onChannelClick(channel)
+                    }
+                },
+                onMovieActivate = { movie, locked ->
+                    if (locked) {
+                        pendingMovie = movie
+                        showPinDialog = true
+                    } else {
+                        onMovieClick(movie)
+                    }
+                },
+                onSeriesActivate = { seriesItem, locked ->
+                    if (locked) {
+                        pendingSeries = seriesItem
+                        showPinDialog = true
+                    } else {
+                        onSeriesClick(seriesItem)
+                    }
+                },
+                onChannelActions = { channel -> showChannelActions(channel) },
+                onMovieActions = { movie -> showMovieActions(movie) },
+                onSeriesActions = { seriesItem -> showSeriesActions(seriesItem) },
+                modifier = Modifier.weight(1f)
+            )
+        } else
         Column(modifier = Modifier.fillMaxSize()) {
             SearchPanes(
                 modifier = Modifier.weight(1f),
@@ -1866,7 +1908,7 @@ private fun SearchCatalogNotice(
         )
         if (completeness == CatalogCompleteness.PARTIAL || completeness == CatalogCompleteness.TRUNCATED) {
             // Secondary (rule 13): the results below are the screen's focus, so this stays below them in weight.
-            Button(
+            TvMaterialButton(
                 onClick = onBuildCompleteIndex,
                 colors = secondaryButtonColors(),
                 shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
@@ -1910,6 +1952,18 @@ private fun SearchItemActionsDialog(
     onHide: (() -> Unit)?,
     onToggleLock: (() -> Unit)?
 ) {
+    if (currentAppLayout().isPhone) {
+        SearchItemActionsSheetPhone(
+            title = title,
+            isFavorite = isFavorite,
+            isProtected = isProtected,
+            onDismiss = onDismiss,
+            onToggleFavorite = onToggleFavorite,
+            onHide = onHide,
+            onToggleLock = onToggleLock
+        )
+        return
+    }
     // Ghost-click debounce: ignore select key-up inherited from the long-press gesture
     var canInteract by remember { mutableStateOf(false) }
     val firstFocusRequester = remember { FocusRequester() }

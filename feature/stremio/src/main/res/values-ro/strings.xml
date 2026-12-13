@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Salvează</string>
     <string name="stremio_parental_pin_not_set">Nu este setat niciun PIN parental. Creează unul în Setări &gt; Confidențialitate pentru a deschide conținutul protejat.</string>
     <string name="stremio_parental_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
+    <string name="stremio_more_actions">Mai multe acțiuni</string>
+    <string name="stremio_open_link">Deschide în browser</string>
 </resources>

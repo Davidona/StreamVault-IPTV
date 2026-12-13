@@ -1203,4 +1203,16 @@
     <string name="settings_backup_issue_failed">Säkerhetskopian kunde inte läsas.</string>
     <string name="settings_show_close_button">Visa stängningsknapp</string>
     <string name="settings_show_close_button_subtitle">Lägger till en knapp längst till höger i toppfältet och i inställningarna som stänger appen.</string>
+    <string name="settings_phone_rotate_on_start">Rotera till liggande när uppspelningen startar</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Vrider skärmen till liggande när en video öppnas. Du kan vrida tillbaka den när som helst.</string>
+    <string name="settings_phone_level_gestures">Gester för ljusstyrka och volym</string>
+    <string name="settings_phone_level_gestures_subtitle">Svep uppåt eller nedåt på videon: ena sidan ändrar ljusstyrka, den andra volym.</string>
+    <string name="settings_phone_double_tap_seek">Hopp vid dubbeltryck</string>
+    <string name="settings_phone_reverse_channel_swipe">Vänd kanalsvep</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Svep åt andra hållet för att gå till nästa kanal.</string>
+    <string name="settings_domain_app_phone">App</string>
+    <string name="settings_app_description_phone">Anpassa utseendet, startskärmen och navigeringen.</string>
+    <string name="settings_no_providers_subtitle_phone">Lägg till en leverantör för att låsa upp uppspelning, guide-data och resten av appen.</string>
+    <string name="settings_build_desc_phone">StreamVault för Android</string>
+    <string name="settings_backup_share_subtitle_phone">Skicka en säkerhetskopieringsfil till en filhanterare eller annan app.</string>
 </resources>

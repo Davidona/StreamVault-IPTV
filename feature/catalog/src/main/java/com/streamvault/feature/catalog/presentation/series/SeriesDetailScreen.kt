@@ -78,6 +78,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
@@ -145,6 +146,22 @@ fun SeriesDetailScreen(
                 ).show()
             }
         }
+    }
+
+    if (currentAppLayout().isPhone && series == null) {
+        SeriesDetailPhoneStatus(
+            isLoading = uiState.isLoading,
+            errorMessage = when {
+                uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
+                else -> uiState.error
+                    ?: uiState.errorResId?.let { stringResource(it) }
+                    ?: stringResource(R.string.series_not_found)
+            },
+            variants = uiState.availableVariants,
+            onSelectVariant = viewModel::selectSeriesVariant,
+            onBack = onBack
+        )
+        return
     }
 
     // Switching versions reloads the details; keeping the old page on screen keeps focus on the chip instead of
@@ -288,6 +305,40 @@ private fun SeriesDetailContent(
     onCastEpisode: (Episode) -> Unit,
     onBack: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        SeriesDetailPhone(
+            series = series,
+            selectedSeason = selectedSeason,
+            resumeEpisode = resumeEpisode,
+            unwatchedEpisodeCount = unwatchedEpisodeCount,
+            isCasting = isCasting,
+            externalRatings = externalRatings,
+            isLoadingExternalRatings = isLoadingExternalRatings,
+            traktWatchlistConnected = traktWatchlistConnected,
+            traktWatchlistLoaded = traktWatchlistLoaded,
+            traktWatchlisted = traktWatchlisted,
+            traktWatchlistBusy = traktWatchlistBusy,
+            traktUserRating = traktUserRating,
+            traktRatingBusy = traktRatingBusy,
+            traktTmdbId = traktTmdbId,
+            traktLookupPending = traktLookupPending,
+            onToggleTraktWatchlist = onToggleTraktWatchlist,
+            onRateOnTrakt = onRateOnTrakt,
+            onToggleFavorite = onToggleFavorite,
+            onSelectVariant = onSelectVariant,
+            onSeasonSelected = onSeasonSelected,
+            episodeVersions = episodeVersions,
+            onSelectEpisodeVersion = onSelectEpisodeVersion,
+            onEpisodeClick = onEpisodeClick,
+            onResumeClick = onResumeClick,
+            onCopyEpisodeUrl = onCopyEpisodeUrl,
+            onDownloadEpisode = onDownloadEpisode,
+            onCastResumeEpisode = onCastResumeEpisode,
+            onCastEpisode = onCastEpisode,
+            onBack = onBack
+        )
+        return
+    }
     val isTelevisionDevice = rememberIsTelevisionDevice()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -815,7 +866,7 @@ private fun SeasonEpisodeRow(
     }
 }
 
-private fun Series.traktShowListItem(): TraktCustomListItem? {
+internal fun Series.traktShowListItem(): TraktCustomListItem? {
     val showTmdbId = tmdbId?.takeIf { it > 0L } ?: return null
     return TraktCustomListItem(
         identity = TraktCustomListItemIdentity(TraktCustomListItemType.SHOW, showTmdbId),
@@ -825,7 +876,7 @@ private fun Series.traktShowListItem(): TraktCustomListItem? {
 }
 
 @Composable
-private fun Series.traktNestedListItems(): List<TraktCustomListItem> {
+internal fun Series.traktNestedListItems(): List<TraktCustomListItem> {
     val showTmdbId = tmdbId?.takeIf { it > 0L } ?: return emptyList()
     val items = mutableListOf<TraktCustomListItem>()
     seasons.forEach { season ->
@@ -866,7 +917,7 @@ private fun Series.sourceFor(episode: Episode): Series {
 }
 
 @Composable
-private fun EpisodeVersionSelector(
+internal fun EpisodeVersionSelector(
     selected: Episode,
     versions: List<Episode>,
     seriesVersions: List<VodSeriesVariant>,
@@ -901,7 +952,7 @@ private fun EpisodeVersionSelector(
 }
 
 @Composable
-private fun SeriesVersionSelector(
+internal fun SeriesVersionSelector(
     variants: List<VodSeriesVariant>,
     selectedVariantId: Long,
     onSelectVariant: (Long) -> Unit,
@@ -1008,7 +1059,7 @@ private fun SeriesDetailActions(
     }
 }
 
-private fun copyStreamUrlToClipboard(context: android.content.Context, url: String?) {
+internal fun copyStreamUrlToClipboard(context: android.content.Context, url: String?) {
     if (url.isNullOrBlank()) {
         Toast.makeText(context, context.getString(R.string.stream_url_copy_failed), Toast.LENGTH_SHORT).show()
         return

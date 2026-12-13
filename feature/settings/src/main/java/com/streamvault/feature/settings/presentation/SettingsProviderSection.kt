@@ -15,6 +15,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.layout.isWidePhoneLayout
 import com.streamvault.core.ui.design.enterOnActiveItem
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,7 +91,10 @@ public fun LazyListScope.providerSection(
         item {
             TvEmptyState(
                 title = stringResource(R.string.settings_no_providers),
-                subtitle = stringResource(R.string.settings_no_providers_subtitle),
+                subtitle = stringResource(
+                    if (currentAppLayout().isPhone) R.string.settings_no_providers_subtitle_phone
+                    else R.string.settings_no_providers_subtitle
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp, bottom = 8.dp)
@@ -96,6 +102,9 @@ public fun LazyListScope.providerSection(
         }
     } else {
         item {
+            val phone = currentAppLayout().isPhone
+            val widePhone = isWidePhoneLayout()
+            val phoneGutter = LocalAppSpacing.current.screenGutter
             val providerIds = uiState.providers.map { it.id }
             LaunchedEffect(uiState.providers) {
                 while (true) {
@@ -144,8 +153,13 @@ public fun LazyListScope.providerSection(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 14.dp),
                     // The content pane pads its start and end (TV layout); the tabs slide off the pane edge past it.
-                    edgeGutterStart = SettingsDesignTokens.space24,
-                    edgeGutterEnd = SettingsDesignTokens.tvHorizontalInset
+                    // On a phone the pane pads by the screen gutter beside the category list, or by compactInset alone.
+                    edgeGutterStart = if (phone) {
+                        if (widePhone) phoneGutter else SettingsDesignTokens.compactInset
+                    } else SettingsDesignTokens.space24,
+                    edgeGutterEnd = if (phone) {
+                        if (widePhone) 0.dp else SettingsDesignTokens.compactInset
+                    } else SettingsDesignTokens.tvHorizontalInset
                 ) {
                     items(uiState.providers, key = { it.id }) { provider ->
                         ProviderSelectorTab(

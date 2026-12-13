@@ -1203,4 +1203,16 @@
     <string name="settings_backup_issue_failed">Impossible de lire la sauvegarde.</string>
     <string name="settings_show_close_button">Afficher le bouton de fermeture</string>
     <string name="settings_show_close_button_subtitle">Ajoute un bouton à la fin de la barre supérieure et dans les réglages pour fermer l’application.</string>
+    <string name="settings_phone_rotate_on_start">Passer en paysage au démarrage de la lecture</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Fait pivoter l\'écran en paysage à l\'ouverture d\'une vidéo. Vous pouvez le remettre à tout moment.</string>
+    <string name="settings_phone_level_gestures">Gestes de luminosité et de volume</string>
+    <string name="settings_phone_level_gestures_subtitle">Balayez vers le haut ou le bas sur la vidéo : un côté règle la luminosité, l\'autre le volume.</string>
+    <string name="settings_phone_double_tap_seek">Saut par double appui</string>
+    <string name="settings_phone_reverse_channel_swipe">Inverser le balayage des chaînes</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Balayez dans l\'autre sens pour passer à la chaîne suivante.</string>
+    <string name="settings_domain_app_phone">Application</string>
+    <string name="settings_app_description_phone">Personnalisez l\'apparence, l\'écran d\'accueil et la navigation.</string>
+    <string name="settings_no_providers_subtitle_phone">Ajoutez un fournisseur pour débloquer la lecture, les données du guide et le reste de l’application.</string>
+    <string name="settings_build_desc_phone">StreamVault pour Android</string>
+    <string name="settings_backup_share_subtitle_phone">Envoyer un fichier de sauvegarde à un gestionnaire de fichiers ou une autre application.</string>
 </resources>

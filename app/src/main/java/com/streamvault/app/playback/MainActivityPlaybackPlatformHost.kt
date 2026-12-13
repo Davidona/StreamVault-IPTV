@@ -10,6 +10,7 @@ import com.streamvault.app.MainActivity
 import com.streamvault.app.player.external.ExternalPlayerLaunchResult
 import com.streamvault.app.player.external.ExternalPlayerLauncher
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
+import com.streamvault.feature.playback.api.PlaybackPictureInPictureAction
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +39,10 @@ class MainActivityPlaybackPlatformHost internal constructor(
         operations.clearPictureInPictureState()
     }
 
+    override fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {
+        operations.setPictureInPictureActionHandler(handler)
+    }
+
     override fun enterPictureInPicture(): Boolean = operations.enterPictureInPicture()
 
     override fun openCastRouteChooser() {
@@ -58,6 +63,8 @@ internal interface MainActivityPlaybackPlatformOperations {
     fun updatePictureInPictureState(state: PlaybackPictureInPictureState)
 
     fun clearPictureInPictureState()
+
+    fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {}
 
     fun enterPictureInPicture(): Boolean
 
@@ -80,12 +87,17 @@ private class MainActivityPlaybackPlatformActivity(
             isPlaying = state.isPlaying,
             videoWidth = state.videoWidth,
             videoHeight = state.videoHeight,
-            pixelWidthHeightRatio = state.pixelWidthHeightRatio
+            pixelWidthHeightRatio = state.pixelWidthHeightRatio,
+            controls = state.controls
         )
     }
 
     override fun clearPictureInPictureState() {
         activity.clearPlayerPictureInPictureState()
+    }
+
+    override fun setPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {
+        activity.setPlayerPictureInPictureActionHandler(handler)
     }
 
     override fun enterPictureInPicture(): Boolean = activity.enterPlayerPictureInPictureModeFromPlayer()

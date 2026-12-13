@@ -1199,4 +1199,16 @@
     <string name="settings_backup_issue_failed">백업을 읽을 수 없습니다.</string>
     <string name="settings_show_close_button">닫기 버튼 표시</string>
     <string name="settings_show_close_button_subtitle">상단 바 끝과 설정에 앱을 종료하는 버튼을 추가합니다.</string>
+    <string name="settings_phone_rotate_on_start">재생을 시작할 때 가로로 회전</string>
+    <string name="settings_phone_rotate_on_start_subtitle">동영상을 열면 화면을 가로로 돌립니다. 언제든지 다시 돌릴 수 있습니다.</string>
+    <string name="settings_phone_level_gestures">밝기 및 음량 제스처</string>
+    <string name="settings_phone_level_gestures_subtitle">동영상에서 위아래로 스와이프: 한쪽은 밝기, 다른 쪽은 음량을 조절합니다.</string>
+    <string name="settings_phone_double_tap_seek">두 번 탭 건너뛰기 시간</string>
+    <string name="settings_phone_reverse_channel_swipe">채널 스와이프 방향 반전</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">반대 방향으로 스와이프하면 다음 채널로 이동합니다.</string>
+    <string name="settings_domain_app_phone">앱</string>
+    <string name="settings_app_description_phone">모양, 홈 화면, 탐색을 원하는 대로 설정하세요.</string>
+    <string name="settings_no_providers_subtitle_phone">제공자를 추가하면 재생, 가이드 데이터, 그리고 앱의 나머지 기능을 사용할 수 있습니다.</string>
+    <string name="settings_build_desc_phone">Android용 StreamVault</string>
+    <string name="settings_backup_share_subtitle_phone">백업 파일을 파일 관리자 또는 다른 앱으로 보냅니다.</string>
 </resources>

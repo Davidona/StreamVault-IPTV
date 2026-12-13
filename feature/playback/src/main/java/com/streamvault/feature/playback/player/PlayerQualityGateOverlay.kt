@@ -17,13 +17,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import com.streamvault.domain.settings.VideoQualityIssue
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlaybackQualityGateState
 import java.text.NumberFormat
 import java.util.Locale
+import com.streamvault.core.ui.interaction.TvMaterialButton
 
 @Composable
 internal fun PlayerQualityGateOverlay(
@@ -114,16 +114,16 @@ internal fun PlayerQualityGateOverlay(
                 )
             }
             if (state.canContinueOnce) {
-                Button(onClick = { onContinueOnce(candidate.id) }) {
+                TvMaterialButton(onClick = { onContinueOnce(candidate.id) }) {
                     Text(stringResource(R.string.player_quality_gate_continue_once))
                 }
             }
             if (hasAlternateSource) {
-                Button(onClick = onTryAlternateSource) {
+                TvMaterialButton(onClick = onTryAlternateSource) {
                     Text(stringResource(R.string.player_try_alternate_stream))
                 }
             }
-            Button(onClick = onStop) {
+            TvMaterialButton(onClick = onStop) {
                 Text(stringResource(R.string.player_close))
             }
         }

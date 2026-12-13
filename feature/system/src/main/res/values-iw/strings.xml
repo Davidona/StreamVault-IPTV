@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">פעולת התוסף עדיין רצה</string>
     <string name="downloads_section_movies">סרטים</string>
     <string name="downloads_section_other_episodes">פרקים נוספים</string>
+  <string name="welcome_phone_title">IPTV פרימיום, בכל מקום שבו אתם</string>
+  <string name="welcome_phone_subtitle">צפו בערוצי שידור חי, בסרטים ובסדרות מהספק שלכם. הוסיפו ספק כדי להתחיל.</string>
 </resources>

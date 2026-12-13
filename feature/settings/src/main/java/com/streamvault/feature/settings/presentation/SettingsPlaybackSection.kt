@@ -20,6 +20,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveClockFont
 import com.streamvault.domain.model.LiveClockPosition
@@ -90,6 +91,7 @@ public fun LazyListScope.settingsPlaybackSection(
 ) {
     item {
         val context = LocalContext.current
+        val isPhone = currentAppLayout().isPhone
         val liveStreamFormatMode by viewModel.playerLiveStreamFormatMode.collectAsStateWithLifecycle()
         val m3uCatchUpQueryFormat by viewModel.m3uCatchUpQueryFormat.collectAsStateWithLifecycle()
         var showQualityProfileDialog by rememberSaveable { mutableStateOf(false) }
@@ -241,6 +243,26 @@ public fun LazyListScope.settingsPlaybackSection(
                         onSelect = {
                             viewModel.setPlayerLiveStreamFormatMode(mode)
                             showLiveStreamFormatDialog = false
+                        }
+                    )
+                }
+            }
+        }
+        // Phone only: the row that opens it is not composed on a television.
+        var showPhoneDoubleTapSeekDialog by rememberSaveable { mutableStateOf(false) }
+        if (showPhoneDoubleTapSeekDialog) {
+            PremiumSelectionDialog(
+                title = stringResource(R.string.settings_phone_double_tap_seek),
+                onDismiss = { showPhoneDoubleTapSeekDialog = false }
+            ) {
+                com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS.forEachIndexed { index, seconds ->
+                    LevelOption(
+                        level = index,
+                        text = stringResource(R.string.webhook_seconds, seconds),
+                        currentLevel = if (uiState.phoneDoubleTapSeekSeconds == seconds) index else -1,
+                        onSelect = {
+                            viewModel.setPhoneDoubleTapSeekSeconds(seconds)
+                            showPhoneDoubleTapSeekDialog = false
                         }
                     )
                 }
@@ -407,6 +429,29 @@ public fun LazyListScope.settingsPlaybackSection(
                     modifier = if (targetItemId == "playback.idle_timer") targetFocusModifier else Modifier,)
             }
             if (page == null || page == SettingsPage.CONTROLS) {
+                // Touch settings of the phone player. A television has no touch player, so it never shows them.
+                if (isPhone) {
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_phone_rotate_on_start),
+                        value = stringResource(R.string.settings_phone_rotate_on_start_subtitle),
+                        checked = uiState.phoneRotateOnPlaybackStart,
+                        onCheckedChange = viewModel::setPhoneRotateOnPlaybackStart,
+                        modifier = if (targetItemId == "playback.phone_rotate_on_start") targetFocusModifier else Modifier,
+                    )
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_phone_level_gestures),
+                        value = stringResource(R.string.settings_phone_level_gestures_subtitle),
+                        checked = uiState.phonePlayerLevelGestures,
+                        onCheckedChange = viewModel::setPhonePlayerLevelGestures,
+                        modifier = if (targetItemId == "playback.phone_level_gestures") targetFocusModifier else Modifier,
+                    )
+                    ClickableSettingsRow(
+                        label = stringResource(R.string.settings_phone_double_tap_seek),
+                        value = stringResource(R.string.webhook_seconds, uiState.phoneDoubleTapSeekSeconds),
+                        onClick = { showPhoneDoubleTapSeekDialog = true },
+                        modifier = if (targetItemId == "playback.phone_double_tap_seek") targetFocusModifier else Modifier,
+                    )
+                }
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_player_back_button),
                     value = formatPlayerBackButtonVisibilityLabel(uiState.playerBackButtonVisibility, context),
@@ -461,7 +506,8 @@ public fun LazyListScope.settingsPlaybackSection(
                     modifier = if (targetItemId == "vod.http_protocol") targetFocusModifier else Modifier,)
             }
             if (page == null || page == SettingsPage.GENERAL) {
-                SwitchSettingsRow(
+                // Display refresh-rate switching is a television feature: not offered on phones.
+                if (!isPhone) SwitchSettingsRow(
                     label = stringResource(R.string.settings_refresh_rate_matching),
                     value = stringResource(R.string.settings_refresh_rate_matching_description),
                     checked = uiState.playerRefreshRateMatchingEnabled,
@@ -664,7 +710,16 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { showLiveStreamFormatDialog = true }
                 ,
                     modifier = if (targetItemId == "playback.live_format") targetFocusModifier else Modifier,)
-                SwitchSettingsRow(
+                // Channel up/down zapping is a remote-control gesture. A phone changes channel by swiping on the video,
+                // which follows the same preference, so the phone row names the swipe instead.
+                if (isPhone) SwitchSettingsRow(
+                    label = stringResource(R.string.settings_phone_reverse_channel_swipe),
+                    value = stringResource(R.string.settings_phone_reverse_channel_swipe_subtitle),
+                    checked = uiState.invertLiveZapDirection,
+                    onCheckedChange = viewModel::setInvertLiveZapDirection,
+                    modifier = if (targetItemId == "live.phone_reverse_channel_swipe") targetFocusModifier else Modifier,
+                )
+                if (!isPhone) SwitchSettingsRow(
                     label = stringResource(R.string.settings_invert_live_zap_direction),
                     value = stringResource(R.string.settings_invert_live_zap_direction_subtitle),
                     checked = uiState.invertLiveZapDirection,

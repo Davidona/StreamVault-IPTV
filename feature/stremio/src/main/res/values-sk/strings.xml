@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Uložiť</string>
     <string name="stremio_parental_pin_not_set">Rodičovský PIN nie je nastavený. Vytvorte ho v časti Nastavenia &gt; Súkromie, aby ste mohli otvoriť chránený obsah.</string>
     <string name="stremio_parental_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
+    <string name="stremio_more_actions">Ďalšie akcie</string>
+    <string name="stremio_open_link">Otvoriť v prehliadači</string>
 </resources>

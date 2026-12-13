@@ -1,6 +1,7 @@
 package com.streamvault.feature.system.presentation.downloads
 
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -170,6 +171,16 @@ internal fun DownloadsContent(
         true,
         false
     ) {
+      if (currentAppLayout().isPhone) {
+        DownloadsPhoneContent(
+            uiState = uiState,
+            onChangeFolder = onChangeFolder,
+            onOpen = onOpen,
+            onResume = onResume,
+            onDelete = onDelete,
+            onClearTorrentCache = onClearTorrentCache,
+        )
+      } else {
         val downloadFolderLabel = uiState.storageConfig.displayName
             ?: uiState.storageConfig.treeUri
             ?: stringResource(R.string.download_folder_default)
@@ -225,6 +236,7 @@ internal fun DownloadsContent(
                 modifier = Modifier.fillMaxSize()
             )
         }
+      }
     }
 
     uiState.deleteConfirmItem?.let { item ->
@@ -649,7 +661,7 @@ private fun DownloadProgress(status: DownloadStatus, progress: Float) {
 }
 
 @Composable
-private fun statusLabel(status: DownloadStatus): String {
+internal fun statusLabel(status: DownloadStatus): String {
     return when (status) {
         DownloadStatus.COMPLETED -> stringResource(R.string.downloads_status_completed)
         DownloadStatus.DOWNLOADING -> stringResource(R.string.downloads_status_downloading)

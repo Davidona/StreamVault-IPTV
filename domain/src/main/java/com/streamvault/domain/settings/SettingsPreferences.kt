@@ -32,6 +32,12 @@ import com.streamvault.domain.model.RemoteShortcutSelection
 import com.streamvault.domain.model.TimeshiftBackendPreference
 import kotlinx.coroutines.flow.Flow
 
+/** Seconds a double tap on the phone player seeks when nothing was chosen. */
+const val PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT = 10
+
+/** The amounts offered for the phone player's double-tap seek, in seconds. */
+val PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS: List<Int> = listOf(5, 10, 15, 30)
+
 /** Preference streams and commands consumed by settings; persistence remains in the data layer. */
 interface SettingsPreferences {
     val hideStremioAddons: Flow<Boolean>
@@ -232,6 +238,18 @@ interface SettingsPreferences {
     val pauseDownloadsDuringPlayback: Flow<Boolean>
         get() = kotlinx.coroutines.flow.flowOf(false)
 
+    /** Phone player: turn the screen to landscape when playback starts (default off). */
+    val phoneRotateOnPlaybackStart: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(false)
+
+    /** Phone player: vertical drags over the video change brightness and volume (default on). */
+    val phonePlayerLevelGestures: Flow<Boolean>
+        get() = kotlinx.coroutines.flow.flowOf(true)
+
+    /** Phone player: seconds a double tap on the video seeks, one of [PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS]. */
+    val phoneDoubleTapSeekSeconds: Flow<Int>
+        get() = kotlinx.coroutines.flow.flowOf(PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT)
+
     val recordingPaddingBeforeMinutes: Flow<Int>
 
     val recordingPaddingAfterMinutes: Flow<Int>
@@ -243,6 +261,12 @@ interface SettingsPreferences {
     suspend fun setRecordingWifiOnly(enabled: Boolean)
 
     suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) = Unit
+
+    suspend fun setPhoneRotateOnPlaybackStart(enabled: Boolean) = Unit
+
+    suspend fun setPhonePlayerLevelGestures(enabled: Boolean) = Unit
+
+    suspend fun setPhoneDoubleTapSeekSeconds(seconds: Int) = Unit
 
     suspend fun setRecordingPaddingBeforeMinutes(minutes: Int)
 

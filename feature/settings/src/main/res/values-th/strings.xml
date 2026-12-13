@@ -1198,4 +1198,16 @@
     <string name="settings_backup_issue_failed">ไม่สามารถอ่านข้อมูลสำรองได้</string>
     <string name="settings_show_close_button">แสดงปุ่มปิด</string>
     <string name="settings_show_close_button_subtitle">เพิ่มปุ่มที่ปลายแถบด้านบนและในการตั้งค่า เพื่อปิดแอป</string>
+    <string name="settings_phone_rotate_on_start">หมุนเป็นแนวนอนเมื่อเริ่มเล่น</string>
+    <string name="settings_phone_rotate_on_start_subtitle">หมุนหน้าจอเป็นแนวนอนเมื่อเปิดวิดีโอ คุณหมุนกลับได้ทุกเมื่อ</string>
+    <string name="settings_phone_level_gestures">ท่าทางปรับความสว่างและระดับเสียง</string>
+    <string name="settings_phone_level_gestures_subtitle">ปัดขึ้นหรือลงบนวิดีโอ: ด้านหนึ่งปรับความสว่าง อีกด้านปรับระดับเสียง</string>
+    <string name="settings_phone_double_tap_seek">ระยะข้ามเมื่อแตะสองครั้ง</string>
+    <string name="settings_phone_reverse_channel_swipe">สลับทิศทางการปัดเปลี่ยนช่อง</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">ปัดไปอีกทางเพื่อไปยังช่องถัดไป</string>
+    <string name="settings_domain_app_phone">แอป</string>
+    <string name="settings_app_description_phone">ปรับแต่งรูปลักษณ์ หน้าจอหลัก และการนำทาง</string>
+    <string name="settings_no_providers_subtitle_phone">เพิ่มผู้ให้บริการเพื่อปลดล็อกการเล่น ข้อมูลผังรายการ และส่วนอื่นๆ ของแอป</string>
+    <string name="settings_build_desc_phone">StreamVault สำหรับ Android</string>
+    <string name="settings_backup_share_subtitle_phone">ส่งไฟล์สำรองไปยังแอปจัดการไฟล์หรือแอปอื่น</string>
 </resources>

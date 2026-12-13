@@ -80,6 +80,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.dialogs.PinDialog
@@ -116,6 +117,7 @@ internal fun StremioCatalogBrowseContent(
         return
     }
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val isPhone = currentAppLayout().isPhone
     val selected = state.rows.firstOrNull { it.key == state.selectedCatalogKey }
     val incorrectParentalPinMessage = stringResource(R.string.movies_incorrect_pin)
     val parentalPinContext = androidx.compose.ui.platform.LocalContext.current
@@ -135,6 +137,16 @@ internal fun StremioCatalogBrowseContent(
     val chipRowFocus = remember { FocusRequester() }
     val activeChipFocus = remember { FocusRequester() }
     if (state.rows.isEmpty()) {
+        if (isPhone) {
+            StremioCatalogEmptyPhone(
+                notice = state.selectionNotice,
+                messageRes = stremioBrowseEmptyMessage(state.emptyReason),
+                onOpenLibrary = { showLibrary = true },
+                onManageAddons = onManageAddons,
+                modifier = modifier
+            )
+            return
+        }
         Column(
             modifier = modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -155,6 +167,17 @@ internal fun StremioCatalogBrowseContent(
         return
     }
     if (selected == null) {
+        if (isPhone) {
+            StremioPhoneCenteredState(modifier.padding(horizontal = stremioPhoneInnerGutter())) {
+                StremioPhoneStateText(stringResource(R.string.stremio_no_supported_catalogs))
+                StremioPhoneSecondaryButton(
+                    label = stringResource(R.string.stremio_manage_addons),
+                    onClick = onManageAddons,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            return
+        }
         Column(
             modifier = modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -176,7 +199,7 @@ internal fun StremioCatalogBrowseContent(
         lastGridQueryKey = gridQueryKey
     }
     LaunchedEffect(selected.key, selected.metas) {
-        if (restoredFocus || showSearch || showGenrePicker) return@LaunchedEffect
+        if (restoredFocus || showSearch || showGenrePicker || isPhone) return@LaunchedEffect
         val focusedId = lastFocusedMetaId ?: selected.metas.firstOrNull()?.id ?: return@LaunchedEffect
         val focusedIndex = selected.metas.indexOfFirst { it.id == focusedId }
         if (focusedIndex < 0) return@LaunchedEffect
@@ -186,6 +209,34 @@ internal fun StremioCatalogBrowseContent(
             if (runCatching { requester.requestFocus() }.getOrDefault(false)) restoredFocus = true
         }
     }
+    if (isPhone) {
+        StremioCatalogBrowsePhone(
+            state = state,
+            selected = selected,
+            gridState = gridState,
+            onManageAddons = onManageAddons,
+            onOpenLibrary = { showLibrary = true },
+            onOpenGuide = { showGuide = true },
+            onContinueWatching = onContinueWatching,
+            onRefresh = { viewModel.refresh(selected.key) },
+            onSearch = { viewModel.setSearch(selected.key, it) },
+            onOpenGenrePicker = { if (!selected.isLocked) showGenrePicker = true },
+            onEditExtra = { editingExtra = it },
+            onSelectRow = { row ->
+                if (row.isLocked) {
+                    pendingLockedCatalogKey = row.key
+                    parentalPinError = null
+                    showParentalPin = true
+                } else {
+                    viewModel.selectCatalog(row.key)
+                }
+            },
+            onRetry = { viewModel.retry(selected.key) },
+            onLoadMore = { viewModel.loadMore(selected.key) },
+            onOpenItem = { meta -> onOpenItem(selected.key.addonId, meta) },
+            modifier = modifier
+        )
+    } else
     // Only these two compact rows sit above the artwork. Search and filters are transient.
     Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         AdaptiveRow(
@@ -566,7 +617,7 @@ internal fun StremioCatalogBrowseContent(
 }
 
 @Composable
-private fun catalogLabel(row: StremioCatalogRowState, showAddon: Boolean): String {
+internal fun catalogLabel(row: StremioCatalogRowState, showAddon: Boolean): String {
     val type = if (row.catalog.type !in setOf(StremioMediaType.MOVIE, StremioMediaType.SERIES, StremioMediaType.TV))
         row.catalog.type.typeName else stringResource(
         when (row.catalog.type) {
@@ -598,7 +649,7 @@ private fun GenrePickerDialog(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!row.genreRequired) {
-                    TvButton(onClick = { onSelect("") }, modifier = Modifier.fillMaxWidth()) {
+                    TvButton(onClick = { onSelect("") }, modifier = Modifier.fillMaxWidth().stremioPhoneTouchHeight()) {
                         Text(stringResource(R.string.stremio_all_genres))
                     }
                 }
@@ -614,7 +665,7 @@ private fun GenrePickerDialog(
                     val isLocked = genre in row.lockedGenreCategoryIds
                     TvButton(
                         onClick = { if (isLocked) onSelectLocked(genre) else onSelect(genre) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().stremioPhoneTouchHeight()
                     ) {
                         if (isLocked) {
                             Icon(
@@ -760,7 +811,7 @@ private fun CustomExtraDialog(
                                 }
                             },
                             enabled = chosen || extra.optionsLimit == 1 || draft.size < extra.optionsLimit,
-                            modifier = Modifier.fillMaxWidth().semantics { selected = chosen; role = Role.Checkbox }
+                            modifier = Modifier.fillMaxWidth().stremioPhoneTouchHeight().semantics { selected = chosen; role = Role.Checkbox }
                         ) {
                             Text(option, color = if (chosen) AppColors.BrandStrong else AppColors.TextPrimary)
                         }

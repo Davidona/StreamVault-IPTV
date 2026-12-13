@@ -548,4 +548,10 @@
   <string name="search_hint">Cari...</string>
   <string name="search_ready_title">Cari dalam pustaka</string>
   <string name="search_results_title">%1$d keputusan</string>
+  <string name="detail_plot_show_more">Tunjukkan lagi</string>
+  <string name="detail_plot_show_less">Tunjukkan kurang</string>
+  <string name="series_episode_more_cd">Tindakan lain: %1$s</string>
+  <string name="vod_phone_item_menu">Pilihan lain: %1$s</string>
+  <string name="vod_phone_category_menu">Pilihan: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Gunakan anak panah untuk mengalihkan tajuk lebih awal atau lebih lewat, kemudian simpan susunan kumpulan ini.</string>
 </resources>

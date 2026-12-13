@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">Veprimi i shtesës është ende në vazhdim</string>
     <string name="downloads_section_movies">Filmat</string>
     <string name="downloads_section_other_episodes">Episode të tjera</string>
+  <string name="welcome_phone_title">IPTV premium, kudo që të jeni</string>
+  <string name="welcome_phone_subtitle">Shikoni kanale live, filma dhe seriale nga ofruesi juaj. Shtoni një ofrues për të filluar.</string>
 </resources>

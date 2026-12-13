@@ -367,4 +367,7 @@
     <string name="external_link_other_provider">รายการนี้เป็นของผู้ให้บริการรายอื่น สลับไปยังผู้ให้บริการนั้นเพื่อดำเนินการต่อ</string>
     <string name="exit_press_back_again">กดย้อนกลับอีกครั้งเพื่อออก</string>
     <string name="nav_close_app">ปิดแอป</string>
+    <string name="nav_live_tv_short">ทีวีสด</string>
+    <string name="nav_home_short">หน้าแรก</string>
+    <string name="nav_movies_short">ภาพยนตร์</string>
 </resources>

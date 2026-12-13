@@ -160,4 +160,6 @@
     <string name="stremio_service_save">Gem</string>
     <string name="stremio_parental_pin_not_set">Der er ikke angivet en forældre-PIN. Opret en under Indstillinger &gt; Privatliv for at åbne beskyttet indhold.</string>
     <string name="stremio_parental_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
+    <string name="stremio_more_actions">Flere handlinger</string>
+    <string name="stremio_open_link">Åbn i browser</string>
 </resources>

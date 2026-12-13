@@ -24,7 +24,9 @@ internal fun XtreamProviderForm(
     password: String,
     onPasswordChange: (String) -> Unit,
     options: ProviderAdvancedOptions,
-    onLogin: () -> Unit
+    onLogin: () -> Unit,
+    // False on phones, where the primary action is pinned below the scroll area instead.
+    showPrimaryAction: Boolean = true
 ) {
     ProviderTextField(
         value = serverUrl,
@@ -35,7 +37,8 @@ internal fun XtreamProviderForm(
             autoCorrectEnabled = false,
             keyboardType = if (isTelevisionDevice) KeyboardType.Ascii else KeyboardType.Uri,
             imeAction = ImeAction.Next
-        )
+        ),
+        isUrlField = true
     )
     ProviderTextField(
         value = username,
@@ -46,7 +49,8 @@ internal fun XtreamProviderForm(
             autoCorrectEnabled = false,
             keyboardType = KeyboardType.Ascii,
             imeAction = ImeAction.Next
-        )
+        ),
+        autofill = ProviderFieldAutofill.Username
     )
     ProviderTextField(
         value = password,
@@ -58,19 +62,22 @@ internal fun XtreamProviderForm(
             autoCorrectEnabled = false,
             keyboardType = if (isTelevisionDevice) KeyboardType.Ascii else KeyboardType.Password,
             imeAction = ImeAction.Done
-        )
+        ),
+        autofill = ProviderFieldAutofill.Password
     )
     AdvancedProviderOptionsSection(options)
     FormErrors(uiState.validationError, uiState.error)
-    ActionButton(
-        text = when {
-            uiState.isLoading -> stringResource(R.string.setup_connecting)
-            uiState.isEditing -> stringResource(R.string.setup_save)
-            else -> stringResource(R.string.setup_login)
-        },
-        isLoading = uiState.isLoading,
-        onClick = onLogin
-    )
+    if (showPrimaryAction) {
+        ActionButton(
+            text = when {
+                uiState.isLoading -> stringResource(R.string.setup_connecting)
+                uiState.isEditing -> stringResource(R.string.setup_save)
+                else -> stringResource(R.string.setup_login)
+            },
+            isLoading = uiState.isLoading,
+            onClick = onLogin
+        )
+    }
 }
 
 @Composable
@@ -86,7 +93,9 @@ internal fun StalkerProviderForm(
     onLogin: () -> Unit,
     onRepair: () -> Unit,
     onSelectProtocol: (com.streamvault.domain.model.StalkerProtocolPreference) -> Unit,
-    onSelectProfile: (String) -> Unit
+    onSelectProfile: (String) -> Unit,
+    // False on phones, where the primary action is pinned below the scroll area instead.
+    showPrimaryAction: Boolean = true
 ) {
     ProviderTextField(
         value = serverUrl,
@@ -97,7 +106,8 @@ internal fun StalkerProviderForm(
             autoCorrectEnabled = false,
             keyboardType = if (isTelevisionDevice) KeyboardType.Ascii else KeyboardType.Uri,
             imeAction = ImeAction.Next
-        )
+        ),
+        isUrlField = true
     )
     ProviderTextField(
         value = stalkerMacAddress,
@@ -128,15 +138,17 @@ internal fun StalkerProviderForm(
         error = uiState.error,
         transportChallenge = uiState.stalkerTransportChallenge
     )
-    ActionButton(
-        text = when {
-            uiState.isLoading -> stringResource(R.string.setup_connecting)
-            uiState.isEditing -> stringResource(R.string.setup_save)
-            else -> stringResource(R.string.setup_login)
-        },
-        isLoading = uiState.isLoading,
-        onClick = onLogin
-    )
+    if (showPrimaryAction) {
+        ActionButton(
+            text = when {
+                uiState.isLoading -> stringResource(R.string.setup_connecting)
+                uiState.isEditing -> stringResource(R.string.setup_save)
+                else -> stringResource(R.string.setup_login)
+            },
+            isLoading = uiState.isLoading,
+            onClick = onLogin
+        )
+    }
     if (uiState.isEditing) {
         SmallActionButton(
             text = stringResource(R.string.stalker_repair_connection),
@@ -155,7 +167,9 @@ internal fun M3uProviderForm(
     isFile: Boolean,
     onFilePick: () -> Unit,
     options: ProviderAdvancedOptions,
-    onAdd: () -> Unit
+    onAdd: () -> Unit,
+    // False on phones, where the primary action is pinned below the scroll area instead.
+    showPrimaryAction: Boolean = true
 ) {
     if (isFile) {
         FileSelectorCard(
@@ -176,20 +190,23 @@ internal fun M3uProviderForm(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Uri,
                 imeAction = ImeAction.Done
-            )
+            ),
+            isUrlField = true
         )
     }
     AdvancedProviderOptionsSection(options)
     FormErrors(uiState.validationError, uiState.error)
-    ActionButton(
-        text = when {
-            uiState.isLoading -> stringResource(R.string.setup_validating)
-            uiState.isEditing -> stringResource(R.string.setup_save)
-            else -> stringResource(R.string.setup_add)
-        },
-        isLoading = uiState.isLoading,
-        onClick = onAdd
-    )
+    if (showPrimaryAction) {
+        ActionButton(
+            text = when {
+                uiState.isLoading -> stringResource(R.string.setup_validating)
+                uiState.isEditing -> stringResource(R.string.setup_save)
+                else -> stringResource(R.string.setup_add)
+            },
+            isLoading = uiState.isLoading,
+            onClick = onAdd
+        )
+    }
 }
 
 @Composable
@@ -203,7 +220,9 @@ internal fun JellyfinProviderSetupForm(
     onPasswordChange: (String) -> Unit,
     quickConnectCode: String,
     onQuickConnectRequest: () -> Unit,
-    onLogin: () -> Unit
+    onLogin: () -> Unit,
+    // False on phones, where the primary action is pinned below the scroll area instead.
+    showPrimaryAction: Boolean = true
 ) {
     JellyfinProviderForm(
         serverUrl = serverUrl,
@@ -217,13 +236,15 @@ internal fun JellyfinProviderSetupForm(
         isEditing = uiState.isEditing
     )
     FormErrors(uiState.validationError, uiState.error)
-    ActionButton(
-        text = when {
-            uiState.isLoading -> stringResource(R.string.setup_validating)
-            uiState.isEditing -> stringResource(R.string.setup_save)
-            else -> stringResource(R.string.setup_add)
-        },
-        isLoading = uiState.isLoading,
-        onClick = onLogin
-    )
+    if (showPrimaryAction) {
+        ActionButton(
+            text = when {
+                uiState.isLoading -> stringResource(R.string.setup_validating)
+                uiState.isEditing -> stringResource(R.string.setup_save)
+                else -> stringResource(R.string.setup_add)
+            },
+            isLoading = uiState.isLoading,
+            onClick = onLogin
+        )
+    }
 }

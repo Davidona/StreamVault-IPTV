@@ -23,14 +23,23 @@ fun PlayerViewModel.seekBackward() {
     playerEngine.seekBackward(SEEK_STEP_MS)
 }
 
+/** The phone player's double-tap skip: the same skip as [seekForward] / [seekBackward], by the amount set for it. */
+internal fun PlayerViewModel.seekBy(direction: SeekDirection, stepMs: Long) {
+    webhookState.discontinuity = true
+    notifyUserActivity()
+    emitSeekFeedback(direction, stepMs)
+    if (direction == SeekDirection.FORWARD) playerEngine.seekForward(stepMs) else playerEngine.seekBackward(stepMs)
+}
+
 // Live seeks go through timeshift and have no stable position to show, so feedback is for VOD only.
-private fun PlayerViewModel.emitSeekFeedback(direction: SeekDirection) {
+private fun PlayerViewModel.emitSeekFeedback(direction: SeekDirection, stepMs: Long? = null) {
     if (currentContentType == ContentType.LIVE) return
     seekTargetTracker.next(
         direction = direction,
         enginePositionMs = playerEngine.currentPosition.value,
         durationMs = playerEngine.duration.value,
-        nowMs = SystemClock.elapsedRealtime()
+        nowMs = SystemClock.elapsedRealtime(),
+        stepOverrideMs = stepMs
     )?.let(_seekFeedback::tryEmit)
 }
 

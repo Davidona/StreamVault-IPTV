@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">فایل پشتیبان حاوی داده‌ای قابل وارد کردن نیست.</string>
     <string name="setup_backup_issue_checksum">فایل پشتیبان خراب است (عدم تطابق جمع‌کنترلی).</string>
     <string name="setup_backup_issue_failed">پشتیبان خوانده نشد.</string>
+    <string name="setup_paste">چسباندن</string>
 </resources>

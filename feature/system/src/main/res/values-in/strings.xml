@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">Operasi plugin masih berjalan</string>
     <string name="downloads_section_movies">Film</string>
     <string name="downloads_section_other_episodes">Episode lainnya</string>
+  <string name="welcome_phone_title">IPTV premium, di mana pun Anda berada</string>
+  <string name="welcome_phone_subtitle">Tonton saluran langsung, film, dan serial dari penyedia Anda sendiri. Tambahkan penyedia untuk memulai.</string>
 </resources>

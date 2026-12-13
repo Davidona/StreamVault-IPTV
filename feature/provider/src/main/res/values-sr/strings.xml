@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Датотека резервне копије не садржи податке који се могу увести.</string>
     <string name="setup_backup_issue_checksum">Датотека резервне копије је оштећена (контролни збир се не поклапа).</string>
     <string name="setup_backup_issue_failed">Резервну копију није било могуће прочитати.</string>
+    <string name="setup_paste">Налепи</string>
 </resources>

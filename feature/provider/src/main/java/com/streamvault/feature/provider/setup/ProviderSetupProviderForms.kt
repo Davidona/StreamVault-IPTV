@@ -112,7 +112,10 @@ internal fun ProviderFormContent(
     onSelectXtreamLiveSyncMode: (ProviderXtreamLiveSyncMode) -> Unit,
     onSelectGuideSourcePolicy: (GuideSourcePolicy) -> Unit,
     onSelectChannelLogoSourcePolicy: (ChannelLogoSourcePolicy) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // True only from the phone layout: renders the unframed phone body (no phone-pairing card, no inline primary
+    // button, the keyboard inset handled by the screen) instead of the panel below. Never true on TV or wide windows.
+    phoneLayout: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -172,6 +175,38 @@ internal fun ProviderFormContent(
         onUpdateStalkerRequestRule = onUpdateStalkerRequestRule,
         onRemoveStalkerRequestRule = onRemoveStalkerRequestRule
     )
+
+    if (phoneLayout) {
+        ProviderFormPhoneBody(
+            sourceType = sourceType,
+            isTelevisionDevice = isTelevisionDevice,
+            firstFieldFocusRequester = firstFieldFocusRequester,
+            uiState = uiState,
+            name = name,
+            onNameChange = onNameChange,
+            serverUrl = serverUrl,
+            onServerUrlChange = onServerUrlChange,
+            username = username,
+            onUsernameChange = onUsernameChange,
+            password = password,
+            onPasswordChange = onPasswordChange,
+            m3uUrl = m3uUrl,
+            onM3uUrlChange = onM3uUrlChange,
+            stalkerMacAddress = stalkerMacAddress,
+            onStalkerMacAddressChange = onStalkerMacAddressChange,
+            stalkerAuthMode = stalkerAuthMode,
+            fileImportError = fileImportError,
+            onFilePick = onFilePick,
+            onRepairStalker = onRepairStalker,
+            quickConnectCode = quickConnectCode,
+            onQuickConnectRequest = onQuickConnectRequest,
+            onSelectStalkerProtocolPreference = onSelectStalkerProtocolPreference,
+            onSelectStalkerProfile = onSelectStalkerProfile,
+            options = advancedOptions,
+            modifier = modifier
+        )
+        return
+    }
 
     TvSurface(
         modifier = modifier,

@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Acest element aparține altui furnizor. Treceți la acel furnizor pentru a continua.</string>
     <string name="exit_press_back_again">Apăsați din nou înapoi pentru a ieși</string>
     <string name="nav_close_app">Închideți aplicația</string>
+    <string name="nav_live_tv_short">În direct</string>
+    <string name="nav_home_short">Acasă</string>
+    <string name="nav_movies_short">Filme</string>
 </resources>

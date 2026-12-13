@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Navigatiemenu</string>
+    <string name="navigation_more">Meer</string>
     <string name="season_number_label">Seizoen %1$d</string>
     <string name="episode_number_label">Aflevering %1$d</string>
     <string name="pin_entry_backspace">Laatste cijfer verwijderen</string>
+    <string name="search_input_clear">Zoekopdracht wissen</string>
 </resources>

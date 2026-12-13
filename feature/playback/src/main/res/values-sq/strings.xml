@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Ky portal kërkon një rrugë luajtjeje ndryshe nga komanda e parazgjedhur.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Ndriçimi %1$d%%</string>
+    <string name="player_phone_volume_percent">Volumi %1$d%%</string>
+    <string name="player_phone_unlock">Zhblloko kontrollet</string>
+    <string name="player_phone_next_channel">Kanali tjetër</string>
+    <string name="player_phone_previous_channel">Kanali i mëparshëm</string>
+    <string name="player_phone_back">Kthehu</string>
+    <string name="player_phone_lock">Blloko kontrollet</string>
+    <string name="player_phone_rotate">Rrotullo ekranin</string>
+    <string name="player_phone_fullscreen">Ekran i plotë</string>
+    <string name="player_phone_channels">Kanalet</string>
 </resources>

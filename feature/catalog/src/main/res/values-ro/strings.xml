@@ -571,4 +571,10 @@
   <string name="search_hint">Cauta...</string>
   <string name="search_ready_title">Caută în bibliotecă</string>
   <string name="search_results_title">%1$d rezultate</string>
+  <string name="detail_plot_show_more">Afișează mai mult</string>
+  <string name="detail_plot_show_less">Afișează mai puțin</string>
+  <string name="series_episode_more_cd">Mai multe acțiuni: %1$s</string>
+  <string name="vod_phone_item_menu">Mai multe opțiuni: %1$s</string>
+  <string name="vod_phone_category_menu">Opțiuni: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Folosește săgețile pentru a muta titlurile mai devreme sau mai târziu, apoi salvează ordinea acestui grup.</string>
 </resources>

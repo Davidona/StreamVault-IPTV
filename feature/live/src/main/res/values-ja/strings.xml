@@ -432,4 +432,13 @@
     <plurals name="epg_picker_channels_count">
         <item quantity="other">%dチャンネル</item>
     </plurals>
+    <string name="live_phone_all_categories">すべてのカテゴリ</string>
+    <string name="live_phone_pinned">ピン留め済み</string>
+    <string name="live_phone_sources_title">ソース</string>
+    <string name="live_phone_multi_view">マルチビュー</string>
+    <string name="live_phone_move_up">%1$sを上に移動</string>
+    <string name="live_phone_move_down">%1$sを下に移動</string>
+    <string name="live_phone_item_options">%1$sのオプション</string>
+    <string name="epg_phone_schedule_for_channel">%1$sの番組表</string>
+    <string name="live_order_editor_hint_phone">行をタップしてから、矢印で移動します。完了したら順序を保存してください。</string>
 </resources>

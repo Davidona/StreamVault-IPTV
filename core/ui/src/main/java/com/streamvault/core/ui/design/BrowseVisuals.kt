@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme as TouchMaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -29,11 +30,15 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
+import androidx.tv.material3.ButtonBorder
 import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.ClickableSurfaceBorder
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.LocalContentColor as TvContentColor
 import androidx.tv.material3.MaterialTheme
 import com.streamvault.core.ui.accessibility.LocalReducedEffects
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.LocalAppLayout
 
 /** Browsing surfaces deliberately do not change the settings or VOD player palette. */
 internal fun AppPalette.forBrowsing(): AppPalette = copy(
@@ -102,12 +107,13 @@ fun secondarySurfaceColors() = ClickableSurfaceDefaults.colors(
 
 /** Buttons get no stroke at rest; the focus ring is the only stroke. */
 @Composable
-fun focusRingButtonBorder(shape: RoundedCornerShape) = ButtonDefaults.border(
-    focusedBorder = Border(
+fun focusRingButtonBorder(shape: RoundedCornerShape): ButtonBorder {
+    val focusRing = Border(
         border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, BrowseColors.Focus),
         shape = shape,
-    ),
-)
+    )
+    return ButtonDefaults.border(focusedBorder = focusRing, pressedBorder = pressedBorderFor(focusRing))
+}
 
 /**
  * The only stroke an interactive item gets: the focus ring. It is drawn outside the item with a gap (tv-material's
@@ -115,13 +121,26 @@ fun focusRingButtonBorder(shape: RoundedCornerShape) = ButtonDefaults.border(
  * selected fill, where the ring cannot reach 3:1 in every theme.
  */
 @Composable
-fun selectableFocusBorder(shape: RoundedCornerShape) = ClickableSurfaceDefaults.border(
-    focusedBorder = Border(
+fun selectableFocusBorder(shape: RoundedCornerShape): ClickableSurfaceBorder {
+    val focusRing = Border(
         border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, BrowseColors.Focus),
         inset = BrowseFocusSpec.SelectableRingWidth + BrowseFocusSpec.SelectableRingGap,
         shape = shape,
-    ),
-)
+    )
+    return ClickableSurfaceDefaults.border(focusedBorder = focusRing, pressedBorder = pressedBorderFor(focusRing))
+}
+
+/**
+ * The border an item shows while pressed. On a television a press is the OK key on the focused item, so the focus
+ * ring stays (tv-material's own default). Under a finger nothing is focused and the ring belongs to keys only, so a
+ * touch press shows no stroke. With no layout provided (previews, component tests) this is the television answer.
+ */
+@Composable
+@ReadOnlyComposable
+fun pressedBorderFor(focusRing: Border): Border {
+    val layout = LocalAppLayout.current
+    return if (layout != null && layout != AppLayout.Tv) Border.None else focusRing
+}
 
 /** Theme-derived colors, also available to non-composable drawing helpers. */
 object BrowseColors {

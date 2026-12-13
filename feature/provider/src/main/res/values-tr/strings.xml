@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Yedek dosyası içe aktarılabilir veri içermiyor.</string>
     <string name="setup_backup_issue_checksum">Yedek dosyası bozuk (sağlama toplamı uyuşmuyor).</string>
     <string name="setup_backup_issue_failed">Yedek okunamadı.</string>
+    <string name="setup_paste">Yapıştır</string>
 </resources>

@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Αυτή η πύλη απαιτεί διαφορετική διαδρομή αναπαραγωγής από την προεπιλεγμένη εντολή.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Φωτεινότητα %1$d%%</string>
+    <string name="player_phone_volume_percent">Ένταση %1$d%%</string>
+    <string name="player_phone_unlock">Ξεκλείδωμα χειριστηρίων</string>
+    <string name="player_phone_next_channel">Επόμενο κανάλι</string>
+    <string name="player_phone_previous_channel">Προηγούμενο κανάλι</string>
+    <string name="player_phone_back">Πίσω</string>
+    <string name="player_phone_lock">Κλείδωμα χειριστηρίων</string>
+    <string name="player_phone_rotate">Περιστροφή οθόνης</string>
+    <string name="player_phone_fullscreen">Πλήρης οθόνη</string>
+    <string name="player_phone_channels">Κανάλια</string>
 </resources>

@@ -38,4 +38,14 @@
     <string name="player_portal_playback_path_unsupported">Bu portal, varsayılan komuttan farklı bir oynatma yolu gerektiriyor.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Parlaklık %%%1$d</string>
+    <string name="player_phone_volume_percent">Ses düzeyi %%%1$d</string>
+    <string name="player_phone_unlock">Kontrollerin kilidini aç</string>
+    <string name="player_phone_next_channel">Sonraki kanal</string>
+    <string name="player_phone_previous_channel">Önceki kanal</string>
+    <string name="player_phone_back">Geri</string>
+    <string name="player_phone_lock">Kontrolleri kilitle</string>
+    <string name="player_phone_rotate">Ekranı döndür</string>
+    <string name="player_phone_fullscreen">Tam ekran</string>
+    <string name="player_phone_channels">Kanallar</string>
 </resources>

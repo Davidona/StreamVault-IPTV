@@ -538,6 +538,10 @@ class PlayerViewModel @Inject constructor(
     internal val watchTimeTracker = PlaybackWatchTimeTracker()
     internal var zapAutoRevertEnabled: Boolean = true
     internal var invertLiveZapDirection: Boolean = false
+    // Phone player settings. Only the phone gesture layer and frame read them; a television never does.
+    internal val phoneRotateOnPlaybackStart = MutableStateFlow(false)
+    internal val phonePlayerLevelGestures = MutableStateFlow(true)
+    internal val phoneDoubleTapSeekMs = MutableStateFlow(SEEK_STEP_MS)
     internal var autoPlayNextEpisodeEnabled: Boolean = true
     internal var isAppInForeground: Boolean = true
     internal var isLiveUsageScreenActive: Boolean = false
@@ -881,6 +885,15 @@ class PlayerViewModel @Inject constructor(
         }
         viewModelScope.launch {
             playerPreferencesCoordinator.invertLiveZapDirection.collect { invertLiveZapDirection = it }
+        }
+        viewModelScope.launch {
+            playerPreferencesCoordinator.phoneRotateOnPlaybackStart.collect { phoneRotateOnPlaybackStart.value = it }
+        }
+        viewModelScope.launch {
+            playerPreferencesCoordinator.phonePlayerLevelGestures.collect { phonePlayerLevelGestures.value = it }
+        }
+        viewModelScope.launch {
+            playerPreferencesCoordinator.phoneDoubleTapSeekSeconds.collect { phoneDoubleTapSeekMs.value = it * 1_000L }
         }
         viewModelScope.launch {
             playerPreferencesCoordinator.autoPlayNextEpisode.collect { autoPlayNextEpisodeEnabled = it }

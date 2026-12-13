@@ -434,4 +434,13 @@
         <item quantity="one">%d канал</item>
         <item quantity="other">%d канали</item>
     </plurals>
+    <string name="live_phone_all_categories">Сите категории</string>
+    <string name="live_phone_pinned">Закачено</string>
+    <string name="live_phone_sources_title">Извор</string>
+    <string name="live_phone_multi_view">Мултипреглед</string>
+    <string name="live_phone_move_up">Премести го %1$s нагоре</string>
+    <string name="live_phone_move_down">Премести го %1$s надолу</string>
+    <string name="live_phone_item_options">Опции за %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Програма за %1$s</string>
+    <string name="live_order_editor_hint_phone">Допрете ред, па преместете го со стрелките. Зачувајте го редоследот кога ќе завршите.</string>
 </resources>

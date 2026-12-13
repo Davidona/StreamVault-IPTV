@@ -31,6 +31,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.cast.CastConnectionState
+import com.streamvault.feature.playback.player.phone.LivePlayerControlsPhone
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.VodPlayerControlsPhone
 import com.streamvault.feature.playback.player.overlay.PlayerControlsOverlay
 import com.streamvault.feature.playback.player.overlay.PlayerResolutionBadge
 import com.streamvault.feature.playback.player.overlay.PlayerSleepTimerWarningOverlay
@@ -162,8 +165,54 @@ internal fun PlayerControlsOverlayHost(
         isCastConnected = isCastConnected
     )
 
+    // Non-null only in the phone layouts, which get their own control overlays.
+    val phonePlayer = LocalPlayerPhoneState.current != null
     if (vodOverlayState.isVod) {
         CompositionLocalProvider(LocalVodTooltipsSuppressed provides modalVisible) {
+        if (phonePlayer) VodPlayerControlsPhone(
+            visible = visible,
+            title = vodDisplayTitle,
+            overlayState = vodOverlayState,
+            episodeHeader = vodEpisodeHeader,
+            badges = vodBadges,
+            isPlaying = isPlaying,
+            currentPositionMs = currentPosition,
+            durationMs = duration,
+            playbackSpeed = playbackSpeed,
+            seekPreview = seekPreview,
+            playButtonFocusRequester = playButtonFocusRequester,
+            panelOpenerFocus = vodPanelOpenerFocus,
+            onTogglePlayPause = { if (isPlaying) viewModel.pause() else viewModel.play() },
+            onSeekBackward = viewModel::seekBackward,
+            onSeekForward = viewModel::seekForward,
+            onPreviousChapter = {
+                previousChapterTarget(vodOverlayState.chapters, currentPosition)?.let(viewModel::seekTo)
+            },
+            onNextChapter = {
+                nextChapterTarget(vodOverlayState.chapters, currentPosition)?.let(viewModel::seekTo)
+            },
+            onOpenChapters = onOpenChapters,
+            onOpenEpisodes = onOpenEpisodes,
+            onPlayPreviousEpisode = {
+                previousEpisode?.let(viewModel::playEpisodeFromNavigation)
+            },
+            onPlayNextEpisode = {
+                nextEpisode?.let(viewModel::playEpisodeFromNavigation)
+            },
+            onOpenSubtitleTracks = onOpenSubtitleTracks,
+            onOpenAudioTracks = onOpenAudioTracks,
+            onOpenSettings = onOpenPlaybackSettings,
+            onSeekToPosition = viewModel::seekTo,
+            onSetScrubbingMode = viewModel::setScrubbingMode,
+            onSeekPreviewPositionChanged = viewModel::updateSeekPreview,
+            onUserInteraction = {
+                viewModel.notifyUserActivity()
+                viewModel.refreshControlsAutoHide()
+            },
+            onBack = onBackToMenu,
+            onEnterPictureInPicture = onEnterPictureInPicture,
+            modifier = modifier
+        ) else
         VodPlayerControlsOverlay(
             visible = visible,
             title = vodDisplayTitle,
@@ -250,6 +299,86 @@ internal fun PlayerControlsOverlayHost(
             )
         }
     } else {
+        if (phonePlayer) {
+        val nextProgram by viewModel.nextProgram.collectAsControlsState(observeControls)
+        LivePlayerControlsPhone(
+            visible = visible,
+            title = playbackTitle.ifBlank { title },
+            contentType = contentType,
+            isCatchUpPlayback = isCatchUpPlayback,
+            isPlaying = isPlaying,
+            currentProgram = currentProgram,
+            currentChannel = currentChannel,
+            currentChannelName = currentChannelName,
+            displayChannelNumber = displayChannelNumber,
+            currentPosition = currentPosition,
+            duration = duration,
+            aspectRatioLabel = aspectRatioLabel,
+            subtitleTrackCount = availableSubtitleTracks.size,
+            liveTranslationAvailable = liveTranslationAvailable,
+            audioTrackCount = availableAudioTracks.size,
+            videoQualityCount = availableVideoQualities.size,
+            currentRecordingStatus = currentChannelRecording?.status,
+            isMuted = isMuted,
+            playbackSpeed = playbackSpeed,
+            mediaTitle = mediaTitle,
+            sleepTimerUiState = sleepTimerUiState,
+            timeshiftUiState = timeshiftUiState,
+            playButtonFocusRequester = playButtonFocusRequester,
+            quickActionsFocusRequester = quickActionsFocusRequester,
+            onClose = viewModel::toggleControls,
+            onTogglePlayPause = { if (isPlaying) viewModel.pause() else viewModel.play() },
+            onSeekBackward = viewModel::seekBackward,
+            onSeekForward = viewModel::seekForward,
+            onRestartProgram = viewModel::restartCurrentProgram,
+            onOpenArchive = onOpenArchive,
+            onStartRecording = { onRunRecordingAction(viewModel::startManualRecording) },
+            onStopRecording = viewModel::stopCurrentRecording,
+            onScheduleRecording = { onRunRecordingAction(viewModel::scheduleRecording) },
+            onScheduleDailyRecording = { onRunRecordingAction(viewModel::scheduleDailyRecording) },
+            onScheduleWeeklyRecording = { onRunRecordingAction(viewModel::scheduleWeeklyRecording) },
+            onScheduleByTime = onScheduleByTime,
+            onToggleAspectRatio = viewModel::toggleAspectRatio,
+            onOpenSubtitleTracks = onOpenSubtitleTracks,
+            onOpenAudioTracks = onOpenAudioTracks,
+            onOpenVideoTracks = onOpenVideoTracks,
+            onOpenPlaybackSpeed = onOpenPlaybackSpeed,
+            onOpenStopPlaybackTimer = onOpenStopPlaybackTimer,
+            onOpenIdleStandbyTimer = onOpenIdleStandbyTimer,
+            onOpenAudioVideoSync = onOpenAudioVideoSync,
+            audioVideoSyncEnabled = audioVideoSyncEnabled,
+            showEpisodesAction = canOpenEpisodePicker,
+            onOpenEpisodes = onOpenEpisodes,
+            onOpenSplitScreen = onOpenSplitScreen,
+            onEnterPictureInPicture = onEnterPictureInPicture,
+            showExternalPlayerAction = showExternalPlayerAction,
+            onOpenExternalPlayer = { onOpenExternalPlayer?.invoke() },
+            onToggleMute = viewModel::toggleMute,
+            isCastConnected = isCastConnected,
+            onCast = { viewModel.castCurrentMedia(onOpenCastRouteChooser) },
+            onStopCasting = viewModel::stopCasting,
+            onSeekToLiveEdge = viewModel::seekToLiveEdge,
+            onSeekToPosition = viewModel::seekTo,
+            onSetScrubbingMode = viewModel::setScrubbingMode,
+            seekPreview = seekPreview,
+            onSeekPreviewPositionChanged = viewModel::updateSeekPreview,
+            onUserInteraction = {
+                viewModel.notifyUserActivity()
+                viewModel.refreshControlsAutoHide()
+            },
+            showBackButton = showBackButton,
+            onBackToMenu = onBackToMenu,
+            nextProgram = nextProgram,
+            // On a phone the reverse preference only turns the swipe around; labelled buttons keep list order.
+            onPreviousChannel = if (phonePlayer) viewModel::playPreviousInListOrder else viewModel::playPrevious,
+            onNextChannel = if (phonePlayer) viewModel::playNextInListOrder else viewModel::playNext,
+            hasLastChannel = viewModel.hasLastChannel(),
+            onLastChannel = viewModel::zapToLastChannel,
+            onOpenChannelList = { viewModel.openChannelListOverlay() },
+            onOpenGuide = viewModel::openEpgOverlay,
+            modifier = modifier
+        )
+        } else
         PlayerControlsOverlay(
             visible = visible,
             title = playbackTitle.ifBlank { title },

@@ -368,4 +368,7 @@
     <string name="external_link_other_provider">This item belongs to another provider. Switch to that provider to continue.</string>
     <string name="exit_press_back_again">Press back again to exit</string>
     <string name="nav_close_app">Close app</string>
+    <string name="nav_live_tv_short">Live TV</string>
+    <string name="nav_home_short">Home</string>
+    <string name="nav_movies_short">Movies</string>
 </resources>

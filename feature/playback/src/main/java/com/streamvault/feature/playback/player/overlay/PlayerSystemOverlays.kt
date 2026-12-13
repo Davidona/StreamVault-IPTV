@@ -93,6 +93,12 @@ import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.TrackType
 import com.streamvault.feature.playback.player.StremioPlayerSubtitleOption
 import com.streamvault.feature.playback.player.StremioSubtitlePickerState
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.NextEpisodeCountdownOverlayPhone
+import com.streamvault.feature.playback.player.phone.PlayerClosePlaybackConfirmationPhone
+import com.streamvault.feature.playback.player.phone.PlayerErrorOverlayPhone
+import com.streamvault.feature.playback.player.phone.PlayerNoticeBannerPhone
+import com.streamvault.feature.playback.player.phone.PlayerResumePromptPhone
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MAX_MS
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MIN_MS
 import com.streamvault.player.SUBTITLE_OFFSET_MAX_MS
@@ -110,6 +116,10 @@ fun PlayerNoticeBanner(
     onAction: (PlayerNoticeAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerNoticeBannerPhone(notice, onDismiss, onAction, modifier)
+        return
+    }
     if (notice == null) return
     val spacing = LocalAppSpacing.current
 
@@ -170,6 +180,10 @@ fun PlayerErrorOverlay(
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerErrorOverlayPhone(playerError, contentType, hasAlternateStream, hasLastChannel, onAction, onBack, modifier)
+        return
+    }
     val fallbackMessage = when (playerError) {
         is PlayerError.NetworkError -> stringResource(R.string.player_error_network)
         is PlayerError.SourceError -> stringResource(R.string.player_error_source)
@@ -1525,6 +1539,10 @@ fun PlayerResumePrompt(
     onStartOver: () -> Unit,
     onResume: () -> Unit
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerResumePromptPhone(title, onStartOver, onResume)
+        return
+    }
     val startOverFocusRequester = remember(title) { FocusRequester() }
     val resumeFocusRequester = remember(title) { FocusRequester() }
 
@@ -1627,6 +1645,10 @@ fun PlayerClosePlaybackConfirmation(
     onConfirm: () -> Unit,
     onCancel: () -> Unit
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        PlayerClosePlaybackConfirmationPhone(onConfirm, onCancel)
+        return
+    }
     val confirmFocusRequester = remember { FocusRequester() }
     val cancelFocusRequester = remember { FocusRequester() }
 
@@ -1727,7 +1749,7 @@ fun PlayerClosePlaybackConfirmation(
 }
 
 @Composable
-private fun playerNoticeActionLabel(action: PlayerNoticeAction): String =
+internal fun playerNoticeActionLabel(action: PlayerNoticeAction): String =
     when (action) {
         PlayerNoticeAction.RETRY -> stringResource(R.string.player_retry)
         PlayerNoticeAction.LAST_CHANNEL -> stringResource(R.string.player_last_channel_action)
@@ -1745,6 +1767,10 @@ fun NextEpisodeCountdownOverlay(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (LocalPlayerPhoneState.current != null) {
+        NextEpisodeCountdownOverlayPhone(nextEpisode, secondsRemaining, totalSeconds, onPlayNow, onCancel, modifier)
+        return
+    }
     val playNowFocusRequester = remember { FocusRequester() }
     val cancelFocusRequester = remember { FocusRequester() }
     val trackColor = BrowseColors.ControlContainer

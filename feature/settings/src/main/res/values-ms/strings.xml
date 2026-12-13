@@ -1198,4 +1198,16 @@
     <string name="settings_backup_issue_failed">Sandaran tidak dapat dibaca.</string>
     <string name="settings_show_close_button">Tunjukkan butang tutup</string>
     <string name="settings_show_close_button_subtitle">Menambah butang di hujung bar atas dan dalam Tetapan yang menutup aplikasi.</string>
+    <string name="settings_phone_rotate_on_start">Putar ke landskap apabila main balik bermula</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Memutar skrin ke landskap apabila video dibuka. Anda boleh memutarnya semula pada bila-bila masa.</string>
+    <string name="settings_phone_level_gestures">Gerak isyarat kecerahan dan kelantangan</string>
+    <string name="settings_phone_level_gestures_subtitle">Leret ke atas atau bawah pada video: satu sisi menukar kecerahan, sisi lain kelantangan.</string>
+    <string name="settings_phone_double_tap_seek">Lompatan ketik dua kali</string>
+    <string name="settings_phone_reverse_channel_swipe">Songsangkan leretan saluran</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Leret ke arah bertentangan untuk ke saluran seterusnya.</string>
+    <string name="settings_domain_app_phone">Aplikasi</string>
+    <string name="settings_app_description_phone">Peribadikan rupa, skrin utama dan navigasi.</string>
+    <string name="settings_no_providers_subtitle_phone">Tambah pembekal untuk membuka main balik, data panduan dan bahagian lain aplikasi.</string>
+    <string name="settings_build_desc_phone">StreamVault untuk Android</string>
+    <string name="settings_backup_share_subtitle_phone">Hantar fail sandaran ke pengurus fail atau aplikasi lain.</string>
 </resources>

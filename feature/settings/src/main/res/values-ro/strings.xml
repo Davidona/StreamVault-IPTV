@@ -1206,4 +1206,16 @@
     <string name="settings_backup_issue_failed">Copia de rezervă nu a putut fi citită.</string>
     <string name="settings_show_close_button">Afișează butonul de închidere</string>
     <string name="settings_show_close_button_subtitle">Adaugă un buton la capătul barei de sus și în Setări care închide aplicația.</string>
+    <string name="settings_phone_rotate_on_start">Rotește pe orizontală la pornirea redării</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Rotește ecranul pe orizontală când se deschide un videoclip. Îl poți roti înapoi oricând.</string>
+    <string name="settings_phone_level_gestures">Gesturi pentru luminozitate și volum</string>
+    <string name="settings_phone_level_gestures_subtitle">Glisează în sus sau în jos pe videoclip: o parte schimbă luminozitatea, cealaltă volumul.</string>
+    <string name="settings_phone_double_tap_seek">Salt la atingere dublă</string>
+    <string name="settings_phone_reverse_channel_swipe">Inversează glisarea pentru canale</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Glisează în sens opus pentru canalul următor.</string>
+    <string name="settings_domain_app_phone">Aplicație</string>
+    <string name="settings_app_description_phone">Personalizați aspectul, ecranul de pornire și navigarea.</string>
+    <string name="settings_no_providers_subtitle_phone">Adăugați un furnizor pentru a debloca redarea, datele ghidului și restul aplicației.</string>
+    <string name="settings_build_desc_phone">StreamVault pentru Android</string>
+    <string name="settings_backup_share_subtitle_phone">Trimite un fișier backup la un manager de fișiere sau altă aplicație.</string>
 </resources>

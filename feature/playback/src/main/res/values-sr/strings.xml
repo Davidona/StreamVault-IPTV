@@ -32,4 +32,14 @@
     <string name="player_portal_playback_path_unsupported">Овај портал захтева другачију путању репродукције од подразумеване команде.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Осветљеност %1$d%%</string>
+    <string name="player_phone_volume_percent">Јачина звука %1$d%%</string>
+    <string name="player_phone_unlock">Откључај контроле</string>
+    <string name="player_phone_next_channel">Следећи канал</string>
+    <string name="player_phone_previous_channel">Претходни канал</string>
+    <string name="player_phone_back">Назад</string>
+    <string name="player_phone_lock">Закључај контроле</string>
+    <string name="player_phone_rotate">Ротирај екран</string>
+    <string name="player_phone_fullscreen">Цео екран</string>
+    <string name="player_phone_channels">Канали</string>
 </resources>

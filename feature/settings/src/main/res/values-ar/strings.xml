@@ -1215,4 +1215,16 @@
     <string name="settings_backup_issue_failed">تعذرت قراءة النسخة الاحتياطية.</string>
     <string name="settings_show_close_button">إظهار زر الإغلاق</string>
     <string name="settings_show_close_button_subtitle">يضيف زرًا في نهاية الشريط العلوي وفي الإعدادات لإغلاق التطبيق.</string>
+    <string name="settings_phone_rotate_on_start">التدوير إلى الوضع الأفقي عند بدء التشغيل</string>
+    <string name="settings_phone_rotate_on_start_subtitle">يدوّر الشاشة أفقيًا عند فتح فيديو. يمكنك إعادتها في أي وقت.</string>
+    <string name="settings_phone_level_gestures">إيماءات السطوع ومستوى الصوت</string>
+    <string name="settings_phone_level_gestures_subtitle">اسحب لأعلى أو لأسفل على الفيديو: جانب يغيّر السطوع والآخر مستوى الصوت.</string>
+    <string name="settings_phone_double_tap_seek">مقدار التقديم بالنقر المزدوج</string>
+    <string name="settings_phone_reverse_channel_swipe">عكس اتجاه السحب لتغيير القناة</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">اسحب في الاتجاه المعاكس للانتقال إلى القناة التالية.</string>
+    <string name="settings_domain_app_phone">التطبيق</string>
+    <string name="settings_app_description_phone">خصّص المظهر والشاشة الرئيسية والتنقل.</string>
+    <string name="settings_no_providers_subtitle_phone">أضف مزودًا لتمكين التشغيل وبيانات الدليل وبقية ميزات التطبيق.</string>
+    <string name="settings_build_desc_phone">StreamVault لـ Android</string>
+    <string name="settings_backup_share_subtitle_phone">إرسال ملف نسخ احتياطي إلى مدير ملفات أو تطبيق آخر.</string>
 </resources>

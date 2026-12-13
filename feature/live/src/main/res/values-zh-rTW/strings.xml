@@ -431,4 +431,13 @@
     <plurals name="epg_picker_channels_count">
         <item quantity="other">%d個頻道</item>
     </plurals>
+    <string name="live_phone_all_categories">所有分類</string>
+    <string name="live_phone_pinned">已釘選</string>
+    <string name="live_phone_sources_title">來源</string>
+    <string name="live_phone_multi_view">多畫面</string>
+    <string name="live_phone_move_up">上移%1$s</string>
+    <string name="live_phone_move_down">下移%1$s</string>
+    <string name="live_phone_item_options">%1$s的選項</string>
+    <string name="epg_phone_schedule_for_channel">%1$s的節目表</string>
+    <string name="live_order_editor_hint_phone">輕觸某一列，然後用箭頭移動。完成後請儲存順序。</string>
 </resources>

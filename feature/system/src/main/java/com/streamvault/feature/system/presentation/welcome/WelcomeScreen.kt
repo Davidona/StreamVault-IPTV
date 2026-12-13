@@ -3,6 +3,7 @@
 package com.streamvault.feature.system.presentation.welcome
 
 import com.streamvault.core.ui.layout.AdaptiveRow
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import androidx.compose.foundation.layout.FlowRow
 
@@ -203,6 +204,17 @@ internal fun WelcomeContent(
     dontAskAgain: Boolean = false,
     onDontAskAgainChanged: (Boolean) -> Unit = {},
 ) {
+    if (currentAppLayout().isPhone) {
+        WelcomeContentPhone(
+            hasProviders = hasProviders,
+            syncProgress = syncProgress,
+            onNavigateToHome = onNavigateToHome,
+            onNavigateToSetup = onNavigateToSetup,
+            dontAskAgain = dontAskAgain,
+            onDontAskAgainChanged = onDontAskAgainChanged,
+        )
+        return
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
@@ -400,13 +412,13 @@ private fun WelcomeStartCard(
     }
 }
 
-private fun sectionColor(section: Section): Color = when (section) {
+internal fun sectionColor(section: Section): Color = when (section) {
     Section.LIVE -> AppColors.Brand
     Section.VOD -> AppColors.Success
     Section.SERIES -> AppColors.Warning
 }
 
-private fun sectionLabelRes(section: Section): Int = when (section) {
+internal fun sectionLabelRes(section: Section): Int = when (section) {
     Section.LIVE -> R.string.sync_section_live
     Section.VOD -> R.string.sync_section_vod
     Section.SERIES -> R.string.sync_section_series

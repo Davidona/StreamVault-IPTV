@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">La operación del complemento sigue en curso</string>
     <string name="downloads_section_movies">Películas</string>
     <string name="downloads_section_other_episodes">Otros episodios</string>
+  <string name="welcome_phone_title">IPTV premium, estés donde estés</string>
+  <string name="welcome_phone_subtitle">Disfruta de canales en directo, películas y series de tu propio proveedor. Añade uno para empezar.</string>
 </resources>

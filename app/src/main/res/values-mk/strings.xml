@@ -366,4 +366,7 @@
     <string name="external_link_other_provider">Оваа ставка припаѓа на друг провајдер. Префрлете се на тој провајдер за да продолжите.</string>
     <string name="exit_press_back_again">Притиснете назад повторно за да излезете</string>
     <string name="nav_close_app">Затвори ја апликацијата</string>
+    <string name="nav_live_tv_short">ТВ во живо</string>
+    <string name="nav_home_short">Дома</string>
+    <string name="nav_movies_short">Филмови</string>
 </resources>

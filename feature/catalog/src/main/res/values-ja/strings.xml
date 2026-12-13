@@ -559,4 +559,10 @@
   <string name="search_hint">検索...</string>
   <string name="search_ready_title">ライブラリを検索</string>
   <string name="search_results_title">%1$d件の結果</string>
+  <string name="detail_plot_show_more">もっと見る</string>
+  <string name="detail_plot_show_less">表示を減らす</string>
+  <string name="series_episode_more_cd">その他の操作: %1$s</string>
+  <string name="vod_phone_item_menu">その他のオプション: %1$s</string>
+  <string name="vod_phone_category_menu">オプション: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">矢印でタイトルを前後に移動し、このグループの並び順を保存します。</string>
 </resources>

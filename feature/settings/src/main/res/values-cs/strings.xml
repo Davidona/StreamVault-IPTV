@@ -1209,4 +1209,16 @@
     <string name="settings_backup_issue_failed">Zálohu se nepodařilo přečíst.</string>
     <string name="settings_show_close_button">Zobrazit tlačítko zavření</string>
     <string name="settings_show_close_button_subtitle">Přidá na konec horní lišty a do nastavení tlačítko, které zavře aplikaci.</string>
+    <string name="settings_phone_rotate_on_start">Otočit na šířku při spuštění přehrávání</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Při otevření videa otočí obrazovku na šířku. Kdykoli ji můžete otočit zpět.</string>
+    <string name="settings_phone_level_gestures">Gesta pro jas a hlasitost</string>
+    <string name="settings_phone_level_gestures_subtitle">Přejeďte po videu nahoru nebo dolů: jedna strana mění jas, druhá hlasitost.</string>
+    <string name="settings_phone_double_tap_seek">Délka posunu poklepáním</string>
+    <string name="settings_phone_reverse_channel_swipe">Obrátit přejetí pro kanály</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Na další kanál přejdete přejetím opačným směrem.</string>
+    <string name="settings_domain_app_phone">Aplikace</string>
+    <string name="settings_app_description_phone">Přizpůsobte si vzhled, domovskou obrazovku a navigaci.</string>
+    <string name="settings_no_providers_subtitle_phone">Přidejte poskytovatele a odemkněte přehrávání, data průvodce a zbytek aplikace.</string>
+    <string name="settings_build_desc_phone">StreamVault pro Android</string>
+    <string name="settings_backup_share_subtitle_phone">Odeslat záložní soubor do správce souborů nebo jiné aplikace.</string>
 </resources>

@@ -431,4 +431,13 @@
     <plurals name="epg_picker_channels_count">
         <item quantity="other">%d saluran</item>
     </plurals>
+    <string name="live_phone_all_categories">Semua Kategori</string>
+    <string name="live_phone_pinned">Disematkan</string>
+    <string name="live_phone_sources_title">Sumber</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Alihkan %1$s ke atas</string>
+    <string name="live_phone_move_down">Alihkan %1$s ke bawah</string>
+    <string name="live_phone_item_options">Pilihan untuk %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Jadual %1$s</string>
+    <string name="live_order_editor_hint_phone">Ketik satu baris, kemudian gunakan anak panah untuk mengalihkannya. Simpan susunan apabila selesai.</string>
 </resources>

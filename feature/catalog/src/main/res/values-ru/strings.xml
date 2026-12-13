@@ -577,4 +577,10 @@
   <string name="search_hint">Поиск...</string>
   <string name="search_ready_title">Поиск по библиотеке</string>
   <string name="search_results_title">%1$d результатов</string>
+  <string name="detail_plot_show_more">Показать больше</string>
+  <string name="detail_plot_show_less">Показать меньше</string>
+  <string name="series_episode_more_cd">Другие действия: %1$s</string>
+  <string name="vod_phone_item_menu">Другие параметры: %1$s</string>
+  <string name="vod_phone_category_menu">Параметры: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Перемещайте названия стрелками раньше или позже, затем сохраните порядок этой группы.</string>
 </resources>

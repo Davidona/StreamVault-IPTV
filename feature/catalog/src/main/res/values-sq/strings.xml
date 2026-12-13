@@ -551,4 +551,10 @@
   <string name="search_hint">Kërko...</string>
   <string name="search_ready_title">Kërko në bibliotekë</string>
   <string name="search_results_title">%1$d rezultate</string>
+  <string name="detail_plot_show_more">Shfaq më shumë</string>
+  <string name="detail_plot_show_less">Shfaq më pak</string>
+  <string name="series_episode_more_cd">Më shumë veprime: %1$s</string>
+  <string name="vod_phone_item_menu">Më shumë opsione: %1$s</string>
+  <string name="vod_phone_category_menu">Opsione: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Përdor shigjetat për të lëvizur titujt më përpara ose më pas, pastaj ruaj renditjen e këtij grupi.</string>
 </resources>

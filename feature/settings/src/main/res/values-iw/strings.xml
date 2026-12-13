@@ -1206,4 +1206,16 @@
     <string name="settings_backup_issue_failed">לא ניתן היה לקרוא את הגיבוי.</string>
     <string name="settings_show_close_button">הצג כפתור סגירה</string>
     <string name="settings_show_close_button_subtitle">מוסיף כפתור בסוף הסרגל העליון ובהגדרות שסוגר את האפליקציה.</string>
+    <string name="settings_phone_rotate_on_start">סיבוב לרוחב כשהניגון מתחיל</string>
+    <string name="settings_phone_rotate_on_start_subtitle">מסובב את המסך לרוחב כשסרטון נפתח. אפשר לסובב אותו בחזרה בכל רגע.</string>
+    <string name="settings_phone_level_gestures">מחוות לבהירות ולעוצמת קול</string>
+    <string name="settings_phone_level_gestures_subtitle">החליקו למעלה או למטה על הסרטון: צד אחד משנה בהירות והצד השני עוצמת קול.</string>
+    <string name="settings_phone_double_tap_seek">גודל הדילוג בהקשה כפולה</string>
+    <string name="settings_phone_reverse_channel_swipe">היפוך כיוון ההחלקה בין ערוצים</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">החליקו בכיוון ההפוך כדי לעבור לערוץ הבא.</string>
+    <string name="settings_domain_app_phone">אפליקציה</string>
+    <string name="settings_app_description_phone">התאם אישית את המראה, מסך הבית והניווט.</string>
+    <string name="settings_no_providers_subtitle_phone">הוסף ספק כדי לפתוח את הניגון, את נתוני לוח השידורים ואת שאר האפליקציה.</string>
+    <string name="settings_build_desc_phone">StreamVault עבור Android</string>
+    <string name="settings_backup_share_subtitle_phone">שלח קובץ גיבוי למנהל קבצים או לאפליקציה אחרת.</string>
 </resources>

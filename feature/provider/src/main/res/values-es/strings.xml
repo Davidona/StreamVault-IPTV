@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">El archivo de copia de seguridad no contiene datos importables.</string>
     <string name="setup_backup_issue_checksum">El archivo de copia de seguridad está dañado (la suma de comprobación no coincide).</string>
     <string name="setup_backup_issue_failed">No se pudo leer la copia de seguridad.</string>
+    <string name="setup_paste">Pegar</string>
 </resources>

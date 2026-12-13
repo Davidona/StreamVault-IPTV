@@ -394,6 +394,9 @@ class BackupManagerImpl @Inject constructor(
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
             put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
+            put("phoneRotateOnPlaybackStart", preferencesRepository.phoneRotateOnPlaybackStart.first().toString())
+            put("phonePlayerLevelGestures", preferencesRepository.phonePlayerLevelGestures.first().toString())
+            put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
@@ -4482,6 +4485,9 @@ class BackupManagerImpl @Inject constructor(
             put("autoDownloadAppUpdates", preferencesRepository.autoDownloadAppUpdates.first().toString())
             put("recordingWifiOnly", preferencesRepository.recordingWifiOnly.first().toString())
             put("pauseDownloadsDuringPlayback", preferencesRepository.pauseDownloadsDuringPlayback.first().toString())
+            put("phoneRotateOnPlaybackStart", preferencesRepository.phoneRotateOnPlaybackStart.first().toString())
+            put("phonePlayerLevelGestures", preferencesRepository.phonePlayerLevelGestures.first().toString())
+            put("phoneDoubleTapSeekSeconds", preferencesRepository.phoneDoubleTapSeekSeconds.first().toString())
             put("recordingPaddingBeforeMinutes", preferencesRepository.recordingPaddingBeforeMinutes.first().toString())
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("maxConcurrentStreams", preferencesRepository.maxConcurrentStreams.first().toString())
@@ -5821,6 +5827,12 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setRecordingWifiOnly(it) }
         prefs["pauseDownloadsDuringPlayback"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPauseDownloadsDuringPlayback(it) }
+        prefs["phoneRotateOnPlaybackStart"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPhoneRotateOnPlaybackStart(it) }
+        prefs["phonePlayerLevelGestures"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPhonePlayerLevelGestures(it) }
+        prefs["phoneDoubleTapSeekSeconds"]?.toIntOrNull()
+            ?.let { preferencesRepository.setPhoneDoubleTapSeekSeconds(it) }
         prefs["recordingPaddingBeforeMinutes"]?.toIntOrNull()
             ?.let { preferencesRepository.setRecordingPaddingBeforeMinutes(it) }
         prefs["recordingPaddingAfterMinutes"]?.toIntOrNull()

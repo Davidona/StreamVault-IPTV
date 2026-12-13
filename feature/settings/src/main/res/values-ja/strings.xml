@@ -1201,4 +1201,16 @@
     <string name="settings_backup_issue_failed">バックアップを読み込めませんでした。</string>
     <string name="settings_show_close_button">閉じるボタンを表示</string>
     <string name="settings_show_close_button_subtitle">上部バーの右端と設定画面に、アプリを閉じるボタンを追加します。</string>
+    <string name="settings_phone_rotate_on_start">再生開始時に横向きにする</string>
+    <string name="settings_phone_rotate_on_start_subtitle">動画を開くと画面を横向きにします。いつでも元に戻せます。</string>
+    <string name="settings_phone_level_gestures">明るさと音量のジェスチャー</string>
+    <string name="settings_phone_level_gestures_subtitle">動画の上で上下にスワイプ: 片側で明るさ、反対側で音量を変更します。</string>
+    <string name="settings_phone_double_tap_seek">ダブルタップのスキップ量</string>
+    <string name="settings_phone_reverse_channel_swipe">チャンネルのスワイプ方向を反転</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">反対方向にスワイプして次のチャンネルに移動します。</string>
+    <string name="settings_domain_app_phone">アプリ</string>
+    <string name="settings_app_description_phone">外観、ホーム画面、ナビゲーションをカスタマイズします。</string>
+    <string name="settings_no_providers_subtitle_phone">プロバイダーを追加すると、再生、番組表データ、アプリのその他の機能が利用できます。</string>
+    <string name="settings_build_desc_phone">Android向けStreamVault</string>
+    <string name="settings_backup_share_subtitle_phone">バックアップファイルをファイルマネージャーや別のアプリに送信します。</string>
 </resources>

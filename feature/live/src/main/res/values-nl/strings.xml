@@ -433,4 +433,13 @@
         <item quantity="one">%d zender</item>
         <item quantity="other">%d zenders</item>
     </plurals>
+    <string name="live_phone_all_categories">Alle categorieën</string>
+    <string name="live_phone_pinned">Vastgemaakt</string>
+    <string name="live_phone_sources_title">Bron</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">%1$s omhoog verplaatsen</string>
+    <string name="live_phone_move_down">%1$s omlaag verplaatsen</string>
+    <string name="live_phone_item_options">Opties voor %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programma van %1$s</string>
+    <string name="live_order_editor_hint_phone">Tik op een rij en verplaats die met de pijlen. Sla de volgorde op als je klaar bent.</string>
 </resources>

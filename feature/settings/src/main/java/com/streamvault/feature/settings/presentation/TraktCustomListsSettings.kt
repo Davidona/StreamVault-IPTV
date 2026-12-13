@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -43,6 +42,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.streamvault.core.ui.interaction.TvMaterialButton
 
 @HiltViewModel
 class TraktCustomListsSettingsViewModel @Inject constructor(
@@ -222,7 +222,7 @@ internal fun TraktCustomListsSettings() {
                     colors = { containerFocused -> traktListTextFieldColors(containerFocused) },
                 )
                 Text(stringResource(R.string.trakt_custom_lists_private_note), color = AppColors.TextSecondary)
-                Button(
+                TvMaterialButton(
                     onClick = {
                         viewModel.create(listName, listDescription)
                         listName = ""
@@ -335,7 +335,7 @@ private fun CustomListRow(
         verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
+            TvMaterialButton(
                 onClick = onClick,
                 enabled = !busy,
                 modifier = Modifier.weight(1f),
@@ -347,13 +347,13 @@ private fun CustomListRow(
                 Text(stringResource(R.string.trakt_custom_list_open_with_privacy,
                     list.name, list.itemCount, list.privacy))
             }
-            Button(onClick = onMoveUp, enabled = !busy && canMoveUp, colors = traktListManageButtonColors()) {
+            TvMaterialButton(onClick = onMoveUp, enabled = !busy && canMoveUp, colors = traktListManageButtonColors()) {
                 Text(stringResource(R.string.trakt_custom_lists_move_up))
             }
-            Button(onClick = onMoveDown, enabled = !busy && canMoveDown, colors = traktListManageButtonColors()) {
+            TvMaterialButton(onClick = onMoveDown, enabled = !busy && canMoveDown, colors = traktListManageButtonColors()) {
                 Text(stringResource(R.string.trakt_custom_lists_move_down))
             }
-            Button(onClick = onDelete, enabled = !busy, colors = traktListManageButtonColors()) {
+            TvMaterialButton(onClick = onDelete, enabled = !busy, colors = traktListManageButtonColors()) {
                 Text(stringResource(R.string.trakt_custom_lists_delete))
             }
         }
@@ -375,18 +375,18 @@ private fun CustomListRow(
                             modifier = Modifier.weight(1f),
                         )
                         if (canReorderItems) {
-                            Button(
+                            TvMaterialButton(
                                 onClick = { onMoveItemUp(item) },
                                 enabled = !busy && index > 0,
                                 colors = traktListManageButtonColors(),
                             ) { Text(stringResource(R.string.trakt_custom_lists_move_up)) }
-                            Button(
+                            TvMaterialButton(
                                 onClick = { onMoveItemDown(item) },
                                 enabled = !busy && index < items.lastIndex,
                                 colors = traktListManageButtonColors(),
                             ) { Text(stringResource(R.string.trakt_custom_lists_move_down)) }
                         }
-                        Button(
+                        TvMaterialButton(
                             onClick = { onRemove(item) },
                             enabled = !busy,
                             colors = ButtonDefaults.colors(

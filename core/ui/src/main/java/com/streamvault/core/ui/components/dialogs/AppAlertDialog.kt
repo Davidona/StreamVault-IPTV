@@ -20,11 +20,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 
 /**
  * An alert built on [AppDialog], so it shares the scrim, fade and footer jump with every other dialog. Laid out like
  * the Material alert: title, text, then the buttons at the end.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppAlertDialog(
     onDismissRequest: () -> Unit,
@@ -37,12 +43,23 @@ fun AppAlertDialog(
     textContentColor: Color = AlertDialogDefaults.textContentColor,
 ) {
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
+    val phone = currentAppLayout().isPhone
+    val spacing = LocalAppSpacing.current
     AppDialog(onDismissRequest = onDismissRequest) {
         Surface(
-            modifier = Modifier
-                .widthIn(min = AlertMinWidth, max = AlertMaxWidth)
-                .padding(horizontal = AlertScreenMargin)
-                .onPreviewKeyEvent(blockOpenGesture),
+            modifier = (
+                if (phone) {
+                    // A phone alert spans the screen less a 24dp margin at each side (16dp above and below), up to
+                    // the usual maximum, so labels are not squeezed. The text scrolls when the alert is taller
+                    // than a landscape screen.
+                    Modifier
+                        .padding(horizontal = spacing.lg, vertical = spacing.md)
+                        .widthIn(max = AlertMaxWidth)
+                        .fillMaxWidth()
+                } else {
+                    Modifier.widthIn(min = AlertMinWidth, max = AlertMaxWidth).padding(horizontal = AlertScreenMargin)
+                }
+                ).onPreviewKeyEvent(blockOpenGesture),
             shape = AlertDialogDefaults.shape,
             color = containerColor,
             tonalElevation = AlertDialogDefaults.TonalElevation,
@@ -52,15 +69,36 @@ fun AppAlertDialog(
                     AlertSlot(titleContentColor, MaterialTheme.typography.headlineSmall, Modifier.padding(bottom = 16.dp), it)
                 }
                 text?.let {
-                    AlertSlot(textContentColor, MaterialTheme.typography.bodyMedium, Modifier.padding(bottom = 24.dp), it)
+                    if (phone) {
+                        // The text scrolls, with the list's edge fade, when the alert is taller than the screen.
+                        FocusSafeLazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+                            item {
+                                AlertSlot(textContentColor, MaterialTheme.typography.bodyMedium, Modifier.padding(bottom = 24.dp), it)
+                            }
+                        }
+                    } else {
+                        AlertSlot(textContentColor, MaterialTheme.typography.bodyMedium, Modifier.padding(bottom = 24.dp), it)
+                    }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth().dialogFooter(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    dismissButton?.invoke()
-                    confirmButton()
+                if (phone) {
+                    // Wraps when two labels of a long translation do not fit side by side on a 360dp screen.
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().dialogFooter(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        dismissButton?.invoke()
+                        confirmButton()
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().dialogFooter(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        dismissButton?.invoke()
+                        confirmButton()
+                    }
                 }
             }
         }

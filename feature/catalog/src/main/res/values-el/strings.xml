@@ -565,4 +565,10 @@
   <string name="search_hint">Αναζήτηση...</string>
   <string name="search_ready_title">Αναζήτηση στη βιβλιοθήκη</string>
   <string name="search_results_title">%1$d αποτελέσματα</string>
+  <string name="detail_plot_show_more">Εμφάνιση περισσότερων</string>
+  <string name="detail_plot_show_less">Εμφάνιση λιγότερων</string>
+  <string name="series_episode_more_cd">Περισσότερες ενέργειες: %1$s</string>
+  <string name="vod_phone_item_menu">Περισσότερες επιλογές: %1$s</string>
+  <string name="vod_phone_category_menu">Επιλογές: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Χρησιμοποιήστε τα βέλη για να μετακινήσετε τίτλους πιο μπροστά ή πιο πίσω και μετά αποθηκεύστε τη σειρά αυτής της ομάδας.</string>
 </resources>

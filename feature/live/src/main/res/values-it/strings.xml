@@ -433,4 +433,13 @@
         <item quantity="one">%d canale</item>
         <item quantity="other">%d canali</item>
     </plurals>
+    <string name="live_phone_all_categories">Tutte le categorie</string>
+    <string name="live_phone_pinned">Fissato</string>
+    <string name="live_phone_sources_title">Fonte</string>
+    <string name="live_phone_multi_view">Visualizzazione multipla</string>
+    <string name="live_phone_move_up">Sposta %1$s in alto</string>
+    <string name="live_phone_move_down">Sposta %1$s in basso</string>
+    <string name="live_phone_item_options">Opzioni per %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Programmazione di %1$s</string>
+    <string name="live_order_editor_hint_phone">Tocca una riga e usa le frecce per spostarla. Salva l’ordine quando hai finito.</string>
 </resources>

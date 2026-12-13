@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Fișierul copiei de rezervă nu conține date care pot fi importate.</string>
     <string name="setup_backup_issue_checksum">Fișierul copiei de rezervă este corupt (suma de control nu se potrivește).</string>
     <string name="setup_backup_issue_failed">Copia de rezervă nu a putut fi citită.</string>
+    <string name="setup_paste">Lipește</string>
 </resources>

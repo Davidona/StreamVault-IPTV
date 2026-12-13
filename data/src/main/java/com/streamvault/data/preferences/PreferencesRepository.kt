@@ -575,6 +575,9 @@ class PreferencesRepository @Inject constructor(
         val RECORDING_PADDING_AFTER_MINUTES = intPreferencesKey("recording_padding_after_minutes")
         val DOWNLOAD_TREE_URI = stringPreferencesKey("download_tree_uri")
         val PAUSE_DOWNLOADS_DURING_PLAYBACK = booleanPreferencesKey("pause_downloads_during_playback")
+        val PHONE_ROTATE_ON_PLAYBACK_START = booleanPreferencesKey("phone_rotate_on_playback_start")
+        val PHONE_PLAYER_LEVEL_GESTURES = booleanPreferencesKey("phone_player_level_gestures")
+        val PHONE_DOUBLE_TAP_SEEK_SECONDS = intPreferencesKey("phone_double_tap_seek_seconds")
         val MAX_CONCURRENT_STREAMS = intPreferencesKey("max_concurrent_streams")
         val LAST_APP_UPDATE_CHECK_TIMESTAMP = longPreferencesKey("last_app_update_check_timestamp")
         val LAST_APP_UPDATE_ATTEMPT_TIMESTAMP = longPreferencesKey("last_app_update_attempt_timestamp")
@@ -1258,6 +1261,21 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.PAUSE_DOWNLOADS_DURING_PLAYBACK] ?: false
     }.distinctUntilChanged()
 
+    override val phoneRotateOnPlaybackStart: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PHONE_ROTATE_ON_PLAYBACK_START] ?: false
+    }.distinctUntilChanged()
+
+    override val phonePlayerLevelGestures: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PHONE_PLAYER_LEVEL_GESTURES] ?: true
+    }.distinctUntilChanged()
+
+    override val phoneDoubleTapSeekSeconds: Flow<Int> = context.dataStore.data.map { preferences ->
+        (preferences[PreferencesKeys.PHONE_DOUBLE_TAP_SEEK_SECONDS]
+            ?: com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT)
+            .takeIf { it in com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS }
+            ?: com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_DEFAULT
+    }.distinctUntilChanged()
+
     override val recordingPaddingBeforeMinutes: Flow<Int> = context.dataStore.data.map { preferences ->
         (preferences[PreferencesKeys.RECORDING_PADDING_BEFORE_MINUTES] ?: 0).coerceIn(0, 30)
     }.distinctUntilChanged()
@@ -1291,6 +1309,25 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PAUSE_DOWNLOADS_DURING_PLAYBACK] = enabled
+        }
+    }
+
+    override suspend fun setPhoneRotateOnPlaybackStart(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PHONE_ROTATE_ON_PLAYBACK_START] = enabled
+        }
+    }
+
+    override suspend fun setPhonePlayerLevelGestures(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PHONE_PLAYER_LEVEL_GESTURES] = enabled
+        }
+    }
+
+    override suspend fun setPhoneDoubleTapSeekSeconds(seconds: Int) {
+        if (seconds !in com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS) return
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PHONE_DOUBLE_TAP_SEEK_SECONDS] = seconds
         }
     }
 

@@ -1,6 +1,7 @@
 package com.streamvault.feature.live.home
 
 import com.streamvault.core.ui.layout.isPortraitLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.browsePanel
@@ -155,6 +156,7 @@ fun LiveHomeScreen(
     val shouldShowLiveSourceSwitcher = uiState.showLiveSourceSwitcher && uiState.liveSourceOptions.isNotEmpty()
     val isReorderMode = uiState.isChannelReorderMode
     val portrait = isPortraitLayout()
+    val isPhone = currentAppLayout().isPhone
     val isProMode = uiState.liveTvChannelMode == LiveTvChannelMode.PRO && !portrait
     val isDenseMode = uiState.liveTvChannelMode != LiveTvChannelMode.COMFORTABLE
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -449,6 +451,39 @@ fun LiveHomeScreen(
             stringResource(R.string.nav_live_tv),
             uiState.activeLiveSourceTitle.ifBlank { uiState.provider?.name },
         ) {
+            if (isPhone) {
+                LiveHomePhoneContent(
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    nowMs = nowMs,
+                    snackbarHostState = snackbarHostState,
+                    backEnabled = !hasOverlay,
+                    providerNameById = providerNameById,
+                    onLockedCategory = { category ->
+                        pendingUnlockCategory = category
+                        showPinDialog = true
+                    },
+                    onLockedChannel = { channel ->
+                        pendingUnlockChannel = channel
+                        showPinDialog = true
+                    },
+                    onPlayChannel = { channel ->
+                        onChannelClick(
+                            channel,
+                            uiState.selectedCategory,
+                            resolveProviderForChannel(channel),
+                            (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
+                            uiState.selectedCombinedSourceProviderId
+                        )
+                    },
+                    onQuickFilters = { showQuickFiltersDialog = true },
+                    onOpenSplit = { showSplitManagerDialog = true },
+                    onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) },
+                    onRequestExitReorder = requestExitReorder,
+                    onOpenMoveTools = { showChannelMoveDialog = true }
+                )
+                return@scaffold
+            }
             if (isReorderMode) {
                 LiveReorderTopBar(
                     categoryName = uiState.reorderCategory?.name ?: uiState.selectedCategory?.name ?: stringResource(R.string.nav_live_tv),
@@ -1238,12 +1273,14 @@ fun LiveHomeScreen(
         }
         }
 
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
-        )
+        if (!isPhone) {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp)
+            )
+        }
     }
 
 }

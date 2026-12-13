@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">プラグインの操作はまだ実行中です</string>
     <string name="downloads_section_movies">映画</string>
     <string name="downloads_section_other_episodes">その他のエピソード</string>
+  <string name="welcome_phone_title">どこでも楽しめるプレミアムIPTV</string>
+  <string name="welcome_phone_subtitle">ご利用のプロバイダーのライブチャンネル、映画、シリーズを視聴できます。まずプロバイダーを追加してください。</string>
 </resources>

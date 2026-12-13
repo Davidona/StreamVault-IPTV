@@ -1198,4 +1198,16 @@
     <string name="settings_backup_issue_failed">無法讀取備份。</string>
     <string name="settings_show_close_button">顯示關閉按鈕</string>
     <string name="settings_show_close_button_subtitle">在頂端列末端與設定中新增用於關閉應用程式的按鈕。</string>
+    <string name="settings_phone_rotate_on_start">開始播放時旋轉為橫向</string>
+    <string name="settings_phone_rotate_on_start_subtitle">開啟影片時將螢幕轉為橫向。你可以隨時轉回。</string>
+    <string name="settings_phone_level_gestures">亮度與音量手勢</string>
+    <string name="settings_phone_level_gestures_subtitle">在影片上上下滑動：一側調整亮度，另一側調整音量。</string>
+    <string name="settings_phone_double_tap_seek">輕觸兩下的跳轉時間</string>
+    <string name="settings_phone_reverse_channel_swipe">反轉頻道滑動方向</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">往相反方向滑動以切換到下一個頻道。</string>
+    <string name="settings_domain_app_phone">應用程式</string>
+    <string name="settings_app_description_phone">個人化外觀、主畫面和導覽。</string>
+    <string name="settings_no_providers_subtitle_phone">新增供應商即可解鎖播放、指南資料及應用程式的其他功能。</string>
+    <string name="settings_build_desc_phone">適用於 Android 的 StreamVault</string>
+    <string name="settings_backup_share_subtitle_phone">將備份檔案傳送至檔案管理員或其他應用程式。</string>
 </resources>

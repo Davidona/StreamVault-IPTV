@@ -1203,4 +1203,16 @@
     <string name="settings_backup_issue_failed">Yedek okunamadı.</string>
     <string name="settings_show_close_button">Kapat düğmesini göster</string>
     <string name="settings_show_close_button_subtitle">Üst çubuğun sonuna ve Ayarlar’a uygulamayı kapatan bir düğme ekler.</string>
+    <string name="settings_phone_rotate_on_start">Oynatma başladığında yataya döndür</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Bir video açıldığında ekranı yataya döndürür. İstediğiniz zaman geri döndürebilirsiniz.</string>
+    <string name="settings_phone_level_gestures">Parlaklık ve ses hareketleri</string>
+    <string name="settings_phone_level_gestures_subtitle">Videoda yukarı veya aşağı kaydırın: bir taraf parlaklığı, diğeri sesi değiştirir.</string>
+    <string name="settings_phone_double_tap_seek">Çift dokunma atlama süresi</string>
+    <string name="settings_phone_reverse_channel_swipe">Kanal kaydırmayı ters çevir</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Sonraki kanala geçmek için diğer yöne kaydırın.</string>
+    <string name="settings_domain_app_phone">Uygulama</string>
+    <string name="settings_app_description_phone">Görünümü, ana ekranı ve gezinmeyi kişiselleştirin.</string>
+    <string name="settings_no_providers_subtitle_phone">Oynatmayı, rehber verisini ve uygulamanın geri kalanını açmak için bir sağlayıcı ekleyin.</string>
+    <string name="settings_build_desc_phone">Android için StreamVault</string>
+    <string name="settings_backup_share_subtitle_phone">Bir yedek dosyasını dosya yöneticisine veya başka bir uygulamaya gönder.</string>
 </resources>

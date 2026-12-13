@@ -30,6 +30,9 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.layout.isWidePhoneLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuideOptionsSheetPhone
 
 data class LiveGuideOptionsLabels(
     val title: String,
@@ -106,6 +109,38 @@ fun LiveGuideOptionsOverlay(
     onToggleFavoritesOnly: () -> Unit,
     onRefresh: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        LiveGuideOptionsSheetPhone(
+            selectedDayStart = selectedDayStart,
+            selectedMode = selectedMode,
+            selectedDensity = selectedDensity,
+            showScheduledOnly = showScheduledOnly,
+            showFavoritesOnly = showFavoritesOnly,
+            // The now-and-next list has no row density; only the time grid reads it.
+            showDensity = isWidePhoneLayout(),
+            controlLabels = controlLabels,
+            labels = labels,
+            onDismiss = onDismiss,
+            onJumpToPreviousDay = onJumpToPreviousDay,
+            onPageBackward = onPageBackward,
+            onJumpBackwardHalfHour = onJumpBackwardHalfHour,
+            onJumpBackward = onJumpBackward,
+            onJumpToNow = onJumpToNow,
+            onJumpForwardHalfHour = onJumpForwardHalfHour,
+            onJumpForward = onJumpForward,
+            onPageForward = onPageForward,
+            onJumpToPrimeTime = onJumpToPrimeTime,
+            onJumpToTomorrow = onJumpToTomorrow,
+            onJumpToNextDay = onJumpToNextDay,
+            onDaySelected = onDaySelected,
+            onModeSelected = onModeSelected,
+            onDensitySelected = onDensitySelected,
+            onToggleScheduledOnly = onToggleScheduledOnly,
+            onToggleFavoritesOnly = onToggleFavoritesOnly,
+            onRefresh = onRefresh
+        )
+        return
+    }
     val optionsFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         optionsFocusRequester.requestFocusSafely()

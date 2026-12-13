@@ -29,4 +29,14 @@
     <string name="player_portal_playback_path_unsupported">Denne portal kræver en anden afspilningssti end standardkommandoen.</string>
     <string name="player_episode_title_format">%1$s - S%2$dE%3$d</string>
     <string name="player_episode_code_format">S%1$dE%2$d</string>
+    <string name="player_phone_brightness_percent">Lysstyrke %1$d %%</string>
+    <string name="player_phone_volume_percent">Lydstyrke %1$d %%</string>
+    <string name="player_phone_unlock">Lås betjening op</string>
+    <string name="player_phone_next_channel">Næste kanal</string>
+    <string name="player_phone_previous_channel">Forrige kanal</string>
+    <string name="player_phone_back">Tilbage</string>
+    <string name="player_phone_lock">Lås betjening</string>
+    <string name="player_phone_rotate">Roter skærmen</string>
+    <string name="player_phone_fullscreen">Fuld skærm</string>
+    <string name="player_phone_channels">Kanaler</string>
 </resources>

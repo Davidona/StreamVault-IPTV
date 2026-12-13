@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
@@ -50,6 +52,10 @@ import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuidePhoneGridMetrics
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuidePhoneRailContent
+import com.streamvault.feature.live.presentation.epg.phone.liveGuidePhoneClippedStartInset
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.core.ui.design.browse.TextPrimary
@@ -96,7 +102,9 @@ fun LiveGuideGridRow(
     onChannelLongClick: ((Program?) -> Unit)? = null,
     onChannelFocused: (Program?) -> Unit,
     onProgramClick: (Program) -> Unit,
-    onProgramFocused: (Program) -> Unit
+    onProgramFocused: (Program) -> Unit,
+    phone: Boolean = false,
+    phoneTablet: Boolean = false
 ) {
     var isFocused by remember { mutableStateOf(false) }
     // Over video the cell sits on a black scrim of at least 55%, so its text is white (rule 9).
@@ -163,7 +171,15 @@ fun LiveGuideGridRow(
                 )
             )
         ) {
-            Row(
+            if (phone) LiveGuidePhoneRailContent(
+                channel = channel,
+                isFavorite = isFavorite,
+                hasArchive = hasUsableArchive,
+                showName = phoneTablet,
+                logoSize = LiveGuidePhoneGridMetrics.logoSize(phoneTablet),
+                archiveLabel = labels.archiveBadge,
+                favoriteLabel = labels.favoriteBadge
+            ) else Row(
                 modifier = Modifier
                     .padding(horizontal = 7.dp, vertical = channelPaddingVertical)
                     .fillMaxSize(),
@@ -244,7 +260,25 @@ fun LiveGuideGridRow(
                                 .background(AppColors.Divider)
                         )
                     }
-                    if (programs.isEmpty()) {
+                    if (programs.isEmpty() && phone) {
+                        // The rail shows no programme title on a phone, so the empty row says so itself, kept at the
+                        // visible start of the timeline instead of the middle of the whole window.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .offset { IntOffset(scrollState.value, 0) },
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            Text(
+                                text = labels.noSchedule,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = BrowseColors.TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = LocalAppSpacing.current.sm)
+                            )
+                        }
+                    } else if (programs.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(labels.noSchedule, color = if (transparentOverlay) Color.White else BrowseColors.TextSecondary)
                         }
@@ -267,7 +301,9 @@ fun LiveGuideGridRow(
                                 windowEnd = windowEnd,
                                 totalTimelineWidth = totalTimelineWidth,
                                 onClick = { onProgramClick(program) },
-                                onFocused = { onProgramFocused(program) }
+                                onFocused = { onProgramFocused(program) },
+                                phone = phone,
+                                scrollState = if (phone) scrollState else null
                             )
                         }
                     }
@@ -289,7 +325,9 @@ fun LiveGuideProgramItem(
     onFocused: () -> Unit,
     visibleStart: Long = max(program.startTime, windowStart),
     visibleEnd: Long = minOf(program.endTime, windowEnd),
-    nextProgramStart: Long? = null
+    nextProgramStart: Long? = null,
+    phone: Boolean = false,
+    scrollState: androidx.compose.foundation.ScrollState? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val now = currentLiveGuideNow()
@@ -342,6 +380,9 @@ fun LiveGuideProgramItem(
         GuideDensity.CINEMATIC -> 4.dp
     }
     val titleStyle = when {
+        // Phone layouts never go below 12sp: short cells keep one line of 12sp, longer ones the larger title.
+        phone && isCompactCell -> MaterialTheme.typography.labelMedium
+        phone -> MaterialTheme.typography.labelLarge
         isVeryCompactCell -> MaterialTheme.typography.labelSmall.copy(
             fontSize = 10.sp,
             lineHeight = 11.sp
@@ -356,6 +397,7 @@ fun LiveGuideProgramItem(
         )
     }
     val timeStyle = when {
+        phone -> MaterialTheme.typography.labelMedium
         isCompactCell || density == GuideDensity.COMPACT -> MaterialTheme.typography.labelSmall.copy(
             fontSize = 9.sp,
             lineHeight = 10.sp
@@ -428,7 +470,19 @@ fun LiveGuideProgramItem(
                         .background(if (onScrim) Color.White else titleInk, androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
                 )
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        // The start of a cell scrolled off the start edge is clipped; keep the title in what is left.
+                        if (phone && scrollState != null) {
+                            Modifier.liveGuidePhoneClippedStartInset(scrollState, itemStart)
+                        } else {
+                            Modifier
+                        }
+                    ),
+                verticalArrangement = Arrangement.Center
+            ) {
                 Text(
                     text = program.title,
                     style = titleStyle,
@@ -436,7 +490,7 @@ fun LiveGuideProgramItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (!isVeryCompactCell) {
+                if (!isVeryCompactCell && !(phone && isCompactCell)) {
                     Text(
                         text = "$startStr - $endStr",
                         style = timeStyle,

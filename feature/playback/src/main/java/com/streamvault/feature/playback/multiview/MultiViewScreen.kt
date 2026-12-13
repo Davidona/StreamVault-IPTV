@@ -177,6 +177,11 @@ fun MultiViewScreen(
         }
     }
 
+    if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        MultiViewScreenPhone(uiState = uiState, visibleSlots = visibleSlots, viewModel = viewModel, onBack = onBack)
+        return
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -786,7 +791,7 @@ private fun MultiViewControlHud(
 }
 
 @Composable
-private fun ReplaceSlotDialog(
+internal fun ReplaceSlotDialog(
     pickerState: MultiViewPickerState,
     parentalControlLevel: Int,
     onDismiss: () -> Unit,

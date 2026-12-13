@@ -565,4 +565,10 @@
   <string name="search_hint">Ara...</string>
   <string name="search_ready_title">Kitaplığı ara</string>
   <string name="search_results_title">%1$d sonuçlar</string>
+  <string name="detail_plot_show_more">Daha fazla göster</string>
+  <string name="detail_plot_show_less">Daha az göster</string>
+  <string name="series_episode_more_cd">Diğer işlemler: %1$s</string>
+  <string name="vod_phone_item_menu">Diğer seçenekler: %1$s</string>
+  <string name="vod_phone_category_menu">Seçenekler: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Başlıkları öne veya arkaya taşımak için okları kullanın, ardından bu grubun sırasını kaydedin.</string>
 </resources>

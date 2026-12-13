@@ -29,6 +29,7 @@ import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.FocusSpec
 import kotlinx.coroutines.delay
@@ -43,8 +44,13 @@ internal fun ProviderTextField(
     modifier: Modifier = Modifier,
     isPassword: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    // Phone-only extras (ignored on TV and wide windows): a Paste button on URL fields, and the autofill kind of a
+    // username or password field.
+    isUrlField: Boolean = false,
+    autofill: ProviderFieldAutofill? = null
 ) {
+    val isPhoneLayout = currentAppLayout().isPhone
     val isTelevisionDevice = rememberIsTelevisionDevice()
     var hasContainerFocus by remember { mutableStateOf(false) }
     var hasInputFocus by remember { mutableStateOf(false) }
@@ -271,7 +277,8 @@ internal fun ProviderTextField(
                     } else if (isTelevisionDevice) {
                         keyboardController?.hide()
                     }
-                },
+                }
+                .providerAutofill(if (isPhoneLayout) autofill else null),
             singleLine = true,
             readOnly = isTelevisionDevice && !acceptsInput,
             keyboardOptions = keyboardOptions,
@@ -285,9 +292,18 @@ internal fun ProviderTextField(
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
+                        // Phone: a field is at least a 48dp touch target.
+                        .then(if (isPhoneLayout) Modifier.heightIn(min = 48.dp) else Modifier)
                         .background(colors.container, RoundedCornerShape(10.dp))
                         .then(if (isFocused) Modifier.border(2.dp, FocusBorder, RoundedCornerShape(10.dp)) else Modifier)
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        // Phone: a trailing 48dp button (password toggle, Paste) brings its own height.
+                        .then(
+                            if (isPhoneLayout && (isPassword || isUrlField)) {
+                                Modifier.padding(start = 16.dp, end = 4.dp)
+                            } else {
+                                Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                            }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -304,7 +320,7 @@ internal fun ProviderTextField(
                         Box(
                             modifier = Modifier
                                 .padding(start = 12.dp)
-                                .size(24.dp)
+                                .size(if (isPhoneLayout) 48.dp else 24.dp)
                                 .focusRequester(visibilityToggleFocusRequester)
                                 .focusProperties {
                                     canFocus = !isTelevisionDevice || acceptsInput
@@ -335,6 +351,10 @@ internal fun ProviderTextField(
                                 modifier = Modifier.align(Alignment.Center)
                             )
                         }
+                    }
+
+                    if (isPhoneLayout && isUrlField) {
+                        ProviderPasteButton(onPaste = onValueChange)
                     }
                 }
             }

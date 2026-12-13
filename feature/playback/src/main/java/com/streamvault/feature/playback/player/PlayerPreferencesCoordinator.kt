@@ -79,6 +79,9 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val vodVariantObservations get() = preferencesRepository.vodVariantObservations
     internal val zapAutoRevert get() = preferencesRepository.zapAutoRevert
     internal val invertLiveZapDirection get() = preferencesRepository.invertLiveZapDirection
+    internal val phoneRotateOnPlaybackStart get() = preferencesRepository.phoneRotateOnPlaybackStart
+    internal val phonePlayerLevelGestures get() = preferencesRepository.phonePlayerLevelGestures
+    internal val phoneDoubleTapSeekSeconds get() = preferencesRepository.phoneDoubleTapSeekSeconds
 
     internal fun getAspectRatioForChannel(channelId: Long) =
         preferencesRepository.getAspectRatioForChannel(channelId)

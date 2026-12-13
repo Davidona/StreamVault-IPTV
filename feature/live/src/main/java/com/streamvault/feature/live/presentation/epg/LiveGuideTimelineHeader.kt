@@ -25,6 +25,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuidePhoneGridMetrics
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
 import com.streamvault.feature.live.presentation.time.rememberSystemZoneId
@@ -80,7 +81,8 @@ fun LiveGuideTimelineHeader(
     timelineViewportWidth: Dp,
     totalTimelineWidth: Dp,
     markerStepMs: Long = LIVE_GUIDE_MARKER_STEP_MS,
-    scrollState: androidx.compose.foundation.ScrollState
+    scrollState: androidx.compose.foundation.ScrollState,
+    phone: Boolean = false
 ) {
     val now = currentLiveGuideNow()
     val appTimeFormat = LocalLiveTimeFormat.current
@@ -91,7 +93,9 @@ fun LiveGuideTimelineHeader(
     val elapsedRatio = ((clampedNow - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val labelStyle = MaterialTheme.typography.labelSmall
+    // Phone layouts never go below 12sp, so the time labels use labelMedium and the strip is taller.
+    val labelStyle = if (phone) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelSmall
+    val headerHeight = if (phone) LiveGuidePhoneGridMetrics.headerHeight else 20.dp
     val hourMarkers = remember(windowStart, windowEnd, markerStepMs, zone) {
         liveGuideTimelineMarkers(windowStart, windowEnd, markerStepMs, zone)
     }
@@ -110,7 +114,7 @@ fun LiveGuideTimelineHeader(
             Box(
                 modifier = Modifier
                     .width(timelineViewportWidth)
-                    .height(20.dp)
+                    .height(headerHeight)
             ) {
                 Row(
                     modifier = Modifier
@@ -120,7 +124,7 @@ fun LiveGuideTimelineHeader(
                     Box(
                         modifier = Modifier
                             .width(totalTimelineWidth)
-                            .height(20.dp)
+                            .height(headerHeight)
                     ) {
                         hourMarkers.forEach { marker ->
                             val markerRatio = (marker - windowStart).toFloat() / totalDuration.toFloat()

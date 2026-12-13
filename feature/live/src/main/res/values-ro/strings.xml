@@ -435,4 +435,13 @@
         <item quantity="few">%d canale</item>
         <item quantity="other">%d de canale</item>
     </plurals>
+    <string name="live_phone_all_categories">Toate categoriile</string>
+    <string name="live_phone_pinned">Fixat</string>
+    <string name="live_phone_sources_title">Sursa</string>
+    <string name="live_phone_multi_view">Multivizualizare</string>
+    <string name="live_phone_move_up">Mută %1$s în sus</string>
+    <string name="live_phone_move_down">Mută %1$s în jos</string>
+    <string name="live_phone_item_options">Opțiuni pentru %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Program pentru %1$s</string>
+    <string name="live_order_editor_hint_phone">Atingeți un rând, apoi mutați-l cu săgețile. Salvați ordinea când ați terminat.</string>
 </resources>

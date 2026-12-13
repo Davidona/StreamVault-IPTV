@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
@@ -27,6 +29,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -81,6 +85,12 @@ public fun SettingsContentPane(
     onCloseApp: () -> Unit = {}
 ) {
     val category = SettingsCategory.fromId(dialogState.selectedCategory)
+    val isPhone = currentAppLayout().isPhone
+    // Beside the category list on a phone on its side or an upright tablet: phone gutters, tighter vertical insets.
+    val phoneTwoPane = isPhone && !compact
+    val phoneSpacing = LocalAppSpacing.current
+    // Television-only pages (the remote colour-button shortcuts) are not listed on a phone.
+    val categoryPages = if (isPhone) category.pages.filterNot { it == SettingsPage.REMOTE } else category.pages
     var page by rememberSaveable(category.legacyId) { mutableStateOf<SettingsPage?>(null) }
     var lastPage by rememberSaveable(category.legacyId) { mutableStateOf<SettingsPage?>(null) }
     val pageHeaderFocus = remember { FocusRequester() }
@@ -151,6 +161,7 @@ public fun SettingsContentPane(
             }
         }
     }
+    val inputModeManager = LocalInputModeManager.current
     BackHandler(enabled = activeSearchTarget != null || page != null || onCategoryBack != null) {
         when {
             activeSearchTarget != null -> onSearchResultBack?.invoke()
@@ -167,6 +178,8 @@ public fun SettingsContentPane(
         searchTargetPlaced,
         enterContentRequested,
     ) {
+        // A finger needs no entry focus, and on a page that starts with a text field it would open the keyboard.
+        val touchPhone = isPhone && inputModeManager.inputMode == InputMode.Touch
         when {
             activeSearchTarget != null && searchTargetPlaced -> {
                 val intent = focusCoordinator.next(activeSearchTarget.itemId)
@@ -174,6 +187,9 @@ public fun SettingsContentPane(
                 if (focusCoordinator.canApply(intent, activeSearchTarget.itemId)) {
                     searchTargetFocus.requestFocusSafely()
                 }
+            }
+            touchPhone -> {
+                if (page == null && lastPage == null && overviewEntryPlaced && (compact || enterContentRequested)) onContentEntered()
             }
             page != null && pageHeaderPlaced -> {
                 val targetId = "page.${requireNotNull(page).name.lowercase()}.first"
@@ -220,14 +236,18 @@ public fun SettingsContentPane(
                         if (compact) Modifier.fillMaxWidth()
                         else Modifier.widthIn(
                             max = SettingsDesignTokens.contentMaxWidth +
-                                SettingsDesignTokens.space24 +
-                                SettingsDesignTokens.tvHorizontalInset
+                                (if (phoneTwoPane) phoneSpacing.screenGutter else SettingsDesignTokens.space24) +
+                                (if (phoneTwoPane) 0.dp else SettingsDesignTokens.tvHorizontalInset)
                         )
                     )
                     .padding(
-                        start = if (compact) SettingsDesignTokens.compactInset else SettingsDesignTokens.space24,
-                        top = if (compact) SettingsDesignTokens.space12 else SettingsDesignTokens.space16,
-                        end = if (compact) SettingsDesignTokens.compactInset else SettingsDesignTokens.tvHorizontalInset,
+                        start = if (compact) SettingsDesignTokens.compactInset
+                        else if (phoneTwoPane) phoneSpacing.screenGutter else SettingsDesignTokens.space24,
+                        top = if (compact) SettingsDesignTokens.space12
+                        else if (phoneTwoPane) phoneSpacing.xs else SettingsDesignTokens.space16,
+                        // The phone shell already pads the content's trailing edge.
+                        end = if (compact) SettingsDesignTokens.compactInset
+                        else if (phoneTwoPane) 0.dp else SettingsDesignTokens.tvHorizontalInset,
                     )
             ) {
                 val headerBack = when {
@@ -236,14 +256,14 @@ public fun SettingsContentPane(
                     else -> onCategoryBack
                 }
                 SettingsLocalHeader(
-                    title = stringResource(page?.title ?: category.title),
-                    description = stringResource(page?.description ?: category.description),
+                    title = stringResource(page?.title ?: category.titleFor(isPhone)),
+                    description = stringResource(page?.description ?: category.descriptionFor(isPhone)),
                     badge = if (category == SettingsCategory.SPORTS) {
                         stringResource(R.string.settings_experimental_badge)
                     } else null,
                     parentTitle = when {
                         activeSearchTarget != null -> stringResource(R.string.settings_search_title)
-                        page != null -> stringResource(category.title)
+                        page != null -> stringResource(category.titleFor(isPhone))
                         onCategoryBack != null -> stringResource(R.string.settings_title)
                         else -> null
                     },
@@ -268,10 +288,10 @@ public fun SettingsContentPane(
                     item { TraktSettingsSection(modifier = if (activeSearchTarget?.itemId == "trakt.account")
                         searchTargetModifier else directEntryModifier) }
                 }
-                if (page == null && category.pages.isNotEmpty()) {
-                    items(category.pages, key = { it.name }) { destination ->
+                if (page == null && categoryPages.isNotEmpty()) {
+                    items(categoryPages, key = { it.name }) { destination ->
                             val isReturnTarget = destination == lastPage
-                            val isEntryTarget = destination == category.pages.first()
+                            val isEntryTarget = destination == categoryPages.first()
                             val focusModifier = when {
                                 isReturnTarget -> Modifier.focusRequester(returnFocus)
                                     .onGloballyPositioned { overviewEntryPlaced = true }
@@ -415,6 +435,7 @@ public fun SettingsContentPane(
                             },
                             targetItemId = activeSearchTarget?.itemId,
                             targetFocusModifier = searchTargetModifier,
+                            showTelevisionOnlySettings = !isPhone,
                         )
                     } else if (dialogState.selectedCategory == 3) {
                         settingsPrivacySection(
@@ -481,6 +502,8 @@ public fun SettingsContentPane(
                             firstFocusModifier = directEntryModifier,
                             targetItemId = activeSearchTarget?.itemId,
                             targetFocusModifier = searchTargetModifier,
+                            // Pairing a second device by QR is a television flow.
+                            showAddFromPhoneQr = !isPhone,
                         )
                     } else if (dialogState.selectedCategory == 7) {
                         settingsAboutSection(
@@ -502,6 +525,7 @@ public fun SettingsContentPane(
                             onDeleteCrashReport = onDeleteCrashReport,
                             targetItemId = activeSearchTarget?.itemId,
                             targetFocusModifier = searchTargetModifier,
+                            showCloseApp = !isPhone,
                         )
                     }
                 }

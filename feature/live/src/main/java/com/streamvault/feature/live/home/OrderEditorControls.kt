@@ -1,5 +1,8 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.feature.live.R
+import com.streamvault.core.ui.interaction.TvIconButton
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -8,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.tv.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +36,10 @@ import com.streamvault.core.ui.image.ChannelLogoBadge
 
 @Composable
 internal fun OrderEditorRow(name: String, position: Int, badge: String?, enabled: Boolean,
-    modifier: Modifier = Modifier, showLogo: Boolean = false, logoUrl: String? = null, onClick: () -> Unit) {
+    modifier: Modifier = Modifier, showLogo: Boolean = false, logoUrl: String? = null,
+    // Phone only: a picked-up row shows these two buttons, because a finger has no up and down keys. Null on a
+    // television and on rows that are not picked up, which keeps the drag handle and the badge.
+    onMoveUp: (() -> Unit)? = null, onMoveDown: (() -> Unit)? = null, onClick: () -> Unit) {
     val spacing = LocalAppSpacing.current
     val shape = RoundedCornerShape(spacing.xs)
     var focused by remember { mutableStateOf(false) }
@@ -55,9 +63,22 @@ internal fun OrderEditorRow(name: String, position: Int, badge: String?, enabled
             }
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                 color = AppColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (badge != null) Text(badge, style = MaterialTheme.typography.labelLarge,
-                color = AppColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.Default.DragHandle, contentDescription = null, tint = AppColors.TextSecondary)
+            if (onMoveUp != null && onMoveDown != null) {
+                Row {
+                    TvIconButton(onClick = onMoveUp, enabled = enabled, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.KeyboardArrowUp,
+                            contentDescription = stringResource(R.string.live_phone_move_up, name))
+                    }
+                    TvIconButton(onClick = onMoveDown, enabled = enabled, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.KeyboardArrowDown,
+                            contentDescription = stringResource(R.string.live_phone_move_down, name))
+                    }
+                }
+            } else {
+                if (badge != null) Text(badge, style = MaterialTheme.typography.labelLarge,
+                    color = AppColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Default.DragHandle, contentDescription = null, tint = AppColors.TextSecondary)
+            }
         }
     }
 }

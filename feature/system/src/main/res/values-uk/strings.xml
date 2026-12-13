@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">Операція з плагіном ще виконується</string>
     <string name="downloads_section_movies">Фільми</string>
     <string name="downloads_section_other_episodes">Інші серії</string>
+  <string name="welcome_phone_title">Преміум IPTV, де б ви не були</string>
+  <string name="welcome_phone_subtitle">Дивіться ТВ-канали наживо, фільми та серіали від вашого провайдера. Додайте провайдера, щоб почати.</string>
 </resources>

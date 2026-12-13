@@ -437,4 +437,13 @@
         <item quantity="many">%d kanálu</item>
         <item quantity="other">%d kanálů</item>
     </plurals>
+    <string name="live_phone_all_categories">Všechny kategorie</string>
+    <string name="live_phone_pinned">Připnuto</string>
+    <string name="live_phone_sources_title">Zdroj</string>
+    <string name="live_phone_multi_view">Multiview</string>
+    <string name="live_phone_move_up">Přesunout %1$s nahoru</string>
+    <string name="live_phone_move_down">Přesunout %1$s dolů</string>
+    <string name="live_phone_item_options">Možnosti pro %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Program pro %1$s</string>
+    <string name="live_order_editor_hint_phone">Klepněte na řádek a pak ho přesuňte šipkami. Až budete hotovi, uložte pořadí.</string>
 </resources>

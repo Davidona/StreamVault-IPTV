@@ -551,4 +551,10 @@
   <string name="search_hint">Пребарај...</string>
   <string name="search_ready_title">Пребарајте ја библиотеката</string>
   <string name="search_results_title">%1$d резултати</string>
+  <string name="detail_plot_show_more">Прикажи повеќе</string>
+  <string name="detail_plot_show_less">Прикажи помалку</string>
+  <string name="series_episode_more_cd">Повеќе дејства: %1$s</string>
+  <string name="vod_phone_item_menu">Повеќе опции: %1$s</string>
+  <string name="vod_phone_category_menu">Опции: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Со стрелките поместете ги насловите понапред или поназад, а потоа зачувајте го редоследот за оваа група.</string>
 </resources>

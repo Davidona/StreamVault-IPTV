@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Sikkerhedskopifilen indeholder ingen data, der kan importeres.</string>
     <string name="setup_backup_issue_checksum">Sikkerhedskopifilen er beskadiget (kontrolsum stemmer ikke).</string>
     <string name="setup_backup_issue_failed">Sikkerhedskopien kunne ikke læses.</string>
+    <string name="setup_paste">Sæt ind</string>
 </resources>

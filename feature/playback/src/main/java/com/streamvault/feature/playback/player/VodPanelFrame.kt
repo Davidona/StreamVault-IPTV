@@ -47,7 +47,10 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.AppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.playback.R
+import com.streamvault.feature.playback.player.phone.VodPanelChipPhone
+import com.streamvault.feature.playback.player.phone.VodPanelFramePhone
 
 private val PanelSpacing = AppSpacing()
 private val PanelShape = RoundedCornerShape(24.dp)
@@ -79,6 +82,7 @@ internal fun VodPanelFrame(
     onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (currentAppLayout().isPhone) { VodPanelFramePhone(title, icon, onDismiss, onBack, content); return }
     AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -257,6 +261,7 @@ internal fun VodPanelChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    if (currentAppLayout().isPhone) { VodPanelChipPhone(label, selected, modifier, onClick); return }
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier,

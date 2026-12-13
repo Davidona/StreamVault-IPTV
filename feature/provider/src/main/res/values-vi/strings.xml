@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Tệp sao lưu không chứa dữ liệu có thể nhập.</string>
     <string name="setup_backup_issue_checksum">Tệp sao lưu bị hỏng (tổng kiểm tra không khớp).</string>
     <string name="setup_backup_issue_failed">Không thể đọc bản sao lưu.</string>
+    <string name="setup_paste">Dán</string>
 </resources>

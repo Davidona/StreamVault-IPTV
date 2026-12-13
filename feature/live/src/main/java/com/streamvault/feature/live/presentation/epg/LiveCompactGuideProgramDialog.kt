@@ -73,6 +73,8 @@ import com.streamvault.domain.model.Program
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormat
 import java.util.Date
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuideProgramSheetPhone
 
 data class LiveCompactGuideProgramLabels(
     val noInfo: String,
@@ -104,6 +106,25 @@ fun LiveCompactGuideProgramDialog(
     onScheduleWeeklyRecording: (() -> Unit)?,
     onAdjustEpgMatch: (() -> Unit)? = null
 ) {
+    if (currentAppLayout().isPhone) {
+        LiveGuideProgramSheetPhone(
+            channel = channel,
+            program = program,
+            providerLabel = providerLabel,
+            now = now,
+            labels = labels,
+            onDismiss = onDismiss,
+            onWatchLive = onWatchLive,
+            onWatchArchive = onWatchArchive,
+            reminderButtonLabel = reminderButtonLabel,
+            onToggleReminder = onToggleReminder,
+            onScheduleRecording = onScheduleRecording,
+            onScheduleDailyRecording = onScheduleDailyRecording,
+            onScheduleWeeklyRecording = onScheduleWeeklyRecording,
+            onAdjustEpgMatch = onAdjustEpgMatch
+        )
+        return
+    }
     var showDetails by rememberSaveable(program.startTime, program.endTime, program.title) { mutableStateOf(false) }
     val appTimeFormat = LocalLiveTimeFormat.current
     val format = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }

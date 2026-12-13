@@ -81,4 +81,6 @@
     <string name="plugins_operation_running">Tumatakbo pa ang operasyon ng plugin</string>
     <string name="downloads_section_movies">Mga Pelikula</string>
     <string name="downloads_section_other_episodes">Iba pang episode</string>
+  <string name="welcome_phone_title">Premium IPTV, saan ka man naroroon</string>
+  <string name="welcome_phone_subtitle">Manood ng mga live na channel, pelikula, at serye mula sa sarili mong provider. Magdagdag ng provider para magsimula.</string>
 </resources>

@@ -157,6 +157,8 @@ import kotlin.math.max
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 private sealed interface LockedGuideAction {
     data class SelectCategory(val category: Category) : LockedGuideAction
@@ -186,6 +188,8 @@ fun LiveEpgScreen(
     var selectedProgram by remember { mutableStateOf<Pair<Channel, Program>?>(null) }
     var focusedChannel by remember { mutableStateOf<Channel?>(null) }
     var focusedProgram by remember { mutableStateOf<Program?>(null) }
+    // Under touch nothing is focused, so the preview pane follows the tapped channel instead of the focused one.
+    val selectionFollowsTap = currentAppLayout() != AppLayout.Tv
     var savedFocusedChannelId by rememberSaveable { mutableStateOf<Long?>(null) }
     var savedFocusCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var handledFocusRestoreGeneration by remember { mutableStateOf(0) }
@@ -436,7 +440,45 @@ fun LiveEpgScreen(
     }
 
     scaffold(currentRoute, stringResource(R.string.nav_epg), stringResource(R.string.guide_shell_subtitle), topNavVisible) {
-        LiveGuideContent(
+        if (currentAppLayout().isPhone) LiveEpgPhoneContent(
+            uiState = uiState,
+            contentMessage = contentMessage,
+            selectedCategoryName = uiState.categories
+                .firstOrNull { it.id == uiState.selectedCategoryId }
+                ?.localizedName()
+                ?: stringResource(R.string.epg_filter_short),
+            onOpenCategoryPicker = { showCategoryPicker = true },
+            onOpenSearch = { showSearchOverlay = true },
+            onOpenOptions = { showGuideOptions = true },
+            // Same lock check and hand-off as "Watch Live" in the programme dialog; there is no preview pane to start.
+            onPlayChannel = { channel ->
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                    requestLockedGuideAction(LockedGuideAction.PlayChannel(channel, returnRoute))
+                } else {
+                    viewModel.handoffOrClearForFullscreen(channel)
+                    onPlayChannel(
+                        channel,
+                        playerCategoryId,
+                        playerIsVirtualCategory,
+                        uiState.combinedProfileId,
+                        returnRoute
+                    )
+                }
+            },
+            onProgramClick = { channel, program ->
+                if (isGuideChannelLocked(channel, categoriesById, uiState.parentalControlLevel)) {
+                    requestLockedGuideAction(LockedGuideAction.OpenProgram(channel, program))
+                } else {
+                    selectedProgram = channel to program
+                }
+            },
+            onJumpToNow = viewModel::jumpToNow,
+            onJumpToDay = viewModel::jumpToDay,
+            onRefresh = viewModel::refresh,
+            onRequestMoreChannels = viewModel::requestMoreChannels,
+            onRequestChannelWindow = viewModel::requestChannelWindow,
+            onVisibleChannelsChanged = viewModel::ensureProgrammesForChannels
+        ) else LiveGuideContent(
             modifier = Modifier.fillMaxSize(),
             isInitialLoading = uiState.isInitialLoading,
             contentMessage = contentMessage,
@@ -498,6 +540,17 @@ fun LiveEpgScreen(
                         returnRoute
                     )
                 } else {
+                    if (selectionFollowsTap) {
+                        val tapped = resolveLiveGuideFocus(
+                            channels = uiState.channels,
+                            programsByChannel = uiState.programsByChannel,
+                            focusedChannel = channel,
+                            focusedProgram = null,
+                            now = System.currentTimeMillis()
+                        )
+                        focusedChannel = tapped.channel
+                        focusedProgram = tapped.program
+                    }
                     viewModel.previewChannel(channel)
                 }
             },

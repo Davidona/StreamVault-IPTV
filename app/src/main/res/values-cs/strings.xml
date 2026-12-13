@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Tato položka patří jinému poskytovateli. Pro pokračování přepněte na tohoto poskytovatele.</string>
     <string name="exit_press_back_again">Dalším stisknutím tlačítka Zpět aplikaci ukončíte</string>
     <string name="nav_close_app">Zavřít aplikaci</string>
+    <string name="nav_live_tv_short">Živé TV</string>
+    <string name="nav_home_short">Domů</string>
+    <string name="nav_movies_short">Filmy</string>
 </resources>

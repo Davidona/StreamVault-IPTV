@@ -160,4 +160,6 @@
     <string name="stremio_service_save">حفظ</string>
     <string name="stremio_parental_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
     <string name="stremio_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
+    <string name="stremio_more_actions">مزيد من الإجراءات</string>
+    <string name="stremio_open_link">فتح في المتصفح</string>
 </resources>

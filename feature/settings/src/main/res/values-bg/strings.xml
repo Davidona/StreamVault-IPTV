@@ -1201,4 +1201,16 @@
     <string name="settings_backup_issue_failed">Архивът не можа да бъде прочетен.</string>
     <string name="settings_show_close_button">Показване на бутон за затваряне</string>
     <string name="settings_show_close_button_subtitle">Добавя бутон в края на горната лента и в настройките, който затваря приложението.</string>
+    <string name="settings_phone_rotate_on_start">Завъртане хоризонтално при старт на възпроизвеждане</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Завърта екрана хоризонтално при отваряне на видео. Можете да го върнете по всяко време.</string>
+    <string name="settings_phone_level_gestures">Жестове за яркост и сила на звука</string>
+    <string name="settings_phone_level_gestures_subtitle">Плъзнете нагоре или надолу по видеото: едната страна променя яркостта, другата – звука.</string>
+    <string name="settings_phone_double_tap_seek">Стъпка при двойно докосване</string>
+    <string name="settings_phone_reverse_channel_swipe">Обръщане на плъзгането за канали</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Плъзнете в обратната посока, за да минете на следващия канал.</string>
+    <string name="settings_domain_app_phone">Приложение</string>
+    <string name="settings_app_description_phone">Персонализирайте външния вид, началния екран и навигацията.</string>
+    <string name="settings_no_providers_subtitle_phone">Добавете доставчик, за да отключите възпроизвеждането, данните за програмата и останалата част от приложението.</string>
+    <string name="settings_build_desc_phone">StreamVault за Android</string>
+    <string name="settings_backup_share_subtitle_phone">Изпратете файл за архив към файлов мениджър или друго приложение.</string>
 </resources>

@@ -559,4 +559,10 @@
   <string name="search_hint">Tìm kiếm...</string>
   <string name="search_ready_title">Tìm kiếm thư viện</string>
   <string name="search_results_title">%1$d kết quả</string>
+  <string name="detail_plot_show_more">Hiển thị thêm</string>
+  <string name="detail_plot_show_less">Ẩn bớt</string>
+  <string name="series_episode_more_cd">Thao tác khác: %1$s</string>
+  <string name="vod_phone_item_menu">Tùy chọn khác: %1$s</string>
+  <string name="vod_phone_category_menu">Tùy chọn: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">Dùng các mũi tên để chuyển tiêu đề lên trước hoặc ra sau, rồi lưu thứ tự của nhóm này.</string>
 </resources>

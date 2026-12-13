@@ -551,4 +551,10 @@
   <string name="search_hint">खोजें...</string>
   <string name="search_ready_title">लाइब्रेरी खोजें</string>
   <string name="search_results_title">%1$d परिणाम</string>
+  <string name="detail_plot_show_more">और दिखाएँ</string>
+  <string name="detail_plot_show_less">कम दिखाएँ</string>
+  <string name="series_episode_more_cd">और कार्रवाइयाँ: %1$s</string>
+  <string name="vod_phone_item_menu">और विकल्प: %1$s</string>
+  <string name="vod_phone_category_menu">विकल्प: %1$s</string>
+  <string name="vod_phone_reorder_subtitle">शीर्षकों को आगे या पीछे ले जाने के लिए तीरों का उपयोग करें, फिर इस समूह का क्रम सहेजें।</string>
 </resources>

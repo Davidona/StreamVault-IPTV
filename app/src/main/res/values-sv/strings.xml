@@ -315,4 +315,7 @@
     <string name="external_link_other_provider">Det här objektet tillhör en annan leverantör. Byt till den leverantören för att fortsätta.</string>
     <string name="exit_press_back_again">Tryck på tillbaka igen för att avsluta</string>
     <string name="nav_close_app">Stäng appen</string>
+    <string name="nav_live_tv_short">Live-TV</string>
+    <string name="nav_home_short">Hem</string>
+    <string name="nav_movies_short">Filmer</string>
 </resources>

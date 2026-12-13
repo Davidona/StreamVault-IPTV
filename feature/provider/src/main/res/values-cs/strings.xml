@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Soubor zálohy neobsahuje žádná importovatelná data.</string>
     <string name="setup_backup_issue_checksum">Soubor zálohy je poškozen (nesouhlasí kontrolní součet).</string>
     <string name="setup_backup_issue_failed">Zálohu se nepodařilo přečíst.</string>
+    <string name="setup_paste">Vložit</string>
 </resources>

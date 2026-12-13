@@ -400,4 +400,5 @@
     <string name="setup_backup_issue_no_data">Varmuuskopiotiedosto ei sisällä tuotavaa tietoa.</string>
     <string name="setup_backup_issue_checksum">Varmuuskopiotiedosto on vioittunut (tarkistussumma ei täsmää).</string>
     <string name="setup_backup_issue_failed">Varmuuskopiota ei voitu lukea.</string>
+    <string name="setup_paste">Liitä</string>
 </resources>

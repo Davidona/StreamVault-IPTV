@@ -1203,4 +1203,16 @@
     <string name="settings_backup_issue_failed">Cadangan tidak dapat dibaca.</string>
     <string name="settings_show_close_button">Tampilkan tombol tutup</string>
     <string name="settings_show_close_button_subtitle">Menambahkan tombol di ujung bilah atas dan di Pengaturan untuk menutup aplikasi.</string>
+    <string name="settings_phone_rotate_on_start">Putar ke lanskap saat pemutaran dimulai</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Memutar layar ke lanskap saat video dibuka. Anda bisa memutarnya kembali kapan saja.</string>
+    <string name="settings_phone_level_gestures">Gestur kecerahan dan volume</string>
+    <string name="settings_phone_level_gestures_subtitle">Usap ke atas atau bawah pada video: satu sisi mengubah kecerahan, sisi lain volume.</string>
+    <string name="settings_phone_double_tap_seek">Lompatan ketuk dua kali</string>
+    <string name="settings_phone_reverse_channel_swipe">Balik arah usap saluran</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Usap ke arah sebaliknya untuk pindah ke saluran berikutnya.</string>
+    <string name="settings_domain_app_phone">Aplikasi</string>
+    <string name="settings_app_description_phone">Sesuaikan tampilan, layar utama, dan navigasi.</string>
+    <string name="settings_no_providers_subtitle_phone">Tambahkan penyedia untuk membuka pemutaran, data panduan, dan bagian aplikasi lainnya.</string>
+    <string name="settings_build_desc_phone">StreamVault untuk Android</string>
+    <string name="settings_backup_share_subtitle_phone">Kirim file cadangan ke manajer file atau aplikasi lain.</string>
 </resources>

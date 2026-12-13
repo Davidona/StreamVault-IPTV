@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">הפריט הזה שייך לספק אחר. עברו לספק הזה כדי להמשיך.</string>
     <string name="exit_press_back_again">לחצו שוב על חזרה כדי לצאת</string>
     <string name="nav_close_app">סגור אפליקציה</string>
+    <string name="nav_live_tv_short">שידור חי</string>
+    <string name="nav_home_short">בית</string>
+    <string name="nav_movies_short">סרטים</string>
 </resources>

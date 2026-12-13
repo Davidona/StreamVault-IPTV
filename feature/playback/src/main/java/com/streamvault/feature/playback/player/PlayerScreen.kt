@@ -71,6 +71,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
@@ -101,6 +102,13 @@ import com.streamvault.feature.playback.player.overlay.PlayerSleepTimerWarningOv
 import com.streamvault.feature.playback.player.overlay.NextEpisodeCountdownOverlay
 import com.streamvault.feature.playback.player.overlay.SkipChapterOverlay
 import com.streamvault.feature.playback.player.LiveClockOverlay
+import com.streamvault.feature.playback.player.phone.PlayerGestureLayer
+import com.streamvault.feature.playback.player.phone.PlayerPhoneFrame
+import com.streamvault.feature.playback.player.phone.PlayerPhoneLiveLowerArea
+import com.streamvault.feature.playback.player.phone.PlayerPhoneVodLowerArea
+import com.streamvault.feature.playback.player.phone.rememberPlayerOverlayPlacement
+import com.streamvault.feature.playback.player.phone.rememberPlayerPictureInPictureControls
+import com.streamvault.feature.playback.player.phone.runPictureInPictureAction
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.StremioPlaybackReference
 import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
@@ -148,6 +156,9 @@ fun PlayerScreen(
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val isTelevisionDevice = rememberIsTelevisionDevice()
+    // The phone layouts replace the television channel panel with a passive banner (hidden on the upright page),
+    // so Back must not spend a press on closing it there.
+    val phonePlayerLayout = currentAppLayout().isPhone
     val appSpacing = LocalAppSpacing.current
     val sideOverlayWidth = if (screenWidth < 700.dp) {
         (screenWidth * 0.62f).coerceIn(220.dp, 300.dp)
@@ -325,7 +336,14 @@ fun PlayerScreen(
         }
     }
 
-    LaunchedEffect(playbackPlatformHost, streamUrl, playbackState, playbackQualityGate, isPlaying, videoFormat.width, videoFormat.height, videoFormat.pixelWidthHeightRatio) {
+    // Buttons of the picture-in-picture window. A television has no such window and drops them.
+    val pictureInPictureControls = rememberPlayerPictureInPictureControls(contentType, isCatchUpPlayback, isPlaying)
+    DisposableEffect(playbackPlatformHost, viewModel) {
+        playbackPlatformHost?.setPictureInPictureActionHandler(viewModel::runPictureInPictureAction)
+        onDispose { playbackPlatformHost?.setPictureInPictureActionHandler(null) }
+    }
+
+    LaunchedEffect(playbackPlatformHost, streamUrl, playbackState, playbackQualityGate, isPlaying, videoFormat.width, videoFormat.height, videoFormat.pixelWidthHeightRatio, pictureInPictureControls) {
         playbackPlatformHost?.updatePictureInPictureState(
             PlaybackPictureInPictureState(
                 enabled = streamUrl.isNotBlank()
@@ -335,7 +353,8 @@ fun PlayerScreen(
                 isPlaying = isPlaying,
                 videoWidth = videoFormat.width,
                 videoHeight = videoFormat.height,
-                pixelWidthHeightRatio = videoFormat.pixelWidthHeightRatio
+                pixelWidthHeightRatio = videoFormat.pixelWidthHeightRatio,
+                controls = pictureInPictureControls
             )
         )
     }
@@ -611,7 +630,7 @@ fun PlayerScreen(
                     showSubtitleSearch = modalState.showSubtitleSearch,
                     showVariantSelection = modalState.showVariantSelection,
                     showDiagnostics = showDiagnostics,
-                    showChannelInfoOverlay = showChannelInfoOverlay,
+                    showChannelInfoOverlay = showChannelInfoOverlay && !phonePlayerLayout,
                     channelInfoSubPanelOpen = channelInfoSubPanelOpen,
                     showChannelListOverlay = showChannelListOverlay,
                     showCategoryListOverlay = showCategoryListOverlay,
@@ -697,6 +716,35 @@ fun PlayerScreen(
         )
     }
 
+    // Television values on a television and on a tablet on its side; tighter ones in the phone layouts.
+    val overlayPlacement = rememberPlayerOverlayPlacement()
+    // Phones and tablets: an upright window puts the video in a band at the top with a page under it. A
+    // television gets the content below with nothing around it.
+    PlayerPhoneFrame(
+        isInPictureInPictureMode = isInPictureInPictureMode,
+        rotateOnStart = viewModel.phoneRotateOnPlaybackStart,
+        lowerContent = {
+            if (contentType == "LIVE") {
+                PlayerPhoneLiveLowerArea(
+                    viewModel = viewModel,
+                    currentChannel = currentChannel,
+                    internalChannelId = internalChannelId,
+                    displayChannelNumber = displayChannelNumber,
+                    onOpenArchive = { modalState = modalState.open(PlayerModal.ProgramHistory) }
+                )
+            } else {
+                PlayerPhoneVodLowerArea(
+                    viewModel = viewModel,
+                    title = title,
+                    contentType = contentType,
+                    onOpenSubtitleTracks = { modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT)) },
+                    onOpenAudioTracks = { modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO)) },
+                    onOpenPlaybackSettings = { modalState = modalState.open(PlayerModal.PlaybackSettings) },
+                    onOpenChapters = { modalState = modalState.open(PlayerModal.ChapterSelection) }
+                )
+            }
+        }
+    ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -898,6 +946,21 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxSize()
         )
 
+        // Touch gestures for the phone layouts; composes nothing on a television or a tablet on its side.
+        PlayerGestureLayer(
+            viewModel = viewModel,
+            playerEngine = playerEngine,
+            contentType = contentType,
+            isCatchUpPlayback = isCatchUpPlayback,
+            isPlaying = isPlaying,
+            showControls = showControls,
+            // The channel banner is not a reason to swallow a tap: the tap opens the controls over it.
+            anyOverlayVisible = anyOverlayVisible && !(channelInfoOverlayVisible &&
+                !showChannelListOverlay && !showCategoryListOverlay && !showEpgOverlay &&
+                !nextEpisodeCountdownVisible && !showDiagnostics && !errorOverlayVisible),
+            modifier = Modifier.fillMaxSize()
+        )
+
         if (backButtonPlacement == PlayerBackButtonPlacement.STANDALONE) {
             PlayerBackButton(
                 onClick = onBack,
@@ -942,7 +1005,7 @@ fun PlayerScreen(
             exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 116.dp)
+                .padding(top = overlayPlacement.noticeTop)
         ) {
             PlayerNoticeBanner(
                 notice = playerNotice,
@@ -1125,7 +1188,7 @@ fun PlayerScreen(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 32.dp, bottom = 32.dp)
+                    .padding(end = overlayPlacement.promptEnd, bottom = overlayPlacement.promptBottom)
             ) {
                 SkipChapterOverlay(
                     chapterType = skipChapterState.type,
@@ -1140,7 +1203,7 @@ fun PlayerScreen(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 32.dp, bottom = 32.dp)
+                    .padding(end = overlayPlacement.promptEnd, bottom = overlayPlacement.promptBottom)
             ) {
                 NextEpisodeCountdownOverlay(
                     nextEpisode = countdownState.episode,
@@ -1293,6 +1356,7 @@ fun PlayerScreen(
                 modifier = Modifier.fillMaxSize()
             )
         }
+    }
     }
 }
 

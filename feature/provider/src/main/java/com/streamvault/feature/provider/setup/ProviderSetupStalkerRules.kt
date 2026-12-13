@@ -21,6 +21,7 @@ import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.interaction.mouseClickable
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.ui.text.style.TextOverflow
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -53,7 +54,8 @@ internal fun StalkerLinkOptionButton(
     ) {
         Text(
             text = if (selected) "\u2713 $text" else text,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            // Phone: taller padding makes this a 48dp touch target.
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = if (currentAppLayout().isPhone) 14.dp else 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = TextPrimary
         )
@@ -168,6 +170,7 @@ internal fun RequestRuleActionButton(
     TvSecondaryButton(
         onClick = onClick,
         modifier = Modifier.semantics { contentDescription = text },
+        minHeight = if (currentAppLayout().isPhone) 48.dp else 44.dp,
     ) {
         Text(
             text = text,

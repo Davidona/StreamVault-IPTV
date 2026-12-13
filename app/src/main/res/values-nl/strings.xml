@@ -314,4 +314,7 @@
     <string name="external_link_other_provider">Dit item hoort bij een andere aanbieder. Schakel over naar die aanbieder om door te gaan.</string>
     <string name="exit_press_back_again">Druk nogmaals op terug om af te sluiten</string>
     <string name="nav_close_app">App sluiten</string>
+    <string name="nav_live_tv_short">Live-tv</string>
+    <string name="nav_home_short">Thuis</string>
+    <string name="nav_movies_short">Films</string>
 </resources>

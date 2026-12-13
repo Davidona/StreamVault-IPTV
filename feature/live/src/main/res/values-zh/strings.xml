@@ -433,4 +433,13 @@
         <item quantity="one">%d个频道</item>
         <item quantity="other">%d个频道</item>
     </plurals>
+    <string name="live_phone_all_categories">所有分类</string>
+    <string name="live_phone_pinned">已固定</string>
+    <string name="live_phone_sources_title">来源</string>
+    <string name="live_phone_multi_view">多画面</string>
+    <string name="live_phone_move_up">上移%1$s</string>
+    <string name="live_phone_move_down">下移%1$s</string>
+    <string name="live_phone_item_options">%1$s的选项</string>
+    <string name="epg_phone_schedule_for_channel">%1$s的节目表</string>
+    <string name="live_order_editor_hint_phone">点按某一行，然后用箭头移动。完成后保存顺序。</string>
 </resources>

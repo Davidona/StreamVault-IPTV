@@ -433,4 +433,13 @@
         <item quantity="one">%d saluran</item>
         <item quantity="other">%d saluran</item>
     </plurals>
+    <string name="live_phone_all_categories">Semua Kategori</string>
+    <string name="live_phone_pinned">Disematkan</string>
+    <string name="live_phone_sources_title">Sumber</string>
+    <string name="live_phone_multi_view">Multitampilan</string>
+    <string name="live_phone_move_up">Pindahkan %1$s ke atas</string>
+    <string name="live_phone_move_down">Pindahkan %1$s ke bawah</string>
+    <string name="live_phone_item_options">Opsi untuk %1$s</string>
+    <string name="epg_phone_schedule_for_channel">Jadwal %1$s</string>
+    <string name="live_order_editor_hint_phone">Ketuk sebuah baris, lalu gunakan panah untuk memindahkannya. Simpan urutan setelah selesai.</string>
 </resources>

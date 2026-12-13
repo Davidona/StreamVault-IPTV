@@ -1278,4 +1278,16 @@
     <string name="settings_backup_issue_failed">The backup could not be read.</string>
     <string name="settings_show_close_button">Show close button</string>
     <string name="settings_show_close_button_subtitle">Adds a button at the end of the top bar and in Settings that closes the app.</string>
+    <string name="settings_phone_rotate_on_start">Rotate to landscape when playback starts</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Turns the screen sideways when a video opens. You can turn it back at any time.</string>
+    <string name="settings_phone_level_gestures">Brightness and volume gestures</string>
+    <string name="settings_phone_level_gestures_subtitle">Swipe up or down on the video: one side changes brightness, the other volume.</string>
+    <string name="settings_phone_double_tap_seek">Double-tap seek amount</string>
+    <string name="settings_phone_reverse_channel_swipe">Reverse channel swipe</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Swipe the other way to go to the next channel.</string>
+    <string name="settings_domain_app_phone">App</string>
+    <string name="settings_app_description_phone">Personalize the look, home screen, and navigation.</string>
+    <string name="settings_no_providers_subtitle_phone">Add a provider to unlock playback, guide data, and the rest of the app.</string>
+    <string name="settings_build_desc_phone">StreamVault for Android</string>
+    <string name="settings_backup_share_subtitle_phone">Send a backup file to a file manager or another app.</string>
 </resources>

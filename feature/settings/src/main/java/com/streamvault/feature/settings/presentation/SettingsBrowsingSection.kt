@@ -75,6 +75,8 @@ public fun LazyListScope.settingsBrowsingSection(
     onRemoteShortcutDialogTargetChange: (RemoteShortcutDialogTarget?) -> Unit,
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
+    // False on phones: the colour-button shortcut profiles and the close-app toggle are television features.
+    showTelevisionOnlySettings: Boolean = true,
 ) {
     item {
 
@@ -235,7 +237,7 @@ public fun LazyListScope.settingsBrowsingSection(
                     onClick = { onShowLanguageDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "appearance.language") targetFocusModifier else Modifier,)
-                SwitchSettingsRow(
+                if (showTelevisionOnlySettings) SwitchSettingsRow(
                     label = stringResource(R.string.settings_show_close_button),
                     value = stringResource(R.string.settings_show_close_button_subtitle),
                     checked = uiState.showCloseButton,
@@ -386,7 +388,7 @@ public fun LazyListScope.settingsBrowsingSection(
             }
         }
     }
-    if (page == null || page == SettingsPage.REMOTE) item {
+    if (showTelevisionOnlySettings && (page == null || page == SettingsPage.REMOTE)) item {
         RemoteShortcutSettingsPanel(
             uiState = uiState,
             context = context,

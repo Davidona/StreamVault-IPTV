@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigation_menu">Меню навигации</string>
+    <string name="navigation_more">Ещё</string>
     <string name="season_number_label">Сезон %1$d</string>
     <string name="episode_number_label">Серия %1$d</string>
     <string name="pin_entry_backspace">Удалить последнюю цифру</string>
+    <string name="search_input_clear">Очистить поиск</string>
 </resources>

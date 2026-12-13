@@ -40,6 +40,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.AppPalette
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 
 /**
  * True inside a settings choice dialog: its options take focus on the current value when it opens (rule 17 and the
@@ -103,7 +104,8 @@ internal fun SettingsChoiceOption(
     val container = choiceOptionContainer(palette, selected)
     val focusRequester = remember { FocusRequester() }
     // Dialogs open on the current value; the default comes from the enclosing dialog shell.
-    if (focusWhenSelected && selected) {
+    // Not on a phone: a finger has no focus to land, and the ring would show on the selected row at rest.
+    if (focusWhenSelected && selected && !currentAppLayout().isPhone) {
         LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     }
 

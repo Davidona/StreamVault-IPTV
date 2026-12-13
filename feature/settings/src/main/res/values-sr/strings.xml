@@ -1204,4 +1204,16 @@
     <string name="settings_backup_issue_failed">Резервну копију није било могуће прочитати.</string>
     <string name="settings_show_close_button">Прикажи дугме за затварање</string>
     <string name="settings_show_close_button_subtitle">Додаје дугме на крају горње траке и у подешавањима које затвара апликацију.</string>
+    <string name="settings_phone_rotate_on_start">Ротирај водоравно када репродукција почне</string>
+    <string name="settings_phone_rotate_on_start_subtitle">Окреће екран водоравно када се видео отвори. Можете га вратити у било ком тренутку.</string>
+    <string name="settings_phone_level_gestures">Покрети за осветљеност и јачину звука</string>
+    <string name="settings_phone_level_gestures_subtitle">Превуците нагоре или надоле по видеу: једна страна мења осветљеност, друга јачину звука.</string>
+    <string name="settings_phone_double_tap_seek">Померај двоструким додиром</string>
+    <string name="settings_phone_reverse_channel_swipe">Обрни превлачење за канале</string>
+    <string name="settings_phone_reverse_channel_swipe_subtitle">Превуците у супротном смеру за следећи канал.</string>
+    <string name="settings_domain_app_phone">Апликација</string>
+    <string name="settings_app_description_phone">Прилагодите изглед, почетни екран и навигацију.</string>
+    <string name="settings_no_providers_subtitle_phone">Додајте добављача да откључате репродукцију, податке водича и остатак апликације.</string>
+    <string name="settings_build_desc_phone">StreamVault за Android</string>
+    <string name="settings_backup_share_subtitle_phone">Пошаљите датотеку резервне копије менаџеру датотека или другој апликацији.</string>
 </resources>

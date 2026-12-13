@@ -40,6 +40,17 @@ internal fun StremioGuideContent(
     val scope = rememberCoroutineScope()
     val zone = ZoneId.systemDefault()
     val timeFormat = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
+    if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        StremioGuidePhone(
+            state = state,
+            viewModel = viewModel,
+            timeFormat = timeFormat,
+            zone = zone,
+            onBack = onBack,
+            onSelectCatalog = { catalog -> if (catalog.locked) pendingUnlock = catalog.key else viewModel.select(catalog.key) },
+            onOpenItem = onOpenItem
+        )
+    } else
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TvButton(onClick = onBack) { Text(stringResource(R.string.stremio_browse)) }
