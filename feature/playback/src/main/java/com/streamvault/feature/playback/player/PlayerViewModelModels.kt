@@ -284,7 +284,8 @@ enum class PlayerNoticeAction {
 sealed interface PlaybackResolutionUiState {
     data object Idle : PlaybackResolutionUiState
     data object Resolving : PlaybackResolutionUiState
-    data class Failure(val message: String) : PlaybackResolutionUiState
+    /** [duringPlayback]: the item had started and died, as opposed to never resolving a stream. */
+    data class Failure(val message: String, val duringPlayback: Boolean = false) : PlaybackResolutionUiState
 }
 
 /** [modeName] is the stable English name; show [labelRes] to the user. */

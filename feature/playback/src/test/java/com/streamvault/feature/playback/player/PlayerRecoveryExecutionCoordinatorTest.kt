@@ -10,6 +10,7 @@ import com.streamvault.domain.model.StreamType
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlayerError
+import com.streamvault.player.PlayerErrorReason
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -26,6 +27,8 @@ class PlayerRecoveryExecutionCoordinatorTest {
             request = request(PlayerError.SourceError("source failed")), sessionScope = this, port = port)
         advanceUntilIdle()
         assertThat(port.exhaustedCalls).isEqualTo(1)
+        assertThat(port.notices).hasSize(1)
+        assertThat(port.playbackFailures).isEmpty()
     }
 
     @Test
@@ -113,8 +116,8 @@ class PlayerRecoveryExecutionCoordinatorTest {
         advanceUntilIdle()
 
         assertThat(port.recoveryState.retriedWithSoftwareDecoder).isFalse()
-        assertThat(port.notices).hasSize(1)
-        assertThat(port.notices.single().recoveryType).isEqualTo(PlayerRecoveryType.DECODER)
+        assertThat(port.playbackFailures).hasSize(1)
+        assertThat(port.notices).isEmpty()
         verify(port.playerEngine, never()).setDecoderModes(DecoderMode.SOFTWARE, DecoderMode.SOFTWARE)
         verify(port.playerEngine, never()).play()
     }
@@ -216,6 +219,70 @@ class PlayerRecoveryExecutionCoordinatorTest {
     }
 
     @Test
+    fun `dead live stream with no alternate raises the persistent failure instead of a notice`() = runTest {
+        val port = RecordingRecoveryPort()
+        val request = deadLiveRequest(PlayerError.NetworkError("Connection lost."))
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.alternateStreamCalls).isEqualTo(1)
+        assertThat(port.exhaustedCalls).isEqualTo(1)
+        assertThat(port.playbackFailures).hasSize(1)
+        assertThat(port.notices).isEmpty()
+    }
+
+    @Test
+    fun `live DRM failure raises the persistent failure`() = runTest {
+        val port = RecordingRecoveryPort()
+        val request = deadLiveRequest(PlayerError.DrmError("License refused."))
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.playbackFailures).containsExactly("res:${R.string.player_recovery_drm_unavailable}")
+        assertThat(port.notices).isEmpty()
+    }
+
+    @Test
+    fun `live recovery that switches streams keeps a timed retry notice`() = runTest {
+        val port = RecordingRecoveryPort().apply { alternateStreamResult = true }
+
+        PlayerRecoveryExecutionCoordinator()
+            .handlePlaybackError(deadLiveRequest(PlayerError.NetworkError("Connection lost.")), this, port)
+        advanceUntilIdle()
+
+        assertThat(port.notices.single().isRetryNotice).isTrue()
+        assertThat(port.playbackFailures).isEmpty()
+    }
+
+    @Test
+    fun `video stall the engine resolves itself stays a notice`() = runTest {
+        val port = RecordingRecoveryPort().apply { recoveryState.retriedWithSoftwareDecoder = true }
+        val request = deadLiveRequest(
+            PlayerError.DecoderError("Video playback stalled.", PlayerErrorReason.VIDEO_STALL)
+        )
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.notices).hasSize(1)
+        assertThat(port.playbackFailures).isEmpty()
+    }
+
+    @Test
+    fun `failed catch-up replay keeps a timed notice`() = runTest {
+        val port = RecordingRecoveryPort()
+        val request = deadLiveRequest(PlayerError.NetworkError("Connection lost.")).copy(isCatchUp = true)
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.notices).hasSize(1)
+        assertThat(port.playbackFailures).isEmpty()
+    }
+
+    @Test
     fun episodeSoftwareRetryPrecedesVariant() = runTest {
         val port = RecordingRecoveryPort().apply { episodeFallbackResult = EpisodeFallbackResult.Recovered }
         val coordinator = PlayerRecoveryExecutionCoordinator()
@@ -313,6 +380,12 @@ class PlayerRecoveryExecutionCoordinatorTest {
         livePlaybackReady = false
     )
 
+    private fun deadLiveRequest(error: PlayerError) = request(error).copy(
+        contentType = ContentType.LIVE,
+        channel = Channel(id = 1L, name = "Live channel"),
+        livePlaybackReady = true
+    )
+
     private class RecordingRecoveryPort : PlayerRecoveryExecutionPort {
         override val appPackageName: String = "com.streamvault.test"
         override val playerEngine: PlayerEngine = mock()
@@ -329,6 +402,7 @@ class PlayerRecoveryExecutionCoordinatorTest {
         var authRefreshCalls = 0
         var lastAllowXtreamTsFallback: Boolean? = null
         val notices = mutableListOf<Notice>()
+        val playbackFailures = mutableListOf<String>()
 
         override fun isActivePlaybackSession(requestVersion: Long, playbackUrl: String): Boolean = active
 
@@ -379,7 +453,11 @@ class PlayerRecoveryExecutionCoordinatorTest {
             actions: List<PlayerNoticeAction>,
             isRetryNotice: Boolean
         ) {
-            notices += Notice(message, recoveryType)
+            notices += Notice(message, recoveryType, isRetryNotice)
+        }
+
+        override fun showPlaybackFailure(message: String) {
+            playbackFailures += message
         }
 
         override fun markStreamFailure(streamUrl: String) = Unit
@@ -400,6 +478,7 @@ class PlayerRecoveryExecutionCoordinatorTest {
 
     private data class Notice(
         val message: String,
-        val recoveryType: PlayerRecoveryType
+        val recoveryType: PlayerRecoveryType,
+        val isRetryNotice: Boolean
     )
 }

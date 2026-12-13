@@ -1134,8 +1134,8 @@ fun PlayerScreen(
             is PlaybackResolutionUiState.Failure -> PlayerErrorOverlay(
                 playerError = PlayerError.SourceError(resolutionState.message),
                 contentType = contentType,
-                hasAlternateStream = false,
-                hasLastChannel = false,
+                hasAlternateStream = resolutionState.duringPlayback && viewModel.hasAlternateStream(),
+                hasLastChannel = resolutionState.duringPlayback && viewModel.hasLastChannel(),
                 onAction = handlePlayerNoticeAction,
                 onBack = onBack
             )

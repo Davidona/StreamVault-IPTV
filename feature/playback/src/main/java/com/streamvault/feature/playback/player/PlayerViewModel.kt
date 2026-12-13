@@ -352,6 +352,7 @@ class PlayerViewModel @Inject constructor(
                 isRetryNotice = isRetryNotice
             )
         },
+        showPlaybackFailure = { message -> showPlaybackFailure(message) },
         markStreamFailure = { streamUrl -> markStreamFailure(streamUrl) },
         incrementChannelErrorCount = { channelId ->
             playerChannelCoordinator.incrementChannelErrorCount(channelId)
@@ -745,6 +746,7 @@ class PlayerViewModel @Inject constructor(
             activePlayerEngineFlow.flatMapLatest { it.playbackState }.collect { state ->
                 reportLiveUsage()
                 _playerDiagnostics.update { it.copy(playbackStateLabel = state.name.replace('_', ' ')) }
+                clearPlaybackFailureOnRestart(state)
                 if (state == PlaybackState.ENDED && lastObservedPlaybackState != PlaybackState.ENDED) {
                     reportTraktPlayback(state)
                     reportWebhookPlayback(state)
@@ -2185,6 +2187,23 @@ class PlayerViewModel @Inject constructor(
         if (_playbackResolutionUiState.value is PlaybackResolutionUiState.Failure) {
             _playbackResolutionUiState.value = PlaybackResolutionUiState.Idle
         }
+    }
+
+    /** Puts up the error panel for a playback that failed for good. */
+    private fun showPlaybackFailure(message: String) {
+        dismissPlayerNotice()
+        // An engine that stayed in ERROR already has its own panel on screen.
+        if (playerEngine.playbackState.value != PlaybackState.ERROR) {
+            _playbackResolutionUiState.value =
+                PlaybackResolutionUiState.Failure(message, duringPlayback = true)
+        }
+    }
+
+    /** The engine can restart on its own (play() after a return to the app); uncover the video then. */
+    private fun clearPlaybackFailureOnRestart(state: PlaybackState) {
+        if (state != PlaybackState.BUFFERING && state != PlaybackState.READY) return
+        val failure = _playbackResolutionUiState.value as? PlaybackResolutionUiState.Failure
+        if (failure?.duringPlayback == true) clearPlaybackResolutionFailure()
     }
 
     internal fun clearEpgState() {
