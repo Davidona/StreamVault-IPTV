@@ -36,7 +36,7 @@ import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.settings.SubtitleLanguageOrdering
 import com.streamvault.domain.model.GroupedChannelLabelMode
-import com.streamvault.domain.model.LiveHoldAction
+import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveZapAxis
 import com.streamvault.domain.model.AudioOutputPreference
@@ -572,9 +572,10 @@ class PreferencesRepository @Inject constructor(
         val INVERT_LIVE_ZAP_DIRECTION = booleanPreferencesKey("invert_live_zap_direction")
         val LIVE_REMOTE_ZAP_AXIS = stringPreferencesKey("live_remote_zap_axis")
         val LIVE_REMOTE_SWAP_ZAP = booleanPreferencesKey("live_remote_swap_zap")
-        val LIVE_REMOTE_SWAP_PANELS = booleanPreferencesKey("live_remote_swap_panels")
-        val LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY = stringPreferencesKey("live_remote_hold_channel_list_key")
-        val LIVE_REMOTE_HOLD_GUIDE_KEY = stringPreferencesKey("live_remote_hold_guide_key")
+        val LIVE_REMOTE_FIRST_KEY_PRESS = stringPreferencesKey("live_remote_first_key_press")
+        val LIVE_REMOTE_FIRST_KEY_HOLD = stringPreferencesKey("live_remote_first_key_hold")
+        val LIVE_REMOTE_SECOND_KEY_PRESS = stringPreferencesKey("live_remote_second_key_press")
+        val LIVE_REMOTE_SECOND_KEY_HOLD = stringPreferencesKey("live_remote_second_key_hold")
         val LIVE_REMOTE_SWAP_CHANNEL_KEYS = booleanPreferencesKey("live_remote_swap_channel_keys")
         val PLAYER_REFRESH_RATE_MATCHING_ENABLED = booleanPreferencesKey("player_refresh_rate_matching_enabled")
         val PREVENT_STANDBY_DURING_PLAYBACK = booleanPreferencesKey("prevent_standby_during_playback")
@@ -1299,14 +1300,15 @@ class PreferencesRepository @Inject constructor(
 
     /**
      * Until a layout has been written, the legacy reverse toggle decides (it reversed the D-pad and
-     * the CH keys together). Unknown stored enum names fall back to the default.
+     * the CH keys together). Unknown stored enum names, and a press of "no action", fall back to the default.
      */
     internal fun readLiveRemoteLayout(preferences: Preferences): LiveRemoteLayout {
         val hasLayout = preferences.contains(PreferencesKeys.LIVE_REMOTE_ZAP_AXIS) ||
             preferences.contains(PreferencesKeys.LIVE_REMOTE_SWAP_ZAP) ||
-            preferences.contains(PreferencesKeys.LIVE_REMOTE_SWAP_PANELS) ||
-            preferences.contains(PreferencesKeys.LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY) ||
-            preferences.contains(PreferencesKeys.LIVE_REMOTE_HOLD_GUIDE_KEY) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_FIRST_KEY_PRESS) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_FIRST_KEY_HOLD) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_SECOND_KEY_PRESS) ||
+            preferences.contains(PreferencesKeys.LIVE_REMOTE_SECOND_KEY_HOLD) ||
             preferences.contains(PreferencesKeys.LIVE_REMOTE_SWAP_CHANNEL_KEYS)
         if (!hasLayout) {
             return LiveRemoteLayout.fromLegacyInvert(preferences[PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION] ?: false)
@@ -1316,11 +1318,14 @@ class PreferencesRepository @Inject constructor(
             zapAxis = preferences[PreferencesKeys.LIVE_REMOTE_ZAP_AXIS]
                 ?.let { name -> LiveZapAxis.entries.firstOrNull { it.name == name } } ?: defaults.zapAxis,
             swapZap = preferences[PreferencesKeys.LIVE_REMOTE_SWAP_ZAP] ?: defaults.swapZap,
-            swapPanels = preferences[PreferencesKeys.LIVE_REMOTE_SWAP_PANELS] ?: defaults.swapPanels,
-            holdChannelListKey = preferences[PreferencesKeys.LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY]
-                ?.let { name -> LiveHoldAction.entries.firstOrNull { it.name == name } } ?: defaults.holdChannelListKey,
-            holdGuideKey = preferences[PreferencesKeys.LIVE_REMOTE_HOLD_GUIDE_KEY]
-                ?.let { name -> LiveHoldAction.entries.firstOrNull { it.name == name } } ?: defaults.holdGuideKey,
+            firstKeyPress = preferences[PreferencesKeys.LIVE_REMOTE_FIRST_KEY_PRESS].toLiveKeyAction()
+                ?.takeIf { it != LiveKeyAction.NONE } ?: defaults.firstKeyPress,
+            firstKeyHold = preferences[PreferencesKeys.LIVE_REMOTE_FIRST_KEY_HOLD].toLiveKeyAction()
+                ?: defaults.firstKeyHold,
+            secondKeyPress = preferences[PreferencesKeys.LIVE_REMOTE_SECOND_KEY_PRESS].toLiveKeyAction()
+                ?.takeIf { it != LiveKeyAction.NONE } ?: defaults.secondKeyPress,
+            secondKeyHold = preferences[PreferencesKeys.LIVE_REMOTE_SECOND_KEY_HOLD].toLiveKeyAction()
+                ?: defaults.secondKeyHold,
             swapChannelKeys = preferences[PreferencesKeys.LIVE_REMOTE_SWAP_CHANNEL_KEYS] ?: defaults.swapChannelKeys
         )
     }
@@ -1329,12 +1334,16 @@ class PreferencesRepository @Inject constructor(
     internal fun writeLiveRemoteLayout(preferences: MutablePreferences, layout: LiveRemoteLayout) {
         preferences[PreferencesKeys.LIVE_REMOTE_ZAP_AXIS] = layout.zapAxis.name
         preferences[PreferencesKeys.LIVE_REMOTE_SWAP_ZAP] = layout.swapZap
-        preferences[PreferencesKeys.LIVE_REMOTE_SWAP_PANELS] = layout.swapPanels
-        preferences[PreferencesKeys.LIVE_REMOTE_HOLD_CHANNEL_LIST_KEY] = layout.holdChannelListKey.name
-        preferences[PreferencesKeys.LIVE_REMOTE_HOLD_GUIDE_KEY] = layout.holdGuideKey.name
+        preferences[PreferencesKeys.LIVE_REMOTE_FIRST_KEY_PRESS] = layout.firstKeyPress.name
+        preferences[PreferencesKeys.LIVE_REMOTE_FIRST_KEY_HOLD] = layout.firstKeyHold.name
+        preferences[PreferencesKeys.LIVE_REMOTE_SECOND_KEY_PRESS] = layout.secondKeyPress.name
+        preferences[PreferencesKeys.LIVE_REMOTE_SECOND_KEY_HOLD] = layout.secondKeyHold.name
         preferences[PreferencesKeys.LIVE_REMOTE_SWAP_CHANNEL_KEYS] = layout.swapChannelKeys
         preferences.remove(PreferencesKeys.INVERT_LIVE_ZAP_DIRECTION)
     }
+
+    private fun String?.toLiveKeyAction(): LiveKeyAction? =
+        this?.let { name -> LiveKeyAction.entries.firstOrNull { it.name == name } }
 
     override suspend fun setPauseDownloadsDuringPlayback(enabled: Boolean) {
         context.dataStore.edit { preferences ->

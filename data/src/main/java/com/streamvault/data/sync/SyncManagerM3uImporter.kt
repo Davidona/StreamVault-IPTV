@@ -4,6 +4,7 @@ import android.util.Log
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.dao.M3uClassificationDao
+import com.streamvault.data.parser.M3uGroupTitles
 import com.streamvault.data.parser.M3uParser
 import com.streamvault.data.parser.M3uPlaybackMetadataCodec
 import com.streamvault.data.parser.M3uMediaKind
@@ -135,6 +136,9 @@ internal class SyncManagerM3uImporter(
         var liveCategories = CategoryAccumulator(provider.id, ContentType.LIVE, stableLongHasher)
         var movieCategories = CategoryAccumulator(provider.id, ContentType.MOVIE, stableLongHasher)
         val channelBatch = ArrayList<ChannelEntity>(batchSize)
+        // Secondary categories (every `group-title` group after the first) of the rows in
+        // channelBatch, keyed by the row's (stream id, primary category id).
+        val secondaryCategories = HashMap<Pair<Long, Long?>, List<Long>>()
         val movieBatch = ArrayList<MovieEntity>(batchSize)
         val seriesCategoryIds = mutableSetOf<Long>()
         val persistedOverrides = classificationDao?.getOverrides(provider.id).orEmpty()
@@ -197,6 +201,7 @@ internal class SyncManagerM3uImporter(
             identityCollisions = M3uSourceIdentity.CollisionResolver(provider.id)
             xtreamAccounts = M3uXtreamAccounts(provider.m3uUrl.ifBlank { provider.serverUrl })
             channelBatch.clear()
+            secondaryCategories.clear()
             movieBatch.clear()
             seriesCategoryIds.clear()
             header = M3uParser.M3uHeader()
@@ -305,16 +310,23 @@ internal class SyncManagerM3uImporter(
                         val movieSourceKey = ids.movieSourceKey
                         val movieStableId = ids.movieStableId
                         val override = findOverride(entry, sourceKey, movieSourceKey, sourceStableId, movieStableId)
-                        val groupRule = categoryRules[M3uSourceIdentity.groupKey(entry.groupTitle)]
+                        val groups = M3uGroupTitles.split(entry.groupTitle)
+                        // First matching rule wins, primary group first. The raw title is tried last
+                        // so rules created before multi-group titles were split keep matching.
+                        val groupRule = (groups.map(M3uSourceIdentity::groupKey) + M3uSourceIdentity.groupKey(entry.groupTitle))
+                            .firstNotNullOfOrNull { categoryRules[it] }
                         val manualTarget = (override?.targetType ?: groupRule?.targetType)
                             ?.let { target -> runCatching { M3uClassificationTarget.valueOf(target) }.getOrNull() }
                         if (manualTarget == M3uClassificationTarget.SERIES) {
                             if (!includeLive) return@parseStreaming
                             identityCollisions.claim(entry, asMovie = false)
-                            val groupTitle = entry.groupTitle.ifBlank { "Uncategorized" }
+                            val groupTitle = groups.first()
                             val stableStreamId = override?.streamId
                                 ?: sourceStableId
                             val categoryId = liveCategories.idFor(groupTitle)
+                            val secondaryIds = groups.drop(1).map(liveCategories::idFor).filter { it != categoryId }.distinct()
+                            if (liveCategories.count > sizeLimits.maxM3uCategoriesPerType) throw CatalogAdmissionExceeded("M3U live category limit exceeded")
+                            if (secondaryIds.isNotEmpty()) secondaryCategories[stableStreamId to categoryId] = secondaryIds
                             if (classificationRepository != null) seriesCategoryIds += categoryId
                             channelBatch.add(
                                 ChannelEntity(
@@ -334,13 +346,14 @@ internal class SyncManagerM3uImporter(
                                     catchUpSource = safeCatchUpSource,
                                     catchUpType = entry.catchUpType,
                                     catchUpCorrectionSeconds = entry.catchUpCorrectionSeconds,
+                                    epgShiftMinutes = entry.epgShiftMinutes,
                                     providerId = provider.id,
-                                    isAdult = AdultContentClassifier.isAdultCategoryName(groupTitle),
+                                    isAdult = groups.any(AdultContentClassifier::isAdultCategoryName),
                                     playbackMetadataJson = playbackMetadataJson
                                 )
                             )
                             if (channelBatch.size >= batchSize) {
-                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch)
+                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
                             }
                             return@parseStreaming
                         }
@@ -367,10 +380,11 @@ internal class SyncManagerM3uImporter(
                         if (mediaClassification.isVod) {
                             if (!includeMovies) return@parseStreaming
                             identityCollisions.claim(entry, asMovie = true)
+                            // Movies have no secondary categories: only the first group is used.
                             val groupTitle = if (manualTarget == M3uClassificationTarget.MOVIE) {
                                 "Movies"
                             } else {
-                                entry.groupTitle.ifBlank { "Uncategorized" }
+                                groups.first()
                             }
                             val stableStreamId = override?.streamId
                                 ?: movieStableId
@@ -406,12 +420,16 @@ internal class SyncManagerM3uImporter(
                         } else {
                             if (!includeLive) return@parseStreaming
                             identityCollisions.claim(entry, asMovie = false)
-                            val groupTitle = entry.groupTitle.ifBlank { "Uncategorized" }
+                            val groupTitle = groups.first()
                             val stableStreamId = override?.streamId
                                 ?: sourceStableId
                             val categoryId = liveCategories.idFor(groupTitle)
+                            // Every group gets a category, so one that only has secondary members
+                            // is created and survives the stale-category cleanup at commit.
+                            val secondaryIds = groups.drop(1).map(liveCategories::idFor).filter { it != categoryId }.distinct()
                             if (liveCategories.count > sizeLimits.maxM3uCategoriesPerType) throw CatalogAdmissionExceeded("M3U live category limit exceeded")
-                            val isAdult = AdultContentClassifier.isAdultCategoryName(groupTitle)
+                            if (secondaryIds.isNotEmpty()) secondaryCategories[stableStreamId to categoryId] = secondaryIds
+                            val isAdult = groups.any(AdultContentClassifier::isAdultCategoryName)
                             channelBatch.add(
                                 ChannelEntity(
                                     streamId = stableStreamId,
@@ -430,13 +448,14 @@ internal class SyncManagerM3uImporter(
                                     catchUpSource = safeCatchUpSource,
                                     catchUpType = entry.catchUpType,
                                     catchUpCorrectionSeconds = entry.catchUpCorrectionSeconds,
+                                    epgShiftMinutes = entry.epgShiftMinutes,
                                     providerId = provider.id,
                                     isAdult = isAdult,
                                     playbackMetadataJson = playbackMetadataJson
                                 )
                             )
                             if (channelBatch.size >= batchSize) {
-                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch)
+                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
                             }
                         }
                         },
@@ -455,7 +474,7 @@ internal class SyncManagerM3uImporter(
                 }
             }
 
-            liveCount += flushChannelBatch(provider.id, sessionId, channelBatch)
+            liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
             movieCount += flushMovieBatch(provider.id, sessionId, movieBatch)
             // Only commit a section if it produced at least one entry. Committing an
             // empty stage with includeLive=true runs stale deletion and wipes the entire
@@ -668,10 +687,20 @@ internal class SyncManagerM3uImporter(
         }
     }
 
-    private suspend fun flushChannelBatch(providerId: Long, sessionId: Long, batch: MutableList<ChannelEntity>): Int {
+    private suspend fun flushChannelBatch(
+        providerId: Long,
+        sessionId: Long,
+        batch: MutableList<ChannelEntity>,
+        secondaryCategories: MutableMap<Pair<Long, Long?>, List<Long>>
+    ): Int {
         if (batch.isEmpty()) return 0
-        val insertedCount = syncCatalogStore.stageM3uChannelBatch(providerId, sessionId, batch)
+        val insertedCount = if (secondaryCategories.isEmpty()) {
+            syncCatalogStore.stageM3uChannelBatch(providerId, sessionId, batch)
+        } else {
+            syncCatalogStore.stageM3uChannelBatch(providerId, sessionId, batch, secondaryCategories)
+        }
         batch.clear()
+        secondaryCategories.clear()
         return insertedCount
     }
 

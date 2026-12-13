@@ -550,12 +550,12 @@ class HomeViewModel @Inject constructor(
                         count = _uiState.value.recentChannels.size
                     )
                     val allChannelsCategory = providerCats.firstOrNull { it.id == ChannelRepository.ALL_CHANNELS_ID }
-                        ?.copy(count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::count))
+                        ?.copy(count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::countForTotals))
                         ?: Category(
                             id = ChannelRepository.ALL_CHANNELS_ID,
                             name = appContext.getString(R.string.home_all_channels),
                             type = ContentType.LIVE,
-                            count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::count)
+                            count = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID && it.id !in hiddenCategoryIds }.sumOf(Category::countForTotals)
                         )
                     val visibleProviderCategories = applyProviderCategoryDisplayPreferences(
                         categories = providerCats.filter { it.id != ChannelRepository.ALL_CHANNELS_ID },
@@ -684,7 +684,7 @@ class HomeViewModel @Inject constructor(
                         id = ChannelRepository.ALL_CHANNELS_ID,
                         name = appContext.getString(R.string.home_all_channels),
                         type = ContentType.LIVE,
-                        count = combinedCategories.sumOf { it.category.count }
+                        count = combinedCategories.sumOf { it.category.countForTotals }
                     )
                     val orderedCategories = buildList {
                             val favoritesCategory = customCats.find { it.id == VirtualCategoryIds.FAVORITES }

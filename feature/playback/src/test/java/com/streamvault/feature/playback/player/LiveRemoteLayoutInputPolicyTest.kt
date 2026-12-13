@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.LiveArrow
+import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.LiveTapAction
 import com.streamvault.domain.model.resolveLiveKeyMap
 import com.google.common.truth.Truth.assertThat
@@ -32,6 +33,10 @@ class LiveRemoteLayoutInputPolicyTest {
                     LiveTapAction.PREVIOUS_CHANNEL -> PlayerInputAction.PlayPrevious
                     LiveTapAction.CHANNEL_LIST -> PlayerInputAction.OpenChannelList
                     LiveTapAction.GUIDE -> PlayerInputAction.OpenEpg
+                    LiveTapAction.LAST_CHANNEL -> PlayerInputAction.ZapToLastChannelOrNotify
+                    LiveTapAction.CATEGORIES -> PlayerInputAction.OpenCategoryList
+                    LiveTapAction.AUDIO_TRACK -> PlayerInputAction.OpenAudioTracks
+                    LiveTapAction.SUBTITLES -> PlayerInputAction.OpenSubtitleTracks
                 }
                 val handled = handled(state, key)
                 assertWithMessage("$layout rtl=$isRtl $arrow").that(handled).isEqualTo(expected)
@@ -244,6 +249,62 @@ class LiveRemoteLayoutInputPolicyTest {
             arrows.values.forEach { key ->
                 assertWithMessage("$layout rtl=$isRtl $key").that(playerInputDecision(categoriesOpen, key).action)
                     .isNotIn(zapActions)
+            }
+        }
+    }
+
+    @Test
+    fun `a panel key press runs its mapped action on a clear live screen`() {
+        val expected = mapOf(
+            LiveKeyAction.LAST_CHANNEL to PlayerInputAction.ZapToLastChannelOrNotify,
+            LiveKeyAction.AUDIO_TRACK to PlayerInputAction.OpenAudioTracks,
+            LiveKeyAction.SUBTITLES to PlayerInputAction.OpenSubtitleTracks,
+            LiveKeyAction.CATEGORIES to PlayerInputAction.OpenCategoryList,
+            LiveKeyAction.CHANNEL_LIST to PlayerInputAction.OpenChannelList,
+            LiveKeyAction.GUIDE to PlayerInputAction.OpenEpg
+        )
+        expected.forEach { (press, action) ->
+            val ltr = state(LiveRemoteLayout(secondKeyPress = press), isRtl = false)
+            assertWithMessage("right press=$press").that(handled(ltr, PlayerInputKey.DpadRight)).isEqualTo(action)
+
+            val rtl = state(LiveRemoteLayout(secondKeyPress = press), isRtl = true)
+            assertWithMessage("rtl left press=$press").that(handled(rtl, PlayerInputKey.DpadLeft)).isEqualTo(action)
+
+            val horizontal = state(
+                LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL, secondKeyPress = press),
+                isRtl = false
+            )
+            assertWithMessage("down press=$press").that(handled(horizontal, PlayerInputKey.DpadDown)).isEqualTo(action)
+        }
+    }
+
+    @Test
+    fun `a last channel press never switches channels behind an open list`() {
+        val layouts = listOf(
+            LiveRemoteLayout(secondKeyPress = LiveKeyAction.LAST_CHANNEL),
+            LiveRemoteLayout(firstKeyPress = LiveKeyAction.LAST_CHANNEL, secondKeyPress = LiveKeyAction.CHANNEL_LIST)
+        )
+        layouts.forEach { layout ->
+            listOf(false, true).forEach { isRtl ->
+                val map = resolveLiveKeyMap(layout, isRtl)
+                val lastChannelArrow = LiveArrow.entries.first { map.binding(it).tap == LiveTapAction.LAST_CHANNEL }
+                val key = arrows.getValue(lastChannelArrow)
+
+                // With the category list open the tap passes, like a zap key.
+                val categoriesOpen = state(layout, isRtl).copy(showCategoryListOverlay = true)
+                assertWithMessage("$layout rtl=$isRtl categories").that(playerInputDecision(categoriesOpen, key).action)
+                    .isEqualTo(PlayerInputAction.Pass)
+                assertWithMessage("$layout rtl=$isRtl categories").that(handled(categoriesOpen, key))
+                    .isNotEqualTo(PlayerInputAction.ZapToLastChannelOrNotify)
+
+                // The channel list and the guide own the key too.
+                listOf(
+                    state(layout, isRtl).copy(showChannelListOverlay = true),
+                    state(layout, isRtl).copy(showEpgOverlay = true)
+                ).forEach { open ->
+                    assertWithMessage("$layout rtl=$isRtl").that(handled(open, key))
+                        .isNotEqualTo(PlayerInputAction.ZapToLastChannelOrNotify)
+                }
             }
         }
     }

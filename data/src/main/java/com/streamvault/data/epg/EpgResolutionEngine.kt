@@ -16,6 +16,9 @@ import com.streamvault.domain.model.EpgResolutionSummary
 import com.streamvault.domain.model.EpgSourceType
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.Program
+import com.streamvault.domain.model.overlapsWindow
+import com.streamvault.domain.model.shiftedByMinutes
+import com.streamvault.domain.model.storedGuideWindow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -48,6 +51,7 @@ class EpgResolutionEngine @Inject constructor(
         private const val TAG = "EpgResolutionEngine"
         private const val LOW_CONFIDENCE_THRESHOLD = 0.7f
         private const val MAX_REMATCH_ATTEMPTS = 6
+        private const val SHIFTED_SEARCH_LIMIT_FACTOR = 4
     }
 
     /**
@@ -291,6 +295,10 @@ class EpgResolutionEngine @Inject constructor(
      * For unmapped channels, returns empty.
      *
      * Returns map keyed by the channel's stream ID when available, otherwise its `epgChannelId`.
+     *
+     * Each channel's own guide offset (`epg_shift_minutes`, M3U `tvg-shift`) is applied here: channels
+     * sharing one XMLTV id get the same stored programmes moved by their own offset. [startTime] and
+     * [endTime] describe the window AFTER that offset (the provider-level shift is applied by the caller).
      */
     suspend fun getResolvedProgrammes(
         providerId: Long,
@@ -330,11 +338,14 @@ class EpgResolutionEngine @Inject constructor(
 
         for ((sourceId, sourceMappings) in externalBySource) {
             val xmltvIds = sourceMappings.map { it.xmltvChannelId!! }.distinct()
+            val (queryStart, queryEnd) = storedGuideWindow(
+                startTime, endTime, sourceMappings.map { channelById[it.providerChannelId]?.epgShiftMinutes ?: 0 }
+            )
             val programmes = if (xmltvIds.size <= 500) {
-                epgProgrammeDao.getForChannels(sourceId, xmltvIds, startTime, endTime)
+                epgProgrammeDao.getForChannels(sourceId, xmltvIds, queryStart, queryEnd)
             } else {
                 xmltvIds.chunked(500).flatMap { chunk ->
-                    epgProgrammeDao.getForChannels(sourceId, chunk, startTime, endTime)
+                    epgProgrammeDao.getForChannels(sourceId, chunk, queryStart, queryEnd)
                 }
             }
             val programsByXmltvId = programmes.groupBy { it.xmltvChannelId }
@@ -346,6 +357,7 @@ class EpgResolutionEngine @Inject constructor(
                     ?: continue
                 val progs = programsByXmltvId[mapping.xmltvChannelId]
                     ?.map { it.toDomainProgram(providerId) }
+                    ?.shiftIntoWindow(channel.epgShiftMinutes, startTime, endTime)
                     ?.sortedBy { it.startTime }
                     .orEmpty()
                 if (progs.isNotEmpty()) {
@@ -364,11 +376,14 @@ class EpgResolutionEngine @Inject constructor(
         }
         if (providerMappings.isNotEmpty()) {
             val providerXmltvIds = providerMappings.mapNotNull { it.xmltvChannelId }.distinct()
+            val (providerQueryStart, providerQueryEnd) = storedGuideWindow(
+                startTime, endTime, providerMappings.map { channelById[it.providerChannelId]?.epgShiftMinutes ?: 0 }
+            )
             val providerPrograms = if (providerXmltvIds.size <= 500) {
-                programDao.getForChannelsSync(providerId, providerXmltvIds, startTime, endTime)
+                programDao.getForChannelsSync(providerId, providerXmltvIds, providerQueryStart, providerQueryEnd)
             } else {
                 providerXmltvIds.chunked(500).flatMap { chunk ->
-                    programDao.getForChannelsSync(providerId, chunk, startTime, endTime)
+                    programDao.getForChannelsSync(providerId, chunk, providerQueryStart, providerQueryEnd)
                 }
             }
             val groupedByChannel = providerPrograms
@@ -382,7 +397,9 @@ class EpgResolutionEngine @Inject constructor(
                     ?: continue
                 // Don't overwrite external data (external wins if already resolved)
                 if (lookupKey !in result) {
-                    val progs = groupedByChannel[mapping.xmltvChannelId].orEmpty()
+                    val progs = groupedByChannel[mapping.xmltvChannelId]
+                        ?.shiftIntoWindow(channel.epgShiftMinutes, startTime, endTime)
+                        .orEmpty()
                     if (progs.isNotEmpty()) {
                         result[lookupKey] = progs
                     }
@@ -438,16 +455,38 @@ class EpgResolutionEngine @Inject constructor(
         val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
         if (!allowsExternalMappings(guideSourcePolicy)) return@withContext emptyMap()
         val pattern = "%" + trimmed.escapeLike() + "%"
+        // Channels with a per-channel guide offset see the shared XMLTV programmes at another time, so
+        // the stored-time window is widened by the offsets and every row is re-checked after shifting.
+        val shiftByChannel = channelDao.getNonZeroEpgShifts(providerId).orEmpty()
+            .associate { it.id to it.epgShiftMinutes }
+        val (queryStart, queryEnd) = storedGuideWindow(startTime, endTime, shiftByChannel.values + 0)
+        // Widened windows can return out-of-window rows first (the SQL limit counts them), so ask for more.
+        val queryLimit = if (shiftByChannel.isEmpty()) limit else limit.toLong().times(SHIFTED_SEARCH_LIMIT_FACTOR)
+            .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         val rows = when {
-            channelIds == null -> epgProgrammeDao.searchMappedProgrammes(providerId, pattern, startTime, endTime, limit)
+            channelIds == null ->
+                epgProgrammeDao.searchMappedProgrammes(providerId, pattern, queryStart, queryEnd, queryLimit)
             channelIds.isEmpty() -> emptyList()
             else -> channelIds.distinct().chunked(500).flatMap { chunk ->
-                epgProgrammeDao.searchMappedProgrammesForChannels(providerId, chunk, pattern, startTime, endTime, limit)
-            }.sortedBy { it.programme.startTime }.take(limit)
+                epgProgrammeDao.searchMappedProgrammesForChannels(
+                    providerId, chunk, pattern, queryStart, queryEnd, queryLimit
+                )
+            }.sortedBy { it.programme.startTime }.take(queryLimit)
         }
-        rows.groupBy({ it.providerChannelId }, { it.programme.toDomainProgram(providerId) })
-            .mapValues { (_, programs) -> programs.sortedBy { it.startTime } }
+        val programs = rows.mapNotNull { row ->
+            val program = row.programme.toDomainProgram(providerId)
+                .shiftedByMinutes(shiftByChannel[row.providerChannelId] ?: 0)
+            if (program.overlapsWindow(startTime, endTime)) row.providerChannelId to program else null
+        }
+        val ordered = if (shiftByChannel.isEmpty()) programs else programs.sortedBy { it.second.startTime }
+        ordered.take(limit)
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, channelPrograms) -> channelPrograms.sortedBy { it.startTime } }
     }
+
+    /** Moves each programme by [shiftMinutes] and keeps those still overlapping the requested window. */
+    private fun List<Program>.shiftIntoWindow(shiftMinutes: Int, startTime: Long, endTime: Long): List<Program> =
+        map { it.shiftedByMinutes(shiftMinutes) }.filter { it.overlapsWindow(startTime, endTime) }
 
     private fun String.escapeLike(): String =
         replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

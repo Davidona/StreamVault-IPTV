@@ -350,6 +350,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                     roomId = CombinedCategoryIdentity.idForKey(first.third),
                                     name = first.second.name,
                                     count = group.sumOf { it.second.count },
+                                    primaryCount = group.sumOf { it.second.countForTotals },
                                     isVirtual = false,
                                     isAdult = group.any { it.second.isAdult },
                                     isUserProtected = group.any { it.second.isUserProtected }
@@ -383,7 +384,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                 val memberships = combinedCategories.map { category ->
                     combineMemberChannelFlows(profileId, category, query = null, applyOrder = false)
                 }
-                val allMembership = combine(memberships) { arrays -> arrays.toList().flatten() }
+                // A channel listed under several groups of its provider appears in each category list.
+                val allMembership = combine(memberships) { arrays -> arrays.toList().flatten().distinctBy { it.id } }
                 buildCombinedProfileFlow(profileId).flatMapLatest { profile ->
                     if (profile == null) flowOf(emptyList()) else orderCombinedMembership(
                         profile = profile,

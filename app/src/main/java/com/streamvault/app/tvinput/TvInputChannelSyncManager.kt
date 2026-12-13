@@ -426,11 +426,13 @@ class TvInputChannelSyncManager @Inject constructor(
         val end = now + PROGRAM_LOOKAHEAD_MS
         return resolveTvChannelPrograms(
             channels = channels,
+            windowStart = start,
+            windowEnd = end,
             loadResolved = { ids -> epgRepository.getResolvedProgramsForChannels(providerId, ids, start, end) },
-            loadProviderNative = { keys ->
+            loadProviderNative = { keys, fetchStart, fetchEnd ->
                 buildMap {
                     keys.chunked(EPG_QUERY_CHUNK_SIZE).forEach { chunk ->
-                        putAll(epgRepository.getProgramsForChannelsSnapshot(providerId, chunk, start, end))
+                        putAll(epgRepository.getProgramsForChannelsSnapshot(providerId, chunk, fetchStart, fetchEnd))
                     }
                 }
             }

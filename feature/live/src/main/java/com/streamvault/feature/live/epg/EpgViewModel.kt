@@ -31,6 +31,9 @@ import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.Program
+import com.streamvault.domain.model.overlapsWindow
+import com.streamvault.domain.model.shiftedByMinutes
+import com.streamvault.domain.model.storedGuideWindow
 import com.streamvault.domain.model.ProgramReminder
 import com.streamvault.domain.model.ProgramReminderDeliveryState
 import com.streamvault.domain.model.VirtualCategoryIds
@@ -1364,7 +1367,13 @@ class EpgViewModel @Inject constructor(
                 combine(loadGuideChannelsForProvider(provider.id, request), favoriteRepository.getFavorites(provider.id, ContentType.LIVE)) { preferredChannels, favorites ->
                     val favoriteIds = favorites.map { it.contentId }.toSet()
                     GuideChannelSelection(
-                        channels = preferredChannels.filterNot { channel -> channel.categoryId in request.hiddenCategoryIds },
+                        // Inside a real category the list is that category's members, including channels
+                        // whose primary category (the first M3U group) is hidden.
+                        channels = if (request.resolvedCategoryId >= 0L && !request.favoritesOnly) {
+                            preferredChannels
+                        } else {
+                            preferredChannels.filterNot { channel -> channel.categoryId in request.hiddenCategoryIds }
+                        },
                         favoriteChannelIds = favoriteIds
                     )
                 }.distinctUntilChanged().collectLatest { channelSelection ->
@@ -1718,7 +1727,8 @@ class EpgViewModel @Inject constructor(
             val previousChannel = previousChannels[channel.id] ?: return@mapNotNull null
             if (previousChannel.providerId != channel.providerId ||
                 previousChannel.streamId != channel.streamId ||
-                previousChannel.epgChannelId != channel.epgChannelId
+                previousChannel.epgChannelId != channel.epgChannelId ||
+                previousChannel.epgShiftMinutes != channel.epgShiftMinutes
             ) return@mapNotNull null
             val programs = previous?.baseProgramsByChannel?.get(key).orEmpty().filter {
                 it.endTime > request.windowStart && it.startTime < request.windowEnd
@@ -1981,7 +1991,7 @@ class EpgViewModel @Inject constructor(
                         id = ChannelRepository.ALL_CHANNELS_ID,
                         name = appContext.getString(R.string.home_all_channels),
                         type = ContentType.LIVE,
-                        count = providerCategories.sumOf(Category::count)
+                        count = providerCategories.sumOf(Category::countForTotals)
                     )
                 )
             }
@@ -2199,13 +2209,14 @@ class EpgViewModel @Inject constructor(
                 if (fallbackProviderKeys.isEmpty()) {
                     emptyMap()
                 } else {
+                    val (fetchStart, fetchEnd) = unresolvedChannels.storedGuideWindowFor(windowStart, windowEnd)
                     val providerPrograms = epgRepository.getProgramsForChannelsSnapshot(
                         providerId,
                         fallbackProviderKeys,
-                        windowStart,
-                        windowEnd
+                        fetchStart,
+                        fetchEnd
                     )
-                    mapProviderProgramsByGuideKey(unresolvedChannels, providerPrograms)
+                    mapProviderProgramsByGuideKey(unresolvedChannels, providerPrograms, windowStart, windowEnd)
                 }
             }.getOrElse { emptyMap() }
         } else {
@@ -2556,17 +2567,23 @@ class EpgViewModel @Inject constructor(
             } else {
                 baseSnapshot.selectedCategoryId.takeIf { it >= 0L }
             }
+            val (searchStart, searchEnd) = providerChannels.storedGuideWindowFor(
+                baseSnapshot.guideWindowStart,
+                baseSnapshot.guideWindowEnd
+            )
             val matched = epgRepository.searchPrograms(
                 providerId = providerId,
                 query = searchQuery,
-                startTime = baseSnapshot.guideWindowStart,
-                endTime = baseSnapshot.guideWindowEnd,
+                startTime = searchStart,
+                endTime = searchEnd,
                 categoryId = providerCategoryId
             ).first().groupBy { it.channelId }
             repositoryMatchedProgramsByGuideKey.putAll(
                 mapProviderProgramsByGuideKey(
                     channels = providerChannels,
-                    programsByProviderKey = matched
+                    programsByProviderKey = matched,
+                    windowStart = baseSnapshot.guideWindowStart,
+                    windowEnd = baseSnapshot.guideWindowEnd
                 )
             )
             // searchPrograms only covers the provider's own guide; external XMLTV guides (including a
@@ -2609,13 +2626,24 @@ class EpgViewModel @Inject constructor(
                             .flatMap { channel -> channel.providerProgramLookupKeys() }
                             .distinct()
                         if (providerKeys.isEmpty()) return@forEach
+                        val (fetchStart, fetchEnd) = providerChannels.storedGuideWindowFor(
+                            baseSnapshot.guideWindowStart,
+                            baseSnapshot.guideWindowEnd
+                        )
                         val providerPrograms = epgRepository.getProgramsForChannelsSnapshot(
                             providerId = providerId,
                             channelIds = providerKeys,
-                            startTime = baseSnapshot.guideWindowStart,
-                            endTime = baseSnapshot.guideWindowEnd
+                            startTime = fetchStart,
+                            endTime = fetchEnd
                         )
-                        putAll(mapProviderProgramsByGuideKey(providerChannels, providerPrograms))
+                        putAll(
+                            mapProviderProgramsByGuideKey(
+                                providerChannels,
+                                providerPrograms,
+                                baseSnapshot.guideWindowStart,
+                                baseSnapshot.guideWindowEnd
+                            )
+                        )
                     }
             }
         }
@@ -2680,16 +2708,30 @@ class EpgViewModel @Inject constructor(
         streamId.takeIf { it > 0L }?.toString()?.let(::add)
     }.distinct()
 
+    /**
+     * Provider-native programmes are keyed by XMLTV id, which channels such as "Eurosport +1" share with
+     * another channel. Each channel applies its own `tvg-shift` offset ([Channel.epgShiftMinutes]) here, and
+     * the result is cut back to `[windowStart, windowEnd)`; the repository query must have used
+     * [storedGuideWindowFor] so shifted programmes that only reach the window after the offset are present.
+     */
     private fun mapProviderProgramsByGuideKey(
         channels: List<Channel>,
-        programsByProviderKey: Map<String, List<Program>>
+        programsByProviderKey: Map<String, List<Program>>,
+        windowStart: Long,
+        windowEnd: Long
     ): Map<String, List<Program>> = channels.mapNotNull { channel ->
         val guideKey = channel.guideLookupKey() ?: return@mapNotNull null
         val programs = channel.providerProgramLookupKeys()
             .flatMap { providerKey -> programsByProviderKey[providerKey].orEmpty() }
             .distinctBy { program -> Triple(program.id, program.startTime, program.endTime) }
+            .map { program -> program.shiftedByMinutes(channel.epgShiftMinutes) }
+            .filter { program -> program.overlapsWindow(windowStart, windowEnd) }
         if (programs.isEmpty()) null else guideKey to programs
     }.toMap()
+
+    /** Repository window to request for [this] channels so per-channel offsets still cover the guide window. */
+    private fun List<Channel>.storedGuideWindowFor(windowStart: Long, windowEnd: Long): Pair<Long, Long> =
+        storedGuideWindow(windowStart, windowEnd, map(Channel::epgShiftMinutes).distinct())
 
     private suspend fun loadGuideSearchScopeChannels(baseSnapshot: GuideBaseSnapshot): List<Channel> {
         if (baseSnapshot.providerId == 0L) {
@@ -2702,6 +2744,10 @@ class EpgViewModel @Inject constructor(
             baseSnapshot.selectedCategoryId == ChannelRepository.ALL_CHANNELS_ID ->
                 channelRepository.getChannels(baseSnapshot.providerId).first()
             else -> channelRepository.getChannelsByCategory(baseSnapshot.providerId, baseSnapshot.selectedCategoryId).first()
+        }
+        if (baseSnapshot.selectedCategoryId >= 0L && !baseSnapshot.showFavoritesOnly) {
+            // A real category lists its own members, including ones whose primary category is hidden.
+            return rawChannels
         }
         if (baseSnapshot.selectedCategoryId != ChannelRepository.ALL_CHANNELS_ID) {
             return rawChannels.filterNot { channel ->

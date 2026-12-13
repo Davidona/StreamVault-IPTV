@@ -47,7 +47,7 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.theme.*
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.DecoderMode
-import com.streamvault.domain.model.LiveHoldAction
+import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.VideoFormat
 import com.streamvault.domain.repository.EpgRepository
@@ -723,18 +723,26 @@ fun PlayerScreen(
                 when (verdict.action) {
                     PlayerInputAction.OpenChannelList -> viewModel.openChannelListOverlay()
                     PlayerInputAction.OpenEpg -> viewModel.openEpgOverlay()
+                    PlayerInputAction.ZapToLastChannelOrNotify -> viewModel.zapToLastChannelOrNotify()
+                    PlayerInputAction.OpenCategoryList -> viewModel.openCategoryListOverlay()
+                    PlayerInputAction.OpenAudioTracks ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
+                    PlayerInputAction.OpenSubtitleTracks ->
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT))
                     else -> Unit
                 }
                 true
             }
             is LiveHoldVerdict.RunHold -> {
                 when (verdict.action) {
-                    LiveHoldAction.OFF -> Unit
-                    LiveHoldAction.LAST_CHANNEL -> viewModel.zapToLastChannelOrNotify()
-                    LiveHoldAction.CATEGORIES -> viewModel.openCategoryListOverlay()
-                    LiveHoldAction.AUDIO_TRACK ->
+                    LiveKeyAction.NONE -> Unit
+                    LiveKeyAction.CHANNEL_LIST -> viewModel.openChannelListOverlay()
+                    LiveKeyAction.GUIDE -> viewModel.openEpgOverlay()
+                    LiveKeyAction.LAST_CHANNEL -> viewModel.zapToLastChannelOrNotify()
+                    LiveKeyAction.CATEGORIES -> viewModel.openCategoryListOverlay()
+                    LiveKeyAction.AUDIO_TRACK ->
                         modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
-                    LiveHoldAction.SUBTITLES ->
+                    LiveKeyAction.SUBTITLES ->
                         modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT))
                 }
                 true
@@ -931,6 +939,18 @@ fun PlayerScreen(
                     }
                     PlayerInputAction.ZapToLastChannel -> {
                         viewModel.zapToLastChannel()
+                        true
+                    }
+                    PlayerInputAction.ZapToLastChannelOrNotify -> {
+                        viewModel.zapToLastChannelOrNotify()
+                        true
+                    }
+                    PlayerInputAction.OpenAudioTracks -> {
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.AUDIO))
+                        true
+                    }
+                    PlayerInputAction.OpenSubtitleTracks -> {
+                        modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT))
                         true
                     }
                     PlayerInputAction.ShowEpisodePicker -> {

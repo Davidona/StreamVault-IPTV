@@ -1,10 +1,10 @@
 package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.LiveArrow
-import com.streamvault.domain.model.LiveHoldAction
+import com.streamvault.domain.model.LiveKeyAction
 
-/** A panel key whose tap would open [tap] and whose hold runs [hold] (never [LiveHoldAction.OFF]). */
-internal data class LiveHoldRequest(val tap: PlayerInputAction, val hold: LiveHoldAction)
+/** A panel key whose tap would run [tap] and whose hold runs [hold] (never [LiveKeyAction.NONE]). */
+internal data class LiveHoldRequest(val tap: PlayerInputAction, val hold: LiveKeyAction)
 
 internal sealed interface LiveHoldVerdict {
     /** Not a gated key: handle the event as usual. */
@@ -14,7 +14,7 @@ internal sealed interface LiveHoldVerdict {
     /** The key was released before it counted as held: run the tap action. */
     data class RunTap(val action: PlayerInputAction) : LiveHoldVerdict
     /** The key is held: run the hold action, once. */
-    data class RunHold(val action: LiveHoldAction) : LiveHoldVerdict
+    data class RunHold(val action: LiveKeyAction) : LiveHoldVerdict
 }
 
 /**
@@ -38,7 +38,7 @@ internal class LiveHoldGate {
 
     /**
      * [arrow] is null for keys that are not arrows. [request] is non-null when this key, in the
-     * current state, is a panel key with a hold action that would open its panel on a tap.
+     * current state, is a panel key with a hold action that would run its press action on a tap.
      */
     fun onKeyDown(
         arrow: LiveArrow?,

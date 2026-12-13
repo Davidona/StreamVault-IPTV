@@ -4838,6 +4838,10 @@ class BackupManagerImpl @Inject constructor(
                         categories[provider.id].orEmpty().filter { it.type == ContentType.LIVE && !it.isVirtual }
                     }
                     val providerChannels = channels.getByProviderSync(provider.id).map { it.toDomain() }
+                    // Channels listed under a category as a secondary M3U group belong to its order scope too.
+                    val secondaryMembers = channels.getSecondaryMembershipsSync(provider.id)
+                        .groupBy({ it.categoryId }, { it.channelId })
+                        .mapValues { it.value.toSet() }
                     val sourceOrders = portable.liveChannelOrders.filter {
                         it.provider == providerReference && !it.isFavorites && it.group == null
                     }
@@ -4898,7 +4902,9 @@ class BackupManagerImpl @Inject constructor(
                             return
                         }
                         val completeRows = completeRowsOverride ?: if (categoryReference == null) providerChannels else {
-                            providerChannels.filter { it.categoryId == category.id }
+                            providerChannels.filter {
+                                it.categoryId == category.id || it.id in secondaryMembers[category.id].orEmpty()
+                            }
                         }
                         val completeKeys = completeRows.asSequence()
                             .mapNotNull { it.streamId.takeIf { streamId -> streamId != 0L }?.let { streamId -> "stream:$streamId" } }
@@ -5065,10 +5071,20 @@ class BackupManagerImpl @Inject constructor(
                                 .toSet()
                         }
                     } else emptyMap()
+                    val secondaryCategoriesByChannel = if (isCategory) {
+                        memberProviders.mapValues { (_, provider) ->
+                            channels.getSecondaryMembershipsSync(provider.id)
+                                .groupBy({ it.channelId }, { it.categoryId })
+                        }
+                    } else emptyMap()
                     fun isInScope(providerId: Long, channel: Channel): Boolean = when (saved.categoryKey) {
                         "live:all" -> true
                         "live:favorites" -> channel.id in favoriteIdsByProvider[providerId].orEmpty()
-                        else -> channel.categoryId in categoryIdsByProvider[providerId].orEmpty()
+                        else -> {
+                            val categoryIds = categoryIdsByProvider[providerId].orEmpty()
+                            channel.categoryId in categoryIds ||
+                                secondaryCategoriesByChannel[providerId]?.get(channel.id).orEmpty().any { it in categoryIds }
+                        }
                     }
                     val completeRows = enabledMemberIds.flatMap { providerId ->
                         localRows[providerId].orEmpty().filter { isInScope(providerId, it) }

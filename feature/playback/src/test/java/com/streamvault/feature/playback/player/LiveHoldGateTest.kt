@@ -4,14 +4,14 @@ import com.streamvault.domain.model.LiveArrow
 import com.streamvault.domain.model.LiveTapAction
 import com.streamvault.domain.model.resolveLiveKeyMap
 import com.google.common.truth.Truth.assertThat
-import com.streamvault.domain.model.LiveHoldAction
+import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveZapAxis
 import org.junit.Test
 
 class LiveHoldGateTest {
 
-    private val request = LiveHoldRequest(PlayerInputAction.OpenEpg, LiveHoldAction.LAST_CHANNEL)
+    private val request = LiveHoldRequest(PlayerInputAction.OpenEpg, LiveKeyAction.LAST_CHANNEL)
 
     @Test
     fun `tap runs on key-up, not on key-down`() {
@@ -28,7 +28,7 @@ class LiveHoldGateTest {
         gate.onKeyDown(LiveArrow.RIGHT, 0, false, request)
 
         assertThat(gate.onKeyDown(LiveArrow.RIGHT, 1, false, request))
-            .isEqualTo(LiveHoldVerdict.RunHold(LiveHoldAction.LAST_CHANNEL))
+            .isEqualTo(LiveHoldVerdict.RunHold(LiveKeyAction.LAST_CHANNEL))
         assertThat(gate.onKeyDown(LiveArrow.RIGHT, 2, true, request)).isEqualTo(LiveHoldVerdict.Swallow)
         assertThat(gate.onKeyDown(LiveArrow.RIGHT, 3, false, null)).isEqualTo(LiveHoldVerdict.Swallow)
         assertThat(gate.onKeyUp(LiveArrow.RIGHT)).isEqualTo(LiveHoldVerdict.Swallow)
@@ -41,7 +41,7 @@ class LiveHoldGateTest {
         gate.onKeyDown(LiveArrow.LEFT, 0, false, request)
 
         assertThat(gate.onKeyDown(LiveArrow.LEFT, 0, true, request))
-            .isEqualTo(LiveHoldVerdict.RunHold(LiveHoldAction.LAST_CHANNEL))
+            .isEqualTo(LiveHoldVerdict.RunHold(LiveKeyAction.LAST_CHANNEL))
     }
 
     @Test
@@ -98,16 +98,17 @@ class LiveHoldGateTest {
     @Test
     fun `hold request only for panel keys with a hold action on a clear live screen`() {
         allLayouts(
-            holdChannelListKey = LiveHoldAction.CATEGORIES,
-            holdGuideKey = LiveHoldAction.LAST_CHANNEL
+            firstKeyHold = LiveKeyAction.CATEGORIES,
+            secondKeyHold = LiveKeyAction.LAST_CHANNEL
         ).forEach { (layout, isRtl) ->
             val clear = PlayerInputState(contentType = "LIVE", isCatchUpPlayback = false, isRtl = isRtl, liveRemoteLayout = layout)
             val map = resolveLiveKeyMap(layout, isRtl)
             LiveArrow.entries.forEach { arrow ->
                 val key = arrow.toKey()
-                val expected = when (map.binding(arrow).tap) {
-                    LiveTapAction.CHANNEL_LIST -> LiveHoldRequest(PlayerInputAction.OpenChannelList, LiveHoldAction.CATEGORIES)
-                    LiveTapAction.GUIDE -> LiveHoldRequest(PlayerInputAction.OpenEpg, LiveHoldAction.LAST_CHANNEL)
+                val binding = map.binding(arrow)
+                val expected = when (binding.tap) {
+                    LiveTapAction.CHANNEL_LIST -> LiveHoldRequest(PlayerInputAction.OpenChannelList, binding.hold)
+                    LiveTapAction.GUIDE -> LiveHoldRequest(PlayerInputAction.OpenEpg, binding.hold)
                     else -> null
                 }
                 assertThat(liveHoldRequest(clear, key)).isEqualTo(expected)
@@ -143,13 +144,42 @@ class LiveHoldGateTest {
 
     @Test
     fun `holds land on up and down when left and right switch channels`() {
-        val layout = LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL, holdGuideKey = LiveHoldAction.AUDIO_TRACK)
+        val layout = LiveRemoteLayout(zapAxis = LiveZapAxis.HORIZONTAL, secondKeyHold = LiveKeyAction.AUDIO_TRACK)
         val clear = PlayerInputState(contentType = "LIVE", isCatchUpPlayback = false, isRtl = false, liveRemoteLayout = layout)
 
         assertThat(liveHoldRequest(clear, PlayerInputKey.DpadDown))
-            .isEqualTo(LiveHoldRequest(PlayerInputAction.OpenEpg, LiveHoldAction.AUDIO_TRACK))
+            .isEqualTo(LiveHoldRequest(PlayerInputAction.OpenEpg, LiveKeyAction.AUDIO_TRACK))
         assertThat(liveHoldRequest(clear, PlayerInputKey.DpadUp)).isNull() // channel list key: hold off
         assertThat(liveHoldRequest(clear, PlayerInputKey.DpadRight)).isNull() // zap key
+        assertThat(liveHoldRequest(clear, PlayerInputKey.DpadLeft)).isNull() // zap key
+    }
+
+    @Test
+    fun `a last channel press with a guide hold is gated with the last channel tap`() {
+        val layout = LiveRemoteLayout(secondKeyPress = LiveKeyAction.LAST_CHANNEL, secondKeyHold = LiveKeyAction.GUIDE)
+        val clear = PlayerInputState(contentType = "LIVE", isCatchUpPlayback = false, isRtl = false, liveRemoteLayout = layout)
+
+        assertThat(liveHoldRequest(clear, PlayerInputKey.DpadRight))
+            .isEqualTo(LiveHoldRequest(PlayerInputAction.ZapToLastChannelOrNotify, LiveKeyAction.GUIDE))
+        assertThat(liveHoldRequest(clear, PlayerInputKey.DpadLeft)).isNull() // channel list, no hold
+        // With the category list open the tap passes, so the key is not gated.
+        assertThat(liveHoldRequest(clear.copy(showCategoryListOverlay = true), PlayerInputKey.DpadRight)).isNull()
+    }
+
+    @Test
+    fun `each panel press action is gated with its own tap action`() {
+        val expected = mapOf(
+            LiveKeyAction.AUDIO_TRACK to PlayerInputAction.OpenAudioTracks,
+            LiveKeyAction.SUBTITLES to PlayerInputAction.OpenSubtitleTracks,
+            LiveKeyAction.CATEGORIES to PlayerInputAction.OpenCategoryList
+        )
+        expected.forEach { (press, action) ->
+            val layout = LiveRemoteLayout(firstKeyPress = press, firstKeyHold = LiveKeyAction.LAST_CHANNEL)
+            val clear = PlayerInputState(contentType = "LIVE", isCatchUpPlayback = false, isRtl = false, liveRemoteLayout = layout)
+
+            assertThat(liveHoldRequest(clear, PlayerInputKey.DpadLeft))
+                .isEqualTo(LiveHoldRequest(action, LiveKeyAction.LAST_CHANNEL))
+        }
     }
 
     private fun LiveArrow.toKey(): PlayerInputKey = when (this) {

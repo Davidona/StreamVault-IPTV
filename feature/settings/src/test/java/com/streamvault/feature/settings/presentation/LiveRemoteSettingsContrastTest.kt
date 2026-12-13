@@ -7,9 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Live TV remote section (#373): preview card text and arrow keys against both ends of the
- * `settingsDetailPanel` gradient, the section heading on the page canvas, and the settings row
- * focus ring the section's controls use, in all nine themes.
+ * Live TV remote section (#373): card text against both ends of the `settingsDetailPanel` gradient,
+ * the arrow keys on their canvas-filled key, the axis choices, the section heading and reset action
+ * on the page canvas, the Press/Hold picker fields, and the focus ring of the controls inside the
+ * cards, in all nine themes.
  */
 class LiveRemoteSettingsContrastTest {
     private val themeIds = listOf(
@@ -34,12 +35,47 @@ class LiveRemoteSettingsContrastTest {
     }
 
     @Test
-    fun previewCardTextMeetsFourPointFiveOnThePanel() {
+    fun cardTextMeetsFourPointFiveOnThePanel() {
         themeIds.forEach { themeId ->
             val palette = AppPalette.forTheme(themeId)
             panelStops(palette).forEachIndexed { index, stop ->
-                check(themeId, "textPrimary action on panel stop $index", palette.textPrimary, stop, 4.5)
-                check(themeId, "textSecondary title/hold on panel stop $index", palette.textSecondary, stop, 4.5)
+                check(themeId, "textPrimary card title/key action on panel stop $index", palette.textPrimary, stop, 4.5)
+                check(themeId, "textSecondary hold hint/column header on panel stop $index", palette.textSecondary, stop, 4.5)
+                check(themeId, "textPrimary no-channel-list notice on panel stop $index", palette.textPrimary, stop, 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun focusRingInsideCardsMeetsThreeAgainstThePanel() {
+        themeIds.forEach { themeId ->
+            val palette = AppPalette.forTheme(themeId)
+            panelStops(palette).forEachIndexed { index, stop ->
+                check(themeId, "focus ring vs panel stop $index", palette.focus, stop, 3.0)
+            }
+        }
+    }
+
+    @Test
+    fun axisChoicesMeetTheirThresholds() {
+        themeIds.forEach { themeId ->
+            val palette = AppPalette.forTheme(themeId)
+            listOf(false, true).forEach { selected ->
+                val container = choiceOptionContainer(palette, selected)
+                check(themeId, "textPrimary on axis choice selected=$selected", palette.textPrimary, container, 4.5)
+                check(themeId, "focus ring vs axis choice selected=$selected", palette.focus, container, 3.0)
+            }
+        }
+    }
+
+    @Test
+    fun pickerFieldsMeetTheirThresholds() {
+        themeIds.forEach { themeId ->
+            val palette = AppPalette.forTheme(themeId)
+            val roles = SettingsDesignTokens.colors(palette)
+            listOf("resting" to palette.surfaceElevated, "focused" to roles.focusedSurface).forEach { (state, container) ->
+                check(themeId, "textPrimary picker value $state", palette.textPrimary, container, 4.5)
+                check(themeId, "textSecondary picker chevron $state", palette.textSecondary, container, 3.0)
             }
         }
     }
@@ -48,7 +84,7 @@ class LiveRemoteSettingsContrastTest {
     fun arrowKeyIconMeetsThreeOnItsKey() {
         themeIds.forEach { themeId ->
             val palette = AppPalette.forTheme(themeId)
-            check(themeId, "textPrimary arrow on surfaceElevated key", palette.textPrimary, palette.surfaceElevated, 3.0)
+            check(themeId, "textPrimary arrow on canvas key", palette.textPrimary, palette.canvas, 3.0)
         }
     }
 
@@ -57,7 +93,7 @@ class LiveRemoteSettingsContrastTest {
         themeIds.forEach { themeId ->
             val palette = AppPalette.forTheme(themeId)
             check(themeId, "textPrimary heading on canvas", palette.textPrimary, palette.canvas, 4.5)
-            check(themeId, "textSecondary subtitle/hint on canvas", palette.textSecondary, palette.canvas, 4.5)
+            check(themeId, "textSecondary subtitle/reset at rest on canvas", palette.textSecondary, palette.canvas, 4.5)
         }
     }
 

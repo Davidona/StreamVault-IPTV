@@ -29,7 +29,9 @@ data class Channel(
     val variants: List<LiveChannelVariant> = emptyList(),
     val streamId: Long = 0L,
     val catchUpType: String? = null,
-    val catchUpCorrectionSeconds: Int = 0
+    val catchUpCorrectionSeconds: Int = 0,
+    /** Per-channel EPG time offset in minutes (M3U `tvg-shift`), added on top of the provider shift. */
+    val epgShiftMinutes: Int = 0
 ) {
     init {
         require(number >= 0) { "number must be non-negative" }
@@ -72,6 +74,7 @@ data class Channel(
             catchUpSource = selected.catchUpSource,
             catchUpType = selected.catchUpType,
             catchUpCorrectionSeconds = selected.catchUpCorrectionSeconds,
+            epgShiftMinutes = selected.epgShiftMinutes,
             selectedVariantId = selected.rawChannelId,
             errorCount = selected.errorCount,
             qualityOptions = updatedQualityOptions,
@@ -107,6 +110,7 @@ data class LiveChannelVariant(
     val observedQuality: LiveChannelObservedQuality = LiveChannelObservedQuality(),
     val catchUpType: String? = null,
     val catchUpCorrectionSeconds: Int = 0,
+    val epgShiftMinutes: Int = 0,
     /** Original catalog protection, retained even when the TV temporarily unlocks a category. */
     val categoryId: Long? = null,
     val isAdult: Boolean = false,

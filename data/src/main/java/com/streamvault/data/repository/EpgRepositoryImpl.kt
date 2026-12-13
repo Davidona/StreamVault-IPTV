@@ -58,6 +58,7 @@ import java.util.concurrent.TimeUnit
 import com.streamvault.data.remote.NetworkTimeoutConfig
 import com.streamvault.data.remote.xtream.XtreamNetworkException
 import com.streamvault.data.remote.xtream.parseXtreamRetryAfter
+import com.streamvault.domain.model.shiftedByMinutes
 import com.streamvault.domain.util.KeyedMutexRegistry
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -80,6 +81,12 @@ class EpgRepositoryImpl @Inject constructor(
 
     private suspend fun shiftMsFor(providerId: Long): Long =
         preferencesRepository.getEpgTimeShiftMinutes(providerId) * 60_000L
+
+    /** Per-channel guide offset (M3U `tvg-shift`) of the channel with this internal id; 0 when unknown. */
+    private suspend fun channelEpgShiftMinutes(internalChannelId: Long): Int {
+        if (internalChannelId <= 0L) return 0
+        return channelDao?.getEpgShiftsByIds(listOf(internalChannelId)).orEmpty().firstOrNull()?.epgShiftMinutes ?: 0
+    }
 
     private fun Program.shifted(offsetMs: Long): Program =
         if (offsetMs == 0L) this
@@ -611,9 +618,15 @@ class EpgRepositoryImpl @Inject constructor(
         }
 
         if (normalizedChannelId != null) {
-            // getProgramsForChannel already applies the offset internally.
-            return getProgramsForChannel(providerId, normalizedChannelId, startTime, endTime)
+            // getProgramsForChannel already applies the provider offset internally; the channel's own
+            // `tvg-shift` offset is added on top, so the stored window moves the other way.
+            val channelShiftMinutes = channelEpgShiftMinutes(internalChannelId)
+            val channelOffsetMs = channelShiftMinutes * 60_000L
+            return getProgramsForChannel(
+                providerId, normalizedChannelId, startTime - channelOffsetMs, endTime - channelOffsetMs
+            )
                 .first()
+                .map { it.shiftedByMinutes(channelShiftMinutes) }
                 .sortedBy { it.startTime }
         }
 

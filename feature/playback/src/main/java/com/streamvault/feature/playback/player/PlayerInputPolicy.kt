@@ -4,7 +4,7 @@ import com.streamvault.domain.model.LiveArrow
 import com.streamvault.domain.model.LiveTapAction
 import com.streamvault.domain.model.LiveKeyMap
 import com.streamvault.domain.model.resolveLiveKeyMap
-import com.streamvault.domain.model.LiveHoldAction
+import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.LiveRemoteLayout
 
 internal sealed interface PlayerInputKey {
@@ -115,6 +115,10 @@ internal sealed interface PlayerInputAction {
     data object PlayNextEpisode : PlayerInputAction
     data object ToggleMute : PlayerInputAction
     data object ZapToLastChannel : PlayerInputAction
+    /** A Live TV panel key mapped to the last channel: says so when there is none yet. */
+    data object ZapToLastChannelOrNotify : PlayerInputAction
+    data object OpenAudioTracks : PlayerInputAction
+    data object OpenSubtitleTracks : PlayerInputAction
     data object ShowEpisodePicker : PlayerInputAction
     data class InputNumericDigit(val digit: Int) : PlayerInputAction
     data object DelegateBack : PlayerInputAction
@@ -390,7 +394,7 @@ private fun directionalInputDecision(
     if (liveWithoutOverlay) {
         val tap = state.liveKeyMap.binding(arrow).tap
         // With the category list open, an arrow must not switch channels behind it.
-        if (tap.isZap && state.showCategoryListOverlay) {
+        if ((tap.isZap || tap == LiveTapAction.LAST_CHANNEL) && state.showCategoryListOverlay) {
             return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
         }
         return PlayerInputDecision(tap.toInputAction(), notifyInteraction)
@@ -461,17 +465,17 @@ private fun verticalInputDecision(
 }
 
 /**
- * Non-null when [key] is a Live TV panel key with a hold action and, in [state], a tap would open
- * its panel. The screen then lets [LiveHoldGate] tell a tap from a hold. Only on a clear screen (a
+ * Non-null when [key] is a Live TV panel key with a hold action and, in [state], a tap would run
+ * its press action. The screen then lets [LiveHoldGate] tell a tap from a hold. Only on a clear screen (a
  * passive channel info overlay counts as clear), never on zap keys, catch-up or VOD.
  */
 internal fun liveHoldRequest(state: PlayerInputState, key: PlayerInputKey): LiveHoldRequest? {
     val arrow = key.liveArrow() ?: return null
     if (state.contentType != "LIVE" || state.isCatchUpPlayback || state.showCategoryListOverlay) return null
     val binding = state.liveKeyMap.binding(arrow)
-    if (binding.tap.isZap || binding.hold == LiveHoldAction.OFF) return null
+    if (binding.tap.isZap || binding.hold == LiveKeyAction.NONE) return null
     val tap = binding.tap.toInputAction()
-    // Gate only where the tap would really open the panel; anywhere else the key keeps its meaning.
+    // Gate only where the tap would really run its press action; anywhere else the key keeps its meaning.
     if (playerPreviewInputDecision(state, key).action != PlayerInputAction.Pass) return null
     if (playerInputDecision(state, key).action != tap) return null
     return LiveHoldRequest(tap, binding.hold)
@@ -506,4 +510,8 @@ private fun LiveTapAction.toInputAction(): PlayerInputAction = when (this) {
     LiveTapAction.PREVIOUS_CHANNEL -> PlayerInputAction.PlayPrevious
     LiveTapAction.CHANNEL_LIST -> PlayerInputAction.OpenChannelList
     LiveTapAction.GUIDE -> PlayerInputAction.OpenEpg
+    LiveTapAction.LAST_CHANNEL -> PlayerInputAction.ZapToLastChannelOrNotify
+    LiveTapAction.CATEGORIES -> PlayerInputAction.OpenCategoryList
+    LiveTapAction.AUDIO_TRACK -> PlayerInputAction.OpenAudioTracks
+    LiveTapAction.SUBTITLES -> PlayerInputAction.OpenSubtitleTracks
 }

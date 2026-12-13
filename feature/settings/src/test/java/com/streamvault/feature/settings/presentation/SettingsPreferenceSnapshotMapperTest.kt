@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.model.LiveKeyAction
 import com.streamvault.domain.model.LiveRemoteLayout
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.AppHomeDashboardShelf
@@ -44,7 +45,7 @@ class SettingsPreferenceSnapshotMapperTest {
 
         assertThat(mappedState.appUpdate.isUpdateAvailable).isTrue()
         assertThat(mappedState.liveTvAutoHideCategories).isFalse()
-        assertThat(mappedState.liveRemoteLayout).isEqualTo(LiveRemoteLayout(swapPanels = true))
+        assertThat(mappedState.liveRemoteLayout).isEqualTo(LiveRemoteLayout(firstKeyPress = LiveKeyAction.GUIDE, secondKeyPress = LiveKeyAction.CHANNEL_LIST))
         assertThat(mappedState.appTheme).isEqualTo(AppTheme.M3_PURPLE)
         assertThat(mappedState.vodTypeBadgeAsIcon).isTrue()
         assertThat(mappedState.playerBackButtonVisibility)
@@ -129,7 +130,7 @@ class SettingsPreferenceSnapshotMapperTest {
         guideDefaultCategoryOptions = emptyList(),
         preventStandbyDuringPlayback = true,
         zapAutoRevert = true,
-        liveRemoteLayout = LiveRemoteLayout(swapPanels = true),
+        liveRemoteLayout = LiveRemoteLayout(firstKeyPress = LiveKeyAction.GUIDE, secondKeyPress = LiveKeyAction.CHANNEL_LIST),
         autoPlayNextEpisode = true,
         autoCheckAppUpdates = true,
         autoDownloadAppUpdates = false,

@@ -5,17 +5,22 @@ enum class LiveArrow(val isVertical: Boolean) {
     UP(true), DOWN(true), LEFT(false), RIGHT(false)
 }
 
+/** What pressing an arrow does on a clear Live TV screen. */
 enum class LiveTapAction(val isZap: Boolean) {
     NEXT_CHANNEL(true),
     PREVIOUS_CHANNEL(true),
     CHANNEL_LIST(false),
-    GUIDE(false)
+    GUIDE(false),
+    LAST_CHANNEL(false),
+    CATEGORIES(false),
+    AUDIO_TRACK(false),
+    SUBTITLES(false)
 }
 
 data class LiveArrowBinding(
     val tap: LiveTapAction,
-    /** Always [LiveHoldAction.OFF] on zap keys: holding a zap key already scrolls through channels. */
-    val hold: LiveHoldAction = LiveHoldAction.OFF
+    /** Always [LiveKeyAction.NONE] on zap keys: holding a zap key already scrolls through channels. */
+    val hold: LiveKeyAction = LiveKeyAction.NONE
 )
 
 /** A physical side of the screen. Never mirrored. */
@@ -30,12 +35,12 @@ data class LiveKeyMap(
     val swapChannelKeys: Boolean,
     /** Where the channel list (and the category list that replaces it) docks. */
     val channelListSide: PanelSide,
-    /** Where the mini guide docks: always opposite the channel list. */
+    /** Where the mini guide docks. */
     val guideSide: PanelSide
 ) {
     /**
      * Inside the channel list, the arrow toward its side opens the categories ("press again to go
-     * deeper"). With Left/Right panels this is the key that opened the list.
+     * deeper"). With Left/Right panel keys this is the key that opened the list.
      */
     val categoriesArrow: LiveArrow get() = channelListSide.arrow
 
@@ -54,37 +59,46 @@ fun resolveLiveKeyMap(layout: LiveRemoteLayout, isRtl: Boolean): LiveKeyMap {
 
     val next = LiveArrowBinding(LiveTapAction.NEXT_CHANNEL)
     val previous = LiveArrowBinding(LiveTapAction.PREVIOUS_CHANNEL)
-    val channelList = LiveArrowBinding(LiveTapAction.CHANNEL_LIST, layout.holdChannelListKey)
-    val guide = LiveArrowBinding(LiveTapAction.GUIDE, layout.holdGuideKey)
-
     val (zapForward, zapBackward) = if (layout.swapZap) previous to next else next to previous
-    val (panelFirst, panelSecond) = if (layout.swapPanels) guide to channelList else channelList to guide
+    // A press of NONE is never offered; treat it as the slot's default everywhere below.
+    val firstPress = layout.firstKeyPress.takeIf { it != LiveKeyAction.NONE } ?: LiveKeyAction.CHANNEL_LIST
+    val secondPress = layout.secondKeyPress.takeIf { it != LiveKeyAction.NONE } ?: LiveKeyAction.GUIDE
+    val first = LiveArrowBinding(firstPress.toTapAction(), layout.firstKeyHold)
+    val second = LiveArrowBinding(secondPress.toTapAction(), layout.secondKeyHold)
 
+    val (firstArrow, secondArrow) = layout.panelArrows(isRtl)
     val bindings: Map<LiveArrow, LiveArrowBinding> = when (layout.zapAxis) {
-        // Up/Down zap (Up = next); Left/Right open panels, channel list on the start side.
+        // Up/Down zap (Up = next); Left/Right are the panel keys.
         LiveZapAxis.VERTICAL -> mapOf(
             LiveArrow.UP to zapForward,
             LiveArrow.DOWN to zapBackward,
-            startArrow to panelFirst,
-            endArrow to panelSecond
+            firstArrow to first,
+            secondArrow to second
         )
-        // Left/Right zap (end side = next, mirrored like seeking); Up/Down open panels.
+        // Left/Right zap (end side = next, mirrored like seeking); Up/Down are the panel keys.
         LiveZapAxis.HORIZONTAL -> mapOf(
             endArrow to zapForward,
             startArrow to zapBackward,
-            LiveArrow.UP to panelFirst,
-            LiveArrow.DOWN to panelSecond
+            firstArrow to first,
+            secondArrow to second
         )
     }
-    // Horizontal panels dock on the side of the key that opens them, so the key points at the panel.
-    // Vertical panels (Left/Right zap) keep the default sides: channel list on the start side.
-    val channelListSide = when (layout.zapAxis) {
-        LiveZapAxis.VERTICAL -> if (bindings.getValue(LiveArrow.LEFT).tap == LiveTapAction.CHANNEL_LIST) {
-            PanelSide.LEFT
-        } else {
-            PanelSide.RIGHT
+
+    // Horizontal panel keys dock a panel on the side of the key that opens it, so the key points at
+    // the panel. Vertical panel keys (Left/Right zap) keep the default sides: channel list on the start side.
+    val (channelListSide, guideSide) = when (layout.zapAxis) {
+        LiveZapAxis.VERTICAL -> {
+            fun sideOf(action: LiveKeyAction): PanelSide? = when {
+                firstPress == action -> firstArrow.side
+                secondPress == action -> secondArrow.side
+                layout.firstKeyHold == action -> firstArrow.side
+                layout.secondKeyHold == action -> secondArrow.side
+                else -> null
+            }
+            val list = sideOf(LiveKeyAction.CHANNEL_LIST) ?: sideOf(LiveKeyAction.CATEGORIES) ?: firstArrow.side
+            list to (sideOf(LiveKeyAction.GUIDE) ?: list.opposite)
         }
-        LiveZapAxis.HORIZONTAL -> startArrow.side
+        LiveZapAxis.HORIZONTAL -> startArrow.side to endArrow.side
     }
     return LiveKeyMap(
         up = bindings.getValue(LiveArrow.UP),
@@ -93,8 +107,27 @@ fun resolveLiveKeyMap(layout: LiveRemoteLayout, isRtl: Boolean): LiveKeyMap {
         right = bindings.getValue(LiveArrow.RIGHT),
         swapChannelKeys = layout.swapChannelKeys,
         channelListSide = channelListSide,
-        guideSide = channelListSide.opposite
+        guideSide = guideSide
     )
+}
+
+/**
+ * The physical arrows of the first and second panel keys: Left and Right (mirrored in RTL) when
+ * Up/Down switch channels, Up and Down when Left/Right do.
+ */
+fun LiveRemoteLayout.panelArrows(isRtl: Boolean): Pair<LiveArrow, LiveArrow> = when (zapAxis) {
+    LiveZapAxis.VERTICAL -> if (isRtl) LiveArrow.RIGHT to LiveArrow.LEFT else LiveArrow.LEFT to LiveArrow.RIGHT
+    LiveZapAxis.HORIZONTAL -> LiveArrow.UP to LiveArrow.DOWN
+}
+
+private fun LiveKeyAction.toTapAction(): LiveTapAction = when (this) {
+    LiveKeyAction.NONE -> error("A press of NONE is resolved to the slot's default first")
+    LiveKeyAction.CHANNEL_LIST -> LiveTapAction.CHANNEL_LIST
+    LiveKeyAction.GUIDE -> LiveTapAction.GUIDE
+    LiveKeyAction.LAST_CHANNEL -> LiveTapAction.LAST_CHANNEL
+    LiveKeyAction.CATEGORIES -> LiveTapAction.CATEGORIES
+    LiveKeyAction.AUDIO_TRACK -> LiveTapAction.AUDIO_TRACK
+    LiveKeyAction.SUBTITLES -> LiveTapAction.SUBTITLES
 }
 
 private val PanelSide.arrow: LiveArrow get() = if (this == PanelSide.LEFT) LiveArrow.LEFT else LiveArrow.RIGHT
