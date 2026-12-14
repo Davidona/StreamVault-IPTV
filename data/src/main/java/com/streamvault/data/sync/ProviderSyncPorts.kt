@@ -158,6 +158,15 @@ interface ProviderSyncCommands {
     )
 
     fun cancelStalkerIndexSync(providerId: Long)
+
+    /** Stops the Xtream index chain (all sections). Callers requeue what must keep running. */
+    fun cancelXtreamIndexSync(providerId: Long) {}
+
+    /** Stops queued or running background guide work, used when the guide is switched off. */
+    fun cancelBackgroundEpgSync(providerId: Long) {}
+
+    /** Drops in-memory state tied to sections whose data was just purged. */
+    fun clearPurgedSectionState(providerId: Long, sections: Set<PurgedSection>) {}
 }
 
 /** Catalog hydration and prioritization commands needed by browse repositories. */

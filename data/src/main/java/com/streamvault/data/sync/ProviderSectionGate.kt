@@ -7,6 +7,8 @@ import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.ProviderSnapshot
 import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.ProviderSnapshotRepository
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 
 /**
  * Resolves a provider's effective [ProviderContentPolicy] for sync, index and guide entry points.
@@ -60,3 +62,15 @@ internal fun ProviderContentPolicy.disables(section: SyncRepairSection): Boolean
 
 /** Xtream index job state for a section the user switched off; never retried, cleared by a re-enable sync. */
 internal const val XTREAM_INDEX_STATE_DISABLED = "DISABLED"
+
+/**
+ * Carries the candidate configuration's policy through an edit sync. The candidate is committed
+ * only inside the first catalog transaction, so until then the stored policy is the old one and
+ * must not veto a section the edit has just turned on (see `SyncCatalogStore.sectionOpen`).
+ */
+internal class CandidatePolicyContext(
+    val providerId: Long,
+    val policy: ProviderContentPolicy
+) : AbstractCoroutineContextElement(Key) {
+    companion object Key : CoroutineContext.Key<CandidatePolicyContext>
+}

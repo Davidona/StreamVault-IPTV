@@ -49,6 +49,7 @@ import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.util.ProviderUrlProtocolResolver
 import com.streamvault.data.sync.ProviderSyncCommands
+import com.streamvault.data.sync.ProviderSectionTransitions
 import com.streamvault.data.sync.ProviderEditFailureClassifier
 import com.streamvault.data.sync.ProviderSyncWorker
 import com.streamvault.data.sync.withProviderConfigRevisionHeartbeat
@@ -144,6 +145,7 @@ class ProviderRepositoryImpl @Inject constructor(
     private val liveChannelOrderRepository: LiveChannelOrderRepository,
     private val combinedProfileDao: CombinedM3uProfileDao? = null,
     private val combinedMemberDao: CombinedM3uProfileMemberDao? = null,
+    private val sectionTransitions: ProviderSectionTransitions? = null,
     @param:ApplicationContext private val appContext: Context
 ) : ProviderRepository {
     private companion object {
@@ -175,6 +177,14 @@ class ProviderRepositoryImpl @Inject constructor(
         val revision: Long,
         val candidate: Provider,
         val secureCandidate: ProviderEntity
+    ) {
+        /** Set by [promoteProviderEdit] inside the catalog transaction; applied after it commits. */
+        @Volatile var sectionTransition: SectionTransition? = null
+    }
+
+    private data class SectionTransition(
+        val old: ProviderContentPolicy?,
+        val new: ProviderContentPolicy
     )
 
     private data class InitialOnboardingTarget(
@@ -244,7 +254,8 @@ class ProviderRepositoryImpl @Inject constructor(
             providerDao.updateName(provider.id, persistedProvider.name)
             persistTypedSnapshot(provider.id, persistedProvider, current?.configurationGeneration)
         }
-        migrateLiveOrderIdentity(previousProvider, loadLegacyProvider(provider.id))
+        val updatedProvider = loadLegacyProvider(provider.id)
+        migrateLiveOrderIdentity(previousProvider, updatedProvider)
         if (provider.type == ProviderType.STALKER_PORTAL) {
             stalkerPortalStateStore.invalidate(provider.id)
         }
@@ -253,6 +264,14 @@ class ProviderRepositoryImpl @Inject constructor(
         ) {
             stalkerIndexJobDao.disableForProvider(provider.id, System.currentTimeMillis())
             syncManager.cancelStalkerIndexSync(provider.id)
+        }
+        // The new config is committed, so the section gate is closed: delete what was turned off.
+        if (updatedProvider != null) {
+            sectionTransitions?.apply(
+                provider.id,
+                previousProvider?.contentPolicy(),
+                updatedProvider.contentPolicy()
+            )
         }
         Result.success(Unit)
     } catch (cancelled: CancellationException) {
@@ -1570,22 +1589,27 @@ class ProviderRepositoryImpl @Inject constructor(
         } else {
             // Heartbeat the revision so background recovery does not mistake a long foreground
             // edit sync for an abandoned one and start a duplicate forced sync.
-            withProviderConfigRevisionHeartbeat(
-                providerConfigRevisionDao,
-                pendingEdit.candidate.id,
-                pendingEdit.revision
-            ) {
-                syncManager.syncWithProviderOverride(
-                    providerId = target.providerData.id,
-                    // A staged edit must validate and publish the replacement catalog even when the
-                    // committed provider's cache is still fresh. Otherwise a successful edit can
-                    // finish without invoking the promotion callback and remain forever pending.
-                    force = true,
-                    onProgress = syncProgress,
-                    trackInitialLiveOnboarding = trackInitialLiveOnboarding,
-                    providerOverride = pendingEdit.candidate,
-                    afterCatalogApply = { promoteProviderEdit(pendingEdit) }
-                )
+            try {
+                withProviderConfigRevisionHeartbeat(
+                    providerConfigRevisionDao,
+                    pendingEdit.candidate.id,
+                    pendingEdit.revision
+                ) {
+                    syncManager.syncWithProviderOverride(
+                        providerId = target.providerData.id,
+                        // A staged edit must validate and publish the replacement catalog even when the
+                        // committed provider's cache is still fresh. Otherwise a successful edit can
+                        // finish without invoking the promotion callback and remain forever pending.
+                        force = true,
+                        onProgress = syncProgress,
+                        trackInitialLiveOnboarding = trackInitialLiveOnboarding,
+                        providerOverride = pendingEdit.candidate,
+                        afterCatalogApply = { promoteProviderEdit(pendingEdit) }
+                    )
+                }
+            } finally {
+                // Whatever the sync did, a committed edit that turned sections off owes a purge.
+                applyCommittedSectionTransition(pendingEdit)
             }
         }
     } catch (error: kotlinx.coroutines.CancellationException) {
@@ -1617,6 +1641,27 @@ class ProviderRepositoryImpl @Inject constructor(
             }
         }
         throw error
+        }
+    }
+
+    /**
+     * Deletes the data of sections an edit turned off, once the edit's configuration is really
+     * committed. Cancels the section's work and marks its index jobs first (see
+     * [ProviderSectionTransitions]); a rolled-back or superseded edit purges nothing.
+     */
+    private suspend fun applyCommittedSectionTransition(pendingEdit: PendingProviderEdit) {
+        val transition = pendingEdit.sectionTransition ?: return
+        val transitions = sectionTransitions ?: return
+        withContext(NonCancellable) {
+            try {
+                val committed = providerConfigRevisionDao.getState(
+                    pendingEdit.candidate.id,
+                    pendingEdit.revision
+                ) == ProviderConfigRevisionState.COMMITTED
+                if (committed) transitions.apply(pendingEdit.candidate.id, transition.old, transition.new)
+            } catch (e: Exception) {
+                logger.warning("Purging sections turned off by an edit failed: ${e::class.java.simpleName}")
+            }
         }
     }
 
@@ -1736,7 +1781,13 @@ class ProviderRepositoryImpl @Inject constructor(
             )
         )
         // Runs before the post-sync live-order reconciliation, so it sees the migrated orders.
-        migrateLiveOrderIdentity(previousProvider, loadLegacyProvider(pendingEdit.candidate.id))
+        val promotedProvider = loadLegacyProvider(pendingEdit.candidate.id)
+        migrateLiveOrderIdentity(previousProvider, promotedProvider)
+        // Still inside the catalog transaction: only record what changed. The purge runs after the
+        // transaction (and the edit sync) are done, see [syncInitialOnboarding].
+        pendingEdit.sectionTransition = promotedProvider?.let {
+            SectionTransition(previousProvider?.contentPolicy(), it.contentPolicy())
+        }
     }
 
     private suspend fun handleInitialOnboardingSync(

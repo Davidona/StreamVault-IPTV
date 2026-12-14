@@ -50,6 +50,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.SyncState
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.util.PersistedTimestampPolicy
 import dagger.hilt.EntryPoint
@@ -287,6 +288,7 @@ class ProviderSyncWorker(
         fun providerWorkflowRunner(): ProviderWorkflowRunner
         fun providerWorkflowCommitFence(): ProviderWorkflowCommitFence
         fun databaseTransactionRunner(): DatabaseTransactionRunner
+        fun sectionTransitions(): ProviderSectionTransitions
     }
 
     override suspend fun doWork(): Result = coroutineScope {
@@ -589,6 +591,9 @@ class ProviderSyncWorker(
             decodedRevision.configurationGeneration
         }
 
+        // Taken before the commit: the committed configuration is still the one being replaced.
+        val previousPolicy = runCatching { entryPoint.sectionTransitions().currentPolicy(providerId) }.getOrNull()
+
         val result = withProviderConfigRevisionHeartbeat(revisionDao, providerId, revisionNumber) {
             entryPoint.syncCommands().syncWithProviderOverride(
             providerId = providerId,
@@ -640,6 +645,10 @@ class ProviderSyncWorker(
         )
         }
         val finalState = revisionDao.getState(providerId, revisionNumber)
+        if (finalState == ProviderConfigRevisionState.COMMITTED) {
+            // The recovered edit may have turned sections off: delete their data now the gate is closed.
+            entryPoint.sectionTransitions().apply(providerId, previousPolicy, candidate.contentPolicy())
+        }
         return when (result) {
             is com.streamvault.domain.model.Result.Success -> {
                 if (finalState != ProviderConfigRevisionState.COMMITTED) {

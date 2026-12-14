@@ -134,6 +134,9 @@ interface CatalogSyncDao {
     @Query("DELETE FROM category_import_stage WHERE provider_id = :providerId")
     suspend fun clearProviderCategoryStages(providerId: Long)
 
+    @Query("DELETE FROM category_import_stage WHERE provider_id = :providerId AND type = :type")
+    suspend fun clearProviderCategoryStagesOfType(providerId: Long, type: String)
+
     @Query("SELECT * FROM category_import_stage WHERE provider_id = :providerId AND session_id = :sessionId AND type = :type")
     suspend fun getCategoryStages(providerId: Long, sessionId: Long, type: String): List<CategoryImportStageEntity>
 

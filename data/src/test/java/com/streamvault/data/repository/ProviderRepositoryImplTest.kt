@@ -51,6 +51,10 @@ import com.streamvault.data.remote.stalker.StalkerRemoteIdentityResolver
 import com.streamvault.data.provider.toProviderSnapshot
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.sync.SyncManager
+import com.streamvault.data.sync.ProviderSectionDataPurger
+import com.streamvault.data.sync.ProviderSectionTransitions
+import com.streamvault.data.sync.PurgedSection
+import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.data.sync.ProviderWorkflowDisposition
 import com.streamvault.data.sync.ProviderWorkflowOutcome
 import com.streamvault.data.sync.ProviderWorkflowRunner
@@ -89,6 +93,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argThat
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.inOrder
@@ -146,7 +151,8 @@ class ProviderRepositoryImplTest {
     private fun createRepository(
         transactionRunner: DatabaseTransactionRunner = this.transactionRunner,
         combinedProfiles: com.streamvault.data.local.dao.CombinedM3uProfileDao? = null,
-        combinedMembers: com.streamvault.data.local.dao.CombinedM3uProfileMemberDao? = null
+        combinedMembers: com.streamvault.data.local.dao.CombinedM3uProfileMemberDao? = null,
+        sectionTransitions: ProviderSectionTransitions? = null
     ) = ProviderRepositoryImpl(
         providerDao = providerDao,
         providerSnapshotDao = providerSnapshotDao,
@@ -182,6 +188,7 @@ class ProviderRepositoryImplTest {
         liveChannelOrderRepository = liveChannelOrderRepository,
         combinedProfileDao = combinedProfiles,
         combinedMemberDao = combinedMembers,
+        sectionTransitions = sectionTransitions,
         appContext = appContext
     )
 
@@ -1301,6 +1308,217 @@ class ProviderRepositoryImplTest {
         assertThat(result.isError).isTrue()
         verify(providerConfigRevisionDao).markRejected(eq(editTarget.id), eq(1L), any(), any())
         verify(providerConfigRevisionDao, never()).markFailed(any(), any(), any(), any())
+    }
+
+    // ── Turning sections off on an existing provider (Phase 4) ─────────────────────────
+
+    private val purger: ProviderSectionDataPurger = mock()
+    private val xtreamIndexJobDao: XtreamIndexJobDao = mock()
+    private val transitionSnapshots: com.streamvault.domain.repository.ProviderSnapshotRepository = mock()
+
+    private fun sectionRepository() = createRepository(
+        sectionTransitions = ProviderSectionTransitions(
+            purger = purger,
+            syncCommands = syncManager,
+            xtreamIndexJobDao = xtreamIndexJobDao,
+            stalkerIndexJobDao = stalkerIndexJobDao,
+            snapshots = transitionSnapshots
+        )
+    )
+
+    private val xtreamBefore = Provider(
+        id = 7L,
+        name = "Xtream",
+        type = ProviderType.XTREAM_CODES,
+        serverUrl = "https://example.com",
+        username = "user",
+        password = ""
+    )
+
+    private suspend fun stubStoredXtreamConfig() {
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { it.getArgument<String>(0) }
+        val codec = ProviderConfigurationCodec(gson, credentialCrypto)
+        val stored = XtreamConfig(serverUrl = "https://example.com", username = "user", password = "secret")
+        val storedEntity = ProviderConfigEntity(
+            providerId = 7L,
+            type = ProviderType.XTREAM_CODES,
+            schemaVersion = stored.schemaVersion,
+            configurationGeneration = 3L,
+            identityKey = codec.identityKey(stored),
+            encryptedConfigJson = codec.encode(stored),
+            updatedAt = 1L
+        )
+        whenever(providerSnapshotDao.getConfig(7L)).thenReturn(storedEntity)
+    }
+
+    @Test
+    fun `updateProvider that turns a section off cancels its work, marks its job and purges it`() = runTest {
+        stubStoredXtreamConfig()
+        val after = xtreamBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        var committed = false
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenAnswer { committed = true; true }
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer {
+            (if (committed) after else xtreamBefore).toProviderSnapshot()
+        }
+
+        assertThat(sectionRepository().updateProvider(after).isSuccess).isTrue()
+
+        val order = inOrder(providerSnapshotDao, syncManager, xtreamIndexJobDao, purger)
+        order.verify(providerSnapshotDao).commitConfiguration(any())
+        order.verify(syncManager).cancelXtreamIndexSync(7L)
+        order.verify(xtreamIndexJobDao).disableSection(eq(7L), eq("MOVIE"), any())
+        order.verify(purger).purge(7L, setOf(PurgedSection.MOVIES))
+        verify(xtreamIndexJobDao, never()).disableSection(any(), eq("LIVE"), any())
+        verify(xtreamIndexJobDao, never()).disableSection(any(), eq("SERIES"), any())
+        verify(syncManager, never()).cancelBackgroundEpgSync(any())
+    }
+
+    @Test
+    fun `updateProvider that turns the guide off cancels background guide work and purges the guide only`() = runTest {
+        stubStoredXtreamConfig()
+        val after = xtreamBefore.copy(guideSourcePolicy = GuideSourcePolicy.DISABLED)
+        var committed = false
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenAnswer { committed = true; true }
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer {
+            (if (committed) after else xtreamBefore).toProviderSnapshot()
+        }
+
+        assertThat(sectionRepository().updateProvider(after).isSuccess).isTrue()
+
+        verify(syncManager).cancelBackgroundEpgSync(7L)
+        verify(purger).purge(7L, setOf(PurgedSection.GUIDE))
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+        verify(xtreamIndexJobDao, never()).disableSection(any(), any(), any())
+    }
+
+    @Test
+    fun `updateProvider with unchanged sections purges nothing`() = runTest {
+        stubStoredXtreamConfig()
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer { xtreamBefore.toProviderSnapshot() }
+
+        assertThat(sectionRepository().updateProvider(xtreamBefore.copy(name = "Renamed")).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+        verify(syncManager, never()).cancelBackgroundEpgSync(any())
+        verify(xtreamIndexJobDao, never()).disableSection(any(), any(), any())
+    }
+
+    @Test
+    fun `updateProvider that turns a section on purges nothing`() = runTest {
+        stubStoredXtreamConfig()
+        val before = xtreamBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        var committed = false
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenAnswer { committed = true; true }
+        whenever(providerCapabilityResolver.snapshot(7L)).thenAnswer {
+            (if (committed) xtreamBefore else before).toProviderSnapshot()
+        }
+
+        assertThat(sectionRepository().updateProvider(xtreamBefore).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+    }
+
+    @Test
+    fun `adding a provider never purges anything`() = runTest {
+        whenever(providerDao.insert(any())).thenReturn(11L)
+        val newProvider = xtreamBefore.copy(
+            id = 0L,
+            password = "secret",
+            disabledContentSections = setOf(ProviderContentSection.MOVIES)
+        )
+
+        assertThat(sectionRepository().addProvider(newProvider).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+    }
+
+    private val m3uBefore = Provider(
+        id = 5L,
+        name = "Playlist A",
+        type = ProviderType.M3U,
+        serverUrl = "https://example.com/a.m3u",
+        m3uUrl = "https://example.com/a.m3u",
+        status = ProviderStatus.ACTIVE
+    )
+
+    /** Stubs an edit whose edit sync commits the candidate when [commitDuringSync] is true. */
+    private suspend fun stubM3uEdit(commitDuringSync: Boolean, after: Provider) {
+        var promoted = false
+        whenever(providerConfigRevisionDao.markCommitted(any(), any(), any())).thenAnswer { promoted = true; 1 }
+        whenever(providerConfigRevisionDao.getState(any(), any())).thenAnswer {
+            if (promoted) ProviderConfigRevisionState.COMMITTED else ProviderConfigRevisionState.SYNCING
+        }
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(m3uBefore.id)
+        whenever(providerDao.getById(m3uBefore.id)).thenReturn(m3uBefore.toEntity())
+        whenever(providerCapabilityResolver.snapshot(m3uBefore.id)).thenAnswer {
+            (if (promoted) after else m3uBefore).toProviderSnapshot()
+        }
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).doSuspendableAnswer { invocation ->
+            if (commitDuringSync) invocation.getArgument<(suspend () -> Unit)?>(6)?.invoke()
+            Result.success(Unit)
+        }
+    }
+
+    private suspend fun editM3u(disabled: Set<ProviderContentSection>?) = sectionRepository().validateM3u(
+        url = "https://example.com/a.m3u",
+        name = "Playlist A",
+        epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+        m3uVodClassificationEnabled = false,
+        disabledContentSections = disabled,
+        onProgress = null,
+        id = m3uBefore.id
+    )
+
+    @Test
+    fun `an edit that turns Movies off purges Movies after its configuration is committed`() = runTest {
+        val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        stubM3uEdit(commitDuringSync = true, after = after)
+
+        assertThat(editM3u(setOf(ProviderContentSection.MOVIES)).isSuccess).isTrue()
+
+        // The commit happens inside the edit sync; the purge follows it.
+        val order = inOrder(providerConfigRevisionDao, purger)
+        order.verify(providerConfigRevisionDao).markCommitted(eq(m3uBefore.id), any(), any())
+        order.verify(purger).purge(m3uBefore.id, setOf(PurgedSection.MOVIES))
+        // Playlists have no index work, so nothing is cancelled for them.
+        verify(syncManager, never()).cancelXtreamIndexSync(any())
+        verify(syncManager, never()).cancelStalkerIndexSync(any())
+    }
+
+    @Test
+    fun `an edit that never reaches its commit purges nothing`() = runTest {
+        val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
+        stubM3uEdit(commitDuringSync = false, after = after)
+
+        editM3u(setOf(ProviderContentSection.MOVIES))
+
+        verify(purger, never()).purge(any(), any())
+    }
+
+    @Test
+    fun `an edit that leaves the sections unchanged purges nothing`() = runTest {
+        stubM3uEdit(commitDuringSync = true, after = m3uBefore.copy(name = "Playlist A"))
+
+        assertThat(editM3u(null).isSuccess).isTrue()
+
+        verify(purger, never()).purge(any(), any())
+    }
+
+    @Test
+    fun `an edit that turns Live off purges Live and cancels background guide work`() = runTest {
+        val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.LIVE))
+        stubM3uEdit(commitDuringSync = true, after = after)
+
+        assertThat(editM3u(setOf(ProviderContentSection.LIVE)).isSuccess).isTrue()
+
+        verify(syncManager).cancelBackgroundEpgSync(m3uBefore.id)
+        verify(purger).purge(m3uBefore.id, setOf(PurgedSection.LIVE))
     }
 
     @Test

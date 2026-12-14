@@ -609,6 +609,7 @@ class SyncManagerTest {
             }
 
             override suspend fun disableForProvider(providerId: Long, updatedAt: Long): Int = 0
+            override suspend fun disableSection(providerId: Long, section: String, updatedAt: Long): Int = 0
             override suspend fun deleteByProvider(providerId: Long): Int = 0
         }),
         xtreamLiveOnboardingDao = xtreamLiveOnboardingDao,

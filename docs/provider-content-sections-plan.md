@@ -287,6 +287,32 @@ untouched; turning a section off and on restores favorites through `UserContentB
 worker started before the commit cannot write rows after the purge. This race test uses the
 gate check inside the catalog write transaction (`SyncCatalogStore`).
 
+**As built (commit after `1f0106db5`):**
+- `ProviderSectionDataPurger` + `sectionsTurnedOff(old, new)` + `ProviderSectionTransitions.apply`.
+  Hooked into `updateProvider`, the edit flow and config-revision recovery. On the edit flow
+  the new config commits inside the first catalogue transaction of the edit sync, so the purge
+  runs after the edit sync (only when the revision is COMMITTED), not before it.
+- Guide-only purge keeps manual channel-to-guide mappings; channel preferences are kept (D6).
+- Catalogue commits in `SyncCatalogStore` re-check the section policy, so a sync that started
+  before the change cannot write the section back. During an edit sync the candidate policy
+  is used.
+- Credential re-validation is still done on a sections-only edit: every type's login feeds
+  account runtime (max connections, expiry, layout), so skipping it is not a small change.
+
+**Follow-ups found while building Phase 4:**
+1. On-demand VOD hydration page commits (`VodCategoryHydrationCoordinator`,
+   `upsertCategoryPage` in the Movie/Series/Vod repositories, SyncManager VOD hydration) are
+   gated at entry only, so a page already in flight can still write after a purge.
+2. A crash between the config commit and the purge leaves stale rows. Add a startup
+   reconcile: for each provider, purge sections that are off but still have rows.
+3. Backup restore onto an existing provider writes configs without going through
+   `ProviderSectionTransitions`, so it does not purge. The reconcile in 2 would cover it.
+4. An in-flight worker can still write `sync_metadata` counts after a purge.
+5. An edit that changes the catalogue layout (unified vs split) and the sections at once is
+   not handled specially.
+6. Optional: skip the login on a sections-only edit by reusing the stored account runtime
+   when every non-section field is unchanged.
+
 ### Phase 5: retire EPG "Skip" and merge Guide on/off (D2-D5)
 
 - **Room migration v103 → v104** (`FeatureMigrationsV103To104.kt`, registered in

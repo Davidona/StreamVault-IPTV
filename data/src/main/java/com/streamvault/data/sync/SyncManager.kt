@@ -247,7 +247,8 @@ class SyncManager @Inject constructor(
         catalogSyncDao = catalogSyncDao,
         tmdbIdentityDao = tmdbIdentityDao,
         transactionRunner = transactionRunner,
-        workflowCommitFence = providerWorkflowCommitFence
+        workflowCommitFence = providerWorkflowCommitFence,
+        sectionPolicy = providerSectionGate::policy
     )
     private val catalogIndexJobStore = CatalogIndexJobStore(
         providerDao = providerDao,
@@ -1448,7 +1449,10 @@ class SyncManager @Inject constructor(
                     ?: syncProviderSnapshotAdapter.toSnapshot(provider)
             }
             try {
-                val outcome = withContext(Dispatchers.IO) {
+                // An edit sync commits its candidate configuration inside the first catalog
+                // transaction, so catalog writes must judge sections by the candidate until then.
+                val candidatePolicy = providerOverride?.let { CandidatePolicyContext(providerId, it.contentPolicy()) }
+                val outcome = withContext(Dispatchers.IO + (candidatePolicy ?: kotlin.coroutines.EmptyCoroutineContext)) {
                     when (val resolution = syncCoordinator.syncFull(
                         FullProviderSyncRequest(
                             snapshot = snapshot,
@@ -1946,6 +1950,22 @@ class SyncManager @Inject constructor(
 
     override fun cancelStalkerIndexSync(providerId: Long) {
         providerSyncWorkScheduler.cancelStalkerIndex(providerId)
+    }
+
+    override fun cancelXtreamIndexSync(providerId: Long) {
+        providerSyncWorkScheduler.cancelXtreamIndex(providerId)
+    }
+
+    override fun cancelBackgroundEpgSync(providerId: Long) {
+        runCatching { providerSyncWorkScheduler.cancelBackgroundEpg(providerId) }
+            .onFailure { error -> Log.w(TAG, "Failed to cancel background EPG work: ${sanitizeThrowableMessage(error)}") }
+    }
+
+    override fun clearPurgedSectionState(providerId: Long, sections: Set<PurgedSection>) {
+        // Section-scoped only: auth and URL caches stay, they are not tied to a catalogue section.
+        sections.flatMap { it.indexContentTypes() }.forEach { type ->
+            StalkerCatalogPriority.clear(providerId, type)
+        }
     }
 
     override suspend fun reconcileStalkerIndexWorkAtStartup() {
