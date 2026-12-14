@@ -31,7 +31,7 @@
     <string name="setup_save">Gem ændringer</string>
     <string name="setup_login">Log ind</string>
     <string name="setup_advanced_options_label">Avancerede indstillinger</string>
-    <string name="setup_advanced_options_helper">Styr, hvordan guide-data hentes under opsætning og opdatering af udbyder.</string>
+    <string name="setup_advanced_options_helper">Finjuster synkronisering, guidekilder og forbindelsesindstillinger.</string>
     <string name="setup_advanced_options_show">Vis</string>
     <string name="setup_advanced_options_hide">Skjul</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD-klassificering</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Advarsel: Blokering af %1$s kan forhindre login.</string>
     <string name="setup_stalker_rule_params_hint">Parametertilsidesættelser: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Kompatibilitet</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatisk</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTEL</string>

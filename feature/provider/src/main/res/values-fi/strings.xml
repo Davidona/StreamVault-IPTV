@@ -31,7 +31,7 @@
     <string name="setup_save">Tallenna muutokset</string>
     <string name="setup_login">Kirjaudu sisään</string>
     <string name="setup_advanced_options_label">Lisäasetukset</string>
-    <string name="setup_advanced_options_helper">Määritä, miten opastiedot haetaan palveluntarjoajan asetuksissa ja päivityksessä.</string>
+    <string name="setup_advanced_options_helper">Säädä synkronointia, opaslähteitä ja yhteysasetuksia.</string>
     <string name="setup_advanced_options_show">Näytä</string>
     <string name="setup_advanced_options_hide">Piilota</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD -luokittelu</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Varoitus: kohteen %1$s estäminen voi estää kirjautumisen.</string>
     <string name="setup_stalker_rule_params_hint">Parametrien ohitukset: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Yhteensopivuus</string>
-    <string name="setup_stalker_protocol_label">Protokolla: %1$s</string>
     <string name="setup_stalker_model_label">Malli: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automaattinen</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — KOKEELLINEN</string>

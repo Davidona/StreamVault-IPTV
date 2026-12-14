@@ -31,7 +31,7 @@
     <string name="setup_save">Zapisz zmiany</string>
     <string name="setup_login">Zaloguj się</string>
     <string name="setup_advanced_options_label">Opcje zaawansowane</string>
-    <string name="setup_advanced_options_helper">Kontroluj, jak pobierane są dane przewodnika podczas konfiguracji i odświeżania dostawcy.</string>
+    <string name="setup_advanced_options_helper">Dostosuj synchronizację, źródła przewodnika i ustawienia połączenia.</string>
     <string name="setup_advanced_options_show">Pokaż</string>
     <string name="setup_advanced_options_hide">Ukryj</string>
     <string name="setup_m3u_vod_classification_label">Klasyfikacja VOD M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Ostrzeżenie: zablokowanie %1$s może uniemożliwić logowanie.</string>
     <string name="setup_stalker_rule_params_hint">Nadpisanie parametrów: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Zgodność</string>
-    <string name="setup_stalker_protocol_label">Protokół: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatycznie</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERYMENTALNE</string>

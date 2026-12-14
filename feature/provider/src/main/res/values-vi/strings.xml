@@ -31,7 +31,7 @@
     <string name="setup_save">Lưu thay đổi</string>
     <string name="setup_login">Đăng nhập</string>
     <string name="setup_advanced_options_label">Tùy chọn nâng cao</string>
-    <string name="setup_advanced_options_helper">Kiểm soát cách dữ liệu hướng dẫn được tải trong quá trình thiết lập và làm mới nhà cung cấp.</string>
+    <string name="setup_advanced_options_helper">Tinh chỉnh đồng bộ hóa, nguồn hướng dẫn và cài đặt kết nối.</string>
     <string name="setup_advanced_options_show">Hiện</string>
     <string name="setup_advanced_options_hide">Ẩn</string>
     <string name="setup_m3u_vod_classification_label">Phân loại VOD M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Cảnh báo: chặn %1$s có thể khiến không đăng nhập được.</string>
     <string name="setup_stalker_rule_params_hint">Ghi đè tham số: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Khả năng tương thích</string>
-    <string name="setup_stalker_protocol_label">Giao thức: %1$s</string>
     <string name="setup_stalker_model_label">Kiểu máy: %1$s</string>
     <string name="setup_stalker_profile_automatic">Tự động</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — THỬ NGHIỆM</string>

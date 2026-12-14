@@ -44,6 +44,7 @@ internal fun AdvancedProviderOptionsSection(options: ProviderAdvancedOptions) {
     AdvancedProviderOptionsSection(
         sourceType = options.sourceType,
         uiState = options.uiState,
+        hasNonDefaultSelection = hasNonDefaultAdvancedSelection(options),
         httpUserAgent = options.httpUserAgent,
         onHttpUserAgentChange = options.onHttpUserAgentChange,
         httpHeaders = options.httpHeaders,
@@ -103,6 +104,7 @@ internal fun AdvancedProviderOptionsSection(options: ProviderAdvancedOptions) {
 internal fun AdvancedProviderOptionsSection(
     sourceType: SourceType,
     uiState: ProviderSetupState,
+    hasNonDefaultSelection: Boolean,
     httpUserAgent: String,
     onHttpUserAgentChange: (String) -> Unit,
     httpHeaders: String,
@@ -157,47 +159,8 @@ internal fun AdvancedProviderOptionsSection(
     onRemoveStalkerRequestRule: (Int) -> Unit = {}
 ) {
     var showAdvancedOptions by rememberSaveable(sourceType) { mutableStateOf(false) }
-    val defaultEpgSyncMode = when (sourceType) {
-        SourceType.STALKER -> ProviderEpgSyncMode.BACKGROUND
-        SourceType.XTREAM,
-        SourceType.M3U_URL,
-        SourceType.M3U_FILE,
-        SourceType.JELLYFIN -> ProviderEpgSyncMode.UPFRONT
-    }
 
-    LaunchedEffect(uiState.isEditing, uiState.epgSyncMode, uiState.stalkerCatalogMode, uiState.xtreamLiveSyncMode, uiState.guideSourcePolicy, uiState.channelLogoSourcePolicy, sourceType) {
-        val hasNonDefaultSelection = ((sourceType == SourceType.XTREAM || sourceType == SourceType.STALKER) && uiState.epgSyncMode != defaultEpgSyncMode) ||
-            (sourceType == SourceType.STALKER && uiState.stalkerCatalogMode != StalkerCatalogMode.ON_DEMAND) ||
-            (sourceType == SourceType.XTREAM && uiState.xtreamLiveSyncMode != ProviderXtreamLiveSyncMode.AUTO) ||
-            (supportsGuideAndLogoPolicy(sourceType) && uiState.guideSourcePolicy != GuideSourcePolicy.AUTO) ||
-            (supportsGuideAndLogoPolicy(sourceType) && uiState.channelLogoSourcePolicy != ChannelLogoSourcePolicy.SUPPLIER_PREFERRED) ||
-            ((sourceType == SourceType.M3U_URL || sourceType == SourceType.M3U_FILE) && !uiState.m3uVodClassificationEnabled) ||
-            ((sourceType == SourceType.XTREAM || sourceType == SourceType.M3U_URL || sourceType == SourceType.M3U_FILE) &&
-                httpUserAgent.isNotBlank()) ||
-            ((sourceType == SourceType.XTREAM || sourceType == SourceType.STALKER || sourceType == SourceType.M3U_URL || sourceType == SourceType.M3U_FILE) &&
-                httpHeaders.isNotBlank()) ||
-            (sourceType == SourceType.STALKER && (
-                stalkerAuthMode != StalkerAuthMode.AUTO ||
-                    username.isNotBlank() ||
-                    password.isNotBlank() ||
-                    stalkerMacAddress.isBlank() ||
-                    stalkerDeviceProfile.isNotBlank() ||
-                    stalkerDeviceTimezone.isNotBlank() ||
-                    stalkerDeviceLocale.isNotBlank() ||
-                    stalkerSerialNumber.isNotBlank() ||
-                    stalkerDeviceId.isNotBlank() ||
-                    stalkerDeviceId2.isNotBlank() ||
-                    stalkerSignature.isNotBlank() ||
-                    stalkerHwVersion.isNotBlank() ||
-                    stalkerApiUserAgent.isNotBlank() ||
-                    stalkerPlayerUserAgent.isNotBlank() ||
-                    stalkerPlayerHeaders.isNotBlank() ||
-                    stalkerXUserAgentLink != ProviderStalkerAdvancedOptions.LINK_ETHERNET ||
-                    stalkerProxyEnabled ||
-                    stalkerProxyHost.isNotBlank() ||
-                    stalkerProxyPort.isNotBlank() ||
-                    stalkerRequestRules.isNotEmpty()
-                ))
+    LaunchedEffect(uiState.isEditing, hasNonDefaultSelection) {
         if (uiState.isEditing && hasNonDefaultSelection) {
             showAdvancedOptions = true
         }
@@ -552,11 +515,13 @@ internal fun AdvancedProviderOptionsSection(
                             autofill = ProviderFieldAutofill.Password
                         )
                     }
-                    ProviderTextField(
-                        value = stalkerDeviceProfile,
-                        onValueChange = onStalkerDeviceProfileChange,
-                        placeholder = stringResource(R.string.setup_stalker_mag_type_hint)
-                    )
+                    if (showsStalkerMagTypeField(uiState.stalkerRequestedProfileId)) {
+                        ProviderTextField(
+                            value = stalkerDeviceProfile,
+                            onValueChange = onStalkerDeviceProfileChange,
+                            placeholder = stringResource(R.string.setup_stalker_mag_type_hint)
+                        )
+                    }
                     ProviderTextField(
                         value = stalkerDeviceTimezone,
                         onValueChange = onStalkerDeviceTimezoneChange,

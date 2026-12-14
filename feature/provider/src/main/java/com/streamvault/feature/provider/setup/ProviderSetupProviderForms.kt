@@ -32,7 +32,6 @@ import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
-import com.streamvault.domain.model.StalkerProtocolPreference
 
 @Composable
 internal fun ProviderFormContent(
@@ -107,7 +106,6 @@ internal fun ProviderFormContent(
     onSelectEpgSyncMode: (ProviderEpgSyncMode) -> Unit,
     onSelectStalkerCatalogMode: (StalkerCatalogMode) -> Unit,
     onSelectStalkerCatalogLoadOrder: (StalkerCatalogLoadOrder) -> Unit = {},
-    onSelectStalkerProtocolPreference: (StalkerProtocolPreference) -> Unit,
     onSelectStalkerProfile: (String) -> Unit,
     onSelectXtreamLiveSyncMode: (ProviderXtreamLiveSyncMode) -> Unit,
     onSelectGuideSourcePolicy: (GuideSourcePolicy) -> Unit,
@@ -200,7 +198,6 @@ internal fun ProviderFormContent(
             onRepairStalker = onRepairStalker,
             quickConnectCode = quickConnectCode,
             onQuickConnectRequest = onQuickConnectRequest,
-            onSelectStalkerProtocolPreference = onSelectStalkerProtocolPreference,
             onSelectStalkerProfile = onSelectStalkerProfile,
             options = advancedOptions,
             modifier = modifier
@@ -264,7 +261,6 @@ internal fun ProviderFormContent(
                         options = advancedOptions,
                         onLogin = onLoginStalker,
                         onRepair = onRepairStalker,
-                        onSelectProtocol = onSelectStalkerProtocolPreference,
                         onSelectProfile = onSelectStalkerProfile
                     )
                     SourceType.M3U_URL -> M3uProviderForm(

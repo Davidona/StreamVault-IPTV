@@ -31,7 +31,7 @@
     <string name="setup_save">Зберегти зміни</string>
     <string name="setup_login">Вхід</string>
     <string name="setup_advanced_options_label">Додаткові параметри</string>
-    <string name="setup_advanced_options_helper">Керуйте тим, як завантажуються дані телегіда під час налаштування та оновлення провайдера.</string>
+    <string name="setup_advanced_options_helper">Налаштуйте синхронізацію, джерела телегіда та параметри підключення.</string>
     <string name="setup_advanced_options_show">Показати</string>
     <string name="setup_advanced_options_hide">Сховати</string>
     <string name="setup_m3u_vod_classification_label">Класифікація VOD у M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Попередження: блокування %1$s може завадити входу.</string>
     <string name="setup_stalker_rule_params_hint">Перевизначення параметрів: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Сумісність</string>
-    <string name="setup_stalker_protocol_label">Протокол: %1$s</string>
     <string name="setup_stalker_model_label">Модель: %1$s</string>
     <string name="setup_stalker_profile_automatic">Автоматично</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ЕКСПЕРИМЕНТАЛЬНО</string>

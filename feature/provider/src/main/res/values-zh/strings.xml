@@ -31,7 +31,7 @@
     <string name="setup_save">保存更改</string>
     <string name="setup_login">登录</string>
     <string name="setup_advanced_options_label">高级选项</string>
-    <string name="setup_advanced_options_helper">控制在提供商设置和刷新期间如何获取节目指南数据。</string>
+    <string name="setup_advanced_options_helper">调整同步、节目指南来源和连接设置。</string>
     <string name="setup_advanced_options_show">显示</string>
     <string name="setup_advanced_options_hide">隐藏</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD 分类</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">警告：阻止 %1$s 可能导致无法登录。</string>
     <string name="setup_stalker_rule_params_hint">参数覆盖：name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">兼容性</string>
-    <string name="setup_stalker_protocol_label">协议：%1$s</string>
     <string name="setup_stalker_model_label">型号：%1$s</string>
     <string name="setup_stalker_profile_automatic">自动</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — 实验性</string>

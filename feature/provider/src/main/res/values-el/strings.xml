@@ -31,7 +31,7 @@
     <string name="setup_save">Αποθήκευση αλλαγών</string>
     <string name="setup_login">Σύνδεση</string>
     <string name="setup_advanced_options_label">Σύνθετες επιλογές</string>
-    <string name="setup_advanced_options_helper">Ελέγξτε πώς γίνεται η λήψη των δεδομένων οδηγού κατά την εγκατάσταση και την ανανέωση του παρόχου.</string>
+    <string name="setup_advanced_options_helper">Ρυθμίστε τον συγχρονισμό, τις πηγές οδηγού και τις ρυθμίσεις σύνδεσης.</string>
     <string name="setup_advanced_options_show">Εμφάνιση</string>
     <string name="setup_advanced_options_hide">Απόκρυψη</string>
     <string name="setup_m3u_vod_classification_label">Ταξινόμηση VOD M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Προσοχή: ο αποκλεισμός του %1$s μπορεί να εμποδίσει τη σύνδεση.</string>
     <string name="setup_stalker_rule_params_hint">Παράκαμψη παραμέτρων: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Συμβατότητα</string>
-    <string name="setup_stalker_protocol_label">Πρωτόκολλο: %1$s</string>
     <string name="setup_stalker_model_label">Μοντέλο: %1$s</string>
     <string name="setup_stalker_profile_automatic">Αυτόματο</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ΠΕΙΡΑΜΑΤΙΚΟ</string>

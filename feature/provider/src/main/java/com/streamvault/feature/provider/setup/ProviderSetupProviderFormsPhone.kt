@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.StalkerAuthMode
-import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.feature.provider.R
 
 /**
@@ -64,7 +63,6 @@ internal fun ProviderFormPhoneBody(
     onRepairStalker: () -> Unit,
     quickConnectCode: String,
     onQuickConnectRequest: () -> Unit,
-    onSelectStalkerProtocolPreference: (StalkerProtocolPreference) -> Unit,
     onSelectStalkerProfile: (String) -> Unit,
     options: ProviderAdvancedOptions,
     modifier: Modifier = Modifier
@@ -136,7 +134,6 @@ internal fun ProviderFormPhoneBody(
                     options = options,
                     onLogin = {},
                     onRepair = onRepairStalker,
-                    onSelectProtocol = onSelectStalkerProtocolPreference,
                     onSelectProfile = onSelectStalkerProfile,
                     showPrimaryAction = false
                 )

@@ -48,7 +48,7 @@
     <string name="setup_save">บันทึกการเปลี่ยนแปลง</string>
     <string name="setup_login">เข้าสู่ระบบ</string>
     <string name="setup_advanced_options_label">ตัวเลือกขั้นสูง</string>
-    <string name="setup_advanced_options_helper">ควบคุมวิธีดึงข้อมูลผังรายการระหว่างการตั้งค่าและรีเฟรชผู้ให้บริการ</string>
+    <string name="setup_advanced_options_helper">ปรับแต่งการซิงค์ แหล่งผังรายการ และการตั้งค่าการเชื่อมต่อ</string>
     <string name="setup_advanced_options_show">แสดง</string>
     <string name="setup_advanced_options_hide">ซ่อน</string>
     <string name="setup_m3u_vod_classification_label">การจัดประเภท VOD สำหรับ M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">คำเตือน: การบล็อก %1$s อาจทำให้เข้าสู่ระบบไม่ได้</string>
     <string name="setup_stalker_rule_params_hint">เขียนทับพารามิเตอร์: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">ความเข้ากันได้</string>
-    <string name="setup_stalker_protocol_label">โปรโตคอล: %1$s</string>
     <string name="setup_stalker_model_label">รุ่น: %1$s</string>
     <string name="setup_stalker_profile_automatic">อัตโนมัติ</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ทดลอง</string>

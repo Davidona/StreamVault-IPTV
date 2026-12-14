@@ -48,7 +48,7 @@
     <string name="setup_save">परिवर्तन सहेजें</string>
     <string name="setup_login">लॉग इन</string>
     <string name="setup_advanced_options_label">उन्नत विकल्प</string>
-    <string name="setup_advanced_options_helper">प्रदाता सेटअप और रीफ़्रेश के दौरान गाइड डेटा कैसे लाया जाए, इसे नियंत्रित करें।</string>
+    <string name="setup_advanced_options_helper">सिंक, गाइड स्रोत और कनेक्शन सेटिंग्स को अपने अनुसार सेट करें।</string>
     <string name="setup_advanced_options_show">दिखाएँ</string>
     <string name="setup_advanced_options_hide">छिपाएँ</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD वर्गीकरण</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">चेतावनी: %1$s को ब्लॉक करने से लॉगिन नहीं हो पाएगा।</string>
     <string name="setup_stalker_rule_params_hint">पैरामीटर ओवरराइड: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">संगतता</string>
-    <string name="setup_stalker_protocol_label">प्रोटोकॉल: %1$s</string>
     <string name="setup_stalker_model_label">मॉडल: %1$s</string>
     <string name="setup_stalker_profile_automatic">स्वचालित</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — प्रायोगिक</string>

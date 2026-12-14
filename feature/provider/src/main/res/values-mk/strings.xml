@@ -48,7 +48,7 @@
     <string name="setup_save">Зачувај промени</string>
     <string name="setup_login">Најави се</string>
     <string name="setup_advanced_options_label">Напредни опции</string>
-    <string name="setup_advanced_options_helper">Контролирај како се преземаат податоците од водичот при поставување и освежување на провајдерот.</string>
+    <string name="setup_advanced_options_helper">Прилагоди ја синхронизацијата, изворите на водичот и поставките за врска.</string>
     <string name="setup_advanced_options_show">Прикажи</string>
     <string name="setup_advanced_options_hide">Скриј</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD класификација</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Предупредување: блокирањето на %1$s може да ја спречи најавата.</string>
     <string name="setup_stalker_rule_params_hint">Замени на параметри: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Компатибилност</string>
-    <string name="setup_stalker_protocol_label">Протокол: %1$s</string>
     <string name="setup_stalker_model_label">Модел: %1$s</string>
     <string name="setup_stalker_profile_automatic">Автоматски</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ЕКСПЕРИМЕНТАЛНО</string>

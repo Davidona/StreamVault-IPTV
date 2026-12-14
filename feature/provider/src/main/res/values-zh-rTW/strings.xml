@@ -48,7 +48,7 @@
     <string name="setup_save">儲存變更</string>
     <string name="setup_login">登入</string>
     <string name="setup_advanced_options_label">進階選項</string>
-    <string name="setup_advanced_options_helper">控制在供應商設定和重新整理期間如何取得節目表資料。</string>
+    <string name="setup_advanced_options_helper">調整同步、節目表來源和連線設定。</string>
     <string name="setup_advanced_options_show">顯示</string>
     <string name="setup_advanced_options_hide">隱藏</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD 分類</string>
@@ -241,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">警告：封鎖 %1$s 可能導致無法登入。</string>
     <string name="setup_stalker_rule_params_hint">參數覆寫：name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">相容性</string>
-    <string name="setup_stalker_protocol_label">通訊協定：%1$s</string>
     <string name="setup_stalker_model_label">型號：%1$s</string>
     <string name="setup_stalker_profile_automatic">自動</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — 實驗性</string>

@@ -48,7 +48,7 @@
     <string name="setup_save">Ruaj ndryshimet</string>
     <string name="setup_login">Hyr</string>
     <string name="setup_advanced_options_label">Opsione të avancuara</string>
-    <string name="setup_advanced_options_helper">Kontrollo si merren të dhënat e guidës gjatë konfigurimit dhe rifreskimit të ofruesit.</string>
+    <string name="setup_advanced_options_helper">Rregullo sinkronizimin, burimet e guidës dhe cilësimet e lidhjes.</string>
     <string name="setup_advanced_options_show">Shfaq</string>
     <string name="setup_advanced_options_hide">Fshih</string>
     <string name="setup_m3u_vod_classification_label">Klasifikimi VOD i M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Kujdes: bllokimi i %1$s mund të pengojë hyrjen.</string>
     <string name="setup_stalker_rule_params_hint">Zëvendësim parametrash: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Pajtueshmëria</string>
-    <string name="setup_stalker_protocol_label">Protokolli: %1$s</string>
     <string name="setup_stalker_model_label">Modeli: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatik</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTALE</string>

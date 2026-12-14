@@ -9,8 +9,5 @@
   <string name="setup_stalker_link_ethernet">イーサネット</string>
   <string name="setup_stalker_link_wifi">Wi-Fi</string>
 
-  <string name="setup_stalker_protocol_auto">自動</string>
-  <string name="setup_stalker_protocol_classic_mag">クラシックMAG</string>
-  <string name="setup_stalker_protocol_ministra">Ministra API v3</string>
 
 </resources>

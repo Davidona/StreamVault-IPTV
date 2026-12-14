@@ -31,7 +31,7 @@
     <string name="setup_save">שמור שינויים</string>
     <string name="setup_login">התחבר</string>
     <string name="setup_advanced_options_label">אפשרויות מתקדמות</string>
-    <string name="setup_advanced_options_helper">שליטה באופן שבו נתוני המדריך נשלפים במהלך הגדרת הספק ורענון.</string>
+    <string name="setup_advanced_options_helper">כוונון הסנכרון, מקורות המדריך והגדרות החיבור.</string>
     <string name="setup_advanced_options_show">הצג</string>
     <string name="setup_advanced_options_hide">הסתר</string>
     <string name="setup_m3u_vod_classification_label">סיווג VOD של M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">אזהרה: חסימת %1$s עלולה למנוע כניסה.</string>
     <string name="setup_stalker_rule_params_hint">עקיפת פרמטרים: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">תאימות</string>
-    <string name="setup_stalker_protocol_label">פרוטוקול: %1$s</string>
     <string name="setup_stalker_model_label">דגם: %1$s</string>
     <string name="setup_stalker_profile_automatic">אוטומטי</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ניסיוני</string>

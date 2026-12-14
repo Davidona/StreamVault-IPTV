@@ -92,7 +92,6 @@ internal fun StalkerProviderForm(
     options: ProviderAdvancedOptions,
     onLogin: () -> Unit,
     onRepair: () -> Unit,
-    onSelectProtocol: (com.streamvault.domain.model.StalkerProtocolPreference) -> Unit,
     onSelectProfile: (String) -> Unit,
     // False on phones, where the primary action is pinned below the scroll area instead.
     showPrimaryAction: Boolean = true
@@ -127,9 +126,7 @@ internal fun StalkerProviderForm(
         )
     )
     StalkerCompatibilitySelector(
-        protocol = uiState.stalkerProtocolPreference,
         profileId = uiState.stalkerRequestedProfileId,
-        onProtocolSelected = onSelectProtocol,
         onProfileSelected = onSelectProfile
     )
     AdvancedProviderOptionsSection(options)

@@ -48,7 +48,7 @@
     <string name="setup_save">Spremi promjene</string>
     <string name="setup_login">Prijava</string>
     <string name="setup_advanced_options_label">Napredne opcije</string>
-    <string name="setup_advanced_options_helper">Kontrolirajte kako se podaci vodiča dohvaćaju tijekom postavljanja i osvježavanja pružatelja.</string>
+    <string name="setup_advanced_options_helper">Prilagodite sinkronizaciju, izvore vodiča i postavke veze.</string>
     <string name="setup_advanced_options_show">Prikaži</string>
     <string name="setup_advanced_options_hide">Sakrij</string>
     <string name="setup_m3u_vod_classification_label">Razvrstavanje M3U VOD-a</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Upozorenje: blokiranje %1$s može spriječiti prijavu.</string>
     <string name="setup_stalker_rule_params_hint">Zamjena parametara: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Kompatibilnost</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatski</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTALNO</string>

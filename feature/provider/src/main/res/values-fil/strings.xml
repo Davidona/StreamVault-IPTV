@@ -48,7 +48,7 @@
     <string name="setup_save">I-save ang mga Pagbabago</string>
     <string name="setup_login">Mag-login</string>
     <string name="setup_advanced_options_label">Mga Advanced na Opsyon</string>
-    <string name="setup_advanced_options_helper">Kontrolin kung paano kinukuha ang guide data habang nagse-setup at nagre-refresh ng provider.</string>
+    <string name="setup_advanced_options_helper">I-fine-tune ang sync, mga pinagmulan ng guide at mga setting ng koneksyon.</string>
     <string name="setup_advanced_options_show">Ipakita</string>
     <string name="setup_advanced_options_hide">Itago</string>
     <string name="setup_m3u_vod_classification_label">Klasipikasyon ng M3U VOD</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Babala: ang pag-block sa %1$s ay maaaring pumigil sa pag-login.</string>
     <string name="setup_stalker_rule_params_hint">Mga override ng param: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Compatibility</string>
-    <string name="setup_stalker_protocol_label">Protocol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Awtomatiko</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTAL</string>

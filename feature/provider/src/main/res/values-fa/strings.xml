@@ -48,7 +48,7 @@
     <string name="setup_save">ذخیره تغییرات</string>
     <string name="setup_login">ورود</string>
     <string name="setup_advanced_options_label">گزینه‌های پیشرفته</string>
-    <string name="setup_advanced_options_helper">کنترل کنید داده‌های راهنما هنگام راه‌اندازی و تازه‌سازی ارائه‌دهنده چگونه دریافت می‌شوند.</string>
+    <string name="setup_advanced_options_helper">همگام‌سازی، منابع راهنما و تنظیمات اتصال را تنظیم کنید.</string>
     <string name="setup_advanced_options_show">نمایش</string>
     <string name="setup_advanced_options_hide">پنهان کردن</string>
     <string name="setup_m3u_vod_classification_label">دسته‌بندی VOD در M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">هشدار: مسدود کردن %1$s ممکن است مانع ورود شود.</string>
     <string name="setup_stalker_rule_params_hint">جایگزینی پارامترها: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">سازگاری</string>
-    <string name="setup_stalker_protocol_label">پروتکل: %1$s</string>
     <string name="setup_stalker_model_label">مدل: %1$s</string>
     <string name="setup_stalker_profile_automatic">خودکار</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — آزمایشی</string>

@@ -31,7 +31,7 @@
     <string name="setup_save">Salvați modificările</string>
     <string name="setup_login">Autentificare</string>
     <string name="setup_advanced_options_label">Opțiuni avansate</string>
-    <string name="setup_advanced_options_helper">Controlați cum sunt preluate datele ghidului în timpul configurării și actualizării furnizorului.</string>
+    <string name="setup_advanced_options_helper">Ajustați sincronizarea, sursele ghidului și setările de conexiune.</string>
     <string name="setup_advanced_options_show">Afișează</string>
     <string name="setup_advanced_options_hide">Ascunde</string>
     <string name="setup_m3u_vod_classification_label">Clasificare VOD M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Avertisment: blocarea %1$s poate împiedica autentificarea.</string>
     <string name="setup_stalker_rule_params_hint">Suprascrieri de parametri: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Compatibilitate</string>
-    <string name="setup_stalker_protocol_label">Protocol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automat</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EXPERIMENTAL</string>

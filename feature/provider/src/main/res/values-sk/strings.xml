@@ -48,7 +48,7 @@
     <string name="setup_save">Uložiť zmeny</string>
     <string name="setup_login">Prihlásiť sa</string>
     <string name="setup_advanced_options_label">Pokročilé možnosti</string>
-    <string name="setup_advanced_options_helper">Nastavte, ako sa pri nastavení a obnovení poskytovateľa načítavajú údaje sprievodcu.</string>
+    <string name="setup_advanced_options_helper">Dolaďte synchronizáciu, zdroje sprievodcu a nastavenia pripojenia.</string>
     <string name="setup_advanced_options_show">Zobraziť</string>
     <string name="setup_advanced_options_hide">Skryť</string>
     <string name="setup_m3u_vod_classification_label">Klasifikácia VOD v M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Upozornenie: zablokovanie %1$s môže zabrániť prihláseniu.</string>
     <string name="setup_stalker_rule_params_hint">Prepísanie parametrov: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Kompatibilita</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automaticky</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EXPERIMENTÁLNE</string>

@@ -31,7 +31,7 @@
     <string name="setup_save">Guardar cambios</string>
     <string name="setup_login">Iniciar sesión</string>
     <string name="setup_advanced_options_label">Opciones avanzadas</string>
-    <string name="setup_advanced_options_helper">Controla cómo se obtienen los datos de la guía durante la configuración y actualización del proveedor.</string>
+    <string name="setup_advanced_options_helper">Ajusta la sincronización, las fuentes de la guía y la configuración de conexión.</string>
     <string name="setup_advanced_options_show">Mostrar</string>
     <string name="setup_advanced_options_hide">Ocultar</string>
     <string name="setup_m3u_vod_classification_label">Clasificación VOD de M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Advertencia: bloquear %1$s puede impedir el inicio de sesión.</string>
     <string name="setup_stalker_rule_params_hint">Reemplazo de parámetros: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Compatibilidad</string>
-    <string name="setup_stalker_protocol_label">Protocolo: %1$s</string>
     <string name="setup_stalker_model_label">Modelo: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automático</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EXPERIMENTAL</string>

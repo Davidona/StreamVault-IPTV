@@ -31,7 +31,7 @@
     <string name="setup_save">Değişiklikleri Kaydet</string>
     <string name="setup_login">Giriş Yap</string>
     <string name="setup_advanced_options_label">Gelişmiş Seçenekler</string>
-    <string name="setup_advanced_options_helper">Sağlayıcı kurulumu ve yenileme sırasında rehber verilerinin nasıl alındığını kontrol edin.</string>
+    <string name="setup_advanced_options_helper">Senkronizasyonu, rehber kaynaklarını ve bağlantı ayarlarını ince ayarlayın.</string>
     <string name="setup_advanced_options_show">Göster</string>
     <string name="setup_advanced_options_hide">Gizle</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD Sınıflandırması</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Uyarı: %1$s öğesini engellemek girişi engelleyebilir.</string>
     <string name="setup_stalker_rule_params_hint">Parametre geçersiz kılmaları: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Uyumluluk</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Otomatik</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — DENEYSEL</string>

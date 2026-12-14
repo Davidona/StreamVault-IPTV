@@ -31,7 +31,7 @@
     <string name="setup_save">변경 사항 저장</string>
     <string name="setup_login">로그인</string>
     <string name="setup_advanced_options_label">고급 옵션</string>
-    <string name="setup_advanced_options_helper">공급자 설정 및 새로고침 중 가이드 데이터를 가져오는 방식을 제어합니다.</string>
+    <string name="setup_advanced_options_helper">동기화, 가이드 소스 및 연결 설정을 조정합니다.</string>
     <string name="setup_advanced_options_show">표시</string>
     <string name="setup_advanced_options_hide">숨기기</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD 분류</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">경고: %1$s을(를) 차단하면 로그인할 수 없을 수 있습니다.</string>
     <string name="setup_stalker_rule_params_hint">매개변수 재정의: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">호환성</string>
-    <string name="setup_stalker_protocol_label">프로토콜: %1$s</string>
     <string name="setup_stalker_model_label">모델: %1$s</string>
     <string name="setup_stalker_profile_automatic">자동</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — 실험적</string>

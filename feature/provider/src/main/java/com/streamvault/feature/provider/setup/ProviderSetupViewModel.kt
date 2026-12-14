@@ -26,7 +26,6 @@ import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
-import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.domain.model.StalkerTransportChallenge
 import com.streamvault.domain.model.StalkerTransportChallengeReason
 import com.streamvault.domain.repository.CombinedM3uRepository
@@ -367,9 +366,6 @@ class ProviderSetupViewModel @Inject constructor(
                         stalkerDeviceId2 = provider.stalkerDeviceId2,
                         stalkerSignature = provider.stalkerSignature,
                         stalkerAdvancedOptionsJson = provider.stalkerAdvancedOptionsJson,
-                        stalkerProtocolPreference = provider.stalkerProtocolPreference
-                            .takeUnless { it == StalkerProtocolPreference.MINISTRA_API_V3 }
-                            ?: StalkerProtocolPreference.CLASSIC_MAG,
                         stalkerRequestedProfileId = provider.stalkerRequestedProfileId,
                         epgSyncMode = provider.epgSyncMode,
                         stalkerCatalogMode = provider.stalkerCatalogMode,
@@ -412,11 +408,6 @@ class ProviderSetupViewModel @Inject constructor(
         _uiState.update { it.copy(stalkerCatalogLoadOrder = order) }
     }
 
-    fun updateStalkerProtocolPreference(preference: StalkerProtocolPreference) {
-        if (preference == StalkerProtocolPreference.MINISTRA_API_V3) return
-        _uiState.update { it.copy(stalkerProtocolPreference = preference) }
-    }
-
     fun updateStalkerRequestedProfile(profileId: String) {
         _uiState.update { it.copy(stalkerRequestedProfileId = profileId) }
     }
@@ -439,7 +430,8 @@ class ProviderSetupViewModel @Inject constructor(
                 current
             } else {
                 current.copy(
-                    epgSyncMode = defaultEpgSyncModeFor(sourceType)
+                    // Every source type starts with the same EPG mode today.
+                    epgSyncMode = ProviderSetupDefaults.epgSyncMode
                 )
             }
         }
@@ -462,7 +454,6 @@ class ProviderSetupViewModel @Inject constructor(
         deviceId2: String = "",
         signature: String = "",
         stalkerAdvancedOptionsJson: String = "",
-        protocolPreference: StalkerProtocolPreference = StalkerProtocolPreference.AUTO,
         requestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
         repairConnection: Boolean = false
     ) {
@@ -485,7 +476,6 @@ class ProviderSetupViewModel @Inject constructor(
                 deviceId2 = deviceId2,
                 signature = signature,
                 stalkerAdvancedOptionsJson = stalkerAdvancedOptionsJson,
-                protocolPreference = protocolPreference,
                 repairConnection = repairConnection,
                 requestedProfileId = requestedProfileId,
                 epgSyncMode = current.epgSyncMode,
@@ -1379,7 +1369,6 @@ data class ProviderSetupState(
     val stalkerDeviceId2: String = "",
     val stalkerSignature: String = "",
     val stalkerAdvancedOptionsJson: String = "",
-    val stalkerProtocolPreference: StalkerProtocolPreference = StalkerProtocolPreference.AUTO,
     val stalkerTransportChallenge: StalkerTransportChallenge? = null,
     val stalkerVerificationInconclusive: String? = null,
     val stalkerRequestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
@@ -1398,19 +1387,12 @@ data class ProviderSetupState(
     val pendingDriveCredentials: List<ProviderCredentials>? = null,
     val driveSignedIn: Boolean = false,
     val driveBackupOptions: List<DriveBackupSnapshot> = emptyList(),
-    val epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
-    val stalkerCatalogMode: StalkerCatalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
-    val stalkerCatalogLoadOrder: StalkerCatalogLoadOrder = StalkerCatalogLoadOrder.PARALLEL,
-    val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
-    val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
-    val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+    val epgSyncMode: ProviderEpgSyncMode = ProviderSetupDefaults.epgSyncMode,
+    val stalkerCatalogMode: StalkerCatalogMode = ProviderSetupDefaults.stalkerCatalogMode,
+    val stalkerCatalogLoadOrder: StalkerCatalogLoadOrder = ProviderSetupDefaults.stalkerCatalogLoadOrder,
+    val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderSetupDefaults.xtreamLiveSyncMode,
+    val guideSourcePolicy: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ProviderSetupDefaults.channelLogoSourcePolicy,
     val hasCustomizedEpgSyncMode: Boolean = false,
-    val m3uVodClassificationEnabled: Boolean = false
+    val m3uVodClassificationEnabled: Boolean = ProviderSetupDefaults.m3uVodClassificationEnabled
 )
-
-private fun defaultEpgSyncModeFor(sourceType: ProviderSetupViewModel.SetupSourceType): ProviderEpgSyncMode = when (sourceType) {
-    ProviderSetupViewModel.SetupSourceType.STALKER,
-    ProviderSetupViewModel.SetupSourceType.XTREAM,
-    ProviderSetupViewModel.SetupSourceType.M3U,
-    ProviderSetupViewModel.SetupSourceType.JELLYFIN -> ProviderEpgSyncMode.BACKGROUND
-}

@@ -48,7 +48,7 @@
     <string name="setup_save">Запази промените</string>
     <string name="setup_login">Вход</string>
     <string name="setup_advanced_options_label">Разширени опции</string>
-    <string name="setup_advanced_options_helper">Контролирайте как се извличат данните за програмата при настройка и обновяване на доставчика.</string>
+    <string name="setup_advanced_options_helper">Настройте синхронизацията, източниците на програмата и настройките за връзка.</string>
     <string name="setup_advanced_options_show">Покажи</string>
     <string name="setup_advanced_options_hide">Скрий</string>
     <string name="setup_m3u_vod_classification_label">Класификация на M3U VOD</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Внимание: блокирането на %1$s може да попречи на влизането.</string>
     <string name="setup_stalker_rule_params_hint">Замени на параметри: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Съвместимост</string>
-    <string name="setup_stalker_protocol_label">Протокол: %1$s</string>
     <string name="setup_stalker_model_label">Модел: %1$s</string>
     <string name="setup_stalker_profile_automatic">Автоматично</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ЕКСПЕРИМЕНТАЛНО</string>

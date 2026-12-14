@@ -31,7 +31,7 @@
     <string name="setup_save">Simpan Perubahan</string>
     <string name="setup_login">Masuk</string>
     <string name="setup_advanced_options_label">Opsi Lanjutan</string>
-    <string name="setup_advanced_options_helper">Atur cara data panduan diambil saat penyiapan dan penyegaran penyedia.</string>
+    <string name="setup_advanced_options_helper">Sesuaikan sinkronisasi, sumber panduan, dan pengaturan koneksi.</string>
     <string name="setup_advanced_options_show">Tampilkan</string>
     <string name="setup_advanced_options_hide">Sembunyikan</string>
     <string name="setup_m3u_vod_classification_label">Klasifikasi VOD M3U</string>
@@ -242,7 +242,6 @@
     <string name="setup_stalker_rule_block_warning">Peringatan: memblokir %1$s dapat mencegah login.</string>
     <string name="setup_stalker_rule_params_hint">Penimpaan parameter: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Kompatibilitas</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Otomatis</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTAL</string>

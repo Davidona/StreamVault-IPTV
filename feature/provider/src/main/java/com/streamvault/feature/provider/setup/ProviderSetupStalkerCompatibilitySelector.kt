@@ -17,17 +17,14 @@ import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
 import com.streamvault.domain.model.StalkerProfileVerification
-import com.streamvault.domain.model.StalkerProtocolPreference
+import com.streamvault.domain.model.StalkerProtocolFamily
 import com.streamvault.feature.provider.R
 
 @Composable
 internal fun StalkerCompatibilitySelector(
-    protocol: StalkerProtocolPreference,
     profileId: String,
-    onProtocolSelected: (StalkerProtocolPreference) -> Unit,
     onProfileSelected: (String) -> Unit
 ) {
-    var showProtocols by rememberSaveable { mutableStateOf(false) }
     var showProfiles by rememberSaveable { mutableStateOf(false) }
     val selectedProfile = StalkerCompatibilityRegistry.find(profileId)
     val automaticLabel = stringResource(R.string.setup_stalker_profile_automatic)
@@ -35,27 +32,6 @@ internal fun StalkerCompatibilitySelector(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.setup_stalker_selector_title), style = MaterialTheme.typography.titleSmall, color = OnBackground)
-        SmallActionButton(
-            text = stringResource(R.string.setup_stalker_protocol_label, protocol.label()),
-            onClick = { showProtocols = !showProtocols }
-        )
-        AnimatedVisibility(showProtocols) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StalkerProtocolPreference.entries
-                    .filterNot { it == StalkerProtocolPreference.MINISTRA_API_V3 }
-                    .forEach { option ->
-                        SmallActionButton(
-                            text = option.label(),
-                            selected = option == protocol,
-                            onClick = {
-                                onProtocolSelected(option)
-                                onProfileSelected(StalkerCompatibilityProfileIds.AUTO)
-                                showProtocols = false
-                            }
-                        )
-                    }
-            }
-        }
         SmallActionButton(
             text = stringResource(R.string.setup_stalker_model_label, selectedProfile?.displayName ?: automaticLabel),
             onClick = { showProfiles = !showProfiles }
@@ -70,13 +46,9 @@ internal fun StalkerCompatibilitySelector(
                         showProfiles = false
                     }
                 )
-                val family = if (protocol == StalkerProtocolPreference.MINISTRA_API_V3) {
-                    com.streamvault.domain.model.StalkerProtocolFamily.MINISTRA_API_V3
-                } else {
-                    com.streamvault.domain.model.StalkerProtocolFamily.CLASSIC_MAG
-                }
+                // Setup only offers classic MAG models; Ministra API v3 is not reachable from here.
                 StalkerCompatibilityRegistry.profiles
-                    .filter { it.protocolFamily == family }
+                    .filter { it.protocolFamily == StalkerProtocolFamily.CLASSIC_MAG }
                     .groupBy { it.generation }
                     .forEach { (generation, profiles) ->
                         Text(generation, style = MaterialTheme.typography.labelMedium, color = OnBackground.copy(alpha = 0.72f))
@@ -97,31 +69,21 @@ internal fun StalkerCompatibilitySelector(
                             )
                         }
                     }
-                if (family == com.streamvault.domain.model.StalkerProtocolFamily.CLASSIC_MAG) {
-                    Text(
-                        stringResource(R.string.setup_stalker_experimental_helper),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AccentAmber
-                    )
-                    SmallActionButton(
-                        text = customLabel,
-                        selected = profileId == StalkerCompatibilityProfileIds.CUSTOM,
-                        onClick = {
-                            onProfileSelected(StalkerCompatibilityProfileIds.CUSTOM)
-                            showProfiles = false
-                        }
-                    )
-                }
+                Text(
+                    stringResource(R.string.setup_stalker_experimental_helper),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AccentAmber
+                )
+                SmallActionButton(
+                    text = customLabel,
+                    selected = profileId == StalkerCompatibilityProfileIds.CUSTOM,
+                    onClick = {
+                        onProfileSelected(StalkerCompatibilityProfileIds.CUSTOM)
+                        showProfiles = false
+                    }
+                )
             }
         }
     }
 }
 
-@Composable
-private fun StalkerProtocolPreference.label(): String = stringResource(
-    when (this) {
-        StalkerProtocolPreference.AUTO -> R.string.setup_stalker_protocol_auto
-        StalkerProtocolPreference.CLASSIC_MAG -> R.string.setup_stalker_protocol_classic_mag
-        StalkerProtocolPreference.MINISTRA_API_V3 -> R.string.setup_stalker_protocol_ministra
-    }
-)
