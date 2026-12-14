@@ -1,13 +1,18 @@
 package com.streamvault.data.sync
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.model.ProviderContentPolicy
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.sync.AutomaticSyncSettings
 import com.streamvault.domain.sync.ProviderRefreshPlanner
 import com.streamvault.domain.sync.RefreshSection
+import com.streamvault.domain.sync.allows
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -28,7 +33,21 @@ class AutomaticSyncPlanningEdgeCasesTest {
         force: Boolean = false,
         epgAvailable: Boolean = true,
         unifiedVod: Boolean = false
-    ) = ProviderRefreshPlanner.plan(type, metadata, settings, now, force, epgAvailable, unifiedVod)
+    ) = ProviderRefreshPlanner.plan(
+        contentPolicy(
+            type = type,
+            guide = if (epgAvailable) GuideSourcePolicy.AUTO else GuideSourcePolicy.DISABLED,
+            layout = if (unifiedVod) CatalogLayout.UNIFIED_VOD else CatalogLayout.SPLIT
+        ),
+        metadata, settings, now, force
+    )
+
+    private fun contentPolicy(
+        type: ProviderType = xtream,
+        guide: GuideSourcePolicy = GuideSourcePolicy.AUTO,
+        layout: CatalogLayout = CatalogLayout.SPLIT,
+        disabled: Set<ProviderContentSection> = emptySet()
+    ) = ProviderContentPolicy(type, layout, disabled, guide)
 
     private fun fresh() = SyncMetadata(
         providerId = 7L,
@@ -41,20 +60,77 @@ class AutomaticSyncPlanningEdgeCasesTest {
     // ── guide availability ─────────────────────────────────────────
 
     @Test
-    fun `guide work is available for every policy unless the provider guide is skipped`() {
+    fun `guide work is available for every policy except DISABLED unless the provider guide is skipped`() {
         listOf(ProviderEpgSyncMode.UPFRONT, ProviderEpgSyncMode.BACKGROUND).forEach { mode ->
             GuideSourcePolicy.values().forEach { policy ->
-                assertThat(ProviderRefreshPlanner.guideWorkAvailable(mode, policy)).isTrue()
+                assertThat(ProviderRefreshPlanner.guideWorkAvailable(mode, contentPolicy(guide = policy)))
+                    .isEqualTo(policy != GuideSourcePolicy.DISABLED)
             }
         }
     }
 
     @Test
     fun `skipping the provider guide keeps guide work only for policies that use external sources`() {
-        assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.SKIP, GuideSourcePolicy.AUTO)).isTrue()
-        assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.SKIP, GuideSourcePolicy.EXTERNAL_ONLY)).isTrue()
-        assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.SKIP, GuideSourcePolicy.PROVIDER_ONLY)).isFalse()
-        assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.SKIP, GuideSourcePolicy.DISABLED)).isFalse()
+        fun skipWork(policy: GuideSourcePolicy) =
+            ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.SKIP, contentPolicy(guide = policy))
+        assertThat(skipWork(GuideSourcePolicy.AUTO)).isTrue()
+        assertThat(skipWork(GuideSourcePolicy.EXTERNAL_ONLY)).isTrue()
+        assertThat(skipWork(GuideSourcePolicy.PROVIDER_ONLY)).isFalse()
+        assertThat(skipWork(GuideSourcePolicy.DISABLED)).isFalse()
+    }
+
+    @Test
+    fun `a disabled guide has no guide work in any mode, including background`() {
+        ProviderEpgSyncMode.values().forEach { mode ->
+            assertThat(ProviderRefreshPlanner.guideWorkAvailable(mode, contentPolicy(guide = GuideSourcePolicy.DISABLED))).isFalse()
+        }
+    }
+
+    @Test
+    fun `guide work needs Live on`() {
+        val liveOff = contentPolicy(disabled = setOf(ProviderContentSection.LIVE))
+        assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.BACKGROUND, liveOff)).isFalse()
+        assertThat(ProviderRefreshPlanner.plan(liveOff, null, AutomaticSyncSettings(), now).sections)
+            .containsExactly(RefreshSection.MOVIES, RefreshSection.SERIES).inOrder()
+    }
+
+    @Test
+    fun `plan never returns a section the content policy disallows and is unchanged when nothing is disabled`() {
+        val sectionSets = listOf(
+            emptySet(),
+            setOf(ProviderContentSection.LIVE),
+            setOf(ProviderContentSection.MOVIES),
+            setOf(ProviderContentSection.SERIES),
+            setOf(ProviderContentSection.LIVE, ProviderContentSection.MOVIES),
+            ProviderContentSection.values().toSet()
+        )
+        val settingsVariants = listOf(
+            AutomaticSyncSettings(),
+            AutomaticSyncSettings(live = false),
+            AutomaticSyncSettings(movies = false, epg = false),
+            AutomaticSyncSettings(series = false)
+        )
+        for (type in ProviderType.values()) for (layout in listOf(CatalogLayout.SPLIT, CatalogLayout.UNIFIED_VOD)) {
+            for (guide in listOf(GuideSourcePolicy.AUTO, GuideSourcePolicy.DISABLED, GuideSourcePolicy.EXTERNAL_ONLY, GuideSourcePolicy.PROVIDER_ONLY)) for (mode in ProviderEpgSyncMode.values()) {
+                for (settings in settingsVariants) for (disabled in sectionSets) {
+                    val content = contentPolicy(type, guide, layout, disabled)
+                    val actual = ProviderRefreshPlanner.plan(content, null, settings, now, epgSyncMode = mode).sections
+                    val label = "$type $layout $guide $mode $settings $disabled"
+                    actual.forEach { assertWithMessage(label).that(content.allows(it)).isTrue() }
+                    if (disabled.isEmpty()) {
+                        // The pre-policy rules, written out.
+                        val expected = buildList {
+                            if (settings.live && type != ProviderType.JELLYFIN) add(RefreshSection.LIVE)
+                            if (settings.movies) add(RefreshSection.MOVIES)
+                            if (settings.series && type != ProviderType.M3U && layout != CatalogLayout.UNIFIED_VOD) add(RefreshSection.SERIES)
+                            val guideWork = mode != ProviderEpgSyncMode.SKIP || guide == GuideSourcePolicy.AUTO || guide == GuideSourcePolicy.EXTERNAL_ONLY
+                            if (settings.epg && type != ProviderType.JELLYFIN && guide != GuideSourcePolicy.DISABLED && guideWork) add(RefreshSection.EPG)
+                        }
+                        assertWithMessage(label).that(actual).containsExactlyElementsIn(expected).inOrder()
+                    }
+                }
+            }
+        }
     }
 
     // ── plan ───────────────────────────────────────────────────────

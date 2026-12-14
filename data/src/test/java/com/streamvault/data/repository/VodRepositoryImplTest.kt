@@ -80,6 +80,51 @@ class VodRepositoryImplTest {
         configurationGeneration = 1L
     )
 
+    private fun stalkerSnapshotWithVodOff(providerId: Long): ProviderSnapshot = stalkerSnapshot(providerId).let {
+        it.copy(
+            configuration = (it.configuration as StalkerConfig).copy(
+                disabledContentSections = setOf(
+                    com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                    com.streamvault.domain.model.ProviderContentSection.SERIES
+                )
+            )
+        )
+    }
+
+    @Test
+    fun vodOff_ensurePreviewAndHydrationMakeNoRequestAndSucceed() = runTest {
+        whenever(capabilityResolver.snapshot(1L)).thenReturn(stalkerSnapshotWithVodOff(1L))
+
+        assertThat(repository().ensurePreview(1L, 42L)).isInstanceOf(Result.Success::class.java)
+        assertThat(repository().requestCategoryHydration(1L, 42L, VodCategoryHydrationRequest.COMPLETE))
+            .isInstanceOf(Result.Success::class.java)
+        assertThat(repository().hydrateCompletely(1L, 42L)).isInstanceOf(Result.Success::class.java)
+
+        verifyNoInteractions(syncManager)
+    }
+
+    @Test
+    fun vodOff_searchVodIsEmptyWithoutAPortalRequest() = runTest {
+        whenever(capabilityResolver.snapshot(1L)).thenReturn(stalkerSnapshotWithVodOff(1L))
+
+        val result = repository().searchVod(1L, "matrix", 1)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.items).isEmpty()
+        verifyNoInteractions(typedProviderFactory)
+    }
+
+    @Test
+    fun vodOn_ensurePreviewStillHydrates() = runTest {
+        whenever(capabilityResolver.snapshot(1L)).thenReturn(stalkerSnapshot(1L))
+        whenever(syncManager.hydrateUnifiedVodCategory(1L, 42L, VodCategoryHydrationRequest.OPEN))
+            .thenReturn(Result.success(Unit))
+
+        repository().ensurePreview(1L, 42L)
+
+        verify(syncManager).hydrateUnifiedVodCategory(1L, 42L, VodCategoryHydrationRequest.OPEN)
+    }
+
     @Test
     fun getCategories_fallsBackToStoredMovieCategoriesWhenVodRowsAreMissing() = runTest {
         whenever(categoryDao.getByProviderAndType(1L, ContentType.VOD.name))

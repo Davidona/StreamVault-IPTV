@@ -1442,6 +1442,115 @@ class MovieRepositoryImplTest {
         assertThat((result as Result.Success).data.sidecarSubtitles).containsExactly(subtitle)
     }
 
+    // ── Movies switched off for the provider: stored data only, no network ──
+
+    private fun moviesOffStalker() =
+        stalkerProvider().copy(disabledContentSections = setOf(com.streamvault.domain.model.ProviderContentSection.MOVIES))
+
+    @Test
+    fun `movies off requestCategoryHydration makes no request and succeeds`() = runTest {
+        whenever(movieCategoryHydrationDao.get(7L, 42L)).thenReturn(null)
+        stubProvider(moviesOffStalker())
+
+        val result = createRepository().requestCategoryHydration(7L, 42L, VodCategoryHydrationRequest.NEXT_PAGE)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(stalkerApiService, never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+        verify(syncManager, never()).prioritizeStalkerIndexCategory(any(), any(), any())
+        verify(syncManager, never()).hydrateSplitVodCategory(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `movies off getMoviesByCategory returns stored rows without hydrating`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.getCountByCategory(7L, 42L)).thenReturn(flowOf(0))
+        whenever(movieDao.getByCategory(7L, 42L)).thenReturn(flowOf(emptyList()))
+        whenever(movieCategoryHydrationDao.get(7L, 42L)).thenReturn(null)
+        stubProvider(moviesOffStalker())
+
+        val result = createRepository().getMoviesByCategory(7L, 42L).first()
+
+        assertThat(result).isEmpty()
+        verify(stalkerApiService, never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+        verify(syncManager, never()).prioritizeStalkerIndexCategory(any(), any(), any())
+    }
+
+    @Test
+    fun `movies off preview rows show stored previews and trigger no hydration`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.getCountByCategory(7L, 42L)).thenReturn(flowOf(0))
+        whenever(movieDao.getByCategoryPreview(7L, 42L, 18)).thenReturn(flowOf(emptyList()))
+        whenever(movieCategoryHydrationDao.get(7L, 42L)).thenReturn(null)
+        whenever(categoryDao.getByProviderAndType(7L, ContentType.MOVIE.name)).thenReturn(
+            flowOf(listOf(com.streamvault.data.local.entity.CategoryEntity(providerId = 7L, categoryId = 42L, name = "Action", type = ContentType.MOVIE)))
+        )
+        stubProvider(moviesOffStalker())
+
+        val result = createRepository().getCategoryPreviewRows(7L, listOf(42L), 18).first()
+
+        assertThat(result[42L]).isEmpty()
+        verify(stalkerApiService, org.mockito.Mockito.after(300).never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+    }
+
+    @Test
+    fun `movies off browseMovies reads stored rows and requests no hydration or priority`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.searchPage(eq(7L), any(), any(), any(), any(), any(), any())).thenReturn(emptyList())
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(movieCategoryHydrationDao.get(7L, 42L)).thenReturn(null)
+        stubProvider(moviesOffStalker())
+
+        val result = createRepository().browseMovies(
+            LibraryBrowseQuery(providerId = 7L, categoryId = 42L, searchQuery = "matrix", offset = 0, limit = 10)
+        ).first()
+
+        assertThat(result.items).isEmpty()
+        verify(syncManager, never()).prioritizeStalkerIndexCategory(any(), any(), any())
+        verify(syncManager, never()).prioritizeXtreamIndexCategory(any(), any(), any())
+        verify(stalkerApiService, never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+    }
+
+    @Test
+    fun `movies off getMovieDetails returns the stored movie without a detail fetch`() = runTest {
+        whenever(movieDao.getById(99L)).thenReturn(
+            movieRecord(id = 99L, name = "Stored Movie", genre = "Drama", categoryId = 42L, rating = 7.1f)
+        )
+        stubProvider(
+            Provider(
+                id = 7L, name = "Xtream", type = ProviderType.XTREAM_CODES, serverUrl = "http://example.com",
+                username = "user", password = "pass", status = ProviderStatus.ACTIVE,
+                disabledContentSections = setOf(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+            )
+        )
+
+        val result = createRepository().getMovieDetails(7L, 99L)
+
+        assertThat(result.getOrNull()?.name).isEqualTo("Stored Movie")
+        verify(xtreamApiService, never()).getVodInfo(any(), any())
+        verify(providerCapabilityResolver, never()).resolve(any())
+    }
+
+    @Test
+    fun `live off does not gate on-demand movie hydration`() = runTest {
+        // Turning Live off must not gate on-demand movie hydration.
+        whenever(movieCategoryHydrationDao.get(7L, 42L)).thenReturn(null)
+        whenever(movieDao.getCountByCategory(7L, 42L)).thenReturn(flowOf(0))
+        stubProvider(stalkerProvider().copy(disabledContentSections = setOf(com.streamvault.domain.model.ProviderContentSection.LIVE)))
+        whenever(stalkerApiService.authenticate(any())).thenReturn(stalkerSessionResult())
+        whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "42", name = "Action")))
+        )
+        whenever(stalkerApiService.getVodStreamsPage(any(), any(), anyOrNull(), eq(1))).thenReturn(
+            Result.success(stalkerMoviePage(page = 1, itemCount = 14, totalPages = 3))
+        )
+
+        createRepository().requestCategoryHydration(7L, 42L, VodCategoryHydrationRequest.OPEN)
+
+        verify(stalkerApiService).getVodStreamsPage(any(), any(), anyOrNull(), eq(1))
+        verify(syncManager).prioritizeStalkerIndexCategory(7L, ContentType.MOVIE, 42L)
+    }
+
     private fun createRepository(
         duplicateHandlingMode: VodDuplicateHandlingMode = VodDuplicateHandlingMode.SHOW_ALL,
         variantPreferenceMode: VodVariantPreferenceMode = VodVariantPreferenceMode.BALANCED,

@@ -6,7 +6,6 @@ import android.os.BatteryManager
 import android.os.PowerManager
 import com.streamvault.data.local.dao.RecordingRunDao
 import com.streamvault.data.local.dao.XtreamIndexJobDao
-import com.streamvault.data.provider.guidePolicy
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.*
 import com.streamvault.domain.model.Result
@@ -100,22 +99,22 @@ class AutomaticSyncRunner @Inject constructor(
         val now = System.currentTimeMillis()
         val policy = preferences.automaticSyncConfiguration.first().forProvider(providerId)
         val snapshot = snapshots.getSnapshot(providerId) ?: return@withContext Result.error("Provider configuration is unavailable")
+        // The provider's content settings (sections turned off, guide policy) always win over the
+        // automatic sync settings; the planner intersects the two.
+        val contentPolicy = snapshot.contentPolicy()
+        // Jellyfin has no provider guide mode; its policy already has no guide, so any mode is inert.
         val epgMode = when (val config = snapshot.configuration) {
             is XtreamConfig -> config.epgSyncMode
             is StalkerConfig -> config.epgSyncMode
             is M3uConfig -> config.epgSyncMode
-            is JellyfinConfig -> ProviderEpgSyncMode.SKIP
+            is JellyfinConfig -> ProviderEpgSyncMode.BACKGROUND
         }
         // SKIP stops only the provider's own guide. External sources the user assigned keep their
         // schedule, so the guide pass (external refresh + mapping) stays planned when allowed.
-        val guidePolicy = snapshot.configuration.guidePolicy()
         val skipProviderGuide = epgMode == ProviderEpgSyncMode.SKIP
-        val epgAvailable = ProviderRefreshPlanner.guideWorkAvailable(epgMode, guidePolicy)
         val upgradeStartedAt = if (policy.enabled) preferences.catalogSyncUpgradeStartedAt(providerId) else null
         val metadata = planningMetadata(snapshot, upgradeStartedAt)
-        val plan = ProviderRefreshPlanner.plan(snapshot.provider.type, metadata, policy, now,
-            epgAvailable = epgAvailable,
-            unifiedVod = snapshot.accountRuntime.catalogLayout == CatalogLayout.UNIFIED_VOD)
+        val plan = ProviderRefreshPlanner.plan(contentPolicy, metadata, policy, now, epgSyncMode = epgMode)
         suspend fun report(outcome: AutomaticSyncOutcome) = preferences.recordAutomaticSyncStatus(providerId,
             AutomaticSyncStatus(System.currentTimeMillis(), outcome, plan.nextDueAt, plan.sections))
         val waiting = waitingReason(providerId)
@@ -126,7 +125,7 @@ class AutomaticSyncRunner @Inject constructor(
             return@withContext Result.success(Unit)
         }
         // A queued Live search backfill is independent of catalog freshness.
-        val liveBackfillPending = snapshot.provider.type == ProviderType.XTREAM_CODES && policy.live &&
+        val liveBackfillPending = snapshot.provider.type == ProviderType.XTREAM_CODES && policy.live && contentPolicy.liveEnabled &&
             xtreamJobs.get(providerId, ContentType.LIVE.name)?.state in setOf("QUEUED", "RUNNING", "PARTIAL", "STALE", "FAILED_RETRYABLE")
         if (liveBackfillPending) {
             withContext(AutomaticSyncExecution.policy.asContextElement(policy)) {
@@ -168,7 +167,9 @@ class AutomaticSyncRunner @Inject constructor(
             if (permanentlyRejected(section)) partial = true else runnableSections += section
         }
         val catalogSections = runnableSections.filter { it != RefreshSection.EPG }
-        val sections = if (snapshot.provider.type == ProviderType.M3U && catalogSections.isNotEmpty()) {
+        // One playlist download serves Live and Movies; skip it when both are switched off.
+        val sections = if (snapshot.provider.type == ProviderType.M3U && catalogSections.isNotEmpty() &&
+            (contentPolicy.liveEnabled || contentPolicy.moviesEnabled)) {
             when (val result = commands.refreshScheduledPlaylist(providerId,
                 RefreshSection.LIVE in catalogSections, RefreshSection.MOVIES in catalogSections)) {
                 is Result.Error -> failure = result
@@ -207,8 +208,8 @@ class AutomaticSyncRunner @Inject constructor(
         // only refreshes assigned external sources and re-resolves mappings.
         if (remapAfterCatalogChange && !guidePassRan) commands.scheduleBackgroundEpgSync(providerId)
         val latestPolicy = settings(providerId)
-        val nextPlan = ProviderRefreshPlanner.plan(snapshot.provider.type, planningMetadata(snapshot, upgradeStartedAt), latestPolicy, System.currentTimeMillis(),
-            epgAvailable = epgAvailable, unifiedVod = snapshot.accountRuntime.catalogLayout == CatalogLayout.UNIFIED_VOD)
+        val nextPlan = ProviderRefreshPlanner.plan(contentPolicy, planningMetadata(snapshot, upgradeStartedAt), latestPolicy, System.currentTimeMillis(),
+            epgSyncMode = epgMode)
         if (upgradeStartedAt != null && latestPolicy.enabled && nextPlan.sections.isEmpty() && failure == null && !partial && !queued) {
             preferences.completeCatalogSyncUpgrade(providerId)
         }

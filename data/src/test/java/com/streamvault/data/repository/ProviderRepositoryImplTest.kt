@@ -402,6 +402,56 @@ class ProviderRepositoryImplTest {
         verify(syncManager).scheduleStalkerIndexSync(7L, force = false)
     }
 
+    private fun stalkerEntityForSearchIndex() = ProviderEntity(
+        id = 7L,
+        name = "Stalker",
+        type = ProviderType.STALKER_PORTAL,
+        serverUrl = "https://portal.example.com",
+        status = ProviderStatus.ACTIVE
+    )
+
+    private fun stalkerWith(vararg off: com.streamvault.domain.model.ProviderContentSection) =
+        Provider(
+            id = 7L, name = "Stalker", type = ProviderType.STALKER_PORTAL, serverUrl = "https://portal.example.com",
+            stalkerMacAddress = "00:11:22:33:44:55", disabledContentSections = off.toSet()
+        ).toProviderSnapshot()
+
+    @Test
+    fun `buildStalkerSearchIndexOnce skips a disabled section`() = runTest {
+        whenever(providerDao.getById(7L)).thenReturn(stalkerEntityForSearchIndex())
+        whenever(providerCapabilityResolver.snapshot(7L))
+            .thenReturn(stalkerWith(com.streamvault.domain.model.ProviderContentSection.MOVIES))
+
+        val result = repository.buildStalkerSearchIndexOnce(7L)
+
+        assertThat(result.isSuccess).isTrue()
+        verify(movieCategoryHydrationDao, org.mockito.kotlin.never()).deleteByProvider(any())
+        verify(seriesCategoryHydrationDao).deleteByProvider(7L)
+        val jobs = argumentCaptor<StalkerIndexJobEntity>()
+        verify(stalkerIndexJobDao).upsert(jobs.capture())
+        assertThat(jobs.allValues.map { it.section }).containsExactly(ContentType.SERIES)
+        verify(syncManager).scheduleStalkerIndexSync(7L, force = false)
+    }
+
+    @Test
+    fun `buildStalkerSearchIndexOnce with every VOD section off queues nothing and succeeds`() = runTest {
+        whenever(providerDao.getById(7L)).thenReturn(stalkerEntityForSearchIndex())
+        whenever(providerCapabilityResolver.snapshot(7L)).thenReturn(
+            stalkerWith(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+
+        val result = repository.buildStalkerSearchIndexOnce(7L)
+
+        assertThat(result.isSuccess).isTrue()
+        verify(movieCategoryHydrationDao, org.mockito.kotlin.never()).deleteByProvider(any())
+        verify(seriesCategoryHydrationDao, org.mockito.kotlin.never()).deleteByProvider(any())
+        verify(stalkerIndexJobDao, org.mockito.kotlin.never()).upsert(any())
+        verify(syncManager, org.mockito.kotlin.never()).scheduleStalkerIndexSync(any(), any(), any(), any(), any())
+    }
+
     @Test
     fun `save without verification requires an inconclusive readiness result and stays inactive`() = runTest {
         StalkerProvider.clearSharedAuthCacheForTests()

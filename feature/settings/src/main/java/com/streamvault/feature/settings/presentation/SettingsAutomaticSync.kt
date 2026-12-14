@@ -19,6 +19,7 @@ import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.sync.*
 import com.streamvault.feature.settings.R
 import java.text.DateFormat
@@ -178,16 +179,11 @@ internal fun AutomaticSyncSettingsCard(
                         )
                     }
                     val next = ProviderRefreshPlanner.plan(
-                        provider.type,
+                        provider.contentPolicy(),
                         metadata,
                         effectivePolicy,
                         System.currentTimeMillis(),
-                        epgAvailable = ProviderRefreshPlanner.guideWorkAvailable(
-                            provider.epgSyncMode,
-                            provider.guideSourcePolicy,
-                        ),
-                        unifiedVod = provider.catalogLayout ==
-                            com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD,
+                        epgSyncMode = provider.epgSyncMode,
                     ).nextDueAt
                     if (next != null) {
                         SettingsRow(

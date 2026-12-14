@@ -269,19 +269,18 @@ class ProviderRepositoryImpl @Inject constructor(
                 return Result.error("Complete search indexing is only available for Stalker providers")
             }
             val now = System.currentTimeMillis()
-            val sections = if (
-                providerSnapshotDao.getRuntime(providerId)?.catalogLayout == CatalogLayout.UNIFIED_VOD
-            ) {
-                listOf(ContentType.MOVIE)
-            } else {
-                listOf(ContentType.MOVIE, ContentType.SERIES)
-            }
+            val unifiedVod = providerSnapshotDao.getRuntime(providerId)?.catalogLayout == CatalogLayout.UNIFIED_VOD
+            val contentPolicy = providerCapabilityResolver.snapshot(providerId)?.contentPolicy()
+            // Only VOD sections the user left on are indexed; with both off there is nothing to queue.
+            val sections = (if (unifiedVod) listOf(ContentType.MOVIE) else listOf(ContentType.MOVIE, ContentType.SERIES))
+                .filter { contentPolicy?.allows(it) ?: true }
+            if (sections.isEmpty()) return Result.success(Unit)
             transactionRunner.inTransaction {
                 // A manual rebuild is an explicit retry of every category, including rows
                 // previously marked COMPLETE, TRUNCATED, or terminally failed. Keep the
                 // current searchable content visible while resetting only crawl progress.
-                movieCategoryHydrationDao.deleteByProvider(providerId)
-                seriesCategoryHydrationDao.deleteByProvider(providerId)
+                if (ContentType.MOVIE in sections) movieCategoryHydrationDao.deleteByProvider(providerId)
+                if (ContentType.SERIES in sections || unifiedVod) seriesCategoryHydrationDao.deleteByProvider(providerId)
                 sections.forEach { section ->
                     stalkerIndexJobDao.upsert(
                         StalkerIndexJobEntity(

@@ -786,26 +786,36 @@ class SyncManager @Inject constructor(
         providerId: Long,
         categoryId: Long,
         request: com.streamvault.domain.model.VodCategoryHydrationRequest
-    ): Result<Unit> = vodCategoryHydrationCoordinator
-        .hydrateUnifiedVodCategory(providerId, categoryId, request)
-        .alsoApplyPendingRestore(providerId)
+    ): Result<Unit> {
+        // VOD switched off for this provider: skipped, not an error, no request.
+        if (providerSectionGate.policy(providerId)?.vodEnabled == false) return Result.success(Unit)
+        return vodCategoryHydrationCoordinator
+            .hydrateUnifiedVodCategory(providerId, categoryId, request)
+            .alsoApplyPendingRestore(providerId)
+    }
 
     override suspend fun hydrateSplitVodCategory(
         providerId: Long,
         movieCategoryId: Long,
         request: com.streamvault.domain.model.VodCategoryHydrationRequest,
         requestedProjection: ContentType
-    ): Result<Unit> = vodCategoryHydrationCoordinator
-        .hydrateSplitVodCategory(providerId, movieCategoryId, request, requestedProjection)
-        .alsoApplyPendingRestore(providerId)
+    ): Result<Unit> {
+        if (!providerSectionGate.allows(providerId, requestedProjection)) return Result.success(Unit)
+        return vodCategoryHydrationCoordinator
+            .hydrateSplitVodCategory(providerId, movieCategoryId, request, requestedProjection)
+            .alsoApplyPendingRestore(providerId)
+    }
 
     override suspend fun hydrateSplitVodSeriesCategory(
         providerId: Long,
         seriesCategoryId: Long,
         request: com.streamvault.domain.model.VodCategoryHydrationRequest
-    ): Result<Unit> = vodCategoryHydrationCoordinator
-        .hydrateSplitVodSeriesCategory(providerId, seriesCategoryId, request)
-        .alsoApplyPendingRestore(providerId)
+    ): Result<Unit> {
+        if (!providerSectionGate.allows(providerId, ContentType.SERIES)) return Result.success(Unit)
+        return vodCategoryHydrationCoordinator
+            .hydrateSplitVodSeriesCategory(providerId, seriesCategoryId, request)
+            .alsoApplyPendingRestore(providerId)
+    }
 
     private suspend fun Result<Unit>.alsoApplyPendingRestore(providerId: Long): Result<Unit> {
         if (this is Result.Success) {
@@ -1014,8 +1024,10 @@ class SyncManager @Inject constructor(
         StalkerTrafficCoordinator.notePlaybackStarted(providerId)
     }
 
-    fun noteStalkerPlaybackStopped(providerId: Long) {
+    suspend fun noteStalkerPlaybackStopped(providerId: Long) {
         StalkerTrafficCoordinator.notePlaybackStopped(providerId)
+        // With both VOD sections off there is no index to resume.
+        if (providerSectionGate.policy(providerId)?.vodEnabled == false) return
         scheduleStalkerIndexSync(providerId = providerId)
     }
 
@@ -1025,6 +1037,7 @@ class SyncManager @Inject constructor(
         categoryId: Long
     ) {
         if (section != ContentType.MOVIE && section != ContentType.SERIES) return
+        if (!providerSectionGate.allows(providerId, section)) return
         val now = System.currentTimeMillis()
         val updated = xtreamIndexJobDao.requestCategoryPriority(
             providerId = providerId,
@@ -1052,6 +1065,7 @@ class SyncManager @Inject constructor(
     ) {
         if (providerId <= 0L || categoryId == Long.MIN_VALUE) return
         if (section != ContentType.MOVIE && section != ContentType.SERIES) return
+        if (!providerSectionGate.allows(providerId, section)) return
         StalkerCatalogPriority.select(providerId, section, categoryId)
     }
 

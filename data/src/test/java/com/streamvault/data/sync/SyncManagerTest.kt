@@ -5785,6 +5785,90 @@ class SyncManagerTest {
         verify(xtreamIndexJobDao, org.mockito.kotlin.never()).upsert(any())
     }
 
+    @Test
+    fun `gate prioritizing a category of a disabled VOD section writes no job and schedules nothing`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+
+        mgr.prioritizeXtreamIndexCategory(1L, ContentType.MOVIE, 42L)
+
+        verify(xtreamIndexJobDao, org.mockito.kotlin.never()).requestCategoryPriority(any(), any(), any(), any())
+        verify(xtreamIndexJobDao, org.mockito.kotlin.never()).upsert(any())
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `gate prioritizing a category of an enabled VOD section still queues the index job`() = runTest {
+        val mgr = buildManager(
+            providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.SERIES)
+        )
+
+        org.mockito.kotlin.whenever(xtreamIndexJobDao.requestCategoryPriority(any(), any(), any(), any())).thenReturn(1)
+
+        mgr.prioritizeXtreamIndexCategory(1L, ContentType.MOVIE, 42L)
+
+        verify(xtreamIndexJobDao).requestCategoryPriority(eq(1L), eq(ContentType.MOVIE.name), eq(42L), any())
+        verify(workScheduler).scheduleXtreamIndex(1L, ContentType.MOVIE, false)
+    }
+
+    @Test
+    fun `gate stalker category priority is ignored for a disabled section and kept for an enabled one`() = runTest {
+        val mgr = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+
+        mgr.prioritizeStalkerIndexCategory(1L, ContentType.MOVIE, 4242L)
+        mgr.prioritizeStalkerIndexCategory(1L, ContentType.SERIES, 4343L)
+
+        assertThat(StalkerCatalogPriority.selected(1L, ContentType.MOVIE)).isNotEqualTo(4242L)
+        assertThat(StalkerCatalogPriority.selected(1L, ContentType.SERIES)).isEqualTo(4343L)
+    }
+
+    @Test
+    fun `gate hydrating a disabled VOD category is a skip without any portal request`() = runTest {
+        val unifiedOff = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+        stubGatedStalkerPortal()
+
+        assertThat(unifiedOff.hydrateUnifiedVodCategory(1L, 42L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+            .isInstanceOf(Result.Success::class.java)
+        assertThat(unifiedOff.hydrateSplitVodCategory(1L, 42L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN, ContentType.MOVIE))
+            .isInstanceOf(Result.Success::class.java)
+        assertThat(unifiedOff.hydrateSplitVodSeriesCategory(1L, 77L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+            .isInstanceOf(Result.Success::class.java)
+
+        verify(stalkerApiService, org.mockito.kotlin.never()).authenticate(any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).getVodStreamsPage(any(), any(), anyOrNull(), any())
+        verify(stalkerApiService, org.mockito.kotlin.never()).getSeriesPage(any(), any(), anyOrNull(), any())
+    }
+
+    @Test
+    fun `gate noteStalkerPlaybackStopped resumes no index work when every VOD section is off`() = runTest {
+        val off = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(
+                com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                com.streamvault.domain.model.ProviderContentSection.SERIES
+            )
+        )
+        off.noteStalkerPlaybackStopped(1L)
+        verify(workScheduler, org.mockito.kotlin.never()).scheduleStalkerIndex(eq(1L), any(), any(), any(), any())
+
+        val on = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = gatedStalker(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        )
+        on.noteStalkerPlaybackStopped(1L)
+        verify(workScheduler).scheduleStalkerIndex(eq(1L), any(), any(), any(), any())
+    }
+
     // Stalker
 
     private fun gatedStalker(

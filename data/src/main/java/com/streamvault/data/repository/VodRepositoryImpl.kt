@@ -23,6 +23,7 @@ import com.streamvault.domain.model.VodCategoryHydration
 import com.streamvault.domain.model.VodCategoryHydrationRequest
 import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodSearchResult
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.provider.CapabilityResolution
 import com.streamvault.domain.repository.VodRepository
 import javax.inject.Inject
@@ -136,21 +137,30 @@ class VodRepositoryImpl @Inject constructor(
     override suspend fun ensurePreview(
         providerId: Long,
         categoryId: Long
-    ): Result<Unit> = syncManager.hydrateUnifiedVodCategory(
-        providerId = providerId,
-        categoryId = categoryId,
-        request = VodCategoryHydrationRequest.OPEN
-    )
+    ): Result<Unit> {
+        // VOD switched off for this provider: nothing to hydrate, and that is not an error.
+        if (!vodEnabled(providerId)) return Result.success(Unit)
+        return syncManager.hydrateUnifiedVodCategory(
+            providerId = providerId,
+            categoryId = categoryId,
+            request = VodCategoryHydrationRequest.OPEN
+        )
+    }
 
     override suspend fun requestCategoryHydration(
         providerId: Long,
         categoryId: Long,
         request: VodCategoryHydrationRequest
     ): Result<Unit> {
+        if (!vodEnabled(providerId)) return Result.success(Unit)
         syncManager.prioritizeStalkerIndexCategory(providerId, ContentType.MOVIE, categoryId)
         val effectiveRequest = if (request == VodCategoryHydrationRequest.COMPLETE) VodCategoryHydrationRequest.OPEN else request
         return syncManager.hydrateUnifiedVodCategory(providerId, categoryId, effectiveRequest)
     }
+
+    /** True unless the provider is known and has switched off its VOD catalogue (read per call: it can change at runtime). */
+    private suspend fun vodEnabled(providerId: Long): Boolean =
+        capabilityResolver.snapshot(providerId)?.contentPolicy()?.vodEnabled != false
 
     override suspend fun hydrateCompletely(providerId: Long, categoryId: Long): Result<Unit> =
         requestCategoryHydration(providerId, categoryId, VodCategoryHydrationRequest.OPEN)
@@ -165,6 +175,10 @@ class VodRepositoryImpl @Inject constructor(
             VodSearchResult(emptyList(), totalCount = 0, page = page, pageSize = 0, hasMore = false)
         )
         if (page < 1) return Result.error("VOD search page must be positive")
+        // VOD switched off: no portal search, an empty result rather than an error.
+        if (!vodEnabled(providerId)) return Result.success(
+            VodSearchResult(emptyList(), totalCount = 0, page = page, pageSize = 0, hasMore = false)
+        )
 
         val snapshot = capabilityResolver.snapshot(providerId)
             ?: return Result.error("Provider $providerId has no typed configuration")
