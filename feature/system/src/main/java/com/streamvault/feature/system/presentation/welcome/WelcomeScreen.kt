@@ -141,8 +141,7 @@ class WelcomeViewModel @Inject constructor(
                     serverUrl = xtreamServer,
                     username = xtreamUser,
                     password = xtreamPass,
-                    name = devConfig.xtreamName.ifBlank { "Dev (seeded)" },
-                    xtreamFastSyncEnabled = true
+                    name = devConfig.xtreamName.ifBlank { "Dev (seeded)" }
                 )
             )
             return

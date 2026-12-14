@@ -4025,6 +4025,53 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `import restores an Xtream provider whose backup config still carries the retired fastSyncEnabled key`() = runBlocking<Unit> {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        val credentialCrypto: CredentialCrypto = mock()
+        val payload = """
+            {
+              "version":18,
+              "providerSnapshots":[
+                {
+                  "provider":{"id":1,"name":"News IPTV","type":"XTREAM_CODES","isActive":true,"status":"UNKNOWN","lastSyncedAt":0,"createdAt":1700000000000},
+                  "xtreamConfig":{"serverUrl":"https://example.com","username":"user","password":"pass","httpUserAgent":"","httpHeaders":"","epgSyncMode":"BACKGROUND","guideSourcePolicy":"AUTO","channelLogoSourcePolicy":"SUPPLIER_PREFERRED","fastSyncEnabled":true,"liveSyncMode":"AUTO","schemaVersion":1,"preferredLiveStreamFormat":null}
+                }
+              ]
+            }
+        """.trimIndent()
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        whenever(providerDao.insert(any())).thenReturn(8L)
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { it.arguments.first() as String }
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { it.arguments.first() as String }
+        whenever(contentResolver.openInputStream(Uri.parse("content://retired-fast-sync-key")))
+            .thenReturn(ByteArrayInputStream(payload.toByteArray()))
+
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            credentialCrypto = credentialCrypto
+        ).importConfig(
+            "content://retired-fast-sync-key",
+            BackupImportPlan(
+                importPreferences = false,
+                importProviders = true,
+                importSavedLibrary = false,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false,
+                conflictStrategy = BackupConflictStrategy.KEEP_EXISTING
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
+        verify(providerDao).insert(any())
+    }
+
+    @Test
     fun `semantic json round trip resolves shifted target ids after room restore`() = runBlocking {
         val context: Context = mock()
         val contentResolver: ContentResolver = mock()

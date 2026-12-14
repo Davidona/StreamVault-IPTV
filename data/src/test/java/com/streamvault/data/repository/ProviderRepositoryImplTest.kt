@@ -221,7 +221,7 @@ class ProviderRepositoryImplTest {
             }
             whenever(
                 syncManager.syncWithProviderOverride(
-                    any(), any(), anyOrNull(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+                    any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
                 )
             ).thenReturn(Result.success(Unit))
             whenever(categoryDao.getByProviderAndTypeSync(any(), any())).thenReturn(emptyList())
@@ -665,7 +665,7 @@ class ProviderRepositoryImplTest {
         whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(existingProvider.id)
         whenever(providerDao.getById(existingProvider.id)).thenReturn(existingProvider.toEntity())
         whenever(providerCapabilityResolver.snapshot(existingProvider.id)).thenReturn(existingProvider.toProviderSnapshot())
-        whenever(syncManager.sync(5L, false, null, null, null, false, true)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(5L, false, null, null, false, true)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(5L)).thenReturn(SyncState.Success(123L))
 
         val result = repository.validateM3u(
@@ -698,7 +698,7 @@ class ProviderRepositoryImplTest {
                 status = ProviderStatus.PARTIAL
             )
         )
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(false), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(false), eq(true)))
             .thenReturn(Result.error("timeout"))
 
         val result = repository.validateM3u(
@@ -737,7 +737,7 @@ class ProviderRepositoryImplTest {
                 status = ProviderStatus.PARTIAL
             )
         )
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(false), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(false), eq(true)))
             .thenAnswer { throw cause }
     }
 
@@ -798,7 +798,7 @@ class ProviderRepositoryImplTest {
                 status = ProviderStatus.PARTIAL
             )
         )
-        whenever(syncManager.sync(9L, false, null, null, null, false, true)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null, false, true)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
 
         val result = repository.validateM3u(
@@ -832,7 +832,7 @@ class ProviderRepositoryImplTest {
                 status = ProviderStatus.PARTIAL
             )
         )
-        whenever(syncManager.sync(9L, false, null, null, null, false, true)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null, false, true)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
     }
 
@@ -894,14 +894,13 @@ class ProviderRepositoryImplTest {
                 lastSyncedAt = 0L
             )
         )
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
 
         val result = repository.refreshProviderData(
             providerId = 9L,
             force = false,
-            movieFastSyncOverride = null,
             epgSyncModeOverride = null,
             onProgress = null
         )
@@ -928,7 +927,7 @@ class ProviderRepositoryImplTest {
         )
         whenever(providerDao.getById(9L)).thenReturn(provider.toEntity())
         whenever(providerCapabilityResolver.snapshot(9L)).thenReturn(provider.toProviderSnapshot())
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(1))
         whenever(channelDao.getSecondaryMembershipsSync(9L)).thenReturn(emptyList())
@@ -942,7 +941,6 @@ class ProviderRepositoryImplTest {
         val result = repository.refreshProviderData(
             providerId = 9L,
             force = false,
-            movieFastSyncOverride = null,
             epgSyncModeOverride = null,
             onProgress = null
         )
@@ -972,7 +970,7 @@ class ProviderRepositoryImplTest {
             serverUrl = "https://example.com", createdAt = 123L)
         whenever(providerDao.getById(9L)).thenReturn(provider.toEntity())
         whenever(providerCapabilityResolver.snapshot(9L)).thenReturn(provider.toProviderSnapshot())
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(1))
         whenever(channelDao.getSecondaryMembershipsSync(9L)).thenReturn(emptyList())
@@ -986,7 +984,7 @@ class ProviderRepositoryImplTest {
             com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider(id = 1L, profileId = 31L,
                 providerId = 9L, priority = 0, enabled = true, providerName = "Playlist")))
         val repo = createRepository(combinedProfiles = profiles, combinedMembers = members)
-        assertThat(repo.refreshProviderData(9L, false, null, null, null).isSuccess).isTrue()
+        assertThat(repo.refreshProviderData(9L, false, null, null).isSuccess).isTrue()
         verify(liveChannelOrderRepository).reconcileCompleteCatalog(eq("combined:profile-uuid"), argThat {
             val key = this["live:all"]?.singleOrNull()
             key != null && key.startsWith("provider:") && key.endsWith("|stream:800") &&
@@ -999,7 +997,7 @@ class ProviderRepositoryImplTest {
             com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider(id = 2L, profileId = 31L,
                 providerId = 10L, priority = 1, enabled = true, providerName = "Other")))
         whenever(syncManager.currentSyncState(10L)).thenReturn(SyncState.Partial("Incomplete"))
-        repo.refreshProviderData(9L, false, null, null, null)
+        repo.refreshProviderData(9L, false, null, null)
         verify(liveChannelOrderRepository, never()).reconcileCompleteCatalog(eq("combined:profile-uuid"), any())
     }
 
@@ -1017,7 +1015,7 @@ class ProviderRepositoryImplTest {
                 lastSyncedAt = 0L
             )
         )
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(
             SyncState.Partial("EPG was empty")
         )
@@ -1029,7 +1027,6 @@ class ProviderRepositoryImplTest {
         val result = repository.refreshProviderData(
             providerId = 9L,
             force = false,
-            movieFastSyncOverride = null,
             epgSyncModeOverride = null,
             onProgress = null
         )
@@ -1055,13 +1052,13 @@ class ProviderRepositoryImplTest {
     )
 
     private suspend fun runManualRefreshWithCommittedVod(): Result<Unit> {
-        whenever(syncManager.sync(9L, false, null, null, null)).thenReturn(Result.success(Unit))
+        whenever(syncManager.sync(9L, false, null, null)).thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(1L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
         whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(
             SyncMetadata(providerId = 9L, movieCount = 63, seriesCount = 63)
         )
-        return repository.refreshProviderData(9L, false, null, null, null)
+        return repository.refreshProviderData(9L, false, null, null)
     }
 
     @Test
@@ -1173,7 +1170,7 @@ class ProviderRepositoryImplTest {
         whenever(providerConfigRevisionDao.getState(any(), any())).thenReturn(ProviderConfigRevisionState.SYNCING)
         whenever(
             syncManager.syncWithProviderOverride(
-                any(), any(), anyOrNull(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
             )
         ).thenReturn(
             Result.error(
@@ -1288,7 +1285,7 @@ class ProviderRepositoryImplTest {
     fun `loginXtream does not fail onboarding when provider has no live but committed vod`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1318,7 +1315,6 @@ class ProviderRepositoryImplTest {
             name = "Xtream",
             httpUserAgent = "",
             httpHeaders = "",
-            xtreamFastSyncEnabled = false,
             epgSyncMode = ProviderEpgSyncMode.UPFRONT,
             xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
             onProgress = null,
@@ -1334,7 +1330,7 @@ class ProviderRepositoryImplTest {
     fun `setupProvider persists playlist live format preference after Xtream authentication`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1362,7 +1358,6 @@ class ProviderRepositoryImplTest {
                     serverUrl = "https://example.com",
                     username = "user",
                     password = "pass",
-                    fastSyncEnabled = false,
                     preferredLiveStreamFormat = LiveStreamFormatMode.MPEG_TS
                 )
             )
@@ -1382,7 +1377,7 @@ class ProviderRepositoryImplTest {
     fun `setupProvider persists validated Xtream server timezone in account runtime`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1410,8 +1405,7 @@ class ProviderRepositoryImplTest {
                 configuration = XtreamConfig(
                     serverUrl = "https://example.com",
                     username = "user",
-                    password = "pass",
-                    fastSyncEnabled = false
+                    password = "pass"
                 )
             )
         )
@@ -1427,7 +1421,7 @@ class ProviderRepositoryImplTest {
     fun `loginXtream does not fail onboarding when provider has no live but committed vod categories`() = runTest {
         whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
         whenever(providerDao.insert(any())).thenReturn(9L)
-        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
         whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
@@ -1467,7 +1461,6 @@ class ProviderRepositoryImplTest {
             name = "Xtream",
             httpUserAgent = "",
             httpHeaders = "",
-            xtreamFastSyncEnabled = false,
             epgSyncMode = ProviderEpgSyncMode.UPFRONT,
             xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
             onProgress = null,

@@ -1804,8 +1804,8 @@ class SyncManagerTest {
     }
 
     @Test
-    fun `sync_xtream_ignores_legacy_fast_sync_and_queues_movie_categories`() = runTest {
-        val provider = sampleProvider(ProviderType.XTREAM_CODES).copy(xtreamFastSyncEnabled = true)
+    fun `sync_xtream_queues_movie_categories_without_fetching_vod_streams`() = runTest {
+        val provider = sampleProvider(ProviderType.XTREAM_CODES)
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES, providerEntity = provider)
         val now = System.currentTimeMillis()
         stubXtreamLiveCatalog()

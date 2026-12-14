@@ -30,7 +30,6 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         epgSyncMode = epgSyncMode,
         guideSourcePolicy = guideSourcePolicy,
         channelLogoSourcePolicy = channelLogoSourcePolicy,
-        fastSyncEnabled = xtreamFastSyncEnabled,
         liveSyncMode = xtreamLiveSyncMode,
         preferredLiveStreamFormat = preferredLiveStreamFormat
     )

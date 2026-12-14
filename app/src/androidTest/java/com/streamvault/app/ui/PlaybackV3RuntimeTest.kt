@@ -751,7 +751,7 @@ class PlaybackV3RuntimeTest {
             name = fixtureName, type = ProviderType.XTREAM_CODES, serverUrl = providerUrl,
             username = "v3-fixture", password = "v3-fixture", maxConnections = 1,
             allowedOutputFormats = listOf("m3u8", "ts"), preferredLiveStreamFormat = LiveStreamFormatMode.HLS,
-            isActive = false, xtreamFastSyncEnabled = false
+            isActive = false
         )).getOrNull() ?: error("V3 fixture provider creation failed")
         val manifest = JSONObject().put("id", fixtureId).put("name", fixtureName)
             .put("originalProviderId", original.id).put("originalLastProviderId", originalLast)

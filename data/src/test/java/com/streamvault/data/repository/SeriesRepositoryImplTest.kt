@@ -851,7 +851,6 @@ class SeriesRepositoryImplTest {
                 serverUrl = "http://example.com",
                 username = "user",
                 password = "pass",
-                xtreamFastSyncEnabled = true,
                 status = ProviderStatus.ACTIVE
             )
         )

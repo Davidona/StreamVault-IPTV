@@ -384,7 +384,6 @@ internal class SettingsProviderActions(
                 SyncProviderCommand(
                     providerId = providerId,
                     force = true,
-                    movieFastSyncOverride = null,
                     epgSyncModeOverride = null
                 ),
                 onProgress = { message ->

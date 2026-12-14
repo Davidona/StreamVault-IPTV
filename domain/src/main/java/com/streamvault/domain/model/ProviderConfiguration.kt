@@ -18,7 +18,6 @@ data class XtreamConfig(
     val epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
     val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
-    val fastSyncEnabled: Boolean = true,
     val liveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
     override val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
     val preferredLiveStreamFormat: LiveStreamFormatMode? = null

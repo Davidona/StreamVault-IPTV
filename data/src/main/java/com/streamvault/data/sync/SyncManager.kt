@@ -97,7 +97,6 @@ import com.streamvault.domain.model.StalkerTransportOrigin
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.VodSyncMode
-import com.streamvault.domain.model.XtreamConfig
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
@@ -1232,14 +1231,12 @@ class SyncManager @Inject constructor(
     override suspend fun sync(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?,
         trackInitialLiveOnboarding: Boolean
     ): com.streamvault.domain.model.Result<Unit> = sync(
         providerId = providerId,
         force = force,
-        movieFastSyncOverride = movieFastSyncOverride,
         epgSyncModeOverride = epgSyncModeOverride,
         onProgress = onProgress,
         trackInitialLiveOnboarding = trackInitialLiveOnboarding,
@@ -1249,7 +1246,6 @@ class SyncManager @Inject constructor(
     override suspend fun sync(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?,
         trackInitialLiveOnboarding: Boolean,
@@ -1257,7 +1253,6 @@ class SyncManager @Inject constructor(
     ): com.streamvault.domain.model.Result<Unit> = syncWithProviderOverride(
         providerId = providerId,
         force = force,
-        movieFastSyncOverride = movieFastSyncOverride,
         epgSyncModeOverride = epgSyncModeOverride,
         onProgress = onProgress,
         trackInitialLiveOnboarding = trackInitialLiveOnboarding,
@@ -1271,7 +1266,6 @@ class SyncManager @Inject constructor(
     override suspend fun syncWithProviderOverride(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?,
         trackInitialLiveOnboarding: Boolean,
@@ -1280,7 +1274,6 @@ class SyncManager @Inject constructor(
     ): com.streamvault.domain.model.Result<Unit> = syncWithProviderOverride(
         providerId = providerId,
         force = force,
-        movieFastSyncOverride = movieFastSyncOverride,
         epgSyncModeOverride = epgSyncModeOverride,
         onProgress = onProgress,
         trackInitialLiveOnboarding = trackInitialLiveOnboarding,
@@ -1292,7 +1285,6 @@ class SyncManager @Inject constructor(
     override suspend fun syncWithProviderOverride(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?,
         trackInitialLiveOnboarding: Boolean,
@@ -1300,12 +1292,12 @@ class SyncManager @Inject constructor(
         afterCatalogApply: (suspend () -> Unit)?,
         bootstrap: Boolean
     ): com.streamvault.domain.model.Result<Unit> = syncProviderInternal(
-        providerId, force, movieFastSyncOverride, epgSyncModeOverride, onProgress,
+        providerId, force, epgSyncModeOverride, onProgress,
         trackInitialLiveOnboarding, providerOverride, afterCatalogApply, bootstrap
     )
 
     override suspend fun resumePrimaryCatalog(providerId: Long, trackInitialLiveOnboarding: Boolean): Result<Unit> =
-        syncProviderInternal(providerId, false, null, null, null, trackInitialLiveOnboarding, null, null, false, resumeOnly = true)
+        syncProviderInternal(providerId, false, null, null, trackInitialLiveOnboarding, null, null, false, resumeOnly = true)
 
     override suspend fun resumeStalkerBootstrap(providerId: Long): Result<Unit> {
         val provider = loadCompatibilityProvider(providerId)
@@ -1368,7 +1360,6 @@ class SyncManager @Inject constructor(
     private suspend fun syncProviderInternal(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?,
         trackInitialLiveOnboarding: Boolean,
@@ -1419,7 +1410,6 @@ class SyncManager @Inject constructor(
                 ?: return@lock Result.error("Provider $providerId has no typed configuration"))
                 .let { resolvedProvider ->
                     resolvedProvider.copy(
-                        xtreamFastSyncEnabled = movieFastSyncOverride ?: resolvedProvider.xtreamFastSyncEnabled,
                         epgSyncMode = epgSyncModeOverride ?: resolvedProvider.epgSyncMode
                     )
                 }
@@ -1609,11 +1599,10 @@ class SyncManager @Inject constructor(
     override suspend fun retrySection(
         providerId: Long,
         section: SyncRepairSection,
-        movieFastSyncOverride: Boolean?,
         syncReason: XtreamLiveSyncReason,
         onProgress: ((String) -> Unit)?
     ): com.streamvault.domain.model.Result<Unit> = when (val result = executeSection(
-        providerId, section, movieFastSyncOverride, syncReason, onProgress, retryFailedCategoriesOnly = true
+        providerId, section, syncReason, onProgress, retryFailedCategoriesOnly = true
     )) {
         is Result.Success -> Result.success(Unit)
         is Result.Error -> result
@@ -1625,7 +1614,7 @@ class SyncManager @Inject constructor(
         section: SyncRepairSection,
         onProgress: ((String) -> Unit)?
     ): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = executeSection(
-        providerId, section, null, XtreamLiveSyncReason.MANUAL_SETTINGS, onProgress,
+        providerId, section, XtreamLiveSyncReason.MANUAL_SETTINGS, onProgress,
         retryFailedCategoriesOnly = false
     )
 
@@ -1645,13 +1634,12 @@ class SyncManager @Inject constructor(
     }
 
     override suspend fun refreshScheduledSection(providerId: Long, section: SyncRepairSection): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = executeSection(
-        providerId, section, null, XtreamLiveSyncReason.BACKGROUND_STALE, null, retryFailedCategoriesOnly = false
+        providerId, section, XtreamLiveSyncReason.BACKGROUND_STALE, null, retryFailedCategoriesOnly = false
     )
 
     private suspend fun executeSection(
         providerId: Long,
         section: SyncRepairSection,
-        movieFastSyncOverride: Boolean?,
         syncReason: XtreamLiveSyncReason,
         onProgress: ((String) -> Unit)?,
         retryFailedCategoriesOnly: Boolean
@@ -1661,9 +1649,7 @@ class SyncManager @Inject constructor(
 
         val resolvedProvider = loadCompatibilityProvider(providerId)
             ?: return@lock Result.error("Provider $providerId has no typed configuration")
-        val provider = movieFastSyncOverride?.let { override ->
-            resolvedProvider.copy(xtreamFastSyncEnabled = override)
-        } ?: resolvedProvider
+        val provider = resolvedProvider
 
         val progressSession = beginProgressSession(providerId)
         publishSyncState(providerId, SyncState.Syncing("Retrying ${section.name}..."))
@@ -1692,16 +1678,7 @@ class SyncManager @Inject constructor(
         try {
             val persistedSnapshot = syncProviderSnapshotAdapter.getSnapshot(providerId)
                 ?: syncProviderSnapshotAdapter.toSnapshot(provider)
-            val persistedConfiguration = persistedSnapshot.configuration
-            val snapshot = if (movieFastSyncOverride != null && persistedConfiguration is XtreamConfig) {
-                persistedSnapshot.copy(
-                    configuration = persistedConfiguration.copy(
-                        fastSyncEnabled = movieFastSyncOverride
-                    )
-                )
-            } else {
-                persistedSnapshot
-            }
+            val snapshot = persistedSnapshot
             // Stalker guide writers (background EPG worker, manual retries) share the guide lane;
             // take it here as well so portal guide imports never interleave for one provider.
             val sectionResult = withStalkerGuideLaneIf(

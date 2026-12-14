@@ -236,7 +236,6 @@ class ValidateAndAddProviderTest {
                 name = " Premium ",
                 httpUserAgent = " StreamVaultTest/1.0 ",
                 httpHeaders = " Referer: https://example.com ",
-                xtreamFastSyncEnabled = true,
                 epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
                 existingProviderId = 7L
             )
@@ -251,7 +250,6 @@ class ValidateAndAddProviderTest {
                 name = "Premium",
                 httpUserAgent = "StreamVaultTest/1.0",
                 httpHeaders = "Referer: https://example.com",
-                xtreamFastSyncEnabled = true,
                 epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
                 xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
                 id = 7L
@@ -402,7 +400,6 @@ class ValidateAndAddProviderTest {
                 name = "Imported Playlist",
                 httpUserAgent = "PlaylistAgent/2.0",
                 httpHeaders = "Referer: https://example.com",
-                xtreamFastSyncEnabled = false,
                 epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
                 xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
                 id = 19L
@@ -819,7 +816,6 @@ private data class XtreamCall(
     val name: String,
     val httpUserAgent: String,
     val httpHeaders: String,
-    val xtreamFastSyncEnabled: Boolean,
     val epgSyncMode: ProviderEpgSyncMode,
     val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode,
     val id: Long?
@@ -905,7 +901,7 @@ private class FakeProviderRepository : ProviderRepository {
                 lastXtreamConfig = config
                 loginXtream(
                     config.serverUrl, config.username, config.password, request.name,
-                    config.httpUserAgent, config.httpHeaders, config.fastSyncEnabled,
+                    config.httpUserAgent, config.httpHeaders,
                     config.epgSyncMode, config.liveSyncMode, config.guideSourcePolicy,
                     config.channelLogoSourcePolicy, onProgress, request.existingProviderId
                 )
@@ -943,7 +939,6 @@ private class FakeProviderRepository : ProviderRepository {
         name: String,
         httpUserAgent: String,
         httpHeaders: String,
-        xtreamFastSyncEnabled: Boolean,
         epgSyncMode: ProviderEpgSyncMode,
         xtreamLiveSyncMode: ProviderXtreamLiveSyncMode,
         guideSourcePolicy: GuideSourcePolicy,
@@ -951,7 +946,7 @@ private class FakeProviderRepository : ProviderRepository {
         onProgress: ((ProviderSetupProgress) -> Unit)?,
         id: Long?
     ): Result<Provider> {
-        lastXtreamCall = XtreamCall(serverUrl, username, password, name, httpUserAgent, httpHeaders, xtreamFastSyncEnabled, epgSyncMode, xtreamLiveSyncMode, id)
+        lastXtreamCall = XtreamCall(serverUrl, username, password, name, httpUserAgent, httpHeaders, epgSyncMode, xtreamLiveSyncMode, id)
         return xtreamResult ?: Result.success(provider(id = id ?: 1L, name = name, type = ProviderType.XTREAM_CODES))
     }
 
@@ -1082,7 +1077,6 @@ private class FakeProviderRepository : ProviderRepository {
     override suspend fun refreshProviderData(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?
     ): Result<Unit> = error("Not used in test")

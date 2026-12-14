@@ -138,7 +138,6 @@ fun ProviderConfiguration.toLegacyProvider(
             epgSyncMode = epgSyncMode,
             guideSourcePolicy = guideSourcePolicy,
             channelLogoSourcePolicy = channelLogoSourcePolicy,
-            xtreamFastSyncEnabled = fastSyncEnabled,
             xtreamLiveSyncMode = liveSyncMode,
             preferredLiveStreamFormat = preferredLiveStreamFormat
         )

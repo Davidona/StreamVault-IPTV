@@ -12,7 +12,6 @@ import javax.inject.Inject
 data class SyncProviderCommand(
     val providerId: Long,
     val force: Boolean = true,
-    val movieFastSyncOverride: Boolean? = null,
     val epgSyncModeOverride: ProviderEpgSyncMode? = null
 )
 
@@ -44,7 +43,6 @@ class SyncProvider @Inject constructor(
             val refreshResult = providerRepository.refreshProviderData(
                 providerId = command.providerId,
                 force = command.force,
-                movieFastSyncOverride = command.movieFastSyncOverride,
                 epgSyncModeOverride = command.epgSyncModeOverride,
                 onProgress = onProgress
             )

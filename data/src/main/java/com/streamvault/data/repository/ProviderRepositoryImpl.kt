@@ -567,7 +567,6 @@ class ProviderRepositoryImpl @Inject constructor(
                 name = request.name,
                 httpUserAgent = config.httpUserAgent,
                 httpHeaders = config.httpHeaders,
-                xtreamFastSyncEnabled = config.fastSyncEnabled,
                 epgSyncMode = config.epgSyncMode,
                 xtreamLiveSyncMode = config.liveSyncMode,
                 guideSourcePolicy = config.guideSourcePolicy,
@@ -642,7 +641,6 @@ class ProviderRepositoryImpl @Inject constructor(
         name: String,
         httpUserAgent: String = "",
         httpHeaders: String = "",
-        xtreamFastSyncEnabled: Boolean,
         epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
         xtreamLiveSyncMode: com.streamvault.domain.model.ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
@@ -704,7 +702,6 @@ class ProviderRepositoryImpl @Inject constructor(
                     epgSyncMode = epgSyncMode,
                     guideSourcePolicy = guideSourcePolicy,
                     channelLogoSourcePolicy = channelLogoSourcePolicy,
-                    fastSyncEnabled = xtreamFastSyncEnabled,
                     liveSyncMode = xtreamLiveSyncMode,
                     preferredLiveStreamFormat = preferredLiveStreamFormat
                 ),
@@ -734,7 +731,6 @@ class ProviderRepositoryImpl @Inject constructor(
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
                         preferredLiveStreamFormat = preferredLiveStreamFormat,
-                        xtreamFastSyncEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
                         lastSyncedAt = 0,
@@ -755,7 +751,6 @@ class ProviderRepositoryImpl @Inject constructor(
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
                         preferredLiveStreamFormat = preferredLiveStreamFormat,
-                        xtreamFastSyncEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL
                     )
@@ -1293,7 +1288,6 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerCatalogMode = catalogMode,
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        xtreamFastSyncEnabled = false,
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
@@ -1339,7 +1333,6 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerCatalogMode = catalogMode,
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        xtreamFastSyncEnabled = false,
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL
@@ -1884,7 +1877,6 @@ class ProviderRepositoryImpl @Inject constructor(
     override suspend fun refreshProviderData(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?
     ): Result<Unit> {
@@ -1904,7 +1896,6 @@ class ProviderRepositoryImpl @Inject constructor(
             val result = syncManager.sync(
                 providerId,
                 force = force,
-                movieFastSyncOverride = movieFastSyncOverride,
                 epgSyncModeOverride = epgSyncModeOverride,
                 onProgress = onProgress
             )
