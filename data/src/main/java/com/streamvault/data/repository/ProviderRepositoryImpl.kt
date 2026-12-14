@@ -572,6 +572,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 guideSourcePolicy = config.guideSourcePolicy,
                 channelLogoSourcePolicy = config.channelLogoSourcePolicy,
                 preferredLiveStreamFormat = config.preferredLiveStreamFormat,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -584,6 +585,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 m3uVodClassificationEnabled = config.vodClassificationEnabled,
                 guideSourcePolicy = config.guideSourcePolicy,
                 channelLogoSourcePolicy = config.channelLogoSourcePolicy,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -613,6 +615,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 catalogMode = config.catalogMode,
                 guideSourcePolicy = config.guideSourcePolicy,
                 channelLogoSourcePolicy = config.channelLogoSourcePolicy,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -621,6 +624,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 username = config.username,
                 password = config.credential,
                 name = request.name,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -646,6 +650,7 @@ class ProviderRepositoryImpl @Inject constructor(
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
         preferredLiveStreamFormat: LiveStreamFormatMode? = null,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> = try {
@@ -703,7 +708,8 @@ class ProviderRepositoryImpl @Inject constructor(
                     guideSourcePolicy = guideSourcePolicy,
                     channelLogoSourcePolicy = channelLogoSourcePolicy,
                     liveSyncMode = xtreamLiveSyncMode,
-                    preferredLiveStreamFormat = preferredLiveStreamFormat
+                    preferredLiveStreamFormat = preferredLiveStreamFormat,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
                 ),
                 configurationGeneration = candidateGeneration
             )
@@ -731,6 +737,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
                         preferredLiveStreamFormat = preferredLiveStreamFormat,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
                         lastSyncedAt = 0,
@@ -751,6 +758,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
                         preferredLiveStreamFormat = preferredLiveStreamFormat,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         isActive = false,
                         status = ProviderStatus.PARTIAL
                     )
@@ -795,6 +803,7 @@ class ProviderRepositoryImpl @Inject constructor(
         m3uVodClassificationEnabled: Boolean = false,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> = try {
@@ -838,6 +847,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 m3uVodClassificationEnabled = m3uVodClassificationEnabled,
                 guideSourcePolicy = guideSourcePolicy,
                 channelLogoSourcePolicy = channelLogoSourcePolicy,
+                disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                 isActive = false,
                 status = ProviderStatus.PARTIAL,
                 lastSyncedAt = 0
@@ -859,6 +869,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 m3uVodClassificationEnabled = m3uVodClassificationEnabled,
                 guideSourcePolicy = guideSourcePolicy,
                 channelLogoSourcePolicy = channelLogoSourcePolicy,
+                disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                 isActive = false,
                 status = ProviderStatus.PARTIAL
             )
@@ -886,6 +897,7 @@ class ProviderRepositoryImpl @Inject constructor(
         username: String,
         password: String,
         name: String,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> {
@@ -930,6 +942,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     name = providerName.ifBlank { existingProvider.name }, type = ProviderType.JELLYFIN,
                     serverUrl = normalizedServerUrl, username = normalizedUsername, password = authResult,
                     m3uUrl = "", epgUrl = "", httpUserAgent = "", httpHeaders = "",
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                     isActive = false, status = ProviderStatus.PARTIAL, lastSyncedAt = 0
                 )
                 InitialOnboardingTarget(
@@ -940,6 +953,7 @@ class ProviderRepositoryImpl @Inject constructor(
             } else {
                 val provider = Provider(name = providerName, type = ProviderType.JELLYFIN,
                     serverUrl = normalizedServerUrl, username = normalizedUsername, password = authResult,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                     isActive = false, status = ProviderStatus.PARTIAL)
                 val newId = insertConfiguredProvider(provider)
                 InitialOnboardingTarget(
@@ -1055,6 +1069,7 @@ class ProviderRepositoryImpl @Inject constructor(
         catalogMode: StalkerCatalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> {
@@ -1190,7 +1205,8 @@ class ProviderRepositoryImpl @Inject constructor(
                     epgSyncMode = epgSyncMode,
                     catalogMode = catalogMode,
                     guideSourcePolicy = guideSourcePolicy,
-                    channelLogoSourcePolicy = channelLogoSourcePolicy
+                    channelLogoSourcePolicy = channelLogoSourcePolicy,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
                 ),
                 configurationGeneration = candidateGeneration,
                 accountRuntime = ProviderAccountRuntime(
@@ -1288,6 +1304,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerCatalogMode = catalogMode,
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
@@ -1333,6 +1350,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerCatalogMode = catalogMode,
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL

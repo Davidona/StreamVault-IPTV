@@ -14,7 +14,9 @@ import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.JellyfinConfig
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.M3uConfig
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.ProviderEpgSyncMode
+import com.streamvault.domain.provider.ProviderInputIssue
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.ProviderStatus
@@ -407,6 +409,214 @@ class ValidateAndAddProviderTest {
         )
         assertThat(repository.lastXtreamConfig?.preferredLiveStreamFormat)
             .isEqualTo(LiveStreamFormatMode.MPEG_TS)
+    }
+
+    private val noLiveNoMovies = setOf(ProviderContentSection.LIVE, ProviderContentSection.MOVIES)
+
+    private fun useCaseFor(repository: FakeProviderRepository, m3uLink: String? = null) = ValidateAndAddProvider(
+        providerSetupInputValidator = FakeProviderSetupInputValidator(
+            m3uResult = if (m3uLink == null) {
+                Result.success(
+                    ValidatedM3uProviderInput(
+                        url = "https://example.com/playlist.m3u", name = "Playlist", httpUserAgent = "", httpHeaders = ""
+                    )
+                )
+            } else {
+                Result.success(ValidatedM3uProviderInput(url = m3uLink, name = "Imported", httpUserAgent = "", httpHeaders = ""))
+            }
+        ),
+        providerRepository = repository
+    )
+
+    @Test
+    fun disabled_sections_reach_the_xtream_config() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).loginXtream(
+            XtreamProviderSetupCommand(
+                serverUrl = "https://example.com", username = "alice", password = "secret", name = "P",
+                disabledContentSections = setOf(ProviderContentSection.SERIES)
+            )
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.lastXtreamConfig?.disabledContentSections)
+            .containsExactly(ProviderContentSection.SERIES)
+    }
+
+    @Test
+    fun an_empty_disabled_set_is_stored_as_null() = runTest {
+        val repository = FakeProviderRepository()
+
+        useCaseFor(repository).loginXtream(
+            XtreamProviderSetupCommand(
+                serverUrl = "https://example.com", username = "alice", password = "secret", name = "P",
+                disabledContentSections = emptySet()
+            )
+        )
+
+        assertThat(repository.lastXtreamConfig?.disabledContentSections).isNull()
+    }
+
+    @Test
+    fun disabled_sections_reach_the_m3u_config() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).addM3u(
+            M3uProviderSetupCommand(
+                url = "https://example.com/playlist.m3u", name = "P",
+                disabledContentSections = setOf(ProviderContentSection.LIVE)
+            )
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat((repository.lastConfig as M3uConfig).disabledContentSections)
+            .containsExactly(ProviderContentSection.LIVE)
+    }
+
+    @Test
+    fun disabled_sections_reach_the_stalker_config() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).loginStalker(
+            StalkerProviderSetupCommand(
+                portalUrl = "https://portal.example.com", macAddress = "00:1A:79:12:34:56", name = "MAG",
+                disabledContentSections = setOf(ProviderContentSection.MOVIES)
+            )
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat((repository.lastConfig as StalkerConfig).disabledContentSections)
+            .containsExactly(ProviderContentSection.MOVIES)
+    }
+
+    @Test
+    fun disabled_sections_reach_the_jellyfin_config() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).loginJellyfin(
+            JellyfinProviderSetupCommand(
+                serverUrl = "https://jellyfin.example.com", username = "user", password = "secret", name = "J",
+                disabledContentSections = setOf(ProviderContentSection.SERIES)
+            )
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat((repository.lastConfig as JellyfinConfig).disabledContentSections)
+            .containsExactly(ProviderContentSection.SERIES)
+    }
+
+    @Test
+    fun m3u_command_converted_to_xtream_keeps_the_sections() = runTest {
+        val repository = FakeProviderRepository()
+        val link = "http://h.example:8080/get.php?username=u&password=p&type=m3u_plus"
+
+        val result = useCaseFor(repository, link).addM3u(
+            M3uProviderSetupCommand(
+                url = link, name = "Imported",
+                disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+            )
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.lastXtreamConfig?.disabledContentSections)
+            .containsExactly(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+    }
+
+    @Test
+    fun m3u_command_converted_to_stalker_keeps_the_sections() = runTest {
+        val repository = FakeProviderRepository()
+        val link = "http://h.example:8080/get.php?username=u" +
+            "&password=live.php%3Fmac%3D00:1A:79:12:34:56%26stream%3D1%26extension%3Dts" +
+            "&type=m3u_plus"
+
+        val result = useCaseFor(repository, link).addM3u(
+            M3uProviderSetupCommand(
+                url = link, name = "Imported",
+                disabledContentSections = setOf(ProviderContentSection.MOVIES)
+            )
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat((repository.lastConfig as StalkerConfig).disabledContentSections)
+            .containsExactly(ProviderContentSection.MOVIES)
+    }
+
+    private fun assertNoContentRejected(result: ValidateAndAddProviderResult, repository: FakeProviderRepository) {
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.ValidationError::class.java)
+        assertThat((result as ValidateAndAddProviderResult.ValidationError).error?.issue)
+            .isEqualTo(ProviderInputIssue.NO_CONTENT_SECTION_ENABLED)
+        assertThat(repository.setupCalls).isEqualTo(0)
+    }
+
+    @Test
+    fun all_sections_off_is_rejected_for_xtream_without_calling_the_repository() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).loginXtream(
+            XtreamProviderSetupCommand(
+                serverUrl = "https://example.com", username = "alice", password = "secret", name = "P",
+                disabledContentSections = ProviderContentSection.entries.toSet()
+            )
+        )
+
+        assertNoContentRejected(result, repository)
+    }
+
+    @Test
+    fun all_sections_off_is_rejected_for_stalker_without_calling_the_repository() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).loginStalker(
+            StalkerProviderSetupCommand(
+                portalUrl = "https://portal.example.com", macAddress = "00:1A:79:12:34:56", name = "MAG",
+                disabledContentSections = ProviderContentSection.entries.toSet()
+            )
+        )
+
+        assertNoContentRejected(result, repository)
+    }
+
+    @Test
+    fun m3u_with_live_and_movies_off_is_rejected_because_m3u_has_no_series() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).addM3u(
+            M3uProviderSetupCommand(
+                url = "https://example.com/playlist.m3u", name = "P",
+                disabledContentSections = noLiveNoMovies
+            )
+        )
+
+        assertNoContentRejected(result, repository)
+    }
+
+    @Test
+    fun jellyfin_with_movies_and_series_off_is_rejected_because_jellyfin_has_no_live() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).loginJellyfin(
+            JellyfinProviderSetupCommand(
+                serverUrl = "https://jellyfin.example.com", username = "user", password = "secret", name = "J",
+                disabledContentSections = setOf(ProviderContentSection.MOVIES, ProviderContentSection.SERIES)
+            )
+        )
+
+        assertNoContentRejected(result, repository)
+    }
+
+    @Test
+    fun jellyfin_with_only_live_off_is_accepted_because_live_is_unsupported_anyway() = runTest {
+        val repository = FakeProviderRepository()
+
+        val result = useCaseFor(repository).loginJellyfin(
+            JellyfinProviderSetupCommand(
+                serverUrl = "https://jellyfin.example.com", username = "user", password = "secret", name = "J",
+                disabledContentSections = setOf(ProviderContentSection.LIVE)
+            )
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
     }
 
     @Test
@@ -860,6 +1070,8 @@ private data class StalkerCall(
 private class FakeProviderRepository : ProviderRepository {
     var lastXtreamCall: XtreamCall? = null
     var lastXtreamConfig: XtreamConfig? = null
+    var lastConfig: com.streamvault.domain.model.ProviderConfiguration? = null
+    var setupCalls = 0
     var lastM3uCall: M3uCall? = null
     var lastStalkerCall: StalkerCall? = null
     var xtreamResult: Result<Provider>? = null
@@ -896,7 +1108,10 @@ private class FakeProviderRepository : ProviderRepository {
         onProgress: ((ProviderSetupProgress) -> Unit)?,
         onCode: ((String) -> Unit)?
     ): Result<Provider> = when (request) {
-        is ProviderSetupRequest.Configured -> when (val config = request.configuration) {
+        is ProviderSetupRequest.Configured -> when (val config = request.configuration.also {
+            lastConfig = it
+            setupCalls++
+        }) {
             is XtreamConfig -> {
                 lastXtreamConfig = config
                 loginXtream(

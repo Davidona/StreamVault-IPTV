@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">כבר קיים ספק עם כתובת URL של שרת ושם משתמש אלה.</string>
     <string name="setup_input_duplicate_playlist">כבר קיים ספק רשימת השמעה עם כתובת URL זו.</string>
     <string name="setup_input_duplicate_portal">כבר קיים ספק Stalker עם כתובת URL של פורטל וזהות אלה.</string>
+    <string name="setup_input_no_content_section">יש להפעיל לפחות אחד מהבאים: טלוויזיה בשידור חי, סרטים או סדרות.</string>
     <string name="setup_input_ministra_unsupported">פורטל זה דורש את תהליך Ministra API-v3 המורשה. הפעלת API-v3 נפרדת מ-MAG הקלאסי ודורשת תצורת OAuth או רישיון שהונפקה על ידי הספק.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s הוא ניסיוני ואין לו אלגוריתם מזהה חומרה מאומת. הזן את שדות המספר הסידורי וזהות המכשיר שנלכדו, או השתמש באוטומטי.</string>
     <string name="setup_error_generic">משהו השתבש בהוספת ספק זה. בדוק את הפרטים ונסה שוב.</string>

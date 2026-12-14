@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">يوجد بالفعل مزوّد بعنوان URL الخادم واسم المستخدم هذين.</string>
     <string name="setup_input_duplicate_playlist">يوجد بالفعل مزوّد قائمة تشغيل بهذا العنوان URL.</string>
     <string name="setup_input_duplicate_portal">يوجد بالفعل مزوّد Stalker بعنوان URL البوابة والهوية هذين.</string>
+    <string name="setup_input_no_content_section">شغّل قسمًا واحدًا على الأقل من البث المباشر أو الأفلام أو المسلسلات.</string>
     <string name="setup_input_ministra_unsupported">تتطلب هذه البوابة مسار Ministra API-v3 المرخّص. تفعيل API-v3 منفصل عن MAG الكلاسيكي ويحتاج إلى إعداد OAuth أو ترخيص صادر عن المزوّد.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s تجريبي وليس له خوارزمية معرّف أجهزة موثّقة. أدخل حقول الرقم التسلسلي وهوية الجهاز الملتقطة، أو استخدم تلقائي.</string>
     <string name="setup_error_generic">حدث خطأ أثناء إضافة هذا المزوّد. تحقق من التفاصيل وحاول مرة أخرى.</string>

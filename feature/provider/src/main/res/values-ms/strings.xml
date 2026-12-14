@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Penyedia dengan URL pelayan dan nama pengguna ini sudah wujud.</string>
     <string name="setup_input_duplicate_playlist">Penyedia senarai main dengan URL ini sudah wujud.</string>
     <string name="setup_input_duplicate_portal">Penyedia Stalker dengan URL portal dan identiti ini sudah wujud.</string>
+    <string name="setup_input_no_content_section">Hidupkan sekurang-kurangnya satu daripada TV Langsung, Filem atau Siri.</string>
     <string name="setup_input_ministra_unsupported">Portal ini memerlukan aliran Ministra API-v3 berlesen. Pengaktifan API-v3 berasingan daripada MAG klasik dan memerlukan konfigurasi OAuth atau lesen yang dikeluarkan penyedia.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s adalah eksperimen dan tiada algoritma ID perkakasan yang disahkan. Masukkan medan nombor siri dan identiti peranti yang ditangkap, atau gunakan Automatik.</string>
     <string name="setup_error_generic">Sesuatu tidak kena semasa menambah penyedia ini. Semak butiran dan cuba lagi.</string>

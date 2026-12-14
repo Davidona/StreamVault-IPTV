@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Провайдер с таким URL сервера и именем пользователя уже существует.</string>
     <string name="setup_input_duplicate_playlist">Провайдер плейлиста с таким URL уже существует.</string>
     <string name="setup_input_duplicate_portal">Провайдер Stalker с таким URL портала и идентификатором уже существует.</string>
+    <string name="setup_input_no_content_section">Включите хотя бы один раздел: ТВ в прямом эфире, фильмы или сериалы.</string>
     <string name="setup_input_ministra_unsupported">Этот портал требует лицензируемый процесс Ministra API-v3. Активация API-v3 отделена от классического MAG и требует настройки OAuth или лицензии, выданной провайдером.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s является экспериментальным и не имеет проверенного алгоритма аппаратного ID. Введите полученные поля серийного номера и идентификатора устройства или используйте Автоматически.</string>
     <string name="setup_error_generic">При добавлении этого провайдера произошла ошибка. Проверьте данные и повторите попытку.</string>

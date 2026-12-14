@@ -7,6 +7,12 @@ package com.streamvault.domain.model
 sealed interface ProviderConfiguration {
     val type: ProviderType
     val schemaVersion: Int
+
+    /**
+     * Catalogue sections the user turned off. `null` or empty means everything is on; read it
+     * through [contentPolicy], which also drops `null` elements left by Gson for unknown names.
+     */
+    val disabledContentSections: Set<ProviderContentSection>?
 }
 
 data class XtreamConfig(
@@ -20,7 +26,8 @@ data class XtreamConfig(
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
     val liveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
     override val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
-    val preferredLiveStreamFormat: LiveStreamFormatMode? = null
+    val preferredLiveStreamFormat: LiveStreamFormatMode? = null,
+    override val disabledContentSections: Set<ProviderContentSection>? = null
 ) : ProviderConfiguration {
     override val type: ProviderType = ProviderType.XTREAM_CODES
 
@@ -36,7 +43,8 @@ data class M3uConfig(
     val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
     val vodClassificationEnabled: Boolean = false,
-    override val schemaVersion: Int = CURRENT_SCHEMA_VERSION
+    override val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    override val disabledContentSections: Set<ProviderContentSection>? = null
 ) : ProviderConfiguration {
     override val type: ProviderType = ProviderType.M3U
 
@@ -71,7 +79,8 @@ data class StalkerConfig(
     val catalogMode: StalkerCatalogMode = StalkerCatalogMode.ON_DEMAND,
     val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
-    override val schemaVersion: Int = CURRENT_SCHEMA_VERSION
+    override val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    override val disabledContentSections: Set<ProviderContentSection>? = null
 ) : ProviderConfiguration {
     override val type: ProviderType = ProviderType.STALKER_PORTAL
 
@@ -83,7 +92,8 @@ data class JellyfinConfig(
     val username: String,
     /** Password before setup and access token after successful setup. */
     val credential: String,
-    override val schemaVersion: Int = CURRENT_SCHEMA_VERSION
+    override val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    override val disabledContentSections: Set<ProviderContentSection>? = null
 ) : ProviderConfiguration {
     override val type: ProviderType = ProviderType.JELLYFIN
 

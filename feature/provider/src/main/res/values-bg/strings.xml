@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Доставчик с този URL адрес на сървъра и потребителско име вече съществува.</string>
     <string name="setup_input_duplicate_playlist">Доставчик на плейлиста с този URL адрес вече съществува.</string>
     <string name="setup_input_duplicate_portal">Доставчик Stalker с този URL адрес на портала и самоличност вече съществува.</string>
+    <string name="setup_input_no_content_section">Включете поне едно от следните: телевизия на живо, филми или сериали.</string>
     <string name="setup_input_ministra_unsupported">Този портал изисква лицензирания процес Ministra API-v3. Активирането на API-v3 е отделно от класическия MAG и изисква OAuth или лицензна конфигурация, издадена от доставчика.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s е експериментален и няма проверен алгоритъм за хардуерен ID. Въведете записаните полета за сериен номер и идентичност на устройството или използвайте Автоматично.</string>
     <string name="setup_error_generic">Нещо се обърка при добавянето на този доставчик. Проверете данните и опитайте отново.</string>

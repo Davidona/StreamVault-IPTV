@@ -303,6 +303,7 @@
     <string name="setup_input_duplicate_account">已存在使用此伺服器 URL 和使用者名稱的提供者。</string>
     <string name="setup_input_duplicate_playlist">已存在使用此 URL 的播放清單提供者。</string>
     <string name="setup_input_duplicate_portal">已存在使用此入口網站 URL 和身分的 Stalker 提供者。</string>
+    <string name="setup_input_no_content_section">請至少開啟直播電視、電影或影集其中一項。</string>
     <string name="setup_input_ministra_unsupported">此入口網站需要授權的 Ministra API-v3 流程。API-v3 啟用與傳統 MAG 分開，需要提供者核發的 OAuth 或授權設定。</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s 為實驗性功能，沒有經過驗證的硬體 ID 演算法。請輸入擷取到的序號和裝置身分欄位，或使用「自動」。</string>
     <string name="setup_error_generic">新增此提供者時發生錯誤。請檢查詳細資料後再試一次。</string>

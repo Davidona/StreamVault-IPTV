@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Palveluntarjoaja tällä palvelimen URL-osoitteella ja käyttäjänimellä on jo olemassa.</string>
     <string name="setup_input_duplicate_playlist">Soittolistan palveluntarjoaja tällä URL-osoitteella on jo olemassa.</string>
     <string name="setup_input_duplicate_portal">Stalker-palveluntarjoaja tällä portaalin URL-osoitteella ja identiteetillä on jo olemassa.</string>
+    <string name="setup_input_no_content_section">Ota käyttöön vähintään yksi: suorat lähetykset, elokuvat tai sarjat.</string>
     <string name="setup_input_ministra_unsupported">Tämä portaali vaatii lisensoidun Ministra API-v3 -kulun. API-v3-aktivointi on erillinen perinteisestä MAGista ja vaatii palveluntarjoajan antaman OAuth- tai lisenssimäärityksen.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s on kokeellinen, eikä sillä ole varmennettua laitteisto-ID-algoritmia. Anna tallennetut sarjanumero- ja laiteidentiteettikentät tai käytä Automaattista.</string>
     <string name="setup_error_generic">Palveluntarjoajan lisäämisessä tapahtui virhe. Tarkista tiedot ja yritä uudelleen.</string>

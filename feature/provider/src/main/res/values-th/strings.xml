@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">มีผู้ให้บริการที่ใช้ URL เซิร์ฟเวอร์และชื่อผู้ใช้นี้อยู่แล้ว</string>
     <string name="setup_input_duplicate_playlist">มีผู้ให้บริการเพลย์ลิสต์ที่ใช้ URL นี้อยู่แล้ว</string>
     <string name="setup_input_duplicate_portal">มีผู้ให้บริการ Stalker ที่ใช้ URL พอร์ทัลและข้อมูลระบุตัวตนนี้อยู่แล้ว</string>
+    <string name="setup_input_no_content_section">เปิดอย่างน้อยหนึ่งอย่างจากทีวีสด ภาพยนตร์ หรือซีรีส์</string>
     <string name="setup_input_ministra_unsupported">พอร์ทัลนี้ต้องใช้โฟลว์ Ministra API-v3 ที่มีลิขสิทธิ์ การเปิดใช้งาน API-v3 แยกจาก MAG แบบคลาสสิก และต้องมีการกำหนดค่า OAuth หรือใบอนุญาตที่ผู้ให้บริการออกให้</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s เป็นฟีเจอร์ทดลองและไม่มีอัลกอริทึม hardware ID ที่ผ่านการยืนยัน ให้ป้อนฟิลด์หมายเลขซีเรียลและข้อมูลอุปกรณ์ที่จับได้ หรือใช้อัตโนมัติ</string>
     <string name="setup_error_generic">เกิดข้อผิดพลาดขณะเพิ่มผู้ให้บริการนี้ ตรวจสอบรายละเอียดแล้วลองอีกครั้ง</string>

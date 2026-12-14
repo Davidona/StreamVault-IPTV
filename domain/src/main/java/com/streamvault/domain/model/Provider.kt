@@ -69,6 +69,8 @@ data class LegacyProvider(
     val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
     val preferredLiveStreamFormat: LiveStreamFormatMode? = null,
     val m3uVodClassificationEnabled: Boolean = false,
+    /** See [ProviderConfiguration.disabledContentSections]. */
+    val disabledContentSections: Set<ProviderContentSection>? = null,
     val catalogLayout: CatalogLayout = CatalogLayout.SPLIT,
     val catalogLayoutDetectionVersion: Int = 0,
     val status: ProviderStatus = ProviderStatus.UNKNOWN,

@@ -107,6 +107,29 @@ class ProviderSetupViewModelTest {
     }
 
     @Test
+    fun `editing a provider sends its disabled content sections back unchanged`() = runTest {
+        val disabled = setOf(com.streamvault.domain.model.ProviderContentSection.MOVIES)
+        whenever(providerRepository.getProvider(7L)).thenReturn(Provider(
+            id = 7L, name = "Premium", type = ProviderType.XTREAM_CODES, serverUrl = "https://xtream.invalid",
+            username = "alice", disabledContentSections = disabled))
+        whenever(validateAndAddProvider.loginXtream(any(), any())).thenReturn(
+            ValidateAndAddProviderResult.ValidationError(message = "stop here")
+        )
+        val viewModel = newViewModel()
+
+        viewModel.loadProvider(7L)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.disabledContentSections).isEqualTo(disabled)
+
+        viewModel.loginXtream("https://xtream.invalid", "alice", "", "Premium", "", "")
+        advanceUntilIdle()
+
+        val commands = argumentCaptor<com.streamvault.domain.usecase.XtreamProviderSetupCommand>()
+        verify(validateAndAddProvider).loginXtream(commands.capture(), any())
+        assertThat(commands.firstValue.disabledContentSections).isEqualTo(disabled)
+    }
+
+    @Test
     fun `adding m3u while combined source is active prepares attach prompt with names`() = runTest {
         val createdProvider = Provider(
             id = 7L,

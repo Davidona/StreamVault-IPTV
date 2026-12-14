@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Penyedia dengan URL server dan nama pengguna ini sudah ada.</string>
     <string name="setup_input_duplicate_playlist">Penyedia playlist dengan URL ini sudah ada.</string>
     <string name="setup_input_duplicate_portal">Penyedia Stalker dengan URL portal dan identitas ini sudah ada.</string>
+    <string name="setup_input_no_content_section">Aktifkan setidaknya salah satu dari TV Langsung, Film, atau Serial.</string>
     <string name="setup_input_ministra_unsupported">Portal ini memerlukan alur Ministra API-v3 berlisensi. Aktivasi API-v3 terpisah dari MAG klasik dan memerlukan konfigurasi OAuth atau lisensi yang diberikan penyedia.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s bersifat eksperimental dan tidak memiliki algoritma ID perangkat keras yang terverifikasi. Masukkan kolom nomor seri dan identitas perangkat yang telah diambil, atau gunakan Otomatis.</string>
     <string name="setup_error_generic">Terjadi kesalahan saat menambahkan penyedia ini. Periksa detailnya dan coba lagi.</string>

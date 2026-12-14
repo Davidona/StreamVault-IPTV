@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">En leverantör med den här server-URL:en och det här användarnamnet finns redan.</string>
     <string name="setup_input_duplicate_playlist">En spellistleverantör med den här URL:en finns redan.</string>
     <string name="setup_input_duplicate_portal">En Stalker-leverantör med den här portal-URL:en och identiteten finns redan.</string>
+    <string name="setup_input_no_content_section">Slå på minst en av Live-tv, Filmer eller Serier.</string>
     <string name="setup_input_ministra_unsupported">Den här portalen kräver det licensierade Ministra API-v3-flödet. API-v3-aktivering är skild från klassisk MAG och kräver OAuth- eller licenskonfiguration från leverantören.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s är experimentell och saknar en verifierad algoritm för hårdvaru-ID. Ange de insamlade fälten för serienummer och enhetsidentitet, eller använd Automatisk.</string>
     <string name="setup_error_generic">Något gick fel när leverantören skulle läggas till. Kontrollera uppgifterna och försök igen.</string>

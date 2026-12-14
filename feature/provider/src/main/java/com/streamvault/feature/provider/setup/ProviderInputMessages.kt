@@ -92,6 +92,7 @@ internal object ProviderInputMessages {
             ProviderInputIssue.DUPLICATE_M3U_PROVIDER -> context.getString(R.string.setup_input_duplicate_playlist)
             ProviderInputIssue.DUPLICATE_STALKER_PROVIDER -> context.getString(R.string.setup_input_duplicate_portal)
             ProviderInputIssue.MINISTRA_API_V3_UNSUPPORTED -> context.getString(R.string.setup_input_ministra_unsupported)
+            ProviderInputIssue.NO_CONTENT_SECTION_ENABLED -> context.getString(R.string.setup_input_no_content_section)
             ProviderInputIssue.STALKER_PROFILE_NEEDS_IDENTITY ->
                 context.getString(R.string.setup_input_stalker_profile_needs_identity, arg(0))
         }

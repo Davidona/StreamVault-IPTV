@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Đã có nhà cung cấp với URL máy chủ và tên người dùng này.</string>
     <string name="setup_input_duplicate_playlist">Đã có nhà cung cấp danh sách phát với URL này.</string>
     <string name="setup_input_duplicate_portal">Đã có nhà cung cấp Stalker với URL cổng và danh tính này.</string>
+    <string name="setup_input_no_content_section">Hãy bật ít nhất một mục: Truyền hình trực tiếp, Phim hoặc Phim bộ.</string>
     <string name="setup_input_ministra_unsupported">Cổng này yêu cầu luồng Ministra API-v3 có bản quyền. Kích hoạt API-v3 tách biệt với MAG cổ điển và cần cấu hình OAuth hoặc giấy phép do nhà cung cấp cấp.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s là thử nghiệm và chưa có thuật toán ID phần cứng được xác minh. Hãy nhập các trường số sê-ri và danh tính thiết bị đã thu thập, hoặc dùng Tự động.</string>
     <string name="setup_error_generic">Đã xảy ra lỗi khi thêm nhà cung cấp này. Hãy kiểm tra thông tin và thử lại.</string>

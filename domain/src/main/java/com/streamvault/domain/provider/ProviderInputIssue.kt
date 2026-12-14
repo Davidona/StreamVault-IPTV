@@ -85,6 +85,7 @@ enum class ProviderInputIssue(val englishMessage: String) {
     MINISTRA_API_V3_UNSUPPORTED(
         "This portal requires the licensed Ministra API-v3 flow. API-v3 activation is isolated from classic MAG and needs provider-issued OAuth/license configuration."
     ),
+    NO_CONTENT_SECTION_ENABLED("Turn on at least one of Live TV, Movies or Series."),
     STALKER_PROFILE_NEEDS_IDENTITY(
         "%s is experimental and has no verified hardware UID algorithm. Enter captured serial/device identity fields or use Automatic."
     ),

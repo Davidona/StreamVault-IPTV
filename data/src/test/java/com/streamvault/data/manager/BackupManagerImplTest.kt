@@ -95,6 +95,9 @@ import com.streamvault.domain.model.RecordingStorageState
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StalkerTransportMode
 import com.streamvault.domain.model.StalkerConfig
+import com.streamvault.domain.model.XtreamConfig
+import com.streamvault.domain.model.ProviderContentPolicy
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.repository.ProviderSnapshotRepository
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.repository.CategoryRepository
@@ -1304,6 +1307,146 @@ class BackupManagerImplTest {
             storedConfig.firstValue.encryptedConfigJson
         ) as StalkerConfig
         assertThat(restoredConfig.transportGrant).isNull()
+    }
+
+    @Test
+    fun `import restores disabled content sections from a legacy provider list`() = runBlocking {
+        val gson = Gson()
+        val backup = BackupData(
+            providers = listOf(
+                Provider(
+                    id = 9L,
+                    name = "Xtream",
+                    type = ProviderType.XTREAM_CODES,
+                    serverUrl = "https://example.com",
+                    username = "user",
+                    password = "pass",
+                    disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.SERIES),
+                    isActive = true,
+                    status = ProviderStatus.ACTIVE
+                )
+            )
+        )
+
+        val restored = importProviderBackupAndReadConfig(gson.toJson(backup)) as XtreamConfig
+
+        assertThat(restored.disabledContentSections)
+            .containsExactly(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+        Unit
+    }
+
+    @Test
+    fun `import restores disabled content sections from typed provider snapshots and drops unknown names`() = runBlocking {
+        val payload = """
+            {
+              "version":18,
+              "providerSnapshots":[
+                {
+                  "provider":{"id":1,"name":"News IPTV","type":"XTREAM_CODES","isActive":true,"status":"UNKNOWN","lastSyncedAt":0,"createdAt":1700000000000},
+                  "xtreamConfig":{"serverUrl":"https://example.com","username":"user","password":"pass","httpUserAgent":"","httpHeaders":"","epgSyncMode":"BACKGROUND","guideSourcePolicy":"AUTO","channelLogoSourcePolicy":"SUPPLIER_PREFERRED","liveSyncMode":"AUTO","schemaVersion":1,"preferredLiveStreamFormat":null,"disabledContentSections":["MOVIES","PODCASTS"]}
+                }
+              ],
+              "providerCredentials":[
+                {"a":"https://example.com","b":"user","c":"pass","d":"XTREAM_CODES"}
+              ]
+            }
+        """.trimIndent()
+
+        val restored = Gson().fromJson(payload, BackupData::class.java).providerSnapshots!!.single().configuration()
+
+        assertThat(ProviderContentPolicy.normalize(restored.disabledContentSections))
+            .containsExactly(ProviderContentSection.MOVIES)
+        Unit
+    }
+
+    @Test
+    fun `import of a backup without disabled content sections leaves everything on`() = runBlocking {
+        val backup = BackupData(
+            providers = listOf(
+                Provider(
+                    id = 9L,
+                    name = "Xtream",
+                    type = ProviderType.XTREAM_CODES,
+                    serverUrl = "https://example.com",
+                    username = "user",
+                    password = "pass",
+                    isActive = true,
+                    status = ProviderStatus.ACTIVE
+                )
+            )
+        )
+
+        val restored = importProviderBackupAndReadConfig(Gson().toJson(backup)) as XtreamConfig
+
+        assertThat(restored.disabledContentSections).isNull()
+    }
+
+    private suspend fun importProviderBackupAndReadConfig(payload: String): com.streamvault.domain.model.ProviderConfiguration {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        val credentialCrypto: CredentialCrypto = mock()
+        val gson = Gson()
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(contentResolver.openInputStream(Uri.parse("content://sections-backup"))).thenReturn(
+            ByteArrayInputStream(payload.toByteArray())
+        )
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { invocation ->
+            invocation.arguments.first() as String
+        }
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { invocation ->
+            invocation.arguments.first() as String
+        }
+        val providerSnapshotDao: ProviderSnapshotDao = mock()
+        val configurationCodec = ProviderConfigurationCodec(gson, credentialCrypto)
+        whenever(providerSnapshotDao.getConfig(any())).thenReturn(null)
+        whenever(providerSnapshotDao.commitConfiguration(any())).thenReturn(true)
+        val manager = BackupManagerImpl(
+            context = context,
+            preferencesRepository = mock(),
+            credentialCrypto = credentialCrypto,
+            providerDao = providerDao,
+            favoriteDao = mock(),
+            virtualGroupDao = mock(),
+            playbackHistoryDao = mock(),
+            movieDao = mock(),
+            episodeDao = mock(),
+            channelDao = mock(),
+            seriesDao = mock(),
+            categoryRepository = mock(),
+            recordingScheduleDao = mock(),
+            recordingManager = mock(),
+            transactionRunner = object : DatabaseTransactionRunner {
+                override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
+            },
+            gson = gson,
+            providerSnapshotRepository = mock<ProviderSnapshotRepository>(),
+            providerSnapshotDao = providerSnapshotDao,
+            providerConfigurationCodec = configurationCodec
+        )
+
+        val result = manager.importConfig(
+            uriString = "content://sections-backup",
+            plan = BackupImportPlan(
+                importPreferences = false,
+                importProviders = true,
+                importSavedLibrary = false,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.failedSections).isEmpty()
+        val storedConfig = org.mockito.kotlin.argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(storedConfig.capture())
+        return configurationCodec.decode(
+            storedConfig.firstValue.type,
+            storedConfig.firstValue.encryptedConfigJson
+        )
     }
 
     @Test

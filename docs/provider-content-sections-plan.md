@@ -349,6 +349,14 @@ gate check inside the catalog write transaction (`SyncCatalogStore`).
   a helper message appears (D8).
 
 **State:**
+- Since Phase 2, `ProviderSetupState.disabledContentSections` is loaded on edit and sent back
+  unchanged in every setup command, so editing never resets it. The switches write that field.
+- `JellyfinQuickConnectProviderSetupCommand` and `ProviderSetupRequest.JellyfinQuickConnect`
+  have no sections field yet: a new quick-connect provider starts with everything on, and an
+  edit keeps the stored value. Add the field there when the Jellyfin form gets its switches.
+- An M3U command that turns into Xtream or Stalker carries its sections over unchanged. M3U
+  shows no Series switch, so Series can only be off there if it was off before; check this
+  when the form is built.
 - Add `disabledContentSections` to the screen's `rememberSaveable` form state
   (`ProviderSetupScreen.kt:154-189`), to the seeding effect for edits (`:315-368`), to
   `providerFormSnapshot()` (`:305-312`), and to both unsaved-change checks (`:444-471`).

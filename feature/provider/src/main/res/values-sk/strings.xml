@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Poskytovateľ s touto adresou URL servera a používateľským menom už existuje.</string>
     <string name="setup_input_duplicate_playlist">Poskytovateľ playlistu s touto adresou URL už existuje.</string>
     <string name="setup_input_duplicate_portal">Poskytovateľ Stalker s touto adresou URL portálu a identitou už existuje.</string>
+    <string name="setup_input_no_content_section">Zapnite aspoň jednu z možností: živé vysielanie, filmy alebo seriály.</string>
     <string name="setup_input_ministra_unsupported">Tento portál vyžaduje licencovaný postup Ministra API-v3. Aktivácia API-v3 je oddelená od klasického MAG a vyžaduje konfiguráciu OAuth alebo licencie od poskytovateľa.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s je experimentálny a nemá overený algoritmus hardvérového ID. Zadajte zachytené polia sériového čísla a identity zariadenia alebo použite Automaticky.</string>
     <string name="setup_error_generic">Pri pridávaní tohto poskytovateľa sa niečo pokazilo. Skontrolujte údaje a skúste to znova.</string>

@@ -375,6 +375,7 @@ class ProviderSetupViewModel @Inject constructor(
                         channelLogoSourcePolicy = provider.channelLogoSourcePolicy,
                         hasCustomizedEpgSyncMode = true,
                         m3uVodClassificationEnabled = provider.m3uVodClassificationEnabled,
+                        disabledContentSections = provider.disabledContentSections,
                         selectedTab = when (provider.type) {
                             ProviderType.XTREAM_CODES -> 0
                             ProviderType.STALKER_PORTAL -> 1
@@ -482,6 +483,7 @@ class ProviderSetupViewModel @Inject constructor(
                 catalogMode = current.stalkerCatalogMode,
                 guideSourcePolicy = current.guideSourcePolicy,
                 channelLogoSourcePolicy = current.channelLogoSourcePolicy,
+                disabledContentSections = current.disabledContentSections,
                 existingProviderId = current.existingProviderId.takeIf { current.isEditing }
             )
         )
@@ -693,6 +695,7 @@ class ProviderSetupViewModel @Inject constructor(
                     xtreamLiveSyncMode = _uiState.value.xtreamLiveSyncMode,
                     guideSourcePolicy = _uiState.value.guideSourcePolicy,
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
+                    disabledContentSections = _uiState.value.disabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -796,6 +799,7 @@ class ProviderSetupViewModel @Inject constructor(
                     m3uVodClassificationEnabled = _uiState.value.m3uVodClassificationEnabled,
                     guideSourcePolicy = _uiState.value.guideSourcePolicy,
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
+                    disabledContentSections = _uiState.value.disabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -921,6 +925,7 @@ class ProviderSetupViewModel @Inject constructor(
                     username = username,
                     password = password,
                     name = name,
+                    disabledContentSections = _uiState.value.disabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -1393,5 +1398,7 @@ data class ProviderSetupState(
     val guideSourcePolicy: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ProviderSetupDefaults.channelLogoSourcePolicy,
     val hasCustomizedEpgSyncMode: Boolean = false,
-    val m3uVodClassificationEnabled: Boolean = ProviderSetupDefaults.m3uVodClassificationEnabled
+    val m3uVodClassificationEnabled: Boolean = ProviderSetupDefaults.m3uVodClassificationEnabled,
+    /** Loaded on edit and sent back unchanged until the Content switches exist (plan Phase 6). */
+    val disabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null
 )

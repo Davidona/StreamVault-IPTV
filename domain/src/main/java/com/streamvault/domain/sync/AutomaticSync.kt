@@ -45,6 +45,14 @@ data class AutomaticSyncConfiguration(
 
 enum class RefreshSection { LIVE, MOVIES, SERIES, EPG }
 
+/** Whether the provider's content settings allow this refresh section at all. */
+fun com.streamvault.domain.model.ProviderContentPolicy.allows(section: RefreshSection): Boolean = when (section) {
+    RefreshSection.LIVE -> liveEnabled
+    RefreshSection.MOVIES -> moviesEnabled
+    RefreshSection.SERIES -> seriesEnabled
+    RefreshSection.EPG -> guideEnabled
+}
+
 data class ProviderRefreshPlan(val sections: List<RefreshSection>, val nextDueAt: Long?)
 
 /** Used by both explicit refreshes and automatic checks; it never uses attempt timestamps. */

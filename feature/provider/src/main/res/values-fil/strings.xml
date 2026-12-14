@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">May provider na may ganitong server URL at username.</string>
     <string name="setup_input_duplicate_playlist">May playlist provider na may ganitong URL.</string>
     <string name="setup_input_duplicate_portal">May Stalker provider na may ganitong portal URL at identity.</string>
+    <string name="setup_input_no_content_section">I-on ang kahit isa sa Live TV, Mga Pelikula o Mga Serye.</string>
     <string name="setup_input_ministra_unsupported">Kailangan ng portal na ito ang lisensyadong Ministra API-v3 flow. Hiwalay ang API-v3 activation sa klasikong MAG at nangangailangan ng OAuth o license configuration na ibinigay ng provider.</string>
     <string name="setup_input_stalker_profile_needs_identity">Eksperimental ang %1$s at walang na-verify na hardware ID algorithm. Ilagay ang nakuhang serial at device identity field, o gamitin ang Awtomatiko.</string>
     <string name="setup_error_generic">May nagkamali habang idinadagdag ang provider na ito. Suriin ang mga detalye at subukang muli.</string>

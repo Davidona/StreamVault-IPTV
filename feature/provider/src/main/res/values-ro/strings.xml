@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Există deja un furnizor cu acest URL de server și nume de utilizator.</string>
     <string name="setup_input_duplicate_playlist">Există deja un furnizor de playlist cu acest URL.</string>
     <string name="setup_input_duplicate_portal">Există deja un furnizor Stalker cu acest URL de portal și această identitate.</string>
+    <string name="setup_input_no_content_section">Activați cel puțin una dintre opțiuni: TV în direct, filme sau seriale.</string>
     <string name="setup_input_ministra_unsupported">Acest portal necesită fluxul licențiat Ministra API-v3. Activarea API-v3 este separată de MAG clasic și necesită configurare OAuth sau de licență emisă de furnizor.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s este experimental și nu are un algoritm verificat pentru ID-ul hardware. Introduceți câmpurile capturate pentru numărul de serie și identitatea dispozitivului sau folosiți Automat.</string>
     <string name="setup_error_generic">A apărut o problemă la adăugarea acestui furnizor. Verificați detaliile și încercați din nou.</string>

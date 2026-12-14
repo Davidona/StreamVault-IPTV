@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">इस सर्वर URL और उपयोगकर्ता नाम वाला प्रदाता पहले से मौजूद है।</string>
     <string name="setup_input_duplicate_playlist">इस URL वाला प्लेलिस्ट प्रदाता पहले से मौजूद है।</string>
     <string name="setup_input_duplicate_portal">इस पोर्टल URL और पहचान वाला Stalker प्रदाता पहले से मौजूद है।</string>
+    <string name="setup_input_no_content_section">लाइव टीवी, फ़िल्में या सीरीज़ में से कम से कम एक चालू करें।</string>
     <string name="setup_input_ministra_unsupported">इस पोर्टल के लिए लाइसेंस प्राप्त Ministra API-v3 फ़्लो आवश्यक है। API-v3 सक्रियण क्लासिक MAG से अलग है और इसके लिए प्रदाता द्वारा जारी OAuth या लाइसेंस कॉन्फ़िगरेशन चाहिए।</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s प्रायोगिक है और इसमें सत्यापित हार्डवेयर ID एल्गोरिदम नहीं है। कैप्चर किए गए सीरियल और डिवाइस पहचान फ़ील्ड दर्ज करें, या स्वचालित का उपयोग करें।</string>
     <string name="setup_error_generic">इस प्रदाता को जोड़ते समय कुछ गड़बड़ हो गई। विवरण जाँचें और फिर प्रयास करें।</string>

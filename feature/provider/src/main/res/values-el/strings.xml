@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Υπάρχει ήδη πάροχος με αυτό το URL διακομιστή και όνομα χρήστη.</string>
     <string name="setup_input_duplicate_playlist">Υπάρχει ήδη πάροχος λίστας αναπαραγωγής με αυτό το URL.</string>
     <string name="setup_input_duplicate_portal">Υπάρχει ήδη πάροχος Stalker με αυτό το URL πύλης και ταυτότητα.</string>
+    <string name="setup_input_no_content_section">Ενεργοποιήστε τουλάχιστον ένα από τα Ζωντανή TV, Ταινίες ή Σειρές.</string>
     <string name="setup_input_ministra_unsupported">Αυτή η πύλη απαιτεί την αδειοδοτημένη ροή Ministra API-v3. Η ενεργοποίηση API-v3 είναι ξεχωριστή από το κλασικό MAG και απαιτεί διαμόρφωση OAuth ή άδειας που εκδίδεται από τον πάροχο.</string>
     <string name="setup_input_stalker_profile_needs_identity">Το %1$s είναι πειραματικό και δεν έχει επαληθευμένο αλγόριθμο αναγνωριστικού υλικού. Εισαγάγετε τα καταγεγραμμένα πεδία σειριακού αριθμού και ταυτότητας συσκευής ή χρησιμοποιήστε Αυτόματο.</string>
     <string name="setup_error_generic">Κάτι πήγε στραβά κατά την προσθήκη αυτού του παρόχου. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.</string>

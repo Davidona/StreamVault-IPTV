@@ -31,7 +31,8 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         guideSourcePolicy = guideSourcePolicy,
         channelLogoSourcePolicy = channelLogoSourcePolicy,
         liveSyncMode = xtreamLiveSyncMode,
-        preferredLiveStreamFormat = preferredLiveStreamFormat
+        preferredLiveStreamFormat = preferredLiveStreamFormat,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
     ProviderType.M3U -> M3uConfig(
         playlistUrl = m3uUrl.ifBlank { serverUrl },
@@ -41,7 +42,8 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         epgSyncMode = epgSyncMode,
         guideSourcePolicy = guideSourcePolicy,
         channelLogoSourcePolicy = channelLogoSourcePolicy,
-        vodClassificationEnabled = m3uVodClassificationEnabled
+        vodClassificationEnabled = m3uVodClassificationEnabled,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
     ProviderType.STALKER_PORTAL -> StalkerConfig(
         portalUrl = serverUrl,
@@ -67,12 +69,14 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         epgSyncMode = epgSyncMode,
         catalogMode = stalkerCatalogMode,
         guideSourcePolicy = guideSourcePolicy,
-        channelLogoSourcePolicy = channelLogoSourcePolicy
+        channelLogoSourcePolicy = channelLogoSourcePolicy,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
     ProviderType.JELLYFIN -> JellyfinConfig(
         serverUrl = serverUrl,
         username = username,
-        credential = password
+        credential = password,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
 }
 

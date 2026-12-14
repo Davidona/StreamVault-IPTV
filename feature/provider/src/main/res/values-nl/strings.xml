@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Er bestaat al een provider met deze server-URL en gebruikersnaam.</string>
     <string name="setup_input_duplicate_playlist">Er bestaat al een afspeellijstprovider met deze URL.</string>
     <string name="setup_input_duplicate_portal">Er bestaat al een Stalker-provider met deze portal-URL en identiteit.</string>
+    <string name="setup_input_no_content_section">Schakel minstens één van Live tv, Films of Series in.</string>
     <string name="setup_input_ministra_unsupported">Deze portal vereist de gelicentieerde Ministra API-v3-flow. API-v3-activering staat los van klassiek MAG en vereist door de provider uitgegeven OAuth- of licentieconfiguratie.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s is experimenteel en heeft geen geverifieerd algoritme voor hardware-ID. Voer de vastgelegde velden voor serienummer en apparaatidentiteit in, of gebruik Automatisch.</string>
     <string name="setup_error_generic">Er is iets misgegaan bij het toevoegen van deze provider. Controleer de gegevens en probeer het opnieuw.</string>

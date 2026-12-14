@@ -73,6 +73,9 @@ import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.XtreamConfig
+import com.streamvault.domain.model.StalkerConfig
+import com.streamvault.domain.model.StalkerDeviceIdentity
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.repository.LiveChannelOrderRepository
@@ -462,6 +465,63 @@ class ProviderRepositoryImplTest {
             any()
         )
         verify(syncManager).scheduleProviderSyncResume(41L, 1L)
+    }
+
+    @Test
+    fun `setupProvider saves disabled content sections for Stalker`() = runTest {
+        StalkerProvider.clearSharedAuthCacheForTests()
+        whenever(providerDao.insert(any())).thenReturn(41L)
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { invocation ->
+            invocation.arguments.first() as String
+        }
+        doAnswer { invocation ->
+            val profile = invocation.getArgument<StalkerDeviceProfile>(0)
+            if (profile.requireCatalogValidation) {
+                Result.error(
+                    "Authentication succeeded, but Live TV readiness could not be verified.",
+                    StalkerApiError.ReadinessInconclusive(
+                        evidenceCode = "LIVE_BUDGET_EXHAUSTED",
+                        cause = java.io.IOException("temporary Live timeout")
+                    )
+                )
+            } else {
+                Result.success(
+                    StalkerSession(
+                        loadUrl = "https://portal.example.com/server/load.php",
+                        portalReferer = "https://portal.example.com/c/",
+                        token = "token"
+                    ) to StalkerProviderProfile(accountName = "MAG", statusLabel = "1", authAccess = true)
+                )
+            }
+        }.whenever(stalkerApiService).authenticate(any())
+
+        val result = repository.setupProvider(
+            ProviderSetupRequest.Configured(
+                name = "MAG",
+                configuration = StalkerConfig(
+                    portalUrl = "https://portal.example.com/c/",
+                    device = StalkerDeviceIdentity(macAddress = "00:1A:79:12:34:56"),
+                    authMode = StalkerAuthMode.MAC_ONLY,
+                    transportGrant = StalkerTransportGrant(
+                        mode = StalkerTransportMode.VERIFIED_HTTPS,
+                        origin = StalkerTransportOrigin("https", "portal.example.com", 443),
+                        consentedAt = 0L
+                    ),
+                    disabledContentSections = setOf(ProviderContentSection.MOVIES)
+                ),
+                saveWithoutVerification = true
+            )
+        )
+
+        val saved = ((result as Result.Error).exception as ProviderSavedWithSyncErrorException).provider
+        assertThat(saved.disabledContentSections).containsExactly(ProviderContentSection.MOVIES)
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao, org.mockito.kotlin.atLeastOnce()).commitConfiguration(committed.capture())
+        val storedSections = JsonParser.parseString(committed.lastValue.encryptedConfigJson)
+            .asJsonObject
+            .getAsJsonArray("disabledContentSections")
+            .map { it.asString }
+        assertThat(storedSections).containsExactly("MOVIES")
     }
 
     @Test
@@ -1415,6 +1475,81 @@ class ProviderRepositoryImplTest {
         verify(providerSnapshotDao).upsertRuntime(runtime.capture())
         assertThat(runtime.firstValue.providerId).isEqualTo(9L)
         assertThat(runtime.firstValue.serverTimezone).isEqualTo("America/New_York")
+    }
+
+    @Test
+    fun `setupProvider saves disabled content sections for Xtream`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+            .thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(SyncMetadata(providerId = 9L, movieCount = 3))
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(
+                userInfo = XtreamUserInfo(username = "user", password = "pass", auth = 1, status = "Active"),
+                serverInfo = XtreamServerInfo(url = "example.com", port = "80", serverProtocol = "http")
+            )
+        )
+
+        val result = repository.setupProvider(
+            ProviderSetupRequest.Configured(
+                name = "Xtream",
+                configuration = XtreamConfig(
+                    serverUrl = "https://example.com",
+                    username = "user",
+                    password = "pass",
+                    disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+                )
+            )
+        )
+
+        assertThat(result.isSuccess).isTrue()
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        val storedSections = JsonParser.parseString(committed.firstValue.encryptedConfigJson)
+            .asJsonObject
+            .getAsJsonArray("disabledContentSections")
+            .map { it.asString }
+        assertThat(storedSections).containsExactly("LIVE", "SERIES")
+        assertThat((result as Result.Success).data.disabledContentSections)
+            .containsExactly(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+    }
+
+    @Test
+    fun `setupProvider stores no sections for Xtream when everything is on`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
+        whenever(providerDao.insert(any())).thenReturn(9L)
+        whenever(syncManager.sync(eq(9L), eq(false), anyOrNull(), anyOrNull(), eq(true), eq(true)))
+            .thenReturn(Result.success(Unit))
+        whenever(syncManager.currentSyncState(9L)).thenReturn(SyncState.Success(123L))
+        whenever(channelDao.getCount(9L)).thenReturn(flowOf(0))
+        whenever(syncMetadataRepository.getMetadata(9L)).thenReturn(SyncMetadata(providerId = 9L, movieCount = 3))
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(
+                userInfo = XtreamUserInfo(username = "user", password = "pass", auth = 1, status = "Active"),
+                serverInfo = XtreamServerInfo(url = "example.com", port = "80", serverProtocol = "http")
+            )
+        )
+
+        val result = repository.setupProvider(
+            ProviderSetupRequest.Configured(
+                name = "Xtream",
+                configuration = XtreamConfig(
+                    serverUrl = "https://example.com",
+                    username = "user",
+                    password = "pass",
+                    disabledContentSections = emptySet()
+                )
+            )
+        )
+
+        assertThat(result.isSuccess).isTrue()
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        val stored = JsonParser.parseString(committed.firstValue.encryptedConfigJson).asJsonObject
+        assertThat(stored.has("disabledContentSections") && !stored.get("disabledContentSections").isJsonNull).isFalse()
     }
 
     @Test

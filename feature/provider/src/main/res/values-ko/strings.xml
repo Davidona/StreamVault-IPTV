@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">이 서버 URL과 사용자 이름의 공급자가 이미 있습니다.</string>
     <string name="setup_input_duplicate_playlist">이 URL의 재생목록 공급자가 이미 있습니다.</string>
     <string name="setup_input_duplicate_portal">이 포털 URL과 ID의 Stalker 공급자가 이미 있습니다.</string>
+    <string name="setup_input_no_content_section">라이브 TV, 영화, 시리즈 중 하나 이상을 켜세요.</string>
     <string name="setup_input_ministra_unsupported">이 포털은 라이선스가 필요한 Ministra API-v3 방식을 요구합니다. API-v3 활성화는 기본 MAG와 별개이며 공급자가 발급한 OAuth 또는 라이선스 구성이 필요합니다.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s은(는) 실험적 기능이며 검증된 하드웨어 ID 알고리즘이 없습니다. 캡처한 일련번호와 기기 ID 필드를 입력하거나 자동을 사용하세요.</string>
     <string name="setup_error_generic">이 공급자를 추가하는 중 문제가 발생했습니다. 세부 정보를 확인하고 다시 시도하세요.</string>

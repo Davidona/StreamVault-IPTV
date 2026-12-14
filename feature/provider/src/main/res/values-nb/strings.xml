@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">En leverandør med denne server-URL-en og dette brukernavnet finnes allerede.</string>
     <string name="setup_input_duplicate_playlist">En spilleliste-leverandør med denne URL-en finnes allerede.</string>
     <string name="setup_input_duplicate_portal">En Stalker-leverandør med denne portal-URL-en og identiteten finnes allerede.</string>
+    <string name="setup_input_no_content_section">Slå på minst én av Direkte-TV, Filmer eller Serier.</string>
     <string name="setup_input_ministra_unsupported">Denne portalen krever den lisensierte Ministra API-v3-flyten. API-v3-aktivering er atskilt fra klassisk MAG og krever OAuth- eller lisenskonfigurasjon utstedt av leverandøren.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s er eksperimentell og har ingen verifisert algoritme for maskinvare-ID. Skriv inn de innhentede feltene for serienummer og enhetsidentitet, eller bruk Automatisk.</string>
     <string name="setup_error_generic">Noe gikk galt under tillegging av denne leverandøren. Sjekk detaljene og prøv igjen.</string>

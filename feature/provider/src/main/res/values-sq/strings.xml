@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Një ofrues me këtë URL serveri dhe emër përdoruesi ekziston tashmë.</string>
     <string name="setup_input_duplicate_playlist">Një ofrues liste me këtë URL ekziston tashmë.</string>
     <string name="setup_input_duplicate_portal">Një ofrues Stalker me këtë URL portali dhe identitet ekziston tashmë.</string>
+    <string name="setup_input_no_content_section">Aktivizo të paktën një nga: TV drejtpërdrejt, filma ose seriale.</string>
     <string name="setup_input_ministra_unsupported">Ky portal kërkon rrjedhën e licencuar Ministra API-v3. Aktivizimi i API-v3 është i ndarë nga MAG klasik dhe kërkon konfigurim OAuth ose licence të lëshuar nga ofruesi.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s është eksperimental dhe nuk ka algoritëm të verifikuar për ID-në e harduerit. Shkruani fushat e kapura të numrit serial dhe identitetit të pajisjes, ose përdorni Automatik.</string>
     <string name="setup_error_generic">Diçka shkoi keq gjatë shtimit të këtij ofruesi. Kontrolloni detajet dhe provoni përsëri.</string>

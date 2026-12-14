@@ -21,6 +21,7 @@ import com.streamvault.domain.manager.BackupExportPlan
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.RecordingStorageState
 import com.streamvault.domain.model.Result
@@ -49,6 +50,7 @@ class BackupExportSelectionTest {
     private lateinit var manager: BackupManagerImpl
     private lateinit var recordings: RecordingManager
     private lateinit var output: File
+    private lateinit var providerSnapshots: ProviderSnapshotRepository
 
     private fun plan(mask: Int) = BackupExportPlan(mask and 1 != 0, mask and 2 != 0, mask and 4 != 0,
         mask and 8 != 0, mask and 16 != 0, mask and 32 != 0, mask and 64 != 0)
@@ -65,6 +67,7 @@ class BackupExportSelectionTest {
         val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES,
             serverUrl = "https://example.com", username = "user", password = "provider-secret")
         val snapshots: ProviderSnapshotRepository = mock()
+        providerSnapshots = snapshots
         whenever(snapshots.getSnapshot(18)).thenReturn(provider.toProviderSnapshot())
         database.providerDao().insert(ProviderEntity(id = 18, name = provider.name, type = provider.type))
         database.channelDao().insert(ChannelEntity(id = 900, streamId = 42, providerId = 18, name = "News",
@@ -142,6 +145,27 @@ class BackupExportSelectionTest {
             assertThat(success.defaultPlan.importSavedLibrary).isEqualTo(selection.exportSavedLibrary)
             assertThat(success.defaultPlan.importStremioAddons).isEqualTo(selection.exportStremioAddons)
         }
+    }
+
+    @Test
+    fun `provider export carries disabled content sections and omits them when everything is on`() = runBlocking {
+        val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com", username = "user", password = "provider-secret",
+            disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.SERIES))
+        whenever(providerSnapshots.getSnapshot(18)).thenReturn(provider.toProviderSnapshot())
+
+        assertThat(manager.exportConfig(output.toURI().toString(), plan(2))).isInstanceOf(Result.Success::class.java)
+        val exported = JsonParser.parseString(output.readText()).asJsonObject["providerSnapshots"].asJsonArray
+            .single().asJsonObject["xtreamConfig"].asJsonObject["disabledContentSections"].asJsonArray
+            .map { it.asString }
+        assertThat(exported).containsExactly("LIVE", "SERIES")
+
+        whenever(providerSnapshots.getSnapshot(18))
+            .thenReturn(provider.copy(disabledContentSections = emptySet()).toProviderSnapshot())
+        assertThat(manager.exportConfig(output.toURI().toString(), plan(2))).isInstanceOf(Result.Success::class.java)
+        val everythingOn = JsonParser.parseString(output.readText()).asJsonObject["providerSnapshots"].asJsonArray
+            .single().asJsonObject["xtreamConfig"].asJsonObject
+        assertThat(everythingOn.has("disabledContentSections")).isFalse()
     }
 
     @Test

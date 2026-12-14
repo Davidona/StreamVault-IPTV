@@ -304,6 +304,7 @@
     <string name="setup_input_duplicate_account">Ya existe un proveedor con esta URL de servidor y nombre de usuario.</string>
     <string name="setup_input_duplicate_playlist">Ya existe un proveedor de lista con esta URL.</string>
     <string name="setup_input_duplicate_portal">Ya existe un proveedor Stalker con esta URL de portal e identidad.</string>
+    <string name="setup_input_no_content_section">Activa al menos una de estas opciones: TV en directo, películas o series.</string>
     <string name="setup_input_ministra_unsupported">Este portal requiere el flujo con licencia Ministra API-v3. La activación de API-v3 es independiente del MAG clásico y necesita una configuración OAuth o de licencia emitida por el proveedor.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s es experimental y no tiene un algoritmo de ID de hardware verificado. Introduce los campos de número de serie e identidad del dispositivo capturados, o usa Automático.</string>
     <string name="setup_error_generic">Algo salió mal al añadir este proveedor. Revisa los datos e inténtalo de nuevo.</string>
