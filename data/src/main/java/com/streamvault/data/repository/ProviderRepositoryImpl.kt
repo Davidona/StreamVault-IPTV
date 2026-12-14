@@ -2519,7 +2519,7 @@ class ProviderRepositoryImpl @Inject constructor(
 
     private suspend fun maybeScheduleBackgroundEpgSync(providerId: Long) {
         val provider = loadLegacyProvider(providerId) ?: return
-        if (provider.epgSyncMode != ProviderEpgSyncMode.BACKGROUND) {
+        if (provider.epgSyncMode != ProviderEpgSyncMode.BACKGROUND || !provider.contentPolicy().guideEnabled) {
             return
         }
         // The previous implementation launched a coroutine that slept for 15s and then
@@ -2567,11 +2567,15 @@ class ProviderRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun allowsOnDemandGuide(provider: Provider): Boolean = when (provider.guideSourcePolicy) {
-        GuideSourcePolicy.AUTO,
-        GuideSourcePolicy.PROVIDER_ONLY -> true
-        GuideSourcePolicy.EXTERNAL_ONLY,
-        GuideSourcePolicy.DISABLED -> provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL
+    private fun allowsOnDemandGuide(provider: Provider): Boolean {
+        // guideEnabled is false for a DISABLED policy and whenever Live TV is switched off.
+        if (!provider.contentPolicy().guideEnabled) return false
+        return when (provider.guideSourcePolicy) {
+            GuideSourcePolicy.AUTO,
+            GuideSourcePolicy.PROVIDER_ONLY -> true
+            GuideSourcePolicy.EXTERNAL_ONLY,
+            GuideSourcePolicy.DISABLED -> provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL
+        }
     }
 }
 

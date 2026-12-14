@@ -8,6 +8,7 @@ import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerIndexState
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.data.remote.stalker.StalkerAdvancedOptionsCodec
 
 /**
@@ -96,7 +97,8 @@ internal class StalkerIndexContinuationCoordinator(
         if (AutomaticSyncExecution.automatic.get() == true) return
         if (
             provider.type != ProviderType.STALKER_PORTAL ||
-            provider.epgSyncMode != ProviderEpgSyncMode.BACKGROUND
+            provider.epgSyncMode != ProviderEpgSyncMode.BACKGROUND ||
+            !provider.contentPolicy().guideEnabled
         ) return
         log("Scheduling Stalker EPG independently of catalog indexing for provider ${provider.id}.")
         scheduleBackgroundEpg(provider.id)
@@ -107,10 +109,16 @@ internal class StalkerIndexContinuationCoordinator(
             val provider = loadProvider(providerId) ?: return@forEach
             // v62 and older reused Xtream rows. They are never valid Stalker owners now.
             deleteLegacyJobs(provider.id)
-            val sections = if (provider.catalogLayout == com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD) {
+            val policy = provider.contentPolicy()
+            val sections = (if (provider.catalogLayout == com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD) {
                 listOf(ContentType.MOVIE)
             } else {
                 listOf(ContentType.MOVIE, ContentType.SERIES)
+            }).filter { policy.allows(it) }
+            if (!policy.vodEnabled) {
+                // No VOD section is on, so there is nothing to index: drop any queued chain.
+                cancelIndex(provider.id)
+                return@forEach
             }
             val hasPendingOneTime = sections.any { section ->
                 stalkerIndexJobStore.get(provider.id, section)?.state in setOf(
@@ -125,7 +133,7 @@ internal class StalkerIndexContinuationCoordinator(
             } else if (provider.stalkerCatalogMode == StalkerCatalogMode.BACKGROUND_INDEX || hasPendingOneTime) {
                 scheduleIndex(provider.id, 0L, false)
             }
-            if (hasPendingOneTime && provider.epgSyncMode != ProviderEpgSyncMode.SKIP && guideRowCount(provider.id) == 0) {
+            if (hasPendingOneTime && policy.guideEnabled && provider.epgSyncMode != ProviderEpgSyncMode.SKIP && guideRowCount(provider.id) == 0) {
                 // Replace retries backed off by the old shared catalog lease on upgrade/startup.
                 recoverBackgroundEpg(provider.id)
             }
@@ -139,6 +147,10 @@ internal class StalkerIndexContinuationCoordinator(
         force: Boolean,
         now: Long
     ): StalkerCatalogSectionState {
+        // A section the user switched off is never runnable or pending, whatever its stored job says.
+        if (provider.contentPolicy().disables(contentType)) {
+            return StalkerCatalogSectionState(contentType, false, 0L, false, "DISABLED", now)
+        }
         val automaticPolicy = AutomaticSyncExecution.policy.get()
         if (AutomaticSyncExecution.automatic.get() == true && automaticPolicy != null &&
             (!automaticPolicy.enabled || (contentType == ContentType.MOVIE && !automaticPolicy.movies) ||

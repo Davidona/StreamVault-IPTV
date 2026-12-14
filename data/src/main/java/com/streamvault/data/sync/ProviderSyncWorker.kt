@@ -166,6 +166,7 @@ internal fun shouldRunPersistedIndexJob(
 ): Boolean {
     if (job == null) return true
     if (job.state == "FAILED_PERMANENT") return false
+    if (job.state == XTREAM_INDEX_STATE_DISABLED) return false
     if (job.state in setOf("QUEUED", "PARTIAL", "STALE", "FAILED_RETRYABLE")) return true
     if (job.state == "RUNNING") {
         return !isFreshRunningIndexJob(job.updatedAt, now, staleRunningAfterMillis)
