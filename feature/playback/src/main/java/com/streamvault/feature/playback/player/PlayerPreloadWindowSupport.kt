@@ -10,6 +10,17 @@ import com.streamvault.player.PlayerPreloadContentType
 import com.streamvault.player.PlayerPreloadItem
 import com.streamvault.player.PlayerPreloadWindow
 
+/** The episode window can open the current item plus both neighbors at once. */
+internal const val EPISODE_PRELOAD_MIN_PROVIDER_CONNECTIONS = 3
+
+/**
+ * Neighbor episodes are preloaded only when the account allows a connection for each item in the
+ * window, so preloading never takes a slot the provider would refuse or count against another
+ * device (#400). An unknown limit is treated as too small.
+ */
+internal fun allowsEpisodeNeighborPreload(maxConnections: Int?): Boolean =
+    (maxConnections ?: 0) >= EPISODE_PRELOAD_MIN_PROVIDER_CONNECTIONS
+
 internal fun buildEpisodePreloadNeighbors(
     series: Series,
     currentEpisode: Episode

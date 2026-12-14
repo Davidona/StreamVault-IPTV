@@ -28,6 +28,16 @@ import kotlin.math.abs
 
 internal const val PLAYER_PRELOAD_RANGE_MS = 3_000L
 
+/**
+ * A single-file (progressive) source keeps its HTTP response open while a preload is paused, so a
+ * preloaded neighbor holds a provider connection for as long as it stays in the window, and the
+ * provider panel counts it as another stream (#400). Segmented HLS/DASH/SmoothStreaming requests
+ * complete, so only those neighbors are preloaded. The current item is still managed so a later
+ * hand-off can reuse it; at the current position it is never preloaded.
+ */
+internal fun preloadNeighborHoldsConnection(resolvedStreamType: ResolvedStreamType): Boolean =
+    resolvedStreamType == ResolvedStreamType.PROGRESSIVE
+
 internal fun playerPreloadTargetStatus(
     currentIndex: Int?,
     rankingIndex: Int,
@@ -111,7 +121,8 @@ internal class Media3PreloadWindowManager(
         val wasHandedToPlayback: AtomicBoolean,
         val handoffGate: PreloadHandoffGate,
         val rankingIndex: Int,
-        val streamIdentity: String
+        val streamIdentity: String,
+        val holdsConnectionWhilePreloaded: Boolean
     )
 
     private var preloadManager: DefaultPreloadManager? = null
@@ -233,9 +244,12 @@ internal class Media3PreloadWindowManager(
         normalized.items.forEachIndexed { rankingIndex, item ->
             val streamIdentity = streamIdentityFor(item.streamInfo)
             val expectedRankingIndex = stableCurrentIndex + rankingIndex - normalized.currentIndex
+            val isCurrent = expectedRankingIndex == stableCurrentIndex
             val existing = candidatesByKey[item.key]
+            // A single-file source managed while it was current must not stay on as a neighbor.
             if (existing != null && existing.streamIdentity == streamIdentity &&
-                existing.rankingIndex == expectedRankingIndex
+                existing.rankingIndex == expectedRankingIndex &&
+                (isCurrent || !existing.holdsConnectionWhilePreloaded)
             ) {
                 nextCandidates[item.key] = existing
                 return@forEachIndexed
@@ -245,7 +259,7 @@ internal class Media3PreloadWindowManager(
                 completedMediaItems.remove(it.mediaItem)
             }
 
-            val candidate = createManagedCandidate(item, expectedRankingIndex, streamIdentity)
+            val candidate = createManagedCandidate(item, expectedRankingIndex, streamIdentity, isCurrent)
             if (candidate != null) {
                 manager.add(candidate.mediaSource, expectedRankingIndex)
                 // RankingData is immutable inside Media3; every added candidate must use its
@@ -360,7 +374,8 @@ internal class Media3PreloadWindowManager(
     private fun createManagedCandidate(
         item: PlayerPreloadItem,
         rankingIndex: Int,
-        streamIdentity: String
+        streamIdentity: String,
+        isCurrent: Boolean
     ): ManagedCandidate? {
         if (item.contentType == PlayerPreloadContentType.LIVE || item.streamInfo.drmInfo != null) {
             logSkip(item, "ineligible-content")
@@ -397,6 +412,11 @@ internal class Media3PreloadWindowManager(
             logSkip(item, "unsupported-stream")
             return null
         }
+        val holdsConnection = preloadNeighborHoldsConnection(plan.resolvedStreamType)
+        if (holdsConnection && !isCurrent) {
+            logSkip(item, "single-file-neighbor")
+            return null
+        }
 
         val handoffGate = PreloadHandoffGate(
             foregroundTimeoutProfile = PlayerTimeoutProfile.resolve(
@@ -424,7 +444,8 @@ internal class Media3PreloadWindowManager(
             wasHandedToPlayback = wasHandedToPlayback,
             handoffGate = handoffGate,
             rankingIndex = rankingIndex,
-            streamIdentity = streamIdentity
+            streamIdentity = streamIdentity,
+            holdsConnectionWhilePreloaded = holdsConnection
         )
     }
 

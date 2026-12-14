@@ -1418,8 +1418,9 @@ class PlayerViewModel @Inject constructor(
                         providerId = snapshot.providerId,
                         isCurrent = { isActivePlaybackSession(requestVersion) && episodeSourceState.isCurrent(episodeToken) },
                         physicalCurrent = snapshot.physicalEpisode,
-                        allowNeighborMedia = playerProviderCoordinator.getProvider(snapshot.providerId)
-                            ?.maxConnections?.let { it > 1 } == true
+                        allowNeighborMedia = allowsEpisodeNeighborPreload(
+                            playerProviderCoordinator.getProvider(snapshot.providerId)?.maxConnections
+                        )
                     )
 
                 snapshot.selectedProgram != null && snapshot.channel != null ->

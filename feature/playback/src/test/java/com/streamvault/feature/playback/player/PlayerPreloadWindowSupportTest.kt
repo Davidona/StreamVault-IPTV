@@ -11,6 +11,16 @@ import org.junit.Test
 class PlayerPreloadWindowSupportTest {
 
     @Test
+    fun `episode neighbors preload only when the account has a connection per window item`() {
+        assertThat(allowsEpisodeNeighborPreload(null)).isFalse()
+        assertThat(allowsEpisodeNeighborPreload(1)).isFalse()
+        // Two connections cannot cover current + previous + next without exceeding the limit.
+        assertThat(allowsEpisodeNeighborPreload(2)).isFalse()
+        assertThat(allowsEpisodeNeighborPreload(3)).isTrue()
+        assertThat(allowsEpisodeNeighborPreload(10)).isTrue()
+    }
+
+    @Test
     fun `catch-up timeline includes selected program and sorts the bounded guide slices`() {
         val selected = program(id = 2L, start = 2_000L, end = 3_000L)
 
