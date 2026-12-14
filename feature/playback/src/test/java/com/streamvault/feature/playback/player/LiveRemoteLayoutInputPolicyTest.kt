@@ -238,14 +238,17 @@ class LiveRemoteLayoutInputPolicyTest {
     }
 
     @Test
-    fun `the category list owns the arrow toward its side and never zaps behind it`() {
+    fun `the category list owns both horizontal arrows and never zaps behind it`() {
         allLayouts().forEach { (layout, isRtl) ->
-            val map = resolveLiveKeyMap(layout, isRtl)
             val categoriesOpen = state(layout, isRtl).copy(showCategoryListOverlay = true)
 
-            assertWithMessage("$layout rtl=$isRtl")
-                .that(playerInputDecision(categoriesOpen, arrows.getValue(map.categoriesArrow)).action)
-                .isEqualTo(PlayerInputAction.Pass)
+            // #385: the arrow away from the list opens the focused category in the list itself, so
+            // neither arrow may open the guide, another panel or a seek behind it.
+            listOf(PlayerInputKey.DpadLeft, PlayerInputKey.DpadRight).forEach { key ->
+                val decision = playerInputDecision(categoriesOpen, key)
+                assertWithMessage("$layout rtl=$isRtl $key").that(decision.action).isEqualTo(PlayerInputAction.Pass)
+                assertWithMessage("$layout rtl=$isRtl $key").that(decision.notifyLiveOverlayInteraction).isTrue()
+            }
             arrows.values.forEach { key ->
                 assertWithMessage("$layout rtl=$isRtl $key").that(playerInputDecision(categoriesOpen, key).action)
                     .isNotIn(zapActions)

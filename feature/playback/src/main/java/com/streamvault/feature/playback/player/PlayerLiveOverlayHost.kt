@@ -30,6 +30,8 @@ import com.streamvault.feature.playback.player.phone.PlayerPhoneZapBanner
 import com.streamvault.feature.playback.player.overlay.ChannelInfoOverlay
 import com.streamvault.feature.playback.player.overlay.ChannelListOverlay
 import com.streamvault.feature.playback.player.overlay.CategoryListOverlay
+import com.streamvault.feature.playback.player.overlay.categoryListChannelsKeyCode
+import com.streamvault.feature.playback.player.overlay.channelListCategoriesKeyCode
 import com.streamvault.feature.playback.player.overlay.EpgOverlay
 import com.streamvault.feature.playback.player.overlay.PlayerNumericInputOverlay
 import com.streamvault.feature.playback.player.overlay.TvTrackSheetInputs
@@ -109,11 +111,8 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     val guideOnLeft = liveKeyMap.guideSide == PanelSide.LEFT
     val channelListAlignment = if (channelListOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
     val guideAlignment = if (guideOnLeft) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
-    val channelListCategoriesKeyCode = if (liveKeyMap.categoriesArrow == LiveArrow.LEFT) {
-        android.view.KeyEvent.KEYCODE_DPAD_LEFT
-    } else {
-        android.view.KeyEvent.KEYCODE_DPAD_RIGHT
-    }
+    val channelListCategoriesKeyCode = channelListCategoriesKeyCode(liveKeyMap)
+    val categoryListChannelsKeyCode = categoryListChannelsKeyCode(liveKeyMap)
 
     BrowseVisualStyle {
         // The phone layouts replace the side overlays with touch sheets and the channel panel with a small
@@ -182,6 +181,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                     parentalControlLevel in 1..2 && (category.isAdult || category.isUserProtected)
                 },
                 onSelectCategory = viewModel::selectCategoryFromOverlay,
+                channelsKeyCode = categoryListChannelsKeyCode,
                 onDismiss = viewModel::closeOverlays,
                 onOverlayInteracted = viewModel::onLiveOverlayInteraction
             )

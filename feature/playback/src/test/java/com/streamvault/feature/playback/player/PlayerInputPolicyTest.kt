@@ -225,19 +225,20 @@ class PlayerInputPolicyTest {
     }
 
     @Test
-    fun `left opens categories from channel list and right keeps the existing category behavior`() {
+    fun `left opens categories from channel list and right stays in the category list`() {
         assertThat(
             playerInputDecision(
                 liveState(showChannelListOverlay = true),
                 PlayerInputKey.DpadLeft
             ).action
         ).isEqualTo(PlayerInputAction.OpenCategoryList)
+        // #385: Right opens the focused category in the list; it must not open the guide over it.
         assertThat(
             playerInputDecision(
                 liveState(showCategoryListOverlay = true),
                 PlayerInputKey.DpadRight
             ).action
-        ).isEqualTo(PlayerInputAction.OpenEpg)
+        ).isEqualTo(PlayerInputAction.Pass)
     }
 
     @Test

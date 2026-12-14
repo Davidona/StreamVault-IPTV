@@ -368,11 +368,12 @@ private fun directionalInputDecision(
     arrow: LiveArrow
 ): PlayerInputDecision {
     val isLeft = arrow == LiveArrow.LEFT
-    // The arrow pointing at the channel list's docking side opens its categories, and the category
-    // list (docked on the same side) owns that arrow.
+    // The arrow pointing at the channel list's docking side opens its categories. The category list
+    // (docked on the same side) owns both horizontal arrows: the one away from its side opens the
+    // focused category, so neither may open another panel, zap or seek behind it (#385).
     val towardChannelList = arrow == state.liveKeyMap.categoriesArrow
     val notifyInteraction = state.showChannelListOverlay ||
-        (towardChannelList && state.showCategoryListOverlay) ||
+        state.showCategoryListOverlay ||
         state.showEpgOverlay ||
         state.showChannelInfoOverlay ||
         state.showDiagnostics
@@ -390,18 +391,13 @@ private fun directionalInputDecision(
         !state.showChannelListOverlay &&
         !state.showEpgOverlay &&
         !state.showChannelInfoOverlay &&
-        (!towardChannelList || !state.showCategoryListOverlay)
+        !state.showCategoryListOverlay
     if (liveWithoutOverlay) {
-        val tap = state.liveKeyMap.binding(arrow).tap
-        // With the category list open, an arrow must not switch channels behind it.
-        if ((tap.isZap || tap == LiveTapAction.LAST_CHANNEL) && state.showCategoryListOverlay) {
-            return PlayerInputDecision(PlayerInputAction.Pass, notifyInteraction)
-        }
-        return PlayerInputDecision(tap.toInputAction(), notifyInteraction)
+        return PlayerInputDecision(state.liveKeyMap.binding(arrow).tap.toInputAction(), notifyInteraction)
     }
 
     val noSeekBlockingOverlay = !state.showChannelListOverlay &&
-        (!towardChannelList || !state.showCategoryListOverlay) &&
+        !state.showCategoryListOverlay &&
         !state.showEpgOverlay &&
         !state.showChannelInfoOverlay
     if (!noSeekBlockingOverlay) {

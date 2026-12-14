@@ -46,6 +46,7 @@ fun PlayerViewModel.openEpgOverlay() {
     clearNumericChannelInput()
     showEpgOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
+    showCategoryListOverlayFlow.value = false
     showFullGuideOverlayFlow.value = false
     showChannelInfoOverlayFlow.value = false
     showControlsFlow.value = false
@@ -137,6 +138,7 @@ fun PlayerViewModel.openChannelInfoOverlay(mode: ChannelInfoOverlayMode) {
     channelInfoOverlayModeFlow.value = mode
     showChannelInfoOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
+    showCategoryListOverlayFlow.value = false
     showEpgOverlayFlow.value = false
     showFullGuideOverlayFlow.value = false
     showControlsFlow.value = false
@@ -224,6 +226,7 @@ internal fun PlayerViewModel.hideZapOverlayAfterDelay() {
 internal fun PlayerViewModel.hasVisibleTransientLiveOverlay(): Boolean =
     showChannelInfoOverlayFlow.value ||
         showChannelListOverlayFlow.value ||
+        showCategoryListOverlayFlow.value ||
         showEpgOverlayFlow.value
 
 internal fun PlayerViewModel.clearLiveOverlayAutoHide() {
@@ -248,6 +251,7 @@ internal fun PlayerViewModel.scheduleLiveOverlayAutoHide() {
         delay(liveOverlayTimeoutMs)
         showChannelInfoOverlayFlow.value = false
         showChannelListOverlayFlow.value = false
+        showCategoryListOverlayFlow.value = false
         showEpgOverlayFlow.value = false
     }
 }

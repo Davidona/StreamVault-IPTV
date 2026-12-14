@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player.overlay
 
+import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -15,6 +16,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -39,6 +41,8 @@ fun CategoryListOverlay(
     overlayFocusRequester: FocusRequester = remember { FocusRequester() },
     isCategoryLocked: (Category) -> Boolean = { false },
     onSelectCategory: (Category) -> Unit,
+    /** The arrow away from the list's docking side: opens the focused category, like OK. */
+    channelsKeyCode: Int = KeyEvent.KEYCODE_DPAD_RIGHT,
     onDismiss: () -> Unit,
     onOverlayInteracted: () -> Unit = {}
 ) {
@@ -95,6 +99,19 @@ fun CategoryListOverlay(
                     selected = selected,
                     onClick = { onOverlayInteracted(); onSelectCategory(category) },
                     modifier = Modifier.fillMaxWidth().semantics { this.selected = selected }
+                        .onPreviewKeyEvent { event ->
+                            val result = overlaySwitchKeyResult(
+                                keyCode = event.nativeKeyEvent.keyCode,
+                                action = event.nativeKeyEvent.action,
+                                repeatCount = event.nativeKeyEvent.repeatCount,
+                                switchKeyCode = channelsKeyCode
+                            )
+                            if (result == OverlaySwitchKeyResult.Switch) {
+                                onOverlayInteracted()
+                                onSelectCategory(category)
+                            }
+                            result != OverlaySwitchKeyResult.Pass
+                        }
                         .then(if (index == currentIndex) Modifier.focusRequester(overlayFocusRequester) else Modifier)
                         .focusProperties { if (index == 0) up = backFocus }
                         .onFocusChanged { if (it.isFocused) onOverlayInteracted() }

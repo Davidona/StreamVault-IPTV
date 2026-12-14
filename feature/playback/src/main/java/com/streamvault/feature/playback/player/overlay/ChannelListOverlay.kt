@@ -177,13 +177,17 @@ fun ChannelListOverlay(
                     modifier = Modifier.fillMaxWidth()
                         .heightIn(min = spacing.channelListMinTouchTarget)
                         .onPreviewKeyEvent { event ->
-                            if (event.nativeKeyEvent.keyCode == categoriesKeyCode) {
-                                if (event.nativeKeyEvent.action == KeyEvent.ACTION_UP) {
-                                    onOverlayInteracted()
-                                    onOpenCategories()
-                                }
-                                true
-                            } else false
+                            val result = overlaySwitchKeyResult(
+                                keyCode = event.nativeKeyEvent.keyCode,
+                                action = event.nativeKeyEvent.action,
+                                repeatCount = event.nativeKeyEvent.repeatCount,
+                                switchKeyCode = categoriesKeyCode
+                            )
+                            if (result == OverlaySwitchKeyResult.Switch) {
+                                onOverlayInteracted()
+                                onOpenCategories()
+                            }
+                            result != OverlaySwitchKeyResult.Pass
                         }
                         .then(if (index == currentIndex) Modifier.focusRequester(overlayFocusRequester) else Modifier)
                         .focusProperties { if (index == 0 && recentChannels.isEmpty()) up = categoriesFocus }
