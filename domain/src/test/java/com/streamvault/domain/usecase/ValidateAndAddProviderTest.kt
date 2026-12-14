@@ -347,7 +347,7 @@ class ValidateAndAddProviderTest {
                 name = "Local Playlist",
                 httpUserAgent = "PlaylistAgent/2.0",
                 httpHeaders = "Referer: https://example.com",
-                epgSyncMode = ProviderEpgSyncMode.SKIP,
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
                 existingProviderId = 11L
             )
         )
@@ -359,7 +359,7 @@ class ValidateAndAddProviderTest {
                 name = "Local Playlist",
                 httpUserAgent = "PlaylistAgent/2.0",
                 httpHeaders = "Referer: https://example.com",
-                epgSyncMode = ProviderEpgSyncMode.SKIP,
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
                 m3uVodClassificationEnabled = false,
                 id = 11L
             )

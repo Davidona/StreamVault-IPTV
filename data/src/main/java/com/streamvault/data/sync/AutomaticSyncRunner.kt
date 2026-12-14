@@ -102,19 +102,9 @@ class AutomaticSyncRunner @Inject constructor(
         // The provider's content settings (sections turned off, guide policy) always win over the
         // automatic sync settings; the planner intersects the two.
         val contentPolicy = snapshot.contentPolicy()
-        // Jellyfin has no provider guide mode; its policy already has no guide, so any mode is inert.
-        val epgMode = when (val config = snapshot.configuration) {
-            is XtreamConfig -> config.epgSyncMode
-            is StalkerConfig -> config.epgSyncMode
-            is M3uConfig -> config.epgSyncMode
-            is JellyfinConfig -> ProviderEpgSyncMode.BACKGROUND
-        }
-        // SKIP stops only the provider's own guide. External sources the user assigned keep their
-        // schedule, so the guide pass (external refresh + mapping) stays planned when allowed.
-        val skipProviderGuide = epgMode == ProviderEpgSyncMode.SKIP
         val upgradeStartedAt = if (policy.enabled) preferences.catalogSyncUpgradeStartedAt(providerId) else null
         val metadata = planningMetadata(snapshot, upgradeStartedAt)
-        val plan = ProviderRefreshPlanner.plan(contentPolicy, metadata, policy, now, epgSyncMode = epgMode)
+        val plan = ProviderRefreshPlanner.plan(contentPolicy, metadata, policy, now)
         suspend fun report(outcome: AutomaticSyncOutcome) = preferences.recordAutomaticSyncStatus(providerId,
             AutomaticSyncStatus(System.currentTimeMillis(), outcome, plan.nextDueAt, plan.sections))
         val waiting = waitingReason(providerId)
@@ -141,13 +131,9 @@ class AutomaticSyncRunner @Inject constructor(
         var queued = liveBackfillPending
         var partial = false
         var liveRefreshed = false
-        var remapAfterCatalogChange = false
-        var guidePassRan = false
         suspend fun reconcileCompletedLive() {
             if (!liveRefreshed) return
             liveRefreshed = false
-            // Full syncs queue a guide pass after catalog changes; SKIP must still map new channels.
-            if (skipProviderGuide && snapshot.provider.type != ProviderType.JELLYFIN) remapAfterCatalogChange = true
             try { providerRepository?.reconcileLiveOrderingAfterRefresh(providerId) }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (error: Exception) { android.util.Log.w("AutomaticSyncRunner", "Live ordering reconciliation failed", error) }
@@ -197,19 +183,14 @@ class AutomaticSyncRunner @Inject constructor(
                 is Result.Error -> failure = result
                 is Result.Success -> {
                     queued = queued || result.data.queued; partial = partial || result.data.partial
-                    if (section == RefreshSection.EPG) guidePassRan = true
                     if (section == RefreshSection.LIVE && !result.data.partial && !result.data.queued && result.data.catalogChanged) liveRefreshed = true
                 }
                 Result.Loading -> failure = Result.error("Scheduled refresh did not complete")
             }
             reconcileCompletedLive()
         }
-        // Hand off like the other modes' REFRESH_GUIDE continuation; with SKIP the guide pass
-        // only refreshes assigned external sources and re-resolves mappings.
-        if (remapAfterCatalogChange && !guidePassRan) commands.scheduleBackgroundEpgSync(providerId)
         val latestPolicy = settings(providerId)
-        val nextPlan = ProviderRefreshPlanner.plan(contentPolicy, planningMetadata(snapshot, upgradeStartedAt), latestPolicy, System.currentTimeMillis(),
-            epgSyncMode = epgMode)
+        val nextPlan = ProviderRefreshPlanner.plan(contentPolicy, planningMetadata(snapshot, upgradeStartedAt), latestPolicy, System.currentTimeMillis())
         if (upgradeStartedAt != null && latestPolicy.enabled && nextPlan.sections.isEmpty() && failure == null && !partial && !queued) {
             preferences.completeCatalogSyncUpgrade(providerId)
         }

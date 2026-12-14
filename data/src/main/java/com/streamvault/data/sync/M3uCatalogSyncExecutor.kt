@@ -158,8 +158,8 @@ internal class M3uCatalogSyncExecutor(
             )
             warnings += epgResult.warnings
         } else {
-            // SKIP only stops the playlist's own guide; the background pass still refreshes
-            // assigned external sources and re-resolves mappings for the updated channel list.
+            // The background pass refreshes the guide sources and re-resolves mappings for the
+            // updated channel list.
             markBackgroundEpgQueued(provider.id, now)
             continuationWork += SyncContinuation(
                 operation = SyncContinuationOperation.REFRESH_GUIDE,
@@ -259,11 +259,8 @@ internal class M3uCatalogSyncExecutor(
         val assignedSourceIds = currentAssignments.mapTo(mutableSetOf()) { it.epgSourceId }
         // Reconcile: playlist-derived assignments (origin PLAYLIST) whose URL is no longer
         // advertised by the playlist header are removed so stale feeds stop syncing.
-        // The playlist header guide is the provider's own guide, so SKIP mode unassigns it and
-        // does not add it; sources the user assigned keep refreshing.
-        val skipProviderGuide = provider.epgSyncMode == ProviderEpgSyncMode.SKIP
-        val headerUrls = if (skipProviderGuide) emptySet() else stats.header.tvgUrls.toSet()
-        playlistAssignmentsToRemove(currentAssignments, headerUrls, skipProviderGuide)
+        val headerUrls = stats.header.tvgUrls.toSet()
+        playlistAssignmentsToRemove(currentAssignments, headerUrls)
             .forEach { stale ->
                 try {
                     epgSourceRepository.unassignSourceFromProvider(provider.id, stale.epgSourceId)
@@ -274,10 +271,6 @@ internal class M3uCatalogSyncExecutor(
                     warnings += syncMessage(SyncMessageCode.WARN_M3U_EPG_SOURCE_REMOVE_FAILED, sanitizeThrowableMessage(e))
                 }
             }
-        if (skipProviderGuide) {
-            cleanupOrphanedPlaylistSources()
-            return
-        }
         stats.header.tvgUrls.forEachIndexed { priority, url ->
             try {
                 val source = existingSourcesByUrl[url] ?: when (
@@ -332,13 +325,12 @@ internal class M3uCatalogSyncExecutor(
 
 internal fun playlistAssignmentsToRemove(
     currentAssignments: List<ProviderEpgSourceAssignment>,
-    headerUrls: Set<String>,
-    skipProviderGuide: Boolean
+    headerUrls: Set<String>
 ): List<ProviderEpgSourceAssignment> {
     // A missing/attribute-less header (or one whose URLs all failed validation) is
     // indistinguishable from "no information"; keep existing assignments rather than
-    // emptying the guide until a later sync. SKIP mode still unassigns everything.
-    if (!skipProviderGuide && headerUrls.isEmpty()) return emptyList()
+    // emptying the guide until a later sync.
+    if (headerUrls.isEmpty()) return emptyList()
     return currentAssignments.filter {
         it.epgSourceOrigin == EpgSourceOrigin.PLAYLIST && it.epgSourceUrl !in headerUrls
     }

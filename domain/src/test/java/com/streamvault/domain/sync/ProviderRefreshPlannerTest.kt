@@ -5,7 +5,6 @@ import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderContentPolicy
 import com.streamvault.domain.model.ProviderContentSection
-import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.SyncMetadata
 import org.junit.Test
@@ -32,22 +31,25 @@ class ProviderRefreshPlannerTest {
         assertThat(ProviderRefreshPlanner.plan(content(ProviderType.STALKER_PORTAL), metadata, policy, now).sections).containsExactly(RefreshSection.LIVE)
     }
 
-    @Test fun `skip guide mode keeps guide work only when external sources may apply`() {
-        val skip = ProviderEpgSyncMode.SKIP
-        val policies = GuideSourcePolicy.entries
-        assertThat(policies.filter { ProviderRefreshPlanner.guideWorkAvailable(skip, content(ProviderType.XTREAM_CODES, it)) })
-            .containsExactly(GuideSourcePolicy.AUTO, GuideSourcePolicy.EXTERNAL_ONLY)
-        // Background and upfront follow the guide switch only: DISABLED has no guide work (it used to report true).
-        for (mode in listOf(ProviderEpgSyncMode.BACKGROUND, ProviderEpgSyncMode.UPFRONT)) for (policy in policies) {
-            assertThat(ProviderRefreshPlanner.guideWorkAvailable(mode, content(ProviderType.XTREAM_CODES, policy)))
-                .isEqualTo(policy != GuideSourcePolicy.DISABLED)
+    // The old "skip guide mode" cases are gone: SKIP is converted to a guide policy when read
+    // (see LegacyEpgSkipTest), so the planner only ever sees the policy.
+    @Test fun `guide work follows the guide switch only`() {
+        for (policy in GuideSourcePolicy.entries) {
+            val contentPolicy = content(ProviderType.XTREAM_CODES, policy)
+            assertThat(ProviderRefreshPlanner.guideWorkAvailable(contentPolicy)).isEqualTo(contentPolicy.guideEnabled)
+            assertThat(ProviderRefreshPlanner.guideWorkAvailable(contentPolicy)).isEqualTo(policy != GuideSourcePolicy.DISABLED)
         }
     }
 
-    @Test fun `background mode with a disabled guide has no guide work and plans no EPG`() {
+    @Test fun `guide work is off while Live is off whatever the guide policy`() {
+        val liveOff = content(ProviderType.XTREAM_CODES, disabled = setOf(ProviderContentSection.LIVE))
+        assertThat(ProviderRefreshPlanner.guideWorkAvailable(liveOff)).isFalse()
+    }
+
+    @Test fun `a disabled guide has no guide work and plans no EPG`() {
         val disabledGuide = content(ProviderType.XTREAM_CODES, GuideSourcePolicy.DISABLED)
-        assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.BACKGROUND, disabledGuide)).isFalse()
-        assertThat(ProviderRefreshPlanner.plan(disabledGuide, null, policy, now, epgSyncMode = ProviderEpgSyncMode.BACKGROUND).sections)
+        assertThat(ProviderRefreshPlanner.guideWorkAvailable(disabledGuide)).isFalse()
+        assertThat(ProviderRefreshPlanner.plan(disabledGuide, null, policy, now).sections)
             .containsExactly(RefreshSection.LIVE, RefreshSection.MOVIES, RefreshSection.SERIES).inOrder()
     }
 

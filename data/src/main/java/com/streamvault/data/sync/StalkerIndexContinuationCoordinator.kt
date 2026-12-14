@@ -133,7 +133,7 @@ internal class StalkerIndexContinuationCoordinator(
             } else if (provider.stalkerCatalogMode == StalkerCatalogMode.BACKGROUND_INDEX || hasPendingOneTime) {
                 scheduleIndex(provider.id, 0L, false)
             }
-            if (hasPendingOneTime && policy.guideEnabled && provider.epgSyncMode != ProviderEpgSyncMode.SKIP && guideRowCount(provider.id) == 0) {
+            if (hasPendingOneTime && policy.guideEnabled && guideRowCount(provider.id) == 0) {
                 // Replace retries backed off by the old shared catalog lease on upgrade/startup.
                 recoverBackgroundEpg(provider.id)
             }

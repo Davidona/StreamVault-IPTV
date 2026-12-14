@@ -72,6 +72,7 @@ import com.streamvault.data.provider.guidePolicy
 import com.streamvault.data.provider.logoPolicy
 import com.streamvault.data.provider.toAccountRuntime
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
+import com.streamvault.domain.model.normalizeLegacyEpgSkip
 import com.streamvault.domain.manager.BackupData
 import com.streamvault.domain.manager.ActiveLiveSourceBackup
 import com.streamvault.domain.manager.BackupConflictStrategy
@@ -4329,7 +4330,7 @@ class BackupManagerImpl @Inject constructor(
         } else {
             return this
         }
-        val hydratedProviders = projectedProviders.map { provider ->
+        val hydratedProviders = projectedProviders.map { it.normalizeLegacyEpgSkip() }.map { provider ->
             val credentials = providerCredentials.orEmpty().firstOrNull { credential ->
                 normalizeProviderServerUrl(credential.serverUrl) == normalizeProviderServerUrl(provider.serverUrl) &&
                     credential.username.trim() == provider.username.trim() &&

@@ -104,6 +104,13 @@ enum class ProviderType {
 enum class ProviderEpgSyncMode {
     UPFRONT,
     BACKGROUND,
+
+    /**
+     * Retired. Guide on/off is [GuideSourcePolicy.DISABLED]. The constant stays so stored JSON,
+     * revisions and backups still decode; [normalizeLegacyEpgSkip] converts it, and nothing
+     * writes it any more.
+     */
+    @Deprecated("Retired: converted to BACKGROUND by normalizeLegacyEpgSkip(); guide on/off is GuideSourcePolicy.DISABLED")
     SKIP
 }
 

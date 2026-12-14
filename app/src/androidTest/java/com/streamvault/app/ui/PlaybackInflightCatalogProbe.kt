@@ -161,11 +161,11 @@ internal class PlaybackInflightCatalogProbe private constructor(
                 probe.previousOverride = originalConfiguration.providers[probe.id]
                 probe.graph.preferences().setAutomaticSyncSettings(probe.id, AutomaticSyncSettings(enabled = false))
                 val config: ProviderConfiguration = if (kind == "xtream")
-                    XtreamConfig(base, "bench_$run", "fixture", epgSyncMode = ProviderEpgSyncMode.SKIP)
+                    XtreamConfig(base, "bench_$run", "fixture", epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY)
                 else StalkerConfig(base, StalkerDeviceIdentity("02:00:00:00:00:77"),
                     transportGrant = StalkerTransportGrant(StalkerTransportMode.USER_ACCEPTED_HTTP,
                         StalkerTransportOrigin("http", "127.0.0.1", Uri.parse(base).port), consentedAt = System.currentTimeMillis()),
-                    epgSyncMode = ProviderEpgSyncMode.SKIP)
+                    epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY)
                 probe.graph.database().providerSnapshotDao().commitConfiguration(
                     com.streamvault.data.local.entity.ProviderConfigEntity(providerId = probe.id, type = type,
                         schemaVersion = 1, configurationGeneration = 1, identityKey = "catalog-fixture-$run",

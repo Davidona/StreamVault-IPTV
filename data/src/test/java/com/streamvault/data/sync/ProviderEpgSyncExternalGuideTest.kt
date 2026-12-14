@@ -45,8 +45,9 @@ class ProviderEpgSyncExternalGuideTest {
     }
 
     private fun provider(
-        mode: ProviderEpgSyncMode = ProviderEpgSyncMode.SKIP,
-        policy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
+        mode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+        // A former SKIP + AUTO provider is stored as EXTERNAL_ONLY + BACKGROUND.
+        policy: GuideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
         epgUrl: String = ""
     ) = LegacyProvider(
         id = 7L,
@@ -140,7 +141,7 @@ class ProviderEpgSyncExternalGuideTest {
     }
 
     @Test
-    fun `a clean skipped pass marks the guide fresh using the hidden categories`() = runTest {
+    fun `a clean external-only pass marks the guide fresh using the hidden categories`() = runTest {
         val result = run(provider())
 
         assertThat(result.warnings).isEmpty()
@@ -169,7 +170,7 @@ class ProviderEpgSyncExternalGuideTest {
     }
 
     @Test
-    fun `a skipped provider guide never downloads the provider guide even with a url`() = runTest {
+    fun `an external-only guide never downloads the provider guide even with a url`() = runTest {
         run(provider(epgUrl = "https://example.test/guide.xml"))
 
         verify(guide, never()).refreshEpg(any(), any())

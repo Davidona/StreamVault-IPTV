@@ -557,6 +557,18 @@ The model and gate already cover them. What remains:
 - **Q4:** In the disable confirmation, should focus start on Cancel (safer) or on the
   primary CTA (rule 17 as written)?
 
+Defaults used while building, as agreed on 2026-12-14: Q1 all-on, Q2 in the same PR, Q3 keep
+the Ministra client, Q4 focus on Cancel.
+
+- **Q5 (found in Phase 5a):** M3U providers that used EPG "Skip" with guide source Auto are
+  converted to External only (D4). For M3U, Skip also ignored the guide URL in the playlist
+  header, but External only treats that header guide as an external source and assigns it.
+  So these providers start loading the header guide again. Options:
+  a. Accept it (current build). Rare: Skip was never the default.
+  b. Make External only skip playlist-header guides for every M3U provider. This also changes
+     existing External only M3U providers, which would lose their header guide.
+  c. Convert M3U Skip + Auto to Disabled instead. They lose any external guides they added.
+
 ## 9. Commit order (summary)
 
 1. `refactor(provider-setup): one shared set of setup defaults for auto-opening Advanced` (1a)

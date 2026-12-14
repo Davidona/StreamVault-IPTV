@@ -60,7 +60,7 @@ class VodGroupingVisualJourneyTest {
                 type = ProviderType.XTREAM_CODES,
                 serverUrl = "http://127.0.0.1:1",
                 username = "fixture", password = "fixture",
-                isActive = true, epgSyncMode = ProviderEpgSyncMode.SKIP,
+                isActive = true, epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY,
             ))
             check(provider is Result.Success)
             val id = provider.data

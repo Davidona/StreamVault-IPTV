@@ -1230,7 +1230,6 @@ class SyncManager @Inject constructor(
     ) {
         // Stalker guides are tracked too, so Settings can show their last guide failure.
         if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) return
-        // SKIP still runs a guide pass (external sources + mapping), so its job state is tracked too.
         upsertXtreamIndexJob(
             providerId = provider.id,
             section = "EPG",
@@ -1350,13 +1349,7 @@ class SyncManager @Inject constructor(
         }
 
         if (policy.guideEnabled) {
-            when (provider.epgSyncMode) {
-                ProviderEpgSyncMode.UPFRONT,
-                ProviderEpgSyncMode.BACKGROUND,
-                // SKIP stops only the portal's own guide (gated in ProviderEpgSyncExecutor); the
-                // pass still refreshes assigned external sources and maps the new channels.
-                ProviderEpgSyncMode.SKIP -> scheduleBackgroundEpgSync(providerId)
-            }
+            scheduleBackgroundEpgSync(providerId)
         }
         return Result.success(Unit)
     }

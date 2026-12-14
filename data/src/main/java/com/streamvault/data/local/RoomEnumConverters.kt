@@ -98,7 +98,7 @@ class RoomEnumConverters {
 
     @TypeConverter
     fun toProviderEpgSyncMode(value: String?): ProviderEpgSyncMode? =
-        enumValueOrDefault(value, ProviderEpgSyncMode.SKIP, providerEpgSyncModeAliases())
+        enumValueOrDefault(value, ProviderEpgSyncMode.BACKGROUND, providerEpgSyncModeAliases())
 
     @TypeConverter
     fun fromStalkerCatalogMode(value: StalkerCatalogMode?): String? = value?.name
@@ -273,8 +273,10 @@ class RoomEnumConverters {
     )
 
     private fun providerEpgSyncModeAliases(): Map<String, ProviderEpgSyncMode> = mapOf(
-        "DISABLED" to ProviderEpgSyncMode.SKIP,
-        "OFF" to ProviderEpgSyncMode.SKIP,
+        // Retired "off" spellings: the guide policy (not this mode) now turns the guide off, and
+        // a stored SKIP value is converted together with its policy by normalizeLegacyEpgSkip().
+        "DISABLED" to ProviderEpgSyncMode.BACKGROUND,
+        "OFF" to ProviderEpgSyncMode.BACKGROUND,
         "FOREGROUND" to ProviderEpgSyncMode.UPFRONT
     )
 

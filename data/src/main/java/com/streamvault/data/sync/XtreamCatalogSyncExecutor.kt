@@ -494,9 +494,8 @@ internal class XtreamCatalogSyncExecutor(
             )
             syncMetadataRepository.updateMetadata(metadata)
         }
-        // SKIP only stops the provider's own guide; the background pass still refreshes
-        // assigned external sources and re-resolves mappings for the updated channel list.
-        // A switched-off guide (or Live) queues no guide work at all.
+        // The background pass refreshes the guide sources and re-resolves mappings for the
+        // updated channel list. A switched-off guide (or Live) queues no guide work at all.
         if (policy.guideEnabled) {
             updateIndexJob(
                 XtreamIndexJobUpdate(

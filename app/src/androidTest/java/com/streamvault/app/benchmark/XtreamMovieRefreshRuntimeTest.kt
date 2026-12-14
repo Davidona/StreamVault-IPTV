@@ -83,7 +83,7 @@ class XtreamMovieRefreshRuntimeTest {
             graph.preferences().setAutomaticSyncSettings(null, original.defaults.copy(enabled = false))
             val added = graph.providers().addProvider(LegacyProvider(name = "Xtream Movie refresh fixture",
                 type = ProviderType.XTREAM_CODES, serverUrl = base, username = "fixture", password = "fixture",
-                isActive = false, epgSyncMode = ProviderEpgSyncMode.SKIP))
+                isActive = false, epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY))
             check(added is Result.Success)
             val id = added.data
             providerId = id

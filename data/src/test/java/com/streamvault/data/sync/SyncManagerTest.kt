@@ -49,6 +49,7 @@ import com.streamvault.data.parser.M3uParser
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.ProviderStatus
@@ -720,7 +721,7 @@ class SyncManagerTest {
             stalkerDeviceId = "AABBCC",
             stalkerDeviceId2 = "DDEEFF",
             stalkerAdvancedOptionsJson = advancedOptionsJson,
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val mgr = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 
@@ -752,7 +753,7 @@ class SyncManagerTest {
             stalkerTransportMode = StalkerTransportMode.USER_ACCEPTED_HTTP,
             stalkerTransportOrigin = "http://example.com:80",
             stalkerTransportConsentAt = 123456789L,
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val mgr = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 
@@ -775,7 +776,7 @@ class SyncManagerTest {
             stalkerMacAddress = "00:11:22:33:44:55",
             stalkerTransportMode = StalkerTransportMode.AUTO_STRICT,
             stalkerTransportOrigin = "",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val mgr = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 
@@ -2073,7 +2074,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 4
         )
         val categoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -2274,7 +2275,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val wildcardCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "*")
         val actionCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -2437,7 +2438,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 2
         )
         val movieCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -2606,7 +2607,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val movieCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -2751,7 +2752,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val actionCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -2864,7 +2865,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val actionCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -2967,7 +2968,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val categoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -3071,7 +3072,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val movieCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -3241,7 +3242,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val movieCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -3359,7 +3360,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val movieCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
@@ -3450,7 +3451,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             maxConnections = 1
         )
         val wildcardCategoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "*")
@@ -3561,7 +3562,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val readinessTracker = StalkerReadinessTracker()
         val manager = buildManager(
@@ -3630,7 +3631,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val portalStateStore = mock<com.streamvault.data.remote.stalker.StalkerPortalStateStore>()
         org.mockito.kotlin.whenever(portalStateStore.getValidated(eq(1L), any())).thenReturn(
@@ -3686,7 +3687,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val portalStateStore = mock<com.streamvault.data.remote.stalker.StalkerPortalStateStore>()
         org.mockito.kotlin.whenever(portalStateStore.getValidated(eq(1L), any())).thenReturn(null)
@@ -3741,7 +3742,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val portalStateStore = mock<com.streamvault.data.remote.stalker.StalkerPortalStateStore>()
         org.mockito.kotlin.whenever(portalStateStore.getValidated(eq(1L), any())).thenReturn(null)
@@ -3800,7 +3801,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val portalStateStore = mock<com.streamvault.data.remote.stalker.StalkerPortalStateStore>()
         // A negative verdict recorded under the old fixed-timeout logic must expire
@@ -3908,7 +3909,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 
@@ -3947,7 +3948,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 
@@ -4010,8 +4011,8 @@ class SyncManagerTest {
     }
 
     @Test
-    fun stalker_startup_preserves_skipped_guide_with_pending_catalog() = runTest {
-        val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(epgSyncMode = ProviderEpgSyncMode.SKIP)
+    fun stalker_startup_queues_no_guide_recovery_when_the_guide_is_disabled_with_pending_catalog() = runTest {
+        val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.DISABLED)
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
         org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
             XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED"))
@@ -4020,10 +4021,10 @@ class SyncManagerTest {
     }
 
     @Test
-    fun sync_xtream_skip_guide_mode_still_queues_guide_remapping() = runTest {
+    fun sync_xtream_external_only_guide_still_queues_guide_remapping() = runTest {
         val mgr = buildManager(
             providerType = ProviderType.XTREAM_CODES,
-            providerEntity = sampleProvider(ProviderType.XTREAM_CODES).copy(epgSyncMode = ProviderEpgSyncMode.SKIP)
+            providerEntity = sampleProvider(ProviderType.XTREAM_CODES).copy(epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY)
         )
         xtreamBackend.respond(action = "get_live_categories", body = "[]")
         xtreamBackend.respond(action = "get_vod_categories", body = """[{"category_id":"42","category_name":"Action"}]""")
@@ -4032,7 +4033,7 @@ class SyncManagerTest {
         val result = mgr.sync(1L, force = true)
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
-        // SKIP stops only the provider guide; external sources and mapping still need a guide pass.
+        // External-only still needs a guide pass for the external sources and mapping.
         verify(workScheduler, atLeastOnce()).scheduleBackgroundEpg(eq(1L), any())
         val jobs = argumentCaptor<XtreamIndexJobEntity>()
         verify(xtreamIndexJobDao, atLeastOnce()).upsert(jobs.capture())
@@ -4040,13 +4041,13 @@ class SyncManagerTest {
     }
 
     @Test
-    fun sync_stalker_skip_guide_mode_still_queues_guide_remapping() = runTest {
+    fun sync_stalker_external_only_guide_still_queues_guide_remapping() = runTest {
         val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com",
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY,
             epgUrl = ""
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
@@ -4225,7 +4226,7 @@ class SyncManagerTest {
     fun sync_stalker_authorization_retry_discards_staged_rows_before_new_attempt() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
-            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
         org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(Result.success(
@@ -4271,7 +4272,7 @@ class SyncManagerTest {
     fun sync_stalker_bootstrap_imports_all_live_channels_and_certifies_bulk_fidelity() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
-            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val portalState = mock<com.streamvault.data.remote.stalker.StalkerPortalStateStore>()
         val readinessTracker = StalkerReadinessTracker()
@@ -4308,7 +4309,7 @@ class SyncManagerTest {
             stalkerMacAddress = "00:11:22:33:44:55",
             catalogLayout = CatalogLayout.SPLIT,
             stalkerCatalogMode = com.streamvault.domain.model.StalkerCatalogMode.BACKGROUND_INDEX,
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(
             providerType = ProviderType.STALKER_PORTAL,
@@ -4340,7 +4341,7 @@ class SyncManagerTest {
     fun sync_stalker_bootstrap_category_fallback_imports_every_live_category() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
-            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val portalState = mock<com.streamvault.data.remote.stalker.StalkerPortalStateStore>()
         val manager = buildManager(
@@ -4388,7 +4389,7 @@ class SyncManagerTest {
     fun sync_stalker_starts_bulk_live_while_category_context_is_still_loading() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
-            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
         val categoryStarted = CompletableDeferred<Unit>()
@@ -4432,7 +4433,7 @@ class SyncManagerTest {
     fun sync_stalker_keeps_live_coverage_stale_when_a_fallback_category_fails() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
-            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
         syncMetadataRepo.updateMetadata(SyncMetadata(providerId = 1L, lastLiveSuccess = 123L, liveCount = 1))
@@ -4477,7 +4478,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 
@@ -4524,7 +4525,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 
@@ -4589,7 +4590,7 @@ class SyncManagerTest {
     fun sync_stalker_commits_first_pages_of_a_page_capped_live_category_and_warns() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
-            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
         syncMetadataRepo.updateMetadata(SyncMetadata(providerId = 1L, lastLiveSuccess = 123L, liveCount = 1))
@@ -4663,7 +4664,7 @@ class SyncManagerTest {
             username = "",
             password = "",
             stalkerMacAddress = "00:11:22:33:44:55",
-            epgSyncMode = ProviderEpgSyncMode.SKIP
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
         )
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
 

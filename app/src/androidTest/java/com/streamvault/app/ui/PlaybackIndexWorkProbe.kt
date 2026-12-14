@@ -196,8 +196,8 @@ internal class PlaybackIndexWorkProbe private constructor(
                 probe.oldOverride = probe.graph.preferences().automaticSyncConfiguration.first().providers[probe.id]
                 probe.graph.preferences().setAutomaticSyncSettings(probe.id, probe.policy.copy(enabled = false))
                 val config: ProviderConfiguration = if (kind == "xtream") XtreamConfig(base, "bench_$run", "fixture",
-                    epgSyncMode = ProviderEpgSyncMode.SKIP) else StalkerConfig(base,
-                    StalkerDeviceIdentity("02:00:00:00:00:78"), epgSyncMode = ProviderEpgSyncMode.SKIP,
+                    epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY) else StalkerConfig(base,
+                    StalkerDeviceIdentity("02:00:00:00:00:78"), epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY,
                     catalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
                     transportGrant = StalkerTransportGrant(StalkerTransportMode.USER_ACCEPTED_HTTP,
                         StalkerTransportOrigin("http", "127.0.0.1", Uri.parse(base).port), consentedAt = System.currentTimeMillis()))
