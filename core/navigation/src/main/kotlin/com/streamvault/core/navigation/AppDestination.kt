@@ -26,7 +26,9 @@ sealed interface AppDestination : Serializable {
     data class Search(val query: String? = null) : AppDestination
     data class ProviderSetup(
         val providerId: Long? = null,
-        val importUri: String? = null
+        val importUri: String? = null,
+        /** An M3U playlist URL to prefill in the form (a link that turned out to be a provider's list). */
+        val m3uUrl: String? = null
     ) : AppDestination
     data class MovieDetail(
         val movieId: Long,

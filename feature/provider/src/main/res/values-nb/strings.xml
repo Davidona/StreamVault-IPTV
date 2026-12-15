@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">QR-kode for å sende en strømlenke fra telefonen din</string>
     <string name="single_stream_phone_description">Skriv inn strømlenken. Den vises på TV-en, der du kan spille den av eller lagre den i en spilleliste.</string>
     <string name="single_stream_phone_send">Send til TV</string>
+    <string name="single_stream_checking">Sjekker lenken…</string>
+    <string name="single_stream_provider_title">Ser ut som en leverandør</string>
+    <string name="single_stream_provider_message">Denne lenken ser ut som en leverandørs kanalliste, ikke en enkelt strøm.</string>
+    <string name="single_stream_provider_question">Vil du legge den til som leverandør for å få alle kanalene?</string>
+    <string name="single_stream_provider_add">Legg til som leverandør</string>
+    <string name="single_stream_provider_save_as_stream">Lagre som én strøm</string>
 </resources>

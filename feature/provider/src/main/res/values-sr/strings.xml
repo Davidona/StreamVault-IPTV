@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">QR код за слање линка до стрима са телефона</string>
     <string name="single_stream_phone_description">Унесите линк до стрима. Приказује се на вашем ТВ-у, где га можете пустити или сачувати у плејлисту.</string>
     <string name="single_stream_phone_send">Пошаљи на ТВ</string>
+    <string name="single_stream_checking">Провера везе…</string>
+    <string name="single_stream_provider_title">Изгледа као провајдер</string>
+    <string name="single_stream_provider_message">Ова веза изгледа као листа канала провајдера, а не као појединачни стрим.</string>
+    <string name="single_stream_provider_question">Додати као провајдера да бисте добили све његове канале?</string>
+    <string name="single_stream_provider_add">Додај као провајдера</string>
+    <string name="single_stream_provider_save_as_stream">Сачувај као један стрим</string>
 </resources>

@@ -105,7 +105,11 @@ internal fun NavGraphBuilder.registerLiveGraph(
                                 request.copy(returnDestination = AppDestination.LiveTv(initialCategoryId))
                             )
                         },
-                        onDismiss = onDismiss
+                        onDismiss = onDismiss,
+                        onAddAsProvider = { url ->
+                            onDismiss()
+                            actions.navigate(AppDestination.ProviderSetup(m3uUrl = url))
+                        }
                     )
                 },
             )

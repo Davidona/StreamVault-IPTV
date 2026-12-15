@@ -66,6 +66,11 @@ abstract class RepositoryModule {
     abstract fun bindManagedPlaylistRepository(impl: ManagedPlaylistRepositoryImpl): ManagedPlaylistRepository
 
     @Binds @Singleton
+    abstract fun bindStreamLinkProbe(
+        impl: com.streamvault.data.playlist.StreamLinkProbeImpl
+    ): StreamLinkProbe
+
+    @Binds @Singleton
     abstract fun bindSingleStreamHistoryRepository(
         impl: com.streamvault.data.playlist.SingleStreamHistoryRepositoryImpl
     ): SingleStreamHistoryRepository

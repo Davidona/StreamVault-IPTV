@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">کد QR برای ارسال پیوند پخش از گوشی شما</string>
     <string name="single_stream_phone_description">پیوند پخش را وارد کنید. روی تلویزیون شما نمایش داده می‌شود و می‌توانید آن را پخش یا در لیست پخش ذخیره کنید.</string>
     <string name="single_stream_phone_send">ارسال به تلویزیون</string>
+    <string name="single_stream_checking">در حال بررسی پیوند…</string>
+    <string name="single_stream_provider_title">شبیه یک ارائه‌دهنده است</string>
+    <string name="single_stream_provider_message">این پیوند شبیه فهرست کانال‌های یک ارائه‌دهنده است، نه یک پخش تکی.</string>
+    <string name="single_stream_provider_question">به‌عنوان ارائه‌دهنده اضافه شود تا همه کانال‌های آن را دریافت کنید؟</string>
+    <string name="single_stream_provider_add">افزودن به‌عنوان ارائه‌دهنده</string>
+    <string name="single_stream_provider_save_as_stream">ذخیره به‌عنوان یک پخش</string>
 </resources>

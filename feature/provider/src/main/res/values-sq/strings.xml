@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Kod QR për të dërguar një lidhje transmetimi nga telefoni yt</string>
     <string name="single_stream_phone_description">Fut lidhjen e transmetimit. Ajo shfaqet në televizorin tënd, ku mund ta luash ose ta ruash në një listë luajtjeje.</string>
     <string name="single_stream_phone_send">Dërgo te televizori</string>
+    <string name="single_stream_checking">Po kontrollohet lidhja…</string>
+    <string name="single_stream_provider_title">Duket si ofrues</string>
+    <string name="single_stream_provider_message">Kjo lidhje duket si lista e kanaleve të një ofruesi, jo si një transmetim i vetëm.</string>
+    <string name="single_stream_provider_question">Ta shtoj si ofrues për të marrë të gjitha kanalet e tij?</string>
+    <string name="single_stream_provider_add">Shto si ofrues</string>
+    <string name="single_stream_provider_save_as_stream">Ruaj si një transmetim</string>
 </resources>

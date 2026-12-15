@@ -6,11 +6,14 @@ import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.StreamLinkKind
 import com.streamvault.domain.phone.PhoneAddKind
 import com.streamvault.domain.phone.PhoneAddSession
 import com.streamvault.domain.phone.PhoneAddState
 import com.streamvault.domain.repository.ManagedPlaylistRepository
 import com.streamvault.domain.repository.SingleStreamHistoryRepository
+import com.streamvault.domain.repository.StreamLinkProbe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -29,12 +32,13 @@ class SingleStreamViewModelTest {
     private val playlists = FakePlaylists()
     private val history = FakeHistory()
     private val phone = FakePhone()
+    private val probe = FakeProbe()
     private lateinit var viewModel: SingleStreamViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = SingleStreamViewModel(playlists, history, phone)
+        viewModel = SingleStreamViewModel(playlists, history, phone, probe)
         viewModel.start(initial = null, addOnly = false, defaultPlaylistName = "My streams")
     }
 
@@ -146,7 +150,7 @@ class SingleStreamViewModelTest {
 
     @Test
     fun `add-only mode starts at the picker and closes instead of showing the url page`() {
-        val vm = SingleStreamViewModel(playlists, history, phone)
+        val vm = SingleStreamViewModel(playlists, history, phone, probe)
         vm.start(
             initial = ManagedPlaylistEntry(name = "Cam", url = "rtsp://cam.local/live"),
             addOnly = true,
@@ -204,6 +208,136 @@ class SingleStreamViewModelTest {
         viewModel.onTogglePhone()
         assertThat(phone.stopped).containsExactly(PhoneAddKind.STREAM)
         assertThat(viewModel.state.value.phoneStatus).isEqualTo(SingleStreamPhoneStatus.OFF)
+    }
+
+    @Test
+    fun `a provider playlist link asks before saving as one stream`() = runTest {
+        probe.result = StreamLinkKind.PROVIDER_PLAYLIST
+        viewModel.onUrlChange("http://p.example/get.php?u=1")
+        viewModel.onUserAgentChange("Kodi/21")
+
+        viewModel.onAddToPlaylist()
+
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.LOOKS_LIKE_PROVIDER)
+        assertThat(viewModel.state.value.checking).isFalse()
+        assertThat(probe.calls).containsExactly(Triple("http://p.example/get.php?u=1", "Kodi/21", ""))
+    }
+
+    @Test
+    fun `save as one stream continues to the picker`() = runTest {
+        playlists.list.value = listOf(ManagedPlaylist(providerId = 9L, name = "Sports"))
+        probe.result = StreamLinkKind.PROVIDER_PLAYLIST
+        viewModel.onUrlChange("http://p.example/list.m3u")
+        viewModel.onAddToPlaylist()
+
+        viewModel.onSaveAsOneStream()
+
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.CHOOSE_PLAYLIST)
+        assertThat(viewModel.state.value.streamName).isEqualTo("p.example")
+    }
+
+    @Test
+    fun `a stream or unknown link goes to the picker as before`() = runTest {
+        playlists.list.value = listOf(ManagedPlaylist(providerId = 9L, name = "Sports"))
+        viewModel.onUrlChange("https://cdn.example/a.m3u8")
+        probe.result = StreamLinkKind.STREAM
+        viewModel.onAddToPlaylist()
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.CHOOSE_PLAYLIST)
+
+        viewModel.onBack()
+        viewModel.onUrlChange("https://cdn.example/b")
+        probe.result = StreamLinkKind.UNKNOWN
+        viewModel.onAddToPlaylist()
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.CHOOSE_PLAYLIST)
+    }
+
+    @Test
+    fun `the same link is probed once, even after going back`() = runTest {
+        probe.result = StreamLinkKind.PROVIDER_PLAYLIST
+        viewModel.onUrlChange("http://p.example/list.m3u")
+        viewModel.onAddToPlaylist()
+        assertThat(viewModel.onBack()).isTrue()
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.INPUT)
+
+        viewModel.onAddToPlaylist()
+
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.LOOKS_LIKE_PROVIDER)
+        assertThat(probe.calls).hasSize(1)
+
+        viewModel.onBack()
+        viewModel.onUserAgentChange("Other")
+        viewModel.onAddToPlaylist()
+        assertThat(probe.calls).hasSize(2)
+    }
+
+    @Test
+    fun `add-only mode never probes`() {
+        probe.result = StreamLinkKind.PROVIDER_PLAYLIST
+        val vm = SingleStreamViewModel(playlists, history, phone, probe)
+        vm.start(
+            initial = ManagedPlaylistEntry(name = "Cam", url = "http://p.example/list.m3u"),
+            addOnly = true,
+            defaultPlaylistName = "My streams"
+        )
+
+        assertThat(vm.state.value.step).isEqualTo(SingleStreamStep.CHOOSE_PLAYLIST)
+        assertThat(probe.calls).isEmpty()
+    }
+
+    @Test
+    fun `play never probes`() {
+        viewModel.onUrlChange("http://p.example/list.m3u")
+        viewModel.onPlay()
+        assertThat(probe.calls).isEmpty()
+    }
+
+    @Test
+    fun `an answer for an old link is ignored and the check shows while it runs`() = runTest {
+        val gate = CompletableDeferred<StreamLinkKind>()
+        probe.gate = gate
+        viewModel.onUrlChange("http://old.example/list.m3u")
+        viewModel.onAddToPlaylist()
+        assertThat(viewModel.state.value.checking).isTrue()
+
+        viewModel.onUrlChange("http://new.example/live")
+        assertThat(viewModel.state.value.checking).isFalse()
+        gate.complete(StreamLinkKind.PROVIDER_PLAYLIST)
+
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.INPUT)
+        assertThat(viewModel.state.value.checking).isFalse()
+    }
+
+    @Test
+    fun `back while checking cancels the check and stays on the url page`() = runTest {
+        probe.gate = CompletableDeferred()
+        viewModel.onUrlChange("http://p.example/list.m3u")
+        viewModel.onAddToPlaylist()
+        assertThat(viewModel.state.value.checking).isTrue()
+
+        assertThat(viewModel.onBack()).isTrue()
+
+        assertThat(viewModel.state.value.checking).isFalse()
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.INPUT)
+    }
+
+    @Test
+    fun `back from the provider question returns to the url page`() = runTest {
+        probe.result = StreamLinkKind.PROVIDER_PLAYLIST
+        viewModel.onUrlChange("http://p.example/list.m3u")
+        viewModel.onAddToPlaylist()
+
+        assertThat(viewModel.onBack()).isTrue()
+        assertThat(viewModel.state.value.step).isEqualTo(SingleStreamStep.INPUT)
+    }
+
+    private class FakeProbe : StreamLinkProbe {
+        var result: StreamLinkKind = StreamLinkKind.UNKNOWN
+        var gate: CompletableDeferred<StreamLinkKind>? = null
+        val calls = mutableListOf<Triple<String, String, String>>()
+        override suspend fun probe(url: String, userAgent: String, referer: String): StreamLinkKind {
+            calls += Triple(url, userAgent, referer)
+            return gate?.await() ?: result
+        }
     }
 
     private class FakePhone : PhoneAddSession {

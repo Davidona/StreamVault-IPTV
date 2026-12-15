@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Telefonunuzdan yayın bağlantısı göndermek için QR kodu</string>
     <string name="single_stream_phone_description">Yayın bağlantısını girin. TV\'nizde görünür; orada oynatabilir veya bir oynatma listesine kaydedebilirsiniz.</string>
     <string name="single_stream_phone_send">TV\'ye gönder</string>
+    <string name="single_stream_checking">Bağlantı kontrol ediliyor…</string>
+    <string name="single_stream_provider_title">Sağlayıcıya benziyor</string>
+    <string name="single_stream_provider_message">Bu bağlantı tek bir yayın değil, bir sağlayıcının kanal listesine benziyor.</string>
+    <string name="single_stream_provider_question">Tüm kanallarını almak için sağlayıcı olarak eklensin mi?</string>
+    <string name="single_stream_provider_add">Sağlayıcı olarak ekle</string>
+    <string name="single_stream_provider_save_as_stream">Tek yayın olarak kaydet</string>
 </resources>

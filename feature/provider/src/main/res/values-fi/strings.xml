@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">QR-koodi striimilinkin lähettämiseen puhelimesta</string>
     <string name="single_stream_phone_description">Anna striimin linkki. Se tulee näkyviin televisiossa, jossa voit toistaa sen tai tallentaa soittolistaan.</string>
     <string name="single_stream_phone_send">Lähetä televisioon</string>
+    <string name="single_stream_checking">Tarkistetaan linkkiä…</string>
+    <string name="single_stream_provider_title">Näyttää palveluntarjoajalta</string>
+    <string name="single_stream_provider_message">Tämä linkki näyttää palveluntarjoajan kanavaluettelolta, ei yksittäiseltä striimiltä.</string>
+    <string name="single_stream_provider_question">Lisätäänkö se palveluntarjoajana, jotta saat kaikki sen kanavat?</string>
+    <string name="single_stream_provider_add">Lisää palveluntarjoajana</string>
+    <string name="single_stream_provider_save_as_stream">Tallenna yhtenä striiminä</string>
 </resources>

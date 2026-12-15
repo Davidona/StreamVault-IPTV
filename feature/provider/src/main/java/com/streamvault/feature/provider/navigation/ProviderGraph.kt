@@ -23,14 +23,17 @@ fun NavGraphBuilder.registerProviderGraph(
         route = ProviderRoutePatterns.PROVIDER_SETUP,
         arguments = listOf(
             navArgument("providerId") { type = NavType.LongType; defaultValue = -1L },
-            navArgument("importUri") { type = NavType.StringType; defaultValue = "" }
+            navArgument("importUri") { type = NavType.StringType; defaultValue = "" },
+            navArgument("m3uUrl") { type = NavType.StringType; defaultValue = "" }
         )
     ) { backStackEntry ->
         val providerId = backStackEntry.arguments?.getLong("providerId")?.takeIf { it != -1L }
         val importUri = backStackEntry.arguments?.getString("importUri")?.takeIf { it.isNotBlank() }
+        val m3uUrl = backStackEntry.arguments?.getString("m3uUrl")?.takeIf { it.isNotBlank() }
         ProviderSetupScreen(
             editProviderId = providerId,
             initialImportUri = importUri,
+            initialM3uUrl = m3uUrl,
             onBack = { actions.back() },
             backupPreviewContent = backupPreviewContent,
             onPlaySingleStream = { request -> actions.openPlayer(request) },

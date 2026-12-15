@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Mã QR để gửi liên kết luồng từ điện thoại của bạn</string>
     <string name="single_stream_phone_description">Nhập liên kết luồng. Liên kết hiện trên TV, nơi bạn có thể phát hoặc lưu vào danh sách phát.</string>
     <string name="single_stream_phone_send">Gửi đến TV</string>
+    <string name="single_stream_checking">Đang kiểm tra liên kết…</string>
+    <string name="single_stream_provider_title">Có vẻ là nhà cung cấp</string>
+    <string name="single_stream_provider_message">Liên kết này có vẻ là danh sách kênh của một nhà cung cấp, không phải một luồng đơn.</string>
+    <string name="single_stream_provider_question">Thêm làm nhà cung cấp để nhận tất cả kênh của nó?</string>
+    <string name="single_stream_provider_add">Thêm làm nhà cung cấp</string>
+    <string name="single_stream_provider_save_as_stream">Lưu thành một luồng</string>
 </resources>

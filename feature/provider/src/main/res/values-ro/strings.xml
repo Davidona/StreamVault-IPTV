@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Cod QR pentru trimiterea unui link de flux de pe telefon</string>
     <string name="single_stream_phone_description">Introdu linkul fluxului. Apare pe televizor, unde îl poți reda sau salva într-o listă de redare.</string>
     <string name="single_stream_phone_send">Trimite la TV</string>
+    <string name="single_stream_checking">Se verifică linkul…</string>
+    <string name="single_stream_provider_title">Pare un furnizor</string>
+    <string name="single_stream_provider_message">Acest link pare lista de canale a unui furnizor, nu un flux unic.</string>
+    <string name="single_stream_provider_question">Îl adăugați ca furnizor pentru a obține toate canalele lui?</string>
+    <string name="single_stream_provider_add">Adaugă ca furnizor</string>
+    <string name="single_stream_provider_save_as_stream">Salvează ca un singur flux</string>
 </resources>

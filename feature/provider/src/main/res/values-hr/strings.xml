@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">QR kod za slanje poveznice na stream s telefona</string>
     <string name="single_stream_phone_description">Unesite poveznicu na stream. Prikazat će se na vašem TV-u, gdje je možete reproducirati ili spremiti na playlistu.</string>
     <string name="single_stream_phone_send">Pošalji na TV</string>
+    <string name="single_stream_checking">Provjera poveznice…</string>
+    <string name="single_stream_provider_title">Izgleda kao pružatelj</string>
+    <string name="single_stream_provider_message">Ova poveznica izgleda kao popis kanala pružatelja, a ne kao pojedinačni stream.</string>
+    <string name="single_stream_provider_question">Dodati ga kao pružatelja da dobijete sve njegove kanale?</string>
+    <string name="single_stream_provider_add">Dodaj kao pružatelja</string>
+    <string name="single_stream_provider_save_as_stream">Spremi kao jedan stream</string>
 </resources>

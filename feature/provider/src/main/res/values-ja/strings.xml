@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">スマートフォンからストリームのリンクを送信するための QR コード</string>
     <string name="single_stream_phone_description">ストリームのリンクを入力してください。テレビに表示され、再生またはプレイリストへの保存ができます。</string>
     <string name="single_stream_phone_send">テレビに送信</string>
+    <string name="single_stream_checking">リンクを確認しています…</string>
+    <string name="single_stream_provider_title">プロバイダーのようです</string>
+    <string name="single_stream_provider_message">このリンクは単一ストリームではなく、プロバイダーのチャンネルリストのようです。</string>
+    <string name="single_stream_provider_question">すべてのチャンネルを取得するため、プロバイダーとして追加しますか？</string>
+    <string name="single_stream_provider_add">プロバイダーとして追加</string>
+    <string name="single_stream_provider_save_as_stream">単一ストリームとして保存</string>
 </resources>

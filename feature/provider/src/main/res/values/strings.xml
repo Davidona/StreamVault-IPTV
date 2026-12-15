@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">QR code to send a stream link from your phone</string>
     <string name="single_stream_phone_description">Enter the stream link. It appears on your TV, where you can play it or save it to a playlist.</string>
     <string name="single_stream_phone_send">Send to TV</string>
+    <string name="single_stream_checking">Checking link…</string>
+    <string name="single_stream_provider_title">Looks like a provider</string>
+    <string name="single_stream_provider_message">This link looks like a provider\'s channel list, not a single stream.</string>
+    <string name="single_stream_provider_question">Add it as a provider to get all its channels?</string>
+    <string name="single_stream_provider_add">Add as provider</string>
+    <string name="single_stream_provider_save_as_stream">Save as one stream</string>
 </resources>

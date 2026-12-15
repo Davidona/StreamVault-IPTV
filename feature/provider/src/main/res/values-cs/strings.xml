@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">QR kód pro odeslání odkazu na stream z telefonu</string>
     <string name="single_stream_phone_description">Zadejte odkaz na stream. Zobrazí se v televizi, kde ho můžete přehrát nebo uložit do playlistu.</string>
     <string name="single_stream_phone_send">Odeslat do televize</string>
+    <string name="single_stream_checking">Kontrola odkazu…</string>
+    <string name="single_stream_provider_title">Vypadá to na poskytovatele</string>
+    <string name="single_stream_provider_message">Tento odkaz vypadá jako seznam kanálů poskytovatele, ne jako jednotlivý stream.</string>
+    <string name="single_stream_provider_question">Přidat ho jako poskytovatele, abyste získali všechny jeho kanály?</string>
+    <string name="single_stream_provider_add">Přidat jako poskytovatele</string>
+    <string name="single_stream_provider_save_as_stream">Uložit jako jeden stream</string>
 </resources>

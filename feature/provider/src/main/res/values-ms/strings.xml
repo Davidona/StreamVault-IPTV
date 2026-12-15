@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Kod QR untuk menghantar pautan strim dari telefon anda</string>
     <string name="single_stream_phone_description">Masukkan pautan strim. Ia muncul pada TV anda, tempat anda boleh memainkannya atau menyimpannya ke senarai main.</string>
     <string name="single_stream_phone_send">Hantar ke TV</string>
+    <string name="single_stream_checking">Menyemak pautan…</string>
+    <string name="single_stream_provider_title">Kelihatan seperti penyedia</string>
+    <string name="single_stream_provider_message">Pautan ini kelihatan seperti senarai saluran penyedia, bukan strim tunggal.</string>
+    <string name="single_stream_provider_question">Tambah sebagai penyedia untuk mendapatkan semua salurannya?</string>
+    <string name="single_stream_provider_add">Tambah sebagai penyedia</string>
+    <string name="single_stream_provider_save_as_stream">Simpan sebagai satu strim</string>
 </resources>

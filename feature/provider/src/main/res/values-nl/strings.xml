@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">QR-code om een streamlink vanaf je telefoon te verzenden</string>
     <string name="single_stream_phone_description">Voer de streamlink in. Die verschijnt op je tv, waar je hem kunt afspelen of in een playlist kunt opslaan.</string>
     <string name="single_stream_phone_send">Naar tv verzenden</string>
+    <string name="single_stream_checking">Link controleren…</string>
+    <string name="single_stream_provider_title">Lijkt op een aanbieder</string>
+    <string name="single_stream_provider_message">Deze link lijkt op de zenderlijst van een aanbieder, niet op één enkele stream.</string>
+    <string name="single_stream_provider_question">Toevoegen als aanbieder om alle zenders te krijgen?</string>
+    <string name="single_stream_provider_add">Toevoegen als aanbieder</string>
+    <string name="single_stream_provider_save_as_stream">Opslaan als één stream</string>
 </resources>

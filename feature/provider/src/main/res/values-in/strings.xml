@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Kode QR untuk mengirim tautan stream dari ponsel Anda</string>
     <string name="single_stream_phone_description">Masukkan tautan stream. Tautan muncul di TV Anda, tempat Anda dapat memutar atau menyimpannya ke daftar putar.</string>
     <string name="single_stream_phone_send">Kirim ke TV</string>
+    <string name="single_stream_checking">Memeriksa tautan…</string>
+    <string name="single_stream_provider_title">Tampaknya penyedia</string>
+    <string name="single_stream_provider_message">Tautan ini tampak seperti daftar saluran penyedia, bukan satu stream.</string>
+    <string name="single_stream_provider_question">Tambahkan sebagai penyedia untuk mendapatkan semua salurannya?</string>
+    <string name="single_stream_provider_add">Tambahkan sebagai penyedia</string>
+    <string name="single_stream_provider_save_as_stream">Simpan sebagai satu stream</string>
 </resources>

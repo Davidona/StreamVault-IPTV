@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Code QR pour envoyer un lien de flux depuis votre téléphone</string>
     <string name="single_stream_phone_description">Saisissez le lien du flux. Il s\'affiche sur votre téléviseur, où vous pouvez le lire ou l\'enregistrer dans une playlist.</string>
     <string name="single_stream_phone_send">Envoyer vers la TV</string>
+    <string name="single_stream_checking">Vérification du lien…</string>
+    <string name="single_stream_provider_title">Cela ressemble à un fournisseur</string>
+    <string name="single_stream_provider_message">Ce lien ressemble à la liste de chaînes d\'un fournisseur, pas à un flux unique.</string>
+    <string name="single_stream_provider_question">L\'ajouter comme fournisseur pour obtenir toutes ses chaînes ?</string>
+    <string name="single_stream_provider_add">Ajouter comme fournisseur</string>
+    <string name="single_stream_provider_save_as_stream">Enregistrer comme flux unique</string>
 </resources>

@@ -9,12 +9,16 @@ import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.StreamLinkKind
 import com.streamvault.domain.phone.PhoneAddKind
 import com.streamvault.domain.phone.PhoneAddSession
 import com.streamvault.domain.repository.ManagedPlaylistRepository
 import com.streamvault.domain.repository.SingleStreamHistoryRepository
+import com.streamvault.domain.repository.StreamLinkProbe
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +29,9 @@ import kotlinx.coroutines.launch
 enum class SingleStreamStep {
     /** URL, recent links, optional headers; Play / Add to playlist / Cancel. */
     INPUT,
+
+    /** The link looks like an IPTV provider's channel list: add it as a provider, or save it as one stream. */
+    LOOKS_LIKE_PROVIDER,
 
     /** Pick an existing hand-made playlist or "New playlist". */
     CHOOSE_PLAYLIST,
@@ -54,6 +61,8 @@ data class SingleStreamUiState(
     val newPlaylistName: String = "",
     val streamName: String = "",
     val saving: Boolean = false,
+    /** A one-off look at the link (is it a provider's channel list?) is running after "Add to playlist". */
+    val checking: Boolean = false,
     val saveError: SingleStreamSaveError? = null,
     /** Opened from the player to save the stream being watched: there is no INPUT step to go back to. */
     val addOnly: Boolean = false,
@@ -75,7 +84,8 @@ sealed interface SingleStreamEvent {
 class SingleStreamViewModel @Inject constructor(
     private val playlists: ManagedPlaylistRepository,
     private val history: SingleStreamHistoryRepository,
-    private val phoneAdd: PhoneAddSession
+    private val phoneAdd: PhoneAddSession,
+    private val linkProbe: StreamLinkProbe
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SingleStreamUiState())
@@ -85,6 +95,11 @@ class SingleStreamViewModel @Inject constructor(
     val events: StateFlow<SingleStreamEvent?> = _events.asStateFlow()
 
     private var started = false
+    private var probeJob: Job? = null
+    private val probeResults = mutableMapOf<ProbeKey, StreamLinkKind>()
+
+    /** What a probe result belongs to: the same link with the same headers. */
+    private data class ProbeKey(val url: String, val userAgent: String, val referer: String)
 
     init {
         viewModelScope.launch { phoneAdd.state.collect(::onPhoneState) }
@@ -115,22 +130,37 @@ class SingleStreamViewModel @Inject constructor(
         if (addOnly) onAddToPlaylist()
     }
 
-    fun onUrlChange(value: String) = _state.update { it.copy(url = value, inputError = null) }
-    fun onUserAgentChange(value: String) = _state.update { it.copy(userAgent = value, inputError = null) }
-    fun onRefererChange(value: String) = _state.update { it.copy(referer = value, inputError = null) }
+    fun onUrlChange(value: String) {
+        cancelProbe()
+        _state.update { it.copy(url = value, inputError = null) }
+    }
+
+    fun onUserAgentChange(value: String) {
+        cancelProbe()
+        _state.update { it.copy(userAgent = value, inputError = null) }
+    }
+
+    fun onRefererChange(value: String) {
+        cancelProbe()
+        _state.update { it.copy(referer = value, inputError = null) }
+    }
+
     fun onToggleAdvanced() = _state.update { it.copy(showAdvanced = !it.showAdvanced) }
     fun onStreamNameChange(value: String) = _state.update { it.copy(streamName = value, saveError = null) }
     fun onNewPlaylistNameChange(value: String) = _state.update { it.copy(newPlaylistName = value, saveError = null) }
 
-    fun onRecentSelected(entry: ManagedPlaylistEntry) = _state.update {
-        it.copy(
-            url = entry.url,
-            userAgent = entry.userAgent,
-            referer = entry.referer,
-            showAdvanced = it.showAdvanced || entry.userAgent.isNotBlank() || entry.referer.isNotBlank(),
-            streamName = entry.name,
-            inputError = null
-        )
+    fun onRecentSelected(entry: ManagedPlaylistEntry) {
+        cancelProbe()
+        _state.update {
+            it.copy(
+                url = entry.url,
+                userAgent = entry.userAgent,
+                referer = entry.referer,
+                showAdvanced = it.showAdvanced || entry.userAgent.isNotBlank() || entry.referer.isNotBlank(),
+                streamName = entry.name,
+                inputError = null
+            )
+        }
     }
 
     fun onRemoveRecent(entry: ManagedPlaylistEntry) {
@@ -145,6 +175,58 @@ class SingleStreamViewModel @Inject constructor(
 
     fun onAddToPlaylist() {
         val entry = validatedEntry() ?: return
+        val state = _state.value
+        if (state.checking) return
+        // From the player the stream already played, so there is nothing to check.
+        if (state.addOnly) {
+            showPlaylistPicker(entry)
+            return
+        }
+        val key = ProbeKey(entry.url, entry.userAgent, entry.referer)
+        val known = probeResults[key]
+        if (known != null) {
+            continueAfterProbe(entry, known)
+            return
+        }
+        _state.update { it.copy(checking = true) }
+        probeJob = viewModelScope.launch {
+            val kind = try {
+                linkProbe.probe(entry.url, entry.userAgent, entry.referer)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                StreamLinkKind.UNKNOWN
+            }
+            val current = _state.value
+            // The link or its headers were edited while the check ran: this answer is for an old link.
+            if (ProbeKey(current.url.trim(), current.userAgent.trim(), current.referer.trim()) != key) return@launch
+            probeResults[key] = kind
+            _state.update { it.copy(checking = false) }
+            continueAfterProbe(entry, kind)
+        }
+    }
+
+    /** "Save as one stream" on the provider question: carry on to the playlist picker as usual. */
+    fun onSaveAsOneStream() {
+        val entry = validatedEntry() ?: return
+        showPlaylistPicker(entry)
+    }
+
+    private fun cancelProbe() {
+        probeJob?.cancel()
+        probeJob = null
+        if (_state.value.checking) _state.update { it.copy(checking = false) }
+    }
+
+    private fun continueAfterProbe(entry: ManagedPlaylistEntry, kind: StreamLinkKind) {
+        if (kind == StreamLinkKind.PROVIDER_PLAYLIST) {
+            _state.update { it.copy(step = SingleStreamStep.LOOKS_LIKE_PROVIDER, saveError = null) }
+        } else {
+            showPlaylistPicker(entry)
+        }
+    }
+
+    private fun showPlaylistPicker(entry: ManagedPlaylistEntry) {
         _state.update { state ->
             val streamName = state.streamName.ifBlank { ManagedPlaylists.hostOf(entry.url) }
             // From the player the playlist list may still be loading, so always show the picker
@@ -165,8 +247,13 @@ class SingleStreamViewModel @Inject constructor(
     fun onBack(): Boolean {
         val state = _state.value
         if (state.saving) return true
+        if (state.checking) {
+            cancelProbe()
+            return true
+        }
         val previous = when (state.step) {
             SingleStreamStep.INPUT -> null
+            SingleStreamStep.LOOKS_LIKE_PROVIDER -> SingleStreamStep.INPUT
             SingleStreamStep.CHOOSE_PLAYLIST -> if (state.addOnly) null else SingleStreamStep.INPUT
             SingleStreamStep.NAME -> when {
                 state.playlists.isNotEmpty() || state.addOnly -> SingleStreamStep.CHOOSE_PLAYLIST

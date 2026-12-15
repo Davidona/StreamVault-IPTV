@@ -128,6 +128,7 @@ fun ProviderSetupScreen(
     onBack: () -> Unit,
     editProviderId: Long? = null,
     initialImportUri: String? = null,
+    initialM3uUrl: String? = null,
     backupPreviewContent: ProviderBackupPreviewContent,
     onPlaySingleStream: (com.streamvault.core.navigation.PlayerNavigationRequest) -> Unit = {},
     viewModel: ProviderSetupViewModel = hiltViewModel()
@@ -188,6 +189,7 @@ fun ProviderSetupScreen(
     var jellyfinQuickConnectCode by rememberSaveable { mutableStateOf("") }
     var fileImportError by rememberSaveable { mutableStateOf<String?>(null) }
     var handledInitialImportUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var handledInitialM3uUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var showDiscardDraftDialog by rememberSaveable { mutableStateOf(false) }
     var showImportOptionsDialog by rememberSaveable { mutableStateOf(false) }
     var showSingleStreamDialog by rememberSaveable { mutableStateOf(false) }
@@ -267,6 +269,16 @@ fun ProviderSetupScreen(
         selectedTab = 2
         viewModel.updateM3uTab(1)
         runCatching { android.net.Uri.parse(importUri) }.getOrNull()?.let(::importM3uUri)
+    }
+
+    LaunchedEffect(initialM3uUrl) {
+        val url = initialM3uUrl?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        if (handledInitialM3uUrl == url) return@LaunchedEffect
+        handledInitialM3uUrl = url
+        selectedTab = 2
+        viewModel.updateM3uTab(0)
+        viewModel.applySourceDefaults(ProviderSetupViewModel.SetupSourceType.M3U)
+        m3uUrl = ProviderInputSanitizer.sanitizeUrlForEditing(url)
     }
 
     LaunchedEffect(uiState.backupImportSuccess) {
@@ -879,7 +891,12 @@ fun ProviderSetupScreen(
                 showSingleStreamDialog = false
                 onPlaySingleStream(request)
             },
-            onDismiss = { showSingleStreamDialog = false }
+            onDismiss = { showSingleStreamDialog = false },
+            onAddAsProvider = { url ->
+                showSingleStreamDialog = false
+                onSourceTypeSelected(SourceType.M3U_URL)
+                m3uUrl = ProviderInputSanitizer.sanitizeUrlForEditing(url)
+            }
         )
     }
     if (showImportOptionsDialog) {

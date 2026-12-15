@@ -79,6 +79,10 @@ import java.util.UUID
  * playlist. With [addOnly] (opened from the player) it starts at the playlist picker for
  * [initialEntry] and never shows the URL page.
  *
+ * With [onAddAsProvider], a link that looks like an IPTV provider's channel list (found when the
+ * user chooses Add to playlist) can be handed to the host to set up as a provider instead. Without
+ * it, that page only offers to save the link as one stream.
+ *
  * Each time the dialog is shown it gets a fresh view model, so a previous session's input does
  * not reappear.
  */
@@ -88,6 +92,7 @@ fun SingleStreamDialog(
     onDismiss: () -> Unit,
     initialEntry: ManagedPlaylistEntry? = null,
     addOnly: Boolean = false,
+    onAddAsProvider: ((url: String) -> Unit)? = null,
 ) {
     val sessionKey = rememberSaveable { UUID.randomUUID().toString() }
     val viewModel: SingleStreamViewModel = hiltViewModel(key = "single_stream_$sessionKey")
@@ -118,18 +123,20 @@ fun SingleStreamDialog(
 
     val title = when (state.step) {
         SingleStreamStep.INPUT -> stringResource(R.string.single_stream_title)
+        SingleStreamStep.LOOKS_LIKE_PROVIDER -> stringResource(R.string.single_stream_provider_title)
         SingleStreamStep.CHOOSE_PLAYLIST, SingleStreamStep.NAME -> stringResource(R.string.single_stream_add_to_playlist)
     }
     val subtitle = when (state.step) {
         SingleStreamStep.INPUT -> stringResource(R.string.single_stream_subtitle)
         SingleStreamStep.CHOOSE_PLAYLIST -> stringResource(R.string.single_stream_choose_playlist_subtitle)
-        SingleStreamStep.NAME -> null
+        SingleStreamStep.LOOKS_LIKE_PROVIDER, SingleStreamStep.NAME -> null
     }
     val bodyFocus = remember(state.step) { FocusRequester() }
     val primaryFocus = remember(state.step) { FocusRequester() }
     // Rule 17: focus the primary action when there is something to act on; on an empty URL page
     // the field comes first, since Play cannot act yet.
-    val focusPrimaryFirst = state.step == SingleStreamStep.INPUT && state.canSubmitUrl
+    val focusPrimaryFirst = (state.step == SingleStreamStep.INPUT && state.canSubmitUrl) ||
+        state.step == SingleStreamStep.LOOKS_LIKE_PROVIDER
     LaunchedEffect(state.step, focusPrimaryFirst) {
         if (focusPrimaryFirst) runCatching { primaryFocus.requestFocus() }
     }
@@ -142,6 +149,7 @@ fun SingleStreamDialog(
         content = {
             when (state.step) {
                 SingleStreamStep.INPUT -> InputPage(state, viewModel, bodyFocus, onGo = viewModel::onPlay)
+                SingleStreamStep.LOOKS_LIKE_PROVIDER -> LooksLikeProviderPage(state, canAddAsProvider = onAddAsProvider != null)
                 SingleStreamStep.CHOOSE_PLAYLIST -> ChoosePlaylistPage(state, viewModel, bodyFocus)
                 SingleStreamStep.NAME -> NamePage(state, viewModel, bodyFocus)
             }
@@ -152,15 +160,42 @@ fun SingleStreamDialog(
                     TvTertiaryButton(onClick = onDismiss) {
                         Text(stringResource(R.string.single_stream_cancel), maxLines = 1)
                     }
-                    TvSecondaryButton(onClick = viewModel::onAddToPlaylist, enabled = state.canSubmitUrl) {
+                    TvSecondaryButton(
+                        onClick = viewModel::onAddToPlaylist,
+                        enabled = state.canSubmitUrl && !state.checking
+                    ) {
                         Text(stringResource(R.string.single_stream_add_to_playlist), maxLines = 1)
                     }
                     TvPrimaryButton(
                         onClick = viewModel::onPlay,
-                        enabled = state.canSubmitUrl,
+                        enabled = state.canSubmitUrl && !state.checking,
                         modifier = Modifier.focusRequester(primaryFocus)
                     ) {
                         Text(stringResource(R.string.single_stream_play), maxLines = 1)
+                    }
+                }
+                SingleStreamStep.LOOKS_LIKE_PROVIDER -> {
+                    TvTertiaryButton(onClick = { if (!viewModel.onBack()) onDismiss() }) {
+                        Text(stringResource(R.string.single_stream_back), maxLines = 1)
+                    }
+                    // One primary action: adding as a provider when the host can, else saving the stream.
+                    if (onAddAsProvider != null) {
+                        TvSecondaryButton(onClick = viewModel::onSaveAsOneStream) {
+                            Text(stringResource(R.string.single_stream_provider_save_as_stream), maxLines = 1)
+                        }
+                        TvPrimaryButton(
+                            onClick = { onAddAsProvider(state.url.trim()) },
+                            modifier = Modifier.focusRequester(primaryFocus)
+                        ) {
+                            Text(stringResource(R.string.single_stream_provider_add), maxLines = 1)
+                        }
+                    } else {
+                        TvPrimaryButton(
+                            onClick = viewModel::onSaveAsOneStream,
+                            modifier = Modifier.focusRequester(primaryFocus)
+                        ) {
+                            Text(stringResource(R.string.single_stream_provider_save_as_stream), maxLines = 1)
+                        }
                     }
                 }
                 SingleStreamStep.CHOOSE_PLAYLIST -> {
@@ -207,6 +242,13 @@ private fun ColumnScope.InputPage(
             } else null,
             modifier = Modifier.focusRequester(urlFocus)
         )
+        if (state.checking) {
+            Text(
+                text = stringResource(R.string.single_stream_checking),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
+            )
+        }
         TvTertiaryButton(onClick = viewModel::onToggleAdvanced) {
             Icon(
                 imageVector = if (state.showAdvanced) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
@@ -333,6 +375,32 @@ private fun singleStreamQrBitmap(value: String): Bitmap? = runCatching {
         }
     }
 }.getOrNull()
+
+@Composable
+private fun LooksLikeProviderPage(state: SingleStreamUiState, canAddAsProvider: Boolean) {
+    val spacing = LocalAppSpacing.current
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        Text(
+            text = stringResource(R.string.single_stream_provider_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = OnBackground
+        )
+        if (canAddAsProvider) {
+            Text(
+                text = stringResource(R.string.single_stream_provider_question),
+                style = MaterialTheme.typography.bodyMedium,
+                color = OnBackground
+            )
+        }
+        Text(
+            text = state.url.trim(),
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+            color = TextSecondary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
 
 @Composable
 private fun ChoosePlaylistPage(

@@ -79,7 +79,8 @@ internal object AppRouteCodec {
         is AppDestination.ProviderSetup -> {
             val providerId = destination.providerId ?: -1L
             val importUri = Uri.encode(destination.importUri ?: "")
-            "${AppRoutePatterns.PROVIDER_SETUP.substringBefore('?')}?providerId=$providerId&importUri=$importUri"
+            val m3uUrl = destination.m3uUrl?.takeIf(String::isNotBlank)?.let { "&m3uUrl=${Uri.encode(it)}" }.orEmpty()
+            "${AppRoutePatterns.PROVIDER_SETUP.substringBefore('?')}?providerId=$providerId&importUri=$importUri$m3uUrl"
         }
         is AppDestination.SingleStream ->
             "${AppRoutePatterns.SINGLE_STREAM.substringBefore('?')}?url=${Uri.encode(destination.prefillUrl.orEmpty())}"
@@ -134,7 +135,8 @@ internal object AppRouteCodec {
             )
             path == AppRoutePatterns.PROVIDER_SETUP.substringBefore('?') -> AppDestination.ProviderSetup(
                 providerId = query.longOrNull("providerId")?.let(::normalizeSentinel),
-                importUri = query["importUri"]?.takeIf(String::isNotBlank)
+                importUri = query["importUri"]?.takeIf(String::isNotBlank),
+                m3uUrl = query["m3uUrl"]?.takeIf(String::isNotBlank)
             )
             path == AppRoutePatterns.SINGLE_STREAM.substringBefore('?') -> AppDestination.SingleStream(
                 prefillUrl = query["url"]?.takeIf(String::isNotBlank)
@@ -228,8 +230,8 @@ internal object Routes {
     const val PARENTAL_CONTROL_GROUPS = AppRoutePatterns.PARENTAL_CONTROL_GROUPS
     const val MULTI_VIEW = AppRoutePatterns.MULTI_VIEW
 
-    fun providerSetup(providerId: Long? = null, importUri: String? = null): String =
-        AppRouteCodec.encode(AppDestination.ProviderSetup(providerId, importUri))
+    fun providerSetup(providerId: Long? = null, importUri: String? = null, m3uUrl: String? = null): String =
+        AppRouteCodec.encode(AppDestination.ProviderSetup(providerId, importUri, m3uUrl))
 
     fun liveTv(categoryId: Long? = null): String =
         AppRouteCodec.encode(AppDestination.LiveTv(categoryId))

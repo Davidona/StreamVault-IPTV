@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">Κωδικός QR για αποστολή συνδέσμου ροής από το τηλέφωνό σας</string>
     <string name="single_stream_phone_description">Εισαγάγετε τον σύνδεσμο της ροής. Εμφανίζεται στην τηλεόρασή σας, όπου μπορείτε να τον αναπαραγάγετε ή να τον αποθηκεύσετε σε λίστα αναπαραγωγής.</string>
     <string name="single_stream_phone_send">Αποστολή στην τηλεόραση</string>
+    <string name="single_stream_checking">Έλεγχος συνδέσμου…</string>
+    <string name="single_stream_provider_title">Μοιάζει με πάροχο</string>
+    <string name="single_stream_provider_message">Αυτός ο σύνδεσμος μοιάζει με λίστα καναλιών παρόχου και όχι με μεμονωμένη ροή.</string>
+    <string name="single_stream_provider_question">Να προστεθεί ως πάροχος για να λάβετε όλα τα κανάλια του;</string>
+    <string name="single_stream_provider_add">Προσθήκη ως πάροχος</string>
+    <string name="single_stream_provider_save_as_stream">Αποθήκευση ως μία ροή</string>
 </resources>

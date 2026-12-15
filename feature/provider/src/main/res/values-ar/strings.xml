@@ -451,4 +451,10 @@
     <string name="single_stream_phone_qr_description">رمز QR لإرسال رابط بث من هاتفك</string>
     <string name="single_stream_phone_description">أدخل رابط البث. سيظهر على التلفزيون، حيث يمكنك تشغيله أو حفظه في قائمة تشغيل.</string>
     <string name="single_stream_phone_send">إرسال إلى التلفزيون</string>
+    <string name="single_stream_checking">جارٍ فحص الرابط…</string>
+    <string name="single_stream_provider_title">يبدو أنه مزود</string>
+    <string name="single_stream_provider_message">يبدو هذا الرابط قائمة قنوات لمزود، وليس بثًا واحدًا.</string>
+    <string name="single_stream_provider_question">هل تريد إضافته كمزود للحصول على جميع قنواته؟</string>
+    <string name="single_stream_provider_add">إضافة كمزود</string>
+    <string name="single_stream_provider_save_as_stream">حفظ كبث واحد</string>
 </resources>
