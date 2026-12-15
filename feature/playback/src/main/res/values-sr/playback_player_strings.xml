@@ -58,6 +58,7 @@
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Група</string>
     <string name="player_action_guide">Водич</string>
+    <string name="player_action_add_to_playlist">Додај у плејлисту</string>
     <string name="player_action_mute">Искључи звук</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Репродукција</string>

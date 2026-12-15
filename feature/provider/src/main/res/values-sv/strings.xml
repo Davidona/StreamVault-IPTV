@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Den här streamen finns redan i den spellistan.</string>
     <string name="single_stream_error_save_failed">Det gick inte att spara streamen. Kontrollera länken och försök igen.</string>
     <string name="single_stream_error_name_required">Ange ett namn på spellistan.</string>
+    <string name="managed_playlist_edit_title">Redigera spellista</string>
+    <string name="managed_playlist_rename">Byt namn</string>
+    <string name="managed_playlist_add_stream">Lägg till stream</string>
+    <string name="managed_playlist_edit_stream">Redigera stream</string>
+    <string name="managed_playlist_delete">Ta bort spellista</string>
+    <string name="managed_playlist_delete_confirm_title">Ta bort ”%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Dess streams, favoriter och grupper tas bort. Det går inte att ångra.</string>
+    <string name="managed_playlist_delete_confirm">Ta bort</string>
+    <string name="managed_playlist_move_up">Flytta %1$s uppåt</string>
+    <string name="managed_playlist_move_down">Flytta %1$s nedåt</string>
+    <string name="managed_playlist_remove">Ta bort %1$s</string>
+    <string name="managed_playlist_error_last_entry">En spellista måste ha minst en stream. Ta bort spellistan i stället.</string>
+    <string name="managed_playlist_error_not_found">Den här spellistan finns inte längre.</string>
+    <string name="single_stream_phone_start">Skicka från telefon</string>
+    <string name="single_stream_phone_stop">Dölj QR-kod</string>
+    <string name="single_stream_phone_ready">Skanna koden med telefonen och ange sedan streamlänken där.</string>
+    <string name="single_stream_phone_received">Länk mottagen från din telefon. Kontrollera den och spela upp eller spara den.</string>
+    <string name="single_stream_phone_expired">QR-koden har gått ut. Välj Skicka från telefon för att få en ny.</string>
+    <string name="single_stream_phone_error">Det gick inte att starta sändning från en telefon. Kontrollera att enheten är ansluten till Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR-kod för att skicka en streamlänk från telefonen</string>
+    <string name="single_stream_phone_description">Ange streamlänken. Den visas på tv:n, där du kan spela upp den eller spara den i en spellista.</string>
+    <string name="single_stream_phone_send">Skicka till tv</string>
 </resources>

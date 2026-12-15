@@ -56,6 +56,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Kumpulan</string>
     <string name="player_action_guide">Panduan</string>
+    <string name="player_action_add_to_playlist">Tambah ke senarai main</string>
     <string name="player_action_mute">Bisukan</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Main Balik</string>

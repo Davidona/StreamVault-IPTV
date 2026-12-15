@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Denne strømmen finnes allerede i den spillelisten.</string>
     <string name="single_stream_error_save_failed">Kunne ikke lagre strømmen. Sjekk lenken og prøv igjen.</string>
     <string name="single_stream_error_name_required">Skriv inn et navn på spillelisten.</string>
+    <string name="managed_playlist_edit_title">Rediger spilleliste</string>
+    <string name="managed_playlist_rename">Gi nytt navn</string>
+    <string name="managed_playlist_add_stream">Legg til strøm</string>
+    <string name="managed_playlist_edit_stream">Rediger strøm</string>
+    <string name="managed_playlist_delete">Slett spilleliste</string>
+    <string name="managed_playlist_delete_confirm_title">Slette «%1$s»?</string>
+    <string name="managed_playlist_delete_confirm_message">Strømmene, favorittene og gruppene fjernes. Dette kan ikke angres.</string>
+    <string name="managed_playlist_delete_confirm">Slett</string>
+    <string name="managed_playlist_move_up">Flytt %1$s opp</string>
+    <string name="managed_playlist_move_down">Flytt %1$s ned</string>
+    <string name="managed_playlist_remove">Fjern %1$s</string>
+    <string name="managed_playlist_error_last_entry">En spilleliste trenger minst én strøm. Slett spillelisten i stedet.</string>
+    <string name="managed_playlist_error_not_found">Denne spillelisten finnes ikke lenger.</string>
+    <string name="single_stream_phone_start">Send fra telefon</string>
+    <string name="single_stream_phone_stop">Skjul QR-kode</string>
+    <string name="single_stream_phone_ready">Skann koden med telefonen din, og skriv inn strømlenken der.</string>
+    <string name="single_stream_phone_received">Lenke mottatt fra telefonen din. Sjekk den, og spill den av eller lagre den.</string>
+    <string name="single_stream_phone_expired">QR-koden har utløpt. Velg Send fra telefon for å få en ny.</string>
+    <string name="single_stream_phone_error">Kunne ikke starte sending fra telefon. Sjekk at denne enheten er på Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR-kode for å sende en strømlenke fra telefonen din</string>
+    <string name="single_stream_phone_description">Skriv inn strømlenken. Den vises på TV-en, der du kan spille den av eller lagre den i en spilleliste.</string>
+    <string name="single_stream_phone_send">Send til TV</string>
 </resources>

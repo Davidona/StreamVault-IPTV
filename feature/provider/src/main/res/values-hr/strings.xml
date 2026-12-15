@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Ovaj stream već je na toj playlisti.</string>
     <string name="single_stream_error_save_failed">Stream nije moguće spremiti. Provjerite poveznicu i pokušajte ponovno.</string>
     <string name="single_stream_error_name_required">Unesite naziv playliste.</string>
+    <string name="managed_playlist_edit_title">Uredi playlistu</string>
+    <string name="managed_playlist_rename">Preimenuj</string>
+    <string name="managed_playlist_add_stream">Dodaj stream</string>
+    <string name="managed_playlist_edit_stream">Uredi stream</string>
+    <string name="managed_playlist_delete">Izbriši playlistu</string>
+    <string name="managed_playlist_delete_confirm_title">Izbrisati „%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Njezini streamovi, favoriti i grupe bit će uklonjeni. Ovo se ne može poništiti.</string>
+    <string name="managed_playlist_delete_confirm">Izbriši</string>
+    <string name="managed_playlist_move_up">Pomakni %1$s gore</string>
+    <string name="managed_playlist_move_down">Pomakni %1$s dolje</string>
+    <string name="managed_playlist_remove">Ukloni %1$s</string>
+    <string name="managed_playlist_error_last_entry">Playlista mora imati barem jedan stream. Umjesto toga izbrišite playlistu.</string>
+    <string name="managed_playlist_error_not_found">Ova playlista više ne postoji.</string>
+    <string name="single_stream_phone_start">Pošalji s telefona</string>
+    <string name="single_stream_phone_stop">Sakrij QR kod</string>
+    <string name="single_stream_phone_ready">Skenirajte kod telefonom, a zatim ondje unesite poveznicu na stream.</string>
+    <string name="single_stream_phone_received">Poveznica primljena s vašeg telefona. Provjerite je, a zatim je reproducirajte ili spremite.</string>
+    <string name="single_stream_phone_expired">QR kod je istekao. Odaberite Pošalji s telefona za novi.</string>
+    <string name="single_stream_phone_error">Slanje s telefona nije moguće pokrenuti. Provjerite je li ovaj uređaj na Wi-Fi mreži.</string>
+    <string name="single_stream_phone_qr_description">QR kod za slanje poveznice na stream s telefona</string>
+    <string name="single_stream_phone_description">Unesite poveznicu na stream. Prikazat će se na vašem TV-u, gdje je možete reproducirati ili spremiti na playlistu.</string>
+    <string name="single_stream_phone_send">Pošalji na TV</string>
 </resources>

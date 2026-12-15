@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Kelompok</string>
     <string name="player_action_guide">Panduan</string>
+    <string name="player_action_add_to_playlist">Tambahkan ke daftar putar</string>
     <string name="player_action_mute">Bisu</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Pemutaran</string>

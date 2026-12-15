@@ -59,6 +59,7 @@
     <string name="player_action_format">Formát</string>
     <string name="player_action_group">Skupina</string>
     <string name="player_action_guide">Program</string>
+    <string name="player_action_add_to_playlist">Pridať do playlistu</string>
     <string name="player_action_mute">Stlmiť</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Prehrávanie</string>

@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">สตรีมนี้อยู่ในเพลย์ลิสต์นั้นแล้ว</string>
     <string name="single_stream_error_save_failed">ไม่สามารถบันทึกสตรีมได้ ตรวจสอบลิงก์แล้วลองอีกครั้ง</string>
     <string name="single_stream_error_name_required">ป้อนชื่อเพลย์ลิสต์</string>
+    <string name="managed_playlist_edit_title">แก้ไขเพลย์ลิสต์</string>
+    <string name="managed_playlist_rename">เปลี่ยนชื่อ</string>
+    <string name="managed_playlist_add_stream">เพิ่มสตรีม</string>
+    <string name="managed_playlist_edit_stream">แก้ไขสตรีม</string>
+    <string name="managed_playlist_delete">ลบเพลย์ลิสต์</string>
+    <string name="managed_playlist_delete_confirm_title">ลบ “%1$s” หรือไม่?</string>
+    <string name="managed_playlist_delete_confirm_message">สตรีม รายการโปรด และกลุ่มของเพลย์ลิสต์จะถูกลบ ไม่สามารถเลิกทำได้</string>
+    <string name="managed_playlist_delete_confirm">ลบ</string>
+    <string name="managed_playlist_move_up">ย้าย %1$s ขึ้น</string>
+    <string name="managed_playlist_move_down">ย้าย %1$s ลง</string>
+    <string name="managed_playlist_remove">นำ %1$s ออก</string>
+    <string name="managed_playlist_error_last_entry">เพลย์ลิสต์ต้องมีอย่างน้อยหนึ่งสตรีม ให้ลบเพลย์ลิสต์แทน</string>
+    <string name="managed_playlist_error_not_found">เพลย์ลิสต์นี้ไม่มีอยู่แล้ว</string>
+    <string name="single_stream_phone_start">ส่งจากโทรศัพท์</string>
+    <string name="single_stream_phone_stop">ซ่อนคิวอาร์โค้ด</string>
+    <string name="single_stream_phone_ready">สแกนโค้ดด้วยโทรศัพท์ แล้วป้อนลิงก์สตรีมที่นั่น</string>
+    <string name="single_stream_phone_received">ได้รับลิงก์จากโทรศัพท์แล้ว ตรวจสอบ แล้วเล่นหรือบันทึก</string>
+    <string name="single_stream_phone_expired">คิวอาร์โค้ดหมดอายุแล้ว เลือก “ส่งจากโทรศัพท์” เพื่อรับโค้ดใหม่</string>
+    <string name="single_stream_phone_error">เริ่มการส่งจากโทรศัพท์ไม่ได้ ตรวจสอบว่าอุปกรณ์นี้เชื่อมต่อ Wi-Fi อยู่</string>
+    <string name="single_stream_phone_qr_description">คิวอาร์โค้ดสำหรับส่งลิงก์สตรีมจากโทรศัพท์</string>
+    <string name="single_stream_phone_description">ป้อนลิงก์สตรีม ลิงก์จะแสดงบนทีวี ซึ่งคุณสามารถเล่นหรือบันทึกลงเพลย์ลิสต์ได้</string>
+    <string name="single_stream_phone_send">ส่งไปยังทีวี</string>
 </resources>

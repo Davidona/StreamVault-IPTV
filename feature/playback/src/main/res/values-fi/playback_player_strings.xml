@@ -22,6 +22,7 @@
     <string name="player_action_format">Muoto</string>
     <string name="player_action_group">ryhmä</string>
     <string name="player_action_guide">Opas</string>
+    <string name="player_action_add_to_playlist">Lisää soittolistaan</string>
     <string name="player_action_mute">Mykistä</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Toisto</string>

@@ -510,6 +510,7 @@ class BackupManagerImpl @Inject constructor(
                 )
             }
             val providerCredentials = sourceProviders.takeIf { plan.exportProviders }.orEmpty().mapNotNull { it.toBackupCredentials() }
+            val localPlaylistExporter = LocalPlaylistBackup.Exporter(runCatching { context.filesDir }.getOrNull())
             val providerSnapshots = providers.takeIf { plan.exportProviders }.orEmpty().map { provider ->
                 val configuration = when (val config = provider.toTypedConfiguration()) {
                     is com.streamvault.domain.model.XtreamConfig -> config.copy(password = "")
@@ -531,7 +532,12 @@ class BackupManagerImpl @Inject constructor(
                         createdAt = provider.createdAt
                     ),
                     accountRuntime = provider.toAccountRuntime()
-                )
+                ).let { snapshot ->
+                    // A playlist stored in app storage is lost with the device unless it travels along.
+                    val localContent = (configuration as? com.streamvault.domain.model.M3uConfig)
+                        ?.let { localPlaylistExporter.read(it.playlistUrl) }
+                    if (localContent == null) snapshot else snapshot.copy(localPlaylistContent = localContent)
+                }
             }
             val providerIds = providerEntities.map { it.id }
             val providersById = providers.associateBy { it.id }
@@ -1384,7 +1390,8 @@ class BackupManagerImpl @Inject constructor(
                     restoreRoomBackedSections(
                         backupData = backupData,
                         plan = plan,
-                        initialStoredProviders = storedProviders
+                        initialStoredProviders = storedProviders,
+                        localPlaylistContent = rawBackupData.localPlaylistContentByIdentity()
                     )
                 } catch (cancelled: CancellationException) {
                     // The Room section is transactional, so nothing was committed; the checkpoint stays RUNNING.
@@ -1406,6 +1413,14 @@ class BackupManagerImpl @Inject constructor(
                 importedSections += roomRestoreResult.importedSections
                 skippedSections += roomRestoreResult.skippedSections
                 unresolvedReferences += roomRestoreResult.unresolvedReferences
+                if (roomRestoreResult.failedLocalPlaylists > 0) {
+                    // These providers were not restored: pointing them at a missing file would be worse.
+                    failedSections += BackupSections.failure(
+                        BackupSection.PROVIDERS,
+                        BackupFailureReason.FAILED_COUNT,
+                        roomRestoreResult.failedLocalPlaylists
+                    )
+                }
                 if (roomRestoreResult.unresolvedReferences.isNotEmpty()) {
                     failedSections += BackupSections.failure(BackupSection.SAVED_LIBRARY_HISTORY, BackupFailureReason.UNRESOLVED, roomRestoreResult.unresolvedReferences.size)
                 }
@@ -6090,8 +6105,10 @@ class BackupManagerImpl @Inject constructor(
     private suspend fun restoreRoomBackedSections(
         backupData: BackupData,
         plan: BackupImportPlan,
-        initialStoredProviders: List<Provider>
+        initialStoredProviders: List<Provider>,
+        localPlaylistContent: Map<String, List<String>> = emptyMap()
     ): RoomRestoreResult {
+        var failedLocalPlaylists = 0
         // Honour the Providers toggle. Portable library/history items do not need the provider rows
         // here: they are queued in the restore ledger and apply once a matching provider exists.
         val importProviders = plan.importProviders
@@ -6135,16 +6152,29 @@ class BackupManagerImpl @Inject constructor(
                         deviceHadActiveProvider = deviceHadActiveProvider
                     )
                     val keepDeviceActiveFlags = deviceHadActiveProvider && !applyBackupActiveProvider
-                    providers.forEach { provider ->
+                    providers.forEach { backupProvider ->
                         val existing = storedProviders
-                            .filter { it.type == provider.type }
+                            .filter { it.type == backupProvider.type }
                             .findMatchingProvider(
-                                serverUrl = provider.serverUrl,
-                                username = provider.username,
-                                stalkerMacAddress = provider.stalkerMacAddress
+                                serverUrl = backupProvider.serverUrl,
+                                username = backupProvider.username,
+                                stalkerMacAddress = backupProvider.stalkerMacAddress
                             )
                         if (existing != null && plan.conflictStrategy == BackupConflictStrategy.KEEP_EXISTING) {
                             return@forEach
+                        }
+                        val embeddedPlaylist = backupProvider.takeIf { it.type == ProviderType.M3U }
+                            ?.let { localPlaylistContent[normalizeProviderServerUrl(it.serverUrl)] }
+                        val provider = if (embeddedPlaylist == null) {
+                            backupProvider
+                        } else {
+                            // The backup is untrusted: write into this device's own storage only, and
+                            // never restore a provider whose playlist file could not be recreated.
+                            restoreLocalPlaylistFile(backupProvider, embeddedPlaylist)
+                                ?: run {
+                                    failedLocalPlaylists += 1
+                                    return@forEach
+                                }
                         }
                         val restoredProvider = provider.copy(
                             id = existing?.id ?: 0L,
@@ -6373,9 +6403,30 @@ class BackupManagerImpl @Inject constructor(
             storedProviders = storedProviders,
             importedSections = importedSections,
             skippedSections = skippedSections,
-            unresolvedReferences = unresolvedReferences
+            unresolvedReferences = unresolvedReferences,
+            failedLocalPlaylists = failedLocalPlaylists
         )
     }
+
+    /**
+     * Recreates a local playlist file from the backup and returns [provider] pointing at it, or
+     * null when the content is invalid or cannot be written.
+     */
+    private fun restoreLocalPlaylistFile(provider: Provider, chunks: List<String>): Provider? {
+        val filesDir = runCatching { context.filesDir }.getOrNull() ?: return null
+        val text = LocalPlaylistBackup.assemble(chunks) ?: return null
+        val url = LocalPlaylistBackup.restore(filesDir, provider.m3uUrl.ifBlank { provider.serverUrl }, text)
+            ?: return null
+        return provider.copy(serverUrl = url, m3uUrl = url)
+    }
+
+    /** Embedded playlist files keyed by the stable identity of the playlist URL they belong to. */
+    private fun BackupData.localPlaylistContentByIdentity(): Map<String, List<String>> =
+        providerSnapshots.orEmpty().mapNotNull { snapshot ->
+            val content = snapshot.localPlaylistContent ?: return@mapNotNull null
+            val url = snapshot.m3uConfig?.playlistUrl ?: return@mapNotNull null
+            normalizeProviderServerUrl(url) to content
+        }.toMap()
 
     private suspend fun restoreProviderEpgAssignments(
         assignments: List<ProviderEpgAssignmentBackup>,
@@ -7156,7 +7207,9 @@ class BackupManagerImpl @Inject constructor(
         val storedProviders: List<Provider>,
         val importedSections: List<String>,
         val skippedSections: List<String>,
-        val unresolvedReferences: List<String>
+        val unresolvedReferences: List<String>,
+        /** Providers skipped because their embedded playlist file was invalid or could not be written. */
+        val failedLocalPlaylists: Int = 0
     )
 
     private class BundledCredentialResult(val applied: Int, val unmatched: Int)

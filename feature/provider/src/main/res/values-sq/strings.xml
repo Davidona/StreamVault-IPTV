@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Ky transmetim është tashmë në atë listë luajtjeje.</string>
     <string name="single_stream_error_save_failed">Transmetimi nuk u ruajt. Kontrollo lidhjen dhe provo përsëri.</string>
     <string name="single_stream_error_name_required">Fut një emër për listën e luajtjes.</string>
+    <string name="managed_playlist_edit_title">Ndrysho listën e luajtjes</string>
+    <string name="managed_playlist_rename">Riemërto</string>
+    <string name="managed_playlist_add_stream">Shto transmetim</string>
+    <string name="managed_playlist_edit_stream">Ndrysho transmetimin</string>
+    <string name="managed_playlist_delete">Fshi listën e luajtjes</string>
+    <string name="managed_playlist_delete_confirm_title">Të fshihet “%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Transmetimet, të preferuarat dhe grupet e saj do të hiqen. Kjo nuk mund të zhbëhet.</string>
+    <string name="managed_playlist_delete_confirm">Fshi</string>
+    <string name="managed_playlist_move_up">Lëvize %1$s lart</string>
+    <string name="managed_playlist_move_down">Lëvize %1$s poshtë</string>
+    <string name="managed_playlist_remove">Hiq %1$s</string>
+    <string name="managed_playlist_error_last_entry">Një listë luajtjeje ka nevojë për të paktën një transmetim. Fshije listën e luajtjes.</string>
+    <string name="managed_playlist_error_not_found">Kjo listë luajtjeje nuk ekziston më.</string>
+    <string name="single_stream_phone_start">Dërgo nga telefoni</string>
+    <string name="single_stream_phone_stop">Fshih kodin QR</string>
+    <string name="single_stream_phone_ready">Skano kodin me telefonin tënd, pastaj fut atje lidhjen e transmetimit.</string>
+    <string name="single_stream_phone_received">Lidhja u mor nga telefoni yt. Kontrolloje, pastaj luaje ose ruaje.</string>
+    <string name="single_stream_phone_expired">Kodi QR ka skaduar. Zgjidh “Dërgo nga telefoni” për të marrë një të ri.</string>
+    <string name="single_stream_phone_error">Nuk u nis dot dërgimi nga telefoni. Kontrollo që kjo pajisje të jetë e lidhur me Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Kod QR për të dërguar një lidhje transmetimi nga telefoni yt</string>
+    <string name="single_stream_phone_description">Fut lidhjen e transmetimit. Ajo shfaqet në televizorin tënd, ku mund ta luash ose ta ruash në një listë luajtjeje.</string>
+    <string name="single_stream_phone_send">Dërgo te televizori</string>
 </resources>

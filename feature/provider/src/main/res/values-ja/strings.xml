@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">このストリームはすでにそのプレイリストに含まれています。</string>
     <string name="single_stream_error_save_failed">ストリームを保存できませんでした。リンクを確認して、もう一度お試しください。</string>
     <string name="single_stream_error_name_required">プレイリスト名を入力してください。</string>
+    <string name="managed_playlist_edit_title">プレイリストを編集</string>
+    <string name="managed_playlist_rename">名前を変更</string>
+    <string name="managed_playlist_add_stream">ストリームを追加</string>
+    <string name="managed_playlist_edit_stream">ストリームを編集</string>
+    <string name="managed_playlist_delete">プレイリストを削除</string>
+    <string name="managed_playlist_delete_confirm_title">「%1$s」を削除しますか？</string>
+    <string name="managed_playlist_delete_confirm_message">ストリーム、お気に入り、グループが削除されます。この操作は元に戻せません。</string>
+    <string name="managed_playlist_delete_confirm">削除</string>
+    <string name="managed_playlist_move_up">%1$sを上に移動</string>
+    <string name="managed_playlist_move_down">%1$sを下に移動</string>
+    <string name="managed_playlist_remove">%1$sを削除</string>
+    <string name="managed_playlist_error_last_entry">プレイリストには少なくとも1つのストリームが必要です。代わりにプレイリストを削除してください。</string>
+    <string name="managed_playlist_error_not_found">このプレイリストは存在しません。</string>
+    <string name="single_stream_phone_start">スマートフォンから送信</string>
+    <string name="single_stream_phone_stop">QR コードを非表示</string>
+    <string name="single_stream_phone_ready">スマートフォンでコードをスキャンし、そこでストリームのリンクを入力してください。</string>
+    <string name="single_stream_phone_received">スマートフォンからリンクを受信しました。確認して、再生または保存してください。</string>
+    <string name="single_stream_phone_expired">QR コードの有効期限が切れました。「スマートフォンから送信」を選ぶと新しいコードが表示されます。</string>
+    <string name="single_stream_phone_error">スマートフォンからの送信を開始できませんでした。この端末が Wi-Fi に接続されているか確認してください。</string>
+    <string name="single_stream_phone_qr_description">スマートフォンからストリームのリンクを送信するための QR コード</string>
+    <string name="single_stream_phone_description">ストリームのリンクを入力してください。テレビに表示され、再生またはプレイリストへの保存ができます。</string>
+    <string name="single_stream_phone_send">テレビに送信</string>
 </resources>

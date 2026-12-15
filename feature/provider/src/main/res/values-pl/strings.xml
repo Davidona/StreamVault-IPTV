@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Ten strumień jest już na tej playliście.</string>
     <string name="single_stream_error_save_failed">Nie udało się zapisać strumienia. Sprawdź link i spróbuj ponownie.</string>
     <string name="single_stream_error_name_required">Wpisz nazwę playlisty.</string>
+    <string name="managed_playlist_edit_title">Edytuj playlistę</string>
+    <string name="managed_playlist_rename">Zmień nazwę</string>
+    <string name="managed_playlist_add_stream">Dodaj strumień</string>
+    <string name="managed_playlist_edit_stream">Edytuj strumień</string>
+    <string name="managed_playlist_delete">Usuń playlistę</string>
+    <string name="managed_playlist_delete_confirm_title">Usunąć „%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Jej strumienie, ulubione i grupy zostaną usunięte. Tej czynności nie można cofnąć.</string>
+    <string name="managed_playlist_delete_confirm">Usuń</string>
+    <string name="managed_playlist_move_up">Przenieś %1$s w górę</string>
+    <string name="managed_playlist_move_down">Przenieś %1$s w dół</string>
+    <string name="managed_playlist_remove">Usuń %1$s</string>
+    <string name="managed_playlist_error_last_entry">Playlista musi zawierać co najmniej jeden strumień. Zamiast tego usuń playlistę.</string>
+    <string name="managed_playlist_error_not_found">Ta playlista już nie istnieje.</string>
+    <string name="single_stream_phone_start">Wyślij z telefonu</string>
+    <string name="single_stream_phone_stop">Ukryj kod QR</string>
+    <string name="single_stream_phone_ready">Zeskanuj kod telefonem, a następnie wpisz tam link do strumienia.</string>
+    <string name="single_stream_phone_received">Link odebrany z telefonu. Sprawdź go, a następnie odtwórz lub zapisz.</string>
+    <string name="single_stream_phone_expired">Kod QR wygasł. Wybierz Wyślij z telefonu, aby uzyskać nowy.</string>
+    <string name="single_stream_phone_error">Nie udało się rozpocząć wysyłania z telefonu. Sprawdź, czy to urządzenie jest połączone z Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Kod QR do wysłania linku do strumienia z telefonu</string>
+    <string name="single_stream_phone_description">Wpisz link do strumienia. Pojawi się on na telewizorze, gdzie możesz go odtworzyć lub zapisać na playliście.</string>
+    <string name="single_stream_phone_send">Wyślij na telewizor</string>
 </resources>

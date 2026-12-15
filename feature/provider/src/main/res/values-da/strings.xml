@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Dette stream er allerede på den playlist.</string>
     <string name="single_stream_error_save_failed">Streamet kunne ikke gemmes. Tjek linket, og prøv igen.</string>
     <string name="single_stream_error_name_required">Indtast et navn til playlisten.</string>
+    <string name="managed_playlist_edit_title">Rediger playlist</string>
+    <string name="managed_playlist_rename">Omdøb</string>
+    <string name="managed_playlist_add_stream">Tilføj stream</string>
+    <string name="managed_playlist_edit_stream">Rediger stream</string>
+    <string name="managed_playlist_delete">Slet playlist</string>
+    <string name="managed_playlist_delete_confirm_title">Slet “%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Playlistens streams, favoritter og grupper fjernes. Det kan ikke fortrydes.</string>
+    <string name="managed_playlist_delete_confirm">Slet</string>
+    <string name="managed_playlist_move_up">Flyt %1$s op</string>
+    <string name="managed_playlist_move_down">Flyt %1$s ned</string>
+    <string name="managed_playlist_remove">Fjern %1$s</string>
+    <string name="managed_playlist_error_last_entry">En playlist skal have mindst én stream. Slet playlisten i stedet.</string>
+    <string name="managed_playlist_error_not_found">Denne playlist findes ikke længere.</string>
+    <string name="single_stream_phone_start">Send fra telefon</string>
+    <string name="single_stream_phone_stop">Skjul QR-kode</string>
+    <string name="single_stream_phone_ready">Scan koden med din telefon, og indtast derefter streamlinket der.</string>
+    <string name="single_stream_phone_received">Link modtaget fra din telefon. Tjek det, og afspil eller gem det derefter.</string>
+    <string name="single_stream_phone_expired">QR-koden er udløbet. Vælg Send fra telefon for at få en ny.</string>
+    <string name="single_stream_phone_error">Kunne ikke starte afsendelse fra en telefon. Tjek, at enheden er på Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR-kode til at sende et streamlink fra din telefon</string>
+    <string name="single_stream_phone_description">Indtast streamlinket. Det vises på dit tv, hvor du kan afspille det eller gemme det på en playlist.</string>
+    <string name="single_stream_phone_send">Send til tv</string>
 </resources>

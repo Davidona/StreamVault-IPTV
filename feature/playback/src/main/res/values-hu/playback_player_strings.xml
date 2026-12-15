@@ -22,6 +22,7 @@
     <string name="player_action_format">Formátum</string>
     <string name="player_action_group">Csoport</string>
     <string name="player_action_guide">Útmutató</string>
+    <string name="player_action_add_to_playlist">Hozzáadás lejátszási listához</string>
     <string name="player_action_mute">Némítás</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Lejátszás</string>

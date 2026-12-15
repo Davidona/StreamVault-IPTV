@@ -23,6 +23,7 @@
     <string name="player_action_format">פורמט</string>
     <string name="player_action_group">קבוצה</string>
     <string name="player_action_guide">מדריך</string>
+    <string name="player_action_add_to_playlist">הוספה לרשימת השמעה</string>
     <string name="player_action_mute">השתק</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">השמעה</string>

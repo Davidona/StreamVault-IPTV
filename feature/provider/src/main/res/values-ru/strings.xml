@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Этот поток уже есть в этом плейлисте.</string>
     <string name="single_stream_error_save_failed">Не удалось сохранить поток. Проверьте ссылку и повторите попытку.</string>
     <string name="single_stream_error_name_required">Введите название плейлиста.</string>
+    <string name="managed_playlist_edit_title">Изменить плейлист</string>
+    <string name="managed_playlist_rename">Переименовать</string>
+    <string name="managed_playlist_add_stream">Добавить поток</string>
+    <string name="managed_playlist_edit_stream">Изменить поток</string>
+    <string name="managed_playlist_delete">Удалить плейлист</string>
+    <string name="managed_playlist_delete_confirm_title">Удалить «%1$s»?</string>
+    <string name="managed_playlist_delete_confirm_message">Его потоки, избранное и группы будут удалены. Это действие нельзя отменить.</string>
+    <string name="managed_playlist_delete_confirm">Удалить</string>
+    <string name="managed_playlist_move_up">Переместить %1$s вверх</string>
+    <string name="managed_playlist_move_down">Переместить %1$s вниз</string>
+    <string name="managed_playlist_remove">Удалить %1$s</string>
+    <string name="managed_playlist_error_last_entry">В плейлисте должен остаться хотя бы один поток. Удалите плейлист целиком.</string>
+    <string name="managed_playlist_error_not_found">Этот плейлист больше не существует.</string>
+    <string name="single_stream_phone_start">Отправить с телефона</string>
+    <string name="single_stream_phone_stop">Скрыть QR-код</string>
+    <string name="single_stream_phone_ready">Отсканируйте код телефоном и введите там ссылку на поток.</string>
+    <string name="single_stream_phone_received">Ссылка получена с телефона. Проверьте её, затем воспроизведите или сохраните.</string>
+    <string name="single_stream_phone_expired">Срок действия QR-кода истёк. Выберите «Отправить с телефона», чтобы получить новый.</string>
+    <string name="single_stream_phone_error">Не удалось начать отправку с телефона. Проверьте, что устройство подключено к Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR-код для отправки ссылки на поток с телефона</string>
+    <string name="single_stream_phone_description">Введите ссылку на поток. Она появится на телевизоре, где её можно воспроизвести или сохранить в плейлист.</string>
+    <string name="single_stream_phone_send">Отправить на телевизор</string>
 </resources>

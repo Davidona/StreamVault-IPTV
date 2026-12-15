@@ -24,6 +24,7 @@
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Группа</string>
     <string name="player_action_guide">Гид</string>
+    <string name="player_action_add_to_playlist">Добавить в плейлист</string>
     <string name="player_action_mute">Без звука</string>
     <string name="player_action_pip">Картинка в картинке</string>
     <string name="player_action_playback">Воспроизведение</string>

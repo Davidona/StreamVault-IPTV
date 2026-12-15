@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Dieser Stream ist bereits in dieser Playlist.</string>
     <string name="single_stream_error_save_failed">Der Stream konnte nicht gespeichert werden. Prüfe den Link und versuche es erneut.</string>
     <string name="single_stream_error_name_required">Gib einen Playlist-Namen ein.</string>
+    <string name="managed_playlist_edit_title">Playlist bearbeiten</string>
+    <string name="managed_playlist_rename">Umbenennen</string>
+    <string name="managed_playlist_add_stream">Stream hinzufügen</string>
+    <string name="managed_playlist_edit_stream">Stream bearbeiten</string>
+    <string name="managed_playlist_delete">Playlist löschen</string>
+    <string name="managed_playlist_delete_confirm_title">„%1$s“ löschen?</string>
+    <string name="managed_playlist_delete_confirm_message">Die Streams, Favoriten und Gruppen werden entfernt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="managed_playlist_delete_confirm">Löschen</string>
+    <string name="managed_playlist_move_up">%1$s nach oben verschieben</string>
+    <string name="managed_playlist_move_down">%1$s nach unten verschieben</string>
+    <string name="managed_playlist_remove">%1$s entfernen</string>
+    <string name="managed_playlist_error_last_entry">Eine Playlist braucht mindestens einen Stream. Lösche stattdessen die Playlist.</string>
+    <string name="managed_playlist_error_not_found">Diese Playlist existiert nicht mehr.</string>
+    <string name="single_stream_phone_start">Vom Telefon senden</string>
+    <string name="single_stream_phone_stop">QR-Code ausblenden</string>
+    <string name="single_stream_phone_ready">Scanne den Code mit deinem Telefon und gib dort den Stream-Link ein.</string>
+    <string name="single_stream_phone_received">Link von deinem Telefon empfangen. Prüfe ihn und spiele ihn dann ab oder speichere ihn.</string>
+    <string name="single_stream_phone_expired">Der QR-Code ist abgelaufen. Wähle „Vom Telefon senden“, um einen neuen zu erhalten.</string>
+    <string name="single_stream_phone_error">Senden vom Telefon konnte nicht gestartet werden. Prüfe, ob dieses Gerät mit dem WLAN verbunden ist.</string>
+    <string name="single_stream_phone_qr_description">QR-Code zum Senden eines Stream-Links von deinem Telefon</string>
+    <string name="single_stream_phone_description">Gib den Stream-Link ein. Er erscheint auf deinem Fernseher, wo du ihn abspielen oder in einer Playlist speichern kannst.</string>
+    <string name="single_stream_phone_send">An Fernseher senden</string>
 </resources>

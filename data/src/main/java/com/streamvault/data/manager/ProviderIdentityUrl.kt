@@ -11,6 +11,8 @@ import java.util.Locale
  */
 internal fun normalizeProviderIdentityUrl(value: String): String {
     val trimmed = value.trim()
+    // A local playlist file is identified by its file name: the folder differs per install.
+    LocalPlaylistBackup.stableIdentity(trimmed)?.let { return it }
     return runCatching {
         val uri = URI(trimmed)
         val scheme = uri.scheme?.lowercase(Locale.ROOT)

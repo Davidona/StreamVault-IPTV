@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Ez a stream már szerepel ezen a lejátszási listán.</string>
     <string name="single_stream_error_save_failed">A streamet nem sikerült menteni. Ellenőrizd a hivatkozást, és próbáld újra.</string>
     <string name="single_stream_error_name_required">Add meg a lejátszási lista nevét.</string>
+    <string name="managed_playlist_edit_title">Lejátszási lista szerkesztése</string>
+    <string name="managed_playlist_rename">Átnevezés</string>
+    <string name="managed_playlist_add_stream">Stream hozzáadása</string>
+    <string name="managed_playlist_edit_stream">Stream szerkesztése</string>
+    <string name="managed_playlist_delete">Lejátszási lista törlése</string>
+    <string name="managed_playlist_delete_confirm_title">„%1$s” törlése?</string>
+    <string name="managed_playlist_delete_confirm_message">A hozzá tartozó streamek, kedvencek és csoportok eltávolításra kerülnek. Ez nem vonható vissza.</string>
+    <string name="managed_playlist_delete_confirm">Törlés</string>
+    <string name="managed_playlist_move_up">%1$s mozgatása feljebb</string>
+    <string name="managed_playlist_move_down">%1$s mozgatása lejjebb</string>
+    <string name="managed_playlist_remove">%1$s eltávolítása</string>
+    <string name="managed_playlist_error_last_entry">A lejátszási listának legalább egy streamet tartalmaznia kell. Törölje inkább a listát.</string>
+    <string name="managed_playlist_error_not_found">Ez a lejátszási lista már nem létezik.</string>
+    <string name="single_stream_phone_start">Küldés telefonról</string>
+    <string name="single_stream_phone_stop">QR-kód elrejtése</string>
+    <string name="single_stream_phone_ready">Olvassa be a kódot a telefonjával, majd ott adja meg a stream linkjét.</string>
+    <string name="single_stream_phone_received">A link megérkezett a telefonjáról. Ellenőrizze, majd játssza le vagy mentse el.</string>
+    <string name="single_stream_phone_expired">A QR-kód lejárt. Új kódhoz válassza a Küldés telefonról lehetőséget.</string>
+    <string name="single_stream_phone_error">Nem sikerült elindítani a küldést telefonról. Ellenőrizze, hogy ez az eszköz Wi-Fi-hálózaton van-e.</string>
+    <string name="single_stream_phone_qr_description">QR-kód stream link telefonról való küldéséhez</string>
+    <string name="single_stream_phone_description">Adja meg a stream linkjét. Megjelenik a TV-n, ahol lejátszhatja vagy lejátszási listába mentheti.</string>
+    <string name="single_stream_phone_send">Küldés a TV-re</string>
 </resources>

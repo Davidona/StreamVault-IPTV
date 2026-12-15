@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Αυτή η ροή υπάρχει ήδη σε εκείνη τη λίστα αναπαραγωγής.</string>
     <string name="single_stream_error_save_failed">Δεν ήταν δυνατή η αποθήκευση της ροής. Ελέγξτε τον σύνδεσμο και δοκιμάστε ξανά.</string>
     <string name="single_stream_error_name_required">Εισαγάγετε ένα όνομα λίστας αναπαραγωγής.</string>
+    <string name="managed_playlist_edit_title">Επεξεργασία λίστας αναπαραγωγής</string>
+    <string name="managed_playlist_rename">Μετονομασία</string>
+    <string name="managed_playlist_add_stream">Προσθήκη ροής</string>
+    <string name="managed_playlist_edit_stream">Επεξεργασία ροής</string>
+    <string name="managed_playlist_delete">Διαγραφή λίστας αναπαραγωγής</string>
+    <string name="managed_playlist_delete_confirm_title">Διαγραφή του «%1$s»;</string>
+    <string name="managed_playlist_delete_confirm_message">Οι ροές, τα αγαπημένα και οι ομάδες της θα αφαιρεθούν. Η ενέργεια δεν αναιρείται.</string>
+    <string name="managed_playlist_delete_confirm">Διαγραφή</string>
+    <string name="managed_playlist_move_up">Μετακίνηση του %1$s πάνω</string>
+    <string name="managed_playlist_move_down">Μετακίνηση του %1$s κάτω</string>
+    <string name="managed_playlist_remove">Κατάργηση του %1$s</string>
+    <string name="managed_playlist_error_last_entry">Μια λίστα αναπαραγωγής χρειάζεται τουλάχιστον μία ροή. Διαγράψτε τη λίστα αναπαραγωγής.</string>
+    <string name="managed_playlist_error_not_found">Αυτή η λίστα αναπαραγωγής δεν υπάρχει πια.</string>
+    <string name="single_stream_phone_start">Αποστολή από το τηλέφωνο</string>
+    <string name="single_stream_phone_stop">Απόκρυψη κωδικού QR</string>
+    <string name="single_stream_phone_ready">Σαρώστε τον κωδικό με το τηλέφωνό σας και εισαγάγετε εκεί τον σύνδεσμο της ροής.</string>
+    <string name="single_stream_phone_received">Ελήφθη σύνδεσμος από το τηλέφωνό σας. Ελέγξτε τον και μετά αναπαραγάγετε ή αποθηκεύστε τον.</string>
+    <string name="single_stream_phone_expired">Ο κωδικός QR έληξε. Επιλέξτε «Αποστολή από το τηλέφωνο» για νέο.</string>
+    <string name="single_stream_phone_error">Δεν ήταν δυνατή η έναρξη αποστολής από τηλέφωνο. Ελέγξτε ότι αυτή η συσκευή είναι συνδεδεμένη σε Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Κωδικός QR για αποστολή συνδέσμου ροής από το τηλέφωνό σας</string>
+    <string name="single_stream_phone_description">Εισαγάγετε τον σύνδεσμο της ροής. Εμφανίζεται στην τηλεόρασή σας, όπου μπορείτε να τον αναπαραγάγετε ή να τον αποθηκεύσετε σε λίστα αναπαραγωγής.</string>
+    <string name="single_stream_phone_send">Αποστολή στην τηλεόραση</string>
 </resources>

@@ -26,6 +26,7 @@
     <string name="player_action_format">التنسيق</string>
     <string name="player_action_group">المجموعة</string>
     <string name="player_action_guide">الدليل</string>
+    <string name="player_action_add_to_playlist">إضافة إلى قائمة التشغيل</string>
     <string name="player_action_mute">كتم الصوت</string>
     <string name="player_action_pip">صورة داخل صورة</string>
     <string name="player_action_playback">التشغيل</string>

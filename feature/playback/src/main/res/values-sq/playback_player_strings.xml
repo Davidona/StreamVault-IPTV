@@ -57,6 +57,7 @@
     <string name="player_action_format">Formati</string>
     <string name="player_action_group">Grupi</string>
     <string name="player_action_guide">Guida</string>
+    <string name="player_action_add_to_playlist">Shto në listën e luajtjes</string>
     <string name="player_action_mute">Pa zë</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Luajtja</string>

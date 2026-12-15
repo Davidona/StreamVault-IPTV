@@ -57,6 +57,7 @@
     <string name="player_action_format">फ़ॉर्मेट</string>
     <string name="player_action_group">समूह</string>
     <string name="player_action_guide">गाइड</string>
+    <string name="player_action_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
     <string name="player_action_mute">म्यूट</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">प्लेबैक</string>

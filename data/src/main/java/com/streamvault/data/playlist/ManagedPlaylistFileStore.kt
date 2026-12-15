@@ -38,10 +38,27 @@ class ManagedPlaylistFileStore(private val directory: File) {
     fun read(file: File): List<ManagedPlaylistEntry> =
         if (file.isFile) ManagedPlaylistCodec.parse(file.readText(Charsets.UTF_8)) else emptyList()
 
+    /**
+     * A file named [name] directly inside this folder, or null when [name] is not a plain file name
+     * (separators, `..`, empty) or would resolve outside the folder through a symlink.
+     */
+    fun fileNamed(name: String): File? {
+        if (name.isEmpty() || name == "." || name == ".." || name.any { it == '/' || it == '\\' || it == '\u0000' }) {
+            return null
+        }
+        val file = File(directory, name)
+        return file.takeIf { it.canonicalFile.parentFile == directory.canonicalFile }
+    }
+
     fun write(file: File, entries: List<ManagedPlaylistEntry>) {
+        writeText(file, ManagedPlaylistCodec.encode(entries))
+    }
+
+    /** Replaces [file] with [text] using the same temp-file-and-rename step as [write]. */
+    fun writeText(file: File, text: String) {
         ensureDirectory()
         val temp = File(directory, "${file.name}.tmp")
-        temp.writeText(ManagedPlaylistCodec.encode(entries), Charsets.UTF_8)
+        temp.writeText(text, Charsets.UTF_8)
         if (!temp.renameTo(file)) {
             // Some file systems refuse to rename over an existing file.
             file.delete()

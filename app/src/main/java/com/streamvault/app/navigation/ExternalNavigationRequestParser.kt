@@ -18,6 +18,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val MAX_SINGLE_STREAM_URL = 4096
+private val SINGLE_STREAM_MEDIA_TYPES = setOf(
+    "application/x-mpegurl",
+    "application/vnd.apple.mpegurl",
+    "application/dash+xml",
+)
 
 class ExternalNavigationRequestParser @Inject constructor(
     @ApplicationContext private val context: Context
@@ -132,7 +137,14 @@ class ExternalNavigationRequestParser @Inject constructor(
     private fun readSingleStreamUrl(intent: Intent): String? {
         if (intent.action != Intent.ACTION_VIEW) return null
         val url = intent.dataString?.trim()?.takeIf { it.length <= MAX_SINGLE_STREAM_URL } ?: return null
-        return url.takeIf(com.streamvault.domain.model.ManagedPlaylists::isSupportedStreamUrl)
+        if (!com.streamvault.domain.model.ManagedPlaylists.isSupportedStreamUrl(url)) return null
+        // A plain web link is a page, not a stream: http(s) needs a media type, as in the manifest filter.
+        val scheme = intent.data?.scheme?.lowercase()
+        if (scheme == "http" || scheme == "https") {
+            val type = intent.type?.lowercase() ?: return null
+            if (!type.startsWith("video/") && type !in SINGLE_STREAM_MEDIA_TYPES) return null
+        }
+        return url
     }
 
     private fun readImportedBackupUri(intent: Intent): String? {

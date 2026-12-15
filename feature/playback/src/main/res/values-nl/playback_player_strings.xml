@@ -22,6 +22,7 @@
     <string name="player_action_format">Formaat</string>
     <string name="player_action_group">Groep</string>
     <string name="player_action_guide">Gids</string>
+    <string name="player_action_add_to_playlist">Toevoegen aan playlist</string>
     <string name="player_action_mute">Dempen</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Afspelen</string>

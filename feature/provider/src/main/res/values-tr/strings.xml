@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Bu yayın zaten o oynatma listesinde.</string>
     <string name="single_stream_error_save_failed">Yayın kaydedilemedi. Bağlantıyı kontrol edip tekrar deneyin.</string>
     <string name="single_stream_error_name_required">Bir oynatma listesi adı girin.</string>
+    <string name="managed_playlist_edit_title">Oynatma listesini düzenle</string>
+    <string name="managed_playlist_rename">Yeniden adlandır</string>
+    <string name="managed_playlist_add_stream">Yayın ekle</string>
+    <string name="managed_playlist_edit_stream">Yayını düzenle</string>
+    <string name="managed_playlist_delete">Oynatma listesini sil</string>
+    <string name="managed_playlist_delete_confirm_title">“%1$s” silinsin mi?</string>
+    <string name="managed_playlist_delete_confirm_message">Yayınları, favorileri ve grupları kaldırılır. Bu işlem geri alınamaz.</string>
+    <string name="managed_playlist_delete_confirm">Sil</string>
+    <string name="managed_playlist_move_up">%1$s öğesini yukarı taşı</string>
+    <string name="managed_playlist_move_down">%1$s öğesini aşağı taşı</string>
+    <string name="managed_playlist_remove">%1$s öğesini kaldır</string>
+    <string name="managed_playlist_error_last_entry">Bir oynatma listesinde en az bir yayın olmalıdır. Bunun yerine oynatma listesini silin.</string>
+    <string name="managed_playlist_error_not_found">Bu oynatma listesi artık yok.</string>
+    <string name="single_stream_phone_start">Telefondan gönder</string>
+    <string name="single_stream_phone_stop">QR kodunu gizle</string>
+    <string name="single_stream_phone_ready">Kodu telefonunuzla tarayın, ardından yayın bağlantısını orada girin.</string>
+    <string name="single_stream_phone_received">Bağlantı telefonunuzdan alındı. Kontrol edin, ardından oynatın veya kaydedin.</string>
+    <string name="single_stream_phone_expired">QR kodunun süresi doldu. Yenisini almak için Telefondan gönder seçeneğini seçin.</string>
+    <string name="single_stream_phone_error">Telefondan gönderme başlatılamadı. Bu cihazın Wi-Fi\'ye bağlı olduğundan emin olun.</string>
+    <string name="single_stream_phone_qr_description">Telefonunuzdan yayın bağlantısı göndermek için QR kodu</string>
+    <string name="single_stream_phone_description">Yayın bağlantısını girin. TV\'nizde görünür; orada oynatabilir veya bir oynatma listesine kaydedebilirsiniz.</string>
+    <string name="single_stream_phone_send">TV\'ye gönder</string>
 </resources>

@@ -34,6 +34,12 @@ class SingleStreamIntentTest {
 
         val web = Intent(Intent.ACTION_VIEW, Uri.parse("javascript:alert(1)"))
         assertThat(parser.parse(web)).isEqualTo(ExternalNavigationRequest.Destination(AppDestination.Home))
+
+        val page = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/watch/42"))
+        assertThat(parser.parse(page)).isEqualTo(ExternalNavigationRequest.Destination(AppDestination.Home))
+
+        val html = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("https://example.com/a"), "text/html")
+        assertThat(parser.parse(html)).isEqualTo(ExternalNavigationRequest.Destination(AppDestination.Home))
     }
 
     @Test

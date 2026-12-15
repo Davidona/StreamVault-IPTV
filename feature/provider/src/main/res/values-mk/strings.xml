@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Овој стрим веќе е во таа плејлиста.</string>
     <string name="single_stream_error_save_failed">Стримот не можеше да се зачува. Провери ја врската и обиди се повторно.</string>
     <string name="single_stream_error_name_required">Внеси име на плејлистата.</string>
+    <string name="managed_playlist_edit_title">Уреди плејлиста</string>
+    <string name="managed_playlist_rename">Преименувај</string>
+    <string name="managed_playlist_add_stream">Додај стрим</string>
+    <string name="managed_playlist_edit_stream">Уреди стрим</string>
+    <string name="managed_playlist_delete">Избриши плејлиста</string>
+    <string name="managed_playlist_delete_confirm_title">Да се избрише „%1$s“?</string>
+    <string name="managed_playlist_delete_confirm_message">Нејзините стримови, омилени и групи ќе бидат отстранети. Ова не може да се врати.</string>
+    <string name="managed_playlist_delete_confirm">Избриши</string>
+    <string name="managed_playlist_move_up">Помести %1$s нагоре</string>
+    <string name="managed_playlist_move_down">Помести %1$s надолу</string>
+    <string name="managed_playlist_remove">Отстрани %1$s</string>
+    <string name="managed_playlist_error_last_entry">Плејлистата мора да има најмалку еден стрим. Наместо тоа, избришете ја плејлистата.</string>
+    <string name="managed_playlist_error_not_found">Оваа плејлиста повеќе не постои.</string>
+    <string name="single_stream_phone_start">Испрати од телефон</string>
+    <string name="single_stream_phone_stop">Скриј QR код</string>
+    <string name="single_stream_phone_ready">Скенирајте го кодот со телефонот, а потоа внесете ја таму врската до стримот.</string>
+    <string name="single_stream_phone_received">Врската е примена од вашиот телефон. Проверете ја, па пуштете ја или зачувајте ја.</string>
+    <string name="single_stream_phone_expired">QR кодот истече. Изберете „Испрати од телефон“ за нов.</string>
+    <string name="single_stream_phone_error">Не можеше да започне испраќањето од телефон. Проверете дали уредов е поврзан на Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR код за испраќање врска до стрим од вашиот телефон</string>
+    <string name="single_stream_phone_description">Внесете ја врската до стримот. Се појавува на вашиот телевизор, каде што можете да ја пуштите или зачувате во плејлиста.</string>
+    <string name="single_stream_phone_send">Испрати на телевизор</string>
 </resources>

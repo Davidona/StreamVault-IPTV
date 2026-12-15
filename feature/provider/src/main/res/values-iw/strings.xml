@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">השידור הזה כבר נמצא ברשימת ההשמעה הזו.</string>
     <string name="single_stream_error_save_failed">לא ניתן היה לשמור את השידור. בדקו את הקישור ונסו שוב.</string>
     <string name="single_stream_error_name_required">הזינו שם לרשימת ההשמעה.</string>
+    <string name="managed_playlist_edit_title">עריכת רשימת השמעה</string>
+    <string name="managed_playlist_rename">שינוי שם</string>
+    <string name="managed_playlist_add_stream">הוספת שידור</string>
+    <string name="managed_playlist_edit_stream">עריכת שידור</string>
+    <string name="managed_playlist_delete">מחיקת רשימת השמעה</string>
+    <string name="managed_playlist_delete_confirm_title">למחוק את “%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">השידורים, המועדפים והקבוצות שלה יוסרו. לא ניתן לבטל פעולה זו.</string>
+    <string name="managed_playlist_delete_confirm">מחיקה</string>
+    <string name="managed_playlist_move_up">העברת %1$s למעלה</string>
+    <string name="managed_playlist_move_down">העברת %1$s למטה</string>
+    <string name="managed_playlist_remove">הסרת %1$s</string>
+    <string name="managed_playlist_error_last_entry">רשימת השמעה חייבת לכלול לפחות שידור אחד. מחקו את רשימת ההשמעה במקום זאת.</string>
+    <string name="managed_playlist_error_not_found">רשימת ההשמעה הזו כבר לא קיימת.</string>
+    <string name="single_stream_phone_start">שליחה מהטלפון</string>
+    <string name="single_stream_phone_stop">הסתרת קוד QR</string>
+    <string name="single_stream_phone_ready">סרקו את הקוד בטלפון והזינו שם את קישור השידור.</string>
+    <string name="single_stream_phone_received">הקישור התקבל מהטלפון שלכם. בדקו אותו ואז הפעילו או שמרו אותו.</string>
+    <string name="single_stream_phone_expired">קוד ה-QR פג תוקף. בחרו “שליחה מהטלפון” כדי לקבל קוד חדש.</string>
+    <string name="single_stream_phone_error">לא ניתן להתחיל שליחה מטלפון. ודאו שהמכשיר הזה מחובר ל-Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">קוד QR לשליחת קישור שידור מהטלפון</string>
+    <string name="single_stream_phone_description">הזינו את קישור השידור. הוא יופיע בטלוויזיה, שם אפשר להפעיל אותו או לשמור אותו ברשימת השמעה.</string>
+    <string name="single_stream_phone_send">שליחה לטלוויזיה</string>
 </resources>

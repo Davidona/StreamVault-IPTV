@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grupp</string>
     <string name="player_action_guide">Guide</string>
+    <string name="player_action_add_to_playlist">Lägg till i spellista</string>
     <string name="player_action_mute">Ljud av</string>
     <string name="player_action_pip">Bild-i-bild</string>
     <string name="player_action_playback">Uppspelning</string>

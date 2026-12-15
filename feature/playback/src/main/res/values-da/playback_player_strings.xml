@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Gruppe</string>
     <string name="player_action_guide">Vejledning</string>
+    <string name="player_action_add_to_playlist">Føj til playlist</string>
     <string name="player_action_mute">Lyd fra</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Afspilning</string>

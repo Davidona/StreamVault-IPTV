@@ -22,6 +22,7 @@
     <string name="player_action_format">Μορφή</string>
     <string name="player_action_group">Ομάδα</string>
     <string name="player_action_guide">Οδηγός</string>
+    <string name="player_action_add_to_playlist">Προσθήκη στη λίστα αναπαραγωγής</string>
     <string name="player_action_mute">Σίγαση</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Αναπαραγωγή</string>

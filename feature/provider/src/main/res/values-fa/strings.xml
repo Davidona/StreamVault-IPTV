@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">این پخش از قبل در آن لیست پخش وجود دارد.</string>
     <string name="single_stream_error_save_failed">ذخیره پخش ممکن نشد. پیوند را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="single_stream_error_name_required">نام لیست پخش را وارد کنید.</string>
+    <string name="managed_playlist_edit_title">ویرایش لیست پخش</string>
+    <string name="managed_playlist_rename">تغییر نام</string>
+    <string name="managed_playlist_add_stream">افزودن پخش</string>
+    <string name="managed_playlist_edit_stream">ویرایش پخش</string>
+    <string name="managed_playlist_delete">حذف لیست پخش</string>
+    <string name="managed_playlist_delete_confirm_title">«%1$s» حذف شود؟</string>
+    <string name="managed_playlist_delete_confirm_message">پخش‌ها، موارد دلخواه و گروه‌های آن حذف می‌شوند. این کار قابل بازگشت نیست.</string>
+    <string name="managed_playlist_delete_confirm">حذف</string>
+    <string name="managed_playlist_move_up">انتقال %1$s به بالا</string>
+    <string name="managed_playlist_move_down">انتقال %1$s به پایین</string>
+    <string name="managed_playlist_remove">حذف %1$s</string>
+    <string name="managed_playlist_error_last_entry">یک لیست پخش دست‌کم به یک پخش نیاز دارد. به‌جای آن لیست پخش را حذف کنید.</string>
+    <string name="managed_playlist_error_not_found">این لیست پخش دیگر وجود ندارد.</string>
+    <string name="single_stream_phone_start">ارسال از گوشی</string>
+    <string name="single_stream_phone_stop">پنهان کردن کد QR</string>
+    <string name="single_stream_phone_ready">کد را با گوشی خود اسکن کنید و سپس پیوند پخش را آنجا وارد کنید.</string>
+    <string name="single_stream_phone_received">پیوند از گوشی شما دریافت شد. آن را بررسی کنید و سپس پخش یا ذخیره کنید.</string>
+    <string name="single_stream_phone_expired">کد QR منقضی شد. برای دریافت کد جدید «ارسال از گوشی» را انتخاب کنید.</string>
+    <string name="single_stream_phone_error">شروع ارسال از گوشی ممکن نشد. بررسی کنید این دستگاه به Wi-Fi وصل باشد.</string>
+    <string name="single_stream_phone_qr_description">کد QR برای ارسال پیوند پخش از گوشی شما</string>
+    <string name="single_stream_phone_description">پیوند پخش را وارد کنید. روی تلویزیون شما نمایش داده می‌شود و می‌توانید آن را پخش یا در لیست پخش ذخیره کنید.</string>
+    <string name="single_stream_phone_send">ارسال به تلویزیون</string>
 </resources>

@@ -22,6 +22,7 @@
     <string name="player_action_format">形式</string>
     <string name="player_action_group">グループ</string>
     <string name="player_action_guide">ガイド</string>
+    <string name="player_action_add_to_playlist">プレイリストに追加</string>
     <string name="player_action_mute">ミュート</string>
     <string name="player_action_pip">ピクチャーインピクチャー</string>
     <string name="player_action_playback">再生</string>

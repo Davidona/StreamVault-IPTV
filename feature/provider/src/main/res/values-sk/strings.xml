@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Tento stream už v tomto playliste je.</string>
     <string name="single_stream_error_save_failed">Stream sa nepodarilo uložiť. Skontrolujte odkaz a skúste to znova.</string>
     <string name="single_stream_error_name_required">Zadajte názov playlistu.</string>
+    <string name="managed_playlist_edit_title">Upraviť playlist</string>
+    <string name="managed_playlist_rename">Premenovať</string>
+    <string name="managed_playlist_add_stream">Pridať stream</string>
+    <string name="managed_playlist_edit_stream">Upraviť stream</string>
+    <string name="managed_playlist_delete">Odstrániť playlist</string>
+    <string name="managed_playlist_delete_confirm_title">Odstrániť „%1$s“?</string>
+    <string name="managed_playlist_delete_confirm_message">Jeho streamy, obľúbené položky a skupiny sa odstránia. Túto akciu nemožno vrátiť späť.</string>
+    <string name="managed_playlist_delete_confirm">Odstrániť</string>
+    <string name="managed_playlist_move_up">Posunúť %1$s nahor</string>
+    <string name="managed_playlist_move_down">Posunúť %1$s nadol</string>
+    <string name="managed_playlist_remove">Odstrániť %1$s</string>
+    <string name="managed_playlist_error_last_entry">Playlist musí obsahovať aspoň jeden stream. Namiesto toho odstráňte playlist.</string>
+    <string name="managed_playlist_error_not_found">Tento playlist už neexistuje.</string>
+    <string name="single_stream_phone_start">Odoslať z telefónu</string>
+    <string name="single_stream_phone_stop">Skryť QR kód</string>
+    <string name="single_stream_phone_ready">Naskenujte kód telefónom a zadajte tam odkaz na stream.</string>
+    <string name="single_stream_phone_received">Odkaz z telefónu bol prijatý. Skontrolujte ho a potom ho prehrajte alebo uložte.</string>
+    <string name="single_stream_phone_expired">Platnosť QR kódu vypršala. Nový kód získate voľbou Odoslať z telefónu.</string>
+    <string name="single_stream_phone_error">Odosielanie z telefónu sa nepodarilo spustiť. Skontrolujte, či je toto zariadenie pripojené k Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR kód na odoslanie odkazu na stream z telefónu</string>
+    <string name="single_stream_phone_description">Zadajte odkaz na stream. Zobrazí sa v televízore, kde ho môžete prehrať alebo uložiť do playlistu.</string>
+    <string name="single_stream_phone_send">Odoslať do televízora</string>
 </resources>

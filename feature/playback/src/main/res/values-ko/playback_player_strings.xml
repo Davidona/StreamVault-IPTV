@@ -22,6 +22,7 @@
     <string name="player_action_format">형식</string>
     <string name="player_action_group">그룹</string>
     <string name="player_action_guide">가이드</string>
+    <string name="player_action_add_to_playlist">재생목록에 추가</string>
     <string name="player_action_mute">음소거</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">재생</string>

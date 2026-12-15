@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Този стрийм вече е в този плейлист.</string>
     <string name="single_stream_error_save_failed">Стриймът не можа да бъде запазен. Проверете връзката и опитайте отново.</string>
     <string name="single_stream_error_name_required">Въведете име на плейлиста.</string>
+    <string name="managed_playlist_edit_title">Редактиране на плейлиста</string>
+    <string name="managed_playlist_rename">Преименуване</string>
+    <string name="managed_playlist_add_stream">Добавяне на стрийм</string>
+    <string name="managed_playlist_edit_stream">Редактиране на стрийма</string>
+    <string name="managed_playlist_delete">Изтриване на плейлиста</string>
+    <string name="managed_playlist_delete_confirm_title">Изтриване на „%1$s“?</string>
+    <string name="managed_playlist_delete_confirm_message">Стриймовете, любимите и групите му ще бъдат премахнати. Това не може да бъде отменено.</string>
+    <string name="managed_playlist_delete_confirm">Изтриване</string>
+    <string name="managed_playlist_move_up">Преместване на %1$s нагоре</string>
+    <string name="managed_playlist_move_down">Преместване на %1$s надолу</string>
+    <string name="managed_playlist_remove">Премахване на %1$s</string>
+    <string name="managed_playlist_error_last_entry">Плейлистата трябва да съдържа поне един стрийм. Вместо това изтрийте плейлистата.</string>
+    <string name="managed_playlist_error_not_found">Тази плейлиста вече не съществува.</string>
+    <string name="single_stream_phone_start">Изпращане от телефон</string>
+    <string name="single_stream_phone_stop">Скриване на QR кода</string>
+    <string name="single_stream_phone_ready">Сканирайте кода с телефона си, после въведете връзката към стрийма там.</string>
+    <string name="single_stream_phone_received">Връзката е получена от телефона ви. Проверете я, после я пуснете или запазете.</string>
+    <string name="single_stream_phone_expired">QR кодът изтече. Изберете „Изпращане от телефон“ за нов.</string>
+    <string name="single_stream_phone_error">Изпращането от телефон не можа да започне. Проверете дали устройството е свързано с Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR код за изпращане на връзка към стрийм от телефона ви</string>
+    <string name="single_stream_phone_description">Въведете връзката към стрийма. Тя се показва на телевизора, където можете да я пуснете или запазите в плейлиста.</string>
+    <string name="single_stream_phone_send">Изпращане към телевизора</string>
 </resources>

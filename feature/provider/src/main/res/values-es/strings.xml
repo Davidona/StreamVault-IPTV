@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Esta transmisión ya está en esa lista.</string>
     <string name="single_stream_error_save_failed">No se pudo guardar la transmisión. Comprueba el enlace e inténtalo de nuevo.</string>
     <string name="single_stream_error_name_required">Introduce un nombre para la lista.</string>
+    <string name="managed_playlist_edit_title">Editar lista</string>
+    <string name="managed_playlist_rename">Cambiar nombre</string>
+    <string name="managed_playlist_add_stream">Añadir transmisión</string>
+    <string name="managed_playlist_edit_stream">Editar transmisión</string>
+    <string name="managed_playlist_delete">Eliminar lista</string>
+    <string name="managed_playlist_delete_confirm_title">¿Eliminar «%1$s»?</string>
+    <string name="managed_playlist_delete_confirm_message">Se eliminarán sus transmisiones, favoritos y grupos. Esta acción no se puede deshacer.</string>
+    <string name="managed_playlist_delete_confirm">Eliminar</string>
+    <string name="managed_playlist_move_up">Subir %1$s</string>
+    <string name="managed_playlist_move_down">Bajar %1$s</string>
+    <string name="managed_playlist_remove">Quitar %1$s</string>
+    <string name="managed_playlist_error_last_entry">Una lista necesita al menos una transmisión. Elimina la lista en su lugar.</string>
+    <string name="managed_playlist_error_not_found">Esta lista ya no existe.</string>
+    <string name="single_stream_phone_start">Enviar desde el teléfono</string>
+    <string name="single_stream_phone_stop">Ocultar código QR</string>
+    <string name="single_stream_phone_ready">Escanea el código con tu teléfono y escribe allí el enlace de la transmisión.</string>
+    <string name="single_stream_phone_received">Enlace recibido desde tu teléfono. Revísalo y reprodúcelo o guárdalo.</string>
+    <string name="single_stream_phone_expired">El código QR caducó. Elige Enviar desde el teléfono para obtener uno nuevo.</string>
+    <string name="single_stream_phone_error">No se pudo iniciar el envío desde un teléfono. Comprueba que este dispositivo esté conectado a Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Código QR para enviar un enlace de transmisión desde tu teléfono</string>
+    <string name="single_stream_phone_description">Escribe el enlace de la transmisión. Aparecerá en tu TV, donde podrás reproducirlo o guardarlo en una lista.</string>
+    <string name="single_stream_phone_send">Enviar a la TV</string>
 </resources>

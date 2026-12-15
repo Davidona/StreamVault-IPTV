@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Questo stream è già in quella playlist.</string>
     <string name="single_stream_error_save_failed">Impossibile salvare lo stream. Controlla il link e riprova.</string>
     <string name="single_stream_error_name_required">Inserisci un nome per la playlist.</string>
+    <string name="managed_playlist_edit_title">Modifica playlist</string>
+    <string name="managed_playlist_rename">Rinomina</string>
+    <string name="managed_playlist_add_stream">Aggiungi stream</string>
+    <string name="managed_playlist_edit_stream">Modifica stream</string>
+    <string name="managed_playlist_delete">Elimina playlist</string>
+    <string name="managed_playlist_delete_confirm_title">Eliminare “%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">I suoi stream, i preferiti e i gruppi verranno rimossi. L\'operazione non può essere annullata.</string>
+    <string name="managed_playlist_delete_confirm">Elimina</string>
+    <string name="managed_playlist_move_up">Sposta %1$s su</string>
+    <string name="managed_playlist_move_down">Sposta %1$s giù</string>
+    <string name="managed_playlist_remove">Rimuovi %1$s</string>
+    <string name="managed_playlist_error_last_entry">Una playlist deve avere almeno uno stream. Elimina invece la playlist.</string>
+    <string name="managed_playlist_error_not_found">Questa playlist non esiste più.</string>
+    <string name="single_stream_phone_start">Invia dal telefono</string>
+    <string name="single_stream_phone_stop">Nascondi codice QR</string>
+    <string name="single_stream_phone_ready">Inquadra il codice con il telefono, poi inserisci lì il link dello stream.</string>
+    <string name="single_stream_phone_received">Link ricevuto dal telefono. Controllalo, poi riproducilo o salvalo.</string>
+    <string name="single_stream_phone_expired">Il codice QR è scaduto. Scegli Invia dal telefono per ottenerne uno nuovo.</string>
+    <string name="single_stream_phone_error">Impossibile avviare l\'invio da un telefono. Controlla che questo dispositivo sia connesso al Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Codice QR per inviare il link di uno stream dal telefono</string>
+    <string name="single_stream_phone_description">Inserisci il link dello stream. Apparirà sulla TV, dove potrai riprodurlo o salvarlo in una playlist.</string>
+    <string name="single_stream_phone_send">Invia alla TV</string>
 </resources>

@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Gruppe</string>
     <string name="player_action_guide">Leitfaden</string>
+    <string name="player_action_add_to_playlist">Zu Playlist hinzufügen</string>
     <string name="player_action_mute">Stumm</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Wiedergabe</string>

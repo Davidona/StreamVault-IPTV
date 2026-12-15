@@ -22,6 +22,7 @@
     <string name="player_action_format">Định dạng</string>
     <string name="player_action_group">Nhóm</string>
     <string name="player_action_guide">Hướng dẫn</string>
+    <string name="player_action_add_to_playlist">Thêm vào danh sách phát</string>
     <string name="player_action_mute">Tắt tiếng</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Phát lại</string>

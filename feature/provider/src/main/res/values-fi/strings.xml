@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Tämä striimi on jo kyseisellä soittolistalla.</string>
     <string name="single_stream_error_save_failed">Striimiä ei voitu tallentaa. Tarkista linkki ja yritä uudelleen.</string>
     <string name="single_stream_error_name_required">Anna soittolistan nimi.</string>
+    <string name="managed_playlist_edit_title">Muokkaa soittolistaa</string>
+    <string name="managed_playlist_rename">Nimeä uudelleen</string>
+    <string name="managed_playlist_add_stream">Lisää striimi</string>
+    <string name="managed_playlist_edit_stream">Muokkaa striimiä</string>
+    <string name="managed_playlist_delete">Poista soittolista</string>
+    <string name="managed_playlist_delete_confirm_title">Poistetaanko ”%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Sen striimit, suosikit ja ryhmät poistetaan. Toimintoa ei voi kumota.</string>
+    <string name="managed_playlist_delete_confirm">Poista</string>
+    <string name="managed_playlist_move_up">Siirrä %1$s ylös</string>
+    <string name="managed_playlist_move_down">Siirrä %1$s alas</string>
+    <string name="managed_playlist_remove">Poista %1$s</string>
+    <string name="managed_playlist_error_last_entry">Soittolistalla on oltava vähintään yksi striimi. Poista sen sijaan soittolista.</string>
+    <string name="managed_playlist_error_not_found">Tätä soittolistaa ei enää ole.</string>
+    <string name="single_stream_phone_start">Lähetä puhelimesta</string>
+    <string name="single_stream_phone_stop">Piilota QR-koodi</string>
+    <string name="single_stream_phone_ready">Skannaa koodi puhelimella ja anna striimin linkki siellä.</string>
+    <string name="single_stream_phone_received">Linkki vastaanotettu puhelimestasi. Tarkista se ja toista tai tallenna se.</string>
+    <string name="single_stream_phone_expired">QR-koodi vanheni. Valitse Lähetä puhelimesta saadaksesi uuden.</string>
+    <string name="single_stream_phone_error">Lähettämistä puhelimesta ei voitu aloittaa. Tarkista, että tämä laite on Wi-Fi-verkossa.</string>
+    <string name="single_stream_phone_qr_description">QR-koodi striimilinkin lähettämiseen puhelimesta</string>
+    <string name="single_stream_phone_description">Anna striimin linkki. Se tulee näkyviin televisiossa, jossa voit toistaa sen tai tallentaa soittolistaan.</string>
+    <string name="single_stream_phone_send">Lähetä televisioon</string>
 </resources>

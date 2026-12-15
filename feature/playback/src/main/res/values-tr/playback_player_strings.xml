@@ -58,6 +58,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Grup</string>
     <string name="player_action_guide">Rehber</string>
+    <string name="player_action_add_to_playlist">Oynatma listesine ekle</string>
     <string name="player_action_mute">Sessiz</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Oynatma</string>

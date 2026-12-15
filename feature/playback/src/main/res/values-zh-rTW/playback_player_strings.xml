@@ -56,6 +56,7 @@
     <string name="player_action_format">格式</string>
     <string name="player_action_group">群組</string>
     <string name="player_action_guide">節目表</string>
+    <string name="player_action_add_to_playlist">加入播放清單</string>
     <string name="player_action_mute">靜音</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">播放</string>

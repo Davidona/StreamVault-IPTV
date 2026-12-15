@@ -24,6 +24,7 @@
     <string name="player_action_format">Formát</string>
     <string name="player_action_group">Skupina</string>
     <string name="player_action_guide">Program</string>
+    <string name="player_action_add_to_playlist">Přidat do playlistu</string>
     <string name="player_action_mute">Ztlumit</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Přehrávání</string>

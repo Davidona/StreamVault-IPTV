@@ -22,6 +22,7 @@
     <string name="player_action_format">格式</string>
     <string name="player_action_group">集团</string>
     <string name="player_action_guide">节目指南</string>
+    <string name="player_action_add_to_playlist">添加到播放列表</string>
     <string name="player_action_mute">静音</string>
     <string name="player_action_pip">画中画</string>
     <string name="player_action_playback">播放</string>

@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Ce flux est déjà dans cette playlist.</string>
     <string name="single_stream_error_save_failed">Impossible d\'enregistrer le flux. Vérifiez le lien et réessayez.</string>
     <string name="single_stream_error_name_required">Saisissez un nom de playlist.</string>
+    <string name="managed_playlist_edit_title">Modifier la playlist</string>
+    <string name="managed_playlist_rename">Renommer</string>
+    <string name="managed_playlist_add_stream">Ajouter un flux</string>
+    <string name="managed_playlist_edit_stream">Modifier le flux</string>
+    <string name="managed_playlist_delete">Supprimer la playlist</string>
+    <string name="managed_playlist_delete_confirm_title">Supprimer « %1$s » ?</string>
+    <string name="managed_playlist_delete_confirm_message">Ses flux, favoris et groupes seront supprimés. Cette action est irréversible.</string>
+    <string name="managed_playlist_delete_confirm">Supprimer</string>
+    <string name="managed_playlist_move_up">Monter %1$s</string>
+    <string name="managed_playlist_move_down">Descendre %1$s</string>
+    <string name="managed_playlist_remove">Retirer %1$s</string>
+    <string name="managed_playlist_error_last_entry">Une playlist doit contenir au moins un flux. Supprimez plutôt la playlist.</string>
+    <string name="managed_playlist_error_not_found">Cette playlist n\'existe plus.</string>
+    <string name="single_stream_phone_start">Envoyer depuis le téléphone</string>
+    <string name="single_stream_phone_stop">Masquer le code QR</string>
+    <string name="single_stream_phone_ready">Scannez le code avec votre téléphone, puis saisissez-y le lien du flux.</string>
+    <string name="single_stream_phone_received">Lien reçu de votre téléphone. Vérifiez-le, puis lisez-le ou enregistrez-le.</string>
+    <string name="single_stream_phone_expired">Le code QR a expiré. Choisissez Envoyer depuis le téléphone pour en obtenir un nouveau.</string>
+    <string name="single_stream_phone_error">Impossible de démarrer l\'envoi depuis un téléphone. Vérifiez que cet appareil est connecté au Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Code QR pour envoyer un lien de flux depuis votre téléphone</string>
+    <string name="single_stream_phone_description">Saisissez le lien du flux. Il s\'affiche sur votre téléviseur, où vous pouvez le lire ou l\'enregistrer dans une playlist.</string>
+    <string name="single_stream_phone_send">Envoyer vers la TV</string>
 </resources>

@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Luồng này đã có trong danh sách phát đó.</string>
     <string name="single_stream_error_save_failed">Không thể lưu luồng. Hãy kiểm tra liên kết rồi thử lại.</string>
     <string name="single_stream_error_name_required">Nhập tên danh sách phát.</string>
+    <string name="managed_playlist_edit_title">Chỉnh sửa danh sách phát</string>
+    <string name="managed_playlist_rename">Đổi tên</string>
+    <string name="managed_playlist_add_stream">Thêm luồng</string>
+    <string name="managed_playlist_edit_stream">Chỉnh sửa luồng</string>
+    <string name="managed_playlist_delete">Xóa danh sách phát</string>
+    <string name="managed_playlist_delete_confirm_title">Xóa “%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Các luồng, mục yêu thích và nhóm của danh sách sẽ bị xóa. Không thể hoàn tác.</string>
+    <string name="managed_playlist_delete_confirm">Xóa</string>
+    <string name="managed_playlist_move_up">Di chuyển %1$s lên</string>
+    <string name="managed_playlist_move_down">Di chuyển %1$s xuống</string>
+    <string name="managed_playlist_remove">Xóa %1$s</string>
+    <string name="managed_playlist_error_last_entry">Danh sách phát cần có ít nhất một luồng. Hãy xóa danh sách phát thay thế.</string>
+    <string name="managed_playlist_error_not_found">Danh sách phát này không còn tồn tại.</string>
+    <string name="single_stream_phone_start">Gửi từ điện thoại</string>
+    <string name="single_stream_phone_stop">Ẩn mã QR</string>
+    <string name="single_stream_phone_ready">Quét mã bằng điện thoại, rồi nhập liên kết luồng tại đó.</string>
+    <string name="single_stream_phone_received">Đã nhận liên kết từ điện thoại của bạn. Hãy kiểm tra, rồi phát hoặc lưu.</string>
+    <string name="single_stream_phone_expired">Mã QR đã hết hạn. Chọn Gửi từ điện thoại để lấy mã mới.</string>
+    <string name="single_stream_phone_error">Không thể bắt đầu gửi từ điện thoại. Hãy kiểm tra thiết bị này đã kết nối Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Mã QR để gửi liên kết luồng từ điện thoại của bạn</string>
+    <string name="single_stream_phone_description">Nhập liên kết luồng. Liên kết hiện trên TV, nơi bạn có thể phát hoặc lưu vào danh sách phát.</string>
+    <string name="single_stream_phone_send">Gửi đến TV</string>
 </resources>

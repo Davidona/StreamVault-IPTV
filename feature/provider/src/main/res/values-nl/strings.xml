@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Deze stream staat al in die playlist.</string>
     <string name="single_stream_error_save_failed">De stream kon niet worden opgeslagen. Controleer de link en probeer het opnieuw.</string>
     <string name="single_stream_error_name_required">Voer een playlistnaam in.</string>
+    <string name="managed_playlist_edit_title">Playlist bewerken</string>
+    <string name="managed_playlist_rename">Naam wijzigen</string>
+    <string name="managed_playlist_add_stream">Stream toevoegen</string>
+    <string name="managed_playlist_edit_stream">Stream bewerken</string>
+    <string name="managed_playlist_delete">Playlist verwijderen</string>
+    <string name="managed_playlist_delete_confirm_title">“%1$s” verwijderen?</string>
+    <string name="managed_playlist_delete_confirm_message">De streams, favorieten en groepen worden verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="managed_playlist_delete_confirm">Verwijderen</string>
+    <string name="managed_playlist_move_up">%1$s omhoog verplaatsen</string>
+    <string name="managed_playlist_move_down">%1$s omlaag verplaatsen</string>
+    <string name="managed_playlist_remove">%1$s verwijderen</string>
+    <string name="managed_playlist_error_last_entry">Een playlist heeft minstens één stream nodig. Verwijder in plaats daarvan de playlist.</string>
+    <string name="managed_playlist_error_not_found">Deze playlist bestaat niet meer.</string>
+    <string name="single_stream_phone_start">Verzenden vanaf telefoon</string>
+    <string name="single_stream_phone_stop">QR-code verbergen</string>
+    <string name="single_stream_phone_ready">Scan de code met je telefoon en voer daar de streamlink in.</string>
+    <string name="single_stream_phone_received">Link ontvangen van je telefoon. Controleer de link en speel hem af of sla hem op.</string>
+    <string name="single_stream_phone_expired">De QR-code is verlopen. Kies Verzenden vanaf telefoon voor een nieuwe.</string>
+    <string name="single_stream_phone_error">Verzenden vanaf een telefoon kon niet worden gestart. Controleer of dit apparaat met wifi is verbonden.</string>
+    <string name="single_stream_phone_qr_description">QR-code om een streamlink vanaf je telefoon te verzenden</string>
+    <string name="single_stream_phone_description">Voer de streamlink in. Die verschijnt op je tv, waar je hem kunt afspelen of in een playlist kunt opslaan.</string>
+    <string name="single_stream_phone_send">Naar tv verzenden</string>
 </resources>

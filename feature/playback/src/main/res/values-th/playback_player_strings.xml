@@ -56,6 +56,7 @@
     <string name="player_action_format">รูปแบบ</string>
     <string name="player_action_group">กลุ่ม</string>
     <string name="player_action_guide">ผังรายการ</string>
+    <string name="player_action_add_to_playlist">เพิ่มลงในเพลย์ลิสต์</string>
     <string name="player_action_mute">ปิดเสียง</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">การเล่น</string>

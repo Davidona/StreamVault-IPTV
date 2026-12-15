@@ -87,12 +87,12 @@ class ManagedPlaylistEditorViewModel @Inject constructor(
         val state = _state.value
         val target = index + offset
         if (target !in state.entries.indices) return
-        run { repository.moveEntry(state.providerId, index, target) }
+        run(call = { repository.moveEntry(state.providerId, index, target) })
     }
 
     fun onRemove(index: Int) {
         val state = _state.value
-        run { repository.removeEntry(state.providerId, index) }
+        run(call = { repository.removeEntry(state.providerId, index) })
     }
 
     fun onAddStream() = _state.update { it.copy(draft = ManagedPlaylistEntryDraft(index = null), error = null) }

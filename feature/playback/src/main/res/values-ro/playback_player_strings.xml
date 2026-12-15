@@ -23,6 +23,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">grup</string>
     <string name="player_action_guide">Ghid</string>
+    <string name="player_action_add_to_playlist">Adaugă în lista de redare</string>
     <string name="player_action_mute">Mut</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Redare</string>

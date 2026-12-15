@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Stream ini sudah ada di daftar putar tersebut.</string>
     <string name="single_stream_error_save_failed">Stream tidak dapat disimpan. Periksa tautan dan coba lagi.</string>
     <string name="single_stream_error_name_required">Masukkan nama daftar putar.</string>
+    <string name="managed_playlist_edit_title">Ubah daftar putar</string>
+    <string name="managed_playlist_rename">Ganti nama</string>
+    <string name="managed_playlist_add_stream">Tambah stream</string>
+    <string name="managed_playlist_edit_stream">Ubah stream</string>
+    <string name="managed_playlist_delete">Hapus daftar putar</string>
+    <string name="managed_playlist_delete_confirm_title">Hapus “%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Stream, favorit, dan grup di dalamnya akan dihapus. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="managed_playlist_delete_confirm">Hapus</string>
+    <string name="managed_playlist_move_up">Pindahkan %1$s ke atas</string>
+    <string name="managed_playlist_move_down">Pindahkan %1$s ke bawah</string>
+    <string name="managed_playlist_remove">Hapus %1$s</string>
+    <string name="managed_playlist_error_last_entry">Daftar putar harus memiliki setidaknya satu stream. Hapus daftar putar saja.</string>
+    <string name="managed_playlist_error_not_found">Daftar putar ini sudah tidak ada.</string>
+    <string name="single_stream_phone_start">Kirim dari ponsel</string>
+    <string name="single_stream_phone_stop">Sembunyikan kode QR</string>
+    <string name="single_stream_phone_ready">Pindai kode dengan ponsel Anda, lalu masukkan tautan stream di sana.</string>
+    <string name="single_stream_phone_received">Tautan diterima dari ponsel Anda. Periksa, lalu putar atau simpan.</string>
+    <string name="single_stream_phone_expired">Kode QR telah kedaluwarsa. Pilih Kirim dari ponsel untuk mendapatkan yang baru.</string>
+    <string name="single_stream_phone_error">Tidak dapat memulai pengiriman dari ponsel. Pastikan perangkat ini terhubung ke Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Kode QR untuk mengirim tautan stream dari ponsel Anda</string>
+    <string name="single_stream_phone_description">Masukkan tautan stream. Tautan muncul di TV Anda, tempat Anda dapat memutar atau menyimpannya ke daftar putar.</string>
+    <string name="single_stream_phone_send">Kirim ke TV</string>
 </resources>

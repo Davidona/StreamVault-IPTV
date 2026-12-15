@@ -57,6 +57,7 @@
     <string name="player_action_format">قالب</string>
     <string name="player_action_group">گروه</string>
     <string name="player_action_guide">راهنما</string>
+    <string name="player_action_add_to_playlist">افزودن به لیست پخش</string>
     <string name="player_action_mute">بیصدا</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">پخش</string>

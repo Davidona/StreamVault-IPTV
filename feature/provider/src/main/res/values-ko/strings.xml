@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">이 스트림은 이미 해당 재생목록에 있습니다.</string>
     <string name="single_stream_error_save_failed">스트림을 저장할 수 없습니다. 링크를 확인한 후 다시 시도하세요.</string>
     <string name="single_stream_error_name_required">재생목록 이름을 입력하세요.</string>
+    <string name="managed_playlist_edit_title">재생목록 편집</string>
+    <string name="managed_playlist_rename">이름 바꾸기</string>
+    <string name="managed_playlist_add_stream">스트림 추가</string>
+    <string name="managed_playlist_edit_stream">스트림 편집</string>
+    <string name="managed_playlist_delete">재생목록 삭제</string>
+    <string name="managed_playlist_delete_confirm_title">“%1$s” 삭제할까요?</string>
+    <string name="managed_playlist_delete_confirm_message">스트림, 즐겨찾기, 그룹이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="managed_playlist_delete_confirm">삭제</string>
+    <string name="managed_playlist_move_up">%1$s 위로 이동</string>
+    <string name="managed_playlist_move_down">%1$s 아래로 이동</string>
+    <string name="managed_playlist_remove">%1$s 제거</string>
+    <string name="managed_playlist_error_last_entry">재생목록에는 스트림이 하나 이상 있어야 합니다. 대신 재생목록을 삭제하세요.</string>
+    <string name="managed_playlist_error_not_found">이 재생목록은 더 이상 존재하지 않습니다.</string>
+    <string name="single_stream_phone_start">휴대폰에서 보내기</string>
+    <string name="single_stream_phone_stop">QR 코드 숨기기</string>
+    <string name="single_stream_phone_ready">휴대폰으로 코드를 스캔한 다음 거기에 스트림 링크를 입력하세요.</string>
+    <string name="single_stream_phone_received">휴대폰에서 링크를 받았습니다. 확인한 후 재생하거나 저장하세요.</string>
+    <string name="single_stream_phone_expired">QR 코드가 만료되었습니다. 새 코드를 받으려면 휴대폰에서 보내기를 선택하세요.</string>
+    <string name="single_stream_phone_error">휴대폰에서 보내기를 시작할 수 없습니다. 이 기기가 Wi-Fi에 연결되어 있는지 확인하세요.</string>
+    <string name="single_stream_phone_qr_description">휴대폰에서 스트림 링크를 보내기 위한 QR 코드</string>
+    <string name="single_stream_phone_description">스트림 링크를 입력하세요. TV에 표시되며, 거기서 재생하거나 재생목록에 저장할 수 있습니다.</string>
+    <string name="single_stream_phone_send">TV로 보내기</string>
 </resources>

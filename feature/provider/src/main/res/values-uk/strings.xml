@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Цей потік уже є в цьому плейлисті.</string>
     <string name="single_stream_error_save_failed">Не вдалося зберегти потік. Перевірте посилання й повторіть спробу.</string>
     <string name="single_stream_error_name_required">Введіть назву плейлиста.</string>
+    <string name="managed_playlist_edit_title">Редагувати плейлист</string>
+    <string name="managed_playlist_rename">Перейменувати</string>
+    <string name="managed_playlist_add_stream">Додати потік</string>
+    <string name="managed_playlist_edit_stream">Редагувати потік</string>
+    <string name="managed_playlist_delete">Видалити плейлист</string>
+    <string name="managed_playlist_delete_confirm_title">Видалити «%1$s»?</string>
+    <string name="managed_playlist_delete_confirm_message">Його потоки, вибране та групи буде вилучено. Цю дію неможливо скасувати.</string>
+    <string name="managed_playlist_delete_confirm">Видалити</string>
+    <string name="managed_playlist_move_up">Перемістити %1$s вгору</string>
+    <string name="managed_playlist_move_down">Перемістити %1$s вниз</string>
+    <string name="managed_playlist_remove">Вилучити %1$s</string>
+    <string name="managed_playlist_error_last_entry">Плейлист має містити принаймні один потік. Натомість видаліть плейлист.</string>
+    <string name="managed_playlist_error_not_found">Цього плейлиста більше не існує.</string>
+    <string name="single_stream_phone_start">Надіслати з телефона</string>
+    <string name="single_stream_phone_stop">Сховати QR-код</string>
+    <string name="single_stream_phone_ready">Скануйте код телефоном і введіть там посилання на потік.</string>
+    <string name="single_stream_phone_received">Посилання отримано з телефона. Перевірте його, потім відтворіть або збережіть.</string>
+    <string name="single_stream_phone_expired">Термін дії QR-коду минув. Виберіть «Надіслати з телефона», щоб отримати новий.</string>
+    <string name="single_stream_phone_error">Не вдалося почати надсилання з телефона. Перевірте, чи пристрій підключено до Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">QR-код для надсилання посилання на потік з телефона</string>
+    <string name="single_stream_phone_description">Введіть посилання на потік. Воно з’явиться на телевізорі, де його можна відтворити або зберегти в плейлист.</string>
+    <string name="single_stream_phone_send">Надіслати на телевізор</string>
 </resources>

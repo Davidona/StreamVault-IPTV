@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Nasa playlist na iyon ang stream na ito.</string>
     <string name="single_stream_error_save_failed">Hindi ma-save ang stream. Suriin ang link at subukan muli.</string>
     <string name="single_stream_error_name_required">Maglagay ng pangalan ng playlist.</string>
+    <string name="managed_playlist_edit_title">I-edit ang playlist</string>
+    <string name="managed_playlist_rename">Palitan ng pangalan</string>
+    <string name="managed_playlist_add_stream">Magdagdag ng stream</string>
+    <string name="managed_playlist_edit_stream">I-edit ang stream</string>
+    <string name="managed_playlist_delete">Burahin ang playlist</string>
+    <string name="managed_playlist_delete_confirm_title">Burahin ang “%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Aalisin ang mga stream, paborito, at grupo nito. Hindi na ito maaaring i-undo.</string>
+    <string name="managed_playlist_delete_confirm">Burahin</string>
+    <string name="managed_playlist_move_up">Ilipat pataas ang %1$s</string>
+    <string name="managed_playlist_move_down">Ilipat pababa ang %1$s</string>
+    <string name="managed_playlist_remove">Alisin ang %1$s</string>
+    <string name="managed_playlist_error_last_entry">Kailangan ng playlist ng kahit isang stream. Burahin na lang ang playlist.</string>
+    <string name="managed_playlist_error_not_found">Wala na ang playlist na ito.</string>
+    <string name="single_stream_phone_start">Magpadala mula sa phone</string>
+    <string name="single_stream_phone_stop">Itago ang QR code</string>
+    <string name="single_stream_phone_ready">I-scan ang code gamit ang phone mo, pagkatapos ilagay doon ang link ng stream.</string>
+    <string name="single_stream_phone_received">Natanggap ang link mula sa phone mo. Suriin ito, pagkatapos ay i-play o i-save.</string>
+    <string name="single_stream_phone_expired">Nag-expire na ang QR code. Piliin ang Magpadala mula sa phone para makakuha ng bago.</string>
+    <string name="single_stream_phone_error">Hindi masimulan ang pagpapadala mula sa phone. Tiyaking nasa Wi-Fi ang device na ito.</string>
+    <string name="single_stream_phone_qr_description">QR code para magpadala ng link ng stream mula sa phone mo</string>
+    <string name="single_stream_phone_description">Ilagay ang link ng stream. Lalabas ito sa TV mo, kung saan puwede mo itong i-play o i-save sa playlist.</string>
+    <string name="single_stream_phone_send">Ipadala sa TV</string>
 </resources>

@@ -429,4 +429,26 @@
     <string name="single_stream_error_duplicate">Acest flux este deja în acea listă de redare.</string>
     <string name="single_stream_error_save_failed">Fluxul nu a putut fi salvat. Verifică linkul și încearcă din nou.</string>
     <string name="single_stream_error_name_required">Introdu un nume pentru lista de redare.</string>
+    <string name="managed_playlist_edit_title">Editează lista de redare</string>
+    <string name="managed_playlist_rename">Redenumește</string>
+    <string name="managed_playlist_add_stream">Adaugă flux</string>
+    <string name="managed_playlist_edit_stream">Editează fluxul</string>
+    <string name="managed_playlist_delete">Șterge lista de redare</string>
+    <string name="managed_playlist_delete_confirm_title">Ștergi „%1$s”?</string>
+    <string name="managed_playlist_delete_confirm_message">Fluxurile, favoritele și grupurile ei vor fi eliminate. Acțiunea nu poate fi anulată.</string>
+    <string name="managed_playlist_delete_confirm">Șterge</string>
+    <string name="managed_playlist_move_up">Mută %1$s în sus</string>
+    <string name="managed_playlist_move_down">Mută %1$s în jos</string>
+    <string name="managed_playlist_remove">Elimină %1$s</string>
+    <string name="managed_playlist_error_last_entry">O listă de redare are nevoie de cel puțin un flux. Șterge în schimb lista de redare.</string>
+    <string name="managed_playlist_error_not_found">Această listă de redare nu mai există.</string>
+    <string name="single_stream_phone_start">Trimite de pe telefon</string>
+    <string name="single_stream_phone_stop">Ascunde codul QR</string>
+    <string name="single_stream_phone_ready">Scanează codul cu telefonul, apoi introdu acolo linkul fluxului.</string>
+    <string name="single_stream_phone_received">Link primit de pe telefon. Verifică-l, apoi redă-l sau salvează-l.</string>
+    <string name="single_stream_phone_expired">Codul QR a expirat. Alege Trimite de pe telefon pentru unul nou.</string>
+    <string name="single_stream_phone_error">Nu s-a putut porni trimiterea de pe telefon. Verifică dacă acest dispozitiv este conectat la Wi-Fi.</string>
+    <string name="single_stream_phone_qr_description">Cod QR pentru trimiterea unui link de flux de pe telefon</string>
+    <string name="single_stream_phone_description">Introdu linkul fluxului. Apare pe televizor, unde îl poți reda sau salva într-o listă de redare.</string>
+    <string name="single_stream_phone_send">Trimite la TV</string>
 </resources>
