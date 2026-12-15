@@ -68,7 +68,10 @@ class LegacyEpgSkipDecodeTest {
 
     @Test
     fun `stored Xtream config JSON with SKIP and no policy key counts as AUTO`() {
-        val payload = """{"serverUrl":"https://x.test","username":"u","password":"p","epgSyncMode":"SKIP","schemaVersion":1,"type":"XTREAM_CODES"}"""
+        val full = gson.toJsonTree(XtreamConfig("https://x.test", "u", "p", epgSyncMode = ProviderEpgSyncMode.SKIP)).asJsonObject
+        full.remove("guideSourcePolicy")
+        val payload = full.toString()
+        assertThat(payload).doesNotContain("guideSourcePolicy")
         val decoded = codec.decode(ProviderType.XTREAM_CODES, payload)
         assertThat(decoded.modeAndPolicy()).isEqualTo(ProviderEpgSyncMode.BACKGROUND to GuideSourcePolicy.EXTERNAL_ONLY)
     }

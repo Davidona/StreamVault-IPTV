@@ -2223,7 +2223,8 @@ class SeriesRepositoryImpl @Inject constructor(
     ).joinToString("\u0000").hashCode()
 
     /** Unified VOD catalogues carry their series too, so the policy decides (see [ProviderContentPolicy.allows]). */
-    private fun Provider.seriesAllowed(): Boolean = contentPolicy().allows(ContentType.SERIES)
+    private fun Provider.seriesAllowed(): Boolean =
+        contentPolicy().let { !it.sectionsSwitchable || it.allows(ContentType.SERIES) }
 
     private suspend fun loadCompatibilityProvider(providerId: Long): Provider? = try {
         providerCapabilityResolver.snapshot(providerId)?.toLegacyProvider()

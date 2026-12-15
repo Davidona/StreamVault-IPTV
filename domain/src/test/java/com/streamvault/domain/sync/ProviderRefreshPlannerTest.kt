@@ -44,6 +44,22 @@ class ProviderRefreshPlannerTest {
         }
     }
 
+    @Test fun `M3U plans exactly as before the content switches, whatever disabled set or guide policy is stored`() {
+        val skip = ProviderEpgSyncMode.SKIP
+        for (guide in GuideSourcePolicy.entries) {
+            val m3u = content(ProviderType.M3U, guide, disabled = ProviderContentSection.entries.toSet())
+            // The old rule: only SKIP limits the guide, and then only for the provider-only policies.
+            assertThat(ProviderRefreshPlanner.guideWorkAvailable(skip, m3u))
+                .isEqualTo(guide == GuideSourcePolicy.AUTO || guide == GuideSourcePolicy.EXTERNAL_ONLY)
+            for (mode in listOf(ProviderEpgSyncMode.BACKGROUND, ProviderEpgSyncMode.UPFRONT)) {
+                assertThat(ProviderRefreshPlanner.guideWorkAvailable(mode, m3u)).isTrue()
+            }
+        }
+        val disabledGuide = content(ProviderType.M3U, GuideSourcePolicy.DISABLED, disabled = ProviderContentSection.entries.toSet())
+        assertThat(ProviderRefreshPlanner.plan(disabledGuide, null, policy, now, epgSyncMode = ProviderEpgSyncMode.BACKGROUND).sections)
+            .containsExactly(RefreshSection.LIVE, RefreshSection.MOVIES, RefreshSection.EPG).inOrder()
+    }
+
     @Test fun `background mode with a disabled guide has no guide work and plans no EPG`() {
         val disabledGuide = content(ProviderType.XTREAM_CODES, GuideSourcePolicy.DISABLED)
         assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.BACKGROUND, disabledGuide)).isFalse()

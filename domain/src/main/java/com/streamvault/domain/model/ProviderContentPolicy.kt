@@ -7,12 +7,17 @@ enum class ProviderContentSection { LIVE, MOVIES, SERIES }
  * Effective per-provider content switches: the single source of truth for every sync,
  * hydration and UI gate.
  *
+ * - Only Xtream and Stalker providers have switches ([sectionsSwitchable]). For M3U and Jellyfin
+ *   the stored [disabled] set is ignored: every supported section is on, and the policy never
+ *   gates their sync, purge or validation.
  * - A section the provider type cannot have is never enabled (Jellyfin has no Live TV,
  *   M3U has no separate Series catalogue).
  * - For [CatalogLayout.UNIFIED_VOD] there is one VOD catalogue: it is fetched while Movies or
  *   Series is on, and [seriesEnabled] is false because there is no separate series catalogue.
- * - The guide needs Live TV: [guideEnabled] is false while Live is off, but the stored
- *   [guideSourcePolicy] is kept so turning Live back on restores the user's guide choice.
+ * - For Xtream and Stalker the guide needs Live TV: [guideEnabled] is false while Live is off,
+ *   but the stored [guideSourcePolicy] is kept so turning Live back on restores the user's guide
+ *   choice. M3U's [guideEnabled] is always true: the policy does not gate the M3U guide at all, so
+ *   its own guide rules (including DISABLED and the SKIP sync mode) apply as they always did.
  */
 data class ProviderContentPolicy(
     val type: ProviderType,
@@ -26,7 +31,12 @@ data class ProviderContentPolicy(
         ProviderContentSection.SERIES -> type != ProviderType.M3U
     }
 
-    private fun isOn(section: ProviderContentSection): Boolean = supports(section) && section !in disabled
+    /** Only Xtream and Stalker providers have content switches; for other types [disabled] is ignored. */
+    val sectionsSwitchable: Boolean
+        get() = type == ProviderType.XTREAM_CODES || type == ProviderType.STALKER_PORTAL
+
+    private fun isOn(section: ProviderContentSection): Boolean =
+        supports(section) && (!sectionsSwitchable || section !in disabled)
 
     private val unifiedVod: Boolean get() = catalogLayout == CatalogLayout.UNIFIED_VOD
 
@@ -43,7 +53,13 @@ data class ProviderContentPolicy(
         get() = !unifiedVod && isOn(ProviderContentSection.SERIES)
 
     val guideEnabled: Boolean
-        get() = liveEnabled && guideSourcePolicy != GuideSourcePolicy.DISABLED
+        get() = when (type) {
+            ProviderType.XTREAM_CODES,
+            ProviderType.STALKER_PORTAL -> liveEnabled && guideSourcePolicy != GuideSourcePolicy.DISABLED
+            // Not gated by the policy: the M3U guide keeps its own rules.
+            ProviderType.M3U -> true
+            ProviderType.JELLYFIN -> false
+        }
 
     /** At least one supported catalogue section is on (decision D8). */
     val hasAnyContentEnabled: Boolean

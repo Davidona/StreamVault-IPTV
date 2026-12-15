@@ -95,20 +95,20 @@ class AutomaticSyncRunnerTest {
         verify(commands).scheduleXtreamIndexSync(7L, ContentType.LIVE, false)
     }
 
-    @Test fun `M3U playlist refresh is not run while Live and Movies are both off`() = runTest {
+    @Test fun `M3U ignores a stored disabled set and still refreshes Live and Movies`() = runTest {
         snapshot(M3uConfig("https://example.test/list",
             disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.MOVIES)))
-        whenever(metadata.getMetadata(7L)).thenReturn(SyncMetadata(7L))
-        assertThat(runner.check(7L)).isInstanceOf(Result.Success::class.java)
-        verify(commands, never()).refreshScheduledPlaylist(any(), any(), any())
-        verify(commands, never()).refreshScheduledSection(any(), any())
-    }
-
-    @Test fun `M3U playlist refresh imports only the section left on`() = runTest {
-        snapshot(M3uConfig("https://example.test/list", disabledContentSections = setOf(ProviderContentSection.MOVIES)))
         whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastLiveSuccess = 0, lastMovieSuccess = 0))
         runner.check(7L)
-        verify(commands).refreshScheduledPlaylist(7L, true, false)
+        verify(commands).refreshScheduledPlaylist(7L, true, true)
+    }
+
+    @Test fun `M3U plans a guide pass with the guide policy Disabled as before the content switches`() = runTest {
+        snapshot(M3uConfig("https://example.test/list",
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = GuideSourcePolicy.DISABLED))
+        whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
+        runner.check(7L)
+        verify(commands).refreshScheduledSection(7L, SyncRepairSection.EPG)
     }
 
     @Test fun `a disabled guide policy plans no guide pass even in background mode`() = runTest {

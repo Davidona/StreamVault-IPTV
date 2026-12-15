@@ -27,9 +27,12 @@ internal class ProviderSectionGate(
 
     suspend fun policy(providerId: Long): ProviderContentPolicy? = loadPolicy(providerId)
 
-    /** True when the provider is unknown: the gate only blocks work it can positively identify. */
+    /**
+     * True when the provider is unknown: the gate only blocks work it can positively identify.
+     * Providers without switches (M3U, Jellyfin) are never blocked.
+     */
     suspend fun allows(providerId: Long, contentType: ContentType): Boolean =
-        policy(providerId)?.allows(contentType) ?: true
+        policy(providerId)?.let { !it.sectionsSwitchable || it.allows(contentType) } ?: true
 
     suspend fun guideEnabled(providerId: Long): Boolean = policy(providerId)?.guideEnabled ?: true
 
@@ -39,8 +42,9 @@ internal class ProviderSectionGate(
     }
 }
 
-/** True when this section's catalogue is switched off (index jobs and continuations skip it). */
-internal fun ProviderContentPolicy.disables(section: ContentType?): Boolean = section != null && !allows(section)
+/** True when this section's catalogue is switched off (index jobs and continuations skip it). Never for M3U or Jellyfin. */
+internal fun ProviderContentPolicy.disables(section: ContentType?): Boolean =
+    sectionsSwitchable && section != null && !allows(section)
 
 /** Every section that has work under this policy, in index order. */
 internal fun ProviderContentPolicy.enabledVodSections(): List<ContentType> = buildList {
@@ -55,7 +59,7 @@ internal fun ProviderContentPolicy.enabledVodSections(): List<ContentType> = bui
  */
 internal fun ProviderContentPolicy.disables(section: SyncRepairSection): Boolean = when (section) {
     SyncRepairSection.LIVE -> supports(ProviderContentSection.LIVE) && !liveEnabled
-    SyncRepairSection.EPG -> !guideEnabled
+    SyncRepairSection.EPG -> sectionsSwitchable && !guideEnabled
     SyncRepairSection.MOVIES -> supports(ProviderContentSection.MOVIES) && !isEnabled(ProviderContentSection.MOVIES)
     SyncRepairSection.SERIES -> supports(ProviderContentSection.SERIES) && !isEnabled(ProviderContentSection.SERIES)
 }

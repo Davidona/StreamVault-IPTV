@@ -117,14 +117,17 @@ class AutomaticSyncPlanningEdgeCasesTest {
                     val actual = ProviderRefreshPlanner.plan(content, null, settings, now, epgSyncMode = mode).sections
                     val label = "$type $layout $guide $mode $settings $disabled"
                     actual.forEach { assertWithMessage(label).that(content.allows(it)).isTrue() }
-                    if (disabled.isEmpty()) {
+                    // M3U and Jellyfin ignore the disabled set, so the pre-policy rules hold for any set.
+                    val switchable = type == ProviderType.XTREAM_CODES || type == ProviderType.STALKER_PORTAL
+                    if (disabled.isEmpty() || !switchable) {
                         // The pre-policy rules, written out.
                         val expected = buildList {
                             if (settings.live && type != ProviderType.JELLYFIN) add(RefreshSection.LIVE)
                             if (settings.movies) add(RefreshSection.MOVIES)
                             if (settings.series && type != ProviderType.M3U && layout != CatalogLayout.UNIFIED_VOD) add(RefreshSection.SERIES)
                             val guideWork = mode != ProviderEpgSyncMode.SKIP || guide == GuideSourcePolicy.AUTO || guide == GuideSourcePolicy.EXTERNAL_ONLY
-                            if (settings.epg && type != ProviderType.JELLYFIN && guide != GuideSourcePolicy.DISABLED && guideWork) add(RefreshSection.EPG)
+                            // Only Xtream and Stalker turn the guide off with the DISABLED policy; M3U keeps its own guide rules.
+                            if (settings.epg && type != ProviderType.JELLYFIN && (guide != GuideSourcePolicy.DISABLED || type == ProviderType.M3U) && guideWork) add(RefreshSection.EPG)
                         }
                         assertWithMessage(label).that(actual).containsExactlyElementsIn(expected).inOrder()
                     }

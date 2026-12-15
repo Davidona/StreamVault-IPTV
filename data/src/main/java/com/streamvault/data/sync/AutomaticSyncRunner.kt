@@ -102,12 +102,11 @@ class AutomaticSyncRunner @Inject constructor(
         // The provider's content settings (sections turned off, guide policy) always win over the
         // automatic sync settings; the planner intersects the two.
         val contentPolicy = snapshot.contentPolicy()
-        // Jellyfin has no provider guide mode; its policy already has no guide, so any mode is inert.
         val epgMode = when (val config = snapshot.configuration) {
             is XtreamConfig -> config.epgSyncMode
             is StalkerConfig -> config.epgSyncMode
             is M3uConfig -> config.epgSyncMode
-            is JellyfinConfig -> ProviderEpgSyncMode.BACKGROUND
+            is JellyfinConfig -> ProviderEpgSyncMode.SKIP
         }
         // SKIP stops only the provider's own guide. External sources the user assigned keep their
         // schedule, so the guide pass (external refresh + mapping) stays planned when allowed.
@@ -167,9 +166,7 @@ class AutomaticSyncRunner @Inject constructor(
             if (permanentlyRejected(section)) partial = true else runnableSections += section
         }
         val catalogSections = runnableSections.filter { it != RefreshSection.EPG }
-        // One playlist download serves Live and Movies; skip it when both are switched off.
-        val sections = if (snapshot.provider.type == ProviderType.M3U && catalogSections.isNotEmpty() &&
-            (contentPolicy.liveEnabled || contentPolicy.moviesEnabled)) {
+        val sections = if (snapshot.provider.type == ProviderType.M3U && catalogSections.isNotEmpty()) {
             when (val result = commands.refreshScheduledPlaylist(providerId,
                 RefreshSection.LIVE in catalogSections, RefreshSection.MOVIES in catalogSections)) {
                 is Result.Error -> failure = result

@@ -5,7 +5,6 @@ import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
-import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.model.ProviderEpgSourceAssignment
@@ -94,17 +93,12 @@ internal class M3uCatalogSyncExecutor(
         var stagedMutations = 0
         var metadata = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val now = System.currentTimeMillis()
-        // Sections the user switched off are not imported; their stored rows are left for the purge.
-        val policy = provider.contentPolicy()
-        val lastSuccess = if (policy.liveEnabled) metadata.lastLiveSuccess else metadata.lastMovieSuccess
 
-        if (force || ContentCachePolicy.shouldRefresh(lastSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
+        if (force || ContentCachePolicy.shouldRefresh(metadata.lastLiveSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
             val stats = withContext(Dispatchers.IO) {
                 importer.importPlaylist(
                     provider,
                     onProgress,
-                    includeLive = policy.liveEnabled,
-                    includeMovies = policy.moviesEnabled,
                     afterCatalogApply = afterCatalogApply,
                     previousLiveCount = metadata.liveCount,
                     previousMovieCount = metadata.movieCount,
@@ -120,26 +114,24 @@ internal class M3uCatalogSyncExecutor(
                 assignPlaylistEpgSources(provider, stats, warnings)
             }
             metadata = metadata.copy(
-                lastLiveSync = if (policy.liveEnabled) now else metadata.lastLiveSync,
-                lastLiveSuccess = if (policy.liveEnabled) now else metadata.lastLiveSuccess,
-                lastMovieSync = if (policy.moviesEnabled) now else metadata.lastMovieSync,
-                lastSeriesSync = if (policy.moviesEnabled) now else metadata.lastSeriesSync,
-                lastSeriesSuccess = if (policy.moviesEnabled) now else metadata.lastSeriesSuccess,
-                lastMovieAttempt = if (policy.moviesEnabled) now else metadata.lastMovieAttempt,
-                lastMovieSuccess = if (policy.moviesEnabled) now else metadata.lastMovieSuccess,
-                liveCount = if (policy.liveEnabled) stats.liveCount else metadata.liveCount,
-                movieCount = if (policy.moviesEnabled) stats.movieCount else metadata.movieCount,
-                movieSyncMode = if (policy.moviesEnabled) VodSyncMode.FULL else metadata.movieSyncMode,
-                movieWarningsCount = if (policy.moviesEnabled) stats.warnings.size else metadata.movieWarningsCount,
-                movieCatalogStale = if (policy.moviesEnabled) false else metadata.movieCatalogStale,
-                movieHealthySyncStreak = if (policy.moviesEnabled) 0 else metadata.movieHealthySyncStreak
+                lastLiveSync = now,
+                lastLiveSuccess = now,
+                lastMovieSync = now,
+                lastSeriesSync = now,
+                lastSeriesSuccess = now,
+                lastMovieAttempt = now,
+                lastMovieSuccess = now,
+                liveCount = stats.liveCount,
+                movieCount = stats.movieCount,
+                movieSyncMode = VodSyncMode.FULL,
+                movieWarningsCount = stats.warnings.size,
+                movieCatalogStale = false,
+                movieHealthySyncStreak = 0
             )
             syncMetadataRepository.updateMetadata(metadata)
         }
 
-        if (!policy.guideEnabled) {
-            // The guide is off (or there is no Live TV to show one for): no fetch, no job, no continuation.
-        } else if (shouldSyncEpgUpfront(provider)) {
+        if (shouldSyncEpgUpfront(provider)) {
             updateEpgJobState(provider, "RUNNING", now, null, now, null, null)
             val epgResult = refreshGuide(provider, metadata, now, force, onProgress)
             val finishedAt = System.currentTimeMillis()

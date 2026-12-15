@@ -128,6 +128,16 @@ class SectionsTurnedOffTest {
     }
 
     @Test
+    fun `nothing is ever purged for M3U or Jellyfin whatever disabled set is stored`() {
+        for (type in listOf(ProviderType.M3U, ProviderType.JELLYFIN)) {
+            val on = policy(type = type)
+            val everythingOff = policy(*ProviderContentSection.entries.toTypedArray(), type = type, guide = GuideSourcePolicy.DISABLED)
+            assertThat(sectionsTurnedOff(on, everythingOff)).isEmpty()
+            assertThat(sectionsTurnedOff(on, policy(ProviderContentSection.LIVE, type = type))).isEmpty()
+        }
+    }
+
+    @Test
     fun `a section the provider type cannot have is never purged`() {
         // M3U has no separate Series catalogue, so switching it off changes nothing.
         val m3uOn = policy(type = ProviderType.M3U)

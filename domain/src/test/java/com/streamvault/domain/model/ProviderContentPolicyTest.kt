@@ -17,12 +17,16 @@ class ProviderContentPolicyTest {
                     for (guide in listOf(GuideSourcePolicy.AUTO, GuideSourcePolicy.DISABLED)) {
                         val policy = ProviderContentPolicy(type, layout, disabled, guide)
                         val label = "type=$type layout=$layout disabled=$disabled guide=$guide"
+                        val switchable = type == ProviderType.XTREAM_CODES || type == ProviderType.STALKER_PORTAL
+                        assertThat(policy.sectionsSwitchable).isEqualTo(switchable)
+                        // M3U and Jellyfin ignore the stored set: every supported section is on.
+                        val effective = if (switchable) disabled else emptySet()
 
                         val supportsLive = type != ProviderType.JELLYFIN
                         val supportsSeries = type != ProviderType.M3U
-                        val liveOn = supportsLive && ProviderContentSection.LIVE !in disabled
-                        val moviesOn = ProviderContentSection.MOVIES !in disabled
-                        val seriesOn = supportsSeries && ProviderContentSection.SERIES !in disabled
+                        val liveOn = supportsLive && ProviderContentSection.LIVE !in effective
+                        val moviesOn = ProviderContentSection.MOVIES !in effective
+                        val seriesOn = supportsSeries && ProviderContentSection.SERIES !in effective
                         val vodOn = moviesOn || seriesOn
                         val unified = layout == CatalogLayout.UNIFIED_VOD
 
@@ -34,7 +38,12 @@ class ProviderContentPolicyTest {
                         assertWithLabel(label, policy.vodEnabled, vodOn)
                         assertWithLabel(label, policy.moviesEnabled, if (unified) vodOn else moviesOn)
                         assertWithLabel(label, policy.seriesEnabled, !unified && seriesOn)
-                        val guideOn = type != ProviderType.JELLYFIN && liveOn && guide != GuideSourcePolicy.DISABLED
+                        val guideOn = when (type) {
+                            ProviderType.XTREAM_CODES, ProviderType.STALKER_PORTAL -> liveOn && guide != GuideSourcePolicy.DISABLED
+                            // M3U: not gated by the policy (its own guide rules apply); Jellyfin has no guide.
+                            ProviderType.M3U -> true
+                            ProviderType.JELLYFIN -> false
+                        }
                         assertWithLabel(label, policy.guideEnabled, guideOn)
                         assertWithLabel(label, policy.hasAnyContentEnabled, liveOn || moviesOn || seriesOn)
 
@@ -78,12 +87,37 @@ class ProviderContentPolicyTest {
     }
 
     @Test
-    fun `m3u with live and movies off has nothing enabled`() {
+    fun `m3u ignores a stored disabled set and its guide is never gated`() {
         val config = M3uConfig(
             "https://m.test/list.m3u",
-            disabledContentSections = setOf(ProviderContentSection.LIVE, ProviderContentSection.MOVIES)
+            guideSourcePolicy = GuideSourcePolicy.DISABLED,
+            disabledContentSections = ProviderContentSection.entries.toSet()
         )
-        assertThat(config.contentPolicy(CatalogLayout.UNKNOWN).hasAnyContentEnabled).isFalse()
+        val policy = config.contentPolicy(CatalogLayout.UNKNOWN)
+        assertThat(policy.sectionsSwitchable).isFalse()
+        assertThat(policy.liveEnabled).isTrue()
+        assertThat(policy.moviesEnabled).isTrue()
+        assertThat(policy.hasAnyContentEnabled).isTrue()
+        assertThat(policy.guideEnabled).isTrue()
+    }
+
+    @Test
+    fun `jellyfin ignores a stored disabled set`() {
+        val policy = JellyfinConfig("https://j.test", "u", "t", disabledContentSections = ProviderContentSection.entries.toSet())
+            .contentPolicy(CatalogLayout.UNKNOWN)
+        assertThat(policy.sectionsSwitchable).isFalse()
+        assertThat(policy.moviesEnabled).isTrue()
+        assertThat(policy.seriesEnabled).isTrue()
+        assertThat(policy.hasAnyContentEnabled).isTrue()
+    }
+
+    @Test
+    fun `xtream and stalker with every section off have nothing enabled`() {
+        listOf(ProviderType.XTREAM_CODES, ProviderType.STALKER_PORTAL).forEach { type ->
+            val policy = ProviderContentPolicy(type, CatalogLayout.SPLIT, ProviderContentSection.entries.toSet(), GuideSourcePolicy.AUTO)
+            assertThat(policy.hasAnyContentEnabled).isFalse()
+            assertThat(policy.guideEnabled).isFalse()
+        }
     }
 
     @Test

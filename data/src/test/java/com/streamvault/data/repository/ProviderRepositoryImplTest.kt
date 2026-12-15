@@ -1476,17 +1476,14 @@ class ProviderRepositoryImplTest {
     )
 
     @Test
-    fun `an edit that turns Movies off purges Movies after its configuration is committed`() = runTest {
+    fun `an M3U edit with a stored disabled Movies set purges nothing because M3U has no switches`() = runTest {
         val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.MOVIES))
         stubM3uEdit(commitDuringSync = true, after = after)
 
         assertThat(editM3u(setOf(ProviderContentSection.MOVIES)).isSuccess).isTrue()
 
-        // The commit happens inside the edit sync; the purge follows it.
-        val order = inOrder(providerConfigRevisionDao, purger)
-        order.verify(providerConfigRevisionDao).markCommitted(eq(m3uBefore.id), any(), any())
-        order.verify(purger).purge(m3uBefore.id, setOf(PurgedSection.MOVIES))
-        // Playlists have no index work, so nothing is cancelled for them.
+        verify(providerConfigRevisionDao).markCommitted(eq(m3uBefore.id), any(), any())
+        verify(purger, never()).purge(any(), any())
         verify(syncManager, never()).cancelXtreamIndexSync(any())
         verify(syncManager, never()).cancelStalkerIndexSync(any())
     }
@@ -1511,14 +1508,14 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
-    fun `an edit that turns Live off purges Live and cancels background guide work`() = runTest {
+    fun `an M3U edit with a stored disabled Live set purges nothing and keeps background guide work`() = runTest {
         val after = m3uBefore.copy(disabledContentSections = setOf(ProviderContentSection.LIVE))
         stubM3uEdit(commitDuringSync = true, after = after)
 
         assertThat(editM3u(setOf(ProviderContentSection.LIVE)).isSuccess).isTrue()
 
-        verify(syncManager).cancelBackgroundEpgSync(m3uBefore.id)
-        verify(purger).purge(m3uBefore.id, setOf(PurgedSection.LIVE))
+        verify(syncManager, never()).cancelBackgroundEpgSync(any())
+        verify(purger, never()).purge(any(), any())
     }
 
     @Test

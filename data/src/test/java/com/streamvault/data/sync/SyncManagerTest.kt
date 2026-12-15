@@ -4010,13 +4010,16 @@ class SyncManagerTest {
     }
 
     @Test
-    fun stalker_startup_preserves_skipped_guide_with_pending_catalog() = runTest {
+    fun stalker_startup_with_legacy_skip_reads_as_external_only_guide() = runTest {
+        // Stalker no longer has Skip: a stored value is converted to Background + External only
+        // (decision D4), so the empty guide is recovered like for any other guide-on provider.
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(epgSyncMode = ProviderEpgSyncMode.SKIP)
         val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
         org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
             XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED"))
+        org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
         manager.reconcileStalkerIndexWorkAtStartup()
-        verify(workScheduler, org.mockito.kotlin.never()).scheduleBackgroundEpg(any(), any())
+        verify(workScheduler).scheduleBackgroundEpg(1L, true)
     }
 
     @Test

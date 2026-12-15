@@ -720,7 +720,8 @@ internal class SyncCatalogStore(
     private suspend fun sectionOpen(providerId: Long, type: ContentType): Boolean {
         val candidate = coroutineContext[CandidatePolicyContext]?.takeIf { it.providerId == providerId }
         val policy = candidate?.policy ?: sectionPolicy?.invoke(providerId) ?: return true
-        val open = policy.allows(type)
+        // Only Xtream and Stalker have switches; nothing is ever dropped for other types.
+        val open = !policy.sectionsSwitchable || policy.allows(type)
         if (!open) Log.i(TAG, "Dropping ${type.name} catalog write for provider $providerId: section is turned off")
         return open
     }

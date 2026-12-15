@@ -578,7 +578,7 @@ class ValidateAndAddProviderTest {
     }
 
     @Test
-    fun m3u_with_live_and_movies_off_is_rejected_because_m3u_has_no_series() = runTest {
+    fun m3u_ignores_a_stored_disabled_set_and_is_never_rejected() = runTest {
         val repository = FakeProviderRepository()
 
         val result = useCaseFor(repository).addM3u(
@@ -588,11 +588,12 @@ class ValidateAndAddProviderTest {
             )
         )
 
-        assertNoContentRejected(result, repository)
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.setupCalls).isEqualTo(1)
     }
 
     @Test
-    fun jellyfin_with_movies_and_series_off_is_rejected_because_jellyfin_has_no_live() = runTest {
+    fun jellyfin_ignores_a_stored_disabled_set_and_is_never_rejected() = runTest {
         val repository = FakeProviderRepository()
 
         val result = useCaseFor(repository).loginJellyfin(
@@ -602,7 +603,8 @@ class ValidateAndAddProviderTest {
             )
         )
 
-        assertNoContentRejected(result, repository)
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.setupCalls).isEqualTo(1)
     }
 
     @Test
