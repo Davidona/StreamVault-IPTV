@@ -14,8 +14,12 @@ sync, "Sync now", per-section sync, scheduled sync, background index workers, st
 reconciliation, on-demand browsing, or guide workers. It is also hidden from the rest of
 the app for that provider.
 
-Required for Xtream and Stalker. M3U and Jellyfin share the same model and gate and are
-covered in Phase 9.
+**Scope: Xtream and Stalker only** (decision of 2026-12-15). M3U and Jellyfin have no
+switches: every section they support stays on, whatever `disabledContentSections` holds
+(`ProviderContentPolicy.sectionsSwitchable` is false for them), and their sync, guide,
+purge and validation behaviour stays exactly as before this branch. In particular the M3U
+guide is not gated by the policy (`guideEnabled` is always true for M3U), so its own guide
+rules, including `GuideSourcePolicy.DISABLED` and the `SKIP` sync mode, apply as they did.
 
 The same change removes the overlapping and stale options found on the add-provider
 screen (section 3).
@@ -85,8 +89,8 @@ Persistence facts that shape the design:
 |---|---|---|
 | D1 | One field per provider config: `disabledContentSections: Set<ProviderContentSection>? = null`, where `ProviderContentSection { LIVE, MOVIES, SERIES }`. `null` or empty means everything is on. | This is the nullable, null-means-all-on form section 2 requires. It needs no Room column because nothing filters by it in SQL. |
 | D2 | **Guide on/off is stored as `guideSourcePolicy != DISABLED`.** There is no separate guide flag. | `DISABLED` is already enforced across EPG resolution, sync and on-demand guide, and it is already copied into the column the DAO queries read. A second flag would duplicate it. |
-| D3 | `ProviderEpgSyncMode.SKIP` is retired. Old values are converted when read (D4), the setup UI offers only Upfront / Background, and the code paths that check for SKIP are deleted. The enum constant stays (marked `@Deprecated`, never written) so old JSON, backups and revisions still decode. | If the constant were removed, Gson would decode a stored `"SKIP"` as `null`. |
-| D4 | SKIP conversion: SKIP + AUTO → EXTERNAL_ONLY; SKIP + PROVIDER_ONLY → DISABLED; SKIP + EXTERNAL_ONLY → EXTERNAL_ONLY; SKIP + DISABLED → DISABLED. The mode becomes BACKGROUND in every case. | Each existing provider keeps exactly the guide behaviour it has today. |
+| D3 | `ProviderEpgSyncMode.SKIP` is retired **for Xtream and Stalker only**. Their old values are converted when read (D4) and the setup UI for them offers only Upfront / Background. **M3U keeps Skip**: the enum constant, the SKIP code paths and the M3U setup option stay as they were, and M3U values are never converted. The constant is not deprecated; its KDoc says it is only used by M3U. | M3U is outside the switches (scope, section 1). Gson would decode a stored `"SKIP"` as `null` if the constant were removed. |
+| D4 | SKIP conversion, **Xtream and Stalker only**: SKIP + AUTO → EXTERNAL_ONLY; SKIP + PROVIDER_ONLY → DISABLED; SKIP + EXTERNAL_ONLY → EXTERNAL_ONLY; SKIP + DISABLED → DISABLED. The mode becomes BACKGROUND in every case. M3U (and Jellyfin) rows, configs and backup entries are left exactly as stored. | Each existing Xtream and Stalker provider keeps exactly the guide behaviour it has today. |
 | D5 | Guide needs Live: the guide is on only when `LIVE` is on and the policy is not `DISABLED`. The stored policy is kept when Live is turned off, so turning Live back on restores the user's guide choice. | Without channels there is nothing to show a guide for. |
 | D6 | Turning a section off on an existing provider **deletes that section's catalogue data** after a confirmation (user agreed, 2026-12-14). **Favorites, watch history, resume points and channel preferences are kept.** | These already survive missing catalogue rows (`remote_content_id`, `catalog_missing_since`, migration 94→95). `UserContentBinder` re-attaches them when the section is turned back on and re-synced. |
 | D7 | Turning a section on syncs that section straight away, as part of the normal edit save. Edit already runs `syncWithProviderOverride(force = true)` (`ProviderRepositoryImpl.kt:1568`), and with the gate in place that sync picks up the newly enabled section. | |
@@ -313,7 +317,13 @@ gate check inside the catalog write transaction (`SyncCatalogStore`).
 6. Optional: skip the login on a sections-only edit by reusing the stored account runtime
    when every non-section field is unchanged.
 
-### Phase 5: retire EPG "Skip" and merge Guide on/off (D2-D5)
+### Phase 5: retire EPG "Skip" for Xtream and Stalker, and merge Guide on/off (D2-D5)
+
+**Scope note (2026-12-15):** everything below applies to Xtream and Stalker only. M3U keeps
+Skip: the migration selects only `XTREAM_CODES` and `STALKER_PORTAL` rows,
+`normalizeLegacyEpgSkip()` returns M3U configs and M3U legacy providers unchanged, the SKIP
+code branches are not removed, `RoomEnumConverters` is not changed, and `SKIP` is not
+deprecated.
 
 - **Room migration v103 → v104** (`FeatureMigrationsV103To104.kt`, registered in
   `StreamVaultDatabaseMigrationRegistry`; follow the JSONObject approach used by
@@ -339,17 +349,19 @@ gate check inside the catalog write transaction (`SyncCatalogStore`).
   `AutomaticSyncRunner.kt:107-112`, `M3uCatalogSyncExecutor.kt:256`,
   `ProviderEpgSyncExecutor.kt:593,646`, `StalkerIndexContinuationCoordinator.kt:128`,
   `SyncManager.kt:1343`, and the comments that describe SKIP.
-- **Setup UI:**
+- **Setup UI (Xtream and Stalker only; M3U keeps the Skip option and the Disabled guide chip
+  exactly as they are, since the Guide switch does not exist for M3U):**
   - EPG sync mode lists Upfront / Background only, and only while the guide is on.
   - Guide source lists Auto / Provider only / External only (no Disabled), and only while
     the guide is on.
-  - Delete strings `setup_epg_sync_mode_skip_title`, `setup_epg_sync_mode_skip_description`,
-    `setup_stalker_epg_sync_mode_skip_description`, `setup_guide_policy_disabled_title` and
-    `setup_guide_policy_disabled_description` in every locale.
+  - The strings `setup_epg_sync_mode_skip_title`, `setup_epg_sync_mode_skip_description`,
+    `setup_guide_policy_disabled_title` and `setup_guide_policy_disabled_description` stay
+    because M3U still uses them. `setup_stalker_epg_sync_mode_skip_description` is deleted
+    in every locale (Stalker only).
   - Reword `setup_guide_source_helper`, which currently says "or no guide at all".
-- **Settings → EPG:**
-  - Remove the Disabled chip, and delete `settings_epg_policy_disabled` from every locale's
-    `settings_redesign.xml`; otherwise `SettingsLocalizationCoverageTest` fails.
+- **Settings → EPG (Xtream and Stalker only; the Disabled chip stays for M3U):**
+  - Hide the Disabled chip for those two types. `settings_epg_policy_disabled` stays in
+    every locale's `settings_redesign.xml` because M3U still shows the chip.
   - Add the guide-off notice and an "Edit provider" action (D11).
 - **Tests:**
   - Migration test with all four SKIP combinations.
@@ -358,6 +370,10 @@ gate check inside the catalog write transaction (`SyncCatalogStore`).
   - The planner no longer offers EPG for DISABLED.
 
 ### Phase 6: "Content" switches on the add/edit provider screen
+
+**Scope:** the Content block (Live TV, Movies, Series, Guide switches) is shown for Xtream
+and Stalker only. The Guide switch replaces the Skip option and the Disabled guide chip for
+those two types. M3U and Jellyfin forms are unchanged: M3U still offers Skip and Disabled.
 
 **Placement:** a "Content" block after the credential fields and before Advanced:
 - `XtreamProviderForm` before `:68`, `StalkerProviderForm` before `:135`,
@@ -474,9 +490,14 @@ app, en plus 37 locales.
 `resolveVisibleDashboardShelves`, `planSearchSources`, and `EpgViewModelTest` for
 `GUIDE_DISABLED`.
 
-### Phase 9: M3U and Jellyfin
+### Phase 9: M3U and Jellyfin (dropped)
 
-The model and gate already cover them. What remains:
+**Dropped (2026-12-15).** M3U and Jellyfin get no switches and no Content block. The policy
+treats them as always-on (`sectionsTurnedOff` and the commit gate never act on them,
+validation never rejects them), and M3U keeps its Skip option and Disabled guide chip.
+The notes below are kept only as a record of what a later change would involve.
+
+What would remain:
 - **M3U:** `refreshCatalog(live, movies)` / `importPlaylist(includeLive, includeMovies)`
   (`SyncManagerM3uImporter.kt:102`) take the policy. Manually classified M3U "series" are
   stored as live channels and follow Live (`:320-321`); the helper text says so. The
@@ -552,10 +573,14 @@ The model and gate already cover them. What remains:
 - **Q1:** Should the Content switches also appear in the QR pairing flow, which means
   extending its payload, or stay all-on there? The plan assumes all-on.
 - **Q2:** Is Phase 9 (M3U / Jellyfin UI) in scope for the first PR, or a follow-up?
+  **Answered (2026-12-15): no.** M3U and Jellyfin are not part of the switches.
 - **Q3:** Delete the unused `MinistraApiV3Provider` / `MinistraApiV3Client` (Phase 1c,
   optional commit), or keep them for possible future Ministra support?
 - **Q4:** In the disable confirmation, should focus start on Cancel (safer) or on the
   primary CTA (rule 17 as written)?
+- **Q5:** M3U Skip + Auto providers would start loading their playlist-header guide again
+  after Skip is retired. **Answered (2026-12-15): M3U is left alone.** M3U keeps Skip and its
+  behaviour does not change.
 
 ## 9. Commit order (summary)
 
@@ -566,10 +591,10 @@ The model and gate already cover them. What remains:
 5. `feat(provider): per-provider content sections model and persistence` (2)
 6. `feat(sync): enforce content sections on every sync path` (3, possibly split by executor or worker)
 7. `feat(sync): delete section data when a section is turned off` (4)
-8. `feat(epg): retire Skip sync mode; guide on/off via guide source (DB v104)` (5)
+8. `feat(epg): convert EPG "Skip" to a guide source for Xtream and Stalker (DB v104)` (5), then `feat(provider): content switches apply to Xtream and Stalker only`
 9. `feat(provider-setup): Content switches on add/edit provider` (6)
 10. `feat(settings): content-aware sync and automatic sync options` (7)
 11. `feat(app): hide disabled sections in navigation, home, search and guide` (8)
-12. `feat(provider): content sections for M3U and Jellyfin` (9)
+12. ~~`feat(provider): content sections for M3U and Jellyfin` (9)~~ dropped
 13. UI compliance fixes, one commit per screen (10)
 14. `docs(changelog): per-provider content sections` (10)
