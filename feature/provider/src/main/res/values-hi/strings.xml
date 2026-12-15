@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">बैकअप फ़ाइल दूषित है (चेकसम मेल नहीं खाता)।</string>
     <string name="setup_backup_issue_failed">बैकअप पढ़ा नहीं जा सका।</string>
     <string name="setup_paste">चिपकाएँ</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">एकल स्ट्रीम</string>
+    <string name="single_stream_subtitle">कोई स्ट्रीम लिंक चलाएँ या उसे अपनी किसी प्लेलिस्ट में सहेजें।</string>
+    <string name="single_stream_setup_hint">क्या आपके पास सिर्फ़ एक स्ट्रीम लिंक है?</string>
+    <string name="single_stream_url_label">स्ट्रीम URL</string>
+    <string name="single_stream_url_error">http://, https://, rtsp://, rtmp://, udp:// या rtp:// से शुरू होने वाला लिंक दर्ज करें।</string>
+    <string name="single_stream_advanced_show">उन्नत विकल्प दिखाएँ</string>
+    <string name="single_stream_advanced_hide">उन्नत विकल्प छिपाएँ</string>
+    <string name="single_stream_user_agent_label">User-Agent (वैकल्पिक)</string>
+    <string name="single_stream_referer_label">Referer (वैकल्पिक)</string>
+    <string name="single_stream_header_error">इस मान से लाइन ब्रेक और कंट्रोल कैरेक्टर हटाएँ।</string>
+    <string name="single_stream_recent_title">हाल के</string>
+    <string name="single_stream_recent_remove">हाल के से %1$s हटाएँ</string>
+    <string name="single_stream_play">चलाएँ</string>
+    <string name="single_stream_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
+    <string name="single_stream_cancel">रद्द करें</string>
+    <string name="single_stream_back">वापस</string>
+    <string name="single_stream_save">सहेजें</string>
+    <string name="single_stream_saving">सहेजा जा रहा है…</string>
+    <string name="single_stream_choose_playlist_subtitle">इस स्ट्रीम के लिए कोई प्लेलिस्ट चुनें।</string>
+    <string name="single_stream_new_playlist">नई प्लेलिस्ट</string>
+    <string name="single_stream_playlist_name_label">प्लेलिस्ट का नाम</string>
+    <string name="single_stream_playlist_name_default">मेरी स्ट्रीम</string>
+    <string name="single_stream_stream_name_label">स्ट्रीम का नाम</string>
+    <string name="single_stream_saved">%1$s में जोड़ा गया</string>
+    <string name="single_stream_error_duplicate">यह स्ट्रीम पहले से उस प्लेलिस्ट में है।</string>
+    <string name="single_stream_error_save_failed">स्ट्रीम सहेजी नहीं जा सकी। लिंक जाँचें और फिर से कोशिश करें।</string>
+    <string name="single_stream_error_name_required">प्लेलिस्ट का नाम दर्ज करें।</string>
 </resources>

@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Sikkerhetskopifilen er skadet (kontrollsummen stemmer ikke).</string>
     <string name="setup_backup_issue_failed">Sikkerhetskopien kunne ikke leses.</string>
     <string name="setup_paste">Lim inn</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Enkelt strøm</string>
+    <string name="single_stream_subtitle">Spill av en strømlenke, eller lagre den i en av spillelistene dine.</string>
+    <string name="single_stream_setup_hint">Har du bare én strømlenke?</string>
+    <string name="single_stream_url_label">Strøm-URL</string>
+    <string name="single_stream_url_error">Skriv inn en lenke som starter med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
+    <string name="single_stream_advanced_show">Vis avanserte alternativer</string>
+    <string name="single_stream_advanced_hide">Skjul avanserte alternativer</string>
+    <string name="single_stream_user_agent_label">User-Agent (valgfritt)</string>
+    <string name="single_stream_referer_label">Referer (valgfritt)</string>
+    <string name="single_stream_header_error">Fjern linjeskift og kontrolltegn fra denne verdien.</string>
+    <string name="single_stream_recent_title">Nylige</string>
+    <string name="single_stream_recent_remove">Fjern %1$s fra nylige</string>
+    <string name="single_stream_play">Spill av</string>
+    <string name="single_stream_add_to_playlist">Legg til i spilleliste</string>
+    <string name="single_stream_cancel">Avbryt</string>
+    <string name="single_stream_back">Tilbake</string>
+    <string name="single_stream_save">Lagre</string>
+    <string name="single_stream_saving">Lagrer…</string>
+    <string name="single_stream_choose_playlist_subtitle">Velg en spilleliste for denne strømmen.</string>
+    <string name="single_stream_new_playlist">Ny spilleliste</string>
+    <string name="single_stream_playlist_name_label">Navn på spilleliste</string>
+    <string name="single_stream_playlist_name_default">Mine strømmer</string>
+    <string name="single_stream_stream_name_label">Navn på strøm</string>
+    <string name="single_stream_saved">Lagt til i %1$s</string>
+    <string name="single_stream_error_duplicate">Denne strømmen finnes allerede i den spillelisten.</string>
+    <string name="single_stream_error_save_failed">Kunne ikke lagre strømmen. Sjekk lenken og prøv igjen.</string>
+    <string name="single_stream_error_name_required">Skriv inn et navn på spillelisten.</string>
 </resources>

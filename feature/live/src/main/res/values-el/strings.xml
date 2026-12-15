@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">Επιλογές για %1$s</string>
     <string name="epg_phone_schedule_for_channel">Πρόγραμμα για %1$s</string>
     <string name="live_order_editor_hint_phone">Πατήστε μια γραμμή και μετακινήστε τη με τα βέλη. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
+    <string name="live_source_single_stream">Μεμονωμένη ροή</string>
 </resources>

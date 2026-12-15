@@ -3,6 +3,8 @@ package com.streamvault.app.phone
 import android.content.Context
 import android.content.res.Configuration
 import android.util.Log
+import com.streamvault.domain.model.ManagedPlaylistEntry
+import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.phone.PhoneAddKind
@@ -70,6 +72,7 @@ class PhoneAddSessionImpl @Inject constructor(
     private var server: ServerSocket? = null
     private var token: String? = null
     private var kind: PhoneAddKind? = null
+    private var submittedStream: ManagedPlaylistEntry? = null
     private var expiresAt = 0L
 
     override suspend fun start(kind: PhoneAddKind) = mutex.withLock {
@@ -112,9 +115,11 @@ class PhoneAddSessionImpl @Inject constructor(
         server = null
         token = null
         val previousKind = kind
+        val stream = submittedStream
         kind = null
+        submittedStream = null
         mutableState.value = when {
-            completed -> PhoneAddState(kind = previousKind, completed = true)
+            completed -> PhoneAddState(kind = previousKind, completed = true, stream = stream)
             expired -> PhoneAddState(kind = previousKind)
             else -> PhoneAddState()
         }
@@ -205,6 +210,11 @@ class PhoneAddSessionImpl @Inject constructor(
     }
 
     private suspend fun submit(kind: PhoneAddKind, fields: Map<String, String>): Boolean = when (kind) {
+        // The phone only fills the TV dialog; the user plays or saves the stream there.
+        PhoneAddKind.STREAM -> phoneStreamEntry(fields)?.let { entry ->
+            mutex.withLock { submittedStream = entry }
+            true
+        } ?: false
         PhoneAddKind.STREMIO -> {
             val url = fields["url"]?.trim().orEmpty()
             url.isNotEmpty() && addons.installAddon(url) is Result.Success
@@ -245,13 +255,30 @@ class PhoneAddSessionImpl @Inject constructor(
     }
 
     private suspend fun form(strings: Context, kind: PhoneAddKind, secret: String, error: Boolean = false): String {
-        val title = if (kind == PhoneAddKind.STREMIO) strings.getString(StremioR.string.stremio_install_title)
-            else strings.getString(SettingsR.string.settings_epg_add_source)
-        val description = if (kind == PhoneAddKind.STREMIO) strings.getString(StremioR.string.stremio_install_description)
-            else strings.getString(SettingsR.string.settings_epg_sources_description)
-        val urlLabel = if (kind == PhoneAddKind.STREMIO) strings.getString(StremioR.string.stremio_install_url_label)
-            else strings.getString(ProviderR.string.setup_tab_url)
-        val nameField = if (kind == PhoneAddKind.EPG) input("name", strings.getString(SettingsR.string.settings_epg_source_name_hint)) else ""
+        val title = when (kind) {
+            PhoneAddKind.STREMIO -> strings.getString(StremioR.string.stremio_install_title)
+            PhoneAddKind.EPG -> strings.getString(SettingsR.string.settings_epg_add_source)
+            PhoneAddKind.STREAM -> strings.getString(ProviderR.string.single_stream_title)
+        }
+        val description = when (kind) {
+            PhoneAddKind.STREMIO -> strings.getString(StremioR.string.stremio_install_description)
+            PhoneAddKind.EPG -> strings.getString(SettingsR.string.settings_epg_sources_description)
+            PhoneAddKind.STREAM -> strings.getString(ProviderR.string.single_stream_phone_description)
+        }
+        val urlLabel = when (kind) {
+            PhoneAddKind.STREMIO -> strings.getString(StremioR.string.stremio_install_url_label)
+            PhoneAddKind.EPG -> strings.getString(ProviderR.string.setup_tab_url)
+            PhoneAddKind.STREAM -> strings.getString(ProviderR.string.single_stream_url_label)
+        }
+        val nameField = when (kind) {
+            PhoneAddKind.EPG -> input("name", strings.getString(SettingsR.string.settings_epg_source_name_hint))
+            PhoneAddKind.STREAM -> input("name", strings.getString(ProviderR.string.single_stream_stream_name_label), required = false)
+            PhoneAddKind.STREMIO -> ""
+        }
+        val streamHeaderFields = if (kind == PhoneAddKind.STREAM) {
+            input("user_agent", strings.getString(ProviderR.string.single_stream_user_agent_label), required = false, ltr = true) +
+                input("referer", strings.getString(ProviderR.string.single_stream_referer_label), required = false, ltr = true)
+        } else ""
         val timezoneField = if (kind == PhoneAddKind.EPG) input("timezone", strings.getString(SettingsR.string.settings_epg_source_timezone_hint), required = false) else ""
         val providerField = if (kind == PhoneAddKind.EPG) {
             val options = providers.getProviders().first().joinToString("") {
@@ -260,8 +287,11 @@ class PhoneAddSessionImpl @Inject constructor(
             "<label for=\"provider\">${strings.getString(SettingsR.string.settings_epg_assignments_title).html()}</label>" +
                 "<select id=\"provider\" name=\"provider\"><option value=\"\"></option>$options</select>"
         } else ""
-        val button = if (kind == PhoneAddKind.STREMIO) strings.getString(StremioR.string.stremio_install_confirm)
-            else strings.getString(SettingsR.string.settings_epg_add_source_action)
+        val button = when (kind) {
+            PhoneAddKind.STREMIO -> strings.getString(StremioR.string.stremio_install_confirm)
+            PhoneAddKind.EPG -> strings.getString(SettingsR.string.settings_epg_add_source_action)
+            PhoneAddKind.STREAM -> strings.getString(ProviderR.string.single_stream_phone_send)
+        }
         val errorText = if (error) "<p class=\"form-error\" role=\"alert\">${strings.getString(ProviderR.string.setup_phone_pairing_error).html()}</p>" else ""
         val warning = strings.getString(ProviderR.string.setup_phone_pairing_security_warning).html()
         val idle = strings.getString(ProviderR.string.setup_phone_pairing_idle).html()
@@ -270,6 +300,7 @@ class PhoneAddSessionImpl @Inject constructor(
         val fields = buildString {
             append(nameField)
             append(input("url", urlLabel))
+            append(streamHeaderFields)
             append(timezoneField)
             append(providerField)
         }
@@ -303,8 +334,8 @@ class PhoneAddSessionImpl @Inject constructor(
         return page(body)
     }
 
-    private fun input(name: String, label: String, required: Boolean = true): String {
-        val keyboardHints = if (name == "url") {
+    private fun input(name: String, label: String, required: Boolean = true, ltr: Boolean = false): String {
+        val keyboardHints = if (name == "url" || ltr) {
             "autocomplete=\"off\" dir=\"ltr\""
         } else {
             "autocomplete=\"off\""
@@ -420,4 +451,19 @@ class PhoneAddSessionImpl @Inject constructor(
 @InstallIn(SingletonComponent::class)
 abstract class PhoneAddSessionModule {
     @Binds abstract fun bindPhoneAddSession(impl: PhoneAddSessionImpl): PhoneAddSession
+}
+
+/**
+ * The stream a phone form describes, or null when it is not one the app can play. Same checks as the
+ * TV dialog: a supported scheme and header values without line breaks.
+ */
+internal fun phoneStreamEntry(fields: Map<String, String>): ManagedPlaylistEntry? {
+    val url = fields["url"]?.trim().orEmpty()
+    val userAgent = fields["user_agent"]?.trim().orEmpty()
+    val referer = fields["referer"]?.trim().orEmpty()
+    val name = fields["name"]?.trim().orEmpty()
+    if (!ManagedPlaylists.isSupportedStreamUrl(url)) return null
+    if (!ManagedPlaylists.isValidHeaderValue(userAgent) || !ManagedPlaylists.isValidHeaderValue(referer)) return null
+    if ('\n' in name || '\r' in name) return null
+    return ManagedPlaylistEntry(name = name, url = url, userAgent = userAgent, referer = referer)
 }

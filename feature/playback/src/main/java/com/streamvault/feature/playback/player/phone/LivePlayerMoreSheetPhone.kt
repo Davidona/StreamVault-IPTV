@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player.phone
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Cast
@@ -62,6 +63,8 @@ internal fun LivePlayerMoreSheetPhone(
     isCastConnected: Boolean,
     showExternalPlayerAction: Boolean,
     hasLastChannel: Boolean,
+    isSingleStream: Boolean = false,
+    onAddToPlaylist: (() -> Unit)? = null,
     onRestartProgram: () -> Unit,
     onOpenArchive: () -> Unit,
     onStartRecording: () -> Unit,
@@ -108,6 +111,15 @@ internal fun LivePlayerMoreSheetPhone(
     }
 
     val actions = buildList {
+        if (isSingleStream && onAddToPlaylist != null) {
+            add(
+                AppSheetAction(
+                    stringResource(R.string.player_action_add_to_playlist),
+                    Icons.AutoMirrored.Filled.PlaylistAdd,
+                    onClick = onAddToPlaylist
+                )
+            )
+        }
         if (hasLastChannel) {
             add(AppSheetAction(stringResource(R.string.player_last_channel_action), Icons.Default.SwapHoriz, onClick = onLastChannel))
         }
@@ -115,7 +127,7 @@ internal fun LivePlayerMoreSheetPhone(
             add(AppSheetAction(stringResource(R.string.player_restart), Icons.Default.Replay, onClick = onRestartProgram))
             add(AppSheetAction(stringResource(R.string.player_archive), Icons.Default.History, onClick = onOpenArchive))
         }
-        if (isLive) {
+        if (isLive && !isSingleStream) {
             if (currentRecordingStatus == RecordingStatus.RECORDING) {
                 add(AppSheetAction(stringResource(R.string.player_stop_recording), Icons.Default.Stop, onClick = onStopRecording))
             } else {
@@ -150,7 +162,9 @@ internal fun LivePlayerMoreSheetPhone(
         if (audioVideoSyncEnabled && !isCastConnected) {
             add(AppSheetAction(stringResource(R.string.player_av_sync_short), Icons.Default.Sync, onClick = onOpenAudioVideoSync))
         }
-        add(AppSheetAction(stringResource(R.string.multiview_nav), Icons.Default.GridView, onClick = onOpenSplitScreen))
+        if (!isSingleStream) {
+            add(AppSheetAction(stringResource(R.string.multiview_nav), Icons.Default.GridView, onClick = onOpenSplitScreen))
+        }
         if (pictureInPictureAvailable) {
             add(AppSheetAction(stringResource(R.string.player_picture_in_picture), Icons.Default.PictureInPictureAlt, onClick = onEnterPictureInPicture))
         }

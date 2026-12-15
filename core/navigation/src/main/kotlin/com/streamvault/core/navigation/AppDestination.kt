@@ -49,6 +49,8 @@ sealed interface AppDestination : Serializable {
             require(providerId > 0L) { "providerId must be positive" }
         }
     }
+    /** The Single stream dialog: play a stream URL, or save it to a hand-made playlist. */
+    data class SingleStream(val prefillUrl: String? = null) : AppDestination
     data object Player : AppDestination
     data object MultiView : AppDestination
 }

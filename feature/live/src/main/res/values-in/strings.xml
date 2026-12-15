@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">Opsi untuk %1$s</string>
     <string name="epg_phone_schedule_for_channel">Jadwal %1$s</string>
     <string name="live_order_editor_hint_phone">Ketuk sebuah baris, lalu gunakan panah untuk memindahkannya. Simpan urutan setelah selesai.</string>
+    <string name="live_source_single_stream">Stream tunggal</string>
 </resources>

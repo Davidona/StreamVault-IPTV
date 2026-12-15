@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">קובץ הגיבוי פגום (אי-התאמה בסכום הביקורת).</string>
     <string name="setup_backup_issue_failed">לא ניתן היה לקרוא את הגיבוי.</string>
     <string name="setup_paste">הדבק</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">שידור יחיד</string>
+    <string name="single_stream_subtitle">הפעילו קישור לשידור או שמרו אותו באחת מרשימות ההשמעה שלכם.</string>
+    <string name="single_stream_setup_hint">יש לכם רק קישור שידור אחד?</string>
+    <string name="single_stream_url_label">כתובת URL של השידור</string>
+    <string name="single_stream_url_error">הזינו קישור שמתחיל ב-http://, https://, rtsp://, rtmp://, udp:// או rtp://.</string>
+    <string name="single_stream_advanced_show">הצגת אפשרויות מתקדמות</string>
+    <string name="single_stream_advanced_hide">הסתרת אפשרויות מתקדמות</string>
+    <string name="single_stream_user_agent_label">User-Agent (אופציונלי)</string>
+    <string name="single_stream_referer_label">Referer (אופציונלי)</string>
+    <string name="single_stream_header_error">הסירו מהערך הזה מעברי שורה ותווי בקרה.</string>
+    <string name="single_stream_recent_title">אחרונים</string>
+    <string name="single_stream_recent_remove">הסרת %1$s מהאחרונים</string>
+    <string name="single_stream_play">הפעלה</string>
+    <string name="single_stream_add_to_playlist">הוספה לרשימת השמעה</string>
+    <string name="single_stream_cancel">בטל</string>
+    <string name="single_stream_back">חזרה</string>
+    <string name="single_stream_save">שמירה</string>
+    <string name="single_stream_saving">שומר…</string>
+    <string name="single_stream_choose_playlist_subtitle">בחרו רשימת השמעה לשידור הזה.</string>
+    <string name="single_stream_new_playlist">רשימת השמעה חדשה</string>
+    <string name="single_stream_playlist_name_label">שם רשימת ההשמעה</string>
+    <string name="single_stream_playlist_name_default">השידורים שלי</string>
+    <string name="single_stream_stream_name_label">שם השידור</string>
+    <string name="single_stream_saved">נוסף אל %1$s</string>
+    <string name="single_stream_error_duplicate">השידור הזה כבר נמצא ברשימת ההשמעה הזו.</string>
+    <string name="single_stream_error_save_failed">לא ניתן היה לשמור את השידור. בדקו את הקישור ונסו שוב.</string>
+    <string name="single_stream_error_name_required">הזינו שם לרשימת ההשמעה.</string>
 </resources>

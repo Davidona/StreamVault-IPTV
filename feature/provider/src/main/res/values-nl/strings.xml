@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Het back-upbestand is beschadigd (checksum komt niet overeen).</string>
     <string name="setup_backup_issue_failed">De back-up kon niet worden gelezen.</string>
     <string name="setup_paste">Plakken</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Enkele stream</string>
+    <string name="single_stream_subtitle">Speel een streamlink af of sla hem op in een van je playlists.</string>
+    <string name="single_stream_setup_hint">Heb je maar één streamlink?</string>
+    <string name="single_stream_url_label">Stream-URL</string>
+    <string name="single_stream_url_error">Voer een link in die begint met http://, https://, rtsp://, rtmp://, udp:// of rtp://.</string>
+    <string name="single_stream_advanced_show">Geavanceerde opties tonen</string>
+    <string name="single_stream_advanced_hide">Geavanceerde opties verbergen</string>
+    <string name="single_stream_user_agent_label">User-Agent (optioneel)</string>
+    <string name="single_stream_referer_label">Referer (optioneel)</string>
+    <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde.</string>
+    <string name="single_stream_recent_title">Recent</string>
+    <string name="single_stream_recent_remove">%1$s verwijderen uit recent</string>
+    <string name="single_stream_play">Afspelen</string>
+    <string name="single_stream_add_to_playlist">Toevoegen aan playlist</string>
+    <string name="single_stream_cancel">Annuleer</string>
+    <string name="single_stream_back">Terug</string>
+    <string name="single_stream_save">Opslaan</string>
+    <string name="single_stream_saving">Opslaan…</string>
+    <string name="single_stream_choose_playlist_subtitle">Kies een playlist voor deze stream.</string>
+    <string name="single_stream_new_playlist">Nieuwe playlist</string>
+    <string name="single_stream_playlist_name_label">Naam van playlist</string>
+    <string name="single_stream_playlist_name_default">Mijn streams</string>
+    <string name="single_stream_stream_name_label">Naam van stream</string>
+    <string name="single_stream_saved">Toegevoegd aan %1$s</string>
+    <string name="single_stream_error_duplicate">Deze stream staat al in die playlist.</string>
+    <string name="single_stream_error_save_failed">De stream kon niet worden opgeslagen. Controleer de link en probeer het opnieuw.</string>
+    <string name="single_stream_error_name_required">Voer een playlistnaam in.</string>
 </resources>

@@ -443,4 +443,5 @@
     <string name="live_phone_item_options">%1$s के विकल्प</string>
     <string name="epg_phone_schedule_for_channel">%1$s का कार्यक्रम</string>
     <string name="live_order_editor_hint_phone">किसी पंक्ति पर टैप करें, फिर उसे खिसकाने के लिए तीरों का उपयोग करें। पूरा होने पर क्रम सहेजें।</string>
+    <string name="live_source_single_stream">एकल स्ट्रीम</string>
 </resources>

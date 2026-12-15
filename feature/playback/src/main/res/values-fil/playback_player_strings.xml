@@ -402,4 +402,5 @@
     <string name="player_vod_ends_at">Matatapos sa %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">Naka-iskedyul ang %1$s, pero maaaring mahuli ng ilang minuto ang pagsisimula nito sa Android. Payagan ang mga alarm at paalala para sa eksaktong oras.</string>
     <string name="player_allow_exact_alarms_action">Payagan ang eksaktong oras</string>
+    <string name="player_single_stream_invalid_headers">Hindi valid ang mga request header para sa stream na ito.</string>
 </resources>

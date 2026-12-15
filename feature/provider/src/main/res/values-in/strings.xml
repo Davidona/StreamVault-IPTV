@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">File cadangan rusak (checksum tidak cocok).</string>
     <string name="setup_backup_issue_failed">Cadangan tidak dapat dibaca.</string>
     <string name="setup_paste">Tempel</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Stream tunggal</string>
+    <string name="single_stream_subtitle">Putar tautan stream atau simpan ke salah satu daftar putar Anda.</string>
+    <string name="single_stream_setup_hint">Hanya punya satu tautan stream?</string>
+    <string name="single_stream_url_label">URL stream</string>
+    <string name="single_stream_url_error">Masukkan tautan yang diawali dengan http://, https://, rtsp://, rtmp://, udp:// atau rtp://.</string>
+    <string name="single_stream_advanced_show">Tampilkan opsi lanjutan</string>
+    <string name="single_stream_advanced_hide">Sembunyikan opsi lanjutan</string>
+    <string name="single_stream_user_agent_label">User-Agent (opsional)</string>
+    <string name="single_stream_referer_label">Referer (opsional)</string>
+    <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini.</string>
+    <string name="single_stream_recent_title">Terbaru</string>
+    <string name="single_stream_recent_remove">Hapus %1$s dari terbaru</string>
+    <string name="single_stream_play">Putar</string>
+    <string name="single_stream_add_to_playlist">Tambahkan ke daftar putar</string>
+    <string name="single_stream_cancel">Batalkan</string>
+    <string name="single_stream_back">Kembali</string>
+    <string name="single_stream_save">Simpan</string>
+    <string name="single_stream_saving">Menyimpan…</string>
+    <string name="single_stream_choose_playlist_subtitle">Pilih daftar putar untuk stream ini.</string>
+    <string name="single_stream_new_playlist">Daftar putar baru</string>
+    <string name="single_stream_playlist_name_label">Nama daftar putar</string>
+    <string name="single_stream_playlist_name_default">Stream saya</string>
+    <string name="single_stream_stream_name_label">Nama stream</string>
+    <string name="single_stream_saved">Ditambahkan ke %1$s</string>
+    <string name="single_stream_error_duplicate">Stream ini sudah ada di daftar putar tersebut.</string>
+    <string name="single_stream_error_save_failed">Stream tidak dapat disimpan. Periksa tautan dan coba lagi.</string>
+    <string name="single_stream_error_name_required">Masukkan nama daftar putar.</string>
 </resources>

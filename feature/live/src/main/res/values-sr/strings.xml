@@ -444,4 +444,5 @@
     <string name="live_phone_item_options">Опције за %1$s</string>
     <string name="epg_phone_schedule_for_channel">Програм за %1$s</string>
     <string name="live_order_editor_hint_phone">Додирните ред, па га померите стрелицама. Сачувајте редослед када завршите.</string>
+    <string name="live_source_single_stream">Појединачни стрим</string>
 </resources>

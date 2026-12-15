@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Fail sandaran rosak (checksum tidak sepadan).</string>
     <string name="setup_backup_issue_failed">Sandaran tidak dapat dibaca.</string>
     <string name="setup_paste">Tampal</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Strim tunggal</string>
+    <string name="single_stream_subtitle">Mainkan pautan strim atau simpan ke salah satu senarai main anda.</string>
+    <string name="single_stream_setup_hint">Hanya ada satu pautan strim?</string>
+    <string name="single_stream_url_label">URL strim</string>
+    <string name="single_stream_url_error">Masukkan pautan yang bermula dengan http://, https://, rtsp://, rtmp://, udp:// atau rtp://.</string>
+    <string name="single_stream_advanced_show">Tunjukkan pilihan lanjutan</string>
+    <string name="single_stream_advanced_hide">Sembunyikan pilihan lanjutan</string>
+    <string name="single_stream_user_agent_label">User-Agent (pilihan)</string>
+    <string name="single_stream_referer_label">Referer (pilihan)</string>
+    <string name="single_stream_header_error">Alih keluar pemisah baris dan aksara kawalan daripada nilai ini.</string>
+    <string name="single_stream_recent_title">Terkini</string>
+    <string name="single_stream_recent_remove">Alih keluar %1$s daripada terkini</string>
+    <string name="single_stream_play">Main</string>
+    <string name="single_stream_add_to_playlist">Tambah ke senarai main</string>
+    <string name="single_stream_cancel">Batal</string>
+    <string name="single_stream_back">Kembali</string>
+    <string name="single_stream_save">Simpan</string>
+    <string name="single_stream_saving">Menyimpan…</string>
+    <string name="single_stream_choose_playlist_subtitle">Pilih senarai main untuk strim ini.</string>
+    <string name="single_stream_new_playlist">Senarai main baharu</string>
+    <string name="single_stream_playlist_name_label">Nama senarai main</string>
+    <string name="single_stream_playlist_name_default">Strim saya</string>
+    <string name="single_stream_stream_name_label">Nama strim</string>
+    <string name="single_stream_saved">Ditambahkan ke %1$s</string>
+    <string name="single_stream_error_duplicate">Strim ini sudah ada dalam senarai main itu.</string>
+    <string name="single_stream_error_save_failed">Strim tidak dapat disimpan. Semak pautan dan cuba lagi.</string>
+    <string name="single_stream_error_name_required">Masukkan nama senarai main.</string>
 </resources>

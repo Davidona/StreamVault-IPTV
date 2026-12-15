@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Tệp sao lưu bị hỏng (tổng kiểm tra không khớp).</string>
     <string name="setup_backup_issue_failed">Không thể đọc bản sao lưu.</string>
     <string name="setup_paste">Dán</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Luồng đơn</string>
+    <string name="single_stream_subtitle">Phát liên kết luồng hoặc lưu vào một trong các danh sách phát của bạn.</string>
+    <string name="single_stream_setup_hint">Bạn chỉ có một liên kết luồng?</string>
+    <string name="single_stream_url_label">URL luồng</string>
+    <string name="single_stream_url_error">Nhập liên kết bắt đầu bằng http://, https://, rtsp://, rtmp://, udp:// hoặc rtp://.</string>
+    <string name="single_stream_advanced_show">Hiện tùy chọn nâng cao</string>
+    <string name="single_stream_advanced_hide">Ẩn tùy chọn nâng cao</string>
+    <string name="single_stream_user_agent_label">User-Agent (không bắt buộc)</string>
+    <string name="single_stream_referer_label">Referer (không bắt buộc)</string>
+    <string name="single_stream_header_error">Hãy xóa ngắt dòng và ký tự điều khiển khỏi giá trị này.</string>
+    <string name="single_stream_recent_title">Gần đây</string>
+    <string name="single_stream_recent_remove">Xóa %1$s khỏi gần đây</string>
+    <string name="single_stream_play">Phát</string>
+    <string name="single_stream_add_to_playlist">Thêm vào danh sách phát</string>
+    <string name="single_stream_cancel">Hủy</string>
+    <string name="single_stream_back">Quay lại</string>
+    <string name="single_stream_save">Lưu</string>
+    <string name="single_stream_saving">Đang lưu…</string>
+    <string name="single_stream_choose_playlist_subtitle">Chọn danh sách phát cho luồng này.</string>
+    <string name="single_stream_new_playlist">Danh sách phát mới</string>
+    <string name="single_stream_playlist_name_label">Tên danh sách phát</string>
+    <string name="single_stream_playlist_name_default">Luồng của tôi</string>
+    <string name="single_stream_stream_name_label">Tên luồng</string>
+    <string name="single_stream_saved">Đã thêm vào %1$s</string>
+    <string name="single_stream_error_duplicate">Luồng này đã có trong danh sách phát đó.</string>
+    <string name="single_stream_error_save_failed">Không thể lưu luồng. Hãy kiểm tra liên kết rồi thử lại.</string>
+    <string name="single_stream_error_name_required">Nhập tên danh sách phát.</string>
 </resources>

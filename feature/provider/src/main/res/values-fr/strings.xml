@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Le fichier de sauvegarde est corrompu (somme de contrôle incorrecte).</string>
     <string name="setup_backup_issue_failed">Impossible de lire la sauvegarde.</string>
     <string name="setup_paste">Coller</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Flux unique</string>
+    <string name="single_stream_subtitle">Lisez un lien de flux ou enregistrez-le dans l\'une de vos playlists.</string>
+    <string name="single_stream_setup_hint">Vous n\'avez qu\'un seul lien de flux ?</string>
+    <string name="single_stream_url_label">URL du flux</string>
+    <string name="single_stream_url_error">Saisissez un lien commençant par http://, https://, rtsp://, rtmp://, udp:// ou rtp://.</string>
+    <string name="single_stream_advanced_show">Afficher les options avancées</string>
+    <string name="single_stream_advanced_hide">Masquer les options avancées</string>
+    <string name="single_stream_user_agent_label">User-Agent (facultatif)</string>
+    <string name="single_stream_referer_label">Referer (facultatif)</string>
+    <string name="single_stream_header_error">Supprimez les sauts de ligne et les caractères de contrôle de cette valeur.</string>
+    <string name="single_stream_recent_title">Récents</string>
+    <string name="single_stream_recent_remove">Retirer %1$s des récents</string>
+    <string name="single_stream_play">Lire</string>
+    <string name="single_stream_add_to_playlist">Ajouter à la playlist</string>
+    <string name="single_stream_cancel">Annuler</string>
+    <string name="single_stream_back">Retour</string>
+    <string name="single_stream_save">Enregistrer</string>
+    <string name="single_stream_saving">Enregistrement…</string>
+    <string name="single_stream_choose_playlist_subtitle">Choisissez une playlist pour ce flux.</string>
+    <string name="single_stream_new_playlist">Nouvelle playlist</string>
+    <string name="single_stream_playlist_name_label">Nom de la playlist</string>
+    <string name="single_stream_playlist_name_default">Mes flux</string>
+    <string name="single_stream_stream_name_label">Nom du flux</string>
+    <string name="single_stream_saved">Ajouté à %1$s</string>
+    <string name="single_stream_error_duplicate">Ce flux est déjà dans cette playlist.</string>
+    <string name="single_stream_error_save_failed">Impossible d\'enregistrer le flux. Vérifiez le lien et réessayez.</string>
+    <string name="single_stream_error_name_required">Saisissez un nom de playlist.</string>
 </resources>

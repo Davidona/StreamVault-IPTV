@@ -400,4 +400,32 @@
     <string name="setup_backup_issue_checksum">備份檔案已損毀（檢查碼不符）。</string>
     <string name="setup_backup_issue_failed">無法讀取備份。</string>
     <string name="setup_paste">貼上</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">單一串流</string>
+    <string name="single_stream_subtitle">播放串流連結，或將其儲存到你的其中一個播放清單。</string>
+    <string name="single_stream_setup_hint">只有一個串流連結？</string>
+    <string name="single_stream_url_label">串流 URL</string>
+    <string name="single_stream_url_error">請輸入以 http://、https://、rtsp://、rtmp://、udp:// 或 rtp:// 開頭的連結。</string>
+    <string name="single_stream_advanced_show">顯示進階選項</string>
+    <string name="single_stream_advanced_hide">隱藏進階選項</string>
+    <string name="single_stream_user_agent_label">User-Agent（選填）</string>
+    <string name="single_stream_referer_label">Referer（選填）</string>
+    <string name="single_stream_header_error">請從此值中移除換行字元和控制字元。</string>
+    <string name="single_stream_recent_title">最近</string>
+    <string name="single_stream_recent_remove">從最近中移除%1$s</string>
+    <string name="single_stream_play">播放</string>
+    <string name="single_stream_add_to_playlist">加入播放清單</string>
+    <string name="single_stream_cancel">取消</string>
+    <string name="single_stream_back">返回</string>
+    <string name="single_stream_save">儲存</string>
+    <string name="single_stream_saving">儲存中…</string>
+    <string name="single_stream_choose_playlist_subtitle">為此串流選擇一個播放清單。</string>
+    <string name="single_stream_new_playlist">新增播放清單</string>
+    <string name="single_stream_playlist_name_label">播放清單名稱</string>
+    <string name="single_stream_playlist_name_default">我的串流</string>
+    <string name="single_stream_stream_name_label">串流名稱</string>
+    <string name="single_stream_saved">已加入%1$s</string>
+    <string name="single_stream_error_duplicate">此串流已在該播放清單中。</string>
+    <string name="single_stream_error_save_failed">無法儲存串流。請檢查連結後再試一次。</string>
+    <string name="single_stream_error_name_required">請輸入播放清單名稱。</string>
 </resources>

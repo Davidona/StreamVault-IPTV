@@ -10,6 +10,8 @@ import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationOptions
 import com.streamvault.feature.provider.api.ProviderBackupPreviewContent
 import com.streamvault.feature.provider.setup.ProviderSetupScreen
+import com.streamvault.feature.provider.singlestream.SingleStreamDialog
+import com.streamvault.domain.model.ManagedPlaylistEntry
 
 fun NavGraphBuilder.registerProviderGraph(
     actions: NavigationActions,
@@ -31,6 +33,7 @@ fun NavGraphBuilder.registerProviderGraph(
             initialImportUri = importUri,
             onBack = { actions.back() },
             backupPreviewContent = backupPreviewContent,
+            onPlaySingleStream = { request -> actions.openPlayer(request) },
             onProviderAdded = dropUnlessResumed {
                 // All create-provider protocols finish through this shared route.
                 // Only edits return to the screen that launched setup.
@@ -38,6 +41,26 @@ fun NavGraphBuilder.registerProviderGraph(
                     onStartupNavigationRequested(AppDestination.ProviderSetup())
                 }
             }
+        )
+    }
+    registerSingleStreamDestination(actions)
+}
+
+/**
+ * The Single stream dialog as its own destination, for entry points that have no screen of their
+ * own to show it over (a stream link opened from another app). Screens that do, such as provider
+ * setup and Live TV, show [SingleStreamDialog] directly.
+ */
+private fun NavGraphBuilder.registerSingleStreamDestination(actions: NavigationActions) {
+    composable(
+        route = ProviderRoutePatterns.SINGLE_STREAM,
+        arguments = listOf(navArgument("url") { type = NavType.StringType; defaultValue = "" })
+    ) { backStackEntry ->
+        val prefillUrl = backStackEntry.arguments?.getString("url")?.takeIf { it.isNotBlank() }
+        SingleStreamDialog(
+            initialEntry = prefillUrl?.let { ManagedPlaylistEntry(name = "", url = it) },
+            onPlay = { request -> actions.openPlayer(request) },
+            onDismiss = { actions.back() }
         )
     }
 }

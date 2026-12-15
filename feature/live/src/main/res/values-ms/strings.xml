@@ -440,4 +440,5 @@
     <string name="live_phone_item_options">Pilihan untuk %1$s</string>
     <string name="epg_phone_schedule_for_channel">Jadual %1$s</string>
     <string name="live_order_editor_hint_phone">Ketik satu baris, kemudian gunakan anak panah untuk mengalihkannya. Simpan susunan apabila selesai.</string>
+    <string name="live_source_single_stream">Strim tunggal</string>
 </resources>

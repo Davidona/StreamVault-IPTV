@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Säkerhetskopian är skadad (kontrollsumman stämmer inte).</string>
     <string name="setup_backup_issue_failed">Säkerhetskopian kunde inte läsas.</string>
     <string name="setup_paste">Klistra in</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Enskild stream</string>
+    <string name="single_stream_subtitle">Spela upp en streamlänk eller spara den i en av dina spellistor.</string>
+    <string name="single_stream_setup_hint">Har du bara en streamlänk?</string>
+    <string name="single_stream_url_label">Stream-URL</string>
+    <string name="single_stream_url_error">Ange en länk som börjar med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
+    <string name="single_stream_advanced_show">Visa avancerade alternativ</string>
+    <string name="single_stream_advanced_hide">Dölj avancerade alternativ</string>
+    <string name="single_stream_user_agent_label">User-Agent (valfritt)</string>
+    <string name="single_stream_referer_label">Referer (valfritt)</string>
+    <string name="single_stream_header_error">Ta bort radbrytningar och styrtecken från det här värdet.</string>
+    <string name="single_stream_recent_title">Senaste</string>
+    <string name="single_stream_recent_remove">Ta bort %1$s från senaste</string>
+    <string name="single_stream_play">Spela upp</string>
+    <string name="single_stream_add_to_playlist">Lägg till i spellista</string>
+    <string name="single_stream_cancel">Avbryt</string>
+    <string name="single_stream_back">Tillbaka</string>
+    <string name="single_stream_save">Spara</string>
+    <string name="single_stream_saving">Sparar…</string>
+    <string name="single_stream_choose_playlist_subtitle">Välj en spellista för den här streamen.</string>
+    <string name="single_stream_new_playlist">Ny spellista</string>
+    <string name="single_stream_playlist_name_label">Namn på spellista</string>
+    <string name="single_stream_playlist_name_default">Mina streams</string>
+    <string name="single_stream_stream_name_label">Namn på stream</string>
+    <string name="single_stream_saved">Tillagd i %1$s</string>
+    <string name="single_stream_error_duplicate">Den här streamen finns redan i den spellistan.</string>
+    <string name="single_stream_error_save_failed">Det gick inte att spara streamen. Kontrollera länken och försök igen.</string>
+    <string name="single_stream_error_name_required">Ange ett namn på spellistan.</string>
 </resources>

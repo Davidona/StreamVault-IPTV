@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Датотека резервне копије је оштећена (контролни збир се не поклапа).</string>
     <string name="setup_backup_issue_failed">Резервну копију није било могуће прочитати.</string>
     <string name="setup_paste">Налепи</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Појединачни стрим</string>
+    <string name="single_stream_subtitle">Пусти везу до стрима или је сачувај у једну од својих плејлиста.</string>
+    <string name="single_stream_setup_hint">Имате само једну везу до стрима?</string>
+    <string name="single_stream_url_label">URL стрима</string>
+    <string name="single_stream_url_error">Унесите везу која почиње са http://, https://, rtsp://, rtmp://, udp:// или rtp://.</string>
+    <string name="single_stream_advanced_show">Прикажи напредне опције</string>
+    <string name="single_stream_advanced_hide">Сакриј напредне опције</string>
+    <string name="single_stream_user_agent_label">User-Agent (опционо)</string>
+    <string name="single_stream_referer_label">Referer (опционо)</string>
+    <string name="single_stream_header_error">Уклоните прекиде редова и контролне знакове из ове вредности.</string>
+    <string name="single_stream_recent_title">Недавно</string>
+    <string name="single_stream_recent_remove">Уклони %1$s из недавних</string>
+    <string name="single_stream_play">Пусти</string>
+    <string name="single_stream_add_to_playlist">Додај у плејлисту</string>
+    <string name="single_stream_cancel">Откажи</string>
+    <string name="single_stream_back">Назад</string>
+    <string name="single_stream_save">Сачувај</string>
+    <string name="single_stream_saving">Чување…</string>
+    <string name="single_stream_choose_playlist_subtitle">Изаберите плејлисту за овај стрим.</string>
+    <string name="single_stream_new_playlist">Нова плејлиста</string>
+    <string name="single_stream_playlist_name_label">Назив плејлисте</string>
+    <string name="single_stream_playlist_name_default">Моји стримови</string>
+    <string name="single_stream_stream_name_label">Назив стрима</string>
+    <string name="single_stream_saved">Додато у %1$s</string>
+    <string name="single_stream_error_duplicate">Овај стрим је већ на тој плејлисти.</string>
+    <string name="single_stream_error_save_failed">Стрим није могуће сачувати. Проверите везу и покушајте поново.</string>
+    <string name="single_stream_error_name_required">Унесите назив плејлисте.</string>
 </resources>

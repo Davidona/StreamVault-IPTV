@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 private const val DIAGNOSTICS_EXTRA_VISIBLE_MS = 10_000L
 
 fun PlayerViewModel.openChannelListOverlay(preserveCategoryBrowse: Boolean = false) {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     if (!preserveCategoryBrowse) endOverlayCategoryBrowse()
     showChannelListOverlayFlow.value = true
@@ -24,6 +25,7 @@ fun PlayerViewModel.openChannelListOverlay(preserveCategoryBrowse: Boolean = fal
 }
 
 fun PlayerViewModel.openCategoryListOverlay() {
+    if (isSingleStreamFlow.value) return
     if (currentProviderId <= 0 || availableCategoriesFlow.value.isEmpty()) return
     showCategoryListOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
@@ -43,6 +45,7 @@ fun PlayerViewModel.selectCategoryFromOverlay(category: Category) {
 }
 
 fun PlayerViewModel.openEpgOverlay() {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     showEpgOverlayFlow.value = true
     showChannelListOverlayFlow.value = false
@@ -54,6 +57,7 @@ fun PlayerViewModel.openEpgOverlay() {
 }
 
 fun PlayerViewModel.openFullGuideOverlay() {
+    if (isSingleStreamFlow.value) return
     if (currentContentType != ContentType.LIVE) return
     clearNumericChannelInput()
     showFullGuideOverlayFlow.value = true

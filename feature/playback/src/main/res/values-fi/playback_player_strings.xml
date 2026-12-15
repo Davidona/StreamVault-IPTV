@@ -412,4 +412,5 @@
     <string name="player_vod_ends_at">Päättyy klo %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s on ajastettu, mutta Android voi käynnistää sen muutaman minuutin myöhässä. Salli hälytykset ja muistutukset tarkkaa ajoitusta varten.</string>
     <string name="player_allow_exact_alarms_action">Salli tarkka ajoitus</string>
+    <string name="player_single_stream_invalid_headers">Tämän striimin pyyntöotsikot ovat virheellisiä.</string>
 </resources>

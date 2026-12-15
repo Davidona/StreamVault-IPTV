@@ -101,6 +101,62 @@ class ChannelInfoOverlayActionsTest {
         assertThat(channelInfoRowActions(minimal.copy(canBrowseArchive = true))).contains(ChannelInfoRowAction.CATCH_UP)
     }
 
+    @Test
+    fun `single stream row drops guide, record and catch-up`() {
+        val inputs = minimal.copy(
+            isSingleStream = true,
+            localSubtitleLoadingAvailable = true,
+            audioTrackCount = 2,
+            canRestartProgram = true,
+            canBrowseArchive = true
+        )
+        assertThat(channelInfoRowActions(inputs)).containsExactly(
+            ChannelInfoRowAction.PLAY_PAUSE,
+            ChannelInfoRowAction.SUBTITLES,
+            ChannelInfoRowAction.AUDIO,
+            ChannelInfoRowAction.MORE
+        ).inOrder()
+    }
+
+    @Test
+    fun `add to playlist shows only for a single stream with a save handler`() {
+        assertThat(channelInfoRowActions(minimal.copy(isSingleStream = true)))
+            .doesNotContain(ChannelInfoRowAction.ADD_TO_PLAYLIST)
+        assertThat(channelInfoRowActions(minimal.copy(canSaveSingleStream = true)))
+            .doesNotContain(ChannelInfoRowAction.ADD_TO_PLAYLIST)
+        assertThat(channelInfoRowActions(minimal.copy(isSingleStream = true, canSaveSingleStream = true)))
+            .contains(ChannelInfoRowAction.ADD_TO_PLAYLIST)
+    }
+
+    @Test
+    fun `add to playlist sits right after play pause`() {
+        val inputs = minimal.copy(
+            isSingleStream = true,
+            canSaveSingleStream = true,
+            localSubtitleLoadingAvailable = true,
+            audioTrackCount = 2
+        )
+        assertThat(channelInfoRowActions(inputs)).containsExactly(
+            ChannelInfoRowAction.PLAY_PAUSE,
+            ChannelInfoRowAction.ADD_TO_PLAYLIST,
+            ChannelInfoRowAction.SUBTITLES,
+            ChannelInfoRowAction.AUDIO,
+            ChannelInfoRowAction.MORE
+        ).inOrder()
+    }
+
+    @Test
+    fun `single stream more menu drops multiview and last group`() {
+        val items = channelInfoMoreItems(minimal.copy(isSingleStream = true, lastVisitedCategoryName = "News"))
+        assertThat(items).containsExactly(
+            ChannelInfoMoreItem.ASPECT_RATIO,
+            ChannelInfoMoreItem.MUTE,
+            ChannelInfoMoreItem.PICTURE_IN_PICTURE,
+            ChannelInfoMoreItem.CAST,
+            ChannelInfoMoreItem.STATS
+        ).inOrder()
+    }
+
     // More
 
     @Test

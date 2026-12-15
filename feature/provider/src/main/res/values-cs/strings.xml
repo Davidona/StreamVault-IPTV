@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Soubor zálohy je poškozen (nesouhlasí kontrolní součet).</string>
     <string name="setup_backup_issue_failed">Zálohu se nepodařilo přečíst.</string>
     <string name="setup_paste">Vložit</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Jednotlivý stream</string>
+    <string name="single_stream_subtitle">Přehrajte odkaz na stream nebo ho uložte do jednoho ze svých playlistů.</string>
+    <string name="single_stream_setup_hint">Máte jen jeden odkaz na stream?</string>
+    <string name="single_stream_url_label">URL streamu</string>
+    <string name="single_stream_url_error">Zadejte odkaz začínající na http://, https://, rtsp://, rtmp://, udp:// nebo rtp://.</string>
+    <string name="single_stream_advanced_show">Zobrazit pokročilé možnosti</string>
+    <string name="single_stream_advanced_hide">Skrýt pokročilé možnosti</string>
+    <string name="single_stream_user_agent_label">User-Agent (volitelné)</string>
+    <string name="single_stream_referer_label">Referer (volitelné)</string>
+    <string name="single_stream_header_error">Odstraňte z této hodnoty konce řádků a řídicí znaky.</string>
+    <string name="single_stream_recent_title">Nedávné</string>
+    <string name="single_stream_recent_remove">Odebrat %1$s z nedávných</string>
+    <string name="single_stream_play">Přehrát</string>
+    <string name="single_stream_add_to_playlist">Přidat do playlistu</string>
+    <string name="single_stream_cancel">Zrušit</string>
+    <string name="single_stream_back">Zpět</string>
+    <string name="single_stream_save">Uložit</string>
+    <string name="single_stream_saving">Ukládání…</string>
+    <string name="single_stream_choose_playlist_subtitle">Vyberte playlist pro tento stream.</string>
+    <string name="single_stream_new_playlist">Nový playlist</string>
+    <string name="single_stream_playlist_name_label">Název playlistu</string>
+    <string name="single_stream_playlist_name_default">Moje streamy</string>
+    <string name="single_stream_stream_name_label">Název streamu</string>
+    <string name="single_stream_saved">Přidáno do %1$s</string>
+    <string name="single_stream_error_duplicate">Tento stream už v tomto playlistu je.</string>
+    <string name="single_stream_error_save_failed">Stream se nepodařilo uložit. Zkontrolujte odkaz a zkuste to znovu.</string>
+    <string name="single_stream_error_name_required">Zadejte název playlistu.</string>
 </resources>

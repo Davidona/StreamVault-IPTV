@@ -412,4 +412,5 @@
     <string name="player_vod_ends_at">Termina a las %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s está programado, pero Android puede iniciarlo con unos minutos de retraso. Permite las alarmas y recordatorios para una hora exacta.</string>
     <string name="player_allow_exact_alarms_action">Permitir hora exacta</string>
+    <string name="player_single_stream_invalid_headers">Los encabezados de solicitud de esta transmisión no son válidos.</string>
 </resources>

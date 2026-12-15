@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">%1$s 옵션</string>
     <string name="epg_phone_schedule_for_channel">%1$s 편성표</string>
     <string name="live_order_editor_hint_phone">행을 탭한 다음 화살표로 이동하세요. 완료되면 순서를 저장하세요.</string>
+    <string name="live_source_single_stream">단일 스트림</string>
 </resources>

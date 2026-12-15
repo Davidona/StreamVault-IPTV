@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Varmuuskopiotiedosto on vioittunut (tarkistussumma ei täsmää).</string>
     <string name="setup_backup_issue_failed">Varmuuskopiota ei voitu lukea.</string>
     <string name="setup_paste">Liitä</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Yksittäinen striimi</string>
+    <string name="single_stream_subtitle">Toista striimilinkki tai tallenna se johonkin soittolistaasi.</string>
+    <string name="single_stream_setup_hint">Onko sinulla vain yksi striimilinkki?</string>
+    <string name="single_stream_url_label">Striimin URL</string>
+    <string name="single_stream_url_error">Anna linkki, joka alkaa merkinnällä http://, https://, rtsp://, rtmp://, udp:// tai rtp://.</string>
+    <string name="single_stream_advanced_show">Näytä lisäasetukset</string>
+    <string name="single_stream_advanced_hide">Piilota lisäasetukset</string>
+    <string name="single_stream_user_agent_label">User-Agent (valinnainen)</string>
+    <string name="single_stream_referer_label">Referer (valinnainen)</string>
+    <string name="single_stream_header_error">Poista tästä arvosta rivinvaihdot ja ohjausmerkit.</string>
+    <string name="single_stream_recent_title">Viimeisimmät</string>
+    <string name="single_stream_recent_remove">Poista %1$s viimeisimmistä</string>
+    <string name="single_stream_play">Toista</string>
+    <string name="single_stream_add_to_playlist">Lisää soittolistaan</string>
+    <string name="single_stream_cancel">Peruuta</string>
+    <string name="single_stream_back">Takaisin</string>
+    <string name="single_stream_save">Tallenna</string>
+    <string name="single_stream_saving">Tallennetaan…</string>
+    <string name="single_stream_choose_playlist_subtitle">Valitse soittolista tälle striimille.</string>
+    <string name="single_stream_new_playlist">Uusi soittolista</string>
+    <string name="single_stream_playlist_name_label">Soittolistan nimi</string>
+    <string name="single_stream_playlist_name_default">Omat striimit</string>
+    <string name="single_stream_stream_name_label">Striimin nimi</string>
+    <string name="single_stream_saved">Lisätty soittolistaan %1$s</string>
+    <string name="single_stream_error_duplicate">Tämä striimi on jo kyseisellä soittolistalla.</string>
+    <string name="single_stream_error_save_failed">Striimiä ei voitu tallentaa. Tarkista linkki ja yritä uudelleen.</string>
+    <string name="single_stream_error_name_required">Anna soittolistan nimi.</string>
 </resources>

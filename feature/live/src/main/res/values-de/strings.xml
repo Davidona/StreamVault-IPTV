@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">Optionen für %1$s</string>
     <string name="epg_phone_schedule_for_channel">Programm für %1$s</string>
     <string name="live_order_editor_hint_phone">Tippen Sie auf eine Zeile und verschieben Sie sie mit den Pfeilen. Speichern Sie die Reihenfolge, wenn Sie fertig sind.</string>
+    <string name="live_source_single_stream">Einzelner Stream</string>
 </resources>

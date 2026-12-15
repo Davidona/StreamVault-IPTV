@@ -139,6 +139,8 @@ internal fun PlayerViewModel.buildProcessRestoreSnapshot(): PlayerProcessRestore
     val routeDigest = preparedRouteDigest ?: return null
     if (currentStreamUrl.isBlank()) return null
     if (currentStremioPlaybackReference != null || isCatchUpPlayback.value) return null
+    // The route re-prepares itself, headers included; the snapshot never stores request headers.
+    if (isSingleStreamFlow.value) return null
     val live = currentContentType == ContentType.LIVE
     val channel = currentChannelFlow.value.takeIf { live }
     return PlayerProcessRestoreSnapshot(

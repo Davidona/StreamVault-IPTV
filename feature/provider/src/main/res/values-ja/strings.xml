@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">バックアップファイルが破損しています（チェックサムが一致しません）。</string>
     <string name="setup_backup_issue_failed">バックアップを読み込めませんでした。</string>
     <string name="setup_paste">貼り付け</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">単一ストリーム</string>
+    <string name="single_stream_subtitle">ストリームのリンクを再生するか、いずれかのプレイリストに保存します。</string>
+    <string name="single_stream_setup_hint">ストリームのリンクが1つだけですか？</string>
+    <string name="single_stream_url_label">ストリームURL</string>
+    <string name="single_stream_url_error">http://、https://、rtsp://、rtmp://、udp:// または rtp:// で始まるリンクを入力してください。</string>
+    <string name="single_stream_advanced_show">詳細オプションを表示</string>
+    <string name="single_stream_advanced_hide">詳細オプションを非表示</string>
+    <string name="single_stream_user_agent_label">User-Agent（任意）</string>
+    <string name="single_stream_referer_label">Referer（任意）</string>
+    <string name="single_stream_header_error">この値から改行と制御文字を削除してください。</string>
+    <string name="single_stream_recent_title">最近</string>
+    <string name="single_stream_recent_remove">最近から%1$sを削除</string>
+    <string name="single_stream_play">再生</string>
+    <string name="single_stream_add_to_playlist">プレイリストに追加</string>
+    <string name="single_stream_cancel">キャンセル</string>
+    <string name="single_stream_back">戻る</string>
+    <string name="single_stream_save">保存</string>
+    <string name="single_stream_saving">保存中…</string>
+    <string name="single_stream_choose_playlist_subtitle">このストリームのプレイリストを選択してください。</string>
+    <string name="single_stream_new_playlist">新しいプレイリスト</string>
+    <string name="single_stream_playlist_name_label">プレイリスト名</string>
+    <string name="single_stream_playlist_name_default">マイストリーム</string>
+    <string name="single_stream_stream_name_label">ストリーム名</string>
+    <string name="single_stream_saved">%1$sに追加しました</string>
+    <string name="single_stream_error_duplicate">このストリームはすでにそのプレイリストに含まれています。</string>
+    <string name="single_stream_error_save_failed">ストリームを保存できませんでした。リンクを確認して、もう一度お試しください。</string>
+    <string name="single_stream_error_name_required">プレイリスト名を入力してください。</string>
 </resources>

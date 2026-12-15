@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -70,7 +71,9 @@ fun LiveSourceSwitcher(
     modifier: Modifier = Modifier,
     noSourceLabel: String = stringResource(R.string.playlist_no_provider),
     selectedLabel: String = stringResource(R.string.label_selected),
-    unavailableLabel: String = stringResource(R.string.live_source_unavailable_short)
+    unavailableLabel: String = stringResource(R.string.live_source_unavailable_short),
+    /** Shows a "Single stream" row after the sources; picking it closes the list and calls this. */
+    onSingleStream: (() -> Unit)? = null
 ) {
     val spacing = LocalAppSpacing.current
     val toggleRequester = remember { FocusRequester() }
@@ -166,9 +169,52 @@ fun LiveSourceSwitcher(
                             modifier = if (index == focusTarget) Modifier.focusRequester(selectedRequester) else Modifier
                         )
                     }
+                    if (onSingleStream != null) {
+                        LiveSingleStreamItem(
+                            onClick = {
+                                close()
+                                onSingleStream()
+                            }
+                        )
+                    }
                 }
             }
             LaunchedEffect(Unit) { runCatching { selectedRequester.requestFocus() } }
+        }
+    }
+}
+
+/** The "Single stream" row: same treatment as an unselected source row, with a plus icon. */
+@Composable
+private fun LiveSingleStreamItem(onClick: () -> Unit) {
+    val spacing = LocalAppSpacing.current
+    val requester = remember { FocusRequester() }
+    val rowShape = RoundedCornerShape(spacing.xxs)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(requester)
+            .mouseClickable(focusRequester = requester, onClick = onClick),
+        shape = ClickableSurfaceDefaults.shape(rowShape),
+        colors = selectableSurfaceColors(selected = false),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        border = selectableFocusBorder(rowShape)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = OnBackground)
+            Text(
+                text = stringResource(R.string.live_source_single_stream),
+                style = MaterialTheme.typography.bodyMedium,
+                color = OnBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }

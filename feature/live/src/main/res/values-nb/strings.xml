@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">Alternativer for %1$s</string>
     <string name="epg_phone_schedule_for_channel">Program for %1$s</string>
     <string name="live_order_editor_hint_phone">Trykk på en rad, og flytt den med pilene. Lagre rekkefølgen når du er ferdig.</string>
+    <string name="live_source_single_stream">Enkelt strøm</string>
 </resources>

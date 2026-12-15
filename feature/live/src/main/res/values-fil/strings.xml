@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">Mga opsyon para sa %1$s</string>
     <string name="epg_phone_schedule_for_channel">Iskedyul ng %1$s</string>
     <string name="live_order_editor_hint_phone">I-tap ang isang row, pagkatapos ay gamitin ang mga arrow para ilipat ito. I-save ang pagkakasunod-sunod kapag tapos na.</string>
+    <string name="live_source_single_stream">Iisang stream</string>
 </resources>

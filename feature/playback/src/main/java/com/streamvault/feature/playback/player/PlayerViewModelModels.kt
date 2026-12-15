@@ -185,6 +185,8 @@ data class PlayerPrepareIdentity(
     val archiveEndMs: Long?,
     val stremioPlaybackReference: StremioPlaybackReference? = null,
     val stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
+    val isSingleStream: Boolean = false,
+    val requestHeaders: Map<String, String> = emptyMap(),
     val stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
 )
 
@@ -202,6 +204,8 @@ internal fun buildPlayerPrepareIdentity(
     archiveEndMs: Long?,
     stremioPlaybackReference: StremioPlaybackReference? = null,
     stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
+    isSingleStream: Boolean = false,
+    requestHeaders: Map<String, String> = emptyMap(),
     stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
 ): PlayerPrepareIdentity = PlayerPrepareIdentity(
     streamUrl = streamUrl,
@@ -218,6 +222,8 @@ internal fun buildPlayerPrepareIdentity(
     archiveEndMs = archiveEndMs,
     stremioPlaybackReference = stremioPlaybackReference,
     stremioMediaRequestHeaders = stremioMediaRequestHeaders,
+    isSingleStream = isSingleStream,
+    requestHeaders = requestHeaders,
     stremioInlineSubtitles = stremioInlineSubtitles
 )
 

@@ -60,6 +60,7 @@ fun LiveCategorySidebarHeader(
     quickFilterActive: Boolean = false,
     quickFiltersFocusRequester: FocusRequester? = null,
     onQuickFilters: () -> Unit = {},
+    onSingleStream: (() -> Unit)? = null,
 ) {
     var sourceListOpen by remember { mutableStateOf(false) }
     Column(
@@ -103,7 +104,8 @@ fun LiveCategorySidebarHeader(
                     noSourceLabel = noSourceLabel,
                     selectedLabel = selectedLabel,
                     unavailableLabel = unavailableLabel,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    onSingleStream = onSingleStream
                 )
             }
         }

@@ -440,4 +440,5 @@
     <string name="live_phone_item_options">%1$s的選項</string>
     <string name="epg_phone_schedule_for_channel">%1$s的節目表</string>
     <string name="live_order_editor_hint_phone">輕觸某一列，然後用箭頭移動。完成後請儲存順序。</string>
+    <string name="live_source_single_stream">單一串流</string>
 </resources>

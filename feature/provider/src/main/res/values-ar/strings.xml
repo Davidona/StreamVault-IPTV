@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">ملف النسخة الاحتياطية تالف (عدم تطابق المجموع الاختباري).</string>
     <string name="setup_backup_issue_failed">تعذرت قراءة النسخة الاحتياطية.</string>
     <string name="setup_paste">لصق</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">بث واحد</string>
+    <string name="single_stream_subtitle">شغّل رابط بث أو احفظه في إحدى قوائم التشغيل لديك.</string>
+    <string name="single_stream_setup_hint">هل لديك رابط بث واحد فقط؟</string>
+    <string name="single_stream_url_label">عنوان URL للبث</string>
+    <string name="single_stream_url_error">أدخل رابطًا يبدأ بـ http://, https://, rtsp://, rtmp://, udp:// أو rtp://.</string>
+    <string name="single_stream_advanced_show">إظهار الخيارات المتقدمة</string>
+    <string name="single_stream_advanced_hide">إخفاء الخيارات المتقدمة</string>
+    <string name="single_stream_user_agent_label">User-Agent (اختياري)</string>
+    <string name="single_stream_referer_label">Referer (اختياري)</string>
+    <string name="single_stream_header_error">أزل فواصل الأسطر وأحرف التحكم من هذه القيمة.</string>
+    <string name="single_stream_recent_title">الأخيرة</string>
+    <string name="single_stream_recent_remove">إزالة %1$s من الأخيرة</string>
+    <string name="single_stream_play">تشغيل</string>
+    <string name="single_stream_add_to_playlist">إضافة إلى قائمة التشغيل</string>
+    <string name="single_stream_cancel">إلغاء</string>
+    <string name="single_stream_back">رجوع</string>
+    <string name="single_stream_save">حفظ</string>
+    <string name="single_stream_saving">جارٍ الحفظ…</string>
+    <string name="single_stream_choose_playlist_subtitle">اختر قائمة تشغيل لهذا البث.</string>
+    <string name="single_stream_new_playlist">قائمة تشغيل جديدة</string>
+    <string name="single_stream_playlist_name_label">اسم قائمة التشغيل</string>
+    <string name="single_stream_playlist_name_default">بثوثي</string>
+    <string name="single_stream_stream_name_label">اسم البث</string>
+    <string name="single_stream_saved">تمت الإضافة إلى %1$s</string>
+    <string name="single_stream_error_duplicate">هذا البث موجود بالفعل في قائمة التشغيل تلك.</string>
+    <string name="single_stream_error_save_failed">تعذّر حفظ البث. تحقق من الرابط وحاول مرة أخرى.</string>
+    <string name="single_stream_error_name_required">أدخل اسمًا لقائمة التشغيل.</string>
 </resources>

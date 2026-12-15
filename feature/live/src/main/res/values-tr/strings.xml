@@ -444,4 +444,5 @@
     <string name="live_phone_item_options">%1$s seçenekleri</string>
     <string name="epg_phone_schedule_for_channel">%1$s yayın akışı</string>
     <string name="live_order_editor_hint_phone">Bir satıra dokunun, ardından oklarla taşıyın. İşiniz bitince sıralamayı kaydedin.</string>
+    <string name="live_source_single_stream">Tek yayın</string>
 </resources>

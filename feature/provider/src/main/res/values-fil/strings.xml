@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Sira ang backup file (hindi tugma ang checksum).</string>
     <string name="setup_backup_issue_failed">Hindi mabasa ang backup.</string>
     <string name="setup_paste">I-paste</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Iisang stream</string>
+    <string name="single_stream_subtitle">I-play ang link ng stream o i-save ito sa isa sa iyong mga playlist.</string>
+    <string name="single_stream_setup_hint">Isang stream link lang ba ang mayroon ka?</string>
+    <string name="single_stream_url_label">URL ng stream</string>
+    <string name="single_stream_url_error">Maglagay ng link na nagsisimula sa http://, https://, rtsp://, rtmp://, udp:// o rtp://.</string>
+    <string name="single_stream_advanced_show">Ipakita ang mga advanced na opsyon</string>
+    <string name="single_stream_advanced_hide">Itago ang mga advanced na opsyon</string>
+    <string name="single_stream_user_agent_label">User-Agent (opsyonal)</string>
+    <string name="single_stream_referer_label">Referer (opsyonal)</string>
+    <string name="single_stream_header_error">Alisin ang mga line break at control character sa value na ito.</string>
+    <string name="single_stream_recent_title">Kamakailan</string>
+    <string name="single_stream_recent_remove">Alisin ang %1$s sa kamakailan</string>
+    <string name="single_stream_play">I-play</string>
+    <string name="single_stream_add_to_playlist">Idagdag sa playlist</string>
+    <string name="single_stream_cancel">Kanselahin</string>
+    <string name="single_stream_back">Bumalik</string>
+    <string name="single_stream_save">I-save</string>
+    <string name="single_stream_saving">Sine-save…</string>
+    <string name="single_stream_choose_playlist_subtitle">Pumili ng playlist para sa stream na ito.</string>
+    <string name="single_stream_new_playlist">Bagong playlist</string>
+    <string name="single_stream_playlist_name_label">Pangalan ng playlist</string>
+    <string name="single_stream_playlist_name_default">Aking mga stream</string>
+    <string name="single_stream_stream_name_label">Pangalan ng stream</string>
+    <string name="single_stream_saved">Naidagdag sa %1$s</string>
+    <string name="single_stream_error_duplicate">Nasa playlist na iyon ang stream na ito.</string>
+    <string name="single_stream_error_save_failed">Hindi ma-save ang stream. Suriin ang link at subukan muli.</string>
+    <string name="single_stream_error_name_required">Maglagay ng pangalan ng playlist.</string>
 </resources>

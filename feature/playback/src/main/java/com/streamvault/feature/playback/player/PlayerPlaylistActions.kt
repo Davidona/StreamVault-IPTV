@@ -184,6 +184,7 @@ internal fun PlayerViewModel.observeLastVisitedCategory() {
 }
 
 fun PlayerViewModel.openLastVisitedCategory() {
+    if (isSingleStreamFlow.value) return
     val category = _lastVisitedCategory.value ?: return
     if (currentContentType != ContentType.LIVE) return
     if (isCategoryParentalLocked(category)) {

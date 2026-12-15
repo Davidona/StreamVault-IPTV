@@ -444,4 +444,5 @@
     <string name="live_phone_item_options">Opțiuni pentru %1$s</string>
     <string name="epg_phone_schedule_for_channel">Program pentru %1$s</string>
     <string name="live_order_editor_hint_phone">Atingeți un rând, apoi mutați-l cu săgețile. Salvați ordinea când ați terminat.</string>
+    <string name="live_source_single_stream">Flux unic</string>
 </resources>

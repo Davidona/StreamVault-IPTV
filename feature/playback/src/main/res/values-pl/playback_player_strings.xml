@@ -414,4 +414,5 @@
     <string name="player_vod_ends_at">Koniec o %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">Nagranie %1$s zostało zaplanowane, ale Android może je uruchomić z kilkuminutowym opóźnieniem. Zezwól na alarmy i przypomnienia, aby uzyskać dokładny czas.</string>
     <string name="player_allow_exact_alarms_action">Zezwól na dokładny czas</string>
+    <string name="player_single_stream_invalid_headers">Nagłówki żądania dla tego strumienia są nieprawidłowe.</string>
 </resources>

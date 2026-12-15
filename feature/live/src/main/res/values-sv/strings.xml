@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">Alternativ för %1$s</string>
     <string name="epg_phone_schedule_for_channel">Tablå för %1$s</string>
     <string name="live_order_editor_hint_phone">Tryck på en rad och flytta den med pilarna. Spara ordningen när du är klar.</string>
+    <string name="live_source_single_stream">Enskild stream</string>
 </resources>

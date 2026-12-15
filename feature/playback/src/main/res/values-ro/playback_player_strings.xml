@@ -413,4 +413,5 @@
     <string name="player_vod_ends_at">Se termină la %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s este programat, dar Android îl poate porni cu o întârziere de câteva minute. Permite alarmele și mementourile pentru o oră exactă.</string>
     <string name="player_allow_exact_alarms_action">Permite ora exactă</string>
+    <string name="player_single_stream_invalid_headers">Antetele cererii pentru acest flux nu sunt valide.</string>
 </resources>

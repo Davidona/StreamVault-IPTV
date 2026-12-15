@@ -441,4 +441,5 @@
     <string name="live_phone_item_options">%1$sのオプション</string>
     <string name="epg_phone_schedule_for_channel">%1$sの番組表</string>
     <string name="live_order_editor_hint_phone">行をタップしてから、矢印で移動します。完了したら順序を保存してください。</string>
+    <string name="live_source_single_stream">単一ストリーム</string>
 </resources>

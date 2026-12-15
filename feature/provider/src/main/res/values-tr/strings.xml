@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Yedek dosyası bozuk (sağlama toplamı uyuşmuyor).</string>
     <string name="setup_backup_issue_failed">Yedek okunamadı.</string>
     <string name="setup_paste">Yapıştır</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Tek yayın</string>
+    <string name="single_stream_subtitle">Bir yayın bağlantısını oynatın veya oynatma listelerinizden birine kaydedin.</string>
+    <string name="single_stream_setup_hint">Yalnızca tek bir yayın bağlantınız mı var?</string>
+    <string name="single_stream_url_label">Yayın URL\'si</string>
+    <string name="single_stream_url_error">http://, https://, rtsp://, rtmp://, udp:// veya rtp:// ile başlayan bir bağlantı girin.</string>
+    <string name="single_stream_advanced_show">Gelişmiş seçenekleri göster</string>
+    <string name="single_stream_advanced_hide">Gelişmiş seçenekleri gizle</string>
+    <string name="single_stream_user_agent_label">User-Agent (isteğe bağlı)</string>
+    <string name="single_stream_referer_label">Referer (isteğe bağlı)</string>
+    <string name="single_stream_header_error">Bu değerden satır sonlarını ve denetim karakterlerini kaldırın.</string>
+    <string name="single_stream_recent_title">Son kullanılanlar</string>
+    <string name="single_stream_recent_remove">%1$s öğesini son kullanılanlardan kaldır</string>
+    <string name="single_stream_play">Oynat</string>
+    <string name="single_stream_add_to_playlist">Oynatma listesine ekle</string>
+    <string name="single_stream_cancel">İptal</string>
+    <string name="single_stream_back">Geri</string>
+    <string name="single_stream_save">Kaydet</string>
+    <string name="single_stream_saving">Kaydediliyor…</string>
+    <string name="single_stream_choose_playlist_subtitle">Bu yayın için bir oynatma listesi seçin.</string>
+    <string name="single_stream_new_playlist">Yeni oynatma listesi</string>
+    <string name="single_stream_playlist_name_label">Oynatma listesi adı</string>
+    <string name="single_stream_playlist_name_default">Yayınlarım</string>
+    <string name="single_stream_stream_name_label">Yayın adı</string>
+    <string name="single_stream_saved">%1$s listesine eklendi</string>
+    <string name="single_stream_error_duplicate">Bu yayın zaten o oynatma listesinde.</string>
+    <string name="single_stream_error_save_failed">Yayın kaydedilemedi. Bağlantıyı kontrol edip tekrar deneyin.</string>
+    <string name="single_stream_error_name_required">Bir oynatma listesi adı girin.</string>
 </resources>

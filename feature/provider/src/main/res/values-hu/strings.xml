@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">A biztonsági mentési fájl sérült (ellenőrzőösszeg-eltérés).</string>
     <string name="setup_backup_issue_failed">A biztonsági mentést nem sikerült beolvasni.</string>
     <string name="setup_paste">Beillesztés</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Egyedi stream</string>
+    <string name="single_stream_subtitle">Játssz le egy streamhivatkozást, vagy mentsd el az egyik lejátszási listádra.</string>
+    <string name="single_stream_setup_hint">Csak egyetlen streamhivatkozásod van?</string>
+    <string name="single_stream_url_label">Stream URL-je</string>
+    <string name="single_stream_url_error">Adj meg egy http://, https://, rtsp://, rtmp://, udp:// vagy rtp:// kezdetű hivatkozást.</string>
+    <string name="single_stream_advanced_show">Speciális beállítások megjelenítése</string>
+    <string name="single_stream_advanced_hide">Speciális beállítások elrejtése</string>
+    <string name="single_stream_user_agent_label">User-Agent (nem kötelező)</string>
+    <string name="single_stream_referer_label">Referer (nem kötelező)</string>
+    <string name="single_stream_header_error">Távolítsd el a sortöréseket és a vezérlőkaraktereket ebből az értékből.</string>
+    <string name="single_stream_recent_title">Legutóbbiak</string>
+    <string name="single_stream_recent_remove">%1$s eltávolítása a legutóbbiak közül</string>
+    <string name="single_stream_play">Lejátszás</string>
+    <string name="single_stream_add_to_playlist">Hozzáadás lejátszási listához</string>
+    <string name="single_stream_cancel">Mégse</string>
+    <string name="single_stream_back">Vissza</string>
+    <string name="single_stream_save">Mentés</string>
+    <string name="single_stream_saving">Mentés…</string>
+    <string name="single_stream_choose_playlist_subtitle">Válassz lejátszási listát ehhez a streamhez.</string>
+    <string name="single_stream_new_playlist">Új lejátszási lista</string>
+    <string name="single_stream_playlist_name_label">Lejátszási lista neve</string>
+    <string name="single_stream_playlist_name_default">Streamjeim</string>
+    <string name="single_stream_stream_name_label">Stream neve</string>
+    <string name="single_stream_saved">Hozzáadva ide: %1$s</string>
+    <string name="single_stream_error_duplicate">Ez a stream már szerepel ezen a lejátszási listán.</string>
+    <string name="single_stream_error_save_failed">A streamet nem sikerült menteni. Ellenőrizd a hivatkozást, és próbáld újra.</string>
+    <string name="single_stream_error_name_required">Add meg a lejátszási lista nevét.</string>
 </resources>

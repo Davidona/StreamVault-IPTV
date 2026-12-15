@@ -450,4 +450,5 @@
     <string name="live_phone_item_options">خيارات %1$s</string>
     <string name="epg_phone_schedule_for_channel">جدول %1$s</string>
     <string name="live_order_editor_hint_phone">انقر على صف ثم استخدم الأسهم لتحريكه. احفظ الترتيب عند الانتهاء.</string>
+    <string name="live_source_single_stream">بث واحد</string>
 </resources>

@@ -125,6 +125,7 @@ fun PlayerControlsOverlay(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     playbackSpeed: Float = 1f,
     mediaTitle: String?,
@@ -224,6 +225,7 @@ fun PlayerControlsOverlay(
                 audioTrackCount = audioTrackCount,
                 videoQualityCount = videoQualityCount,
                 currentRecordingStatus = currentRecordingStatus,
+                isSingleStream = isSingleStream,
                 isMuted = isMuted,
                 playbackSpeed = playbackSpeed,
                 mediaTitle = mediaTitle,
@@ -577,6 +579,7 @@ private fun PlayerBottomBar(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     playbackSpeed: Float,
     mediaTitle: String?,
@@ -677,6 +680,7 @@ private fun PlayerBottomBar(
                         audioTrackCount = audioTrackCount,
                         videoQualityCount = videoQualityCount,
                         currentRecordingStatus = currentRecordingStatus,
+                        isSingleStream = isSingleStream,
                         isMuted = isMuted,
                         mediaTitle = mediaTitle,
                         sleepTimerUiState = sleepTimerUiState,
@@ -777,6 +781,7 @@ private fun PlayerLiveInfo(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     mediaTitle: String?,
     sleepTimerUiState: SleepTimerUiState,
@@ -869,11 +874,13 @@ private fun PlayerLiveInfo(
         if (showExternalPlayerAction) {
             add(PlayerActionSpec("external_player", stringResource(R.string.player_open_in_external_player), onOpenExternalPlayer))
         }
-        if (canRestartProgram) {
+        if (canRestartProgram && !isSingleStream) {
             add(PlayerActionSpec("restart", stringResource(R.string.player_restart), onRestartProgram))
             add(PlayerActionSpec("archive", stringResource(R.string.player_archive), onOpenArchive))
         }
-        if (currentRecordingStatus == RecordingStatus.RECORDING) {
+        if (isSingleStream) {
+            // Recording needs a provider channel.
+        } else if (currentRecordingStatus == RecordingStatus.RECORDING) {
             add(PlayerActionSpec("stop_recording", stringResource(R.string.player_stop_recording), onStopRecording))
         } else {
             add(PlayerActionSpec("record", stringResource(R.string.player_record), onStartRecording))
@@ -897,7 +904,7 @@ private fun PlayerLiveInfo(
         if (audioVideoSyncEnabled && !isCastConnected) {
             add(PlayerActionSpec("audio_video_sync", stringResource(R.string.player_av_sync_short), onOpenAudioVideoSync))
         }
-        add(PlayerActionSpec("split_screen", stringResource(R.string.multiview_nav), onOpenSplitScreen))
+        if (!isSingleStream) add(PlayerActionSpec("split_screen", stringResource(R.string.multiview_nav), onOpenSplitScreen))
     }
 
     Row(verticalAlignment = Alignment.Top) {

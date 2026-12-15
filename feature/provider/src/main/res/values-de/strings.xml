@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Die Backup-Datei ist beschädigt (Prüfsumme stimmt nicht überein).</string>
     <string name="setup_backup_issue_failed">Das Backup konnte nicht gelesen werden.</string>
     <string name="setup_paste">Einfügen</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Einzelner Stream</string>
+    <string name="single_stream_subtitle">Spiele einen Stream-Link ab oder speichere ihn in einer deiner Playlists.</string>
+    <string name="single_stream_setup_hint">Du hast nur einen Stream-Link?</string>
+    <string name="single_stream_url_label">Stream-URL</string>
+    <string name="single_stream_url_error">Gib einen Link ein, der mit http://, https://, rtsp://, rtmp://, udp:// oder rtp:// beginnt.</string>
+    <string name="single_stream_advanced_show">Erweiterte Optionen anzeigen</string>
+    <string name="single_stream_advanced_hide">Erweiterte Optionen ausblenden</string>
+    <string name="single_stream_user_agent_label">User-Agent (optional)</string>
+    <string name="single_stream_referer_label">Referer (optional)</string>
+    <string name="single_stream_header_error">Entferne Zeilenumbrüche und Steuerzeichen aus diesem Wert.</string>
+    <string name="single_stream_recent_title">Zuletzt</string>
+    <string name="single_stream_recent_remove">%1$s aus „Zuletzt“ entfernen</string>
+    <string name="single_stream_play">Abspielen</string>
+    <string name="single_stream_add_to_playlist">Zu Playlist hinzufügen</string>
+    <string name="single_stream_cancel">Abbrechen</string>
+    <string name="single_stream_back">Zurück</string>
+    <string name="single_stream_save">Speichern</string>
+    <string name="single_stream_saving">Wird gespeichert…</string>
+    <string name="single_stream_choose_playlist_subtitle">Wähle eine Playlist für diesen Stream.</string>
+    <string name="single_stream_new_playlist">Neue Playlist</string>
+    <string name="single_stream_playlist_name_label">Playlist-Name</string>
+    <string name="single_stream_playlist_name_default">Meine Streams</string>
+    <string name="single_stream_stream_name_label">Stream-Name</string>
+    <string name="single_stream_saved">Zu %1$s hinzugefügt</string>
+    <string name="single_stream_error_duplicate">Dieser Stream ist bereits in dieser Playlist.</string>
+    <string name="single_stream_error_save_failed">Der Stream konnte nicht gespeichert werden. Prüfe den Link und versuche es erneut.</string>
+    <string name="single_stream_error_name_required">Gib einen Playlist-Namen ein.</string>
 </resources>

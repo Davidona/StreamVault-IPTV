@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Файлът на архива е повреден (контролната сума не съвпада).</string>
     <string name="setup_backup_issue_failed">Архивът не можа да бъде прочетен.</string>
     <string name="setup_paste">Постави</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Единичен стрийм</string>
+    <string name="single_stream_subtitle">Пуснете връзка към стрийм или я запазете в някой от плейлистите си.</string>
+    <string name="single_stream_setup_hint">Имате само една връзка към стрийм?</string>
+    <string name="single_stream_url_label">URL на стрийма</string>
+    <string name="single_stream_url_error">Въведете връзка, която започва с http://, https://, rtsp://, rtmp://, udp:// или rtp://.</string>
+    <string name="single_stream_advanced_show">Показване на разширените опции</string>
+    <string name="single_stream_advanced_hide">Скриване на разширените опции</string>
+    <string name="single_stream_user_agent_label">User-Agent (по избор)</string>
+    <string name="single_stream_referer_label">Referer (по избор)</string>
+    <string name="single_stream_header_error">Премахнете новите редове и контролните знаци от тази стойност.</string>
+    <string name="single_stream_recent_title">Скорошни</string>
+    <string name="single_stream_recent_remove">Премахване на %1$s от скорошните</string>
+    <string name="single_stream_play">Пускане</string>
+    <string name="single_stream_add_to_playlist">Добавяне към плейлиста</string>
+    <string name="single_stream_cancel">Отказ</string>
+    <string name="single_stream_back">Назад</string>
+    <string name="single_stream_save">Запазване</string>
+    <string name="single_stream_saving">Запазва се…</string>
+    <string name="single_stream_choose_playlist_subtitle">Изберете плейлист за този стрийм.</string>
+    <string name="single_stream_new_playlist">Нов плейлист</string>
+    <string name="single_stream_playlist_name_label">Име на плейлиста</string>
+    <string name="single_stream_playlist_name_default">Моите стриймове</string>
+    <string name="single_stream_stream_name_label">Име на стрийма</string>
+    <string name="single_stream_saved">Добавено към %1$s</string>
+    <string name="single_stream_error_duplicate">Този стрийм вече е в този плейлист.</string>
+    <string name="single_stream_error_save_failed">Стриймът не можа да бъде запазен. Проверете връзката и опитайте отново.</string>
+    <string name="single_stream_error_name_required">Въведете име на плейлиста.</string>
 </resources>

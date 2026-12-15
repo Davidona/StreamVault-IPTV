@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">فایل پشتیبان خراب است (عدم تطابق جمع‌کنترلی).</string>
     <string name="setup_backup_issue_failed">پشتیبان خوانده نشد.</string>
     <string name="setup_paste">چسباندن</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">پخش تکی</string>
+    <string name="single_stream_subtitle">پیوند یک پخش را اجرا کنید یا آن را در یکی از لیست‌های پخش خود ذخیره کنید.</string>
+    <string name="single_stream_setup_hint">فقط یک پیوند پخش دارید؟</string>
+    <string name="single_stream_url_label">نشانی URL پخش</string>
+    <string name="single_stream_url_error">پیوندی وارد کنید که با http://, https://, rtsp://, rtmp://, udp:// یا rtp:// شروع شود.</string>
+    <string name="single_stream_advanced_show">نمایش گزینه‌های پیشرفته</string>
+    <string name="single_stream_advanced_hide">پنهان کردن گزینه‌های پیشرفته</string>
+    <string name="single_stream_user_agent_label">User-Agent (اختیاری)</string>
+    <string name="single_stream_referer_label">Referer (اختیاری)</string>
+    <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید.</string>
+    <string name="single_stream_recent_title">اخیر</string>
+    <string name="single_stream_recent_remove">حذف %1$s از اخیر</string>
+    <string name="single_stream_play">پخش</string>
+    <string name="single_stream_add_to_playlist">افزودن به لیست پخش</string>
+    <string name="single_stream_cancel">لغو</string>
+    <string name="single_stream_back">بازگشت</string>
+    <string name="single_stream_save">ذخیره</string>
+    <string name="single_stream_saving">در حال ذخیره…</string>
+    <string name="single_stream_choose_playlist_subtitle">یک لیست پخش برای این پخش انتخاب کنید.</string>
+    <string name="single_stream_new_playlist">لیست پخش جدید</string>
+    <string name="single_stream_playlist_name_label">نام لیست پخش</string>
+    <string name="single_stream_playlist_name_default">پخش‌های من</string>
+    <string name="single_stream_stream_name_label">نام پخش</string>
+    <string name="single_stream_saved">به %1$s اضافه شد</string>
+    <string name="single_stream_error_duplicate">این پخش از قبل در آن لیست پخش وجود دارد.</string>
+    <string name="single_stream_error_save_failed">ذخیره پخش ممکن نشد. پیوند را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="single_stream_error_name_required">نام لیست پخش را وارد کنید.</string>
 </resources>

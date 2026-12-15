@@ -420,4 +420,5 @@
     <string name="player_vod_ends_at">จบเวลา %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">ตั้งเวลา %1$s แล้ว แต่ Android อาจเริ่มช้าไปสองสามนาที อนุญาตการปลุกและการช่วยเตือนเพื่อให้ตรงเวลา</string>
     <string name="player_allow_exact_alarms_action">อนุญาตเวลาที่แน่นอน</string>
+    <string name="player_single_stream_invalid_headers">ส่วนหัวคำขอของสตรีมนี้ไม่ถูกต้อง</string>
 </resources>

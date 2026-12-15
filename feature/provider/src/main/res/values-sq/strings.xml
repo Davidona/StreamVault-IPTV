@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Skedari i kopjes rezervë është i dëmtuar (mospërputhje e shumës kontrolluese).</string>
     <string name="setup_backup_issue_failed">Kopja rezervë nuk mund të lexohej.</string>
     <string name="setup_paste">Ngjit</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Transmetim i vetëm</string>
+    <string name="single_stream_subtitle">Luaj një lidhje transmetimi ose ruaje në një nga listat e tua të luajtjes.</string>
+    <string name="single_stream_setup_hint">Ke vetëm një lidhje transmetimi?</string>
+    <string name="single_stream_url_label">URL e transmetimit</string>
+    <string name="single_stream_url_error">Fut një lidhje që fillon me http://, https://, rtsp://, rtmp://, udp:// ose rtp://.</string>
+    <string name="single_stream_advanced_show">Shfaq opsionet e avancuara</string>
+    <string name="single_stream_advanced_hide">Fshih opsionet e avancuara</string>
+    <string name="single_stream_user_agent_label">User-Agent (opsionale)</string>
+    <string name="single_stream_referer_label">Referer (opsionale)</string>
+    <string name="single_stream_header_error">Hiq ndërprerjet e rreshtit dhe karakteret e kontrollit nga kjo vlerë.</string>
+    <string name="single_stream_recent_title">Së fundmi</string>
+    <string name="single_stream_recent_remove">Hiq %1$s nga të fundmet</string>
+    <string name="single_stream_play">Luaj</string>
+    <string name="single_stream_add_to_playlist">Shto në listën e luajtjes</string>
+    <string name="single_stream_cancel">Anulo</string>
+    <string name="single_stream_back">Prapa</string>
+    <string name="single_stream_save">Ruaj</string>
+    <string name="single_stream_saving">Po ruhet…</string>
+    <string name="single_stream_choose_playlist_subtitle">Zgjidh një listë luajtjeje për këtë transmetim.</string>
+    <string name="single_stream_new_playlist">Listë e re luajtjeje</string>
+    <string name="single_stream_playlist_name_label">Emri i listës së luajtjes</string>
+    <string name="single_stream_playlist_name_default">Transmetimet e mia</string>
+    <string name="single_stream_stream_name_label">Emri i transmetimit</string>
+    <string name="single_stream_saved">U shtua te %1$s</string>
+    <string name="single_stream_error_duplicate">Ky transmetim është tashmë në atë listë luajtjeje.</string>
+    <string name="single_stream_error_save_failed">Transmetimi nuk u ruajt. Kontrollo lidhjen dhe provo përsëri.</string>
+    <string name="single_stream_error_name_required">Fut një emër për listën e luajtjes.</string>
 </resources>

@@ -412,4 +412,5 @@
     <string name="player_vod_ends_at">Endet um %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s ist geplant, aber Android startet die Aufnahme möglicherweise einige Minuten zu spät. Erlaube Alarme und Erinnerungen für exakte Zeitplanung.</string>
     <string name="player_allow_exact_alarms_action">Exakte Zeitplanung erlauben</string>
+    <string name="player_single_stream_invalid_headers">Die Anfrage-Header für diesen Stream sind ungültig.</string>
 </resources>

@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Файл резервной копии повреждён (контрольная сумма не совпадает).</string>
     <string name="setup_backup_issue_failed">Не удалось прочитать резервную копию.</string>
     <string name="setup_paste">Вставить</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Один поток</string>
+    <string name="single_stream_subtitle">Воспроизведите ссылку на поток или сохраните её в один из своих плейлистов.</string>
+    <string name="single_stream_setup_hint">Есть только одна ссылка на поток?</string>
+    <string name="single_stream_url_label">URL потока</string>
+    <string name="single_stream_url_error">Введите ссылку, начинающуюся с http://, https://, rtsp://, rtmp://, udp:// или rtp://.</string>
+    <string name="single_stream_advanced_show">Показать дополнительные параметры</string>
+    <string name="single_stream_advanced_hide">Скрыть дополнительные параметры</string>
+    <string name="single_stream_user_agent_label">User-Agent (необязательно)</string>
+    <string name="single_stream_referer_label">Referer (необязательно)</string>
+    <string name="single_stream_header_error">Удалите из этого значения переводы строк и управляющие символы.</string>
+    <string name="single_stream_recent_title">Недавние</string>
+    <string name="single_stream_recent_remove">Удалить «%1$s» из недавних</string>
+    <string name="single_stream_play">Воспроизвести</string>
+    <string name="single_stream_add_to_playlist">Добавить в плейлист</string>
+    <string name="single_stream_cancel">Отмена</string>
+    <string name="single_stream_back">Назад</string>
+    <string name="single_stream_save">Сохранить</string>
+    <string name="single_stream_saving">Сохранение…</string>
+    <string name="single_stream_choose_playlist_subtitle">Выберите плейлист для этого потока.</string>
+    <string name="single_stream_new_playlist">Новый плейлист</string>
+    <string name="single_stream_playlist_name_label">Название плейлиста</string>
+    <string name="single_stream_playlist_name_default">Мои потоки</string>
+    <string name="single_stream_stream_name_label">Название потока</string>
+    <string name="single_stream_saved">Добавлено в «%1$s»</string>
+    <string name="single_stream_error_duplicate">Этот поток уже есть в этом плейлисте.</string>
+    <string name="single_stream_error_save_failed">Не удалось сохранить поток. Проверьте ссылку и повторите попытку.</string>
+    <string name="single_stream_error_name_required">Введите название плейлиста.</string>
 </resources>

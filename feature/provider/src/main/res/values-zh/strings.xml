@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">备份文件已损坏（校验和不匹配）。</string>
     <string name="setup_backup_issue_failed">无法读取备份。</string>
     <string name="setup_paste">粘贴</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">单个流</string>
+    <string name="single_stream_subtitle">播放流链接，或将其保存到你的某个播放列表。</string>
+    <string name="single_stream_setup_hint">只有一个流链接？</string>
+    <string name="single_stream_url_label">流 URL</string>
+    <string name="single_stream_url_error">请输入以 http://、https://、rtsp://、rtmp://、udp:// 或 rtp:// 开头的链接。</string>
+    <string name="single_stream_advanced_show">显示高级选项</string>
+    <string name="single_stream_advanced_hide">隐藏高级选项</string>
+    <string name="single_stream_user_agent_label">User-Agent（可选）</string>
+    <string name="single_stream_referer_label">Referer（可选）</string>
+    <string name="single_stream_header_error">请从此值中删除换行符和控制字符。</string>
+    <string name="single_stream_recent_title">最近</string>
+    <string name="single_stream_recent_remove">从最近中移除%1$s</string>
+    <string name="single_stream_play">播放</string>
+    <string name="single_stream_add_to_playlist">添加到播放列表</string>
+    <string name="single_stream_cancel">取消</string>
+    <string name="single_stream_back">返回</string>
+    <string name="single_stream_save">保存</string>
+    <string name="single_stream_saving">正在保存…</string>
+    <string name="single_stream_choose_playlist_subtitle">为此流选择一个播放列表。</string>
+    <string name="single_stream_new_playlist">新建播放列表</string>
+    <string name="single_stream_playlist_name_label">播放列表名称</string>
+    <string name="single_stream_playlist_name_default">我的流</string>
+    <string name="single_stream_stream_name_label">流名称</string>
+    <string name="single_stream_saved">已添加到%1$s</string>
+    <string name="single_stream_error_duplicate">该流已在此播放列表中。</string>
+    <string name="single_stream_error_save_failed">无法保存该流。请检查链接后重试。</string>
+    <string name="single_stream_error_name_required">请输入播放列表名称。</string>
 </resources>

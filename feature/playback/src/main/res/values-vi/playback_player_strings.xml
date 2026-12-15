@@ -431,4 +431,5 @@
     <string name="player_vod_ends_at">Kết thúc lúc %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s đã được lên lịch, nhưng Android có thể bắt đầu trễ vài phút. Hãy cho phép báo thức và lời nhắc để đúng giờ chính xác.</string>
     <string name="player_allow_exact_alarms_action">Cho phép đúng giờ chính xác</string>
+    <string name="player_single_stream_invalid_headers">Tiêu đề yêu cầu của luồng này không hợp lệ.</string>
 </resources>

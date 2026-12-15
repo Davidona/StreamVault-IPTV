@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Fișierul copiei de rezervă este corupt (suma de control nu se potrivește).</string>
     <string name="setup_backup_issue_failed">Copia de rezervă nu a putut fi citită.</string>
     <string name="setup_paste">Lipește</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Flux unic</string>
+    <string name="single_stream_subtitle">Redă un link de flux sau salvează-l într-una dintre listele tale de redare.</string>
+    <string name="single_stream_setup_hint">Ai doar un link de flux?</string>
+    <string name="single_stream_url_label">URL-ul fluxului</string>
+    <string name="single_stream_url_error">Introdu un link care începe cu http://, https://, rtsp://, rtmp://, udp:// sau rtp://.</string>
+    <string name="single_stream_advanced_show">Afișează opțiunile avansate</string>
+    <string name="single_stream_advanced_hide">Ascunde opțiunile avansate</string>
+    <string name="single_stream_user_agent_label">User-Agent (opțional)</string>
+    <string name="single_stream_referer_label">Referer (opțional)</string>
+    <string name="single_stream_header_error">Elimină sfârșiturile de linie și caracterele de control din această valoare.</string>
+    <string name="single_stream_recent_title">Recente</string>
+    <string name="single_stream_recent_remove">Elimină %1$s din recente</string>
+    <string name="single_stream_play">Redă</string>
+    <string name="single_stream_add_to_playlist">Adaugă în lista de redare</string>
+    <string name="single_stream_cancel">Anulează</string>
+    <string name="single_stream_back">Înapoi</string>
+    <string name="single_stream_save">Salvează</string>
+    <string name="single_stream_saving">Se salvează…</string>
+    <string name="single_stream_choose_playlist_subtitle">Alege o listă de redare pentru acest flux.</string>
+    <string name="single_stream_new_playlist">Listă de redare nouă</string>
+    <string name="single_stream_playlist_name_label">Numele listei de redare</string>
+    <string name="single_stream_playlist_name_default">Fluxurile mele</string>
+    <string name="single_stream_stream_name_label">Numele fluxului</string>
+    <string name="single_stream_saved">Adăugat în %1$s</string>
+    <string name="single_stream_error_duplicate">Acest flux este deja în acea listă de redare.</string>
+    <string name="single_stream_error_save_failed">Fluxul nu a putut fi salvat. Verifică linkul și încearcă din nou.</string>
+    <string name="single_stream_error_name_required">Introdu un nume pentru lista de redare.</string>
 </resources>

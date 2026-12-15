@@ -17,6 +17,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val MAX_SINGLE_STREAM_URL = 4096
+
 class ExternalNavigationRequestParser @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
@@ -66,6 +68,9 @@ class ExternalNavigationRequestParser @Inject constructor(
         }
 
         readImportedPlaylistUri(intent)?.let { return ExternalNavigationRequest.ImportM3u(it) }
+        readSingleStreamUrl(intent)?.let { url ->
+            return ExternalNavigationRequest.Destination(AppDestination.SingleStream(prefillUrl = url))
+        }
         readImportedBackupUri(intent)?.let { return ExternalNavigationRequest.ImportBackup(it) }
 
         val query = when (intent.action) {
@@ -118,6 +123,16 @@ class ExternalNavigationRequestParser @Inject constructor(
         return targetUri.toString().takeIf {
             targetUri.scheme?.lowercase(Locale.ROOT) in setOf("content", "file")
         }
+    }
+
+    /**
+     * "Open with" for a network stream link. It only prefills the Single stream dialog: another
+     * app's link never starts playback on its own.
+     */
+    private fun readSingleStreamUrl(intent: Intent): String? {
+        if (intent.action != Intent.ACTION_VIEW) return null
+        val url = intent.dataString?.trim()?.takeIf { it.length <= MAX_SINGLE_STREAM_URL } ?: return null
+        return url.takeIf(com.streamvault.domain.model.ManagedPlaylists::isSupportedStreamUrl)
     }
 
     private fun readImportedBackupUri(intent: Intent): String? {

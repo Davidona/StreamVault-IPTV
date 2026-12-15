@@ -401,4 +401,32 @@
     <string name="setup_backup_issue_checksum">Sikkerhedskopifilen er beskadiget (kontrolsum stemmer ikke).</string>
     <string name="setup_backup_issue_failed">Sikkerhedskopien kunne ikke læses.</string>
     <string name="setup_paste">Sæt ind</string>
+    <!-- Single stream: play one stream URL, or save it to a hand-made playlist -->
+    <string name="single_stream_title">Enkelt stream</string>
+    <string name="single_stream_subtitle">Afspil et stream-link, eller gem det i en af dine playlister.</string>
+    <string name="single_stream_setup_hint">Har du kun ét stream-link?</string>
+    <string name="single_stream_url_label">Stream-URL</string>
+    <string name="single_stream_url_error">Indtast et link, der starter med http://, https://, rtsp://, rtmp://, udp:// eller rtp://.</string>
+    <string name="single_stream_advanced_show">Vis avancerede indstillinger</string>
+    <string name="single_stream_advanced_hide">Skjul avancerede indstillinger</string>
+    <string name="single_stream_user_agent_label">User-Agent (valgfri)</string>
+    <string name="single_stream_referer_label">Referer (valgfri)</string>
+    <string name="single_stream_header_error">Fjern linjeskift og kontroltegn fra denne værdi.</string>
+    <string name="single_stream_recent_title">Seneste</string>
+    <string name="single_stream_recent_remove">Fjern %1$s fra seneste</string>
+    <string name="single_stream_play">Afspil</string>
+    <string name="single_stream_add_to_playlist">Føj til playlist</string>
+    <string name="single_stream_cancel">Annuller</string>
+    <string name="single_stream_back">Tilbage</string>
+    <string name="single_stream_save">Gem</string>
+    <string name="single_stream_saving">Gemmer…</string>
+    <string name="single_stream_choose_playlist_subtitle">Vælg en playlist til dette stream.</string>
+    <string name="single_stream_new_playlist">Ny playlist</string>
+    <string name="single_stream_playlist_name_label">Playlistens navn</string>
+    <string name="single_stream_playlist_name_default">Mine streams</string>
+    <string name="single_stream_stream_name_label">Streamens navn</string>
+    <string name="single_stream_saved">Tilføjet til %1$s</string>
+    <string name="single_stream_error_duplicate">Dette stream er allerede på den playlist.</string>
+    <string name="single_stream_error_save_failed">Streamet kunne ikke gemmes. Tjek linket, og prøv igen.</string>
+    <string name="single_stream_error_name_required">Indtast et navn til playlisten.</string>
 </resources>

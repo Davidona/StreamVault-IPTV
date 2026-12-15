@@ -442,4 +442,5 @@
     <string name="live_phone_item_options">Opsionet për %1$s</string>
     <string name="epg_phone_schedule_for_channel">Programi për %1$s</string>
     <string name="live_order_editor_hint_phone">Prek një rresht, pastaj lëvize me shigjetat. Ruaj renditjen kur të mbarosh.</string>
+    <string name="live_source_single_stream">Transmetim i vetëm</string>
 </resources>
