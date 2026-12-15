@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Alegeți ce comenzi rapide apar deasupra canalelor dvs.</string>
     <string name="settings_page_timeshift">Redare live și timeshift</string>
     <string name="settings_page_timeshift_description">Întrerupeți televizorul în direct, alegeți un format de flux și gestionați schimbarea canalului.</string>
+    <string name="settings_page_clock">Ceas</string>
     <string name="settings_page_clock_description">Afișați un ceas în timp ce vizionați și alegeți-i poziția și stilul.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Aranjarea ecranului și limitele de conectare ale furnizorului.</string>

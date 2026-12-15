@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Vælg, hvilke genveje der skal vises over dine kanaler.</string>
     <string name="settings_page_timeshift">Live afspilning og tidsforskydning</string>
     <string name="settings_page_timeshift_description">Sæt live-tv på pause, vælg et streamformat, og administrer kanalskift.</string>
+    <string name="settings_page_clock">Ur</string>
     <string name="settings_page_clock_description">Vis et ur, mens du ser, og vælg dets position og stil.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Skærmopstilling og grænser for udbyderforbindelse.</string>

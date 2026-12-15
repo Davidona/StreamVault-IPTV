@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Pilih pintasan yang dipaparkan di atas saluran anda.</string>
     <string name="settings_page_timeshift">Main balik langsung &amp; timeshift</string>
     <string name="settings_page_timeshift_description">Jeda TV langsung, pilih format strim dan urus penukaran saluran.</string>
+    <string name="settings_page_clock">Jam</string>
     <string name="settings_page_clock_description">Tunjukkan jam semasa menonton dan pilih kedudukan serta gayanya.</string>
     <string name="settings_page_multiview">Paparan berbilang</string>
     <string name="settings_page_multiview_description">Susunan skrin dan had sambungan penyedia.</string>

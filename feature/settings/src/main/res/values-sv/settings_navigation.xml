@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Välj vilka genvägar som ska visas ovanför dina kanaler.</string>
     <string name="settings_page_timeshift">Liveuppspelning och tidsförskjutning</string>
     <string name="settings_page_timeshift_description">Pausa live-tv, välj ett streamformat och hantera kanalbyte.</string>
+    <string name="settings_page_clock">Klocka</string>
     <string name="settings_page_clock_description">Visa en klocka medan du tittar och välj dess position och stil.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Skärmarrangemang och gränser för leverantörsanslutningar.</string>

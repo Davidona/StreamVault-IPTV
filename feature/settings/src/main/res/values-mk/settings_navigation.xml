@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Изберете кои кратенки се прикажуваат над вашите канали.</string>
     <string name="settings_page_timeshift">Репродукција во живо и временско поместување</string>
     <string name="settings_page_timeshift_description">Паузирајте ТВ во живо, изберете формат на стрим и управувајте со менувањето канали.</string>
+    <string name="settings_page_clock">Часовник</string>
     <string name="settings_page_clock_description">Прикажете часовник додека гледате и изберете негова позиција и стил.</string>
     <string name="settings_page_multiview">Мулти-приказ</string>
     <string name="settings_page_multiview_description">Распоред на екранот и ограничувања за поврзување на провајдерите.</string>

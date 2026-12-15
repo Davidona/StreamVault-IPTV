@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">Chọn phím tắt nào xuất hiện phía trên kênh của bạn.</string>
     <string name="settings_page_timeshift">Phát lại trực tiếp và dịch chuyển thời gian</string>
     <string name="settings_page_timeshift_description">Tạm dừng truyền hình trực tiếp, chọn định dạng phát trực tuyến và quản lý chuyển kênh.</string>
+    <string name="settings_page_clock">Đồng hồ</string>
     <string name="settings_page_clock_description">Hiển thị đồng hồ trong khi xem và chọn vị trí cũng như kiểu dáng của nó.</string>
     <string name="settings_page_multiview">Multiview</string>
     <string name="settings_page_multiview_description">Sắp xếp màn hình và giới hạn kết nối của nhà cung cấp.</string>

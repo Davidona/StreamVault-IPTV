@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">เลือกทางลัดที่จะแสดงเหนือรายการช่องของคุณ</string>
     <string name="settings_page_timeshift">การเล่นสดและไทม์ชิฟต์</string>
     <string name="settings_page_timeshift_description">หยุดทีวีสดชั่วคราว เลือกรูปแบบสตรีม และจัดการการสลับช่อง</string>
+    <string name="settings_page_clock">นาฬิกา</string>
     <string name="settings_page_clock_description">แสดงนาฬิกาขณะรับชม และเลือกตำแหน่งกับสไตล์</string>
     <string name="settings_page_multiview">มุมมองหลายจอ</string>
     <string name="settings_page_multiview_description">การจัดวางหน้าจอและขีดจำกัดการเชื่อมต่อของผู้ให้บริการ</string>

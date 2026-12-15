@@ -57,7 +57,7 @@ enum class SettingsPage(val categoryId: Int, val title: Int, val description: In
     LIVE_CHANNELS(2, R.string.settings_page_live_channels, R.string.settings_page_live_channels_description),
     LIVE_FILTERS(2, R.string.settings_page_live_filters, R.string.settings_page_live_filters_description),
     TIMESHIFT(2, R.string.settings_page_timeshift, R.string.settings_page_timeshift_description),
-    CLOCK(2, R.string.settings_live_clock, R.string.settings_page_clock_description),
+    CLOCK(2, R.string.settings_page_clock, R.string.settings_page_clock_description),
     MULTIVIEW(2, R.string.settings_page_multiview, R.string.settings_page_multiview_description),
     VOD_LIBRARY(8, R.string.settings_page_vod_library, R.string.settings_page_vod_library_description),
     VOD_ORGANIZATION(8, R.string.settings_page_vod_organization, R.string.settings_page_vod_organization_description),

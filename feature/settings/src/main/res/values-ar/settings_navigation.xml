@@ -39,6 +39,7 @@
     <string name="settings_page_live_filters_description">اختر الاختصارات التي تظهر أعلى قنواتك.</string>
     <string name="settings_page_timeshift">التشغيل المباشر والتغيير الزمني</string>
     <string name="settings_page_timeshift_description">قم بإيقاف البث التلفزيوني المباشر مؤقتًا، واختر تنسيق البث، وقم بإدارة تبديل القنوات.</string>
+    <string name="settings_page_clock">الساعة</string>
     <string name="settings_page_clock_description">إظهار الساعة أثناء المشاهدة واختيار موضعها وأسلوبها.</string>
     <string name="settings_page_multiview">عرض متعدد</string>
     <string name="settings_page_multiview_description">ترتيب الشاشة وحدود اتصال المزود.</string>
