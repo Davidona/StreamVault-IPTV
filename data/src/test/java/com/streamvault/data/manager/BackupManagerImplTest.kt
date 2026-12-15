@@ -687,6 +687,72 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `protected category saved under a legacy multi-group M3U title locks the primary group`() = runBlocking {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val providerDao: ProviderDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val categoryDao: CategoryDao = mock()
+        val gson = Gson()
+        val targetProvider = Provider(
+            id = 7L,
+            name = "Playlist",
+            type = ProviderType.M3U,
+            serverUrl = "https://example.com",
+            username = ""
+        )
+        val backup = BackupData(
+            protectedCategories = listOf(
+                ProtectedCategoryBackup(
+                    providerServerUrl = targetProvider.serverUrl,
+                    providerUsername = "",
+                    categoryId = 99L,
+                    categoryName = "Adult;HD",
+                    type = ContentType.LIVE,
+                    providerType = ProviderType.M3U
+                )
+            )
+        )
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(contentResolver.openInputStream(Uri.parse("content://protected-legacy-group"))).thenReturn(
+            ByteArrayInputStream(gson.toJson(backup).toByteArray())
+        )
+        whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
+        whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(
+            flowOf(listOf(Category(id = 60L, name = "Adult", type = ContentType.LIVE)))
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            categoryRepository = categoryRepository,
+            categoryDao = categoryDao,
+            storedProviders = listOf(targetProvider)
+        ).importConfig(
+            uriString = "content://protected-legacy-group",
+            plan = BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = false,
+                importMultiViewPresets = false,
+                importRecordingSchedules = false
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat((result as Result.Success).data.unresolvedReferences).isEmpty()
+        verify(categoryDao, never()).insertAll(any())
+        verify(categoryRepository).setCategoryProtection(
+            providerId = targetProvider.id,
+            categoryId = 60L,
+            type = ContentType.LIVE,
+            isProtected = true
+        )
+        Unit
+    }
+
+    @Test
     fun `import creates protected category placeholder when provider catalog was deleted`() = runBlocking {
         val context: Context = mock()
         val contentResolver: ContentResolver = mock()
@@ -2467,6 +2533,114 @@ class BackupManagerImplTest {
         assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
         verify(preferencesRepository).setHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(50L))
         Unit
+    }
+
+    @Test
+    fun `hidden category saved under a legacy multi-group M3U title follows the primary group`() = runBlocking {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val reference = BackupProviderReference("https://example.com", "", providerType = ProviderType.M3U)
+        val targetProvider = Provider(
+            id = 7L,
+            name = "Target",
+            type = ProviderType.M3U,
+            serverUrl = reference.serverUrl,
+            username = reference.username
+        )
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
+        whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(
+            flowOf(listOf(Category(id = 60L, name = "Sports", type = ContentType.LIVE)))
+        )
+        whenever(contentResolver.openInputStream(Uri.parse("content://legacy-group-M3U"))).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(
+                    BackupData(
+                        portableProviderPreferences = PortableProviderPreferencesBackup(
+                            providers = listOf(reference),
+                            hiddenCategories = listOf(
+                                PortableCategoryReference(reference, "Sports;HD", ContentType.LIVE, 99L)
+                            )
+                        )
+                    )
+                ).toByteArray()
+            )
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            providerDao = providerDao,
+            categoryRepository = categoryRepository,
+            storedProviders = listOf(targetProvider)
+        ).importConfig("content://legacy-group-M3U", preferencesOnlyPlan())
+
+        val imported = (result as Result.Success).data
+        assertThat(imported.unresolvedReferences).isEmpty()
+        assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.COMPLETE)
+        verify(preferencesRepository).setHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(60L))
+        Unit
+    }
+
+    @Test
+    fun `multi-group title fallback does not apply to non-M3U providers`() = runBlocking {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        val categoryRepository: CategoryRepository = mock()
+        val reference = BackupProviderReference("https://example.com", "user", providerType = ProviderType.XTREAM_CODES)
+        val targetProvider = Provider(
+            id = 7L,
+            name = "Target",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = reference.serverUrl,
+            username = reference.username
+        )
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(listOf(targetProvider.toEntity()))
+        whenever(categoryRepository.getCategories(targetProvider.id)).thenReturn(
+            flowOf(listOf(Category(id = 60L, name = "Sports", type = ContentType.LIVE)))
+        )
+        whenever(contentResolver.openInputStream(Uri.parse("content://legacy-group-XTREAM_CODES"))).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(
+                    BackupData(
+                        portableProviderPreferences = PortableProviderPreferencesBackup(
+                            providers = listOf(reference),
+                            hiddenCategories = listOf(
+                                PortableCategoryReference(reference, "Sports;HD", ContentType.LIVE, 99L)
+                            )
+                        )
+                    )
+                ).toByteArray()
+            )
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            providerDao = providerDao,
+            categoryRepository = categoryRepository,
+            storedProviders = listOf(targetProvider)
+        ).importConfig("content://legacy-group-XTREAM_CODES", preferencesOnlyPlan())
+
+        val imported = (result as Result.Success).data
+        assertThat(imported.outcome).isEqualTo(BackupRestoreOutcome.PARTIAL)
+        verify(preferencesRepository, never()).setHiddenCategoryIds(targetProvider.id, ContentType.LIVE, setOf(60L))
+        Unit
+    }
+
+    @Test
+    fun `legacy multi-group names resolve to the primary group only`() {
+        assertThat(legacyM3uPrimaryGroupName("Sports;HD")).isEqualTo("Sports")
+        assertThat(legacyM3uPrimaryGroupName(" sports ; HD ; Kids")).isEqualTo("sports")
+        assertThat(legacyM3uPrimaryGroupName("provider \u203A sports;hd")).isEqualTo("provider \u203A sports")
+        assertThat(legacyM3uPrimaryGroupName("Sports")).isNull()
+        assertThat(legacyM3uPrimaryGroupName("Sports;")).isEqualTo("Sports")
     }
 
     @Test

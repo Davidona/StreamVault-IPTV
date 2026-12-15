@@ -61,6 +61,7 @@ import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.preferences.ParentalPinBackupData
+import com.streamvault.data.parser.M3uGroupTitles
 import com.streamvault.data.parser.lookupXmltvZone
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.preferences.toDomainPreference
@@ -4859,7 +4860,11 @@ class BackupManagerImpl @Inject constructor(
                         .distinct()
                     val currentCategoryIds = categoryNames.map(CombinedCategoryIdentity::idForKey)
                     val currentIdsByKey = categoryNames.associateWith(CombinedCategoryIdentity::idForKey)
-                    if (currentIdsByKey.isNotEmpty() && keys.isNotEmpty() && keys.none { it in currentIdsByKey }) {
+                    // A key saved by 1.2.8 for a multi-group M3U title ("sports;hd", or "<provider> > sports;hd"
+                    // in a split profile) follows the primary group in 1.2.9, unless the exact key still exists.
+                    fun resolveSavedKey(key: String): Long? = currentIdsByKey[key]
+                        ?: legacyM3uPrimaryGroupName(key)?.let { currentIdsByKey[CombinedCategoryIdentity.keyForName(it)] }
+                    if (currentIdsByKey.isNotEmpty() && keys.isNotEmpty() && keys.none { resolveSavedKey(it) != null }) {
                         // Local categories exist but none match the saved keys: they came from the other
                         // category-naming mode (e.g. the local profile kept its own merge setting). Keep the
                         // profile's current order and pins. With no categories yet (fresh device before the
@@ -4867,9 +4872,9 @@ class BackupManagerImpl @Inject constructor(
                         unresolved += context.getString(R.string.backup_live_order_restore_issue)
                         return@forEach
                     }
-                    val pins = saved.pinnedCategoryKeys.mapNotNull(currentIdsByKey::get).toSet()
-                    val normalIds = (saved.normalCategoryKeys.mapNotNull(currentIdsByKey::get) + currentCategoryIds).distinct()
-                    val pinnedIds = (saved.pinnedOrderCategoryKeys.mapNotNull(currentIdsByKey::get) + pins).distinct()
+                    val pins = saved.pinnedCategoryKeys.mapNotNull(::resolveSavedKey).toSet()
+                    val normalIds = (saved.normalCategoryKeys.mapNotNull(::resolveSavedKey) + currentCategoryIds).distinct()
+                    val pinnedIds = (saved.pinnedOrderCategoryKeys.mapNotNull(::resolveSavedKey) + pins).distinct()
                     val identity = profile.identityKey
                     val current = preferencesRepository.getCombinedLiveCategoryOrder(identity).first()
                     val requested = com.streamvault.domain.model.LiveCategoryOrder(
@@ -5239,7 +5244,7 @@ class BackupManagerImpl @Inject constructor(
                 val reference = guideCategoryReference
                 val provider = resolveProvider(reference.provider)
                 categories[provider?.id].orEmpty()
-                    .resolvePortableCategoryId(reference)
+                    .resolvePortableCategoryId(reference, provider?.type == ProviderType.M3U)
                     ?.let { preferencesRepository.setGuideDefaultCategoryId(it) }
                     ?: run { unresolved += reference.unresolvedLabel("Guide category") }
             }
@@ -5255,7 +5260,7 @@ class BackupManagerImpl @Inject constructor(
                 val reference = portable.homeDefaultCategory!!
                 val provider = resolveProvider(reference.provider)
                 categories[provider?.id].orEmpty()
-                    .resolvePortableCategoryId(reference)
+                    .resolvePortableCategoryId(reference, provider?.type == ProviderType.M3U)
                     ?.let { categoryId -> preferencesRepository.setDefaultCategory(categoryId) }
                     ?: run { unresolved.add(reference.unresolvedLabel("Home default category")) }
             }
@@ -5302,7 +5307,8 @@ class BackupManagerImpl @Inject constructor(
                 val requested = portable.hiddenCategories.filter { it.provider == reference && it.type == type }
                 val categoryUnresolved = mutableListOf<String>()
                 val ids = requested.mapNotNull { categoryReference ->
-                    categories[provider.id].orEmpty().resolvePortableCategoryId(categoryReference)
+                    categories[provider.id].orEmpty()
+                        .resolvePortableCategoryId(categoryReference, provider.type == ProviderType.M3U)
                         ?: run {
                             categoryUnresolved += categoryReference.unresolvedLabel("Hidden ${type.name} category")
                             null
@@ -5319,7 +5325,8 @@ class BackupManagerImpl @Inject constructor(
                     val requested = portable.pinnedCategories.filter { it.provider == reference && it.type == type }
                     val categoryUnresolved = mutableListOf<String>()
                     val ids = requested.mapNotNull { categoryReference ->
-                        categories[provider.id].orEmpty().resolvePortableCategoryId(categoryReference)
+                        categories[provider.id].orEmpty()
+                            .resolvePortableCategoryId(categoryReference, provider.type == ProviderType.M3U)
                             ?: run {
                                 categoryUnresolved += categoryReference.unresolvedLabel("Pinned ${type.name} category")
                                 null
@@ -6958,7 +6965,14 @@ class BackupManagerImpl @Inject constructor(
             } ?: categories.firstOrNull {
                 it.type == protectedCategory.type &&
                     it.name.equals(protectedCategory.categoryName, ignoreCase = true)
-            }
+            } ?: legacyM3uPrimaryGroupName(protectedCategory.categoryName)
+                ?.takeIf { provider.type == ProviderType.M3U }
+                ?.let { primary ->
+                    // A 1.2.8 backup locked "Sports;HD"; 1.2.9 lists those channels under "Sports".
+                    categories.filter {
+                        it.type == protectedCategory.type && it.name.equals(primary, ignoreCase = true)
+                    }.singleOrNull()
+                }
             if (resolvedCategory == null) {
                 val placeholderDao = categoryDao
                 if (placeholderDao == null) {
@@ -7681,22 +7695,35 @@ private fun Iterable<Provider>.findUnambiguousPortableProvider(
  */
 private fun normalizeProviderServerUrl(value: String): String = normalizeProviderIdentityUrl(value)
 
+/**
+ * 1.2.9 splits an M3U `group-title` such as "Sports;HD" into the primary group "Sports" and the
+ * secondary group "HD". Settings a 1.2.8 backup saved under the combined name follow the primary
+ * group. Null when [name] is not a multi-group title.
+ */
+internal fun legacyM3uPrimaryGroupName(name: String): String? =
+    if (';' in name) M3uGroupTitles.split(name).first().takeIf { it != name.trim() } else null
+
 private fun List<com.streamvault.domain.model.Category>.resolvePortableCategory(
-    reference: PortableCategoryReference
+    reference: PortableCategoryReference,
+    allowM3uGroupFallback: Boolean = false
 ): com.streamvault.domain.model.Category? {
     val candidates = filter { it.type == reference.type }
     reference.remoteCategoryId?.let { remoteId ->
         candidates.singleOrNull { it.id == remoteId }?.let { return it }
     }
     val normalizedName = reference.name.normalizedIdentity()
-    return candidates.filter { it.name.normalizedIdentity() == normalizedName }.singleOrNull()
+    candidates.filter { it.name.normalizedIdentity() == normalizedName }.singleOrNull()?.let { return it }
+    if (!allowM3uGroupFallback || candidates.any { it.name.normalizedIdentity() == normalizedName }) return null
+    val primary = legacyM3uPrimaryGroupName(reference.name)?.normalizedIdentity() ?: return null
+    return candidates.filter { it.name.normalizedIdentity() == primary }.singleOrNull()
 }
 
 private fun List<com.streamvault.domain.model.Category>.resolvePortableCategoryId(
-    reference: PortableCategoryReference
+    reference: PortableCategoryReference,
+    allowM3uGroupFallback: Boolean = false
 ): Long? {
     if (none { it.type == reference.type }) return reference.remoteCategoryId
-    return resolvePortableCategory(reference)?.id
+    return resolvePortableCategory(reference, allowM3uGroupFallback)?.id
 }
 
 private fun List<com.streamvault.data.local.entity.ChannelEntity>.resolvePortableChannel(
