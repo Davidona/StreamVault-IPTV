@@ -804,6 +804,10 @@
     <string name="settings_confirm_close_playback_subtitle">Întrebați înainte ca butonul Înapoi să oprească redarea și să revină la ecranul anterior.</string>
     <string name="settings_live_clock">Afișați ceasul TV în direct</string>
     <string name="settings_live_clock_subtitle">Mențineți ora curentă vizibilă peste TV în direct. Ceasul urmează setarea Format oră.</string>
+    <string name="settings_movie_clock">Afișați ceasul la filme</string>
+    <string name="settings_movie_clock_subtitle">Ora curentă rămâne vizibilă în timp ce vizionați filme.</string>
+    <string name="settings_series_clock">Afișați ceasul la seriale</string>
+    <string name="settings_series_clock_subtitle">Ora curentă rămâne vizibilă în timp ce vizionați episoade din seriale.</string>
     <string name="settings_live_clock_position">Poziția ceasului</string>
     <string name="settings_live_clock_position_top_left">Sus stânga</string>
     <string name="settings_live_clock_position_top_right">Sus dreapta</string>

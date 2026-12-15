@@ -52,4 +52,30 @@ class PreferencesRepositoryLiveClockTest {
 
         assertThat(repository.playerLiveClockPosition.first()).isEqualTo(LiveClockPosition.BOTTOM_START)
     }
+
+    @Test
+    fun `movie and series clock switches default off and persist independently`() = runBlocking {
+        val repository = PreferencesRepository(
+            context = context,
+            channelPreferenceDao = mock<ChannelPreferenceDao>(),
+            playbackQualityPreferenceDao = mock(),
+            searchHistoryDao = mock<SearchHistoryDao>(),
+            corruptionRecovery = mock<PreferencesCorruptionRecovery>()
+        )
+
+        assertThat(repository.playerMovieClockEnabled.first()).isFalse()
+        assertThat(repository.playerSeriesClockEnabled.first()).isFalse()
+
+        repository.setPlayerSeriesClockEnabled(true)
+
+        assertThat(repository.playerSeriesClockEnabled.first()).isTrue()
+        assertThat(repository.playerMovieClockEnabled.first()).isFalse()
+        assertThat(repository.playerLiveClockEnabled.first()).isFalse()
+
+        repository.setPlayerMovieClockEnabled(true)
+        repository.setPlayerSeriesClockEnabled(false)
+
+        assertThat(repository.playerMovieClockEnabled.first()).isTrue()
+        assertThat(repository.playerSeriesClockEnabled.first()).isFalse()
+    }
 }

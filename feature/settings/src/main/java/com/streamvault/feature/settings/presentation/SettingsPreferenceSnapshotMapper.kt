@@ -38,6 +38,8 @@ fun SettingsUiState.applyPreferenceSnapshot(
         playerControlsTimeoutSeconds = snapshot.playerControlsTimeoutSeconds,
         playerLiveOverlayTimeoutSeconds = snapshot.playerLiveOverlayTimeoutSeconds,
         playerLiveClockEnabled = snapshot.playerLiveClockEnabled,
+        playerMovieClockEnabled = snapshot.playerMovieClockEnabled,
+        playerSeriesClockEnabled = snapshot.playerSeriesClockEnabled,
         playerLiveClockPosition = snapshot.playerLiveClockPosition,
         playerLiveClockSize = snapshot.playerLiveClockSize,
         playerLiveClockFont = snapshot.playerLiveClockFont,

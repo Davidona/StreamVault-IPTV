@@ -726,6 +726,10 @@
     <string name="settings_theme_light">Lys</string>
     <string name="settings_live_clock">Vis klokke i direktesendt TV</string>
     <string name="settings_live_clock_subtitle">Hold gjeldende tid synlig over direktesendt TV. Klokken følger innstillingen for tidsformat.</string>
+    <string name="settings_movie_clock">Vis klokke i filmer</string>
+    <string name="settings_movie_clock_subtitle">Hold gjeldende klokkeslett synlig mens du ser filmer.</string>
+    <string name="settings_series_clock">Vis klokke i serier</string>
+    <string name="settings_series_clock_subtitle">Hold gjeldende klokkeslett synlig mens du ser serieepisoder.</string>
     <string name="settings_live_clock_position">Klokkeposisjon</string>
     <string name="settings_live_clock_position_top_left">Øverst til venstre</string>
     <string name="settings_live_clock_position_top_right">Øverst til høyre</string>

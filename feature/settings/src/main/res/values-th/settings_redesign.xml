@@ -34,7 +34,7 @@
     <string name="settings_database_activity_rows">รายการ %1$s, EPG ภายนอก %2$s, ประวัติ %3$s, รายการโปรด %4$s</string>
     <string name="settings_search_requires_av_sync">เปิดการซิงค์เสียง/วิดีโอก่อน</string>
     <string name="settings_search_requires_translation">เปิดการแปลคำบรรยายสดก่อน</string>
-    <string name="settings_search_requires_live_clock">เปิดนาฬิกาสดก่อน</string>
+    <string name="settings_search_requires_live_clock">เปิดนาฬิกาสำหรับทีวีสด ภาพยนตร์ หรือซีรีส์ก่อน</string>
     <string name="settings_search_requires_grouping">เลือกช่องแบบจัดกลุ่มก่อน</string>
     <string name="settings_search_requires_duplicate_grouping">เลือกโหมดจัดกลุ่มรายการซ้ำก่อน</string>
     <string name="settings_search_requires_update_checks">เปิดการตรวจสอบอัปเดตอัตโนมัติก่อน</string>

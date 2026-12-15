@@ -37,7 +37,7 @@
     <string name="settings_database_activity_rows">Программы %1$s, внешний EPG %2$s, история %3$s, избранное %4$s</string>
     <string name="settings_search_requires_av_sync">Сначала включите синхронизацию аудио/видео</string>
     <string name="settings_search_requires_translation">Сначала включите живой перевод субтитров</string>
-    <string name="settings_search_requires_live_clock">Сначала включите живые часы</string>
+    <string name="settings_search_requires_live_clock">Сначала включите часы для Live TV, фильмов или сериалов</string>
     <string name="settings_search_requires_grouping">Сначала выберите сгруппированные каналы</string>
     <string name="settings_search_requires_duplicate_grouping">Сначала выберите режим сгруппированного дублирования</string>
     <string name="settings_search_requires_update_checks">Сначала включите автоматическую проверку обновлений</string>

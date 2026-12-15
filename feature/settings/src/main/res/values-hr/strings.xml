@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Zadržava privremeni lokalni međuspremnik za pauziranje i vraćanje TV-a uživo čak i kad pružatelj ne podržava naknadno gledanje.</string>
     <string name="settings_live_clock">Prikaži sat TV-a uživo</string>
     <string name="settings_live_clock_subtitle">Drži trenutačno vrijeme vidljivim preko TV-a uživo. Sat prati postavku formata vremena.</string>
+    <string name="settings_movie_clock">Prikaži sat kod filmova</string>
+    <string name="settings_movie_clock_subtitle">Trenutačno vrijeme ostaje vidljivo dok gledate filmove.</string>
+    <string name="settings_series_clock">Prikaži sat kod serija</string>
+    <string name="settings_series_clock_subtitle">Trenutačno vrijeme ostaje vidljivo dok gledate epizode serija.</string>
     <string name="settings_live_clock_position">Položaj sata</string>
     <string name="settings_live_clock_size">Veličina sata</string>
     <string name="settings_live_clock_font">Font sata</string>

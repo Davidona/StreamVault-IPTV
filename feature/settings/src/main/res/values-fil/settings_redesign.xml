@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Mga programa %1$s, external EPG %2$s, history %3$s, paborito %4$s</string>
     <string name="settings_search_requires_av_sync">I-on muna ang audio/video sync</string>
     <string name="settings_search_requires_translation">I-on muna ang live subtitle translation</string>
-    <string name="settings_search_requires_live_clock">I-on muna ang live clock</string>
+    <string name="settings_search_requires_live_clock">I-on muna ang orasan para sa Live TV, mga pelikula, o mga serye</string>
     <string name="settings_search_requires_grouping">Pumili muna ng naka-grupong channel</string>
     <string name="settings_search_requires_duplicate_grouping">Pumili muna ng grouped duplicate mode</string>
     <string name="settings_search_requires_update_checks">I-on muna ang awtomatikong pag-check ng update</string>

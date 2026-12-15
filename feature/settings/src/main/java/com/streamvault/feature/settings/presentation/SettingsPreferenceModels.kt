@@ -82,6 +82,8 @@ data class SettingsPreferenceSnapshot(
     val playerControlsTimeoutSeconds: Int,
     val playerLiveOverlayTimeoutSeconds: Int,
     val playerLiveClockEnabled: Boolean = false,
+    val playerMovieClockEnabled: Boolean = false,
+    val playerSeriesClockEnabled: Boolean = false,
     val playerLiveClockPosition: LiveClockPosition = LiveClockPosition.TOP_END,
     val playerLiveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val playerLiveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,

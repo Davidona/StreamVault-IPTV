@@ -1225,6 +1225,18 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setPlayerMovieClockEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPlayerMovieClockEnabled(enabled)
+        }
+    }
+
+    fun setPlayerSeriesClockEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPlayerSeriesClockEnabled(enabled)
+        }
+    }
+
     fun setPlayerLiveClockPosition(position: com.streamvault.domain.model.LiveClockPosition) {
         viewModelScope.launch {
             preferencesRepository.setPlayerLiveClockPosition(position)

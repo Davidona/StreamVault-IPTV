@@ -721,6 +721,10 @@
     <string name="settings_theme_light">Hell</string>
     <string name="settings_live_clock">Live-TV-Uhr anzeigen</string>
     <string name="settings_live_clock_subtitle">Die aktuelle Uhrzeit über Live-TV sichtbar halten. Die Uhr folgt der Einstellung Zeitformat.</string>
+    <string name="settings_movie_clock">Uhr bei Filmen anzeigen</string>
+    <string name="settings_movie_clock_subtitle">Die aktuelle Uhrzeit bleibt beim Ansehen von Filmen sichtbar.</string>
+    <string name="settings_series_clock">Uhr bei Serien anzeigen</string>
+    <string name="settings_series_clock_subtitle">Die aktuelle Uhrzeit bleibt beim Ansehen von Serienfolgen sichtbar.</string>
     <string name="settings_live_clock_position">Uhrposition</string>
     <string name="settings_live_clock_size">Uhrgröße</string>
     <string name="settings_live_clock_font">Uhrschriftart</string>

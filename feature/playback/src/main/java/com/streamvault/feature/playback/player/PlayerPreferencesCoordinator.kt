@@ -47,6 +47,8 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val playerFastRetryOnTransientFailures get() = preferencesRepository.playerFastRetryOnTransientFailures
     internal val playerLiveOverlayTimeoutSeconds get() = preferencesRepository.playerLiveOverlayTimeoutSeconds
     internal val playerLiveClockEnabled get() = preferencesRepository.playerLiveClockEnabled
+    internal val playerMovieClockEnabled get() = preferencesRepository.playerMovieClockEnabled
+    internal val playerSeriesClockEnabled get() = preferencesRepository.playerSeriesClockEnabled
     internal val playerLiveClockPosition get() = preferencesRepository.playerLiveClockPosition
     internal val playerLiveClockSize get() = preferencesRepository.playerLiveClockSize
     internal val playerLiveClockFont get() = preferencesRepository.playerLiveClockFont

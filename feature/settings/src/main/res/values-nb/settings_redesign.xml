@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Programmer %1$s, ekstern EPG %2$s, historikk %3$s, favoritter %4$s</string>
     <string name="settings_search_requires_av_sync">Aktiver lyd/video-synkronisering først</string>
     <string name="settings_search_requires_translation">Aktiver direkte oversettelse av undertekster først</string>
-    <string name="settings_search_requires_live_clock">Aktiver live-klokken først</string>
+    <string name="settings_search_requires_live_clock">Slå først på klokken for direktesendt TV, filmer eller serier</string>
     <string name="settings_search_requires_grouping">Velg grupperte kanaler først</string>
     <string name="settings_search_requires_duplicate_grouping">Velg en gruppert duplikatmodus først</string>
     <string name="settings_search_requires_update_checks">Aktiver automatiske oppdateringskontroller først</string>

@@ -118,6 +118,8 @@ data class SettingsUiState(
     val playerControlsTimeoutSeconds: Int = 5,
     val playerLiveOverlayTimeoutSeconds: Int = 6,
     val playerLiveClockEnabled: Boolean = false,
+    val playerMovieClockEnabled: Boolean = false,
+    val playerSeriesClockEnabled: Boolean = false,
     val playerLiveClockPosition: LiveClockPosition = LiveClockPosition.TOP_END,
     val playerLiveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val playerLiveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,
@@ -229,4 +231,8 @@ data class SettingsUiState(
     val appUpdate: AppUpdateUiModel = AppUpdateUiModel(),
     val crashReport: CrashReportUiModel = CrashReportUiModel(),
     val viewedCrashReport: CrashReportUiModel? = null
-)
+) {
+    /** The clock's position, size and font apply once it is on for at least one content type. */
+    val anyPlayerClockEnabled: Boolean
+        get() = playerLiveClockEnabled || playerMovieClockEnabled || playerSeriesClockEnabled
+}

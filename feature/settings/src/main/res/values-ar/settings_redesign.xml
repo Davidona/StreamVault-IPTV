@@ -39,7 +39,7 @@
     <string name="settings_database_activity_rows">برامج %1$s، EPG خارجي %2$s، تاريخ %3$s، المفضلة %4$s</string>
     <string name="settings_search_requires_av_sync">قم بتمكين مزامنة الصوت/الفيديو أولاً</string>
     <string name="settings_search_requires_translation">قم بتمكين الترجمة المباشرة للترجمة أولاً</string>
-    <string name="settings_search_requires_live_clock">تمكين الساعة الحية أولا</string>
+    <string name="settings_search_requires_live_clock">فعّل الساعة للبث المباشر أو الأفلام أو المسلسلات أولًا</string>
     <string name="settings_search_requires_grouping">اختر القنوات المجمعة أولاً</string>
     <string name="settings_search_requires_duplicate_grouping">اختر وضع التكرار المجمع أولاً</string>
     <string name="settings_search_requires_update_checks">قم بتمكين عمليات التحقق من التحديث التلقائي أولاً</string>

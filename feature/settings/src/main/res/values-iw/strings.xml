@@ -757,6 +757,10 @@
     <string name="settings_pinned_subtitle_languages_unpin">בטל הצמדה</string>
     <string name="settings_auto_sync_epg_hint">מכבד את הגדרת המדריך של הספק; מדריך ספק שדולג נשאר כבוי, אבל מקורות EPG חיצוניים שהוקצו ממשיכים להתרענן.</string>
     <string name="settings_live_clock_subtitle">השאר את השעה הנוכחית גלויה מעל Live TV. השעון עוקב אחר הגדרת פורמט השעה.</string>
+    <string name="settings_movie_clock">הצג שעון בסרטים</string>
+    <string name="settings_movie_clock_subtitle">השעה הנוכחית תישאר גלויה בזמן צפייה בסרטים.</string>
+    <string name="settings_series_clock">הצג שעון בסדרות</string>
+    <string name="settings_series_clock_subtitle">השעה הנוכחית תישאר גלויה בזמן צפייה בפרקי סדרות.</string>
     <string name="settings_auto_sync_window_value">%1$02d:00-%2$02d:00 (שעה מקומית)</string>
     <string name="settings_auto_sync_m3u_hint">Live וסרטים חולקים הורדת פלייליסט אחת. רק מקטעים נבחרים מיושמים.</string>
     <string name="settings_auto_sync_hide_history">הסתר היסטוריית רענונים</string>

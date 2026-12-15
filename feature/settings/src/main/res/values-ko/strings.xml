@@ -728,6 +728,10 @@
     <string name="settings_confirm_close_playback_subtitle">뒤로 버튼으로 재생을 중지하고 이전 화면으로 돌아가기 전에 확인합니다.</string>
     <string name="settings_live_clock">라이브 TV 시계 표시</string>
     <string name="settings_live_clock_subtitle">라이브 TV 위에 현재 시간을 계속 표시합니다. 시계는 시간 형식 설정을 따릅니다.</string>
+    <string name="settings_movie_clock">영화에서 시계 표시</string>
+    <string name="settings_movie_clock_subtitle">영화를 보는 동안 현재 시각을 계속 표시합니다.</string>
+    <string name="settings_series_clock">시리즈에서 시계 표시</string>
+    <string name="settings_series_clock_subtitle">시리즈 에피소드를 보는 동안 현재 시각을 계속 표시합니다.</string>
     <string name="settings_live_clock_position">시계 위치</string>
     <string name="settings_live_clock_size">시계 크기</string>
     <string name="settings_live_clock_font">시계 글꼴</string>

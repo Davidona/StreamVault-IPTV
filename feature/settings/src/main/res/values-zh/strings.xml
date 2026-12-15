@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">保留临时本地缓冲区，即使提供商不支持追播，也可暂停和回退直播电视。</string>
     <string name="settings_live_clock">显示直播电视时钟</string>
     <string name="settings_live_clock_subtitle">在直播电视上保持显示当前时间。时钟遵循时间格式设置。</string>
+    <string name="settings_movie_clock">在电影中显示时钟</string>
+    <string name="settings_movie_clock_subtitle">观看电影时持续显示当前时间。</string>
+    <string name="settings_series_clock">在剧集中显示时钟</string>
+    <string name="settings_series_clock_subtitle">观看剧集时持续显示当前时间。</string>
     <string name="settings_live_clock_position">时钟位置</string>
     <string name="settings_live_clock_size">时钟大小</string>
     <string name="settings_live_clock_font">时钟字体</string>

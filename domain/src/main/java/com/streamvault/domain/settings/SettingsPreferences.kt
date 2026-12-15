@@ -122,6 +122,10 @@ interface SettingsPreferences {
 
     val playerLiveClockEnabled: Flow<Boolean>
 
+    val playerMovieClockEnabled: Flow<Boolean>
+
+    val playerSeriesClockEnabled: Flow<Boolean>
+
     val playerLiveClockPosition: Flow<LiveClockPosition>
 
     val playerLiveClockSize: Flow<LiveClockSize>
@@ -355,6 +359,10 @@ interface SettingsPreferences {
     suspend fun setPlayerLiveOverlayTimeoutSeconds(seconds: Int)
 
     suspend fun setPlayerLiveClockEnabled(enabled: Boolean)
+
+    suspend fun setPlayerMovieClockEnabled(enabled: Boolean)
+
+    suspend fun setPlayerSeriesClockEnabled(enabled: Boolean)
 
     suspend fun setPlayerLiveClockPosition(position: LiveClockPosition)
 

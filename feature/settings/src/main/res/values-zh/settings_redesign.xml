@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">节目 %1$s、外部 EPG %2$s、历史记录 %3$s、收藏夹 %4$s</string>
     <string name="settings_search_requires_av_sync">首先启用音频/视频同步</string>
     <string name="settings_search_requires_translation">首先启用实时字幕翻译</string>
-    <string name="settings_search_requires_live_clock">首先启用实时时钟</string>
+    <string name="settings_search_requires_live_clock">请先为直播电视、电影或剧集开启时钟</string>
     <string name="settings_search_requires_grouping">首先选择分组频道</string>
     <string name="settings_search_requires_duplicate_grouping">首先选择分组复制模式</string>
     <string name="settings_search_requires_update_checks">首先启用自动更新检查</string>

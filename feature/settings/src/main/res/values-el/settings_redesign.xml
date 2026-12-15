@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Προγράμματα %1$s, εξωτερικό EPG %2$s, ιστορικό %3$s, αγαπημένα %4$s</string>
     <string name="settings_search_requires_av_sync">Ενεργοποιήστε πρώτα τον συγχρονισμό ήχου/εικόνας</string>
     <string name="settings_search_requires_translation">Ενεργοποιήστε πρώτα τη ζωντανή μετάφραση υπότιτλων</string>
-    <string name="settings_search_requires_live_clock">Ενεργοποιήστε πρώτα το ζωντανό ρολόι</string>
+    <string name="settings_search_requires_live_clock">Ενεργοποιήστε πρώτα το ρολόι για Live TV, ταινίες ή σειρές</string>
     <string name="settings_search_requires_grouping">Επιλέξτε πρώτα ομαδοποιημένα κανάλια</string>
     <string name="settings_search_requires_duplicate_grouping">Επιλέξτε πρώτα μια ομαδοποιημένη λειτουργία διπλότυπου</string>
     <string name="settings_search_requires_update_checks">Ενεργοποιήστε πρώτα τους αυτόματους ελέγχους ενημέρωσης</string>

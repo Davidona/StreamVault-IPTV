@@ -722,6 +722,10 @@
     <string name="settings_vod_type_badge_icons_off">Pokazuj tekstowe plakietki FILM i SERIA na mieszanych kartach VOD.</string>
     <string name="settings_live_clock">Pokaż zegar telewizji na żywo</string>
     <string name="settings_live_clock_subtitle">Utrzymuj bieżący czas widoczny na telewizji na żywo. Zegar używa ustawienia formatu czasu.</string>
+    <string name="settings_movie_clock">Pokaż zegar w filmach</string>
+    <string name="settings_movie_clock_subtitle">Bieżąca godzina pozostaje widoczna podczas oglądania filmów.</string>
+    <string name="settings_series_clock">Pokaż zegar w serialach</string>
+    <string name="settings_series_clock_subtitle">Bieżąca godzina pozostaje widoczna podczas oglądania odcinków seriali.</string>
     <string name="settings_live_clock_position">Położenie zegara</string>
     <string name="settings_live_clock_position_top_left">Lewy górny</string>
     <string name="settings_live_clock_position_top_right">Prawy górny</string>

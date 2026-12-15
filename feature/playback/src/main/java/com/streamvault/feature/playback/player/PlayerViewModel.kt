@@ -1015,6 +1015,14 @@ class PlayerViewModel @Inject constructor(
                     liveClockFont = liveClockFont
                 )
             }
+                .combine(
+                    combine(
+                        playerPreferencesCoordinator.playerMovieClockEnabled,
+                        playerPreferencesCoordinator.playerSeriesClockEnabled
+                    ) { movieClockEnabled, seriesClockEnabled -> movieClockEnabled to seriesClockEnabled }
+                ) { state, (movieClockEnabled, seriesClockEnabled) ->
+                    state.copy(movieClockEnabled = movieClockEnabled, seriesClockEnabled = seriesClockEnabled)
+                }
                 .combine(playerPreferencesCoordinator.playerBackButtonVisibility) { state, backButtonVisibility ->
                     state.copy(backButtonVisibility = backButtonVisibility)
                 }

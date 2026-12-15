@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Задржи привремени локални бафер за паузирање и премотавање ТВ-а уживо, чак и када провајдер не подржава одложено гледање.</string>
     <string name="settings_live_clock">Прикажи сат на ТВ-у уживо</string>
     <string name="settings_live_clock_subtitle">Држи тренутно време видљивим преко ТВ-а уживо. Сат прати подешавање формата времена.</string>
+    <string name="settings_movie_clock">Прикажи сат код филмова</string>
+    <string name="settings_movie_clock_subtitle">Тренутно време остаје видљиво док гледате филмове.</string>
+    <string name="settings_series_clock">Прикажи сат код серија</string>
+    <string name="settings_series_clock_subtitle">Тренутно време остаје видљиво док гледате епизоде серија.</string>
     <string name="settings_live_clock_position">Положај сата</string>
     <string name="settings_live_clock_size">Величина сата</string>
     <string name="settings_live_clock_font">Фонт сата</string>

@@ -744,6 +744,10 @@
     <string name="settings_opensubtitles_signing_out">Çıkış yapılıyor…</string>
     <string name="settings_live_clock">Canlı TV Saatini Göster</string>
     <string name="settings_live_clock_subtitle">Geçerli saati canlı TV üzerinde görünür tut. Saat, Saat Biçimi ayarına uyar.</string>
+    <string name="settings_movie_clock">Filmlerde Saati Göster</string>
+    <string name="settings_movie_clock_subtitle">Film izlerken geçerli saat görünür kalır.</string>
+    <string name="settings_series_clock">Dizilerde Saati Göster</string>
+    <string name="settings_series_clock_subtitle">Dizi bölümleri izlerken geçerli saat görünür kalır.</string>
     <string name="settings_live_clock_position">Saat Konumu</string>
     <string name="settings_select_live_clock_position">Saat konumunu seç</string>
     <string name="settings_live_clock_position_top_left">Sol üst</string>

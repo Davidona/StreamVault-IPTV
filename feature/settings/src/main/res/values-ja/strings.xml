@@ -721,6 +721,10 @@
     <string name="settings_theme_light">ライト</string>
     <string name="settings_live_clock">ライブ TV の時計を表示</string>
     <string name="settings_live_clock_subtitle">ライブ TV の上に現在時刻を表示し続けます。時計は時刻形式の設定に従います。</string>
+    <string name="settings_movie_clock">映画で時計を表示</string>
+    <string name="settings_movie_clock_subtitle">映画の視聴中に現在時刻を表示し続けます。</string>
+    <string name="settings_series_clock">シリーズで時計を表示</string>
+    <string name="settings_series_clock_subtitle">シリーズのエピソード視聴中に現在時刻を表示し続けます。</string>
     <string name="settings_live_clock_position">時計の位置</string>
     <string name="settings_live_clock_size">時計のサイズ</string>
     <string name="settings_live_clock_font">時計のフォント</string>

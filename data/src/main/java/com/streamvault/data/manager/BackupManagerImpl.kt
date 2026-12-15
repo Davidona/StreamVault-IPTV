@@ -375,6 +375,8 @@ class BackupManagerImpl @Inject constructor(
             put("playerControlsTimeoutSeconds", preferencesRepository.playerControlsTimeoutSeconds.first().toString())
             put("playerLiveOverlayTimeoutSeconds", preferencesRepository.playerLiveOverlayTimeoutSeconds.first().toString())
             put("playerLiveClockEnabled", preferencesRepository.playerLiveClockEnabled.first().toString())
+            put("playerMovieClockEnabled", preferencesRepository.playerMovieClockEnabled.first().toString())
+            put("playerSeriesClockEnabled", preferencesRepository.playerSeriesClockEnabled.first().toString())
             put("playerLiveClockPosition", preferencesRepository.playerLiveClockPosition.first().storageValue)
             put("playerLiveClockSize", preferencesRepository.playerLiveClockSize.first().storageValue)
             put("playerLiveClockFont", preferencesRepository.playerLiveClockFont.first().storageValue)
@@ -4470,6 +4472,8 @@ class BackupManagerImpl @Inject constructor(
             put("playerControlsTimeoutSeconds", preferencesRepository.playerControlsTimeoutSeconds.first().toString())
             put("playerLiveOverlayTimeoutSeconds", preferencesRepository.playerLiveOverlayTimeoutSeconds.first().toString())
             put("playerLiveClockEnabled", preferencesRepository.playerLiveClockEnabled.first().toString())
+            put("playerMovieClockEnabled", preferencesRepository.playerMovieClockEnabled.first().toString())
+            put("playerSeriesClockEnabled", preferencesRepository.playerSeriesClockEnabled.first().toString())
             put("playerLiveClockPosition", preferencesRepository.playerLiveClockPosition.first().storageValue)
             put("playerLiveClockSize", preferencesRepository.playerLiveClockSize.first().storageValue)
             put("playerLiveClockFont", preferencesRepository.playerLiveClockFont.first().storageValue)
@@ -5790,6 +5794,10 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setPlayerLiveOverlayTimeoutSeconds(it) }
         prefs["playerLiveClockEnabled"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPlayerLiveClockEnabled(it) }
+        prefs["playerMovieClockEnabled"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPlayerMovieClockEnabled(it) }
+        prefs["playerSeriesClockEnabled"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPlayerSeriesClockEnabled(it) }
         prefs["playerLiveClockPosition"]?.let { savedPosition ->
             preferencesRepository.setPlayerLiveClockPosition(
                 com.streamvault.domain.model.LiveClockPosition.fromStorage(savedPosition)

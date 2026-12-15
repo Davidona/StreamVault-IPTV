@@ -84,6 +84,8 @@ data class PlayerPreferencesUiState(
     val externalPlaybackMode: ExternalPlaybackMode = ExternalPlaybackMode.INTERNAL_PLAYER,
     val timeFormat: AppTimeFormat = AppTimeFormat.SYSTEM,
     val liveClockEnabled: Boolean = false,
+    val movieClockEnabled: Boolean = false,
+    val seriesClockEnabled: Boolean = false,
     val liveClockPosition: LiveClockPosition = LiveClockPosition.TOP_END,
     val liveClockSize: LiveClockSize = LiveClockSize.MEDIUM,
     val liveClockFont: LiveClockFont = LiveClockFont.DIGITAL_MONO,

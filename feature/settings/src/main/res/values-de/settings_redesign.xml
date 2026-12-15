@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Programme %1$s, externer EPG %2$s, Verlauf %3$s, Favoriten %4$s</string>
     <string name="settings_search_requires_av_sync">Aktivieren Sie zunächst die Audio-/Videosynchronisierung</string>
     <string name="settings_search_requires_translation">Aktivieren Sie zuerst die Live-Untertitelübersetzung</string>
-    <string name="settings_search_requires_live_clock">Aktivieren Sie zuerst die Live-Uhr</string>
+    <string name="settings_search_requires_live_clock">Aktivieren Sie zuerst die Uhr für Live-TV, Filme oder Serien</string>
     <string name="settings_search_requires_grouping">Wählen Sie zuerst gruppierte Kanäle aus</string>
     <string name="settings_search_requires_duplicate_grouping">Wählen Sie zunächst einen gruppierten Duplikatmodus</string>
     <string name="settings_search_requires_update_checks">Aktivieren Sie zunächst die automatische Update-Prüfung</string>

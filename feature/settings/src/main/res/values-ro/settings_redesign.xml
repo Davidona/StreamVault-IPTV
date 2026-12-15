@@ -36,7 +36,7 @@
     <string name="settings_database_activity_rows">Programe %1$s, EPG extern %2$s, istoric %3$s, favorite %4$s</string>
     <string name="settings_search_requires_av_sync">Activați mai întâi sincronizarea audio/video</string>
     <string name="settings_search_requires_translation">Activați mai întâi traducerea subtitrarilor live</string>
-    <string name="settings_search_requires_live_clock">Activați mai întâi ceasul live</string>
+    <string name="settings_search_requires_live_clock">Activați mai întâi ceasul pentru TV în direct, filme sau seriale</string>
     <string name="settings_search_requires_grouping">Alegeți mai întâi canalele grupate</string>
     <string name="settings_search_requires_duplicate_grouping">Alegeți mai întâi un mod duplicat grupat</string>
     <string name="settings_search_requires_update_checks">Activați mai întâi verificările automate de actualizare</string>

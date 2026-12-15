@@ -721,6 +721,10 @@
     <string name="settings_theme_light">Chiaro</string>
     <string name="settings_live_clock">Mostra orologio TV in diretta</string>
     <string name="settings_live_clock_subtitle">Mantieni l\'ora attuale visibile sopra la TV in diretta. L\'orologio segue l\'impostazione Formato ora.</string>
+    <string name="settings_movie_clock">Mostra orologio nei film</string>
+    <string name="settings_movie_clock_subtitle">Mantieni visibile l\'ora attuale durante la visione dei film.</string>
+    <string name="settings_series_clock">Mostra orologio nelle serie</string>
+    <string name="settings_series_clock_subtitle">Mantieni visibile l\'ora attuale durante la visione degli episodi delle serie.</string>
     <string name="settings_live_clock_position">Posizione orologio</string>
     <string name="settings_live_clock_size">Dimensione orologio</string>
     <string name="settings_live_clock_font">Carattere orologio</string>

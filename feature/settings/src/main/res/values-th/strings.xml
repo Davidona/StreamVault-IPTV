@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">เก็บบัฟเฟอร์ชั่วคราวในเครื่องสำหรับหยุดชั่วคราวและย้อนดูทีวีสด แม้ว่าผู้ให้บริการจะไม่รองรับการเล่นย้อนหลัง</string>
     <string name="settings_live_clock">แสดงนาฬิกาทีวีสด</string>
     <string name="settings_live_clock_subtitle">แสดงเวลาปัจจุบันทับบนทีวีสด นาฬิกาจะใช้การตั้งค่ารูปแบบเวลา</string>
+    <string name="settings_movie_clock">แสดงนาฬิกาในภาพยนตร์</string>
+    <string name="settings_movie_clock_subtitle">แสดงเวลาปัจจุบันไว้ขณะดูภาพยนตร์</string>
+    <string name="settings_series_clock">แสดงนาฬิกาในซีรีส์</string>
+    <string name="settings_series_clock_subtitle">แสดงเวลาปัจจุบันไว้ขณะดูตอนของซีรีส์</string>
     <string name="settings_live_clock_position">ตำแหน่งนาฬิกา</string>
     <string name="settings_live_clock_size">ขนาดนาฬิกา</string>
     <string name="settings_live_clock_font">ฟอนต์นาฬิกา</string>

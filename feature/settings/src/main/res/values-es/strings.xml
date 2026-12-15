@@ -721,6 +721,10 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_live_clock">Mostrar reloj de TV en vivo</string>
     <string name="settings_live_clock_subtitle">Mantén la hora actual visible sobre la TV en vivo. El reloj sigue el ajuste de formato de hora.</string>
+    <string name="settings_movie_clock">Mostrar reloj en películas</string>
+    <string name="settings_movie_clock_subtitle">Mantén la hora actual visible mientras ves películas.</string>
+    <string name="settings_series_clock">Mostrar reloj en series</string>
+    <string name="settings_series_clock_subtitle">Mantén la hora actual visible mientras ves episodios de series.</string>
     <string name="settings_live_clock_position">Posición del reloj</string>
     <string name="settings_live_clock_size">Tamaño del reloj</string>
     <string name="settings_live_clock_font">Fuente del reloj</string>

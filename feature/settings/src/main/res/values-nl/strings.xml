@@ -743,6 +743,10 @@
     <string name="settings_pinned_subtitle_languages_unpin">Losmaken</string>
     <string name="settings_auto_sync_epg_hint">Volgt de gidsconfiguratie van de provider; een overgeslagen providergids blijft uit, maar toegewezen externe EPG-bronnen blijven verversen.</string>
     <string name="settings_live_clock_subtitle">Houd de huidige tijd zichtbaar over live-tv. De klok volgt de instelling Tijdformaat.</string>
+    <string name="settings_movie_clock">Klok tonen bij films</string>
+    <string name="settings_movie_clock_subtitle">Houd de huidige tijd zichtbaar tijdens het kijken naar films.</string>
+    <string name="settings_series_clock">Klok tonen bij series</string>
+    <string name="settings_series_clock_subtitle">Houd de huidige tijd zichtbaar tijdens het kijken naar afleveringen van series.</string>
     <string name="settings_auto_sync_window_value">%1$02d:00-%2$02d:00 (lokale tijd)</string>
     <string name="settings_auto_sync_m3u_hint">Live en Films delen één download van de afspeellijst. Alleen geselecteerde secties worden toegepast.</string>
     <string name="settings_auto_sync_hide_history">Vernieuwingsgeschiedenis verbergen</string>

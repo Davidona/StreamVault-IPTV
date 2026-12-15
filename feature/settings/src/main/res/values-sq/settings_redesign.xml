@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Programe %1$s, EPG i jashtëm %2$s, historik %3$s, të preferuara %4$s</string>
     <string name="settings_search_requires_av_sync">Aktivizoni së pari sinkronizimin audio/video</string>
     <string name="settings_search_requires_translation">Aktivizoni së pari përkthimin e titrave në kohë reale</string>
-    <string name="settings_search_requires_live_clock">Aktivizoni së pari orën drejtpërdrejt</string>
+    <string name="settings_search_requires_live_clock">Aktivizo së pari orën për Live TV, filmat ose serialet</string>
     <string name="settings_search_requires_grouping">Zgjidhni së pari kanalet e grupuara</string>
     <string name="settings_search_requires_duplicate_grouping">Zgjidhni së pari një mënyrë grupimi për dublikatat</string>
     <string name="settings_search_requires_update_checks">Aktivizoni së pari kontrollin automatik të përditësimeve</string>

@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">प्रोवाइडर में कैच-अप सुविधा न होने पर भी लाइव टीवी को रोकने और रिवाइंड करने के लिए अस्थायी स्थानीय बफ़र रखें।</string>
     <string name="settings_live_clock">लाइव टीवी घड़ी दिखाएँ</string>
     <string name="settings_live_clock_subtitle">लाइव टीवी पर मौजूदा समय दृश्यमान रखें। घड़ी समय प्रारूप सेटिंग का पालन करती है।</string>
+    <string name="settings_movie_clock">फ़िल्मों में घड़ी दिखाएँ</string>
+    <string name="settings_movie_clock_subtitle">फ़िल्में देखते समय मौजूदा समय दिखता रहे।</string>
+    <string name="settings_series_clock">सीरीज़ में घड़ी दिखाएँ</string>
+    <string name="settings_series_clock_subtitle">सीरीज़ के एपिसोड देखते समय मौजूदा समय दिखता रहे।</string>
     <string name="settings_live_clock_position">घड़ी की स्थिति</string>
     <string name="settings_live_clock_size">घड़ी का आकार</string>
     <string name="settings_live_clock_font">घड़ी का फ़ॉन्ट</string>

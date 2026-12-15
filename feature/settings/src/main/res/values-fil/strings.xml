@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Magpanatili ng pansamantalang lokal na buffer para sa pag-pause at pag-rewind ng live TV kahit walang catch-up support ang provider.</string>
     <string name="settings_live_clock">Ipakita ang Live TV Clock</string>
     <string name="settings_live_clock_subtitle">Panatilihing nakikita ang oras sa ibabaw ng live TV. Sinusunod ng orasan ang setting ng Time Format.</string>
+    <string name="settings_movie_clock">Ipakita ang Orasan sa mga Pelikula</string>
+    <string name="settings_movie_clock_subtitle">Panatilihing nakikita ang kasalukuyang oras habang nanonood ng mga pelikula.</string>
+    <string name="settings_series_clock">Ipakita ang Orasan sa mga Serye</string>
+    <string name="settings_series_clock_subtitle">Panatilihing nakikita ang kasalukuyang oras habang nanonood ng mga episode ng serye.</string>
     <string name="settings_live_clock_position">Posisyon ng Orasan</string>
     <string name="settings_live_clock_size">Laki ng Orasan</string>
     <string name="settings_live_clock_font">Font ng Orasan</string>

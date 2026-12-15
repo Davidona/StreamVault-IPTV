@@ -586,7 +586,7 @@ public fun SettingsScreen(
                     if (!uiState.playerLiveTranslationEnabled) {
                         put("playback.translation_endpoint", context.getString(R.string.settings_search_requires_translation))
                     }
-                    if (!uiState.playerLiveClockEnabled) {
+                    if (!uiState.anyPlayerClockEnabled) {
                         val explanation = context.getString(R.string.settings_search_requires_live_clock)
                         put("live.clock_position", explanation)
                         put("live.clock_size", explanation)

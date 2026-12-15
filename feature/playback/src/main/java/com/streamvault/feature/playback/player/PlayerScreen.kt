@@ -1154,11 +1154,13 @@ fun PlayerScreen(
             )
         }
 
-        if (shouldShowLiveClock(
+        if (shouldShowPlayerClock(
                 contentType = contentType,
                 isCatchUpPlayback = isCatchUpPlayback,
                 isInPictureInPictureMode = isInPictureInPictureMode,
-                enabled = playerPreferences.liveClockEnabled
+                liveEnabled = playerPreferences.liveClockEnabled,
+                movieEnabled = playerPreferences.movieClockEnabled,
+                seriesEnabled = playerPreferences.seriesClockEnabled
             )
         ) {
             LiveClockOverlay(

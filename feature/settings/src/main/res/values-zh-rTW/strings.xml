@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">保留臨時的本機緩衝區，即使供應商不支援回看，也能暫停和倒轉直播電視。</string>
     <string name="settings_live_clock">顯示直播電視時鐘</string>
     <string name="settings_live_clock_subtitle">在直播電視上持續顯示目前時間。時鐘會遵循時間格式設定。</string>
+    <string name="settings_movie_clock">在電影中顯示時鐘</string>
+    <string name="settings_movie_clock_subtitle">觀看電影時持續顯示目前時間。</string>
+    <string name="settings_series_clock">在影集中顯示時鐘</string>
+    <string name="settings_series_clock_subtitle">觀看影集時持續顯示目前時間。</string>
     <string name="settings_live_clock_position">時鐘位置</string>
     <string name="settings_live_clock_size">時鐘大小</string>
     <string name="settings_live_clock_font">時鐘字型</string>

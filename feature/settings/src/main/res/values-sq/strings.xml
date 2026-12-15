@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Mbaj një bufer lokal të përkohshëm për pauzim dhe kthim prapa të Live TV edhe kur ofruesi nuk mbështet shikimin me vonesë.</string>
     <string name="settings_live_clock">Shfaq orën e Live TV</string>
     <string name="settings_live_clock_subtitle">Mbaj orën aktuale të dukshme mbi Live TV. Ora ndjek cilësimin e formatit të orës.</string>
+    <string name="settings_movie_clock">Shfaq orën te filmat</string>
+    <string name="settings_movie_clock_subtitle">Mbaje orën aktuale të dukshme gjatë shikimit të filmave.</string>
+    <string name="settings_series_clock">Shfaq orën te serialet</string>
+    <string name="settings_series_clock_subtitle">Mbaje orën aktuale të dukshme gjatë shikimit të episodeve të serialeve.</string>
     <string name="settings_live_clock_position">Pozicioni i orës</string>
     <string name="settings_live_clock_size">Madhësia e orës</string>
     <string name="settings_live_clock_font">Fonti i orës</string>

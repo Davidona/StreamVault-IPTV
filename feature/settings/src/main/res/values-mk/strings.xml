@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Задржува привремен локален бафер за паузирање и враќање на ТВ во живо дури и кога провајдерот не поддржува одложено гледање.</string>
     <string name="settings_live_clock">Прикажи часовник на ТВ во живо</string>
     <string name="settings_live_clock_subtitle">Држи го тековното време видливо над ТВ во живо. Часовникот го следи поставувањето за формат на време.</string>
+    <string name="settings_movie_clock">Прикажи часовник кај филмови</string>
+    <string name="settings_movie_clock_subtitle">Тековното време останува видливо додека гледате филмови.</string>
+    <string name="settings_series_clock">Прикажи часовник кај серии</string>
+    <string name="settings_series_clock_subtitle">Тековното време останува видливо додека гледате епизоди од серии.</string>
     <string name="settings_live_clock_position">Позиција на часовникот</string>
     <string name="settings_live_clock_size">Големина на часовникот</string>
     <string name="settings_live_clock_font">Фонт на часовникот</string>

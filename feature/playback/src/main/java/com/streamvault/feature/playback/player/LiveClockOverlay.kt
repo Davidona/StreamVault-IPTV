@@ -27,15 +27,27 @@ import com.streamvault.domain.model.LiveClockPosition
 import com.streamvault.domain.model.LiveClockSize
 import kotlinx.coroutines.delay
 
-internal fun shouldShowLiveClock(
+/**
+ * Whether the clock overlay shows for [contentType]. Live TV, movies and series each have their own
+ * switch. Catch-up is a recording of a past broadcast, so the clock stays off there like in
+ * picture-in-picture.
+ */
+internal fun shouldShowPlayerClock(
     contentType: String,
     isCatchUpPlayback: Boolean,
     isInPictureInPictureMode: Boolean,
-    enabled: Boolean
-): Boolean = enabled &&
-    contentType == "LIVE" &&
-    !isCatchUpPlayback &&
-    !isInPictureInPictureMode
+    liveEnabled: Boolean,
+    movieEnabled: Boolean,
+    seriesEnabled: Boolean
+): Boolean {
+    if (isCatchUpPlayback || isInPictureInPictureMode) return false
+    return when (contentType) {
+        "LIVE" -> liveEnabled
+        "MOVIE", "VOD" -> movieEnabled
+        "SERIES_EPISODE" -> seriesEnabled
+        else -> false
+    }
+}
 
 @Composable
 internal fun BoxScope.LiveClockOverlay(

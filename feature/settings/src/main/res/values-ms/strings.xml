@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Simpan penimbal setempat sementara untuk menjeda dan memutar semula TV langsung walaupun pembekal tidak menyokong catch-up.</string>
     <string name="settings_live_clock">Tunjukkan Jam TV Langsung</string>
     <string name="settings_live_clock_subtitle">Kekalkan masa semasa kelihatan di atas TV langsung. Jam mengikut tetapan Format Masa.</string>
+    <string name="settings_movie_clock">Tunjukkan Jam pada Filem</string>
+    <string name="settings_movie_clock_subtitle">Kekalkan masa semasa kelihatan semasa menonton filem.</string>
+    <string name="settings_series_clock">Tunjukkan Jam pada Siri</string>
+    <string name="settings_series_clock_subtitle">Kekalkan masa semasa kelihatan semasa menonton episod siri.</string>
     <string name="settings_live_clock_position">Kedudukan Jam</string>
     <string name="settings_live_clock_size">Saiz Jam</string>
     <string name="settings_live_clock_font">Fon Jam</string>

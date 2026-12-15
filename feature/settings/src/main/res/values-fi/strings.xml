@@ -725,6 +725,10 @@
     <string name="settings_theme_light">Vaalea</string>
     <string name="settings_live_clock">Näytä Live-TV:n kello</string>
     <string name="settings_live_clock_subtitle">Pidä kellonaika näkyvissä live-TV:n päällä. Kello noudattaa Aikamuoto-asetusta.</string>
+    <string name="settings_movie_clock">Näytä kello elokuvissa</string>
+    <string name="settings_movie_clock_subtitle">Nykyinen aika pysyy näkyvissä elokuvia katsellessa.</string>
+    <string name="settings_series_clock">Näytä kello sarjoissa</string>
+    <string name="settings_series_clock_subtitle">Nykyinen aika pysyy näkyvissä sarjojen jaksoja katsellessa.</string>
     <string name="settings_live_clock_position">Kellon sijainti</string>
     <string name="settings_live_clock_size">Kellon koko</string>
     <string name="settings_live_clock_font">Kellon fontti</string>

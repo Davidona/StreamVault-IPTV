@@ -539,6 +539,8 @@ class PreferencesRepository @Inject constructor(
         val PLAYER_CONTROLS_TIMEOUT_SECONDS = intPreferencesKey("player_controls_timeout_seconds")
         val PLAYER_LIVE_OVERLAY_TIMEOUT_SECONDS = intPreferencesKey("player_live_overlay_timeout_seconds")
         val PLAYER_LIVE_CLOCK_ENABLED = booleanPreferencesKey("player_live_clock_enabled")
+        val PLAYER_MOVIE_CLOCK_ENABLED = booleanPreferencesKey("player_movie_clock_enabled")
+        val PLAYER_SERIES_CLOCK_ENABLED = booleanPreferencesKey("player_series_clock_enabled")
         val PLAYER_LIVE_CLOCK_POSITION = stringPreferencesKey("player_live_clock_position")
         val PLAYER_LIVE_CLOCK_SIZE = stringPreferencesKey("player_live_clock_size")
         val PLAYER_LIVE_CLOCK_FONT = stringPreferencesKey("player_live_clock_font")
@@ -931,6 +933,14 @@ class PreferencesRepository @Inject constructor(
 
     override val playerLiveClockEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.PLAYER_LIVE_CLOCK_ENABLED] ?: false
+    }.distinctUntilChanged()
+
+    override val playerMovieClockEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PLAYER_MOVIE_CLOCK_ENABLED] ?: false
+    }.distinctUntilChanged()
+
+    override val playerSeriesClockEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PLAYER_SERIES_CLOCK_ENABLED] ?: false
     }.distinctUntilChanged()
 
     override val playerLiveClockPosition: Flow<LiveClockPosition> = context.dataStore.data.map { preferences ->
@@ -1859,6 +1869,18 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setPlayerLiveClockEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PLAYER_LIVE_CLOCK_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun setPlayerMovieClockEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PLAYER_MOVIE_CLOCK_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun setPlayerSeriesClockEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PLAYER_SERIES_CLOCK_ENABLED] = enabled
         }
     }
 

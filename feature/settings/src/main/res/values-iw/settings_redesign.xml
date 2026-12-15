@@ -36,7 +36,7 @@
     <string name="settings_database_activity_rows">תוכניות %1$s, EPG חיצוני %2$s, היסטוריה %3$s, מועדפים %4$s</string>
     <string name="settings_search_requires_av_sync">הפעל תחילה סנכרון אודיו/וידאו</string>
     <string name="settings_search_requires_translation">הפעל תחילה תרגום כתוביות חי</string>
-    <string name="settings_search_requires_live_clock">הפעל תחילה את השעון החי</string>
+    <string name="settings_search_requires_live_clock">הפעל תחילה את השעון עבור Live TV, סרטים או סדרות</string>
     <string name="settings_search_requires_grouping">תחילה בחר ערוצים מקובצים</string>
     <string name="settings_search_requires_duplicate_grouping">תחילה בחר מצב שכפול מקובץ</string>
     <string name="settings_search_requires_update_checks">הפעל תחילה בדיקות עדכונים אוטומטיות</string>

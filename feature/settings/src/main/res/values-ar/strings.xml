@@ -764,6 +764,10 @@
     <string name="settings_pinned_subtitle_languages_not_pinned">غير مثبتة</string>
     <string name="settings_live_clock">إظهار ساعة البث المباشر</string>
     <string name="settings_live_clock_subtitle">أبقِ الوقت الحالي ظاهرًا فوق البث المباشر. تتبع الساعة إعداد تنسيق الوقت.</string>
+    <string name="settings_movie_clock">إظهار الساعة في الأفلام</string>
+    <string name="settings_movie_clock_subtitle">إبقاء الوقت الحالي ظاهرًا أثناء مشاهدة الأفلام.</string>
+    <string name="settings_series_clock">إظهار الساعة في المسلسلات</string>
+    <string name="settings_series_clock_subtitle">إبقاء الوقت الحالي ظاهرًا أثناء مشاهدة حلقات المسلسلات.</string>
     <string name="settings_live_clock_position">موضع الساعة</string>
     <string name="settings_live_clock_size">حجم الساعة</string>
     <string name="settings_live_clock_font">خط الساعة</string>

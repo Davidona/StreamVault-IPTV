@@ -183,6 +183,10 @@
     <string name="settings_live_timeshift_subtitle">Keep a temporary local buffer for pausing and rewinding live TV even when the provider has no catch-up support.</string>
     <string name="settings_live_clock">Show Live TV Clock</string>
     <string name="settings_live_clock_subtitle">Keep the current time visible over live TV. The clock follows the Time Format setting.</string>
+    <string name="settings_movie_clock">Show Clock on Movies</string>
+    <string name="settings_movie_clock_subtitle">Keep the current time visible while watching movies.</string>
+    <string name="settings_series_clock">Show Clock on Series</string>
+    <string name="settings_series_clock_subtitle">Keep the current time visible while watching series episodes.</string>
     <string name="settings_live_clock_position">Clock Position</string>
     <string name="settings_live_clock_size">Clock Size</string>
     <string name="settings_live_clock_font">Clock Font</string>

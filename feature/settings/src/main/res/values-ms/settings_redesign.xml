@@ -34,7 +34,7 @@
     <string name="settings_database_activity_rows">Rancangan %1$s, EPG luaran %2$s, sejarah %3$s, kegemaran %4$s</string>
     <string name="settings_search_requires_av_sync">Dayakan penyegerakan audio/video dahulu</string>
     <string name="settings_search_requires_translation">Dayakan terjemahan sari kata langsung dahulu</string>
-    <string name="settings_search_requires_live_clock">Dayakan jam langsung dahulu</string>
+    <string name="settings_search_requires_live_clock">Hidupkan jam untuk TV Langsung, filem atau siri dahulu</string>
     <string name="settings_search_requires_grouping">Pilih saluran terkumpul dahulu</string>
     <string name="settings_search_requires_duplicate_grouping">Pilih mod pendua terkumpul dahulu</string>
     <string name="settings_search_requires_update_checks">Dayakan pemeriksaan kemas kini automatik dahulu</string>

@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">نگهداری یک بافر موقت محلی برای توقف و عقب‌بری پخش زنده، حتی وقتی ارائه‌دهنده از تماشای تأخیری پشتیبانی نمی‌کند.</string>
     <string name="settings_live_clock">نمایش ساعت پخش زنده</string>
     <string name="settings_live_clock_subtitle">زمان فعلی را روی پخش زنده نمایان نگه می‌دارد. ساعت از تنظیم قالب زمان پیروی می‌کند.</string>
+    <string name="settings_movie_clock">نمایش ساعت در فیلم‌ها</string>
+    <string name="settings_movie_clock_subtitle">زمان فعلی هنگام تماشای فیلم‌ها نمایش داده می‌شود.</string>
+    <string name="settings_series_clock">نمایش ساعت در سریال‌ها</string>
+    <string name="settings_series_clock_subtitle">زمان فعلی هنگام تماشای قسمت‌های سریال نمایش داده می‌شود.</string>
     <string name="settings_live_clock_position">موقعیت ساعت</string>
     <string name="settings_live_clock_size">اندازه ساعت</string>
     <string name="settings_live_clock_font">قلم ساعت</string>

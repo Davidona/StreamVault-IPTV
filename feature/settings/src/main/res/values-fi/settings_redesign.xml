@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Ohjelmat %1$s, ulkoinen EPG %2$s, historia %3$s, suosikit %4$s</string>
     <string name="settings_search_requires_av_sync">Ota ensin äänen/videon synkronointi käyttöön</string>
     <string name="settings_search_requires_translation">Ota live-tekstityksen käännös ensin käyttöön</string>
-    <string name="settings_search_requires_live_clock">Ota live-kello ensin käyttöön</string>
+    <string name="settings_search_requires_live_clock">Ota kello ensin käyttöön live-TV:lle, elokuville tai sarjoille</string>
     <string name="settings_search_requires_grouping">Valitse ensin ryhmitetyt kanavat</string>
     <string name="settings_search_requires_duplicate_grouping">Valitse ensin ryhmitelty kopiointitila</string>
     <string name="settings_search_requires_update_checks">Ota automaattiset päivitystarkistukset käyttöön ensin</string>

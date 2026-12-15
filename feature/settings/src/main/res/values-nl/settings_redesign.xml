@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Programma\'s %1$s, externe EPG %2$s, geschiedenis %3$s, favorieten %4$s</string>
     <string name="settings_search_requires_av_sync">Schakel eerst audio-/videosynchronisatie in</string>
     <string name="settings_search_requires_translation">Schakel eerst live ondertitelvertaling in</string>
-    <string name="settings_search_requires_live_clock">Schakel eerst de live klok in</string>
+    <string name="settings_search_requires_live_clock">Schakel eerst de klok in voor live-tv, films of series</string>
     <string name="settings_search_requires_grouping">Kies eerst gegroepeerde kanalen</string>
     <string name="settings_search_requires_duplicate_grouping">Kies eerst een gegroepeerde duplicaatmodus</string>
     <string name="settings_search_requires_update_checks">Schakel eerst automatische updatecontroles in</string>

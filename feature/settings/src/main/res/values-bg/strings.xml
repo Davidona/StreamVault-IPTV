@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Пази временен локален буфер за пауза и превъртане назад на телевизия на живо, дори когато доставчикът не поддържа връщане назад.</string>
     <string name="settings_live_clock">Показвай часовник в телевизията на живо</string>
     <string name="settings_live_clock_subtitle">Показва текущото време върху телевизията на живо. Часовникът следва настройката за формат на времето.</string>
+    <string name="settings_movie_clock">Показвай часовник при филми</string>
+    <string name="settings_movie_clock_subtitle">Текущият час остава видим, докато гледате филми.</string>
+    <string name="settings_series_clock">Показвай часовник при сериали</string>
+    <string name="settings_series_clock_subtitle">Текущият час остава видим, докато гледате епизоди от сериали.</string>
     <string name="settings_live_clock_position">Позиция на часовника</string>
     <string name="settings_live_clock_size">Размер на часовника</string>
     <string name="settings_live_clock_font">Шрифт на часовника</string>

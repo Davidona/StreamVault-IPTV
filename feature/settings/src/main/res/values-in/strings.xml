@@ -793,6 +793,10 @@
     <string name="settings_recording_smb_saving">Memvalidasi…</string>
     <string name="settings_live_clock">Tampilkan Jam TV Langsung</string>
     <string name="settings_live_clock_subtitle">Jaga waktu saat ini tetap terlihat di atas TV langsung. Jam mengikuti pengaturan Format Waktu.</string>
+    <string name="settings_movie_clock">Tampilkan Jam di Film</string>
+    <string name="settings_movie_clock_subtitle">Tetap tampilkan waktu saat ini selama menonton film.</string>
+    <string name="settings_series_clock">Tampilkan Jam di Serial</string>
+    <string name="settings_series_clock_subtitle">Tetap tampilkan waktu saat ini selama menonton episode serial.</string>
     <string name="settings_live_clock_position">Posisi Jam</string>
     <string name="settings_live_clock_position_top_left">Kiri atas</string>
     <string name="settings_live_clock_position_top_right">Kanan atas</string>

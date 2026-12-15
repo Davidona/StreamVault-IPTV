@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">برنامه‌ها %1$s، EPG خارجی %2$s، تاریخچه %3$s، موردعلاقه‌ها %4$s</string>
     <string name="settings_search_requires_av_sync">ابتدا همگام‌سازی صدا/تصویر را فعال کنید</string>
     <string name="settings_search_requires_translation">ابتدا ترجمه زیرنویس زنده را فعال کنید</string>
-    <string name="settings_search_requires_live_clock">ابتدا ساعت پخش زنده را فعال کنید</string>
+    <string name="settings_search_requires_live_clock">ابتدا ساعت را برای پخش زنده، فیلم‌ها یا سریال‌ها فعال کنید</string>
     <string name="settings_search_requires_grouping">ابتدا کانال‌های گروه‌بندی‌شده را انتخاب کنید</string>
     <string name="settings_search_requires_duplicate_grouping">ابتدا حالت گروه‌بندی موارد تکراری را انتخاب کنید</string>
     <string name="settings_search_requires_update_checks">ابتدا بررسی خودکار به‌روزرسانی را فعال کنید</string>

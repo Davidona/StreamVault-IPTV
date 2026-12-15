@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Programas %1$s, EPG externo %2$s, histórico %3$s, favoritos %4$s</string>
     <string name="settings_search_requires_av_sync">Ative a sincronização de áudio/vídeo primeiro</string>
     <string name="settings_search_requires_translation">Ative a tradução de legendas ao vivo primeiro</string>
-    <string name="settings_search_requires_live_clock">Ative o relógio ao vivo primeiro</string>
+    <string name="settings_search_requires_live_clock">Ative primeiro o relógio para TV ao vivo, filmes ou séries</string>
     <string name="settings_search_requires_grouping">Escolha primeiro os canais agrupados</string>
     <string name="settings_search_requires_duplicate_grouping">Escolha primeiro um modo duplicado agrupado</string>
     <string name="settings_search_requires_update_checks">Ative primeiro as verificações automáticas de atualização</string>

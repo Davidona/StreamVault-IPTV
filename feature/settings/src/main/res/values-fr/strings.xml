@@ -721,6 +721,10 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_live_clock">Afficher l’horloge de la TV en direct</string>
     <string name="settings_live_clock_subtitle">Garder l’heure actuelle visible sur la TV en direct. L’horloge suit le réglage du format d’heure.</string>
+    <string name="settings_movie_clock">Afficher l\'horloge pendant les films</string>
+    <string name="settings_movie_clock_subtitle">Garder l\'heure actuelle visible pendant les films.</string>
+    <string name="settings_series_clock">Afficher l\'horloge pendant les séries</string>
+    <string name="settings_series_clock_subtitle">Garder l\'heure actuelle visible pendant les épisodes de séries.</string>
     <string name="settings_live_clock_position">Position de l’horloge</string>
     <string name="settings_live_clock_size">Taille de l’horloge</string>
     <string name="settings_live_clock_font">Police de l’horloge</string>

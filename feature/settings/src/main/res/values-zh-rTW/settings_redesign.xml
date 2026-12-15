@@ -34,7 +34,7 @@
     <string name="settings_database_activity_rows">節目 %1$s、外部 EPG %2$s、歷史記錄 %3$s、我的最愛 %4$s</string>
     <string name="settings_search_requires_av_sync">請先啟用音訊/視訊同步</string>
     <string name="settings_search_requires_translation">請先啟用即時字幕翻譯</string>
-    <string name="settings_search_requires_live_clock">請先啟用即時時鐘</string>
+    <string name="settings_search_requires_live_clock">請先為直播電視、電影或影集開啟時鐘</string>
     <string name="settings_search_requires_grouping">請先選擇分組頻道</string>
     <string name="settings_search_requires_duplicate_grouping">請先選擇分組重複模式</string>
     <string name="settings_search_requires_update_checks">請先啟用自動更新檢查</string>

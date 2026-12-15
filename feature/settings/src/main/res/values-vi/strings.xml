@@ -789,6 +789,10 @@
     <string name="settings_confirm_close_playback_subtitle">Hỏi trước khi nút quay lại dừng phát lại và trở về màn hình trước.</string>
     <string name="settings_live_clock">Hiện đồng hồ TV trực tiếp</string>
     <string name="settings_live_clock_subtitle">Giữ thời gian hiện tại hiển thị trên TV trực tiếp. Đồng hồ tuân theo cài đặt Định dạng giờ.</string>
+    <string name="settings_movie_clock">Hiện đồng hồ khi xem phim</string>
+    <string name="settings_movie_clock_subtitle">Luôn hiển thị giờ hiện tại khi xem phim.</string>
+    <string name="settings_series_clock">Hiện đồng hồ khi xem phim bộ</string>
+    <string name="settings_series_clock_subtitle">Luôn hiển thị giờ hiện tại khi xem các tập phim bộ.</string>
     <string name="settings_live_clock_position">Vị trí đồng hồ</string>
     <string name="settings_live_clock_size">Cỡ đồng hồ</string>
     <string name="settings_live_clock_font">Phông đồng hồ</string>

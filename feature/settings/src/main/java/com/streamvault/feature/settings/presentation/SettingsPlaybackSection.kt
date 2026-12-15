@@ -375,7 +375,21 @@ public fun LazyListScope.settingsPlaybackSection(
                     onCheckedChange = viewModel::setPlayerLiveClockEnabled
                 ,
                     modifier = if (targetItemId == "live.clock_enabled") targetFocusModifier else Modifier,)
-                if (uiState.playerLiveClockEnabled) {
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_movie_clock),
+                    value = stringResource(R.string.settings_movie_clock_subtitle),
+                    checked = uiState.playerMovieClockEnabled,
+                    onCheckedChange = viewModel::setPlayerMovieClockEnabled,
+                    modifier = if (targetItemId == "live.clock_movies") targetFocusModifier else Modifier,
+                )
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_series_clock),
+                    value = stringResource(R.string.settings_series_clock_subtitle),
+                    checked = uiState.playerSeriesClockEnabled,
+                    onCheckedChange = viewModel::setPlayerSeriesClockEnabled,
+                    modifier = if (targetItemId == "live.clock_series") targetFocusModifier else Modifier,
+                )
+                if (uiState.anyPlayerClockEnabled) {
                     ClickableSettingsRow(
                         label = stringResource(R.string.settings_live_clock_position),
                         value = when (uiState.playerLiveClockPosition) {

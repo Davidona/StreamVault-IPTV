@@ -721,6 +721,10 @@
     <string name="settings_theme_light">Ljust</string>
     <string name="settings_live_clock">Visa liveklocka</string>
     <string name="settings_live_clock_subtitle">Håll aktuell tid synlig över live-tv. Klockan följer inställningen för tidsformat.</string>
+    <string name="settings_movie_clock">Visa klocka i filmer</string>
+    <string name="settings_movie_clock_subtitle">Håll aktuell tid synlig medan du tittar på filmer.</string>
+    <string name="settings_series_clock">Visa klocka i serier</string>
+    <string name="settings_series_clock_subtitle">Håll aktuell tid synlig medan du tittar på serieavsnitt.</string>
     <string name="settings_live_clock_position">Klockposition</string>
     <string name="settings_live_clock_size">Klockstorlek</string>
     <string name="settings_live_clock_font">Klocktypsnitt</string>

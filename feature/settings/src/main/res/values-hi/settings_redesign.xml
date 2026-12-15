@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">प्रोग्राम %1$s, बाहरी EPG %2$s, इतिहास %3$s, पसंदीदा %4$s</string>
     <string name="settings_search_requires_av_sync">पहले ऑडियो/वीडियो सिंक सक्षम करें</string>
     <string name="settings_search_requires_translation">पहले लाइव सबटाइटल अनुवाद सक्षम करें</string>
-    <string name="settings_search_requires_live_clock">पहले लाइव घड़ी सक्षम करें</string>
+    <string name="settings_search_requires_live_clock">पहले लाइव टीवी, फ़िल्मों या सीरीज़ के लिए घड़ी चालू करें</string>
     <string name="settings_search_requires_grouping">पहले समूहित चैनल चुनें</string>
     <string name="settings_search_requires_duplicate_grouping">पहले समूहित डुप्लिकेट मोड चुनें</string>
     <string name="settings_search_requires_update_checks">पहले स्वचालित अपडेट जाँच सक्षम करें</string>

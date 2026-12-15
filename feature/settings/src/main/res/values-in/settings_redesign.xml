@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Program %1$s, EPG eksternal %2$s, riwayat %3$s, favorit %4$s</string>
     <string name="settings_search_requires_av_sync">Aktifkan sinkronisasi audio/video terlebih dahulu</string>
     <string name="settings_search_requires_translation">Aktifkan terjemahan subtitle langsung terlebih dahulu</string>
-    <string name="settings_search_requires_live_clock">Aktifkan jam langsung terlebih dahulu</string>
+    <string name="settings_search_requires_live_clock">Aktifkan jam untuk TV Langsung, film, atau serial terlebih dahulu</string>
     <string name="settings_search_requires_grouping">Pilih saluran yang dikelompokkan terlebih dahulu</string>
     <string name="settings_search_requires_duplicate_grouping">Pilih mode duplikat yang dikelompokkan terlebih dahulu</string>
     <string name="settings_search_requires_update_checks">Aktifkan pemeriksaan pembaruan otomatis terlebih dahulu</string>

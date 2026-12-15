@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">プログラム %1$s、外部 EPG %2$s、履歴 %3$s、お気に入り %4$s</string>
     <string name="settings_search_requires_av_sync">最初にオーディオ/ビデオ同期を有効にしてください</string>
     <string name="settings_search_requires_translation">まずライブ字幕翻訳を有効にしてください</string>
-    <string name="settings_search_requires_live_clock">まずライブクロックを有効にしてください</string>
+    <string name="settings_search_requires_live_clock">まずライブ TV、映画、シリーズのいずれかで時計を有効にしてください</string>
     <string name="settings_search_requires_grouping">最初にグループ化されたチャンネルを選択してください</string>
     <string name="settings_search_requires_duplicate_grouping">最初にグループ化された複製モードを選択します</string>
     <string name="settings_search_requires_update_checks">最初に自動更新チェックを有効にする</string>

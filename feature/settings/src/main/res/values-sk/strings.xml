@@ -170,6 +170,10 @@
     <string name="settings_live_timeshift_subtitle">Uchovávať dočasnú lokálnu vyrovnávaciu pamäť na pozastavenie a posúvanie živého vysielania, aj keď poskytovateľ nepodporuje spätné prehrávanie.</string>
     <string name="settings_live_clock">Zobrazovať hodiny živého vysielania</string>
     <string name="settings_live_clock_subtitle">Udržiavať aktuálny čas viditeľný nad živým vysielaním. Hodiny sa riadia nastavením formátu času.</string>
+    <string name="settings_movie_clock">Zobrazovať hodiny pri filmoch</string>
+    <string name="settings_movie_clock_subtitle">Aktuálny čas zostane viditeľný počas sledovania filmov.</string>
+    <string name="settings_series_clock">Zobrazovať hodiny pri seriáloch</string>
+    <string name="settings_series_clock_subtitle">Aktuálny čas zostane viditeľný počas sledovania epizód seriálov.</string>
     <string name="settings_live_clock_position">Poloha hodín</string>
     <string name="settings_live_clock_size">Veľkosť hodín</string>
     <string name="settings_live_clock_font">Písmo hodín</string>

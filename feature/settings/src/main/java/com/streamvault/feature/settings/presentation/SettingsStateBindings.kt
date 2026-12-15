@@ -75,6 +75,8 @@ fun observeSettingsPreferenceSnapshot(
             playerControlsTimeoutSeconds = 5,
             playerLiveOverlayTimeoutSeconds = 6,
             playerLiveClockEnabled = false,
+            playerMovieClockEnabled = false,
+            playerSeriesClockEnabled = false,
             playerLiveClockPosition = com.streamvault.domain.model.LiveClockPosition.TOP_END,
             playerLiveClockSize = com.streamvault.domain.model.LiveClockSize.MEDIUM,
             playerLiveClockFont = com.streamvault.domain.model.LiveClockFont.DIGITAL_MONO,
@@ -197,6 +199,10 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerLiveOverlayTimeoutSeconds = timeoutSeconds)
     }.combine(preferencesRepository.playerLiveClockEnabled) { snapshot, enabled ->
         snapshot.copy(playerLiveClockEnabled = enabled)
+    }.combine(preferencesRepository.playerMovieClockEnabled) { snapshot, enabled ->
+        snapshot.copy(playerMovieClockEnabled = enabled)
+    }.combine(preferencesRepository.playerSeriesClockEnabled) { snapshot, enabled ->
+        snapshot.copy(playerSeriesClockEnabled = enabled)
     }.combine(preferencesRepository.playerLiveClockPosition) { snapshot, position ->
         snapshot.copy(playerLiveClockPosition = position)
     }.combine(preferencesRepository.playerLiveClockSize) { snapshot, size ->

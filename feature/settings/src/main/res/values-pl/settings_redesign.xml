@@ -37,7 +37,7 @@
     <string name="settings_database_activity_rows">Programy %1$s, zewnętrzne EPG %2$s, historia %3$s, ulubione %4$s</string>
     <string name="settings_search_requires_av_sync">Najpierw włącz synchronizację audio/wideo</string>
     <string name="settings_search_requires_translation">Najpierw włącz tłumaczenie napisów na żywo</string>
-    <string name="settings_search_requires_live_clock">Najpierw włącz zegar na żywo</string>
+    <string name="settings_search_requires_live_clock">Najpierw włącz zegar dla telewizji na żywo, filmów lub seriali</string>
     <string name="settings_search_requires_grouping">Najpierw wybierz pogrupowane kanały</string>
     <string name="settings_search_requires_duplicate_grouping">Najpierw wybierz tryb zgrupowanego duplikowania</string>
     <string name="settings_search_requires_update_checks">Najpierw włącz automatyczne sprawdzanie aktualizacji</string>

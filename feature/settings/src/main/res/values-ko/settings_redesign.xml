@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">프로그램 %1$s, 외부 EPG %2$s, 기록 %3$s, 즐겨찾기 %4$s</string>
     <string name="settings_search_requires_av_sync">먼저 오디오/비디오 동기화를 활성화하세요.</string>
     <string name="settings_search_requires_translation">먼저 실시간 자막 번역을 활성화하세요.</string>
-    <string name="settings_search_requires_live_clock">먼저 실시간 시계를 활성화하세요.</string>
+    <string name="settings_search_requires_live_clock">먼저 라이브 TV, 영화 또는 시리즈의 시계를 켜세요.</string>
     <string name="settings_search_requires_grouping">그룹화된 채널을 먼저 선택하세요</string>
     <string name="settings_search_requires_duplicate_grouping">먼저 그룹화된 복제 모드를 선택하세요.</string>
     <string name="settings_search_requires_update_checks">먼저 자동 업데이트 확인을 활성화하세요.</string>

@@ -843,6 +843,10 @@
     <string name="settings_confirm_close_playback_subtitle">Zeptat se, než tlačítko Zpět zastaví přehrávání a vrátí se na předchozí obrazovku.</string>
     <string name="settings_live_clock">Zobrazit hodiny živé TV</string>
     <string name="settings_live_clock_subtitle">Udržovat aktuální čas viditelný nad živou TV. Hodiny se řídí nastavením formátu času.</string>
+    <string name="settings_movie_clock">Zobrazit hodiny u filmů</string>
+    <string name="settings_movie_clock_subtitle">Aktuální čas zůstane viditelný při sledování filmů.</string>
+    <string name="settings_series_clock">Zobrazit hodiny u seriálů</string>
+    <string name="settings_series_clock_subtitle">Aktuální čas zůstane viditelný při sledování dílů seriálů.</string>
     <string name="settings_live_clock_position">Poloha hodin</string>
     <string name="settings_live_clock_size">Velikost hodin</string>
     <string name="settings_live_clock_font">Písmo hodin</string>

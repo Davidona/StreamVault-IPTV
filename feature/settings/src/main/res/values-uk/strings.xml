@@ -755,6 +755,10 @@
     <string name="settings_pinned_subtitle_languages_unpin">Відкріпити</string>
     <string name="settings_auto_sync_epg_hint">Враховує налаштування телегіда провайдера; пропущений телегід провайдера залишається вимкненим, але призначені зовнішні джерела EPG і далі оновлюються.</string>
     <string name="settings_live_clock_subtitle">Тримайте поточний час видимим поверх прямого ефіру. Годинник дотримується налаштування формату часу.</string>
+    <string name="settings_movie_clock">Показувати годинник у фільмах</string>
+    <string name="settings_movie_clock_subtitle">Поточний час залишається на екрані під час перегляду фільмів.</string>
+    <string name="settings_series_clock">Показувати годинник у серіалах</string>
+    <string name="settings_series_clock_subtitle">Поточний час залишається на екрані під час перегляду серій.</string>
     <string name="settings_auto_sync_window_value">%1$02d:00-%2$02d:00 (місцевий час)</string>
     <string name="settings_auto_sync_m3u_hint">Прямий ефір і фільми використовують одне завантаження плейлиста. Застосовуються лише вибрані розділи.</string>
     <string name="settings_auto_sync_hide_history">Приховати історію оновлень</string>

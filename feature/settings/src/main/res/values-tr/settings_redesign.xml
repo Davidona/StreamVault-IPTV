@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Programlar %1$s, harici EPG %2$s, geçmiş %3$s, favoriler %4$s</string>
     <string name="settings_search_requires_av_sync">Önce ses/video senkronizasyonunu etkinleştirin</string>
     <string name="settings_search_requires_translation">Önce canlı altyazı çevirisini etkinleştirin</string>
-    <string name="settings_search_requires_live_clock">Önce canlı saati etkinleştirin</string>
+    <string name="settings_search_requires_live_clock">Önce Canlı TV, filmler veya diziler için saati açın</string>
     <string name="settings_search_requires_grouping">Önce gruplandırılmış kanalları seçin</string>
     <string name="settings_search_requires_duplicate_grouping">Önce gruplandırılmış bir yineleme modu seçin</string>
     <string name="settings_search_requires_update_checks">Önce otomatik güncelleme kontrollerini etkinleştirin</string>

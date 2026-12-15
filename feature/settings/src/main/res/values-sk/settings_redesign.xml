@@ -37,7 +37,7 @@
     <string name="settings_database_activity_rows">Programy %1$s, externé EPG %2$s, história %3$s, obľúbené %4$s</string>
     <string name="settings_search_requires_av_sync">Najprv zapnite synchronizáciu zvuku a obrazu</string>
     <string name="settings_search_requires_translation">Najprv zapnite preklad titulkov naživo</string>
-    <string name="settings_search_requires_live_clock">Najprv zapnite zobrazenie hodín</string>
+    <string name="settings_search_requires_live_clock">Najprv zapnite hodiny pre živé vysielanie, filmy alebo seriály</string>
     <string name="settings_search_requires_grouping">Najprv zvoľte zoskupené kanály</string>
     <string name="settings_search_requires_duplicate_grouping">Najprv zvoľte režim zoskupovania duplikátov</string>
     <string name="settings_search_requires_update_checks">Najprv zapnite automatickú kontrolu aktualizácií</string>

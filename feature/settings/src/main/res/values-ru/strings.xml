@@ -812,6 +812,10 @@
     <string name="settings_pinned_subtitle_languages_not_pinned">Не закреплено</string>
     <string name="settings_live_clock">Показывать часы Live TV</string>
     <string name="settings_live_clock_subtitle">Показывать текущее время поверх прямого эфира. Часы следуют настройке формата времени.</string>
+    <string name="settings_movie_clock">Показывать часы в фильмах</string>
+    <string name="settings_movie_clock_subtitle">Текущее время остаётся на экране во время просмотра фильмов.</string>
+    <string name="settings_series_clock">Показывать часы в сериалах</string>
+    <string name="settings_series_clock_subtitle">Текущее время остаётся на экране во время просмотра серий.</string>
     <string name="settings_live_clock_position">Положение часов</string>
     <string name="settings_live_clock_size">Размер часов</string>
     <string name="settings_live_clock_font">Шрифт часов</string>

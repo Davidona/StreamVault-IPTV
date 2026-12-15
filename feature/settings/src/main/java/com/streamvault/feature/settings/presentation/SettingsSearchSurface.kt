@@ -303,6 +303,8 @@ private fun resolvedSettingsCatalog(
         setting("playback.phone_level_gestures", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_level_gestures, "swipe", "brightness", "volume", "gesture"),
         setting("playback.phone_double_tap_seek", SettingsCategory.PLAYBACK, SettingsPage.CONTROLS, R.string.settings_phone_double_tap_seek, "double tap", "skip", "seek", "rewind", "forward"),
         setting("live.clock_enabled", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock),
+        setting("live.clock_movies", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_movie_clock, "film", "vod", "time"),
+        setting("live.clock_series", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_series_clock, "episode", "show", "time"),
         setting("live.clock_position", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock_position),
         setting("live.clock_size", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock_size),
         setting("live.clock_font", SettingsCategory.LIVE_TV, SettingsPage.CLOCK, R.string.settings_live_clock_font),

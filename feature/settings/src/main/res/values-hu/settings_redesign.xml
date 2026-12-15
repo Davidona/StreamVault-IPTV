@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Programok %1$s, külső EPG %2$s, előzmények %3$s, kedvencek %4$s</string>
     <string name="settings_search_requires_av_sync">Először engedélyezze az audio/video szinkronizálást</string>
     <string name="settings_search_requires_translation">Először engedélyezze az élő feliratfordítást</string>
-    <string name="settings_search_requires_live_clock">Először engedélyezze az élő órát</string>
+    <string name="settings_search_requires_live_clock">Először kapcsolja be az órát az élő TV-hez, filmekhez vagy sorozatokhoz</string>
     <string name="settings_search_requires_grouping">Először válassza ki a csoportosított csatornákat</string>
     <string name="settings_search_requires_duplicate_grouping">Először válasszon egy csoportos másolási módot</string>
     <string name="settings_search_requires_update_checks">Először engedélyezze az automatikus frissítési ellenőrzéseket</string>

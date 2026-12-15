@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Предавания %1$s, външен EPG %2$s, история %3$s, любими %4$s</string>
     <string name="settings_search_requires_av_sync">Първо включете синхронизацията на аудиото и видеото</string>
     <string name="settings_search_requires_translation">Първо включете превода на субтитри на живо</string>
-    <string name="settings_search_requires_live_clock">Първо включете часовника на живо</string>
+    <string name="settings_search_requires_live_clock">Първо включете часовника за телевизия на живо, филми или сериали</string>
     <string name="settings_search_requires_grouping">Първо изберете групирани канали</string>
     <string name="settings_search_requires_duplicate_grouping">Първо изберете режим за групиране на дубликати</string>
     <string name="settings_search_requires_update_checks">Първо включете автоматичната проверка за актуализации</string>

@@ -743,6 +743,10 @@
     <string name="settings_pinned_subtitle_languages_unpin">Rögzítés feloldása</string>
     <string name="settings_auto_sync_epg_hint">A szolgáltató műsorújság-beállítását követi; a kihagyott szolgáltatói műsorújság kikapcsolva marad, de a hozzárendelt külső EPG-források továbbra is frissülnek.</string>
     <string name="settings_live_clock_subtitle">Tartsa láthatóan a pontos időt az élő TV felett. Az óra az Időformátum beállítást követi.</string>
+    <string name="settings_movie_clock">Óra megjelenítése filmeknél</string>
+    <string name="settings_movie_clock_subtitle">Filmnézés közben látható marad a pontos idő.</string>
+    <string name="settings_series_clock">Óra megjelenítése sorozatoknál</string>
+    <string name="settings_series_clock_subtitle">Sorozatepizódok nézése közben látható marad a pontos idő.</string>
     <string name="settings_auto_sync_window_value">%1$02d:00-%2$02d:00 (helyi idő)</string>
     <string name="settings_auto_sync_m3u_hint">Az élő és a filmek egy playlist-letöltést osztanak meg. Csak a kiválasztott szakaszok kerülnek alkalmazásra.</string>
     <string name="settings_auto_sync_hide_history">Frissítési előzmények elrejtése</string>

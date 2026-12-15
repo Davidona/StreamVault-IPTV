@@ -790,6 +790,10 @@
     <string name="settings_theme_light">Φωτεινό</string>
     <string name="settings_live_clock">Εμφάνιση ρολογιού Live TV</string>
     <string name="settings_live_clock_subtitle">Διατηρήστε την τρέχουσα ώρα ορατή πάνω από τη ζωντανή τηλεόραση. Το ρολόι ακολουθεί τη ρύθμιση Μορφή ώρας.</string>
+    <string name="settings_movie_clock">Εμφάνιση ρολογιού στις ταινίες</string>
+    <string name="settings_movie_clock_subtitle">Η τρέχουσα ώρα παραμένει ορατή όσο βλέπετε ταινίες.</string>
+    <string name="settings_series_clock">Εμφάνιση ρολογιού στις σειρές</string>
+    <string name="settings_series_clock_subtitle">Η τρέχουσα ώρα παραμένει ορατή όσο βλέπετε επεισόδια σειρών.</string>
     <string name="settings_live_clock_position">Θέση ρολογιού</string>
     <string name="settings_live_clock_size">Μέγεθος ρολογιού</string>
     <string name="settings_live_clock_font">Γραμματοσειρά ρολογιού</string>

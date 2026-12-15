@@ -35,7 +35,7 @@
     <string name="settings_database_activity_rows">Các chương trình %1$s, EPG bên ngoài %2$s, lịch sử %3$s, %4$s yêu thích</string>
     <string name="settings_search_requires_av_sync">Trước tiên hãy bật đồng bộ hóa âm thanh/video</string>
     <string name="settings_search_requires_translation">Trước tiên hãy bật dịch phụ đề trực tiếp</string>
-    <string name="settings_search_requires_live_clock">Trước tiên hãy bật đồng hồ trực tiếp</string>
+    <string name="settings_search_requires_live_clock">Trước tiên hãy bật đồng hồ cho TV trực tiếp, phim hoặc phim bộ</string>
     <string name="settings_search_requires_grouping">Chọn các kênh được nhóm trước</string>
     <string name="settings_search_requires_duplicate_grouping">Trước tiên hãy chọn chế độ trùng lặp được nhóm</string>
     <string name="settings_search_requires_update_checks">Trước tiên hãy bật kiểm tra cập nhật tự động</string>
