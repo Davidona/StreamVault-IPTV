@@ -271,6 +271,16 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    /** Replaces both exclusion sets at once; used by backup restore. Empty sets clear the setting. */
+    suspend fun replaceSportsExclusions(sports: Set<String>, leagues: Set<String>) {
+        preferencesDataStore.edit { values ->
+            val sportsKey = stringSetPreferencesKey("sports_excluded_sports")
+            val leaguesKey = stringSetPreferencesKey("sports_excluded_leagues")
+            if (sports.isEmpty()) values.remove(sportsKey) else values[sportsKey] = sports
+            if (leagues.isEmpty()) values.remove(leaguesKey) else values[leaguesKey] = leagues
+        }
+    }
+
     suspend fun resetSportsInclusions() {
         preferencesDataStore.edit { values ->
             values.remove(stringSetPreferencesKey("sports_excluded_sports"))

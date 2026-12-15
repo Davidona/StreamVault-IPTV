@@ -18,6 +18,7 @@ internal object PreferenceBackupRegistry {
         "sports_score_source_mode", "sports_score_source_instance_id",
         "sports_standings_source_mode", "sports_standings_source_instance_id",
         "sports_metadata_source_mode", "sports_metadata_source_instance_id",
+        "sports_excluded_sports", "sports_excluded_leagues",
         "app_text_size", "app_home_dashboard_shelves", "app_time_format", "app_theme", "live_tv_channel_mode", "live_tv_auto_hide_categories",
         "show_live_source_switcher", "show_favorites_category", "show_all_channels_category",
         "show_recent_channels_category", "live_tv_category_filters", "live_tv_quick_filter_visibility",
@@ -119,6 +120,7 @@ internal object PreferenceBackupRegistry {
         "sportsScoreSourceMode", "sportsScoreSourceInstanceId",
         "sportsStandingsSourceMode", "sportsStandingsSourceInstanceId",
         "sportsMetadataSourceMode", "sportsMetadataSourceInstanceId",
+        "sportsExcludedSports", "sportsExcludedLeagues", "appTextSize",
         "remoteShortcutPreferences", "liveTvCategoryFilters", "liveTvQuickFilterVisibility", "liveTvChannelMode",
         "liveTvAutoHideCategories",
         "showLiveSourceSwitcher", "showFavoritesCategory", "showAllChannelsCategory", "showRecentChannelsCategory",
@@ -154,7 +156,10 @@ internal object PreferenceBackupRegistry {
         "phoneRotateOnPlaybackStart", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
         "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
-        "guideScheduledOnly", "guideAnchorTime"
+        "guideScheduledOnly", "guideAnchorTime",
+        // Secure DNS lives in its own DataStore (UniversalPrivateDnsResolver) but travels in the
+        // preferences map, so the restore rollback snapshot must classify these keys.
+        "privateDnsMode", "privateDnsHostname", "privateDnsDohUrl", "privateDnsStrictFailClosed"
     )
 
     fun classification(key: String): PreferenceBackupClassification? = when {

@@ -293,6 +293,7 @@ class BackupManagerImpl @Inject constructor(
             put("appLanguage", preferencesRepository.appLanguage.first())
             put("appTimeFormat", preferencesRepository.appTimeFormat.first().storageValue)
             put("appTheme", preferencesRepository.appTheme.first().storageValue)
+            put("appTextSize", preferencesRepository.appTextSize.first().toStorage())
             put("defaultViewMode", preferencesRepository.defaultViewMode.first().orEmpty())
             put("appLandingDestination", preferencesRepository.appLandingDestination.first().storageValue)
             put("dontAskProviderSetupAgain", preferencesRepository.dontAskProviderSetupAgain.first().toString())
@@ -3262,7 +3263,7 @@ class BackupManagerImpl @Inject constructor(
         runCatching { File(java.net.URI(this)) }.getOrNull()
             ?: Uri.parse(this).path?.let(::File)
 
-    private suspend fun buildCombinedM3uProfileBackups(
+    internal suspend fun buildCombinedM3uProfileBackups(
         providers: List<Provider>
     ): List<CombinedM3uProfileBackup>? {
         val profileDao = combinedM3uProfileDao ?: return null
@@ -3291,7 +3292,7 @@ class BackupManagerImpl @Inject constructor(
         }
     }
 
-    private suspend fun buildCombinedLiveChannelOrderBackups(
+    internal suspend fun buildCombinedLiveChannelOrderBackups(
         providers: List<Provider>,
         referencesById: Map<Long, BackupProviderReference>,
         unresolved: MutableList<String>
@@ -3314,7 +3315,13 @@ class BackupManagerImpl @Inject constructor(
                         ?: categoryRepository.getCategories(member.providerId).first()
                             .filter { it.type == ContentType.LIVE && !it.isVirtual }
                             .map { it.name }
-                    names.forEach { name ->
+                    val memberProviderName = providers.firstOrNull { it.id == member.providerId }?.name.orEmpty()
+                    names.forEach { rawName ->
+                        val name = CombinedCategoryIdentity.effectiveName(
+                            mergeLiveCategories = profileEntity.mergeLiveCategories,
+                            providerName = memberProviderName,
+                            categoryName = rawName
+                        )
                         val key = CombinedCategoryIdentity.keyForName(name)
                         if (key.isNotBlank()) categoryNames.putIfAbsent(key, name)
                     }
@@ -3354,7 +3361,7 @@ class BackupManagerImpl @Inject constructor(
         }
     }
 
-    private suspend fun buildCombinedCategoryOrderBackups(
+    internal suspend fun buildCombinedCategoryOrderBackups(
         providers: List<Provider>,
         unresolved: MutableList<String>
     ): List<PortableCombinedCategoryOrderBackup>? {
@@ -3375,7 +3382,16 @@ class BackupManagerImpl @Inject constructor(
                     ?: categoryRepository.getCategories(provider.id).first()
                         .filter { it.type == ContentType.LIVE && !it.isVirtual }
                         .map { it.name }
-                names += categories.map(CombinedCategoryIdentity::keyForName).filter(String::isNotBlank)
+                names += categories
+                    .map { rawName ->
+                        CombinedCategoryIdentity.effectiveName(
+                            mergeLiveCategories = profile.mergeLiveCategories,
+                            providerName = provider.name,
+                            categoryName = rawName
+                        )
+                    }
+                    .map(CombinedCategoryIdentity::keyForName)
+                    .filter(String::isNotBlank)
             }
             val distinctNames = names.distinct()
             val idToKey = distinctNames.groupBy(CombinedCategoryIdentity::idForKey)
@@ -3827,7 +3843,8 @@ class BackupManagerImpl @Inject constructor(
 
     private suspend fun findCombinedGuideDefaultCategoryName(
         categoryId: Long,
-        categoriesByProvider: Map<Long, List<com.streamvault.domain.model.Category>>
+        categoriesByProvider: Map<Long, List<com.streamvault.domain.model.Category>>,
+        providers: List<Provider>
     ): String? {
         val source = (preferencesRepository.activeLiveSource ?: flowOf(null)).first()
         val combinedSource = source as? ActiveLiveSource.CombinedM3uSource ?: return null
@@ -3835,6 +3852,9 @@ class BackupManagerImpl @Inject constructor(
             ?.getForProfileSync(combinedSource.profileId)
             ?.filter { it.enabled }
             .orEmpty()
+        // Mirrors Combined M3U category generation: split profiles name categories "<provider> > <category>".
+        val mergeLiveCategories = combinedM3uProfileDao?.getById(combinedSource.profileId)?.mergeLiveCategories ?: true
+        val providerNamesById = providers.associate { it.id to it.name }
         val candidates = members.flatMap { member ->
             categoriesByProvider[member.providerId].orEmpty()
                 .asSequence()
@@ -3843,7 +3863,14 @@ class BackupManagerImpl @Inject constructor(
                         !category.isVirtual &&
                         category.id != com.streamvault.domain.repository.ChannelRepository.ALL_CHANNELS_ID
                 }
-                .map { category -> CombinedCategoryIdentity.keyForName(category.name) to category.name }
+                .map { category ->
+                    val name = CombinedCategoryIdentity.effectiveName(
+                        mergeLiveCategories = mergeLiveCategories,
+                        providerName = providerNamesById[member.providerId].orEmpty(),
+                        categoryName = category.name
+                    )
+                    CombinedCategoryIdentity.keyForName(name) to name
+                }
                 .toList()
         }.filter { (key, _) -> CombinedCategoryIdentity.idForKey(key) == categoryId }
         val matchingKeys = candidates.map { it.first }.distinct()
@@ -3938,7 +3965,7 @@ class BackupManagerImpl @Inject constructor(
             ?.takeIf {
                 it != 0L && it !in PORTABLE_VIRTUAL_CATEGORY_IDS && guideDefaultVirtualGroup == null
             }
-            ?.let { categoryId -> findCombinedGuideDefaultCategoryName(categoryId, categoriesByProvider) }
+            ?.let { categoryId -> findCombinedGuideDefaultCategoryName(categoryId, categoriesByProvider, providers) }
         val guideDefaultCategory = guideId
             ?.takeIf {
                 it > 0L && guideDefaultVirtualCategoryId == null &&
@@ -4396,6 +4423,7 @@ class BackupManagerImpl @Inject constructor(
             put("appLanguage", preferencesRepository.appLanguage.first())
             put("appTimeFormat", preferencesRepository.appTimeFormat.first().storageValue)
             put("appTheme", preferencesRepository.appTheme.first().storageValue)
+            put("appTextSize", preferencesRepository.appTextSize.first().toStorage())
             put("defaultViewMode", preferencesRepository.defaultViewMode.first().orEmpty())
             put("appLandingDestination", preferencesRepository.appLandingDestination.first().storageValue)
             put("dontAskProviderSetupAgain", preferencesRepository.dontAskProviderSetupAgain.first().toString())
@@ -4591,7 +4619,9 @@ class BackupManagerImpl @Inject constructor(
             "sportsStandingsSourceMode" to standings.mode.name,
             "sportsStandingsSourceInstanceId" to standings.providerInstanceId.orEmpty(),
             "sportsMetadataSourceMode" to metadata.mode.name,
-            "sportsMetadataSourceInstanceId" to metadata.providerInstanceId.orEmpty()
+            "sportsMetadataSourceInstanceId" to metadata.providerInstanceId.orEmpty(),
+            "sportsExcludedSports" to gson.toJson(preferencesRepository.getExcludedSports().first().sorted()),
+            "sportsExcludedLeagues" to gson.toJson(preferencesRepository.getExcludedSportsLeagues().first().sorted())
         )
     }
 
@@ -4815,13 +4845,28 @@ class BackupManagerImpl @Inject constructor(
                             val provider = storedProvidersById[member.providerId]
                             if (provider == null) emptyList() else categoryRepository.getCategories(provider.id).first()
                                 .filter { it.type == ContentType.LIVE && !it.isVirtual }
-                                .map { it.name }
+                                .map { category ->
+                                    // Split profiles key categories by "<provider> > <category>"; merged by raw name.
+                                    CombinedCategoryIdentity.effectiveName(
+                                        mergeLiveCategories = profile.mergeLiveCategories,
+                                        providerName = provider.name,
+                                        categoryName = category.name
+                                    )
+                                }
                         }
                         .map(CombinedCategoryIdentity::keyForName)
                         .filter(String::isNotBlank)
                         .distinct()
                     val currentCategoryIds = categoryNames.map(CombinedCategoryIdentity::idForKey)
                     val currentIdsByKey = categoryNames.associateWith(CombinedCategoryIdentity::idForKey)
+                    if (currentIdsByKey.isNotEmpty() && keys.isNotEmpty() && keys.none { it in currentIdsByKey }) {
+                        // Local categories exist but none match the saved keys: they came from the other
+                        // category-naming mode (e.g. the local profile kept its own merge setting). Keep the
+                        // profile's current order and pins. With no categories yet (fresh device before the
+                        // first sync) the sort mode is still saved, as before.
+                        unresolved += context.getString(R.string.backup_live_order_restore_issue)
+                        return@forEach
+                    }
                     val pins = saved.pinnedCategoryKeys.mapNotNull(currentIdsByKey::get).toSet()
                     val normalIds = (saved.normalCategoryKeys.mapNotNull(currentIdsByKey::get) + currentCategoryIds).distinct()
                     val pinnedIds = (saved.pinnedOrderCategoryKeys.mapNotNull(currentIdsByKey::get) + pins).distinct()
@@ -5083,7 +5128,16 @@ class BackupManagerImpl @Inject constructor(
                         memberProviders.mapValues { (_, provider) ->
                             categoryRepository.getCategories(provider.id).first()
                                 .filter { it.type == ContentType.LIVE && !it.isVirtual }
-                                .filter { CombinedCategoryIdentity.keyForName(it.name) == saved.categoryKey.removePrefix("live:category:") }
+                                .filter {
+                                    // Split profiles scope orders by "<provider> > <category>", so only the owning provider binds.
+                                    CombinedCategoryIdentity.keyForName(
+                                        CombinedCategoryIdentity.effectiveName(
+                                            mergeLiveCategories = profile.mergeLiveCategories,
+                                            providerName = provider.name,
+                                            categoryName = it.name
+                                        )
+                                    ) == saved.categoryKey.removePrefix("live:category:")
+                                }
                                 .map { it.id }
                                 .toSet()
                         }
@@ -5571,6 +5625,9 @@ class BackupManagerImpl @Inject constructor(
                 com.streamvault.domain.model.AppTheme.fromStorage(savedTheme)
             )
         }
+        prefs["appTextSize"]?.takeIf { it.isNotBlank() }?.let { savedSize ->
+            preferencesRepository.setAppTextSize(com.streamvault.domain.model.AppTextSize.fromStorage(savedSize))
+        }
         prefs["defaultViewMode"]?.takeIf { it.isNotBlank() }
             ?.let { preferencesRepository.setDefaultViewMode(it) }
         prefs["appLandingDestination"]?.takeIf { it.isNotBlank() }?.let { savedDestination ->
@@ -5589,6 +5646,22 @@ class BackupManagerImpl @Inject constructor(
             }
         }
         if (!skipSportsProviderReferences) restoreSportsSourcePreferences(prefs)
+        if (prefs.containsKey("sportsExcludedSports") || prefs.containsKey("sportsExcludedLeagues")) {
+            fun parseNames(key: String): Set<String>? = prefs[key]?.let { raw ->
+                runCatching { gson.fromJson(raw, Array<String>::class.java) }.getOrNull()
+                    ?.asSequence()?.filterNotNull()?.map(String::trim)?.filter(String::isNotEmpty)
+                    ?.take(MAX_SPORTS_EXCLUSIONS)?.toSet()
+            }
+            val sports = parseNames("sportsExcludedSports")
+            val leagues = parseNames("sportsExcludedLeagues")
+            // A malformed value leaves that set untouched rather than clearing the user's filters.
+            if (sports != null || leagues != null) {
+                preferencesRepository.replaceSportsExclusions(
+                    sports ?: preferencesRepository.getExcludedSports().first(),
+                    leagues ?: preferencesRepository.getExcludedSportsLeagues().first()
+                )
+            }
+        }
         if (prefs.containsKey("appHomeDashboardShelves")) {
             val shelves = prefs["appHomeDashboardShelves"]
                 .orEmpty()
@@ -6601,7 +6674,7 @@ class BackupManagerImpl @Inject constructor(
         return unresolved
     }
 
-    private suspend fun restoreCombinedM3uProfiles(
+    internal suspend fun restoreCombinedM3uProfiles(
         profiles: List<CombinedM3uProfileBackup>,
         activeLiveSource: ActiveLiveSourceBackup?,
         storedProviders: List<Provider>,
@@ -7428,6 +7501,7 @@ internal fun countScheduledRecordingConflicts(
         const val MAX_BACKUP_BYTES = 16L * 1024 * 1024
         const val MAX_JSON_DEPTH = 64
         const val MAX_PREFERENCES = 5_000
+        const val MAX_SPORTS_EXCLUSIONS = 5_000
         const val MAX_PROVIDERS = 1_000
         const val MAX_EPG_SOURCES = 10_000
         const val MAX_SECTION_ITEMS = 100_000

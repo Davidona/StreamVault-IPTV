@@ -359,11 +359,11 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                             it.id !in hiddenCategoryIds
                                     }
                                     .map { category ->
-                                        val composedName = if (member.providerName.isBlank()) {
-                                            category.name
-                                        } else {
-                                            "${member.providerName} \u203A ${category.name}"
-                                        }
+                                        val composedName = CombinedCategoryIdentity.effectiveName(
+                                            mergeLiveCategories = false,
+                                            providerName = member.providerName,
+                                            categoryName = category.name
+                                        )
                                         val id = CombinedCategoryIdentity.idForName(composedName)
                                         CombinedCategory(
                                             category = category.copy(

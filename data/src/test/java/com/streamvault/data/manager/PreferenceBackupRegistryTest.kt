@@ -12,7 +12,7 @@ class PreferenceBackupRegistryTest {
             File("data/src/main/java/com/streamvault/data/preferences/PreferencesRepository.kt")
         ).first { it.isFile }.readText()
 
-        val literalKeys = Regex("(?:boolean|int|long|float|double|string)PreferencesKey\\(\"([^\"]+)\"\\)")
+        val literalKeys = Regex("(?:boolean|int|long|float|double|stringSet|string)PreferencesKey\\(\"([^\"]+)\"\\)")
             .findAll(source)
             .map { it.groupValues[1] }
             .toSet()
@@ -37,7 +37,7 @@ class PreferenceBackupRegistryTest {
             "pinnedCategoriesKey(providerId, type",
             "categorySortModeKey(providerId, type", "sportsEventChannelPickKeyName(eventId", "keyName"
         )
-        val unknownDynamicFactories = Regex("(?:boolean|int|long|float|double|string)PreferencesKey\\(([^)\\r\\n]+)")
+        val unknownDynamicFactories = Regex("(?:boolean|int|long|float|double|stringSet|string)PreferencesKey\\(([^)\\r\\n]+)")
             .findAll(source)
             .map { it.groupValues[1].trim() }
             .filterNot { it.startsWith("\"") }
@@ -53,6 +53,15 @@ class PreferenceBackupRegistryTest {
                 PreferenceBackupClassification.PORTABLE_PROVIDER_CONTENT
             ) && PreferenceBackupRegistry.portableCodecForStorageKey(it) == null
         }).isEmpty()
+        // Keys that other stores add to the preferences map must be classified too, otherwise the
+        // restore rollback snapshot throws and Preferences never restore (Secure DNS, 1.2.9).
+        assertThat(
+            com.streamvault.data.network.dns.UniversalPrivateDnsResolver.BACKUP_KEYS
+                .filter { PreferenceBackupRegistry.classification(it) == null }
+        ).isEmpty()
+        PreferenceBackupRegistry.requirePortableCodecs(
+            com.streamvault.data.network.dns.UniversalPrivateDnsResolver.BACKUP_KEYS.toSet()
+        )
         assertThat(PreferenceBackupRegistry.classification("hideStremioAddons"))
             .isEqualTo(PreferenceBackupClassification.PORTABLE_GLOBAL)
         assertThat(PreferenceBackupRegistry.classification("dontAskProviderSetupAgain"))
