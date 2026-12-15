@@ -125,8 +125,7 @@ class AutomaticSyncRegressionTest {
             id = 7L, name = "Playlist", type = ProviderType.M3U,
             serverUrl = "https://example.test/list.m3u",
             epgUrl = "https://example.test/provider-guide.xml",
-            epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
-            guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY
+            epgSyncMode = ProviderEpgSyncMode.SKIP
         )
 
         val result = executor.syncM3uProviderEpg(provider, SyncMetadata(7L), 1000L, true, null)

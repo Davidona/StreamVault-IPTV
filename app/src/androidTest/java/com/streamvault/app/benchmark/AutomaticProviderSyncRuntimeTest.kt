@@ -70,7 +70,7 @@ class AutomaticProviderSyncRuntimeTest {
         try {
             graph.preferences().setAutomaticSyncSettings(null, original.defaults.copy(enabled = true))
             val added = graph.providers().addProvider(LegacyProvider(name = "Automatic sync fixture", type = ProviderType.M3U,
-                serverUrl = "$base/playlist.m3u", m3uUrl = "$base/playlist.m3u", isActive = false, epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY,
+                serverUrl = "$base/playlist.m3u", m3uUrl = "$base/playlist.m3u", isActive = false, epgSyncMode = ProviderEpgSyncMode.SKIP,
                 m3uVodClassificationEnabled = true))
             check(added is Result.Success)
             val id = added.data

@@ -3055,65 +3055,6 @@ class StreamVaultDatabaseMigrationTest {
         migrated.close()
     }
 
-    @Test
-    fun migrate103To104_retiresEpgSkipAndKeepsEveryOtherConfigurationUntouched() {
-        val name = "streamvault-103-104-retire-epg-skip"
-        fun xtream(mode: String, policy: String) =
-            "{\"serverUrl\":\"http://x.test\",\"username\":\"u\",\"password\":\"enc\",\"epgSyncMode\":\"$mode\"," +
-                "\"guideSourcePolicy\":\"$policy\",\"schemaVersion\":1,\"type\":\"XTREAM_CODES\"}"
-        val configs = listOf(
-            Triple(1, xtream("SKIP", "AUTO"), "AUTO"),
-            Triple(2, xtream("SKIP", "PROVIDER_ONLY"), "PROVIDER_ONLY"),
-            Triple(3, xtream("SKIP", "EXTERNAL_ONLY"), "EXTERNAL_ONLY"),
-            Triple(4, xtream("SKIP", "DISABLED"), "DISABLED"),
-            Triple(5, xtream("UPFRONT", "PROVIDER_ONLY"), "PROVIDER_ONLY"),
-            Triple(6, "{\"serverUrl\":\"http://x.test\",\"username\":\"u\",\"password\":\"enc\",\"epgSyncMode\":\"SKIP\",\"schemaVersion\":1}", "AUTO")
-        )
-        migrationTestHelper.createDatabase(name, 103).apply {
-            configs.forEach { (id, json, policy) ->
-                execSQL(
-                    "INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES " +
-                        "($id, 'P$id', 'XTREAM_CODES', 1, 'ACTIVE', 100, 1)"
-                )
-                execSQL(
-                    "INSERT INTO provider_configs (provider_id, type, schema_version, configuration_generation, identity_key, " +
-                        "encrypted_config_json, guide_source_policy, channel_logo_source_policy, updated_at) VALUES " +
-                        "($id, 'XTREAM_CODES', 1, 7, 'key-$id', ?, '$policy', 'SUPPLIER_PREFERRED', 1234)",
-                    arrayOf<Any?>(json)
-                )
-            }
-            close()
-        }
-
-        val migrated = migrationTestHelper.runMigrationsAndValidate(
-            name,
-            104,
-            true,
-            *StreamVaultDatabaseMigrationRegistry.all.toTypedArray()
-        )
-
-        fun policy(id: Int) = migrated.query("SELECT guide_source_policy FROM provider_configs WHERE provider_id = $id").use {
-            it.moveToFirst(); it.getString(0)
-        }
-        fun json(id: Int) = migrated.query("SELECT encrypted_config_json FROM provider_configs WHERE provider_id = $id").use {
-            it.moveToFirst(); it.getString(0)
-        }
-        assertEquals("EXTERNAL_ONLY", policy(1))
-        assertEquals("DISABLED", policy(2))
-        assertEquals("EXTERNAL_ONLY", policy(3))
-        assertEquals("DISABLED", policy(4))
-        assertEquals("PROVIDER_ONLY", policy(5))
-        assertEquals("EXTERNAL_ONLY", policy(6))
-        listOf(1, 2, 3, 4, 6).forEach { id ->
-            assertTrue(json(id).contains("\"epgSyncMode\":\"BACKGROUND\""))
-            assertFalse(json(id).contains("SKIP"))
-        }
-        assertEquals(configs[4].second, json(5))
-        assertEquals(6, countRows(migrated, "SELECT COUNT(*) FROM provider_configs WHERE configuration_generation = 7 AND updated_at = 1234"))
-        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
-        migrated.close()
-    }
-
     private fun countRows(db: SupportSQLiteDatabase, sql: String): Int {
         val normalizedSql = sql.trim().replace(Regex("\\s+"), " ")
         tableValuedPragmaQuery(normalizedSql, "table_info")?.let { (table, whereClause) ->

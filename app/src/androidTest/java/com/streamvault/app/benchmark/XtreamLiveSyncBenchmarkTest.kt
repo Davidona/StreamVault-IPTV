@@ -210,7 +210,7 @@ class XtreamLiveSyncBenchmarkTest {
                             graph.setup().loginXtream(
                                 XtreamProviderSetupCommand(
                                     serverUrl = endpoint, username = run, password = "synthetic",
-                                    name = name, epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY,
+                                    name = name, epgSyncMode = ProviderEpgSyncMode.SKIP,
                                     xtreamLiveSyncMode = mode
                                 ),
                                 onProgress = { label ->

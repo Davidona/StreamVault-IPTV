@@ -1,6 +1,8 @@
 package com.streamvault.domain.sync
 
+import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderContentPolicy
+import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.SyncMetadata
 
 /** Persisted policy with independent section selection. Times are local preferred windows. */
@@ -57,9 +59,16 @@ data class ProviderRefreshPlan(val sections: List<RefreshSection>, val nextDueAt
 object ProviderRefreshPlanner {
     /**
      * Whether a guide pass has work to do: the provider's content settings must allow the guide
-     * ([ProviderContentPolicy.guideEnabled]; Live on and the guide not disabled).
+     * ([ProviderContentPolicy.guideEnabled]; Live on and the guide not disabled). SKIP stops only
+     * the provider's own guide: external XMLTV sources (policy AUTO or EXTERNAL_ONLY) keep
+     * refreshing and mappings are re-resolved.
      */
-    fun guideWorkAvailable(contentPolicy: ProviderContentPolicy): Boolean = contentPolicy.guideEnabled
+    fun guideWorkAvailable(epgSyncMode: ProviderEpgSyncMode, contentPolicy: ProviderContentPolicy): Boolean =
+        contentPolicy.guideEnabled && (
+            epgSyncMode != ProviderEpgSyncMode.SKIP ||
+                contentPolicy.guideSourcePolicy == GuideSourcePolicy.AUTO ||
+                contentPolicy.guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY
+            )
 
     /**
      * The sections due for refresh: the per-type rules, intersected with the provider's content
@@ -70,11 +79,12 @@ object ProviderRefreshPlanner {
         metadata: SyncMetadata?,
         settings: AutomaticSyncSettings,
         now: Long,
-        force: Boolean = false
+        force: Boolean = false,
+        epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND
     ): ProviderRefreshPlan {
         if (!force && !settings.enabled) return ProviderRefreshPlan(emptyList(), null)
         val policy = settings.normalized()
-        val guideAvailable = guideWorkAvailable(contentPolicy)
+        val guideAvailable = guideWorkAvailable(epgSyncMode, contentPolicy)
         val candidates = buildList {
             if (policy.live && contentPolicy.allows(RefreshSection.LIVE)) add(RefreshSection.LIVE to (metadata?.lastLiveSuccess ?: 0L))
             if (policy.movies && contentPolicy.allows(RefreshSection.MOVIES)) add(RefreshSection.MOVIES to (metadata?.lastMovieSuccess ?: 0L))

@@ -19,10 +19,7 @@ fun ProviderConfiguration.logoPolicy(): ChannelLogoSourcePolicy = when (this) {
     is JellyfinConfig -> ChannelLogoSourcePolicy.SUPPLIER_PREFERRED
 }
 
-/**
- * Temporary compatibility mapper used while schema-72 rows and backup v0-10 remain readable.
- * Every write goes through here, so the retired SKIP mode is never stored.
- */
+/** Temporary compatibility mapper used while schema-72 rows and backup v0-10 remain readable. */
 fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
     ProviderType.XTREAM_CODES -> XtreamConfig(
         serverUrl = serverUrl,
@@ -81,7 +78,7 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         credential = password,
         disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
-}.normalizeLegacyEpgSkip()
+}
 
 fun Provider.toAccountRuntime() = ProviderAccountRuntime(
     maxConnections = maxConnections,

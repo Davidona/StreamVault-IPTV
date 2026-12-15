@@ -183,6 +183,7 @@ internal fun AutomaticSyncSettingsCard(
                         metadata,
                         effectivePolicy,
                         System.currentTimeMillis(),
+                        epgSyncMode = provider.epgSyncMode,
                     ).nextDueAt
                     if (next != null) {
                         SettingsRow(

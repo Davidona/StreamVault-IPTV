@@ -146,8 +146,6 @@ internal fun StalkerAuthModeOptionRow(
     }
 }
 
-// The SKIP row is removed together with the setup UI rework; the entry stays only so the `when` is exhaustive.
-@Suppress("DEPRECATION")
 @Composable
 internal fun EpgSyncModeOptionRow(
     mode: ProviderEpgSyncMode,

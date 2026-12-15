@@ -587,9 +587,10 @@ internal class ProviderEpgSyncExecutor(
                 epgSourceRepository.resolveForProvider(provider.id, hiddenLiveCategoryIds)
             }
         }
-        // With no provider guide fetched (external-only policy), a clean external refresh and
-        // resolution pass is the whole guide run, so it is what the schedule tracks.
-        if (provider.guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY &&
+        // With no provider guide fetched (external-only policy or SKIP mode), a clean external
+        // refresh and resolution pass is the whole guide run, so it is what the schedule tracks.
+        if ((provider.guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY ||
+                provider.epgSyncMode == ProviderEpgSyncMode.SKIP) &&
             warnings.isEmpty() && !hasRetryableFailure
         ) {
             transactionRunner.inTransaction {
@@ -640,8 +641,9 @@ internal class ProviderEpgSyncExecutor(
         return isRetryableEpgException(failure)
     }
 
+    /** SKIP stops only the provider's own guide; external sources and resolution still run. */
     private fun fetchesProviderGuide(provider: Provider): Boolean =
-        shouldUseProviderGuide(provider.guideSourcePolicy)
+        provider.epgSyncMode != ProviderEpgSyncMode.SKIP && shouldUseProviderGuide(provider.guideSourcePolicy)
 
     private fun shouldUseProviderGuide(policy: GuideSourcePolicy): Boolean =
         policy == GuideSourcePolicy.AUTO || policy == GuideSourcePolicy.PROVIDER_ONLY

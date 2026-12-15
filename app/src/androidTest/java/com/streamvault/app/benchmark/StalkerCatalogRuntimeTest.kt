@@ -68,8 +68,7 @@ class StalkerCatalogRuntimeTest {
                     stalkerAdvancedOptionsJson = args.getString("catalogOrder")?.let {
                         JSONObject().put("catalogLoadOrder", it).toString()
                     }.orEmpty(),
-                    epgSyncMode = args.getString("epgMode")?.let(ProviderEpgSyncMode::valueOf) ?: ProviderEpgSyncMode.BACKGROUND,
-                    guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY,
+                    epgSyncMode = args.getString("epgMode")?.let(ProviderEpgSyncMode::valueOf) ?: ProviderEpgSyncMode.SKIP,
                     transportGrant = StalkerTransportGrant(StalkerTransportMode.USER_ACCEPTED_HTTP,
                         StalkerTransportOrigin(origin.scheme, origin.host, origin.port.takeIf { it > 0 } ?: 80),
                         consentedAt = System.currentTimeMillis())

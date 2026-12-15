@@ -92,7 +92,7 @@ class ProviderConfigRevisionCodec(
         val candidate = serializedProvider.copy(
             password = credentialCrypto.decryptIfNeeded(serializedProvider.password),
             allowedOutputFormats = allowedFormats
-        ).normalizeLegacyEpgSkip()
+        )
         val secure = candidate.toEntity()
         return DecodedProviderConfigRevision(
             candidate = candidate,

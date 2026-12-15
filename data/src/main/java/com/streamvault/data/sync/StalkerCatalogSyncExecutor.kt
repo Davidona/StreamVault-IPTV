@@ -348,8 +348,8 @@ internal class StalkerCatalogSyncExecutor(
                 reason = "full live catalog and VOD category shells are committed; fetch every VOD category head"
             )
         } else if (policy.guideEnabled) {
-            // The background pass refreshes the guide sources and re-resolves mappings for the
-            // updated channel list.
+            // SKIP only stops the provider's own guide; the background pass still refreshes
+            // assigned external sources and re-resolves mappings for the updated channel list.
             continuationWork += SyncContinuation(
                 operation = SyncContinuationOperation.REFRESH_GUIDE,
                 reason = "guide refresh was handed off to background work",

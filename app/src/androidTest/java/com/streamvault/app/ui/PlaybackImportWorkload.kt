@@ -35,7 +35,7 @@ internal class PlaybackImportWorkload private constructor(
         val result = graph.providers().addProvider(LegacyProvider(
             name = "Playback import fixture $run $kind", type = ProviderType.M3U,
             serverUrl = url, m3uUrl = url, isActive = false,
-            epgSyncMode = ProviderEpgSyncMode.BACKGROUND, guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.EXTERNAL_ONLY, m3uVodClassificationEnabled = true))
+            epgSyncMode = ProviderEpgSyncMode.SKIP, m3uVodClassificationEnabled = true))
         check(result is Result.Success) { "Could not add disposable import provider $kind: $result" }
         ids.add(result.data)
         app.filesDir.resolve("playback-import-$run.json").writeText(

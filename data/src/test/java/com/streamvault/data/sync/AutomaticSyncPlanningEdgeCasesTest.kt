@@ -60,22 +60,36 @@ class AutomaticSyncPlanningEdgeCasesTest {
     // ── guide availability ─────────────────────────────────────────
 
     @Test
-    fun `guide work is available for every policy except DISABLED`() {
-        GuideSourcePolicy.values().forEach { policy ->
-            assertThat(ProviderRefreshPlanner.guideWorkAvailable(contentPolicy(guide = policy)))
-                .isEqualTo(policy != GuideSourcePolicy.DISABLED)
+    fun `guide work is available for every policy except DISABLED unless the provider guide is skipped`() {
+        listOf(ProviderEpgSyncMode.UPFRONT, ProviderEpgSyncMode.BACKGROUND).forEach { mode ->
+            GuideSourcePolicy.values().forEach { policy ->
+                assertThat(ProviderRefreshPlanner.guideWorkAvailable(mode, contentPolicy(guide = policy)))
+                    .isEqualTo(policy != GuideSourcePolicy.DISABLED)
+            }
         }
     }
 
     @Test
-    fun `a disabled guide has no guide work`() {
-        assertThat(ProviderRefreshPlanner.guideWorkAvailable(contentPolicy(guide = GuideSourcePolicy.DISABLED))).isFalse()
+    fun `skipping the provider guide keeps guide work only for policies that use external sources`() {
+        fun skipWork(policy: GuideSourcePolicy) =
+            ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.SKIP, contentPolicy(guide = policy))
+        assertThat(skipWork(GuideSourcePolicy.AUTO)).isTrue()
+        assertThat(skipWork(GuideSourcePolicy.EXTERNAL_ONLY)).isTrue()
+        assertThat(skipWork(GuideSourcePolicy.PROVIDER_ONLY)).isFalse()
+        assertThat(skipWork(GuideSourcePolicy.DISABLED)).isFalse()
+    }
+
+    @Test
+    fun `a disabled guide has no guide work in any mode, including background`() {
+        ProviderEpgSyncMode.values().forEach { mode ->
+            assertThat(ProviderRefreshPlanner.guideWorkAvailable(mode, contentPolicy(guide = GuideSourcePolicy.DISABLED))).isFalse()
+        }
     }
 
     @Test
     fun `guide work needs Live on`() {
         val liveOff = contentPolicy(disabled = setOf(ProviderContentSection.LIVE))
-        assertThat(ProviderRefreshPlanner.guideWorkAvailable(liveOff)).isFalse()
+        assertThat(ProviderRefreshPlanner.guideWorkAvailable(ProviderEpgSyncMode.BACKGROUND, liveOff)).isFalse()
         assertThat(ProviderRefreshPlanner.plan(liveOff, null, AutomaticSyncSettings(), now).sections)
             .containsExactly(RefreshSection.MOVIES, RefreshSection.SERIES).inOrder()
     }
@@ -97,11 +111,11 @@ class AutomaticSyncPlanningEdgeCasesTest {
             AutomaticSyncSettings(series = false)
         )
         for (type in ProviderType.values()) for (layout in listOf(CatalogLayout.SPLIT, CatalogLayout.UNIFIED_VOD)) {
-            for (guide in listOf(GuideSourcePolicy.AUTO, GuideSourcePolicy.DISABLED, GuideSourcePolicy.EXTERNAL_ONLY, GuideSourcePolicy.PROVIDER_ONLY)) {
+            for (guide in listOf(GuideSourcePolicy.AUTO, GuideSourcePolicy.DISABLED, GuideSourcePolicy.EXTERNAL_ONLY, GuideSourcePolicy.PROVIDER_ONLY)) for (mode in ProviderEpgSyncMode.values()) {
                 for (settings in settingsVariants) for (disabled in sectionSets) {
                     val content = contentPolicy(type, guide, layout, disabled)
-                    val actual = ProviderRefreshPlanner.plan(content, null, settings, now).sections
-                    val label = "$type $layout $guide $settings $disabled"
+                    val actual = ProviderRefreshPlanner.plan(content, null, settings, now, epgSyncMode = mode).sections
+                    val label = "$type $layout $guide $mode $settings $disabled"
                     actual.forEach { assertWithMessage(label).that(content.allows(it)).isTrue() }
                     if (disabled.isEmpty()) {
                         // The pre-policy rules, written out.
@@ -109,7 +123,8 @@ class AutomaticSyncPlanningEdgeCasesTest {
                             if (settings.live && type != ProviderType.JELLYFIN) add(RefreshSection.LIVE)
                             if (settings.movies) add(RefreshSection.MOVIES)
                             if (settings.series && type != ProviderType.M3U && layout != CatalogLayout.UNIFIED_VOD) add(RefreshSection.SERIES)
-                            if (settings.epg && type != ProviderType.JELLYFIN && guide != GuideSourcePolicy.DISABLED) add(RefreshSection.EPG)
+                            val guideWork = mode != ProviderEpgSyncMode.SKIP || guide == GuideSourcePolicy.AUTO || guide == GuideSourcePolicy.EXTERNAL_ONLY
+                            if (settings.epg && type != ProviderType.JELLYFIN && guide != GuideSourcePolicy.DISABLED && guideWork) add(RefreshSection.EPG)
                         }
                         assertWithMessage(label).that(actual).containsExactlyElementsIn(expected).inOrder()
                     }

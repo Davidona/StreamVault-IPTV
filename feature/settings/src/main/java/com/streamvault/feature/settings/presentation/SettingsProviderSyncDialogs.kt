@@ -29,7 +29,8 @@ import com.streamvault.domain.model.contentPolicy
 internal fun availableSyncSelections(provider: Provider): List<ProviderSyncSelection> =
     com.streamvault.domain.sync.ProviderRefreshPlanner.plan(
         contentPolicy = provider.contentPolicy(), metadata = null,
-        settings = com.streamvault.domain.sync.AutomaticSyncSettings(), now = 0L, force = true
+        settings = com.streamvault.domain.sync.AutomaticSyncSettings(), now = 0L, force = true,
+        epgSyncMode = provider.epgSyncMode
     ).sections.map {
         when (it) {
             com.streamvault.domain.sync.RefreshSection.LIVE -> ProviderSyncSelection.TV

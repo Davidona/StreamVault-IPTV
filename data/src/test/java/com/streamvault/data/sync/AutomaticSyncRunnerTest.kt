@@ -198,32 +198,33 @@ class AutomaticSyncRunnerTest {
         } finally { AutomaticSyncActivity.stopped(player) }
     }
 
-    // These four cases used to run with the retired SKIP mode; a converted SKIP provider is
-    // EXTERNAL_ONLY or DISABLED with BACKGROUND, so they now use that.
-    @Test fun `external-only guide still schedules the external guide pass when due`() = runTest {
-        snapshot(XtreamConfig("https://example.test", "user", "password", guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY))
+    @Test fun `skipped provider guide still schedules the external guide pass when due`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password", epgSyncMode = ProviderEpgSyncMode.SKIP))
         whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
         runner.check(7L)
+        // The guide pass gates the provider XMLTV on SKIP; it still refreshes external sources.
         verify(commands).refreshScheduledSection(7L, SyncRepairSection.EPG)
     }
 
-    @Test fun `disabled guide plans no guide pass`() = runTest {
-        snapshot(XtreamConfig("https://example.test", "user", "password", guideSourcePolicy = GuideSourcePolicy.DISABLED))
+    @Test fun `skipped provider guide with provider-only policy plans no guide pass`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password",
+            epgSyncMode = ProviderEpgSyncMode.SKIP, guideSourcePolicy = GuideSourcePolicy.PROVIDER_ONLY))
         whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastEpgSuccess = 0))
         runner.check(7L)
         verify(commands, never()).refreshScheduledSection(any(), any())
     }
 
-    @Test fun `external-only guide does not add a separate re-mapping pass after a live catalog change`() = runTest {
-        snapshot(M3uConfig("https://example.test/list", guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY))
+    @Test fun `skipped provider guide re-maps channels after a live catalog change`() = runTest {
+        snapshot(M3uConfig("https://example.test/list", epgSyncMode = ProviderEpgSyncMode.SKIP))
         whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastLiveSuccess = 0, lastMovieSuccess = 0))
         runner.check(7L)
         verify(commands).refreshScheduledPlaylist(7L, true, true)
-        verify(commands, never()).scheduleBackgroundEpgSync(any())
+        // The background guide pass skips the provider guide but refreshes external sources and re-resolves.
+        verify(commands).scheduleBackgroundEpgSync(7L)
     }
 
-    @Test fun `a guide pass that runs with a live refresh queues no second pass`() = runTest {
-        snapshot(XtreamConfig("https://example.test", "user", "password", guideSourcePolicy = GuideSourcePolicy.EXTERNAL_ONLY))
+    @Test fun `skipped provider guide does not queue a second pass when the guide pass already ran`() = runTest {
+        snapshot(XtreamConfig("https://example.test", "user", "password", epgSyncMode = ProviderEpgSyncMode.SKIP))
         whenever(metadata.getMetadata(7L)).thenReturn(fresh.copy(lastLiveSuccess = 0, lastEpgSuccess = 0))
         runner.check(7L)
         verify(commands).refreshScheduledSection(7L, SyncRepairSection.LIVE)
