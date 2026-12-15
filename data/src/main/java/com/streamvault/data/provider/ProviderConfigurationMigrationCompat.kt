@@ -1,6 +1,7 @@
 package com.streamvault.data.provider
 
 import com.google.gson.Gson
+import com.google.gson.JsonObject
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.domain.model.JellyfinConfig
 import com.streamvault.domain.model.M3uConfig
@@ -8,6 +9,7 @@ import com.streamvault.domain.model.ProviderConfiguration
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.XtreamConfig
+import com.streamvault.domain.model.normalizeLegacyEpgSkip
 
 internal fun encodeProviderConfiguration(
     gson: Gson,
@@ -32,11 +34,18 @@ internal fun decodeProviderConfigurationCompat(
     onCredentialReencrypted: (() -> Unit)? = null
 ): ProviderConfiguration {
     val payloadHasType = gson.fromJson(payload, Map::class.java)?.containsKey("type") == true
+    // Convert the retired SKIP mode (Xtream and Stalker only; M3U keeps it) in the JSON itself: a
+    // partial payload leaves Gson-created objects with null fields, which a data class copy() would reject.
+    val json = if (type == ProviderType.XTREAM_CODES || type == ProviderType.STALKER_PORTAL) {
+        convertLegacyEpgSkipJson(gson, payload)
+    } else {
+        payload
+    }
     val decoded = when (type) {
-        ProviderType.XTREAM_CODES -> gson.fromJson(payload, XtreamConfig::class.java)
-        ProviderType.M3U -> gson.fromJson(payload, M3uConfig::class.java)
-        ProviderType.STALKER_PORTAL -> gson.fromJson(payload, StalkerConfig::class.java)
-        ProviderType.JELLYFIN -> gson.fromJson(payload, JellyfinConfig::class.java)
+        ProviderType.XTREAM_CODES -> gson.fromJson(json, XtreamConfig::class.java)
+        ProviderType.M3U -> gson.fromJson(json, M3uConfig::class.java)
+        ProviderType.STALKER_PORTAL -> gson.fromJson(json, StalkerConfig::class.java)
+        ProviderType.JELLYFIN -> gson.fromJson(json, JellyfinConfig::class.java)
     } ?: throw IllegalArgumentException("Provider configuration payload is empty")
 
     // The 1.0.17 typed-provider backfill stored provider_configs.type separately but omitted
@@ -52,7 +61,8 @@ internal fun decodeProviderConfigurationCompat(
 
     require(normalized.type == type) { "Configuration payload does not match stored provider type" }
 
-    if (!decryptCredentials) return normalized
+    // The retired SKIP mode can still arrive for Xtream and Stalker from pending revisions, old backups and plugins.
+    if (!decryptCredentials) return normalized.normalizeLegacyEpgSkip()
 
     fun decryptCredential(encryptedValue: String): String {
         if (onCredentialReencrypted == null) {
@@ -68,5 +78,18 @@ internal fun decodeProviderConfigurationCompat(
         is M3uConfig -> normalized
         is StalkerConfig -> normalized.copy(password = decryptCredential(normalized.password))
         is JellyfinConfig -> normalized.copy(credential = decryptCredential(normalized.credential))
+    }.normalizeLegacyEpgSkip()
+}
+
+/** Same mapping as [normalizeLegacyEpgSkip], applied to a stored Xtream or Stalker JSON payload; other payloads are returned as is. */
+private fun convertLegacyEpgSkipJson(gson: Gson, payload: String): String {
+    val tree = runCatching { gson.fromJson(payload, JsonObject::class.java) }.getOrNull() ?: return payload
+    if (tree.get("epgSyncMode")?.takeIf { it.isJsonPrimitive }?.asString != "SKIP") return payload
+    val policy = when (tree.get("guideSourcePolicy")?.takeIf { it.isJsonPrimitive }?.asString) {
+        "PROVIDER_ONLY", "DISABLED" -> "DISABLED"
+        else -> "EXTERNAL_ONLY"
     }
+    tree.addProperty("epgSyncMode", "BACKGROUND")
+    tree.addProperty("guideSourcePolicy", policy)
+    return tree.toString()
 }

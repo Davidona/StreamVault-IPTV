@@ -104,6 +104,11 @@ enum class ProviderType {
 enum class ProviderEpgSyncMode {
     UPFRONT,
     BACKGROUND,
+
+    /**
+     * Only used by M3U providers. Xtream and Stalker values are converted to [BACKGROUND] together
+     * with the guide policy (see normalizeLegacyEpgSkip), because the content switches replace it there.
+     */
     SKIP
 }
 
