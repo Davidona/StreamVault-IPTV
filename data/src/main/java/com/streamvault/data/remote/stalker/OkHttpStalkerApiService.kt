@@ -3025,7 +3025,12 @@ class OkHttpStalkerApiService @Inject constructor(
             "device_id" to profile.deviceId,
             "device_id2" to profile.deviceId2,
             "signature" to profile.signature,
-            "auth_second_step" to if (profile.authMode.requiresCredentials()) "1" else "0",
+            // Portals that check the device hash skip that check on the second auth step.
+            // A MAC-derived identity cannot pass the hash check itself, so it uses step 1,
+            // as OTT Navigator does on every login.
+            "auth_second_step" to if (
+                profile.authMode.requiresCredentials() || profile.advancedOptions.macDerivedIdentity
+            ) "1" else "0",
             "hw_version" to hwVersion,
             "not_valid_token" to "0",
             "metrics" to metrics,

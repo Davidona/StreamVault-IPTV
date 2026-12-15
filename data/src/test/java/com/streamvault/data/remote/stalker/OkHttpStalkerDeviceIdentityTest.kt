@@ -29,7 +29,8 @@ class OkHttpStalkerDeviceIdentityTest {
         val deviceId2: String,
         val metrics: String,
         val stbType: String,
-        val ver: String
+        val ver: String,
+        val authSecondStep: String
     )
 
     private fun service(
@@ -50,7 +51,8 @@ class OkHttpStalkerDeviceIdentityTest {
                             deviceId2 = request.url.queryParameter("device_id2").orEmpty(),
                             metrics = request.url.queryParameter("metrics").orEmpty(),
                             stbType = request.url.queryParameter("stb_type").orEmpty(),
-                            ver = request.url.queryParameter("ver").orEmpty()
+                            ver = request.url.queryParameter("ver").orEmpty(),
+                            authSecondStep = request.url.queryParameter("auth_second_step").orEmpty()
                         )
                         profileResponse(requests.size)
                     }
@@ -103,6 +105,8 @@ class OkHttpStalkerDeviceIdentityTest {
         assertThat(derived.deviceId2).isEqualTo(vectorDeviceId2)
         assertThat(derived.metrics).contains("\"sn\":\"$vectorSn\"")
         assertThat(derived.metrics).contains("\"uid\":\"$vectorDeviceId2\"")
+        assertThat(requests[0].authSecondStep).isEqualTo("0")
+        assertThat(derived.authSecondStep).isEqualTo("1")
         val providerProfile = (result as Result.Success).data.second
         assertThat(providerProfile.macDerivedIdentity).isTrue()
     }
@@ -175,5 +179,28 @@ class OkHttpStalkerDeviceIdentityTest {
         assertThat(requests.single().hwVersion2).isEmpty()
         assertThat((result as Result.Success).data.second.macDerivedIdentity).isFalse()
         assertThat(requests.single().ver).contains("Player Engine version: 0x566")
+        assertThat(requests.single().authSecondStep).isEqualTo("0")
+    }
+
+    @Test
+    fun portal_that_checks_the_hash_only_on_the_first_auth_step_accepts_the_derived_retry() = runTest {
+        // Behaviour seen on a real Ministra 5.6.8 portal: no hash is "missing", a made-up hash
+        // is "Not valid hash" on step 0, and any non-empty hash passes on auth_second_step=1.
+        val requests = mutableListOf<ProfileRequest>()
+        val service = service(requests) {
+            val request = requests.last()
+            when {
+                request.hwVersion2.isEmpty() -> oldFirmware
+                request.authSecondStep != "1" ->
+                    """{"js":{"status":1,"msg":"Not valid hash","block_msg":"Your device is not supported."}}"""
+                else -> accepted
+            }
+        }
+
+        val result = service.authenticate(profile())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(requests).hasSize(2)
+        assertThat((result as Result.Success).data.second.macDerivedIdentity).isTrue()
     }
 }
