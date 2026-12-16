@@ -200,7 +200,7 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
                 .collect { state ->
-                    _uiState.value = state
+                    _uiState.value = state.withContentSwitches()
                 }
         }
     }

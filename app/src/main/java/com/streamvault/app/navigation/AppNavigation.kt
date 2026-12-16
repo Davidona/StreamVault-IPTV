@@ -98,7 +98,7 @@ fun AppNavigation(
     )
 
     val navigationDestinations = rememberAppDestinationItems(
-        configuredDestinations = state.topLevelDestinations,
+        configuredDestinations = state.topLevelDestinations - state.hiddenTopLevelDestinations,
         catalogLayout = state.catalogLayout ?: CatalogLayout.SPLIT
     )
 
@@ -222,6 +222,7 @@ internal fun CatalogLayoutReconciliationEffect(
         state.catalogLayout,
         state.lastSplitCatalogType,
         state.splitPreferenceReady,
+        state.hiddenTopLevelDestinations,
         currentBackStackEntry?.destination?.route
     ) {
         val layout = state.catalogLayout ?: return@LaunchedEffect
@@ -234,7 +235,10 @@ internal fun CatalogLayoutReconciliationEffect(
             lastSplitCatalogType = state.lastSplitCatalogType,
             splitPreferenceReady = state.splitPreferenceReady
         )
-        if (resolvedDestination != currentDestination) {
+        if (resolvedDestination.isHiddenBy(state.hiddenTopLevelDestinations)) {
+            // The active provider turned this section off (or a deep link or stale back stack led here).
+            onTopLevelDestinationRequested(AppDestination.Home)
+        } else if (resolvedDestination != currentDestination) {
             onTopLevelDestinationRequested(resolvedDestination)
         }
     }

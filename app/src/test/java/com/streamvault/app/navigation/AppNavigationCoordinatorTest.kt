@@ -365,6 +365,7 @@ class AppNavigationCoordinatorTest {
             startupResolver = startupResolver,
             preferencesRepository = preferencesRepository,
             providerRepository = providerRepository,
+            combinedM3uRepository = combinedM3uRepository,
             externalItemResolver = dagger.Lazy { externalItemResolver }
         )
     }

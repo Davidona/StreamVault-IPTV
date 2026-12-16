@@ -528,6 +528,24 @@ app, en plus 37 locales.
 `resolveVisibleDashboardShelves`, `planSearchSources`, and `EpgViewModelTest` for
 `GUIDE_DISABLED`.
 
+
+**As built (2026-12-16):**
+- Tabs: `hiddenTopLevelDestinations(policy, combinedLiveSource)` in `AppNavigationPolicy.kt`. Live TV
+  off hides Live TV, Sports and Guide (not while a combined M3U profile is the Live TV source);
+  guide off hides Guide; Movies and Series follow their switches, and the unified VOD tab goes only
+  when its one switch is off. The user's tab list is not changed, and hidden tabs are not landing
+  choices. The coordinator reads the Live TV source only when Live TV or the guide is off, so
+  startup never waits on that lookup (existing coordinator tests cover this).
+- Any screen of a hidden tab (deep link, remote key, stale back stack) sends the user to Home
+  (`isHiddenBy`, in `CatalogLayoutReconciliationEffect`). This replaces the per-screen empty
+  states and the Guide `GUIDE_DISABLED` state in the table above, so no new strings were needed.
+- Home: `DashboardUiState.withContentSwitches()` empties the shelves of turned-off sections,
+  including kept favorites, Trakt lists and Continue watching entries; the hero uses the same lists.
+- Search: the active provider is left out of turned-off sections, and tabs with no source left are
+  hidden; a selected tab that becomes hidden falls back to All.
+- Not done: the Top navigation dialog note on hidden tabs, and Favorites "unavailable" states
+  (the Live TV favorites screen is behind the hidden Live TV tab).
+- Tests: `ContentSwitchNavigationTest`, `DashboardContentSwitchesTest`.
 ### Phase 9: M3U and Jellyfin (dropped)
 
 **Dropped (2026-12-15).** M3U and Jellyfin get no switches and no Content block. The policy
