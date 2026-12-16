@@ -611,6 +611,21 @@ What would remain:
   feature, the EPG option merge (existing "Skip" providers keep their behaviour), and the
   removed protocol picker and fast-sync setting.
 
+
+**Status (2026-12-16):**
+- Changelog: done under 1.2.9 (feature, Skip/Disabled merge, setup cleanups). The fast-sync
+  setting had no UI, so it is not mentioned. QR pairing adds providers with every section on (Q1).
+- Screenshots: Phase 6 setup edit screen in classic_blue, light and amoled_black (rows, guide
+  blocked, last-section notice, Advanced, Save, both dialog buttons); Settings card, sync history,
+  per-provider sync options and TV Guide notice in classic_blue; tabs, Home and Search tabs with
+  Movies and guide off in classic_blue. Untested: add screen, phone layout, Stalker form, RTL,
+  Settings and navigation in light and amoled_black.
+- End-to-end: blocked. The test Xtream account answers `"auth":0`, so Save fails at login; states
+  were set in the database of a read-only emulator instead. No Stalker portal was tested. The
+  purge and the request-level logcat checks have not run on a device.
+- Rule 19 audit of the other CTAs on the setup and Settings screens: not done; only the new and
+  changed controls were checked.
+
 ## 7. Risks
 
 | Risk | Mitigation |
