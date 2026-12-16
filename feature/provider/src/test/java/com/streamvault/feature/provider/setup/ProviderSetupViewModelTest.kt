@@ -130,6 +130,64 @@ class ProviderSetupViewModelTest {
     }
 
     @Test
+    fun `content switches are sent with an Xtream login`() = runTest {
+        whenever(validateAndAddProvider.loginXtream(any(), any())).thenReturn(
+            ValidateAndAddProviderResult.ValidationError(message = "stop here")
+        )
+        val viewModel = newViewModel()
+
+        viewModel.setContentSwitch(SourceType.XTREAM, ContentSwitch.SERIES, enabled = false)
+        viewModel.setContentSwitch(SourceType.XTREAM, ContentSwitch.GUIDE, enabled = false)
+        viewModel.loginXtream("https://xtream.invalid", "alice", "secret", "Premium", "", "")
+        advanceUntilIdle()
+
+        val commands = argumentCaptor<com.streamvault.domain.usecase.XtreamProviderSetupCommand>()
+        verify(validateAndAddProvider).loginXtream(commands.capture(), any())
+        assertThat(commands.firstValue.disabledContentSections)
+            .containsExactly(com.streamvault.domain.model.ProviderContentSection.SERIES)
+        assertThat(commands.firstValue.guideSourcePolicy)
+            .isEqualTo(com.streamvault.domain.model.GuideSourcePolicy.DISABLED)
+    }
+
+    @Test
+    fun `turning off the last section is refused with a notice`() = runTest {
+        val viewModel = newViewModel()
+
+        viewModel.setContentSwitch(SourceType.STALKER, ContentSwitch.LIVE, enabled = false)
+        viewModel.setContentSwitch(SourceType.STALKER, ContentSwitch.MOVIES, enabled = false)
+        viewModel.setContentSwitch(SourceType.STALKER, ContentSwitch.SERIES, enabled = false)
+
+        val state = viewModel.uiState.value
+        assertThat(state.disabledContentSections).containsExactly(
+            com.streamvault.domain.model.ProviderContentSection.LIVE,
+            com.streamvault.domain.model.ProviderContentSection.MOVIES
+        )
+        assertThat(state.contentSwitchNotice).isEqualTo(ContentSwitchNotice.LAST_SECTION)
+
+        viewModel.setContentSwitch(SourceType.STALKER, ContentSwitch.MOVIES, enabled = true)
+        assertThat(viewModel.uiState.value.contentSwitchNotice).isNull()
+    }
+
+    @Test
+    fun `a new M3U provider sends no disabled sections even after the Xtream switches were used`() = runTest {
+        whenever(validateAndAddProvider.addM3u(any(), any())).thenReturn(
+            ValidateAndAddProviderResult.ValidationError(message = "stop here")
+        )
+        val viewModel = newViewModel()
+
+        viewModel.setContentSwitch(SourceType.XTREAM, ContentSwitch.LIVE, enabled = false)
+        viewModel.setContentSwitch(SourceType.M3U_URL, ContentSwitch.MOVIES, enabled = false)
+        assertThat(viewModel.uiState.value.disabledContentSections)
+            .containsExactly(com.streamvault.domain.model.ProviderContentSection.LIVE)
+        viewModel.addM3u("https://example.com/list.m3u", "Playlist", "", "")
+        advanceUntilIdle()
+
+        val commands = argumentCaptor<com.streamvault.domain.usecase.M3uProviderSetupCommand>()
+        verify(validateAndAddProvider).addM3u(commands.capture(), any())
+        assertThat(commands.firstValue.disabledContentSections).isNull()
+    }
+
+    @Test
     fun `adding m3u while combined source is active prepares attach prompt with names`() = runTest {
         val createdProvider = Provider(
             id = 7L,

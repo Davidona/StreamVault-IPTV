@@ -438,6 +438,30 @@ guide is off.
 - `ProviderSetupContrastTest`: new rows in all nine themes, at rest, focused, checked and
   disabled.
 
+**As built (2026-12-16):**
+- `ProviderSetupContentSections.kt` holds the rules (rows per layout, guide <-> policy, last-section
+  guard, which switches an edit turns off); `ProviderSetupContentSwitches.kt` holds the shared
+  `ProviderSwitchRow` (also used by the M3U VOD and Stalker proxy rows), the Content block and
+  the confirmation dialog. The block sits before Advanced in `XtreamProviderForm` and
+  `StalkerProviderForm`, so the phone layout gets it too.
+- State lives in the view model (`setContentSwitch`), like the other Advanced choices, so no
+  `rememberSaveable` field was needed. The unsaved-change fingerprint now includes the sections
+  and the guide policy.
+- The five save actions are defined once for all three layouts; the Xtream and Stalker ones ask
+  first when an edit turns a section off.
+- The confirmation lists the sections by name, without item counts (no plurals needed). Cancel
+  reuses "Keep editing" and takes the first focus.
+- New M3U and Jellyfin providers always send no disabled sections; an edit sends back what is
+  stored, even if the Xtream switches were used on another tab.
+- For Xtream and Stalker, Advanced hides the Disabled guide source and the Skip mode, and hides
+  both lists while the guide is off. `setup_stalker_epg_sync_mode_skip_description` is deleted;
+  `setup_guide_source_helper` and `setup_stalker_epg_sync_mode_helper` are reworded; Xtream uses
+  the new `setup_epg_sync_mode_helper_switchable` (M3U keeps the old helper that mentions Skip).
+- Strings reused: `setup_sync_section_live/movies/series`, `setup_input_no_content_section`,
+  `setup_discard_draft_cancel`. New: `setup_content_title`, `_helper`, `_vod_combined`, `_guide`,
+  `_guide_needs_live`, `_on`, `_off`, `_disable_confirm_title`, `_disable_confirm_body`,
+  `_disable_confirm_cta`, `setup_epg_sync_mode_helper_switchable` (38 folders each).
+
 ### Phase 7: Settings
 
 - `AutomaticSyncSettingsCard` (`SettingsAutomaticSync.kt:250-281`): show a section switch

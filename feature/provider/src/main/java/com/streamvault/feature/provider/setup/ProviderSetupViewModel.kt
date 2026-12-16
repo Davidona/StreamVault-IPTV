@@ -376,6 +376,13 @@ class ProviderSetupViewModel @Inject constructor(
                         hasCustomizedEpgSyncMode = true,
                         m3uVodClassificationEnabled = provider.m3uVodClassificationEnabled,
                         disabledContentSections = provider.disabledContentSections,
+                        originalDisabledContentSections = provider.disabledContentSections,
+                        originalGuideSourcePolicy = provider.guideSourcePolicy,
+                        guidePolicyWhenOn = provider.guideSourcePolicy
+                            .takeIf { policy -> policy != GuideSourcePolicy.DISABLED }
+                            ?: ProviderSetupDefaults.guideSourcePolicy,
+                        catalogLayout = provider.catalogLayout,
+                        contentSwitchNotice = null,
                         selectedTab = when (provider.type) {
                             ProviderType.XTREAM_CODES -> 0
                             ProviderType.STALKER_PORTAL -> 1
@@ -418,7 +425,30 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     fun updateGuideSourcePolicy(policy: GuideSourcePolicy) {
-        _uiState.update { it.copy(guideSourcePolicy = policy) }
+        _uiState.update {
+            it.copy(
+                guideSourcePolicy = policy,
+                guidePolicyWhenOn = if (policy == GuideSourcePolicy.DISABLED) it.guidePolicyWhenOn else policy
+            )
+        }
+    }
+
+    /** Flips one Content switch (Xtream and Stalker). A refused change leaves the state as it was and shows a notice. */
+    internal fun setContentSwitch(sourceType: SourceType, switch: ContentSwitch, enabled: Boolean) {
+        if (!sourceType.showsContentSwitches()) return
+        _uiState.update { state ->
+            when (val change = state.changeContentSwitch(sourceType.contentProviderType(), switch, enabled)) {
+                is ContentSwitchChange.Applied -> state.copy(
+                    disabledContentSections = change.disabledContentSections,
+                    guideSourcePolicy = change.guideSourcePolicy,
+                    guidePolicyWhenOn = change.guidePolicyWhenOn,
+                    contentSwitchNotice = null
+                )
+                ContentSwitchChange.LastSectionBlocked -> state.copy(contentSwitchNotice = ContentSwitchNotice.LAST_SECTION)
+                // The Guide row already says it needs Live TV.
+                ContentSwitchChange.GuideNeedsLive -> state.copy(contentSwitchNotice = null)
+            }
+        }
     }
 
     fun updateChannelLogoSourcePolicy(policy: ChannelLogoSourcePolicy) {
@@ -799,7 +829,8 @@ class ProviderSetupViewModel @Inject constructor(
                     m3uVodClassificationEnabled = _uiState.value.m3uVodClassificationEnabled,
                     guideSourcePolicy = _uiState.value.guideSourcePolicy,
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
-                    disabledContentSections = _uiState.value.disabledContentSections,
+                    // No Content switches for this type: keep what is stored (nothing for a new provider).
+                    disabledContentSections = _uiState.value.originalDisabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -925,7 +956,8 @@ class ProviderSetupViewModel @Inject constructor(
                     username = username,
                     password = password,
                     name = name,
-                    disabledContentSections = _uiState.value.disabledContentSections,
+                    // No Content switches for this type: keep what is stored (nothing for a new provider).
+                    disabledContentSections = _uiState.value.originalDisabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -1399,6 +1431,17 @@ data class ProviderSetupState(
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ProviderSetupDefaults.channelLogoSourcePolicy,
     val hasCustomizedEpgSyncMode: Boolean = false,
     val m3uVodClassificationEnabled: Boolean = ProviderSetupDefaults.m3uVodClassificationEnabled,
-    /** Loaded on edit and sent back unchanged until the Content switches exist (plan Phase 6). */
-    val disabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null
+    /** Written by the Content switches (Xtream and Stalker); loaded on edit and sent in every setup command. */
+    val disabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null,
+    /** Values when the edit started; Save asks before deleting the data of a section turned off since. */
+    val originalDisabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null,
+    val originalGuideSourcePolicy: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    /** The guide source the Guide switch restores when it is turned back on. */
+    val guidePolicyWhenOn: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    /** Unknown for a new provider; decides whether Movies and Series share one switch. */
+    val catalogLayout: com.streamvault.domain.model.CatalogLayout = com.streamvault.domain.model.CatalogLayout.UNKNOWN,
+    /** Shown under the Content switches when a change was refused. */
+    val contentSwitchNotice: ContentSwitchNotice? = null
 )
+
+enum class ContentSwitchNotice { LAST_SECTION }

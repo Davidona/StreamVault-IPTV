@@ -169,11 +169,8 @@ internal fun EpgSyncModeOptionRow(
         } else {
             R.string.setup_epg_sync_mode_background_description
         }
-        ProviderEpgSyncMode.SKIP -> if (sourceType == SourceType.STALKER) {
-            R.string.setup_stalker_epg_sync_mode_skip_description
-        } else {
-            R.string.setup_epg_sync_mode_skip_description
-        }
+        // Only M3U still offers Skip; Xtream and Stalker values were converted (plan D3/D4).
+        ProviderEpgSyncMode.SKIP -> R.string.setup_epg_sync_mode_skip_description
     }
     TvSurface(
         onClick = onSelect,

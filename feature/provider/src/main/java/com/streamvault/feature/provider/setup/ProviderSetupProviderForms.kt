@@ -110,6 +110,7 @@ internal fun ProviderFormContent(
     onSelectXtreamLiveSyncMode: (ProviderXtreamLiveSyncMode) -> Unit,
     onSelectGuideSourcePolicy: (GuideSourcePolicy) -> Unit,
     onSelectChannelLogoSourcePolicy: (ChannelLogoSourcePolicy) -> Unit,
+    onSetContentSwitch: (ContentSwitch, Boolean) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     // True only from the phone layout: renders the unframed phone body (no phone-pairing card, no inline primary
     // button, the keyboard inset handled by the screen) instead of the panel below. Never true on TV or wide windows.
@@ -171,7 +172,8 @@ internal fun ProviderFormContent(
         stalkerRequestRules = stalkerRequestRules,
         onAddStalkerRequestRule = onAddStalkerRequestRule,
         onUpdateStalkerRequestRule = onUpdateStalkerRequestRule,
-        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule
+        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule,
+        onSetContentSwitch = onSetContentSwitch
     )
 
     if (phoneLayout) {

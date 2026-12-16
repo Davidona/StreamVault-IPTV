@@ -65,6 +65,7 @@ internal fun XtreamProviderForm(
         ),
         autofill = ProviderFieldAutofill.Password
     )
+    ProviderContentSwitchesSection(options)
     AdvancedProviderOptionsSection(options)
     FormErrors(uiState.validationError, uiState.error)
     if (showPrimaryAction) {
@@ -129,6 +130,7 @@ internal fun StalkerProviderForm(
         profileId = uiState.stalkerRequestedProfileId,
         onProfileSelected = onSelectProfile
     )
+    ProviderContentSwitchesSection(options)
     AdvancedProviderOptionsSection(options)
     FormErrors(
         validationError = uiState.validationError,

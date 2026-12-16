@@ -6,15 +6,12 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -26,7 +23,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
-import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -218,45 +214,12 @@ internal fun AdvancedProviderOptionsSection(
         AnimatedVisibility(visible = showAdvancedOptions) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (sourceType == SourceType.M3U_URL || sourceType == SourceType.M3U_FILE) {
-                    TvSurface(
-                        onClick = onToggleM3uVodClassification,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .mouseClickable(onClick = onToggleM3uVodClassification),
-                        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = if (uiState.m3uVodClassificationEnabled) Primary.copy(alpha = 0.1f) else Surface,
-                            focusedContainerColor = Primary.copy(alpha = 0.22f)
-                        ),
-                        border = ClickableSurfaceDefaults.border(
-                            border = Border.None,
-                            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
-                        ),
-                        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    text = stringResource(R.string.setup_m3u_vod_classification_label),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = BrowseColors.TextPrimary
-                                )
-                                Text(
-                                    text = stringResource(R.string.setup_m3u_vod_classification_helper),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
-                                )
-                            }
-                            Switch(
-                                checked = uiState.m3uVodClassificationEnabled,
-                                onCheckedChange = { onToggleM3uVodClassification() }
-                            )
-                        }
-                    }
+                    ProviderSwitchRow(
+                        title = stringResource(R.string.setup_m3u_vod_classification_label),
+                        description = stringResource(R.string.setup_m3u_vod_classification_helper),
+                        checked = uiState.m3uVodClassificationEnabled,
+                        onToggle = onToggleM3uVodClassification
+                    )
                 }
 
                 if (sourceType == SourceType.XTREAM || sourceType == SourceType.M3U_URL || sourceType == SourceType.M3U_FILE) {
@@ -292,6 +255,11 @@ internal fun AdvancedProviderOptionsSection(
                 }
 
                 if (supportsGuideAndLogoPolicy(sourceType)) {
+                    // Xtream and Stalker turn the guide off with the Content switch, so they offer no
+                    // Disabled source and no Skip mode, and hide both lists while the guide is off.
+                    val contentSwitchable = sourceType.showsContentSwitches()
+                    val guideOn = !contentSwitchable ||
+                        uiState.contentPolicy(sourceType.contentProviderType()).guideEnabled
                     if (sourceType == SourceType.XTREAM) {
                         Column(
                             modifier = Modifier
@@ -319,7 +287,7 @@ internal fun AdvancedProviderOptionsSection(
                         }
                     }
 
-                    Column(
+                    if (guideOn) Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -335,7 +303,7 @@ internal fun AdvancedProviderOptionsSection(
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
-                        GuideSourcePolicy.entries.forEach { policy ->
+                        GuideSourcePolicy.entries.filter { !contentSwitchable || it != GuideSourcePolicy.DISABLED }.forEach { policy ->
                             GuideSourcePolicyOptionRow(
                                 policy = policy,
                                 selected = uiState.guideSourcePolicy == policy,
@@ -369,7 +337,7 @@ internal fun AdvancedProviderOptionsSection(
                         }
                     }
 
-                    Column(
+                    if (guideOn) Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -382,16 +350,16 @@ internal fun AdvancedProviderOptionsSection(
                         )
                         Text(
                             text = stringResource(
-                                if (sourceType == SourceType.STALKER) {
-                                    R.string.setup_stalker_epg_sync_mode_helper
-                                } else {
-                                    R.string.setup_epg_sync_mode_helper
+                                when {
+                                    sourceType == SourceType.STALKER -> R.string.setup_stalker_epg_sync_mode_helper
+                                    contentSwitchable -> R.string.setup_epg_sync_mode_helper_switchable
+                                    else -> R.string.setup_epg_sync_mode_helper
                                 }
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
-                        ProviderEpgSyncMode.entries.forEach { mode ->
+                        ProviderEpgSyncMode.entries.filter { !contentSwitchable || it != ProviderEpgSyncMode.SKIP }.forEach { mode ->
                             EpgSyncModeOptionRow(
                                 mode = mode,
                                 sourceType = sourceType,
@@ -602,46 +570,12 @@ internal fun AdvancedProviderOptionsSection(
                             )
                         }
                     }
-                    val proxyEnableLabel = stringResource(R.string.setup_stalker_proxy_enable)
-                    TvClickableSurface(
-                        onClick = { onStalkerProxyEnabledChange(!stalkerProxyEnabled) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentDescription = proxyEnableLabel },
-                        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = if (stalkerProxyEnabled) Primary.copy(alpha = 0.1f) else Surface,
-                            focusedContainerColor = Primary.copy(alpha = 0.22f)
-                        ),
-                        border = ClickableSurfaceDefaults.border(
-                            border = Border.None,
-                            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
-                        ),
-                        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    text = proxyEnableLabel,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = BrowseColors.TextPrimary
-                                )
-                                Text(
-                                    text = stringResource(R.string.setup_stalker_proxy_helper),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
-                                )
-                            }
-                            Switch(
-                                checked = stalkerProxyEnabled,
-                                onCheckedChange = onStalkerProxyEnabledChange
-                            )
-                        }
-                    }
+                    ProviderSwitchRow(
+                        title = stringResource(R.string.setup_stalker_proxy_enable),
+                        description = stringResource(R.string.setup_stalker_proxy_helper),
+                        checked = stalkerProxyEnabled,
+                        onToggle = { onStalkerProxyEnabledChange(!stalkerProxyEnabled) }
+                    )
                     AnimatedVisibility(stalkerProxyEnabled) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ProviderTextField(
