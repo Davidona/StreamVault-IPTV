@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -56,6 +58,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreInterceptKeyBeforeSoftKeyboard
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
@@ -74,11 +77,13 @@ import com.streamvault.core.ui.components.shell.ExtensionsEmptyState
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseShapes
-import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
+import com.streamvault.core.ui.design.MoreContentFadeHeight
 import com.streamvault.core.ui.design.browsePanel
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.layout.currentAppLayout
@@ -104,6 +109,12 @@ import kotlinx.coroutines.delay
 // The Browse panel spans the full content width, so the default 1.035 scale grows it about 32px per side, which is the
 // whole screen gutter, and the ring then runs past the screen edge. 1.015 plus the ring stays inside the gutter.
 private const val BrowsePanelFocusedScale = 1.015f
+
+// The TV page is one list: the Discover and Account buttons, the phone pairing panel, then one item that holds the Add
+// button (the Browse panel and count row, or the empty state), then a card per add-on.
+private const val PairingItemIndex = 1
+private const val AddButtonItemIndex = 2
+private const val FirstAddonItemIndex = 3
 
 private data class AddonFocusRestore(
     val actionAddonId: Long,
@@ -137,6 +148,7 @@ fun AddonsScreen(
         }
         return
     }
+    val spacing = LocalAppSpacing.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val phoneAddState by viewModel.phoneAddState.collectAsStateWithLifecycle()
     // A phone never shows the QR pairing panel, so it never has a pairing session to stop.
@@ -150,22 +162,35 @@ fun AddonsScreen(
     val addonFocusRequesters = remember(addonIds) { addonIds.associateWith { FocusRequester() } }
     val addButtonFocusRequester = remember { FocusRequester() }
     val browseFocusRequester = remember { FocusRequester() }
+    val listState = rememberLazyListState()
+    val fadeHeightPx = with(LocalDensity.current) { MoreContentFadeHeight.roundToPx() }
+
+    // A focus target the list has scrolled away is not composed and cannot take focus, so bring its item back first.
+    suspend fun focusListItem(itemIndex: Int, requester: FocusRequester) {
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == itemIndex }) {
+            listState.scrollToItem(itemIndex, -fadeHeightPx)
+        }
+        withFrameNanos { }
+        requester.requestFocusSafely(target = "Stremio add-on list item $itemIndex")
+    }
+
+    suspend fun focusAddonOrAddButton(addonId: Long?) {
+        val requester = addonId?.let(addonFocusRequesters::get)
+        if (requester != null) focusListItem(FirstAddonItemIndex + addonIds.indexOf(addonId), requester)
+        else focusListItem(AddButtonItemIndex, addButtonFocusRequester)
+    }
 
     LaunchedEffect(addonIds, pendingFocusRestore, state.busyAddonIds) {
         val request = pendingFocusRestore ?: return@LaunchedEffect
         if (addonIds != request.expectedAddonIds) {
             if (request.actionAddonId !in state.busyAddonIds) {
                 delay(250)
-                withFrameNanos { }
-                val fallbackRequester = addonFocusRequesters[request.actionAddonId] ?: addButtonFocusRequester
-                runCatching { fallbackRequester.requestFocus() }
+                focusAddonOrAddButton(request.actionAddonId)
                 pendingFocusRestore = null
             }
             return@LaunchedEffect
         }
-        withFrameNanos { }
-        val requester = request.targetAddonId?.let(addonFocusRequesters::get) ?: addButtonFocusRequester
-        runCatching { requester.requestFocus() }
+        focusAddonOrAddButton(request.targetAddonId)
         pendingFocusRestore = null
     }
 
@@ -178,6 +203,12 @@ fun AddonsScreen(
         }
         pendingFocusRestore = AddonFocusRestore(entry.addon.id, entry.addon.id, expectedOrder)
         viewModel.moveAddon(entry, offset)
+    }
+
+    // The QR code opens above the button that was pressed, so bring the whole panel into view.
+    val pairingUrl = phoneAddState.url.takeIf { phoneAddState.kind == PhoneAddKind.STREMIO }
+    LaunchedEffect(pairingUrl) {
+        if (pairingUrl != null) listState.animateScrollToItem(PairingItemIndex, -fadeHeightPx)
     }
 
     state.statusMessageRes?.let { messageRes ->
@@ -215,105 +246,123 @@ fun AddonsScreen(
                     if (selectedIndex == 0) onNavigateToPlugins()
                 }
             )
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                TvButton(onClick = { showDirectory = true }) { Text(stringResource(R.string.stremio_discover)) }
-                TvButton(onClick = { showAccount = true }) { Text(stringResource(R.string.stremio_account)) }
-            }
             state.errorMessage?.let { message ->
                 MessageBanner(message = message, onClick = viewModel::consumeError)
             }
             state.statusMessageRes?.let { messageRes ->
                 MessageBanner(message = stringResource(messageRes), onClick = viewModel::consumeStatusMessage)
             }
-            PhoneAddQrPanel(
-                url = phoneAddState.url.takeIf { phoneAddState.kind == PhoneAddKind.STREMIO },
-                title = stringResource(R.string.stremio_install_title),
-                description = stringResource(R.string.stremio_phone_qr_warning),
-                status = when {
-                    phoneAddState.kind != PhoneAddKind.STREMIO -> null
-                    phoneAddState.completed -> stringResource(R.string.stremio_phone_qr_complete)
-                    phoneAddState.error -> stringResource(R.string.stremio_phone_qr_error)
-                    // An expired session keeps its kind but has no url; Show QR code then issues a fresh one.
-                    phoneAddState.url == null && !phoneAddState.busy -> stringResource(R.string.stremio_phone_qr_expired)
-                    else -> null
-                },
-                startLabel = stringResource(R.string.stremio_phone_qr_start),
-                stopLabel = stringResource(R.string.stremio_phone_qr_stop),
-                onStart = viewModel::startPhoneAdd,
-                onStop = viewModel::stopPhoneAdd,
-            )
-            when {
-                state.loading && state.addons.isEmpty() -> Box(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) { CircularProgressIndicator(color = AppColors.Brand) }
-                state.addons.isEmpty() -> ExtensionsEmptyState(
-                    title = stringResource(R.string.stremio_empty_title),
-                    description = stringResource(R.string.stremio_empty_description),
-                    modifier = Modifier.weight(1f),
-                    action = {
-                        TvPrimaryButton(
-                            onClick = viewModel::showInstallDialog,
-                            modifier = Modifier.focusRequester(addButtonFocusRequester)
-                        ) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = null)
-                            Spacer(Modifier.size(8.dp))
-                            Text(stringResource(R.string.stremio_add))
-                        }
+            // Only the tabs and messages stay put. Anything else pinned above the list left it a strip at the bottom of
+            // the screen, and an open pairing session pushed it off the screen completely.
+            FocusSafeLazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                state = listState,
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                contentPadding = PaddingValues(bottom = spacing.sm),
+                // Room for the Browse panel's focus ring, which grows past the list's own ring room and was cut at the sides.
+                edgeBleed = spacing.xs
+            ) {
+                item(key = "actions") {
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        TvButton(onClick = { showDirectory = true }) { Text(stringResource(R.string.stremio_discover)) }
+                        TvButton(onClick = { showAccount = true }) { Text(stringResource(R.string.stremio_account)) }
                     }
-                )
-                else -> {
-                    TvClickableSurface(
-                        onClick = onOpenBrowse,
-                        // The full-width panel overlaps the Add button's column, but geometric search jumped past it to the first card.
-                        modifier = Modifier.fillMaxWidth()
-                            .focusRequester(browseFocusRequester)
-                            .focusProperties { down = addButtonFocusRequester },
-                        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Panel),
-                        border = selectableFocusBorder(BrowseShapes.Panel),
-                        scale = ClickableSurfaceDefaults.scale(focusedScale = BrowsePanelFocusedScale)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth()
-                                .background(Brush.horizontalGradient(listOf(AppColors.BrandMuted, AppColors.SurfaceEmphasis)))
-                                .padding(horizontal = 20.dp, vertical = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Movie, contentDescription = null, tint = AppColors.BrandStrong,
-                                modifier = Modifier.size(32.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(stringResource(R.string.stremio_browse_title),
-                                    style = MaterialTheme.typography.headlineSmall, color = AppColors.TextPrimary)
-                                Text(stringResource(R.string.stremio_browse_hint),
-                                    style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
+                }
+                item(key = "pairing") {
+                    PhoneAddQrPanel(
+                        url = pairingUrl,
+                        title = stringResource(R.string.stremio_install_title),
+                        description = stringResource(R.string.stremio_phone_qr_warning),
+                        status = when {
+                            phoneAddState.kind != PhoneAddKind.STREMIO -> null
+                            phoneAddState.completed -> stringResource(R.string.stremio_phone_qr_complete)
+                            phoneAddState.error -> stringResource(R.string.stremio_phone_qr_error)
+                            // An expired session keeps its kind but has no url; Show QR code then issues a fresh one.
+                            phoneAddState.url == null && !phoneAddState.busy -> stringResource(R.string.stremio_phone_qr_expired)
+                            else -> null
+                        },
+                        startLabel = stringResource(R.string.stremio_phone_qr_start),
+                        stopLabel = stringResource(R.string.stremio_phone_qr_stop),
+                        onStart = viewModel::startPhoneAdd,
+                        onStop = viewModel::stopPhoneAdd,
+                    )
+                }
+                when {
+                    state.loading && state.addons.isEmpty() -> item(key = "loading") {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(spacing.xl),
+                            contentAlignment = Alignment.Center
+                        ) { CircularProgressIndicator(color = AppColors.Brand) }
+                    }
+                    state.addons.isEmpty() -> item(key = "empty") {
+                        ExtensionsEmptyState(
+                            title = stringResource(R.string.stremio_empty_title),
+                            description = stringResource(R.string.stremio_empty_description),
+                            action = {
+                                TvPrimaryButton(
+                                    onClick = viewModel::showInstallDialog,
+                                    modifier = Modifier.focusRequester(addButtonFocusRequester)
+                                ) {
+                                    Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                                    Spacer(Modifier.size(8.dp))
+                                    Text(stringResource(R.string.stremio_add))
+                                }
                             }
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = AppColors.BrandStrong)
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(R.string.stremio_installed_count, state.addons.size),
-                            modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                            color = AppColors.TextSecondary
                         )
-                        TvButton(onClick = viewModel::showInstallDialog,
-                            modifier = Modifier.focusRequester(addButtonFocusRequester)
-                                .focusProperties { up = browseFocusRequester }) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.stremio_add), style = LocalAppTypeTokens.current.labelReadable)
-                        }
                     }
-                    FocusSafeLazyColumn(
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp - FocusOverflowPadding)
-                    ) {
+                    else -> {
+                        // One item, so the Browse panel and the Add button, which name each other as focus targets, are
+                        // always composed together.
+                        item(key = "browse") {
+                            Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                                TvClickableSurface(
+                                    onClick = onOpenBrowse,
+                                    // The full-width panel overlaps the Add button's column, but geometric search jumped past it to the first card.
+                                    modifier = Modifier.fillMaxWidth()
+                                        .focusRequester(browseFocusRequester)
+                                        .focusProperties { down = addButtonFocusRequester },
+                                    shape = ClickableSurfaceDefaults.shape(BrowseShapes.Panel),
+                                    border = selectableFocusBorder(BrowseShapes.Panel),
+                                    scale = ClickableSurfaceDefaults.scale(focusedScale = BrowsePanelFocusedScale)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .background(Brush.horizontalGradient(listOf(AppColors.BrandMuted, AppColors.SurfaceEmphasis)))
+                                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Default.Movie, contentDescription = null, tint = AppColors.BrandStrong,
+                                            modifier = Modifier.size(32.dp))
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(stringResource(R.string.stremio_browse_title),
+                                                style = MaterialTheme.typography.headlineSmall, color = AppColors.TextPrimary)
+                                            Text(stringResource(R.string.stremio_browse_hint),
+                                                style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
+                                        }
+                                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = AppColors.BrandStrong)
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        stringResource(R.string.stremio_installed_count, state.addons.size),
+                                        modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                                        color = AppColors.TextSecondary
+                                    )
+                                    TvButton(onClick = viewModel::showInstallDialog,
+                                        modifier = Modifier.focusRequester(addButtonFocusRequester)
+                                            .focusProperties { up = browseFocusRequester }) {
+                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(R.string.stremio_add), style = LocalAppTypeTokens.current.labelReadable)
+                                    }
+                                }
+                            }
+                        }
                         itemsIndexed(items = state.addons, key = { _, entry -> entry.addon.id }) { index, entry ->
                             AddonCard(
                                 entry = entry,

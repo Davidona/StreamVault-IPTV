@@ -352,6 +352,7 @@ All notable product changes are recorded in this document.
 - Internal: the movie-variant quality score now matches whole tags only ("Wednesday" no longer counts as SD); it currently has no caller in the app.
 - Trakt: watch history now imports automatically, right after you connect Trakt and then every 12 hours while "History import and upload" is on, so watched movies and episodes get their checkmarks without pressing Sync Now. Only titles your provider gives a TMDb id can be matched (#398).
 - Trakt: your custom Trakt lists now appear in the Movies and Series tabs next to the Watchlist, each showing the titles from your library that are on that list. When a Trakt Watchlist row is turned on for Home, Home also shows rows for your first 5 lists (#381).
+- On a TV, the Stremio add-ons page now scrolls as one page. Before, everything above your add-ons stayed pinned, so the list was a thin strip at the bottom of the screen, and opening the pairing QR code pushed the list off the screen completely.
 
 ## [1.2.8] Quick-fix
 
