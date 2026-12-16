@@ -621,6 +621,9 @@
     <string name="settings_provider_diagnostics_show">Shfaq diagnostifikimin</string>
     <string name="settings_provider_diagnostics_hide">Fshih diagnostifikimin</string>
     <string name="settings_provider_guide_last_error">Gabimi i fundit i udhëzuesit: %1$s</string>
+    <string name="settings_provider_content_off">Të fikura: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Udhëzuesi TV është i fikur për këtë ofrues. Ndizeni te cilësimet e përmbajtjes së ofruesit.</string>
+    <string name="settings_epg_guide_off_edit">Redakto ofruesin</string>
     <string name="settings_diagnostic_live">Drejtpërdrejt</string>
     <string name="settings_diagnostic_movies">Filmat</string>
     <string name="settings_diagnostic_series">Serialet</string>

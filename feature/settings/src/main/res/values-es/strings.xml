@@ -779,6 +779,9 @@
     <string name="settings_provider_diagnostics_show">Mostrar diagnóstico</string>
     <string name="settings_provider_diagnostics_hide">Ocultar diagnóstico</string>
     <string name="settings_provider_guide_last_error">Último error de la guía: %1$s</string>
+    <string name="settings_provider_content_off">Desactivado: %1$s</string>
+    <string name="settings_epg_guide_off_notice">La guía de TV está desactivada para este proveedor. Actívala en los ajustes de contenido del proveedor.</string>
+    <string name="settings_epg_guide_off_edit">Editar proveedor</string>
     <string name="settings_provider_inventory_title">Tus proveedores</string>
     <string name="settings_provider_in_use">En uso</string>
     <string name="settings_recording_use_smb_storage">Usar recurso compartido SMB</string>

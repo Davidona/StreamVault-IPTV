@@ -858,6 +858,9 @@
     <string name="settings_provider_diagnostics_show">Pokaż diagnostykę</string>
     <string name="settings_provider_diagnostics_hide">Ukryj diagnostykę</string>
     <string name="settings_provider_guide_last_error">Ostatni błąd przewodnika: %1$s</string>
+    <string name="settings_provider_content_off">Wyłączone: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Przewodnik TV jest wyłączony dla tego dostawcy. Włącz go w ustawieniach zawartości dostawcy.</string>
+    <string name="settings_epg_guide_off_edit">Edytuj dostawcę</string>
     <string name="settings_vod_portal_search">Wyszukiwanie VOD przez portal</string>
     <string name="settings_vod_portal_search_off">Użyj lokalnie zindeksowanego katalogu VOD do wyszukiwania.</string>
     <string name="settings_vod_portal_search_on">Poproś portale Stalker o przeszukanie VOD przed zindeksowaniem pełnego katalogu.</string>

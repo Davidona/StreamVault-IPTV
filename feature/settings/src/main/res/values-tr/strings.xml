@@ -781,6 +781,9 @@
     <string name="settings_provider_diagnostics_show">Tanılamayı göster</string>
     <string name="settings_provider_diagnostics_hide">Tanılamayı gizle</string>
     <string name="settings_provider_guide_last_error">Son rehber hatası: %1$s</string>
+    <string name="settings_provider_content_off">Kapalı: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Bu sağlayıcı için TV rehberi kapalı. Sağlayıcının İçerik ayarlarından açın.</string>
+    <string name="settings_epg_guide_off_edit">Sağlayıcıyı düzenle</string>
     <string name="settings_sync_section_queued">%1$s yenilemesi sıraya alındı</string>
     <string name="settings_sync_failed">Senkronizasyon başarısız: %1$s</string>
     <string name="settings_sync_no_result">Hiçbir senkronizasyon sonucu alınmadı.</string>

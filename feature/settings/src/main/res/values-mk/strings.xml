@@ -621,6 +621,9 @@
     <string name="settings_provider_diagnostics_show">Прикажи дијагностика</string>
     <string name="settings_provider_diagnostics_hide">Скриј дијагностика</string>
     <string name="settings_provider_guide_last_error">Последна грешка во водичот: %1$s</string>
+    <string name="settings_provider_content_off">Исклучени: %1$s</string>
+    <string name="settings_epg_guide_off_notice">ТВ водичот е исклучен за овој провајдер. Вклучете го во поставките за содржина на провајдерот.</string>
+    <string name="settings_epg_guide_off_edit">Уреди провајдер</string>
     <string name="settings_diagnostic_live">Во живо</string>
     <string name="settings_diagnostic_movies">Филмови</string>
     <string name="settings_diagnostic_series">Серии</string>

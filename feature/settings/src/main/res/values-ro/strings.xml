@@ -865,6 +865,9 @@
     <string name="settings_provider_diagnostics_show">Afișați diagnosticele</string>
     <string name="settings_provider_diagnostics_hide">Ascundeți diagnosticele</string>
     <string name="settings_provider_guide_last_error">Ultima eroare a ghidului: %1$s</string>
+    <string name="settings_provider_content_off">Dezactivate: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Ghidul TV este dezactivat pentru acest furnizor. Activează-l din setările de conținut ale furnizorului.</string>
+    <string name="settings_epg_guide_off_edit">Editează furnizorul</string>
     <string name="settings_sync_no_result">Nu s-a primit niciun rezultat de sincronizare.</string>
     <string name="settings_sync_provider_missing">Furnizorul nu mai este disponibil.</string>
     <string name="settings_sync_incomplete">Reîmprospătarea este incompletă; conținutul din cache a fost păstrat.</string>

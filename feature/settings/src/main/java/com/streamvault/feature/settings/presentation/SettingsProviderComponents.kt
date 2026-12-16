@@ -22,6 +22,7 @@ import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 
 @Composable
 public fun ProviderSettingsCard(
@@ -154,6 +155,21 @@ public fun ProviderSettingsCard(
             color = if (expDate != null && expDate < System.currentTimeMillis() && expDate != Long.MAX_VALUE) ErrorColor else TextSecondary
         )
 
+        val contentPolicy = provider.contentPolicy()
+        val turnedOff = turnedOffSectionLabels(contentPolicy)
+        if (turnedOff.isNotEmpty()) {
+            Text(
+                text = stringResource(
+                    R.string.settings_provider_content_off,
+                    turnedOff.map { stringResource(it) }.joinToString(", ")
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
         if (liveOnboardingMessageRes != null) {
             Text(
                 text = stringResource(liveOnboardingMessageRes),
@@ -201,18 +217,23 @@ public fun ProviderSettingsCard(
                 color = OnSurface
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProviderCompactStat(
-                    title = stringResource(R.string.settings_diagnostic_live),
-                    value = model.liveCatalogCount(liveOnboardingIncomplete, xtreamLiveOnboardingPhase),
-                    modifier = Modifier.weight(1f)
-                )
-                ProviderCompactStat(
-                    title = stringResource(R.string.settings_diagnostic_movies),
-                    value = model.movieCatalogCount(xtreamIndexSectionStatuses["MOVIE"]),
-                    syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
-                    modifier = Modifier.weight(1f)
-                )
-                if (provider.type != ProviderType.M3U) {
+                // Sections the provider has turned off have no count to show.
+                if (contentPolicy.showsTile(ContentTile.LIVE)) {
+                    ProviderCompactStat(
+                        title = stringResource(R.string.settings_diagnostic_live),
+                        value = model.liveCatalogCount(liveOnboardingIncomplete, xtreamLiveOnboardingPhase),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (contentPolicy.showsTile(ContentTile.MOVIES)) {
+                    ProviderCompactStat(
+                        title = stringResource(R.string.settings_diagnostic_movies),
+                        value = model.movieCatalogCount(xtreamIndexSectionStatuses["MOVIE"]),
+                        syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (provider.type != ProviderType.M3U && contentPolicy.showsTile(ContentTile.SERIES)) {
                     ProviderCompactStat(
                         title = stringResource(R.string.settings_diagnostic_series),
                         value = model.seriesCatalogCount(xtreamIndexSectionStatuses["SERIES"]),
@@ -220,12 +241,14 @@ public fun ProviderSettingsCard(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                ProviderCompactStat(
-                    title = stringResource(R.string.settings_diagnostic_epg),
-                    value = model.epgCatalogCount(xtreamIndexSectionStatuses["EPG"]),
-                    syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
-                    modifier = Modifier.weight(1f)
-                )
+                if (contentPolicy.showsTile(ContentTile.GUIDE)) {
+                    ProviderCompactStat(
+                        title = stringResource(R.string.settings_diagnostic_epg),
+                        value = model.epgCatalogCount(xtreamIndexSectionStatuses["EPG"]),
+                        syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
             guideLastError?.let { reason ->
                 // Technical reason from the last failed guide sync, so a failure is diagnosable without logcat.
@@ -347,6 +370,31 @@ public fun sectionCatalogCount(
         ProviderCatalogCountUiModel(count, ProviderCatalogCountStatus.PENDING)
     }
 }
+
+/** Labels of the sections an Xtream or Stalker provider has turned off, in card order; empty for other types. */
+internal fun turnedOffSectionLabels(policy: com.streamvault.domain.model.ProviderContentPolicy): List<Int> {
+    if (!policy.sectionsSwitchable) return emptyList()
+    return buildList {
+        if (!policy.liveEnabled) add(R.string.settings_diagnostic_live)
+        if (!policy.moviesEnabled) add(R.string.settings_diagnostic_movies)
+        if (!policy.isEnabled(com.streamvault.domain.model.ProviderContentSection.SERIES)) {
+            add(R.string.settings_diagnostic_series)
+        }
+        // The guide follows Live TV; it is listed on its own only when Live TV is on.
+        if (policy.liveEnabled && !policy.guideEnabled) add(R.string.settings_diagnostic_epg)
+    }
+}
+
+internal enum class ContentTile { LIVE, MOVIES, SERIES, GUIDE }
+
+/** Every tile shows for providers without content switches; Xtream and Stalker hide the ones turned off. */
+internal fun com.streamvault.domain.model.ProviderContentPolicy.showsTile(tile: ContentTile): Boolean =
+    !sectionsSwitchable || when (tile) {
+        ContentTile.LIVE -> liveEnabled
+        ContentTile.MOVIES -> moviesEnabled
+        ContentTile.SERIES -> isEnabled(com.streamvault.domain.model.ProviderContentSection.SERIES)
+        ContentTile.GUIDE -> guideEnabled
+    }
 
 internal fun formatProviderSummary(parts: List<String>): String =
     parts.filter(String::isNotBlank).joinToString(" • ")

@@ -55,6 +55,7 @@ import com.streamvault.core.ui.theme.SurfaceHighlight
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.feature.settings.R
 
 fun LazyListScope.epgSourcesSection(
@@ -66,6 +67,8 @@ fun LazyListScope.epgSourcesSection(
     // False on phones: the QR pairing session (add a guide source from a second device) is a television flow, and
     // nothing here may start it there.
     showAddFromPhoneQr: Boolean = true,
+    // Opens the provider form, where Xtream and Stalker turn their TV guide on and off.
+    onEditProvider: (com.streamvault.domain.model.LegacyProvider) -> Unit = {},
 ) {
     val epgSources = uiState.epgSources
     val providers = uiState.providers
@@ -191,8 +194,13 @@ fun LazyListScope.epgSourcesSection(
                 ) targetFocusModifier else Modifier,
             )
             if (supportsGuideAndLogoPolicy(provider.type)) {
+                val contentPolicy = provider.contentPolicy()
                 ProviderGuideAndLogoPolicyCard(
                     providerName = provider.name,
+                    // Xtream and Stalker turn the guide off with the provider's TV guide switch, not a source choice.
+                    guideSwitchable = contentPolicy.sectionsSwitchable,
+                    guideOff = contentPolicy.sectionsSwitchable && !contentPolicy.guideEnabled,
+                    onEditProvider = { onEditProvider(provider) },
                     guideSourcePolicy = provider.guideSourcePolicy,
                     channelLogoSourcePolicy = provider.channelLogoSourcePolicy,
                     onGuideSourceSelected = { policy -> viewModel.setGuideSourcePolicy(provider.id, policy) },
@@ -241,6 +249,9 @@ fun LazyListScope.epgSourcesSection(
 @Composable
 private fun ProviderGuideAndLogoPolicyCard(
     providerName: String,
+    guideSwitchable: Boolean,
+    guideOff: Boolean,
+    onEditProvider: () -> Unit,
     guideSourcePolicy: GuideSourcePolicy,
     channelLogoSourcePolicy: ChannelLogoSourcePolicy,
     onGuideSourceSelected: (GuideSourcePolicy) -> Unit,
@@ -266,13 +277,28 @@ private fun ProviderGuideAndLogoPolicyCard(
             style = MaterialTheme.typography.bodySmall,
             color = TextSecondary
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GuideSourcePolicy.entries.forEach { policy ->
-                PolicyChip(
-                    text = guideSourceLabel(policy),
-                    selected = guideSourcePolicy == policy,
-                    onClick = { onGuideSourceSelected(policy) }
-                )
+        if (guideOff) {
+            Text(
+                text = stringResource(R.string.settings_epg_guide_off_notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = OnSurface
+            )
+            ClickableSettingsRow(
+                label = stringResource(R.string.settings_epg_guide_off_edit),
+                value = "",
+                onClick = onEditProvider,
+            )
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GuideSourcePolicy.entries
+                    .filter { policy -> !guideSwitchable || policy != GuideSourcePolicy.DISABLED }
+                    .forEach { policy ->
+                        PolicyChip(
+                            text = guideSourceLabel(policy),
+                            selected = guideSourcePolicy == policy,
+                            onClick = { onGuideSourceSelected(policy) }
+                        )
+                    }
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -835,6 +835,9 @@
     <string name="settings_provider_diagnostics_show">Hiện chẩn đoán</string>
     <string name="settings_provider_diagnostics_hide">Ẩn chẩn đoán</string>
     <string name="settings_provider_guide_last_error">Lỗi lịch phát sóng gần nhất: %1$s</string>
+    <string name="settings_provider_content_off">Đã tắt: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Lịch phát sóng đã tắt cho nhà cung cấp này. Hãy bật trong cài đặt Nội dung của nhà cung cấp.</string>
+    <string name="settings_epg_guide_off_edit">Sửa nhà cung cấp</string>
     <string name="settings_backup_credentials_notice">Tệp sao lưu chứa mật khẩu nhà cung cấp và URL tiện ích Stremio đã cấu hình ở dạng có thể đọc được. Các URL này có thể chứa mã truy cập. Hãy giữ riêng tư bản sao lưu và chỉ chia sẻ với người bạn tin tưởng.</string>
     <string name="settings_pinned_subtitle_languages">Ngôn ngữ phụ đề đã ghim</string>
     <string name="settings_pinned_subtitle_languages_subtitle">Chọn ngôn ngữ phụ đề xuất hiện trước. Không có gì bị ẩn.</string>

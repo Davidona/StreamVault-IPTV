@@ -852,6 +852,9 @@
     <string name="settings_sync_stopped_queued">Vernieuwing gestopt. Al gepland werk voor bibliotheek en gids loopt door.</string>
     <string name="settings_provider_diagnostics_hide">Diagnostiek verbergen</string>
     <string name="settings_provider_guide_last_error">Laatste gidsfout: %1$s</string>
+    <string name="settings_provider_content_off">Uitgeschakeld: %1$s</string>
+    <string name="settings_epg_guide_off_notice">De tv-gids staat uit voor deze provider. Zet hem aan in de inhoudsinstellingen van de provider.</string>
+    <string name="settings_epg_guide_off_edit">Provider bewerken</string>
     <string name="settings_auto_sync_summary">Catalogus %1$dh · gids %2$dh</string>
     <string name="settings_auto_sync_never">Nog geen succesvolle vernieuwing</string>
     <string name="settings_live_clock_size_small">Klein</string>

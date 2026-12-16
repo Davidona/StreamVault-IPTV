@@ -830,6 +830,9 @@
     <string name="settings_provider_diagnostics_show">Εμφάνιση διαγνωστικών</string>
     <string name="settings_provider_diagnostics_hide">Απόκρυψη διαγνωστικών</string>
     <string name="settings_provider_guide_last_error">Τελευταίο σφάλμα οδηγού: %1$s</string>
+    <string name="settings_provider_content_off">Απενεργοποιημένα: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Ο οδηγός TV είναι απενεργοποιημένος για αυτόν τον πάροχο. Ενεργοποιήστε τον στις ρυθμίσεις περιεχομένου του παρόχου.</string>
+    <string name="settings_epg_guide_off_edit">Επεξεργασία παρόχου</string>
     <string name="settings_provider_inventory_title">Οι πάροχοί σας</string>
     <string name="settings_provider_in_use">Σε χρήση</string>
     <string name="settings_recording_use_smb_storage">Χρήση κοινόχρηστου φακέλου SMB</string>

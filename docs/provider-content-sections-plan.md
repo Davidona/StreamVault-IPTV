@@ -476,6 +476,20 @@ guide is off.
 - Tests: `SettingsSyncActionsTest`, `SettingsLocalizationCoverageTest`, and the
   androidTests `SettingsSyncLabelsTest` / `SettingsScreenContractTest`.
 
+**As built (2026-12-16):**
+- Sync now, the per-section buttons and Custom sync already offered only enabled sections (the
+  planner gets the policy since Phase 3); no change was needed.
+- `AutomaticSyncSettingsCard` hides the Live, Movies, Series and EPG switches and history lines of
+  sections the provider turned off. The global card (no provider) still shows every section.
+- `ProviderSettingsCard` shows "Turned off: Movies, EPG" (`settings_provider_content_off`, section
+  names reuse `settings_diagnostic_*`) only when something is off, instead of a full Content line;
+  the card's existing Edit button is the way to change it. The count tiles of turned-off sections
+  are hidden. M3U and Jellyfin cards are unchanged.
+- Settings → TV Guide: for Xtream and Stalker the Disabled chip is gone; while the guide is off the
+  source chips are replaced by `settings_epg_guide_off_notice` and an "Edit provider" row
+  (`settings_epg_guide_off_edit`) that opens the provider form. M3U keeps the Disabled chip.
+- Tests: `SettingsProviderContentSummaryTest` (summary and tiles, unified VOD, M3U/Jellyfin).
+
 ### Phase 8: hide disabled sections across the app
 
 There is one active provider at a time (`ProviderRepository.getActiveProvider`), plus an

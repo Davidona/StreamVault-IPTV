@@ -779,6 +779,9 @@
     <string name="settings_provider_diagnostics_show">Diagnose anzeigen</string>
     <string name="settings_provider_diagnostics_hide">Diagnose ausblenden</string>
     <string name="settings_provider_guide_last_error">Letzter Programmführer-Fehler: %1$s</string>
+    <string name="settings_provider_content_off">Ausgeschaltet: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Der TV-Guide ist für diesen Anbieter ausgeschaltet. Schalte ihn in den Inhaltseinstellungen des Anbieters ein.</string>
+    <string name="settings_epg_guide_off_edit">Anbieter bearbeiten</string>
     <string name="settings_provider_inventory_title">Deine Anbieter</string>
     <string name="settings_provider_in_use">In Verwendung</string>
     <string name="settings_recording_use_smb_storage">SMB-Freigabe verwenden</string>

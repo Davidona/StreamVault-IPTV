@@ -852,6 +852,9 @@
     <string name="settings_sync_stopped_queued">A frissítés leállt. A már sorba állított könyvtár- és útmutatómunkák folytatódnak.</string>
     <string name="settings_provider_diagnostics_hide">Diagnosztika elrejtése</string>
     <string name="settings_provider_guide_last_error">Legutóbbi műsorújság-hiba: %1$s</string>
+    <string name="settings_provider_content_off">Kikapcsolva: %1$s</string>
+    <string name="settings_epg_guide_off_notice">A tévéműsor ki van kapcsolva ennél a szolgáltatónál. Kapcsold be a szolgáltató tartalombeállításaiban.</string>
+    <string name="settings_epg_guide_off_edit">Szolgáltató szerkesztése</string>
     <string name="settings_auto_sync_summary">Katalógus %1$dh · útmutató %2$dh</string>
     <string name="settings_auto_sync_never">Még nem volt sikeres frissítés</string>
     <string name="settings_live_clock_size_small">Kicsi</string>

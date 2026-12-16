@@ -621,6 +621,9 @@
     <string name="settings_provider_diagnostics_show">نمایش عیب‌یابی</string>
     <string name="settings_provider_diagnostics_hide">پنهان کردن عیب‌یابی</string>
     <string name="settings_provider_guide_last_error">آخرین خطای راهنما: %1$s</string>
+    <string name="settings_provider_content_off">خاموش: %1$s</string>
+    <string name="settings_epg_guide_off_notice">راهنمای تلویزیون برای این ارائه‌دهنده خاموش است. آن را در تنظیمات محتوای ارائه‌دهنده روشن کنید.</string>
+    <string name="settings_epg_guide_off_edit">ویرایش ارائه‌دهنده</string>
     <string name="settings_diagnostic_live">زنده</string>
     <string name="settings_diagnostic_movies">فیلم‌ها</string>
     <string name="settings_diagnostic_series">سریال‌ها</string>
