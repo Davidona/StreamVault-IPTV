@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
@@ -101,10 +103,20 @@ internal fun ProviderSwitchRow(
                 color = BrowseColors.TextPrimary,
                 maxLines = 1
             )
+            // Palette colours, as in Settings: Material's default off track is under 3:1 on the panel.
             Switch(
                 checked = checked,
                 onCheckedChange = { onToggle() },
-                enabled = switchEnabled
+                enabled = switchEnabled,
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = BrowseColors.BrandStrong,
+                    checkedThumbColor = BrowseColors.Canvas,
+                    checkedBorderColor = Color.Transparent,
+                    uncheckedTrackColor = BrowseColors.TextSecondary,
+                    uncheckedThumbColor = BrowseColors.Canvas,
+                    uncheckedBorderColor = Color.Transparent,
+                    disabledUncheckedBorderColor = Color.Transparent
+                )
             )
         }
     }

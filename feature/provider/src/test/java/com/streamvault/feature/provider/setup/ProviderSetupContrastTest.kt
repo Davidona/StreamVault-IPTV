@@ -102,6 +102,13 @@ class ProviderSetupContrastTest {
                     check(id, "TextSecondary/$name (helper)", p.textSecondary, bg, 4.5f)
                 }
             check(id, "Focus/Surface (row ring)", p.focus, p.surface, 3f)
+            // The switch itself (rule 7, toggle state): track against the row, thumb against the track.
+            listOf("off row" to p.surface, "on row" to onFill, "focused row" to focusedFill).forEach { (name, bg) ->
+                check(id, "BrandStrong/$name (on track)", p.brandStrong, bg, 3f)
+                check(id, "TextSecondary/$name (off track)", p.textSecondary, bg, 3f)
+            }
+            check(id, "Canvas/BrandStrong (on thumb)", p.canvas, p.brandStrong, 3f)
+            check(id, "Canvas/TextSecondary (off thumb)", p.canvas, p.textSecondary, 3f)
         }
     }
 
