@@ -48,7 +48,7 @@
     <string name="setup_save">ذخیره تغییرات</string>
     <string name="setup_login">ورود</string>
     <string name="setup_advanced_options_label">گزینه‌های پیشرفته</string>
-    <string name="setup_advanced_options_helper">کنترل کنید داده‌های راهنما هنگام راه‌اندازی و تازه‌سازی ارائه‌دهنده چگونه دریافت می‌شوند.</string>
+    <string name="setup_advanced_options_helper">همگام‌سازی، منابع راهنما و تنظیمات اتصال را تنظیم کنید.</string>
     <string name="setup_advanced_options_show">نمایش</string>
     <string name="setup_advanced_options_hide">پنهان کردن</string>
     <string name="setup_m3u_vod_classification_label">دسته‌بندی VOD در M3U</string>
@@ -69,10 +69,9 @@
     <string name="setup_epg_sync_mode_background_description">ابتدا راه‌اندازی را تمام کنید، سپس داده‌های راهنما را به‌طور خودکار در پس‌زمینه دریافت کنید.</string>
     <string name="setup_epg_sync_mode_skip_title">فعلاً از EPG صرف‌نظر کنید</string>
     <string name="setup_epg_sync_mode_skip_description">راهنمای خود ارائه‌دهنده به‌طور خودکار دریافت نشود. منابع EPG خارجی که اختصاص می‌دهید طبق برنامهٔ معمول خود به‌روزرسانی می‌شوند.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker می‌تواند وقتی XMLTV وجود ندارد یا در دسترس نیست از راهنمای بومی پورتال استفاده کند. حالت پیشرو آن را هنگام راه‌اندازی وارد می‌کند، حالت پس‌زمینه به تعویق می‌اندازد و حالت رد کردن، بارگذاری راهنما را به درخواست واگذار می‌کند.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker می‌تواند وقتی XMLTV وجود ندارد یا در دسترس نیست، از راهنمای داخلی پورتال استفاده کند. انتخاب کنید هنگام راه‌اندازی بارگیری شود یا بعداً در پس‌زمینه.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">کانال‌های زنده را دانلود و راهنمای پورتال Stalker را هنگام راه‌اندازی وارد کنید. اگر XMLTV پیکربندی شده و کار می‌کند، ابتدا از آن استفاده می‌شود.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">ابتدا راه‌اندازی را تمام کنید، سپس راهنمای پورتال Stalker را در پس‌زمینه وارد کنید. اگر XMLTV پیکربندی شده و کار می‌کند، ابتدا از آن استفاده می‌شود.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">راهنمای خود پورتال به‌طور خودکار و انبوه وارد نشود. داده‌های راهنمای زنده همچنان می‌توانند در صورت نیاز بارگیری شوند و منابع EPG خارجی که اختصاص می‌دهید همچنان به‌روزرسانی می‌شوند.</string>
     <string name="setup_m3u_hint">نشانی M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">فایل</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">سرآیندها (API، اختیاری، Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">سرآیندهای سفارشی (اختیاری، Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">منبع راهنما</string>
-    <string name="setup_guide_source_helper">انتخاب کنید که این ارائه‌دهنده از راهنمای تأمین‌کننده، منابع XMLTV خارجی تخصیص‌یافته به شما یا هیچ راهنمایی استفاده کند.</string>
+    <string name="setup_guide_source_helper">انتخاب کنید این ارائه‌دهنده از راهنمای تأمین‌کننده، منابع XMLTV خارجی تعیین‌شده توسط شما یا هر دو استفاده کند.</string>
     <string name="setup_channel_logos_title">نشان‌های کانال</string>
     <string name="setup_channel_logos_helper">انتخاب کنید که نشان‌های کانال از تأمین‌کننده، نماد کانال EPG منطبق یا فقط یک منبع مشخص گرفته شوند.</string>
     <string name="setup_stalker_auth_mode_title">حالت احراز هویت Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">هشدار: مسدود کردن %1$s ممکن است مانع ورود شود.</string>
     <string name="setup_stalker_rule_params_hint">جایگزینی پارامترها: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">سازگاری</string>
-    <string name="setup_stalker_protocol_label">پروتکل: %1$s</string>
     <string name="setup_stalker_model_label">مدل: %1$s</string>
     <string name="setup_stalker_profile_automatic">خودکار</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — آزمایشی</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">ارائه‌دهنده‌ای با این نشانی URL سرور و نام کاربری از قبل وجود دارد.</string>
     <string name="setup_input_duplicate_playlist">ارائه‌دهنده لیست پخشی با این نشانی URL از قبل وجود دارد.</string>
     <string name="setup_input_duplicate_portal">ارائه‌دهنده استالکری با این نشانی URL پورتال و هویت از قبل وجود دارد.</string>
+    <string name="setup_input_no_content_section">دست‌کم یکی از تلویزیون زنده، فیلم‌ها یا سریال‌ها را روشن کنید.</string>
+    <string name="setup_content_title">محتوا</string>
+    <string name="setup_content_helper">انتخاب کنید این ارائه‌دهنده چه چیزی را همگام‌سازی کند. بخش‌هایی که خاموش می‌کنید بارگیری نمی‌شوند.</string>
+    <string name="setup_content_vod_combined">فیلم‌ها و سریال‌ها</string>
+    <string name="setup_content_guide">راهنمای برنامه‌ها</string>
+    <string name="setup_content_guide_needs_live">برای استفاده از راهنما، تلویزیون زنده را روشن کنید.</string>
+    <string name="setup_content_on">روشن</string>
+    <string name="setup_content_off">خاموش</string>
+    <string name="setup_content_disable_confirm_title">خاموش شود و داده‌ها حذف شوند؟</string>
+    <string name="setup_content_disable_confirm_body">داده‌های بخش‌های زیر از این دستگاه حذف می‌شوند. موارد دلخواه و سابقه تماشا حفظ می‌شوند.</string>
+    <string name="setup_content_disable_confirm_cta">خاموش کردن و ذخیره</string>
+    <string name="setup_epg_sync_mode_helper_switchable">انتخاب کنید راهنما هنگام راه‌اندازی بارگیری شود یا پس از پایان راه‌اندازی در پس‌زمینه.</string>
     <string name="setup_input_ministra_unsupported">این پورتال به جریان دارای مجوز Ministra API-v3 نیاز دارد. فعال‌سازی API-v3 جدا از MAG کلاسیک است و به پیکربندی OAuth یا مجوز صادرشده توسط ارائه‌دهنده نیاز دارد.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s آزمایشی است و الگوریتم تأییدشده‌ای برای شناسه سخت‌افزار ندارد. فیلدهای شماره سریال و هویت دستگاه ثبت‌شده را وارد کنید یا از خودکار استفاده کنید.</string>
     <string name="setup_error_generic">هنگام افزودن این ارائه‌دهنده مشکلی پیش آمد. جزئیات را بررسی کنید و دوباره تلاش کنید.</string>

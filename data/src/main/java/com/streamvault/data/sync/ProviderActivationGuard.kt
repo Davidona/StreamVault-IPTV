@@ -27,6 +27,9 @@ internal suspend fun hasUsableLiveCatalogForActivation(
         return true
     }
 
+    // A provider whose Live section is switched off is complete once any VOD shell is committed.
+    // A UNIFIED_VOD portal stores its one catalogue as VOD categories.
     return categoryDao.getByProviderAndTypeSync(providerId, ContentType.MOVIE.name).isNotEmpty() ||
-        categoryDao.getByProviderAndTypeSync(providerId, ContentType.SERIES.name).isNotEmpty()
+        categoryDao.getByProviderAndTypeSync(providerId, ContentType.SERIES.name).isNotEmpty() ||
+        categoryDao.getByProviderAndTypeSync(providerId, ContentType.VOD.name).isNotEmpty()
 }

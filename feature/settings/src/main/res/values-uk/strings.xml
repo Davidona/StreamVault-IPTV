@@ -868,6 +868,9 @@
     <string name="settings_sync_stopped_queued">Оновлення зупинено. Уже поставлені в чергу завдання бібліотеки та гіда продовжаться.</string>
     <string name="settings_provider_diagnostics_hide">Приховати діагностику</string>
     <string name="settings_provider_guide_last_error">Остання помилка телегіда: %1$s</string>
+    <string name="settings_provider_content_off">Вимкнено: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Телегід для цього провайдера вимкнено. Увімкніть його в налаштуваннях вмісту провайдера.</string>
+    <string name="settings_epg_guide_off_edit">Редагувати провайдера</string>
     <string name="settings_auto_sync_summary">Каталог %1$d год · гід %2$d год</string>
     <string name="settings_auto_sync_never">Ще немає успішних оновлень</string>
     <string name="settings_live_clock_size_small">Малий</string>

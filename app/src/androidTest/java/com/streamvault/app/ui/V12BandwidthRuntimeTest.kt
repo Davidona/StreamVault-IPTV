@@ -150,7 +150,6 @@ class V12BandwidthRuntimeTest {
                 password = "validation",
                 maxConnections = 5,
                 isActive = false,
-                xtreamFastSyncEnabled = false,
             )
         ).getOrNull() ?: error("Fixture creation failed")
         check(providers.getProvider(id)?.name == "V12 Bandwidth UI validation 20261007")

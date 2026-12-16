@@ -34,6 +34,7 @@ import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerRequestPriority
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.ProviderSnapshotRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
 import com.streamvault.domain.sync.Section
@@ -158,6 +159,9 @@ internal class StalkerCatalogSyncExecutor(
         }
         readinessTracker.authenticated(provider.id)
         reconcileStoredCategoryTypes(provider.id, effectiveCatalogLayout)
+        // Sections the user switched off are skipped silently. The layout is the freshly
+        // detected one, so a UNIFIED_VOD portal follows the unified (movies == VOD) rules.
+        val policy = provider.contentPolicy().copy(catalogLayout = effectiveCatalogLayout)
 
         var metadata = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
         val now = System.currentTimeMillis()
@@ -167,7 +171,7 @@ internal class StalkerCatalogSyncExecutor(
         var movieCategoryCount = 0
         var seriesCategoryCount = 0
 
-        if (force || ContentCachePolicy.shouldRefresh(metadata.lastLiveSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
+        if (policy.liveEnabled && (force || ContentCachePolicy.shouldRefresh(metadata.lastLiveSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now))) {
             progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_SECTION, syncSection("Live TV")))
             val hiddenLiveCategoryIds = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE).first()
             val requiredHiddenLiveCategoryIds = requiredHiddenCategoryIds(provider.id, ContentType.LIVE)
@@ -202,7 +206,7 @@ internal class StalkerCatalogSyncExecutor(
         }
         readinessTracker.liveReady(provider.id)
 
-        if (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastMovieSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
+        if (policy.moviesEnabled && (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastMovieSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now))) {
             progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_PREPARING_SECTION, syncSection("Movies")))
             val categories = when (val categoriesResult = if (effectiveCatalogLayout == CatalogLayout.UNIFIED_VOD) {
                 api.getUnifiedVodCategories()
@@ -265,7 +269,7 @@ internal class StalkerCatalogSyncExecutor(
         if (effectiveCatalogLayout == CatalogLayout.UNIFIED_VOD) {
             categoryDao.deleteByProviderAndType(provider.id, ContentType.SERIES.name)
             seriesCategoryHydrationDao.deleteByProvider(provider.id)
-        } else if (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastSeriesSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now)) {
+        } else if (policy.seriesEnabled && (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastSeriesSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now))) {
             progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_PREPARING_SECTION, syncSection("Series")))
             val categories = when (val categoriesResult = api.getSeriesCategories()) {
                 is Result.Success -> categoriesResult.data
@@ -318,7 +322,7 @@ internal class StalkerCatalogSyncExecutor(
             if (queuedMovieIndex) add(ContentType.MOVIE)
             if (queuedSeriesIndex) add(ContentType.SERIES)
         }
-        if (preparedSections.isNotEmpty()) {
+        if (policy.vodEnabled && preparedSections.isNotEmpty()) {
             prepareVodCatalog(provider.copy(catalogLayout = effectiveCatalogLayout), bootstrap, preparedSections, onProgress)
         }
 
@@ -343,7 +347,7 @@ internal class StalkerCatalogSyncExecutor(
                 operation = SyncContinuationOperation.STALKER_BOOTSTRAP_RESUME,
                 reason = "full live catalog and VOD category shells are committed; fetch every VOD category head"
             )
-        } else {
+        } else if (policy.guideEnabled) {
             // SKIP only stops the provider's own guide; the background pass still refreshes
             // assigned external sources and re-resolves mappings for the updated channel list.
             continuationWork += SyncContinuation(

@@ -229,6 +229,13 @@ class XtreamIndexWorker(
             )
         }
 
+        fun cancel(context: Context, providerId: Long) {
+            if (providerId > 0L) {
+                WorkManager.getInstance(context).cancelUniqueWork(xtreamIndexWorkUniqueName(providerId))
+                WorkManager.getInstance(context).cancelUniqueWork(providerAutomaticIndexWorkUniqueName(providerId))
+            }
+        }
+
         fun enqueueLaunchStaleCheck(context: Context) {
             val request = OneTimeWorkRequestBuilder<XtreamIndexWorker>()
                 .setConstraints(defaultConstraints())

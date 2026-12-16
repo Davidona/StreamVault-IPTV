@@ -251,8 +251,7 @@ class VodTokenRenewalRuntimeTest {
                     username = "old-user",
                     password = "old-pass",
                     maxConnections = 5,
-                    isActive = false,
-                    xtreamFastSyncEnabled = false
+                    isActive = false
                 )
             ).getOrNull() ?: error("V11 fixture provider creation failed")
             setup.writeText(

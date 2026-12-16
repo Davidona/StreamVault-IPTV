@@ -19,7 +19,10 @@ fun ProviderConfiguration.logoPolicy(): ChannelLogoSourcePolicy = when (this) {
     is JellyfinConfig -> ChannelLogoSourcePolicy.SUPPLIER_PREFERRED
 }
 
-/** Temporary compatibility mapper used while schema-72 rows and backup v0-10 remain readable. */
+/**
+ * Temporary compatibility mapper used while schema-72 rows and backup v0-10 remain readable.
+ * Every write goes through here, so the retired SKIP mode is never stored for Xtream or Stalker.
+ */
 fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
     ProviderType.XTREAM_CODES -> XtreamConfig(
         serverUrl = serverUrl,
@@ -30,9 +33,9 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         epgSyncMode = epgSyncMode,
         guideSourcePolicy = guideSourcePolicy,
         channelLogoSourcePolicy = channelLogoSourcePolicy,
-        fastSyncEnabled = xtreamFastSyncEnabled,
         liveSyncMode = xtreamLiveSyncMode,
-        preferredLiveStreamFormat = preferredLiveStreamFormat
+        preferredLiveStreamFormat = preferredLiveStreamFormat,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
     ProviderType.M3U -> M3uConfig(
         playlistUrl = m3uUrl.ifBlank { serverUrl },
@@ -42,7 +45,8 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         epgSyncMode = epgSyncMode,
         guideSourcePolicy = guideSourcePolicy,
         channelLogoSourcePolicy = channelLogoSourcePolicy,
-        vodClassificationEnabled = m3uVodClassificationEnabled
+        vodClassificationEnabled = m3uVodClassificationEnabled,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
     ProviderType.STALKER_PORTAL -> StalkerConfig(
         portalUrl = serverUrl,
@@ -68,14 +72,16 @@ fun Provider.toTypedConfiguration(): ProviderConfiguration = when (type) {
         epgSyncMode = epgSyncMode,
         catalogMode = stalkerCatalogMode,
         guideSourcePolicy = guideSourcePolicy,
-        channelLogoSourcePolicy = channelLogoSourcePolicy
+        channelLogoSourcePolicy = channelLogoSourcePolicy,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
     ProviderType.JELLYFIN -> JellyfinConfig(
         serverUrl = serverUrl,
         username = username,
-        credential = password
+        credential = password,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
-}
+}.normalizeLegacyEpgSkip()
 
 fun Provider.toAccountRuntime() = ProviderAccountRuntime(
     maxConnections = maxConnections,

@@ -18,6 +18,7 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodSyncMode
@@ -90,6 +91,11 @@ internal class XtreamCatalogSyncExecutor(
         val useTextClassification = preferencesRepository.useXtreamTextClassification.first()
         val enableBase64TextCompatibility = preferencesRepository.xtreamBase64TextCompatibility.first()
         val mappingProfile = "text=$useTextClassification;base64=$enableBase64TextCompatibility"
+        // A section the user switched off is skipped silently: no requests, no onboarding state,
+        // no index job, no continuation and no warning.
+        val policy = provider.contentPolicy()
+        val liveEnabled = policy.liveEnabled
+        val trackInitialLiveOnboarding = trackInitialLiveOnboarding && liveEnabled
         val receiptGeneration = if (trackInitialLiveOnboarding) configurationGeneration(provider) else null
         val hiddenLiveCategoryIds = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE).first()
         val requiredHiddenLiveCategoryIds = requiredHiddenCategoryIds(provider.id, ContentType.LIVE)
@@ -97,352 +103,361 @@ internal class XtreamCatalogSyncExecutor(
         val runtimeProfile = CatalogSyncRuntimeProfile.from(applicationContext)
         val now = System.currentTimeMillis()
         var metadata = syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id)
+        var liveCount = 0
 
-        if (trackInitialLiveOnboarding) {
-            recordOnboardingState(
-                provider = provider,
-                phase = XTREAM_ONBOARDING_PHASE_STARTING,
-                now = now,
-                clearError = true,
-                runtimeProfile = runtimeProfile
-            )
-        }
-
-        updateIndexJob(
-            XtreamIndexJobUpdate(
-                providerId = provider.id,
-                section = ContentType.LIVE.name,
-                state = "RUNNING",
-                now = now,
-                lastAttemptAt = now
-            )
-        )
-        val liveOutcome = runSuspendCatching {
-            val recoveredLiveCommit = if (trackInitialLiveOnboarding) {
-                recoverOnboardingSession(
-                    provider,
-                    hiddenLiveCategoryIds,
-                    receiptGeneration,
-                    mappingProfile,
-                    afterCatalogApply,
-                    onProgress
-                )
-            } else {
-                null
-            }
-            if (recoveredLiveCommit != null) {
-                warnings += recoveredLiveCommit.warnings
-                val acceptedCount = recoveredLiveCommit.committedChannelCount
-                val completedAt = System.currentTimeMillis()
-                recordOnboardingState(
-                    provider = provider,
-                    phase = XTREAM_ONBOARDING_PHASE_COMPLETED,
-                    now = completedAt,
-                    acceptedRowCount = acceptedCount,
-                    stagedFlushCount = stagedFlushCountFor(acceptedCount),
-                    clearError = true,
-                    completedAt = completedAt,
-                    clearStagedSession = true,
-                    runtimeProfile = runtimeProfile
-                )
-                metadata = metadata.copy(
-                    lastLiveSync = now,
-                    lastLiveSuccess = now,
-                    liveCount = acceptedCount
-                )
-                syncMetadataRepository.updateMetadata(metadata)
-                activatedLiveMutations = recoveredLiveCommit.acceptedCount
-                catalogActivated = true
-                return@runSuspendCatching acceptedCount
-            }
-
+        if (liveEnabled) {
             if (trackInitialLiveOnboarding) {
                 recordOnboardingState(
                     provider = provider,
-                    phase = XTREAM_ONBOARDING_PHASE_FETCHING,
-                    now = System.currentTimeMillis(),
+                    phase = XTREAM_ONBOARDING_PHASE_STARTING,
+                    now = now,
                     clearError = true,
                     runtimeProfile = runtimeProfile
                 )
             }
-            progress(provider.id, onProgress, XtreamLiveProgressLabels.LOADING)
-            val liveSyncResult = syncLiveCatalog(
-                provider = provider,
-                api = api,
-                existingMetadata = metadata,
-                hiddenLiveCategoryIds = hiddenLiveCategoryIds,
-                requiredHiddenLiveCategoryIds = requiredHiddenLiveCategoryIds,
-                onProgress = onProgress,
-                runtimeProfile = runtimeProfile,
-                trackInitialLiveOnboarding = trackInitialLiveOnboarding,
-                syncReason = syncReason
+
+            updateIndexJob(
+                XtreamIndexJobUpdate(
+                    providerId = provider.id,
+                    section = ContentType.LIVE.name,
+                    state = "RUNNING",
+                    now = now,
+                    lastAttemptAt = now
+                )
             )
-            if (trackInitialLiveOnboarding) {
-                val stagedAcceptedCount = liveSyncResult.stagedAcceptedCount
-                val canSeal = receiptGeneration != null && liveSyncResult.stagedSessionId != null &&
-                    liveSyncResult.catalogResult is CatalogStrategyResult.Success &&
-                    liveSyncResult.catalogResult.strategyName == "full"
-                val writeState: suspend () -> Unit = {
-                    // Recheck configuration inside the transaction that seals the
-                    // snapshot. A changed provider must not receive an old receipt.
-                    if (canSeal && configurationGeneration(provider) != receiptGeneration) {
-                        throw ProviderWorkflowSupersededException(provider.id, requireNotNull(receiptGeneration))
-                    }
+            val liveOutcome = runSuspendCatching {
+                val recoveredLiveCommit = if (trackInitialLiveOnboarding) {
+                    recoverOnboardingSession(
+                        provider,
+                        hiddenLiveCategoryIds,
+                        receiptGeneration,
+                        mappingProfile,
+                        afterCatalogApply,
+                        onProgress
+                    )
+                } else {
+                    null
+                }
+                if (recoveredLiveCommit != null) {
+                    warnings += recoveredLiveCommit.warnings
+                    val acceptedCount = recoveredLiveCommit.committedChannelCount
+                    val completedAt = System.currentTimeMillis()
                     recordOnboardingState(
                         provider = provider,
-                        phase = if (liveSyncResult.stagedSessionId != null) {
-                            XTREAM_ONBOARDING_PHASE_STAGED
-                        } else {
-                            XTREAM_ONBOARDING_PHASE_COMMITTING
-                        },
-                        now = System.currentTimeMillis(),
-                        stagedSessionId = liveSyncResult.stagedSessionId,
-                        importStrategy = liveSyncResult.catalogResult.strategyNameOrNull(),
-                        acceptedRowCount = stagedAcceptedCount,
-                        stagedFlushCount = stagedFlushCountFor(stagedAcceptedCount),
+                        phase = XTREAM_ONBOARDING_PHASE_COMPLETED,
+                        now = completedAt,
+                        acceptedRowCount = acceptedCount,
+                        stagedFlushCount = stagedFlushCountFor(acceptedCount),
                         clearError = true,
-                        runtimeProfile = runtimeProfile,
-                        syncProfileStrategy = liveSyncResult.profileStrategyName(runtimeProfile, trackInitialLiveOnboarding),
-                        sealedSessionId = liveSyncResult.stagedSessionId.takeIf { canSeal },
-                        sealedRowCount = stagedAcceptedCount,
-                        sealedConfigurationGeneration = receiptGeneration,
-                        sealedMappingProfile = mappingProfile
+                        completedAt = completedAt,
+                        clearStagedSession = true,
+                        runtimeProfile = runtimeProfile
                     )
+                    metadata = metadata.copy(
+                        lastLiveSync = now,
+                        lastLiveSuccess = now,
+                        liveCount = acceptedCount
+                    )
+                    syncMetadataRepository.updateMetadata(metadata)
+                    activatedLiveMutations = recoveredLiveCommit.acceptedCount
+                    catalogActivated = true
+                    return@runSuspendCatching acceptedCount
                 }
-                val session = liveSyncResult.stagedSessionId
-                if (session != null && canSeal) {
-                    syncCatalogStore.sealCompletedLiveImport(provider.id, session, stagedAcceptedCount, liveSyncResult.categories, writeState)
-                } else {
-                    writeState()
-                }
-            }
-            val liveSequentialStress = liveSyncResult.strategyFeedback.segmentedStressDetected
-            val liveProviderAdaptation = updateSequentialProviderAdaptation(
-                previousRemembered = metadata.liveSequentialFailuresRemembered,
-                previousHealthyStreak = metadata.liveHealthySyncStreak,
-                sawSequentialStress = liveSequentialStress
-            )
-            val liveAvoidFullUntil = catalogStrategySupport.updateAvoidFullUntil(
-                previousAvoidFullUntil = metadata.liveAvoidFullUntil,
-                now = now,
-                feedback = liveSyncResult.strategyFeedback
-            )
 
-            val acceptedCount = when (val liveResult = liveSyncResult.catalogResult) {
-                is CatalogStrategyResult.Success -> {
-                    recordCommitPhaseIfNeeded(
-                        provider,
-                        liveSyncResult,
-                        liveResult.strategyName,
-                        runtimeProfile,
-                        trackInitialLiveOnboarding
+                if (trackInitialLiveOnboarding) {
+                    recordOnboardingState(
+                        provider = provider,
+                        phase = XTREAM_ONBOARDING_PHASE_FETCHING,
+                        now = System.currentTimeMillis(),
+                        clearError = true,
+                        runtimeProfile = runtimeProfile
                     )
-                    finalizeLiveCatalog(
-                        providerId = provider.id,
-                        liveSyncResult = liveSyncResult,
-                        hiddenLiveCategoryIds = hiddenLiveCategoryIds,
-                        onProgress = onProgress,
-                        afterCatalogApply = afterCatalogApply
-                    ).also {
-                        warnings += it.warnings
-                        activatedLiveMutations = it.acceptedCount
-                        catalogActivated = true
-                    }.committedChannelCount
                 }
-                is CatalogStrategyResult.Partial -> {
-                    recordCommitPhaseIfNeeded(
-                        provider,
-                        liveSyncResult,
-                        liveResult.strategyName,
-                        runtimeProfile,
-                        trackInitialLiveOnboarding
-                    )
-                    finalizeLiveCatalog(
-                        providerId = provider.id,
-                        liveSyncResult = liveSyncResult,
-                        hiddenLiveCategoryIds = hiddenLiveCategoryIds,
-                        onProgress = onProgress,
-                        partialCompletionWarning = "Live TV sync completed partially.",
-                        afterCatalogApply = afterCatalogApply
-                    ).also {
-                        warnings += it.warnings
-                        activatedLiveMutations = it.acceptedCount
-                        catalogActivated = true
-                    }.committedChannelCount
-                }
-                is CatalogStrategyResult.EmptyValid -> {
-                    preservedActiveCatalog = true
-                    val existingChannelCount = channelDao.getCount(provider.id).first()
-                    warnings += liveSyncResult.warnings + liveResult.warnings + if (existingChannelCount == 0) {
-                        syncMessage(SyncMessageCode.WARN_LIVE_NONE_VOD_ONLY)
-                    } else {
-                        syncMessage(SyncMessageCode.WARN_LIVE_EMPTY_KEEPING)
-                    }
-                    existingChannelCount
-                }
-                is CatalogStrategyResult.Failure -> {
-                    preservedActiveCatalog = true
-                    val existingChannelCount = channelDao.getCount(provider.id).first()
-                    warnings += liveSyncResult.warnings + liveResult.warnings + if (existingChannelCount == 0) {
-                        syncMessage(SyncMessageCode.WARN_LIVE_UNFETCHED_VOD_ONLY)
-                    } else {
-                        syncMessage(SyncMessageCode.WARN_LIVE_DEGRADED_KEEPING)
-                    }
-                    existingChannelCount
-                }
-            }
-
-            metadata = metadata.copy(
-                lastLiveSync = now,
-                // Preserving old rows after failure/partial coverage is not a fresh
-                // complete snapshot. Recovery must still see the unsuccessful attempt.
-                lastLiveSuccess = if (liveSyncResult.catalogResult is CatalogStrategyResult.Success) now else metadata.lastLiveSuccess,
-                liveCount = acceptedCount,
-                liveAvoidFullUntil = liveAvoidFullUntil,
-                liveSequentialFailuresRemembered = liveProviderAdaptation.rememberSequential,
-                liveHealthySyncStreak = liveProviderAdaptation.healthyStreak
-            )
-            syncMetadataRepository.updateMetadata(metadata)
-            acceptedCount
-        }
-        val liveCount = liveOutcome.getOrElse { error ->
-            if (trackInitialLiveOnboarding) {
-                recordOnboardingState(
+                progress(provider.id, onProgress, XtreamLiveProgressLabels.LOADING)
+                val liveSyncResult = syncLiveCatalog(
                     provider = provider,
-                    phase = XTREAM_ONBOARDING_PHASE_FAILED,
-                    lastError = sanitizeThrowableMessage(error),
-                    runtimeProfile = runtimeProfile
+                    api = api,
+                    existingMetadata = metadata,
+                    hiddenLiveCategoryIds = hiddenLiveCategoryIds,
+                    requiredHiddenLiveCategoryIds = requiredHiddenLiveCategoryIds,
+                    onProgress = onProgress,
+                    runtimeProfile = runtimeProfile,
+                    trackInitialLiveOnboarding = trackInitialLiveOnboarding,
+                    syncReason = syncReason
                 )
+                if (trackInitialLiveOnboarding) {
+                    val stagedAcceptedCount = liveSyncResult.stagedAcceptedCount
+                    val canSeal = receiptGeneration != null && liveSyncResult.stagedSessionId != null &&
+                        liveSyncResult.catalogResult is CatalogStrategyResult.Success &&
+                        liveSyncResult.catalogResult.strategyName == "full"
+                    val writeState: suspend () -> Unit = {
+                        // Recheck configuration inside the transaction that seals the
+                        // snapshot. A changed provider must not receive an old receipt.
+                        if (canSeal && configurationGeneration(provider) != receiptGeneration) {
+                            throw ProviderWorkflowSupersededException(provider.id, requireNotNull(receiptGeneration))
+                        }
+                        recordOnboardingState(
+                            provider = provider,
+                            phase = if (liveSyncResult.stagedSessionId != null) {
+                                XTREAM_ONBOARDING_PHASE_STAGED
+                            } else {
+                                XTREAM_ONBOARDING_PHASE_COMMITTING
+                            },
+                            now = System.currentTimeMillis(),
+                            stagedSessionId = liveSyncResult.stagedSessionId,
+                            importStrategy = liveSyncResult.catalogResult.strategyNameOrNull(),
+                            acceptedRowCount = stagedAcceptedCount,
+                            stagedFlushCount = stagedFlushCountFor(stagedAcceptedCount),
+                            clearError = true,
+                            runtimeProfile = runtimeProfile,
+                            syncProfileStrategy = liveSyncResult.profileStrategyName(runtimeProfile, trackInitialLiveOnboarding),
+                            sealedSessionId = liveSyncResult.stagedSessionId.takeIf { canSeal },
+                            sealedRowCount = stagedAcceptedCount,
+                            sealedConfigurationGeneration = receiptGeneration,
+                            sealedMappingProfile = mappingProfile
+                        )
+                    }
+                    val session = liveSyncResult.stagedSessionId
+                    if (session != null && canSeal) {
+                        syncCatalogStore.sealCompletedLiveImport(provider.id, session, stagedAcceptedCount, liveSyncResult.categories, writeState)
+                    } else {
+                        writeState()
+                    }
+                }
+                val liveSequentialStress = liveSyncResult.strategyFeedback.segmentedStressDetected
+                val liveProviderAdaptation = updateSequentialProviderAdaptation(
+                    previousRemembered = metadata.liveSequentialFailuresRemembered,
+                    previousHealthyStreak = metadata.liveHealthySyncStreak,
+                    sawSequentialStress = liveSequentialStress
+                )
+                val liveAvoidFullUntil = catalogStrategySupport.updateAvoidFullUntil(
+                    previousAvoidFullUntil = metadata.liveAvoidFullUntil,
+                    now = now,
+                    feedback = liveSyncResult.strategyFeedback
+                )
+
+                val acceptedCount = when (val liveResult = liveSyncResult.catalogResult) {
+                    is CatalogStrategyResult.Success -> {
+                        recordCommitPhaseIfNeeded(
+                            provider,
+                            liveSyncResult,
+                            liveResult.strategyName,
+                            runtimeProfile,
+                            trackInitialLiveOnboarding
+                        )
+                        finalizeLiveCatalog(
+                            providerId = provider.id,
+                            liveSyncResult = liveSyncResult,
+                            hiddenLiveCategoryIds = hiddenLiveCategoryIds,
+                            onProgress = onProgress,
+                            afterCatalogApply = afterCatalogApply
+                        ).also {
+                            warnings += it.warnings
+                            activatedLiveMutations = it.acceptedCount
+                            catalogActivated = true
+                        }.committedChannelCount
+                    }
+                    is CatalogStrategyResult.Partial -> {
+                        recordCommitPhaseIfNeeded(
+                            provider,
+                            liveSyncResult,
+                            liveResult.strategyName,
+                            runtimeProfile,
+                            trackInitialLiveOnboarding
+                        )
+                        finalizeLiveCatalog(
+                            providerId = provider.id,
+                            liveSyncResult = liveSyncResult,
+                            hiddenLiveCategoryIds = hiddenLiveCategoryIds,
+                            onProgress = onProgress,
+                            partialCompletionWarning = "Live TV sync completed partially.",
+                            afterCatalogApply = afterCatalogApply
+                        ).also {
+                            warnings += it.warnings
+                            activatedLiveMutations = it.acceptedCount
+                            catalogActivated = true
+                        }.committedChannelCount
+                    }
+                    is CatalogStrategyResult.EmptyValid -> {
+                        preservedActiveCatalog = true
+                        val existingChannelCount = channelDao.getCount(provider.id).first()
+                        warnings += liveSyncResult.warnings + liveResult.warnings + if (existingChannelCount == 0) {
+                            syncMessage(SyncMessageCode.WARN_LIVE_NONE_VOD_ONLY)
+                        } else {
+                            syncMessage(SyncMessageCode.WARN_LIVE_EMPTY_KEEPING)
+                        }
+                        existingChannelCount
+                    }
+                    is CatalogStrategyResult.Failure -> {
+                        preservedActiveCatalog = true
+                        val existingChannelCount = channelDao.getCount(provider.id).first()
+                        warnings += liveSyncResult.warnings + liveResult.warnings + if (existingChannelCount == 0) {
+                            syncMessage(SyncMessageCode.WARN_LIVE_UNFETCHED_VOD_ONLY)
+                        } else {
+                            syncMessage(SyncMessageCode.WARN_LIVE_DEGRADED_KEEPING)
+                        }
+                        existingChannelCount
+                    }
+                }
+
+                metadata = metadata.copy(
+                    lastLiveSync = now,
+                    // Preserving old rows after failure/partial coverage is not a fresh
+                    // complete snapshot. Recovery must still see the unsuccessful attempt.
+                    lastLiveSuccess = if (liveSyncResult.catalogResult is CatalogStrategyResult.Success) now else metadata.lastLiveSuccess,
+                    liveCount = acceptedCount,
+                    liveAvoidFullUntil = liveAvoidFullUntil,
+                    liveSequentialFailuresRemembered = liveProviderAdaptation.rememberSequential,
+                    liveHealthySyncStreak = liveProviderAdaptation.healthyStreak
+                )
+                syncMetadataRepository.updateMetadata(metadata)
+                acceptedCount
+            }
+            liveCount = liveOutcome.getOrElse { error ->
+                if (trackInitialLiveOnboarding) {
+                    recordOnboardingState(
+                        provider = provider,
+                        phase = XTREAM_ONBOARDING_PHASE_FAILED,
+                        lastError = sanitizeThrowableMessage(error),
+                        runtimeProfile = runtimeProfile
+                    )
+                }
+                updateIndexJob(
+                    XtreamIndexJobUpdate(
+                        providerId = provider.id,
+                        section = ContentType.LIVE.name,
+                        state = indexFailureState(error),
+                        now = now,
+                        lastAttemptAt = now,
+                        lastError = sanitizeThrowableMessage(error)
+                    )
+                )
+                throw error
             }
             updateIndexJob(
                 XtreamIndexJobUpdate(
                     providerId = provider.id,
                     section = ContentType.LIVE.name,
-                    state = indexFailureState(error),
+                    state = "QUEUED",
                     now = now,
+                    totalCategories = 1,
+                    completedCategories = 0,
+                    indexedRows = liveCount,
                     lastAttemptAt = now,
-                    lastError = sanitizeThrowableMessage(error)
+                    lastError = null
                 )
             )
-            throw error
+            continuationWork += SyncContinuation(
+                operation = SyncContinuationOperation.INDEX_CATALOG,
+                section = ContentType.LIVE,
+                reason = "activated live catalog requires durable search-index backfill"
+            )
         }
-        updateIndexJob(
-            XtreamIndexJobUpdate(
-                providerId = provider.id,
-                section = ContentType.LIVE.name,
-                state = "QUEUED",
+        var movieCategoryCount = 0
+        if (policy.moviesEnabled) {
+            emitProgress(
+                provider.id,
+                SyncProgress(
+                    section = Section.VOD,
+                    current = 0,
+                    total = 0,
+                    currentLabel = "",
+                    itemsIndexed = liveCount
+                )
+            )
+            movieCategoryCount = sectionExecutor.syncCategoryShell(
+                provider = provider,
+                api = api,
+                contentType = ContentType.MOVIE,
+                label = "Movies",
                 now = now,
-                totalCategories = 1,
-                completedCategories = 0,
-                indexedRows = liveCount,
-                lastAttemptAt = now,
-                lastError = null
-            )
-        )
-        continuationWork += SyncContinuation(
-            operation = SyncContinuationOperation.INDEX_CATALOG,
-            section = ContentType.LIVE,
-            reason = "activated live catalog requires durable search-index backfill"
-        )
-        emitProgress(
-            provider.id,
-            SyncProgress(
-                section = Section.VOD,
-                current = 0,
-                total = 0,
-                currentLabel = "",
-                itemsIndexed = liveCount
-            )
-        )
-        val movieCategoryCount = sectionExecutor.syncCategoryShell(
-            provider = provider,
-            api = api,
-            contentType = ContentType.MOVIE,
-            label = "Movies",
-            now = now,
-            onProgress = onProgress
-        ).getOrElse { error ->
-            warnings += if (indexFailureState(error) == "FAILED_RETRYABLE") {
-                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_RETRY_LATER, syncSection("Movies"), "movie")
-            } else {
-                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_REJECTED, syncSection("Movies"))
+                onProgress = onProgress
+            ).getOrElse { error ->
+                warnings += if (indexFailureState(error) == "FAILED_RETRYABLE") {
+                    syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_RETRY_LATER, syncSection("Movies"), "movie")
+                } else {
+                    syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_REJECTED, syncSection("Movies"))
+                }
+                if (indexFailureState(error) == "FAILED_RETRYABLE") {
+                    continuationWork += SyncContinuation(
+                        operation = SyncContinuationOperation.INDEX_CATALOG,
+                        section = ContentType.MOVIE,
+                        reason = "retry movie category discovery in durable background work"
+                    )
+                }
+                updateIndexJob(
+                    XtreamIndexJobUpdate(
+                        providerId = provider.id,
+                        section = ContentType.MOVIE.name,
+                        state = indexFailureState(error),
+                        now = now,
+                        lastAttemptAt = now,
+                        lastError = sanitizeThrowableMessage(error)
+                    )
+                )
+                0
             }
-            if (indexFailureState(error) == "FAILED_RETRYABLE") {
+            if (movieCategoryCount > 0) {
+                catalogActivated = true
                 continuationWork += SyncContinuation(
                     operation = SyncContinuationOperation.INDEX_CATALOG,
                     section = ContentType.MOVIE,
-                    reason = "retry movie category discovery in durable background work"
+                    reason = "movie category shell is committed; durable item indexing is queued"
                 )
             }
-            updateIndexJob(
-                XtreamIndexJobUpdate(
-                    providerId = provider.id,
-                    section = ContentType.MOVIE.name,
-                    state = indexFailureState(error),
-                    now = now,
-                    lastAttemptAt = now,
-                    lastError = sanitizeThrowableMessage(error)
+        }
+        var seriesCategoryCount = 0
+        if (policy.seriesEnabled) {
+            emitProgress(
+                provider.id,
+                SyncProgress(
+                    section = Section.SERIES,
+                    current = 0,
+                    total = 0,
+                    currentLabel = "",
+                    itemsIndexed = liveCount
                 )
             )
-            0
-        }
-        if (movieCategoryCount > 0) {
-            catalogActivated = true
-            continuationWork += SyncContinuation(
-                operation = SyncContinuationOperation.INDEX_CATALOG,
-                section = ContentType.MOVIE,
-                reason = "movie category shell is committed; durable item indexing is queued"
-            )
-        }
-        emitProgress(
-            provider.id,
-            SyncProgress(
-                section = Section.SERIES,
-                current = 0,
-                total = 0,
-                currentLabel = "",
-                itemsIndexed = liveCount
-            )
-        )
-        val seriesCategoryCount = sectionExecutor.syncCategoryShell(
-            provider = provider,
-            api = api,
-            contentType = ContentType.SERIES,
-            label = "Series",
-            now = now,
-            onProgress = onProgress
-        ).getOrElse { error ->
-            warnings += if (indexFailureState(error) == "FAILED_RETRYABLE") {
-                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_RETRY_LATER, syncSection("Series"), "series")
-            } else {
-                syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_REJECTED, syncSection("Series"))
+            seriesCategoryCount = sectionExecutor.syncCategoryShell(
+                provider = provider,
+                api = api,
+                contentType = ContentType.SERIES,
+                label = "Series",
+                now = now,
+                onProgress = onProgress
+            ).getOrElse { error ->
+                warnings += if (indexFailureState(error) == "FAILED_RETRYABLE") {
+                    syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_RETRY_LATER, syncSection("Series"), "series")
+                } else {
+                    syncMessage(SyncMessageCode.WARN_SECTION_CATEGORIES_REJECTED, syncSection("Series"))
+                }
+                if (indexFailureState(error) == "FAILED_RETRYABLE") {
+                    continuationWork += SyncContinuation(
+                        operation = SyncContinuationOperation.INDEX_CATALOG,
+                        section = ContentType.SERIES,
+                        reason = "retry series category discovery in durable background work"
+                    )
+                }
+                updateIndexJob(
+                    XtreamIndexJobUpdate(
+                        providerId = provider.id,
+                        section = ContentType.SERIES.name,
+                        state = indexFailureState(error),
+                        now = now,
+                        lastAttemptAt = now,
+                        lastError = sanitizeThrowableMessage(error)
+                    )
+                )
+                0
             }
-            if (indexFailureState(error) == "FAILED_RETRYABLE") {
+            if (seriesCategoryCount > 0) {
+                catalogActivated = true
                 continuationWork += SyncContinuation(
                     operation = SyncContinuationOperation.INDEX_CATALOG,
                     section = ContentType.SERIES,
-                    reason = "retry series category discovery in durable background work"
+                    reason = "series category shell is committed; durable item indexing is queued"
                 )
             }
-            updateIndexJob(
-                XtreamIndexJobUpdate(
-                    providerId = provider.id,
-                    section = ContentType.SERIES.name,
-                    state = indexFailureState(error),
-                    now = now,
-                    lastAttemptAt = now,
-                    lastError = sanitizeThrowableMessage(error)
-                )
-            )
-            0
-        }
-        if (seriesCategoryCount > 0) {
-            catalogActivated = true
-            continuationWork += SyncContinuation(
-                operation = SyncContinuationOperation.INDEX_CATALOG,
-                section = ContentType.SERIES,
-                reason = "series category shell is committed; durable item indexing is queued"
-            )
         }
 
         if (trackInitialLiveOnboarding) {
@@ -471,28 +486,33 @@ internal class XtreamCatalogSyncExecutor(
             }
         }
 
-        metadata = metadata.copy(
-            lastMovieAttempt = if (movieCategoryCount > 0) now else metadata.lastMovieAttempt,
-            movieCatalogStale = true,
-            movieSyncMode = VodSyncMode.UNKNOWN
-        )
-        syncMetadataRepository.updateMetadata(metadata)
+        if (policy.moviesEnabled) {
+            metadata = metadata.copy(
+                lastMovieAttempt = if (movieCategoryCount > 0) now else metadata.lastMovieAttempt,
+                movieCatalogStale = true,
+                movieSyncMode = VodSyncMode.UNKNOWN
+            )
+            syncMetadataRepository.updateMetadata(metadata)
+        }
         // SKIP only stops the provider's own guide; the background pass still refreshes
         // assigned external sources and re-resolves mappings for the updated channel list.
-        updateIndexJob(
-            XtreamIndexJobUpdate(
-                providerId = provider.id,
-                section = "EPG",
-                state = "QUEUED",
-                now = now,
-                lastAttemptAt = now
+        // A switched-off guide (or Live) queues no guide work at all.
+        if (policy.guideEnabled) {
+            updateIndexJob(
+                XtreamIndexJobUpdate(
+                    providerId = provider.id,
+                    section = "EPG",
+                    state = "QUEUED",
+                    now = now,
+                    lastAttemptAt = now
+                )
             )
-        )
-        continuationWork += SyncContinuation(
-            operation = SyncContinuationOperation.REFRESH_GUIDE,
-            reason = "guide refresh must be handed off to background work",
-            force = force
-        )
+            continuationWork += SyncContinuation(
+                operation = SyncContinuationOperation.REFRESH_GUIDE,
+                reason = "guide refresh must be handed off to background work",
+                force = force
+            )
+        }
         if (force) {
             Log.i(TAG, "Xtream index-first sync completed for provider ${provider.id}; VOD and series index jobs are queued.")
         }

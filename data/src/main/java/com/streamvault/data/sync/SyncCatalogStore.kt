@@ -25,11 +25,13 @@ import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.remote.xtream.XtreamStreamKind
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.ProviderContentPolicy
 import java.net.URI
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 import kotlin.random.Random
 
 internal class SyncCatalogStore(
@@ -46,7 +48,13 @@ internal class SyncCatalogStore(
      * Runs after every catalog insert/update/delete below, inside the same provider transaction.
      * The catalog DAOs inherit the binder statements, so any of them can serve.
      */
-    private val userContentBinder: UserContentBinder = UserContentBinder(movieDao)
+    private val userContentBinder: UserContentBinder = UserContentBinder(movieDao),
+    /**
+     * Reads the provider's content policy. When set, a catalog write for a section the policy
+     * switches off is dropped inside the commit transaction, so a worker that started before the
+     * user turned the section off cannot bring rows back after the purge. Null disables the check.
+     */
+    private val sectionPolicy: (suspend (Long) -> ProviderContentPolicy?)? = null
 ) {
     companion object {
         private const val TAG = "SyncCatalogStore"
@@ -199,15 +207,17 @@ internal class SyncCatalogStore(
                 categories?.let {
                     applyCategories(providerId, sessionId, ContentType.LIVE.name, pruneStale = pruneCategories)
                 }
-                val bindingFloor = userContentBinder.captureLiveFloor(providerId)
-                catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
-                catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
-                completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
-                    if (ids.isNotEmpty()) {
-                        catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
+                if (sectionOpen(providerId, ContentType.LIVE)) {
+                    val bindingFloor = userContentBinder.captureLiveFloor(providerId)
+                    catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+                    catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+                    completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
+                        if (ids.isNotEmpty()) {
+                            catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
+                        }
                     }
+                    userContentBinder.bindLive(providerId, bindingFloor)
                 }
-                userContentBinder.bindLive(providerId, bindingFloor)
                 afterCatalogApply()
             }
         } finally {
@@ -602,7 +612,7 @@ internal class SyncCatalogStore(
         afterCatalogApply: suspend () -> Unit = {}
     ) {
         providerTransaction(providerId) {
-            if (includeLive) {
+            if (includeLive && sectionOpen(providerId, ContentType.LIVE)) {
                 stageCategories(providerId, sessionId, liveCategories.orEmpty())
                 applyCategories(providerId, sessionId, "LIVE")
                 applyChannels(providerId, sessionId)
@@ -612,7 +622,7 @@ internal class SyncCatalogStore(
                 catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
                 catalogSyncDao.rebuildChannelFts()
             }
-            if (includeMovies) {
+            if (includeMovies && sectionOpen(providerId, ContentType.MOVIE)) {
                 stageCategories(providerId, sessionId, movieCategories.orEmpty())
                 applyCategories(providerId, sessionId, "MOVIE")
                 applyMovies(providerId, sessionId)
@@ -702,6 +712,20 @@ internal class SyncCatalogStore(
         block()
     }
 
+    /**
+     * False when the user switched [type]'s section off. Called inside the commit transaction, so
+     * a switch-off that committed first (and is followed by a purge) is always seen here and the
+     * write is dropped. An edit sync judges by its candidate policy until the edit is committed.
+     */
+    private suspend fun sectionOpen(providerId: Long, type: ContentType): Boolean {
+        val candidate = coroutineContext[CandidatePolicyContext]?.takeIf { it.providerId == providerId }
+        val policy = candidate?.policy ?: sectionPolicy?.invoke(providerId) ?: return true
+        // Only Xtream and Stalker have switches; nothing is ever dropped for other types.
+        val open = !policy.sectionsSwitchable || policy.allows(type)
+        if (!open) Log.i(TAG, "Dropping ${type.name} catalog write for provider $providerId: section is turned off")
+        return open
+    }
+
     private fun requireStageCapacity(currentCount: Int, incomingCount: Int, maximum: Int, label: String) {
         if (incomingCount > maximum - currentCount) {
             throw CatalogAdmissionExceeded("Staged $label limit exceeded")
@@ -759,6 +783,7 @@ internal class SyncCatalogStore(
         type: String,
         pruneStale: Boolean = true
     ) {
+        if (!sectionOpen(providerId, ContentType.valueOf(type))) return
         val stagedByCategoryId = catalogSyncDao.getCategoryStages(providerId, sessionId, type)
             .associateBy { it.categoryId }
         val changed = categoryDao.getByProviderAndTypeSync(providerId, type)
@@ -788,6 +813,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyChannels(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
@@ -801,6 +827,7 @@ internal class SyncCatalogStore(
      * to treat absent staged rows as deletions.
      */
     private suspend fun upsertChannels(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
@@ -810,6 +837,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyMovies(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.MOVIE)) return
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
@@ -823,6 +851,7 @@ internal class SyncCatalogStore(
      * existing rows. Used for partial category/page results and size-limit overflow.
      */
     private suspend fun upsertMovies(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.MOVIE)) return
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
@@ -832,6 +861,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applySeries(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.SERIES)) return
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
@@ -845,6 +875,7 @@ internal class SyncCatalogStore(
      * existing rows. Used for partial category/page results and size-limit overflow.
      */
     private suspend fun upsertSeries(providerId: Long, sessionId: Long) {
+        if (!sectionOpen(providerId, ContentType.SERIES)) return
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)

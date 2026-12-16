@@ -32,7 +32,6 @@ import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
-import com.streamvault.domain.model.StalkerProtocolPreference
 
 @Composable
 internal fun ProviderFormContent(
@@ -107,11 +106,11 @@ internal fun ProviderFormContent(
     onSelectEpgSyncMode: (ProviderEpgSyncMode) -> Unit,
     onSelectStalkerCatalogMode: (StalkerCatalogMode) -> Unit,
     onSelectStalkerCatalogLoadOrder: (StalkerCatalogLoadOrder) -> Unit = {},
-    onSelectStalkerProtocolPreference: (StalkerProtocolPreference) -> Unit,
     onSelectStalkerProfile: (String) -> Unit,
     onSelectXtreamLiveSyncMode: (ProviderXtreamLiveSyncMode) -> Unit,
     onSelectGuideSourcePolicy: (GuideSourcePolicy) -> Unit,
     onSelectChannelLogoSourcePolicy: (ChannelLogoSourcePolicy) -> Unit,
+    onSetContentSwitch: (ContentSwitch, Boolean) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     // True only from the phone layout: renders the unframed phone body (no phone-pairing card, no inline primary
     // button, the keyboard inset handled by the screen) instead of the panel below. Never true on TV or wide windows.
@@ -173,7 +172,8 @@ internal fun ProviderFormContent(
         stalkerRequestRules = stalkerRequestRules,
         onAddStalkerRequestRule = onAddStalkerRequestRule,
         onUpdateStalkerRequestRule = onUpdateStalkerRequestRule,
-        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule
+        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule,
+        onSetContentSwitch = onSetContentSwitch
     )
 
     if (phoneLayout) {
@@ -200,7 +200,6 @@ internal fun ProviderFormContent(
             onRepairStalker = onRepairStalker,
             quickConnectCode = quickConnectCode,
             onQuickConnectRequest = onQuickConnectRequest,
-            onSelectStalkerProtocolPreference = onSelectStalkerProtocolPreference,
             onSelectStalkerProfile = onSelectStalkerProfile,
             options = advancedOptions,
             modifier = modifier
@@ -264,7 +263,6 @@ internal fun ProviderFormContent(
                         options = advancedOptions,
                         onLogin = onLoginStalker,
                         onRepair = onRepairStalker,
-                        onSelectProtocol = onSelectStalkerProtocolPreference,
                         onSelectProfile = onSelectStalkerProfile
                     )
                     SourceType.M3U_URL -> M3uProviderForm(

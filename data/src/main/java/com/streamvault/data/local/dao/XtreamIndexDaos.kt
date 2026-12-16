@@ -340,6 +340,44 @@ interface XtreamIndexJobDao {
         requestedAt: Long
     ): Int
 
+    /** True while any section of the provider still has index work that a worker should pick up. */
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM xtream_index_jobs
+            WHERE provider_id = :providerId
+              AND state IN ('QUEUED', 'RUNNING', 'PARTIAL', 'FAILED_RETRYABLE')
+        )
+        """
+    )
+    suspend fun hasPendingWork(providerId: Long): Boolean
+
+    /**
+     * Marks one section's job DISABLED after the user turned that section off, and clears its
+     * progress so a later re-enable starts a fresh crawl instead of resuming a purged one.
+     */
+    @Query(
+        """
+        UPDATE xtream_index_jobs
+        SET state = 'DISABLED',
+            total_categories = 0,
+            completed_categories = 0,
+            next_category_index = 0,
+            failed_categories = 0,
+            indexed_rows = 0,
+            skipped_malformed_rows = 0,
+            deleted_pruned_rows = 0,
+            priority_category_id = NULL,
+            priority_requested_at = 0,
+            last_error = NULL,
+            last_attempt_at = 0,
+            last_success_at = 0,
+            updated_at = :updatedAt
+        WHERE provider_id = :providerId AND section = :section
+        """
+    )
+    suspend fun disableSection(providerId: Long, section: String, updatedAt: Long): Int
+
     @Query("DELETE FROM xtream_index_jobs WHERE provider_id = :providerId")
     suspend fun deleteByProvider(providerId: Long): Int
 }

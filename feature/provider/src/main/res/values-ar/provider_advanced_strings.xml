@@ -9,8 +9,5 @@
   <string name="setup_stalker_link_ethernet">Ethernet</string>
   <string name="setup_stalker_link_wifi">Wi-Fi</string>
 
-  <string name="setup_stalker_protocol_auto">تلقائي</string>
-  <string name="setup_stalker_protocol_classic_mag">MAG الكلاسيكي</string>
-  <string name="setup_stalker_protocol_ministra">Ministra API v3</string>
 
 </resources>

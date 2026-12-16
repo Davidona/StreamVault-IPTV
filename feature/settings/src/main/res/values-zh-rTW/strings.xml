@@ -624,6 +624,9 @@
     <string name="settings_provider_diagnostics_show">顯示診斷</string>
     <string name="settings_provider_diagnostics_hide">隱藏診斷</string>
     <string name="settings_provider_guide_last_error">上次節目指南錯誤：%1$s</string>
+    <string name="settings_provider_content_off">已關閉：%1$s</string>
+    <string name="settings_epg_guide_off_notice">此供應商的電視指南已關閉。請在供應商的內容設定中開啟。</string>
+    <string name="settings_epg_guide_off_edit">編輯供應商</string>
     <string name="settings_diagnostic_live">直播</string>
     <string name="settings_diagnostic_movies">電影</string>
     <string name="settings_diagnostic_series">劇集</string>

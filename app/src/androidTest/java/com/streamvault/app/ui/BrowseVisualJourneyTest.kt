@@ -47,7 +47,7 @@ class BrowseVisualJourneyTest {
         try {
             val result = graph.setup().loginXtream(XtreamProviderSetupCommand(
                 serverUrl = "http://10.0.2.2:8765", username = "visual", password = "fixture",
-                name = "Visual Review", xtreamFastSyncEnabled = false,
+                name = "Visual Review",
             ))
             ownedProviderId = when (result) {
                 is ValidateAndAddProviderResult.Success -> result.provider.id

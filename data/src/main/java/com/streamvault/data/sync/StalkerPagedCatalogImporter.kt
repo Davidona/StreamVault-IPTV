@@ -25,6 +25,7 @@ internal object StalkerCatalogPriority {
     private val categories = ConcurrentHashMap<Pair<Long, ContentType>, Long>()
     fun select(providerId: Long, type: ContentType, categoryId: Long) { categories[providerId to type] = categoryId }
     fun selected(providerId: Long, type: ContentType): Long? = categories[providerId to type]
+    fun clear(providerId: Long, type: ContentType) { categories.remove(providerId to type) }
 }
 
 /** A concurrent category-head sweep, followed by resumable ordered page windows per category. */

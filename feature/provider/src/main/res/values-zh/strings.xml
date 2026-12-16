@@ -31,7 +31,7 @@
     <string name="setup_save">保存更改</string>
     <string name="setup_login">登录</string>
     <string name="setup_advanced_options_label">高级选项</string>
-    <string name="setup_advanced_options_helper">控制在提供商设置和刷新期间如何获取节目指南数据。</string>
+    <string name="setup_advanced_options_helper">调整同步、节目指南来源和连接设置。</string>
     <string name="setup_advanced_options_show">显示</string>
     <string name="setup_advanced_options_hide">隐藏</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD 分类</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">先完成设置，然后在后台自动获取节目指南数据。</string>
     <string name="setup_epg_sync_mode_skip_title">暂时跳过 EPG</string>
     <string name="setup_epg_sync_mode_skip_description">不自动获取提供商自带的节目单。您分配的外部 EPG 来源仍会按常规计划刷新。</string>
-    <string name="setup_stalker_epg_sync_mode_helper">当 XMLTV 缺失或不可用时，Stalker 可以使用门户自带的节目单。立即模式会在设置过程中导入它，后台模式会将其延后，而跳过则保留为按需加载。</string>
+    <string name="setup_stalker_epg_sync_mode_helper">缺少 XMLTV 或其不可用时，Stalker 可以使用门户自带的节目指南。选择在设置期间加载，还是之后在后台加载。</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">在设置过程中下载直播频道并导入 Stalker 门户节目单。如果已配置 XMLTV 且可正常使用，则会优先使用 XMLTV。</string>
     <string name="setup_stalker_epg_sync_mode_background_description">先完成设置，然后在后台导入 Stalker 门户节目单。如果已配置 XMLTV 且可正常使用，则会优先使用 XMLTV。</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">不自动批量导入门户自带的节目单。直播节目单数据仍可按需加载，您分配的外部 EPG 来源也会继续刷新。</string>
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">文件</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">请求头（API，可选，Header: Value | HeaderToRemove:）</string>
     <string name="setup_adv_headers_custom_hint">自定义请求头（可选，Header: Value | Header2: Value）</string>
     <string name="setup_guide_source_title">节目指南来源</string>
-    <string name="setup_guide_source_helper">选择此提供商使用其供应商的节目指南、您分配的外部 XMLTV 来源，还是完全不使用节目指南。</string>
+    <string name="setup_guide_source_helper">选择此提供商使用供应商的节目指南、你分配的外部 XMLTV 源，还是两者都用。</string>
     <string name="setup_channel_logos_title">频道徽标</string>
     <string name="setup_channel_logos_helper">选择频道徽标来自供应商、匹配的 EPG 频道图标，还是严格只用单一来源。</string>
     <string name="setup_stalker_auth_mode_title">Stalker 认证模式</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">警告：阻止 %1$s 可能导致无法登录。</string>
     <string name="setup_stalker_rule_params_hint">参数覆盖：name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">兼容性</string>
-    <string name="setup_stalker_protocol_label">协议：%1$s</string>
     <string name="setup_stalker_model_label">型号：%1$s</string>
     <string name="setup_stalker_profile_automatic">自动</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — 实验性</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">已存在使用此服务器 URL 和用户名的提供商。</string>
     <string name="setup_input_duplicate_playlist">已存在使用此 URL 的播放列表提供商。</string>
     <string name="setup_input_duplicate_portal">已存在使用此门户 URL 和身份的 Stalker 提供商。</string>
+    <string name="setup_input_no_content_section">请至少开启直播电视、电影或剧集中的一项。</string>
+    <string name="setup_content_title">内容</string>
+    <string name="setup_content_helper">选择此提供商要同步的内容。已关闭的部分不会下载。</string>
+    <string name="setup_content_vod_combined">电影和剧集</string>
+    <string name="setup_content_guide">电视节目指南</string>
+    <string name="setup_content_guide_needs_live">请开启直播电视以使用节目指南。</string>
+    <string name="setup_content_on">开</string>
+    <string name="setup_content_off">关</string>
+    <string name="setup_content_disable_confirm_title">关闭并删除数据？</string>
+    <string name="setup_content_disable_confirm_body">以下部分的数据将从此设备中删除。收藏和观看记录会保留。</string>
+    <string name="setup_content_disable_confirm_cta">关闭并保存</string>
+    <string name="setup_epg_sync_mode_helper_switchable">选择在设置期间加载节目指南，还是在设置完成后于后台加载。</string>
     <string name="setup_input_ministra_unsupported">此门户需要授权的 Ministra API-v3 流程。API-v3 激活与经典 MAG 分开，需要提供商颁发的 OAuth 或许可证配置。</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s 为实验性功能，没有经过验证的硬件 ID 算法。请输入捕获的序列号和设备身份字段，或使用“自动”。</string>
     <string name="setup_error_generic">添加此提供商时出错。请检查详细信息后重试。</string>

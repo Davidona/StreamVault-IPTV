@@ -38,6 +38,10 @@ interface VodGroupIndexDao {
     @Query("DELETE FROM vod_group_members WHERE provider_id = :providerId AND content_type = :contentType")
     suspend fun deleteMembers(providerId: Long, contentType: String)
 
+    /** Forgets the build state so the next browse rebuilds the index from scratch. */
+    @Query("DELETE FROM vod_group_index_state WHERE provider_id = :providerId AND content_type = :contentType")
+    suspend fun deleteState(providerId: Long, contentType: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMembers(members: List<VodGroupMemberEntity>)
 

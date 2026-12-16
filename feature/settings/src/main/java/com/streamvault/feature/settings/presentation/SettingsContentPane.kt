@@ -506,6 +506,7 @@ public fun SettingsContentPane(
                             targetFocusModifier = searchTargetModifier,
                             // Pairing a second device by QR is a television flow.
                             showAddFromPhoneQr = !isPhone,
+                            onEditProvider = onEditProvider,
                         )
                     } else if (dialogState.selectedCategory == 7) {
                         settingsAboutSection(

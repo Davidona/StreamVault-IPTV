@@ -49,6 +49,7 @@ import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.util.ProviderUrlProtocolResolver
 import com.streamvault.data.sync.ProviderSyncCommands
+import com.streamvault.data.sync.ProviderSectionTransitions
 import com.streamvault.data.sync.ProviderEditFailureClassifier
 import com.streamvault.data.sync.ProviderSyncWorker
 import com.streamvault.data.sync.withProviderConfigRevisionHeartbeat
@@ -144,6 +145,7 @@ class ProviderRepositoryImpl @Inject constructor(
     private val liveChannelOrderRepository: LiveChannelOrderRepository,
     private val combinedProfileDao: CombinedM3uProfileDao? = null,
     private val combinedMemberDao: CombinedM3uProfileMemberDao? = null,
+    private val sectionTransitions: ProviderSectionTransitions? = null,
     @param:ApplicationContext private val appContext: Context
 ) : ProviderRepository {
     private companion object {
@@ -175,6 +177,14 @@ class ProviderRepositoryImpl @Inject constructor(
         val revision: Long,
         val candidate: Provider,
         val secureCandidate: ProviderEntity
+    ) {
+        /** Set by [promoteProviderEdit] inside the catalog transaction; applied after it commits. */
+        @Volatile var sectionTransition: SectionTransition? = null
+    }
+
+    private data class SectionTransition(
+        val old: ProviderContentPolicy?,
+        val new: ProviderContentPolicy
     )
 
     private data class InitialOnboardingTarget(
@@ -244,7 +254,8 @@ class ProviderRepositoryImpl @Inject constructor(
             providerDao.updateName(provider.id, persistedProvider.name)
             persistTypedSnapshot(provider.id, persistedProvider, current?.configurationGeneration)
         }
-        migrateLiveOrderIdentity(previousProvider, loadLegacyProvider(provider.id))
+        val updatedProvider = loadLegacyProvider(provider.id)
+        migrateLiveOrderIdentity(previousProvider, updatedProvider)
         if (provider.type == ProviderType.STALKER_PORTAL) {
             stalkerPortalStateStore.invalidate(provider.id)
         }
@@ -253,6 +264,14 @@ class ProviderRepositoryImpl @Inject constructor(
         ) {
             stalkerIndexJobDao.disableForProvider(provider.id, System.currentTimeMillis())
             syncManager.cancelStalkerIndexSync(provider.id)
+        }
+        // The new config is committed, so the section gate is closed: delete what was turned off.
+        if (updatedProvider != null) {
+            sectionTransitions?.apply(
+                provider.id,
+                previousProvider?.contentPolicy(),
+                updatedProvider.contentPolicy()
+            )
         }
         Result.success(Unit)
     } catch (cancelled: CancellationException) {
@@ -269,19 +288,18 @@ class ProviderRepositoryImpl @Inject constructor(
                 return Result.error("Complete search indexing is only available for Stalker providers")
             }
             val now = System.currentTimeMillis()
-            val sections = if (
-                providerSnapshotDao.getRuntime(providerId)?.catalogLayout == CatalogLayout.UNIFIED_VOD
-            ) {
-                listOf(ContentType.MOVIE)
-            } else {
-                listOf(ContentType.MOVIE, ContentType.SERIES)
-            }
+            val unifiedVod = providerSnapshotDao.getRuntime(providerId)?.catalogLayout == CatalogLayout.UNIFIED_VOD
+            val contentPolicy = providerCapabilityResolver.snapshot(providerId)?.contentPolicy()
+            // Only VOD sections the user left on are indexed; with both off there is nothing to queue.
+            val sections = (if (unifiedVod) listOf(ContentType.MOVIE) else listOf(ContentType.MOVIE, ContentType.SERIES))
+                .filter { contentPolicy?.allows(it) ?: true }
+            if (sections.isEmpty()) return Result.success(Unit)
             transactionRunner.inTransaction {
                 // A manual rebuild is an explicit retry of every category, including rows
                 // previously marked COMPLETE, TRUNCATED, or terminally failed. Keep the
                 // current searchable content visible while resetting only crawl progress.
-                movieCategoryHydrationDao.deleteByProvider(providerId)
-                seriesCategoryHydrationDao.deleteByProvider(providerId)
+                if (ContentType.MOVIE in sections) movieCategoryHydrationDao.deleteByProvider(providerId)
+                if (ContentType.SERIES in sections || unifiedVod) seriesCategoryHydrationDao.deleteByProvider(providerId)
                 sections.forEach { section ->
                     stalkerIndexJobDao.upsert(
                         StalkerIndexJobEntity(
@@ -567,12 +585,12 @@ class ProviderRepositoryImpl @Inject constructor(
                 name = request.name,
                 httpUserAgent = config.httpUserAgent,
                 httpHeaders = config.httpHeaders,
-                xtreamFastSyncEnabled = config.fastSyncEnabled,
                 epgSyncMode = config.epgSyncMode,
                 xtreamLiveSyncMode = config.liveSyncMode,
                 guideSourcePolicy = config.guideSourcePolicy,
                 channelLogoSourcePolicy = config.channelLogoSourcePolicy,
                 preferredLiveStreamFormat = config.preferredLiveStreamFormat,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -585,6 +603,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 m3uVodClassificationEnabled = config.vodClassificationEnabled,
                 guideSourcePolicy = config.guideSourcePolicy,
                 channelLogoSourcePolicy = config.channelLogoSourcePolicy,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -614,6 +633,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 catalogMode = config.catalogMode,
                 guideSourcePolicy = config.guideSourcePolicy,
                 channelLogoSourcePolicy = config.channelLogoSourcePolicy,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -622,6 +642,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 username = config.username,
                 password = config.credential,
                 name = request.name,
+                disabledContentSections = config.disabledContentSections,
                 onProgress = onProgress,
                 id = request.existingProviderId
             )
@@ -642,12 +663,12 @@ class ProviderRepositoryImpl @Inject constructor(
         name: String,
         httpUserAgent: String = "",
         httpHeaders: String = "",
-        xtreamFastSyncEnabled: Boolean,
         epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
         xtreamLiveSyncMode: com.streamvault.domain.model.ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
         preferredLiveStreamFormat: LiveStreamFormatMode? = null,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> = try {
@@ -704,9 +725,9 @@ class ProviderRepositoryImpl @Inject constructor(
                     epgSyncMode = epgSyncMode,
                     guideSourcePolicy = guideSourcePolicy,
                     channelLogoSourcePolicy = channelLogoSourcePolicy,
-                    fastSyncEnabled = xtreamFastSyncEnabled,
                     liveSyncMode = xtreamLiveSyncMode,
-                    preferredLiveStreamFormat = preferredLiveStreamFormat
+                    preferredLiveStreamFormat = preferredLiveStreamFormat,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
                 ),
                 configurationGeneration = candidateGeneration
             )
@@ -734,7 +755,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
                         preferredLiveStreamFormat = preferredLiveStreamFormat,
-                        xtreamFastSyncEnabled = false,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
                         lastSyncedAt = 0,
@@ -755,7 +776,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
                         preferredLiveStreamFormat = preferredLiveStreamFormat,
-                        xtreamFastSyncEnabled = false,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         isActive = false,
                         status = ProviderStatus.PARTIAL
                     )
@@ -800,6 +821,7 @@ class ProviderRepositoryImpl @Inject constructor(
         m3uVodClassificationEnabled: Boolean = false,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> = try {
@@ -843,6 +865,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 m3uVodClassificationEnabled = m3uVodClassificationEnabled,
                 guideSourcePolicy = guideSourcePolicy,
                 channelLogoSourcePolicy = channelLogoSourcePolicy,
+                disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                 isActive = false,
                 status = ProviderStatus.PARTIAL,
                 lastSyncedAt = 0
@@ -864,6 +887,7 @@ class ProviderRepositoryImpl @Inject constructor(
                 m3uVodClassificationEnabled = m3uVodClassificationEnabled,
                 guideSourcePolicy = guideSourcePolicy,
                 channelLogoSourcePolicy = channelLogoSourcePolicy,
+                disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                 isActive = false,
                 status = ProviderStatus.PARTIAL
             )
@@ -891,6 +915,7 @@ class ProviderRepositoryImpl @Inject constructor(
         username: String,
         password: String,
         name: String,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> {
@@ -935,6 +960,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     name = providerName.ifBlank { existingProvider.name }, type = ProviderType.JELLYFIN,
                     serverUrl = normalizedServerUrl, username = normalizedUsername, password = authResult,
                     m3uUrl = "", epgUrl = "", httpUserAgent = "", httpHeaders = "",
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                     isActive = false, status = ProviderStatus.PARTIAL, lastSyncedAt = 0
                 )
                 InitialOnboardingTarget(
@@ -945,6 +971,7 @@ class ProviderRepositoryImpl @Inject constructor(
             } else {
                 val provider = Provider(name = providerName, type = ProviderType.JELLYFIN,
                     serverUrl = normalizedServerUrl, username = normalizedUsername, password = authResult,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                     isActive = false, status = ProviderStatus.PARTIAL)
                 val newId = insertConfiguredProvider(provider)
                 InitialOnboardingTarget(
@@ -1060,6 +1087,7 @@ class ProviderRepositoryImpl @Inject constructor(
         catalogMode: StalkerCatalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
         guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
         channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+        disabledContentSections: Set<ProviderContentSection>? = null,
         onProgress: ((ProviderSetupProgress) -> Unit)? = null,
         id: Long? = null
     ): Result<Provider> {
@@ -1195,7 +1223,8 @@ class ProviderRepositoryImpl @Inject constructor(
                     epgSyncMode = epgSyncMode,
                     catalogMode = catalogMode,
                     guideSourcePolicy = guideSourcePolicy,
-                    channelLogoSourcePolicy = channelLogoSourcePolicy
+                    channelLogoSourcePolicy = channelLogoSourcePolicy,
+                    disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
                 ),
                 configurationGeneration = candidateGeneration,
                 accountRuntime = ProviderAccountRuntime(
@@ -1293,7 +1322,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerCatalogMode = catalogMode,
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        xtreamFastSyncEnabled = false,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL,
@@ -1339,7 +1368,7 @@ class ProviderRepositoryImpl @Inject constructor(
                         stalkerCatalogMode = catalogMode,
                         guideSourcePolicy = guideSourcePolicy,
                         channelLogoSourcePolicy = channelLogoSourcePolicy,
-                        xtreamFastSyncEnabled = false,
+                        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections),
                         m3uVodClassificationEnabled = false,
                         isActive = false,
                         status = ProviderStatus.PARTIAL
@@ -1560,22 +1589,27 @@ class ProviderRepositoryImpl @Inject constructor(
         } else {
             // Heartbeat the revision so background recovery does not mistake a long foreground
             // edit sync for an abandoned one and start a duplicate forced sync.
-            withProviderConfigRevisionHeartbeat(
-                providerConfigRevisionDao,
-                pendingEdit.candidate.id,
-                pendingEdit.revision
-            ) {
-                syncManager.syncWithProviderOverride(
-                    providerId = target.providerData.id,
-                    // A staged edit must validate and publish the replacement catalog even when the
-                    // committed provider's cache is still fresh. Otherwise a successful edit can
-                    // finish without invoking the promotion callback and remain forever pending.
-                    force = true,
-                    onProgress = syncProgress,
-                    trackInitialLiveOnboarding = trackInitialLiveOnboarding,
-                    providerOverride = pendingEdit.candidate,
-                    afterCatalogApply = { promoteProviderEdit(pendingEdit) }
-                )
+            try {
+                withProviderConfigRevisionHeartbeat(
+                    providerConfigRevisionDao,
+                    pendingEdit.candidate.id,
+                    pendingEdit.revision
+                ) {
+                    syncManager.syncWithProviderOverride(
+                        providerId = target.providerData.id,
+                        // A staged edit must validate and publish the replacement catalog even when the
+                        // committed provider's cache is still fresh. Otherwise a successful edit can
+                        // finish without invoking the promotion callback and remain forever pending.
+                        force = true,
+                        onProgress = syncProgress,
+                        trackInitialLiveOnboarding = trackInitialLiveOnboarding,
+                        providerOverride = pendingEdit.candidate,
+                        afterCatalogApply = { promoteProviderEdit(pendingEdit) }
+                    )
+                }
+            } finally {
+                // Whatever the sync did, a committed edit that turned sections off owes a purge.
+                applyCommittedSectionTransition(pendingEdit)
             }
         }
     } catch (error: kotlinx.coroutines.CancellationException) {
@@ -1607,6 +1641,27 @@ class ProviderRepositoryImpl @Inject constructor(
             }
         }
         throw error
+        }
+    }
+
+    /**
+     * Deletes the data of sections an edit turned off, once the edit's configuration is really
+     * committed. Cancels the section's work and marks its index jobs first (see
+     * [ProviderSectionTransitions]); a rolled-back or superseded edit purges nothing.
+     */
+    private suspend fun applyCommittedSectionTransition(pendingEdit: PendingProviderEdit) {
+        val transition = pendingEdit.sectionTransition ?: return
+        val transitions = sectionTransitions ?: return
+        withContext(NonCancellable) {
+            try {
+                val committed = providerConfigRevisionDao.getState(
+                    pendingEdit.candidate.id,
+                    pendingEdit.revision
+                ) == ProviderConfigRevisionState.COMMITTED
+                if (committed) transitions.apply(pendingEdit.candidate.id, transition.old, transition.new)
+            } catch (e: Exception) {
+                logger.warning("Purging sections turned off by an edit failed: ${e::class.java.simpleName}")
+            }
         }
     }
 
@@ -1726,7 +1781,13 @@ class ProviderRepositoryImpl @Inject constructor(
             )
         )
         // Runs before the post-sync live-order reconciliation, so it sees the migrated orders.
-        migrateLiveOrderIdentity(previousProvider, loadLegacyProvider(pendingEdit.candidate.id))
+        val promotedProvider = loadLegacyProvider(pendingEdit.candidate.id)
+        migrateLiveOrderIdentity(previousProvider, promotedProvider)
+        // Still inside the catalog transaction: only record what changed. The purge runs after the
+        // transaction (and the edit sync) are done, see [syncInitialOnboarding].
+        pendingEdit.sectionTransition = promotedProvider?.let {
+            SectionTransition(previousProvider?.contentPolicy(), it.contentPolicy())
+        }
     }
 
     private suspend fun handleInitialOnboardingSync(
@@ -1884,7 +1945,6 @@ class ProviderRepositoryImpl @Inject constructor(
     override suspend fun refreshProviderData(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?
     ): Result<Unit> {
@@ -1904,7 +1964,6 @@ class ProviderRepositoryImpl @Inject constructor(
             val result = syncManager.sync(
                 providerId,
                 force = force,
-                movieFastSyncOverride = movieFastSyncOverride,
                 epgSyncModeOverride = epgSyncModeOverride,
                 onProgress = onProgress
             )
@@ -2510,7 +2569,7 @@ class ProviderRepositoryImpl @Inject constructor(
 
     private suspend fun maybeScheduleBackgroundEpgSync(providerId: Long) {
         val provider = loadLegacyProvider(providerId) ?: return
-        if (provider.epgSyncMode != ProviderEpgSyncMode.BACKGROUND) {
+        if (provider.epgSyncMode != ProviderEpgSyncMode.BACKGROUND || !provider.contentPolicy().guideEnabled) {
             return
         }
         // The previous implementation launched a coroutine that slept for 15s and then
@@ -2558,11 +2617,15 @@ class ProviderRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun allowsOnDemandGuide(provider: Provider): Boolean = when (provider.guideSourcePolicy) {
-        GuideSourcePolicy.AUTO,
-        GuideSourcePolicy.PROVIDER_ONLY -> true
-        GuideSourcePolicy.EXTERNAL_ONLY,
-        GuideSourcePolicy.DISABLED -> provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL
+    private fun allowsOnDemandGuide(provider: Provider): Boolean {
+        // guideEnabled is false for a DISABLED policy and whenever Live TV is switched off.
+        if (!provider.contentPolicy().guideEnabled) return false
+        return when (provider.guideSourcePolicy) {
+            GuideSourcePolicy.AUTO,
+            GuideSourcePolicy.PROVIDER_ONLY -> true
+            GuideSourcePolicy.EXTERNAL_ONLY,
+            GuideSourcePolicy.DISABLED -> provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL
+        }
     }
 }
 

@@ -66,10 +66,11 @@ data class LegacyProvider(
     val stalkerCatalogMode: StalkerCatalogMode = StalkerCatalogMode.ON_DEMAND,
     val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
-    val xtreamFastSyncEnabled: Boolean = true,
     val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
     val preferredLiveStreamFormat: LiveStreamFormatMode? = null,
     val m3uVodClassificationEnabled: Boolean = false,
+    /** See [ProviderConfiguration.disabledContentSections]. */
+    val disabledContentSections: Set<ProviderContentSection>? = null,
     val catalogLayout: CatalogLayout = CatalogLayout.SPLIT,
     val catalogLayoutDetectionVersion: Int = 0,
     val status: ProviderStatus = ProviderStatus.UNKNOWN,
@@ -103,6 +104,11 @@ enum class ProviderType {
 enum class ProviderEpgSyncMode {
     UPFRONT,
     BACKGROUND,
+
+    /**
+     * Only used by M3U providers. Xtream and Stalker values are converted to [BACKGROUND] together
+     * with the guide policy (see normalizeLegacyEpgSkip), because the content switches replace it there.
+     */
     SKIP
 }
 

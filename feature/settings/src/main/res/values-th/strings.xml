@@ -624,6 +624,9 @@
     <string name="settings_provider_diagnostics_show">แสดงการวินิจฉัย</string>
     <string name="settings_provider_diagnostics_hide">ซ่อนการวินิจฉัย</string>
     <string name="settings_provider_guide_last_error">ข้อผิดพลาดล่าสุดของคู่มือรายการ: %1$s</string>
+    <string name="settings_provider_content_off">ปิดอยู่: %1$s</string>
+    <string name="settings_epg_guide_off_notice">คู่มือทีวีปิดอยู่สำหรับผู้ให้บริการนี้ เปิดได้ในการตั้งค่าเนื้อหาของผู้ให้บริการ</string>
+    <string name="settings_epg_guide_off_edit">แก้ไขผู้ให้บริการ</string>
     <string name="settings_diagnostic_live">สด</string>
     <string name="settings_diagnostic_movies">ภาพยนตร์</string>
     <string name="settings_diagnostic_series">ซีรีส์</string>

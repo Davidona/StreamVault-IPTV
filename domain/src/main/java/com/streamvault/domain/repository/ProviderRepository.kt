@@ -111,7 +111,6 @@ interface ProviderRepository {
     suspend fun refreshProviderData(
         providerId: Long,
         force: Boolean = false,
-        movieFastSyncOverride: Boolean? = null,
         epgSyncModeOverride: ProviderEpgSyncMode? = null,
         onProgress: ((String) -> Unit)? = null
     ): Result<Unit>

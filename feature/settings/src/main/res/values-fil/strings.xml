@@ -625,6 +625,9 @@
     <string name="settings_provider_diagnostics_show">Ipakita ang diagnostics</string>
     <string name="settings_provider_diagnostics_hide">Itago ang diagnostics</string>
     <string name="settings_provider_guide_last_error">Huling error sa gabay: %1$s</string>
+    <string name="settings_provider_content_off">Naka-off: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Naka-off ang TV guide para sa provider na ito. I-on ito sa mga setting ng Nilalaman ng provider.</string>
+    <string name="settings_epg_guide_off_edit">I-edit ang provider</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Mga Pelikula</string>
     <string name="settings_diagnostic_series">Serye</string>

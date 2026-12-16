@@ -31,7 +31,7 @@
     <string name="setup_save">Αποθήκευση αλλαγών</string>
     <string name="setup_login">Σύνδεση</string>
     <string name="setup_advanced_options_label">Σύνθετες επιλογές</string>
-    <string name="setup_advanced_options_helper">Ελέγξτε πώς γίνεται η λήψη των δεδομένων οδηγού κατά την εγκατάσταση και την ανανέωση του παρόχου.</string>
+    <string name="setup_advanced_options_helper">Ρυθμίστε τον συγχρονισμό, τις πηγές οδηγού και τις ρυθμίσεις σύνδεσης.</string>
     <string name="setup_advanced_options_show">Εμφάνιση</string>
     <string name="setup_advanced_options_hide">Απόκρυψη</string>
     <string name="setup_m3u_vod_classification_label">Ταξινόμηση VOD M3U</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Ολοκληρώστε πρώτα τη ρύθμιση και μετά ανακτήστε αυτόματα τα δεδομένα οδηγού στο παρασκήνιο.</string>
     <string name="setup_epg_sync_mode_skip_title">Παράλειψη EPG προς το παρόν</string>
     <string name="setup_epg_sync_mode_skip_description">Να μην γίνεται αυτόματη λήψη του οδηγού του ίδιου του παρόχου. Οι εξωτερικές πηγές EPG που ορίζετε συνεχίζουν να ανανεώνονται με το συνηθισμένο τους πρόγραμμα.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Το Stalker μπορεί να χρησιμοποιήσει τον εγγενή οδηγό της πύλης όταν το XMLTV λείπει ή δεν είναι διαθέσιμο. Η επιλογή άμεσης φόρτωσης τον εισάγει κατά τη ρύθμιση, η φόρτωση στο παρασκήνιο τον αναβάλλει και η παράλειψη αφήνει τη φόρτωση οδηγού κατά απαίτηση.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Το Stalker μπορεί να χρησιμοποιήσει τον εγγενή οδηγό της πύλης όταν το XMLTV λείπει ή δεν είναι διαθέσιμο. Επιλέξτε αν φορτώνεται κατά τη ρύθμιση ή αργότερα στο παρασκήνιο.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Κατεβάστε τα ζωντανά κανάλια και εισαγάγετε τον οδηγό πύλης του Stalker κατά τη ρύθμιση. Αν το XMLTV είναι ρυθμισμένο και λειτουργεί, χρησιμοποιείται πρώτα.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Ολοκληρώστε πρώτα τη ρύθμιση και έπειτα εισαγάγετε τον οδηγό πύλης του Stalker στο παρασκήνιο. Αν το XMLTV είναι ρυθμισμένο και λειτουργεί, χρησιμοποιείται πρώτα.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Να μην γίνεται αυτόματη μαζική εισαγωγή του οδηγού της ίδιας της πύλης. Τα δεδομένα ζωντανού οδηγού μπορούν ακόμα να φορτώνονται κατά απαίτηση και οι εξωτερικές πηγές EPG που ορίζετε συνεχίζουν να ανανεώνονται.</string>
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Αρχείο</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Κεφαλίδες (API, προαιρετικό, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Προσαρμοσμένες κεφαλίδες (προαιρετικό, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Πηγή οδηγού</string>
-    <string name="setup_guide_source_helper">Επιλέξτε αν αυτός ο πάροχος χρησιμοποιεί τον οδηγό του προμηθευτή, τις εξωτερικές πηγές XMLTV που έχετε αντιστοιχίσει ή καθόλου οδηγό.</string>
+    <string name="setup_guide_source_helper">Επιλέξτε αν αυτός ο πάροχος χρησιμοποιεί τον οδηγό του προμηθευτή, τις εξωτερικές πηγές XMLTV που έχετε ορίσει ή και τα δύο.</string>
     <string name="setup_channel_logos_title">Λογότυπα καναλιών</string>
     <string name="setup_channel_logos_helper">Επιλέξτε αν τα λογότυπα καναλιών προέρχονται από τον προμηθευτή, από το αντίστοιχο εικονίδιο καναλιού EPG ή από μία αυστηρά ορισμένη πηγή.</string>
     <string name="setup_stalker_auth_mode_title">Λειτουργία ελέγχου ταυτότητας Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Προσοχή: ο αποκλεισμός του %1$s μπορεί να εμποδίσει τη σύνδεση.</string>
     <string name="setup_stalker_rule_params_hint">Παράκαμψη παραμέτρων: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Συμβατότητα</string>
-    <string name="setup_stalker_protocol_label">Πρωτόκολλο: %1$s</string>
     <string name="setup_stalker_model_label">Μοντέλο: %1$s</string>
     <string name="setup_stalker_profile_automatic">Αυτόματο</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ΠΕΙΡΑΜΑΤΙΚΟ</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Υπάρχει ήδη πάροχος με αυτό το URL διακομιστή και όνομα χρήστη.</string>
     <string name="setup_input_duplicate_playlist">Υπάρχει ήδη πάροχος λίστας αναπαραγωγής με αυτό το URL.</string>
     <string name="setup_input_duplicate_portal">Υπάρχει ήδη πάροχος Stalker με αυτό το URL πύλης και ταυτότητα.</string>
+    <string name="setup_input_no_content_section">Ενεργοποιήστε τουλάχιστον ένα από τα Ζωντανή TV, Ταινίες ή Σειρές.</string>
+    <string name="setup_content_title">Περιεχόμενο</string>
+    <string name="setup_content_helper">Επιλέξτε τι συγχρονίζει αυτός ο πάροχος. Οι ενότητες που απενεργοποιείτε δεν λαμβάνονται.</string>
+    <string name="setup_content_vod_combined">Ταινίες και σειρές</string>
+    <string name="setup_content_guide">Οδηγός προγράμματος</string>
+    <string name="setup_content_guide_needs_live">Ενεργοποιήστε τη ζωντανή TV για να χρησιμοποιήσετε τον οδηγό.</string>
+    <string name="setup_content_on">Ενεργό</string>
+    <string name="setup_content_off">Ανενεργό</string>
+    <string name="setup_content_disable_confirm_title">Απενεργοποίηση και διαγραφή δεδομένων;</string>
+    <string name="setup_content_disable_confirm_body">Τα δεδομένα των παρακάτω ενοτήτων θα διαγραφούν από αυτήν τη συσκευή. Τα αγαπημένα και το ιστορικό προβολής διατηρούνται.</string>
+    <string name="setup_content_disable_confirm_cta">Απενεργοποίηση και αποθήκευση</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Επιλέξτε αν ο οδηγός φορτώνεται κατά τη ρύθμιση ή στο παρασκήνιο μετά την ολοκλήρωσή της.</string>
     <string name="setup_input_ministra_unsupported">Αυτή η πύλη απαιτεί την αδειοδοτημένη ροή Ministra API-v3. Η ενεργοποίηση API-v3 είναι ξεχωριστή από το κλασικό MAG και απαιτεί διαμόρφωση OAuth ή άδειας που εκδίδεται από τον πάροχο.</string>
     <string name="setup_input_stalker_profile_needs_identity">Το %1$s είναι πειραματικό και δεν έχει επαληθευμένο αλγόριθμο αναγνωριστικού υλικού. Εισαγάγετε τα καταγεγραμμένα πεδία σειριακού αριθμού και ταυτότητας συσκευής ή χρησιμοποιήστε Αυτόματο.</string>
     <string name="setup_error_generic">Κάτι πήγε στραβά κατά την προσθήκη αυτού του παρόχου. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.</string>

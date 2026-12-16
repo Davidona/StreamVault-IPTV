@@ -31,7 +31,7 @@
     <string name="setup_save">Lưu thay đổi</string>
     <string name="setup_login">Đăng nhập</string>
     <string name="setup_advanced_options_label">Tùy chọn nâng cao</string>
-    <string name="setup_advanced_options_helper">Kiểm soát cách dữ liệu hướng dẫn được tải trong quá trình thiết lập và làm mới nhà cung cấp.</string>
+    <string name="setup_advanced_options_helper">Tinh chỉnh đồng bộ hóa, nguồn hướng dẫn và cài đặt kết nối.</string>
     <string name="setup_advanced_options_show">Hiện</string>
     <string name="setup_advanced_options_hide">Ẩn</string>
     <string name="setup_m3u_vod_classification_label">Phân loại VOD M3U</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Hoàn tất thiết lập trước, rồi tự động tải dữ liệu hướng dẫn trong nền.</string>
     <string name="setup_epg_sync_mode_skip_title">Tạm bỏ qua EPG</string>
     <string name="setup_epg_sync_mode_skip_description">Không tự động tải hướng dẫn chương trình riêng của nhà cung cấp. Các nguồn EPG bên ngoài bạn gán vẫn tiếp tục làm mới theo lịch thông thường.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker có thể dùng hướng dẫn gốc của cổng khi XMLTV bị thiếu hoặc không khả dụng. Tải ngay sẽ nhập nó trong lúc thiết lập, tải nền trì hoãn việc đó, còn bỏ qua sẽ để hướng dẫn tải theo yêu cầu.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker có thể dùng lịch phát sóng riêng của cổng khi thiếu XMLTV hoặc XMLTV không khả dụng. Chọn tải trong khi thiết lập hay chạy nền sau đó.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Tải các kênh trực tiếp và nhập hướng dẫn cổng Stalker trong lúc thiết lập. Nếu XMLTV đã được cấu hình và hoạt động, nó sẽ được dùng trước.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Hoàn tất thiết lập trước, sau đó nhập hướng dẫn cổng Stalker ở chế độ nền. Nếu XMLTV đã được cấu hình và hoạt động, nó sẽ được dùng trước.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Không tự động nhập hàng loạt hướng dẫn chương trình riêng của cổng. Dữ liệu hướng dẫn trực tiếp vẫn có thể tải khi cần, và các nguồn EPG bên ngoài bạn gán vẫn tiếp tục làm mới.</string>
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">tập tin</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Tiêu đề (API, tùy chọn, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Tiêu đề tùy chỉnh (tùy chọn, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Nguồn hướng dẫn</string>
-    <string name="setup_guide_source_helper">Chọn việc nhà cung cấp này dùng hướng dẫn của nhà cung cấp, các nguồn XMLTV bên ngoài bạn đã gán, hay không dùng hướng dẫn nào.</string>
+    <string name="setup_guide_source_helper">Chọn nhà cung cấp này dùng lịch phát sóng của nhà cung cấp, các nguồn XMLTV bên ngoài bạn đã gán, hay cả hai.</string>
     <string name="setup_channel_logos_title">Logo kênh</string>
     <string name="setup_channel_logos_helper">Chọn logo kênh lấy từ nhà cung cấp, biểu tượng kênh EPG khớp, hay chỉ từ một nguồn duy nhất.</string>
     <string name="setup_stalker_auth_mode_title">Chế độ xác thực Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Cảnh báo: chặn %1$s có thể khiến không đăng nhập được.</string>
     <string name="setup_stalker_rule_params_hint">Ghi đè tham số: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Khả năng tương thích</string>
-    <string name="setup_stalker_protocol_label">Giao thức: %1$s</string>
     <string name="setup_stalker_model_label">Kiểu máy: %1$s</string>
     <string name="setup_stalker_profile_automatic">Tự động</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — THỬ NGHIỆM</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Đã có nhà cung cấp với URL máy chủ và tên người dùng này.</string>
     <string name="setup_input_duplicate_playlist">Đã có nhà cung cấp danh sách phát với URL này.</string>
     <string name="setup_input_duplicate_portal">Đã có nhà cung cấp Stalker với URL cổng và danh tính này.</string>
+    <string name="setup_input_no_content_section">Hãy bật ít nhất một mục: Truyền hình trực tiếp, Phim hoặc Phim bộ.</string>
+    <string name="setup_content_title">Nội dung</string>
+    <string name="setup_content_helper">Chọn nội dung nhà cung cấp này đồng bộ. Các mục bạn tắt sẽ không được tải xuống.</string>
+    <string name="setup_content_vod_combined">Phim lẻ và phim bộ</string>
+    <string name="setup_content_guide">Lịch phát sóng</string>
+    <string name="setup_content_guide_needs_live">Bật Truyền hình trực tiếp để dùng lịch phát sóng.</string>
+    <string name="setup_content_on">Bật</string>
+    <string name="setup_content_off">Tắt</string>
+    <string name="setup_content_disable_confirm_title">Tắt và xóa dữ liệu?</string>
+    <string name="setup_content_disable_confirm_body">Dữ liệu của các mục bên dưới sẽ bị xóa khỏi thiết bị này. Mục yêu thích và lịch sử xem được giữ lại.</string>
+    <string name="setup_content_disable_confirm_cta">Tắt và lưu</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Chọn tải lịch phát sóng trong khi thiết lập hay chạy nền sau khi thiết lập xong.</string>
     <string name="setup_input_ministra_unsupported">Cổng này yêu cầu luồng Ministra API-v3 có bản quyền. Kích hoạt API-v3 tách biệt với MAG cổ điển và cần cấu hình OAuth hoặc giấy phép do nhà cung cấp cấp.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s là thử nghiệm và chưa có thuật toán ID phần cứng được xác minh. Hãy nhập các trường số sê-ri và danh tính thiết bị đã thu thập, hoặc dùng Tự động.</string>
     <string name="setup_error_generic">Đã xảy ra lỗi khi thêm nhà cung cấp này. Hãy kiểm tra thông tin và thử lại.</string>

@@ -625,6 +625,9 @@
     <string name="settings_provider_diagnostics_show">Покажи диагностиката</string>
     <string name="settings_provider_diagnostics_hide">Скрий диагностиката</string>
     <string name="settings_provider_guide_last_error">Последна грешка в справочника: %1$s</string>
+    <string name="settings_provider_content_off">Изключени: %1$s</string>
+    <string name="settings_epg_guide_off_notice">ТВ програмата е изключена за този доставчик. Включете я в настройките за съдържание на доставчика.</string>
+    <string name="settings_epg_guide_off_edit">Редактиране на доставчика</string>
     <string name="settings_diagnostic_live">На живо</string>
     <string name="settings_diagnostic_movies">Филми</string>
     <string name="settings_diagnostic_series">Сериали</string>

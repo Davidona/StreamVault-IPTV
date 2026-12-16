@@ -2,6 +2,7 @@ package com.streamvault.data.sync
 
 import com.streamvault.domain.model.ProviderSnapshot
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 
 /** Maps provider-neutral continuation receipts onto the durable WorkManager scheduler. */
 internal class ProviderContinuationScheduler(
@@ -9,6 +10,16 @@ internal class ProviderContinuationScheduler(
 ) : SyncContinuationScheduler {
     override suspend fun schedule(snapshot: ProviderSnapshot, work: List<SyncContinuation>) {
         val providerId = snapshot.provider.id
+        // Backstop: executors already skip switched-off sections, but a continuation for one must
+        // never reach WorkManager even if an executor misses a case.
+        val policy = snapshot.contentPolicy()
+        val work = work.filterNot { continuation ->
+            when (continuation.operation) {
+                SyncContinuationOperation.INDEX_CATALOG -> policy.disables(continuation.section)
+                SyncContinuationOperation.REFRESH_GUIDE -> !policy.guideEnabled
+                else -> false
+            }
+        }
         if (work.any { it.operation == SyncContinuationOperation.FULL_CATALOG }) {
             // A catalog continuation resumes the committed provider workflow. The snapshot
             // generation is not a ProviderConfigRevisionEntity revision and must not be sent

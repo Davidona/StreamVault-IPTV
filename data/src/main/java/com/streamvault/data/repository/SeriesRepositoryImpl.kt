@@ -247,7 +247,10 @@ class SeriesRepositoryImpl @Inject constructor(
                 flowOf(emptyMap())
             } else channelFlow {
                 val provider = loadCompatibilityProvider(providerId)
-                val previewCategories = if (provider?.type == ProviderType.STALKER_PORTAL) {
+                // Series switched off: show stored previews only. The wildcard check below can call
+                // the portal, so it is skipped too.
+                val hydrationAllowed = provider?.seriesAllowed() != false
+                val previewCategories = if (hydrationAllowed && provider?.type == ProviderType.STALKER_PORTAL) {
                     val stalkerProvider = createStalkerProvider(providerId)
                     if (stalkerProvider == null) {
                         filteredCategories
@@ -265,7 +268,7 @@ class SeriesRepositoryImpl @Inject constructor(
                     send(emptyMap())
                     return@channelFlow
                 }
-                if (provider != null &&
+                if (provider != null && hydrationAllowed &&
                     (provider.type == ProviderType.XTREAM_CODES || provider.type == ProviderType.STALKER_PORTAL)
                 ) {
                     previewCategories.forEach { category ->
@@ -418,7 +421,11 @@ class SeriesRepositoryImpl @Inject constructor(
                 query.sortBy != LibrarySortBy.LIBRARY ||
                 preferencesRepository.vodDuplicateHandlingMode.first() != VodDuplicateHandlingMode.SHOW_ALL
             val browsingProvider = loadCompatibilityProvider(query.providerId)
-            if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
+            // Series switched off: browse only what is stored, without any hydration request.
+            val seriesOn = browsingProvider?.seriesAllowed() != false
+            if (!seriesOn) {
+                // stored rows only
+            } else if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
                 query.categoryId?.let { syncManager.prioritizeStalkerIndexCategory(query.providerId, ContentType.SERIES, it) }
             } else if (requiresCompleteCategory) {
                 query.categoryId?.let { requestCategoryHydration(query.providerId, it, VodCategoryHydrationRequest.COMPLETE) }
@@ -427,7 +434,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 ?.takeIf { (normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH && !normalizedSearch.containsCjk()) }
                 ?.let {
                     val provider = loadCompatibilityProvider(query.providerId)
-                    if (provider?.type == ProviderType.XTREAM_CODES) {
+                    if (seriesOn && provider?.type == ProviderType.XTREAM_CODES) {
                         ensureXtreamCategoryLoaded(
                             providerId = query.providerId,
                             categoryId = it,
@@ -435,7 +442,7 @@ class SeriesRepositoryImpl @Inject constructor(
                         )
                     }
                 }
-            val browseQuery = if (browsingProvider?.type == ProviderType.STALKER_PORTAL &&
+            val browseQuery = if (seriesOn && browsingProvider?.type == ProviderType.STALKER_PORTAL &&
                 query.categoryId?.let { createStalkerProvider(query.providerId)?.isWildcardCategory(ContentType.SERIES, it) } == true
             ) query.copy(categoryId = null) else query
             emit(fetchSeriesBrowseResult(browseQuery))
@@ -469,6 +476,8 @@ class SeriesRepositoryImpl @Inject constructor(
     ): Result<Unit> {
         val provider = loadCompatibilityProvider(providerId) ?: return Result.error("Provider not found")
         if (provider.type != ProviderType.STALKER_PORTAL) return Result.success(Unit)
+        // Series switched off: nothing to hydrate, and that is not an error.
+        if (!provider.seriesAllowed()) return Result.success(Unit)
         syncManager.prioritizeStalkerIndexCategory(providerId, ContentType.SERIES, categoryId)
         val effectiveRequest = if (request == VodCategoryHydrationRequest.COMPLETE) {
             VodCategoryHydrationRequest.OPEN
@@ -573,6 +582,11 @@ class SeriesRepositoryImpl @Inject constructor(
 
         val provider = loadCompatibilityProvider(providerId)
             ?: return Result.error("Provider not found")
+
+        // Series switched off: return the stored series without a detail fetch.
+        if (!provider.seriesAllowed()) {
+            return Result.success(attachSeriesPresentation(buildSeriesWithPersistedEpisodes(seriesEntity), knownPresentation))
+        }
 
         if (seriesEntity.seriesId <= 0L) {
             return Result.success(attachSeriesPresentation(buildSeriesWithPersistedEpisodes(seriesEntity), knownPresentation))
@@ -1834,6 +1848,8 @@ class SeriesRepositoryImpl @Inject constructor(
         val key = "$providerId:$categoryId"
         val provider = loadCompatibilityProvider(providerId) ?: return
         if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) return
+        // Series switched off for this provider: no hydration, the stored rows are all there is.
+        if (!provider.seriesAllowed()) return
 
         val localCount = seriesDao.getCountByCategory(providerId, categoryId).first()
         val hydration = seriesCategoryHydrationDao.get(providerId, categoryId)
@@ -1882,6 +1898,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 if (provider.type == ProviderType.XTREAM_CODES) {
                     return@launch
                 }
+                if (!provider.seriesAllowed()) return@launch
                 val localCount = seriesDao.getCountByCategory(providerId, categoryId).first()
                 val hydration = seriesCategoryHydrationDao.get(providerId, categoryId)
                 if (localCount == 0 && hydration?.isEmptyRetryCoolingDown() == true) return@launch
@@ -1942,6 +1959,7 @@ class SeriesRepositoryImpl @Inject constructor(
         loadCompletely: Boolean = false,
         requestedPage: Int? = null
     ) {
+        if (!provider.seriesAllowed()) return
         val key = "$providerId:$categoryId"
         xtreamCategoryLoadLocks.withLock(key) {
             val persistedHydration = seriesCategoryHydrationDao.get(providerId, categoryId)
@@ -2203,6 +2221,10 @@ class SeriesRepositoryImpl @Inject constructor(
         catalogLayout.name,
         catalogLayoutDetectionVersion.toString()
     ).joinToString("\u0000").hashCode()
+
+    /** Unified VOD catalogues carry their series too, so the policy decides (see [ProviderContentPolicy.allows]). */
+    private fun Provider.seriesAllowed(): Boolean =
+        contentPolicy().let { !it.sectionsSwitchable || it.allows(ContentType.SERIES) }
 
     private suspend fun loadCompatibilityProvider(providerId: Long): Provider? = try {
         providerCapabilityResolver.snapshot(providerId)?.toLegacyProvider()

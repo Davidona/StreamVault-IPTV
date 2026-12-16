@@ -55,6 +55,7 @@ import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Result.Success
 import com.streamvault.domain.model.StreamInfo
@@ -271,7 +272,10 @@ class MovieRepositoryImpl @Inject constructor(
                 flowOf(emptyMap())
             } else channelFlow {
                 val provider = loadCompatibilityProvider(providerId)
-                val previewCategories = if (provider?.type == ProviderType.STALKER_PORTAL) {
+                // Movies switched off: show stored previews only. The wildcard check below can call
+                // the portal, so it is skipped too.
+                val hydrationAllowed = provider?.contentPolicy()?.moviesEnabled != false
+                val previewCategories = if (hydrationAllowed && provider?.type == ProviderType.STALKER_PORTAL) {
                     val stalkerProvider = createStalkerProvider(providerId)
                     val nonWildcard = filteredCategories.filterNot { category ->
                         stalkerProvider.isWildcardCategory(ContentType.MOVIE, category.categoryId)
@@ -285,7 +289,7 @@ class MovieRepositoryImpl @Inject constructor(
                     send(emptyMap())
                     return@channelFlow
                 }
-                previewCategories.forEach { category ->
+                if (hydrationAllowed) previewCategories.forEach { category ->
                     triggerXtreamCategoryHydration(
                         providerId = providerId,
                         categoryId = category.categoryId,
@@ -488,14 +492,18 @@ class MovieRepositoryImpl @Inject constructor(
                 query.sortBy != LibrarySortBy.LIBRARY ||
                 preferencesRepository.vodDuplicateHandlingMode.first() != VodDuplicateHandlingMode.SHOW_ALL
             val browsingProvider = loadCompatibilityProvider(query.providerId)
-            if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
+            // Movies switched off: browse only what is stored, without any hydration request.
+            val moviesOn = browsingProvider?.contentPolicy()?.moviesEnabled != false
+            if (!moviesOn) {
+                // stored rows only
+            } else if (browsingProvider?.type == ProviderType.STALKER_PORTAL) {
                 query.categoryId?.let { syncManager.prioritizeStalkerIndexCategory(query.providerId, ContentType.MOVIE, it) }
             } else if (requiresCompleteCategory) {
                 query.categoryId?.let { requestCategoryHydration(query.providerId, it, VodCategoryHydrationRequest.COMPLETE) }
             }
             query.categoryId?.takeIf { (normalizedSearch.length < MIN_SEARCH_QUERY_LENGTH && !normalizedSearch.containsCjk()) }?.let {
                 val provider = loadCompatibilityProvider(query.providerId)
-                if (provider?.type == ProviderType.XTREAM_CODES) {
+                if (moviesOn && provider?.type == ProviderType.XTREAM_CODES) {
                     ensureXtreamCategoryLoaded(
                         query.providerId,
                         it,
@@ -505,7 +513,7 @@ class MovieRepositoryImpl @Inject constructor(
                     )
                 }
             }
-            val browseQuery = if (browsingProvider?.type == ProviderType.STALKER_PORTAL &&
+            val browseQuery = if (moviesOn && browsingProvider?.type == ProviderType.STALKER_PORTAL &&
                 query.categoryId?.let { createStalkerProvider(query.providerId).isWildcardCategory(ContentType.MOVIE, it) } == true
             ) query.copy(categoryId = null) else query
             emit(fetchMovieBrowseResult(browseQuery))
@@ -539,6 +547,8 @@ class MovieRepositoryImpl @Inject constructor(
     ): Result<Unit> {
         val provider = loadCompatibilityProvider(providerId) ?: return Result.error("Provider not found")
         if (provider.type != ProviderType.STALKER_PORTAL) return Result.success(Unit)
+        // Movies switched off: nothing to hydrate, and that is not an error.
+        if (!provider.contentPolicy().moviesEnabled) return Result.success(Unit)
         syncManager.prioritizeStalkerIndexCategory(providerId, ContentType.MOVIE, categoryId)
         val effectiveRequest = if (request == VodCategoryHydrationRequest.COMPLETE) {
             VodCategoryHydrationRequest.OPEN
@@ -638,6 +648,11 @@ class MovieRepositoryImpl @Inject constructor(
 
         val provider = loadCompatibilityProvider(providerId)
             ?: return Result.error("Provider not found")
+
+        // Movies switched off: return the stored movie without a detail fetch.
+        if (!provider.contentPolicy().moviesEnabled) {
+            return Result.success(attachMoviePresentation(movieEntity.toDomain(), knownPresentation))
+        }
 
         if (provider.type == ProviderType.XTREAM_CODES && movieEntity.hasFreshXtreamDetails()) {
             return Result.success(attachMoviePresentation(movieEntity.toDomain(), knownPresentation))
@@ -1825,6 +1840,8 @@ class MovieRepositoryImpl @Inject constructor(
         val key = "$providerId:$categoryId"
         val provider = loadCompatibilityProvider(providerId) ?: return
         if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) return
+        // Movies switched off for this provider: no hydration, the stored rows are all there is.
+        if (!provider.contentPolicy().moviesEnabled) return
 
         val localCount = movieDao.getCountByCategory(providerId, categoryId).first()
         val hydration = movieCategoryHydrationDao.get(providerId, categoryId)
@@ -1890,6 +1907,7 @@ class MovieRepositoryImpl @Inject constructor(
                 if (provider.type == ProviderType.XTREAM_CODES) {
                     return@launch
                 }
+                if (!provider.contentPolicy().moviesEnabled) return@launch
                 val localCount = movieDao.getCountByCategory(providerId, categoryId).first()
                 val hydration = movieCategoryHydrationDao.get(providerId, categoryId)
                 if (provider.type == ProviderType.STALKER_PORTAL) {
@@ -1959,6 +1977,7 @@ class MovieRepositoryImpl @Inject constructor(
         loadCompletely: Boolean = false,
         requestedPage: Int? = null
     ) {
+        if (!provider.contentPolicy().moviesEnabled) return
         val key = "$providerId:$categoryId"
         xtreamCategoryLoadLocks.withLock(key) {
             val persistedHydration = movieCategoryHydrationDao.get(providerId, categoryId)

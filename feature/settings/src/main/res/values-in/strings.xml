@@ -836,6 +836,9 @@
     <string name="settings_provider_diagnostics_show">Tampilkan diagnostik</string>
     <string name="settings_provider_diagnostics_hide">Sembunyikan diagnostik</string>
     <string name="settings_provider_guide_last_error">Kesalahan panduan terakhir: %1$s</string>
+    <string name="settings_provider_content_off">Dimatikan: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Panduan TV dimatikan untuk penyedia ini. Aktifkan di pengaturan Konten penyedia.</string>
+    <string name="settings_epg_guide_off_edit">Edit penyedia</string>
     <string name="settings_vod_portal_search">Pencarian VOD berbasis portal</string>
     <string name="settings_vod_portal_search_off">Gunakan katalog VOD yang diindeks secara lokal untuk pencarian.</string>
     <string name="settings_vod_portal_search_on">Minta portal Stalker mencari VOD sebelum katalog lengkap diindeks.</string>

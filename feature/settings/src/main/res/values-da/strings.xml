@@ -868,6 +868,9 @@
     <string name="settings_sync_stopped_queued">Opdatering stoppet. Allerede igangsat biblioteks- og guidearbejde fortsætter.</string>
     <string name="settings_provider_diagnostics_hide">Skjul diagnostik</string>
     <string name="settings_provider_guide_last_error">Seneste fejl i programguiden: %1$s</string>
+    <string name="settings_provider_content_off">Slået fra: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Tv-guiden er slået fra for denne udbyder. Slå den til under udbyderens indholdsindstillinger.</string>
+    <string name="settings_epg_guide_off_edit">Rediger udbyder</string>
     <string name="settings_auto_sync_summary">Katalog %1$dh · guide %2$dh</string>
     <string name="settings_auto_sync_never">Ingen vellykket opdatering endnu</string>
     <string name="settings_live_clock_size_small">Lille</string>

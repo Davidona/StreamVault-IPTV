@@ -877,6 +877,9 @@
     <string name="settings_provider_diagnostics_show">Vis diagnostikk</string>
     <string name="settings_provider_diagnostics_hide">Skjul diagnostikk</string>
     <string name="settings_provider_guide_last_error">Siste feil i programguiden: %1$s</string>
+    <string name="settings_provider_content_off">Slått av: %1$s</string>
+    <string name="settings_epg_guide_off_notice">TV-guiden er slått av for denne leverandøren. Slå den på i leverandørens innholdsinnstillinger.</string>
+    <string name="settings_epg_guide_off_edit">Rediger leverandør</string>
     <string name="settings_backup_credentials_notice">Sikkerhetskopier inneholder leverandørpassord og konfigurerte Stremio-tilleggsadresser i lesbar form. Disse adressene kan inneholde tilgangstokener. Hold sikkerhetskopiene private, og del dem bare med personer du stoler på.</string>
     <string name="settings_quality_profile_title">Profil for avspillingskvalitet</string>
     <string name="settings_quality_profile_data_saver">Datasparing</string>

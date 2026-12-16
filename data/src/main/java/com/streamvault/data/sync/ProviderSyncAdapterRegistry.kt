@@ -1,8 +1,10 @@
 package com.streamvault.data.sync
 
 import com.streamvault.data.provider.toLegacyProvider
+import com.streamvault.domain.model.ProviderContentPolicy
 import com.streamvault.domain.model.ProviderSnapshot
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.provider.CapabilityResolution
 
 internal data class FullProviderSyncRequest(
@@ -13,7 +15,10 @@ internal data class FullProviderSyncRequest(
     val bootstrap: Boolean = false,
     val deferProviderStateUntilCatalogCommit: Boolean,
     val afterCatalogApply: suspend () -> Unit
-)
+) {
+    /** The provider's content switches, resolved once from the snapshot this sync runs against. */
+    val policy: ProviderContentPolicy get() = snapshot.contentPolicy()
+}
 
 internal data class SectionProviderSyncRequest(
     val snapshot: ProviderSnapshot,
@@ -36,8 +41,14 @@ internal data class ProviderGuideSyncRequest(
 
 internal data class ProviderGuideSyncResult(
     val warnings: List<String>,
-    val hasRetryableFailure: Boolean
-)
+    val hasRetryableFailure: Boolean,
+    /** True when the guide is switched off for the provider and nothing was fetched. */
+    val skipped: Boolean = false
+) {
+    companion object {
+        val SKIPPED = ProviderGuideSyncResult(warnings = emptyList(), hasRetryableFailure = false, skipped = true)
+    }
+}
 
 internal fun ProviderSnapshot.toSyncCompatibilityProvider() =
     toLegacyProvider()

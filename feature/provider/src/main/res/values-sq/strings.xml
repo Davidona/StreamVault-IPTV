@@ -48,7 +48,7 @@
     <string name="setup_save">Ruaj ndryshimet</string>
     <string name="setup_login">Hyr</string>
     <string name="setup_advanced_options_label">Opsione të avancuara</string>
-    <string name="setup_advanced_options_helper">Kontrollo si merren të dhënat e guidës gjatë konfigurimit dhe rifreskimit të ofruesit.</string>
+    <string name="setup_advanced_options_helper">Rregullo sinkronizimin, burimet e guidës dhe cilësimet e lidhjes.</string>
     <string name="setup_advanced_options_show">Shfaq</string>
     <string name="setup_advanced_options_hide">Fshih</string>
     <string name="setup_m3u_vod_classification_label">Klasifikimi VOD i M3U</string>
@@ -69,10 +69,9 @@
     <string name="setup_epg_sync_mode_background_description">Përfundo fillimisht konfigurimin, pastaj merr automatikisht të dhënat e guidës në sfond.</string>
     <string name="setup_epg_sync_mode_skip_title">Kapërce EPG për momentin</string>
     <string name="setup_epg_sync_mode_skip_description">Mos e merr automatikisht guidën e vetë ofruesit. Burimet e jashtme EPG që cakton vazhdojnë të rifreskohen sipas orarit të zakonshëm.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker mund të përdorë guidën native të portalit kur XMLTV mungon ose nuk disponohet. Zgjedhja e menjëhershme e importon gjatë konfigurimit, ajo në sfond e shtyn, ndërsa Kapërcimi e lë ngarkimin e guidës sipas kërkesës.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker mund të përdorë udhëzuesin e vetë portalit kur XMLTV mungon ose nuk është i disponueshëm. Zgjidhni nëse ngarkohet gjatë konfigurimit apo më vonë në sfond.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Shkarko kanalet live dhe importo guidën e portalit Stalker gjatë konfigurimit. Nëse XMLTV është konfiguruar dhe funksionon, përdoret së pari.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Përfundo fillimisht konfigurimin, pastaj importo guidën e portalit Stalker në sfond. Nëse XMLTV është konfiguruar dhe funksionon, përdoret së pari.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Mos e importo automatikisht në masë guidën e vetë portalit. Të dhënat e guidës live mund të ngarkohen ende sipas nevojës dhe burimet e jashtme EPG që cakton vazhdojnë të rifreskohen.</string>
     <string name="setup_m3u_hint">URL e M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Skedar</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Header-a (API, opsionale, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Header-a të personalizuara (opsionale, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Burimi i udhëzuesit</string>
-    <string name="setup_guide_source_helper">Zgjidhni nëse ky ofrues përdor udhëzuesin e furnizuesit, burimet e jashtme XMLTV që keni caktuar, apo asnjë udhëzues.</string>
+    <string name="setup_guide_source_helper">Zgjidhni nëse ky ofrues përdor udhëzuesin e furnizuesit, burimet e jashtme XMLTV që keni caktuar, apo të dyja.</string>
     <string name="setup_channel_logos_title">Logot e kanaleve</string>
     <string name="setup_channel_logos_helper">Zgjidhni nëse logot e kanaleve vijnë nga furnizuesi, nga ikona përkatëse e kanalit EPG apo nga një burim i vetëm i rreptë.</string>
     <string name="setup_stalker_auth_mode_title">Mënyra e autentikimit Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Kujdes: bllokimi i %1$s mund të pengojë hyrjen.</string>
     <string name="setup_stalker_rule_params_hint">Zëvendësim parametrash: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Pajtueshmëria</string>
-    <string name="setup_stalker_protocol_label">Protokolli: %1$s</string>
     <string name="setup_stalker_model_label">Modeli: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatik</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTALE</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Një ofrues me këtë URL serveri dhe emër përdoruesi ekziston tashmë.</string>
     <string name="setup_input_duplicate_playlist">Një ofrues liste me këtë URL ekziston tashmë.</string>
     <string name="setup_input_duplicate_portal">Një ofrues Stalker me këtë URL portali dhe identitet ekziston tashmë.</string>
+    <string name="setup_input_no_content_section">Aktivizo të paktën një nga: TV drejtpërdrejt, filma ose seriale.</string>
+    <string name="setup_content_title">Përmbajtja</string>
+    <string name="setup_content_helper">Zgjidhni çfarë sinkronizon ky ofrues. Seksionet që çaktivizoni nuk shkarkohen.</string>
+    <string name="setup_content_vod_combined">Filma dhe seriale</string>
+    <string name="setup_content_guide">Udhëzuesi TV</string>
+    <string name="setup_content_guide_needs_live">Aktivizoni TV-në live për të përdorur udhëzuesin.</string>
+    <string name="setup_content_on">Aktiv</string>
+    <string name="setup_content_off">Joaktiv</string>
+    <string name="setup_content_disable_confirm_title">Të çaktivizohet dhe të fshihen të dhënat?</string>
+    <string name="setup_content_disable_confirm_body">Të dhënat e seksioneve më poshtë do të fshihen nga kjo pajisje. Të preferuarat dhe historiku i shikimit ruhen.</string>
+    <string name="setup_content_disable_confirm_cta">Çaktivizo dhe ruaj</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Zgjidhni nëse udhëzuesi ngarkohet gjatë konfigurimit apo në sfond pasi konfigurimi të përfundojë.</string>
     <string name="setup_input_ministra_unsupported">Ky portal kërkon rrjedhën e licencuar Ministra API-v3. Aktivizimi i API-v3 është i ndarë nga MAG klasik dhe kërkon konfigurim OAuth ose licence të lëshuar nga ofruesi.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s është eksperimental dhe nuk ka algoritëm të verifikuar për ID-në e harduerit. Shkruani fushat e kapura të numrit serial dhe identitetit të pajisjes, ose përdorni Automatik.</string>
     <string name="setup_error_generic">Diçka shkoi keq gjatë shtimit të këtij ofruesi. Kontrolloni detajet dhe provoni përsëri.</string>

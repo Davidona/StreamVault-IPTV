@@ -20,6 +20,7 @@ import com.streamvault.data.local.entity.ProviderWorkflowReason
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.repository.ProviderSnapshotRepository
 import com.streamvault.domain.sync.AutomaticSyncActivity
 import com.streamvault.data.preferences.PreferencesRepository
 import kotlinx.coroutines.coroutineScope
@@ -45,6 +46,7 @@ class BackgroundEpgSyncWorker(
         fun xtreamIndexJobDao(): XtreamIndexJobDao
         fun automaticSyncRunner(): AutomaticSyncRunner
         fun preferencesRepository(): PreferencesRepository
+        fun providerSnapshotRepository(): ProviderSnapshotRepository
     }
 
     override suspend fun doWork(): Result = coroutineScope {
@@ -92,6 +94,12 @@ class BackgroundEpgSyncWorker(
                 applicationContext,
                 BackgroundEpgSyncWorkerEntryPoint::class.java
             )
+            // A switched-off guide (or Live) makes this queued work a no-op: succeed without any
+            // fetch, workflow record or retry.
+            if (!ProviderSectionGate(entryPoint.providerSnapshotRepository()).guideEnabled(providerId)) {
+                Log.i(TAG, "Skipping background EPG sync for provider $providerId: guide is turned off")
+                return Result.success()
+            }
             val provider = entryPoint.providerDao().getById(providerId)
             if (provider != null && shouldDeferBackgroundEpgForPlayback(
                     userInitiated = userInitiated,

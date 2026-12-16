@@ -21,7 +21,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
-import org.mockito.kotlin.isNull
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -116,13 +115,12 @@ class SettingsOperationsImplTest {
             syncCommands.retrySection(
                 eq(7L),
                 eq(SyncRepairSection.MOVIES),
-                isNull(),
                 eq(XtreamLiveSyncReason.MANUAL_SETTINGS),
                 any()
             )
         )
             .thenAnswer { invocation ->
-                invocation.getArgument<((String) -> Unit)?>(4)?.invoke("Movies")
+                invocation.getArgument<((String) -> Unit)?>(3)?.invoke("Movies")
                 Result.success(Unit)
             }
         var progress: String? = null
@@ -134,7 +132,6 @@ class SettingsOperationsImplTest {
         verify(syncCommands).retrySection(
             eq(7L),
             eq(SyncRepairSection.MOVIES),
-            isNull(),
             eq(XtreamLiveSyncReason.MANUAL_SETTINGS),
             any()
         )

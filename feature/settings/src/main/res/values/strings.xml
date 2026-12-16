@@ -658,6 +658,9 @@
     <string name="settings_provider_diagnostics_show">Show diagnostics</string>
     <string name="settings_provider_diagnostics_hide">Hide diagnostics</string>
     <string name="settings_provider_guide_last_error">Last guide error: %1$s</string>
+    <string name="settings_provider_content_off">Turned off: %1$s</string>
+    <string name="settings_epg_guide_off_notice">The TV guide is turned off for this provider. Turn it on in the provider\'s Content settings.</string>
+    <string name="settings_epg_guide_off_edit">Edit provider</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Movies</string>
     <string name="settings_diagnostic_series">Series</string>

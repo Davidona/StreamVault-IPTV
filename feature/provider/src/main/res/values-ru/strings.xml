@@ -31,7 +31,7 @@
     <string name="setup_save">Сохранить изменения</string>
     <string name="setup_login">Войти</string>
     <string name="setup_advanced_options_label">Дополнительные параметры</string>
-    <string name="setup_advanced_options_helper">Управляйте тем, как загружаются данные телепрограммы при настройке и обновлении провайдера.</string>
+    <string name="setup_advanced_options_helper">Настройте синхронизацию, источники телепрограммы и параметры подключения.</string>
     <string name="setup_advanced_options_show">Показать</string>
     <string name="setup_advanced_options_hide">Скрыть</string>
     <string name="setup_m3u_vod_classification_label">Классификация VOD в M3U</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Сначала завершить настройку, затем автоматически получить данные программы в фоне.</string>
     <string name="setup_epg_sync_mode_skip_title">Пока пропустить EPG</string>
     <string name="setup_epg_sync_mode_skip_description">Не загружать собственную программу передач провайдера автоматически. Назначенные вами внешние источники EPG продолжают обновляться по обычному расписанию.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker может использовать встроенный гид портала, если XMLTV отсутствует или недоступен. Загрузить сейчас импортирует его во время настройки, загрузка в фоне откладывает импорт, а пропуск оставляет загрузку программы по запросу.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker может использовать собственную телепрограмму портала, если XMLTV отсутствует или недоступен. Выберите, загружать её во время настройки или позже в фоне.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Загрузите live-каналы и импортируйте гид портала Stalker во время настройки. Если XMLTV настроен и работает, сначала будет использован он.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Сначала завершите настройку, затем импортируйте гид портала Stalker в фоне. Если XMLTV настроен и работает, сначала будет использован он.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Не импортировать автоматически целиком собственную программу передач портала. Данные программы для эфира по-прежнему могут загружаться по запросу, а назначенные вами внешние источники EPG продолжают обновляться.</string>
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Файл</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Заголовки (API, необязательно, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Пользовательские заголовки (необязательно, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Источник программы передач</string>
-    <string name="setup_guide_source_helper">Выберите, что использует этот поставщик: программу передач поставщика, назначенные вами внешние источники XMLTV или вообще без программы.</string>
+    <string name="setup_guide_source_helper">Выберите, использует ли этот провайдер телепрограмму поставщика, назначенные вами внешние источники XMLTV или и то и другое.</string>
     <string name="setup_channel_logos_title">Логотипы каналов</string>
     <string name="setup_channel_logos_helper">Выберите, откуда брать логотипы каналов: у поставщика, из подходящего значка канала в EPG или строго из одного источника.</string>
     <string name="setup_stalker_auth_mode_title">Режим авторизации Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Предупреждение: блокировка %1$s может помешать входу.</string>
     <string name="setup_stalker_rule_params_hint">Переопределение параметров: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Совместимость</string>
-    <string name="setup_stalker_protocol_label">Протокол: %1$s</string>
     <string name="setup_stalker_model_label">Модель: %1$s</string>
     <string name="setup_stalker_profile_automatic">Автоматически</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ЭКСПЕРИМЕНТАЛЬНО</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Провайдер с таким URL сервера и именем пользователя уже существует.</string>
     <string name="setup_input_duplicate_playlist">Провайдер плейлиста с таким URL уже существует.</string>
     <string name="setup_input_duplicate_portal">Провайдер Stalker с таким URL портала и идентификатором уже существует.</string>
+    <string name="setup_input_no_content_section">Включите хотя бы один раздел: ТВ в прямом эфире, фильмы или сериалы.</string>
+    <string name="setup_content_title">Контент</string>
+    <string name="setup_content_helper">Выберите, что синхронизирует этот провайдер. Отключённые разделы не загружаются.</string>
+    <string name="setup_content_vod_combined">Фильмы и сериалы</string>
+    <string name="setup_content_guide">Телепрограмма</string>
+    <string name="setup_content_guide_needs_live">Включите ТВ в прямом эфире, чтобы использовать телепрограмму.</string>
+    <string name="setup_content_on">Вкл.</string>
+    <string name="setup_content_off">Выкл.</string>
+    <string name="setup_content_disable_confirm_title">Отключить и удалить данные?</string>
+    <string name="setup_content_disable_confirm_body">Данные разделов ниже будут удалены с этого устройства. Избранное и история просмотра сохранятся.</string>
+    <string name="setup_content_disable_confirm_cta">Отключить и сохранить</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Выберите, загружать телепрограмму во время настройки или в фоне после её завершения.</string>
     <string name="setup_input_ministra_unsupported">Этот портал требует лицензируемый процесс Ministra API-v3. Активация API-v3 отделена от классического MAG и требует настройки OAuth или лицензии, выданной провайдером.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s является экспериментальным и не имеет проверенного алгоритма аппаратного ID. Введите полученные поля серийного номера и идентификатора устройства или используйте Автоматически.</string>
     <string name="setup_error_generic">При добавлении этого провайдера произошла ошибка. Проверьте данные и повторите попытку.</string>

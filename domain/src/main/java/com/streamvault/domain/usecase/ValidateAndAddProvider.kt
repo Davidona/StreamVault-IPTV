@@ -5,6 +5,10 @@ import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.CatalogLayout
+import com.streamvault.domain.model.ProviderConfiguration
+import com.streamvault.domain.model.ProviderContentPolicy
+import com.streamvault.domain.model.ProviderContentSection
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
@@ -29,6 +33,7 @@ import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StalkerDeviceIdentity
 import com.streamvault.domain.model.JellyfinConfig
+import com.streamvault.domain.model.contentPolicy
 import java.net.URI
 import com.streamvault.domain.util.XtreamPlaylistLink
 import javax.inject.Inject
@@ -40,11 +45,11 @@ data class XtreamProviderSetupCommand(
     val name: String,
     val httpUserAgent: String = "",
     val httpHeaders: String = "",
-    val xtreamFastSyncEnabled: Boolean = false,
     val epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
     val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
     val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+    val disabledContentSections: Set<ProviderContentSection>? = null,
     val existingProviderId: Long? = null
 )
 
@@ -57,6 +62,7 @@ data class M3uProviderSetupCommand(
     val m3uVodClassificationEnabled: Boolean = false,
     val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+    val disabledContentSections: Set<ProviderContentSection>? = null,
     val existingProviderId: Long? = null
 )
 
@@ -86,6 +92,7 @@ data class StalkerProviderSetupCommand(
     val catalogMode: StalkerCatalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
     val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
     val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+    val disabledContentSections: Set<ProviderContentSection>? = null,
     val existingProviderId: Long? = null
 )
 
@@ -94,6 +101,7 @@ data class JellyfinProviderSetupCommand(
     val username: String,
     val password: String,
     val name: String,
+    val disabledContentSections: Set<ProviderContentSection>? = null,
     val existingProviderId: Long? = null
 )
 
@@ -224,25 +232,28 @@ class ValidateAndAddProvider @Inject constructor(
                 httpHeaders = command.httpHeaders
             )
         ) {
-            is Result.Success -> providerRepository.setupProvider(
-                ProviderSetupRequest.Configured(
-                    name = validated.data.name,
-                    configuration = XtreamConfig(
-                        serverUrl = validated.data.serverUrl,
-                        username = validated.data.username,
-                        password = validated.data.password,
-                        httpUserAgent = validated.data.httpUserAgent,
-                        httpHeaders = validated.data.httpHeaders,
-                        fastSyncEnabled = command.xtreamFastSyncEnabled,
-                        epgSyncMode = command.epgSyncMode,
-                        liveSyncMode = command.xtreamLiveSyncMode,
-                        guideSourcePolicy = command.guideSourcePolicy,
-                        channelLogoSourcePolicy = command.channelLogoSourcePolicy
+            is Result.Success -> {
+                val configuration = XtreamConfig(
+                    serverUrl = validated.data.serverUrl,
+                    username = validated.data.username,
+                    password = validated.data.password,
+                    httpUserAgent = validated.data.httpUserAgent,
+                    httpHeaders = validated.data.httpHeaders,
+                    epgSyncMode = command.epgSyncMode,
+                    liveSyncMode = command.xtreamLiveSyncMode,
+                    guideSourcePolicy = command.guideSourcePolicy,
+                    channelLogoSourcePolicy = command.channelLogoSourcePolicy,
+                    disabledContentSections = ProviderContentPolicy.toStored(command.disabledContentSections)
+                )
+                configuration.noContentSectionError() ?: providerRepository.setupProvider(
+                    ProviderSetupRequest.Configured(
+                        name = validated.data.name,
+                        configuration = configuration,
+                        existingProviderId = command.existingProviderId
                     ),
-                    existingProviderId = command.existingProviderId
-                ),
-                onProgress = onProgress
-            ).toUseCaseResult()
+                    onProgress = onProgress
+                ).toUseCaseResult()
+            }
 
             is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
@@ -278,6 +289,7 @@ class ValidateAndAddProvider @Inject constructor(
                             epgSyncMode = command.epgSyncMode,
                             guideSourcePolicy = command.guideSourcePolicy,
                             channelLogoSourcePolicy = command.channelLogoSourcePolicy,
+                            disabledContentSections = command.disabledContentSections,
                             existingProviderId = command.existingProviderId
                         ),
                         onProgress = onProgress
@@ -290,22 +302,23 @@ class ValidateAndAddProvider @Inject constructor(
                         ValidateAndAddProviderResult.ValidationError(parsedXtream.error.englishMessage, parsedXtream.error)
 
                     is ParsedXtreamPlaylistUrlResult.Success -> {
-                        providerRepository.setupProvider(
+                        val configuration = XtreamConfig(
+                            serverUrl = parsedXtream.serverUrl,
+                            username = parsedXtream.username,
+                            password = parsedXtream.password,
+                            httpUserAgent = validatedInput.httpUserAgent,
+                            httpHeaders = validatedInput.httpHeaders,
+                            epgSyncMode = command.epgSyncMode,
+                            liveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
+                            guideSourcePolicy = command.guideSourcePolicy,
+                            channelLogoSourcePolicy = command.channelLogoSourcePolicy,
+                            preferredLiveStreamFormat = parsedXtream.preferredLiveStreamFormat,
+                            disabledContentSections = ProviderContentPolicy.toStored(command.disabledContentSections)
+                        )
+                        configuration.noContentSectionError() ?: providerRepository.setupProvider(
                             ProviderSetupRequest.Configured(
                                 name = validatedInput.name,
-                                configuration = XtreamConfig(
-                                    serverUrl = parsedXtream.serverUrl,
-                                    username = parsedXtream.username,
-                                    password = parsedXtream.password,
-                                    httpUserAgent = validatedInput.httpUserAgent,
-                                    httpHeaders = validatedInput.httpHeaders,
-                                    fastSyncEnabled = false,
-                                    epgSyncMode = command.epgSyncMode,
-                                    liveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
-                                    guideSourcePolicy = command.guideSourcePolicy,
-                                    channelLogoSourcePolicy = command.channelLogoSourcePolicy,
-                                    preferredLiveStreamFormat = parsedXtream.preferredLiveStreamFormat
-                                ),
+                                configuration = configuration,
                                 existingProviderId = command.existingProviderId
                             ),
                             onProgress = onProgress
@@ -313,18 +326,20 @@ class ValidateAndAddProvider @Inject constructor(
                     }
 
                     ParsedXtreamPlaylistUrlResult.NotXtreamPlaylist -> {
-                        providerRepository.setupProvider(
+                        val configuration = M3uConfig(
+                            playlistUrl = validatedInput.url,
+                            httpUserAgent = validatedInput.httpUserAgent,
+                            httpHeaders = validatedInput.httpHeaders,
+                            epgSyncMode = command.epgSyncMode,
+                            vodClassificationEnabled = command.m3uVodClassificationEnabled,
+                            guideSourcePolicy = command.guideSourcePolicy,
+                            channelLogoSourcePolicy = command.channelLogoSourcePolicy,
+                            disabledContentSections = ProviderContentPolicy.toStored(command.disabledContentSections)
+                        )
+                        configuration.noContentSectionError() ?: providerRepository.setupProvider(
                             ProviderSetupRequest.Configured(
                                 name = validatedInput.name,
-                                configuration = M3uConfig(
-                                    playlistUrl = validatedInput.url,
-                                    httpUserAgent = validatedInput.httpUserAgent,
-                                    httpHeaders = validatedInput.httpHeaders,
-                                    epgSyncMode = command.epgSyncMode,
-                                    vodClassificationEnabled = command.m3uVodClassificationEnabled,
-                                    guideSourcePolicy = command.guideSourcePolicy,
-                                    channelLogoSourcePolicy = command.channelLogoSourcePolicy
-                                ),
+                                configuration = configuration,
                                 existingProviderId = command.existingProviderId
                             ),
                             onProgress = onProgress
@@ -374,35 +389,38 @@ class ValidateAndAddProvider @Inject constructor(
             )
         ) {
             is Result.Success -> {
+                val configuration = StalkerConfig(
+                    portalUrl = validated.data.portalUrl,
+                    device = StalkerDeviceIdentity(
+                        macAddress = validated.data.macAddress,
+                        deviceProfile = validated.data.deviceProfile,
+                        timezone = validated.data.timezone,
+                        locale = validated.data.locale,
+                        serialNumber = validated.data.serialNumber,
+                        deviceId = validated.data.deviceId,
+                        deviceId2 = validated.data.deviceId2,
+                        signature = validated.data.signature
+                    ),
+                    authMode = validated.data.authMode,
+                    username = validated.data.username,
+                    password = validated.data.password,
+                    httpUserAgent = validated.data.httpUserAgent,
+                    httpHeaders = validated.data.httpHeaders,
+                    advancedOptionsJson = validated.data.stalkerAdvancedOptionsJson,
+                    protocolPreference = command.protocolPreference,
+                    transportGrant = command.transportGrant,
+                    requestedProfileId = command.requestedProfileId,
+                    epgSyncMode = command.epgSyncMode,
+                    catalogMode = command.catalogMode,
+                    guideSourcePolicy = command.guideSourcePolicy,
+                    channelLogoSourcePolicy = command.channelLogoSourcePolicy,
+                    disabledContentSections = ProviderContentPolicy.toStored(command.disabledContentSections)
+                )
+                configuration.noContentSectionError()?.let { return it }
                 val setupResult = providerRepository.setupProvider(
                     ProviderSetupRequest.Configured(
                         name = validated.data.name,
-                        configuration = StalkerConfig(
-                            portalUrl = validated.data.portalUrl,
-                            device = StalkerDeviceIdentity(
-                                macAddress = validated.data.macAddress,
-                                deviceProfile = validated.data.deviceProfile,
-                                timezone = validated.data.timezone,
-                                locale = validated.data.locale,
-                                serialNumber = validated.data.serialNumber,
-                                deviceId = validated.data.deviceId,
-                                deviceId2 = validated.data.deviceId2,
-                                signature = validated.data.signature
-                            ),
-                            authMode = validated.data.authMode,
-                            username = validated.data.username,
-                            password = validated.data.password,
-                            httpUserAgent = validated.data.httpUserAgent,
-                            httpHeaders = validated.data.httpHeaders,
-                            advancedOptionsJson = validated.data.stalkerAdvancedOptionsJson,
-                            protocolPreference = command.protocolPreference,
-                            transportGrant = command.transportGrant,
-                            requestedProfileId = command.requestedProfileId,
-                            epgSyncMode = command.epgSyncMode,
-                            catalogMode = command.catalogMode,
-                            guideSourcePolicy = command.guideSourcePolicy,
-                            channelLogoSourcePolicy = command.channelLogoSourcePolicy
-                        ),
+                        configuration = configuration,
                         existingProviderId = command.existingProviderId,
                         saveWithoutVerification = command.saveWithoutVerification,
                         repairConnection = command.repairConnection
@@ -453,18 +471,22 @@ class ValidateAndAddProvider @Inject constructor(
                 name = command.name
             )
         ) {
-            is Result.Success -> providerRepository.setupProvider(
-                ProviderSetupRequest.Configured(
-                    name = validated.data.name,
-                    configuration = JellyfinConfig(
-                        serverUrl = validated.data.serverUrl,
-                        username = validated.data.username,
-                        credential = validated.data.password
+            is Result.Success -> {
+                val configuration = JellyfinConfig(
+                    serverUrl = validated.data.serverUrl,
+                    username = validated.data.username,
+                    credential = validated.data.password,
+                    disabledContentSections = ProviderContentPolicy.toStored(command.disabledContentSections)
+                )
+                configuration.noContentSectionError() ?: providerRepository.setupProvider(
+                    ProviderSetupRequest.Configured(
+                        name = validated.data.name,
+                        configuration = configuration,
+                        existingProviderId = command.existingProviderId
                     ),
-                    existingProviderId = command.existingProviderId
-                ),
-                onProgress = onProgress
-            ).toUseCaseResult()
+                    onProgress = onProgress
+                ).toUseCaseResult()
+            }
 
             is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
@@ -495,6 +517,13 @@ class ValidateAndAddProvider @Inject constructor(
             is Result.Error -> ValidateAndAddProviderResult.ValidationError(validated.message, validated.exception.findProviderInputError())
             is Result.Loading -> ValidateAndAddProviderResult.Error("Unexpected loading state")
         }
+    }
+
+    /** Decision D8: at least one section the provider type supports must stay on. */
+    private fun ProviderConfiguration.noContentSectionError(): ValidateAndAddProviderResult.ValidationError? {
+        if (contentPolicy(CatalogLayout.UNKNOWN).hasAnyContentEnabled) return null
+        val issue = ProviderInputIssue.NO_CONTENT_SECTION_ENABLED
+        return ValidateAndAddProviderResult.ValidationError(issue.englishMessage, ProviderInputError(issue))
     }
 
     private fun Result<Provider>.toUseCaseResult(): ValidateAndAddProviderResult = when (this) {

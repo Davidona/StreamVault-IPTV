@@ -61,7 +61,7 @@ class ManagedPlaylistRepositoryImplTest {
             onBlocking { setupProvider(any(), anyOrNull(), anyOrNull()) } doAnswer { invocation ->
                 setupResult(invocation.getArgument(0))
             }
-            onBlocking { refreshProviderData(any(), any(), anyOrNull(), anyOrNull(), anyOrNull()) } doAnswer {
+            onBlocking { refreshProviderData(any(), any(), anyOrNull(), anyOrNull()) } doAnswer {
                 refreshResult
             }
         }
@@ -125,7 +125,7 @@ class ManagedPlaylistRepositoryImplTest {
 
         val entries = repository.getEntries(id).getOrNull()!!
         assertThat(entries.map { it.name }).containsExactly("a.example", "Two").inOrder()
-        verify(providerRepository).refreshProviderData(eq(id), eq(true), anyOrNull(), anyOrNull(), anyOrNull())
+        verify(providerRepository).refreshProviderData(eq(id), eq(true), anyOrNull(), anyOrNull())
     }
 
     @Test

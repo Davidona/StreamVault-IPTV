@@ -4865,6 +4865,10 @@ abstract class ChannelEpgMappingDao {
     @Query("DELETE FROM channel_epg_mappings WHERE provider_id = :providerId")
     abstract suspend fun deleteByProvider(providerId: Long)
 
+    /** Drops resolved mappings but keeps the ones the user set by hand. */
+    @Query("DELETE FROM channel_epg_mappings WHERE provider_id = :providerId AND is_manual_override = 0")
+    abstract suspend fun deleteAutomaticByProvider(providerId: Long)
+
     @Transaction
     open suspend fun replaceForProvider(providerId: Long, mappings: List<ChannelEpgMappingEntity>) {
         deleteByProvider(providerId)

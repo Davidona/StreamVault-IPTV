@@ -31,7 +31,7 @@
     <string name="setup_save">Simpan Perubahan</string>
     <string name="setup_login">Masuk</string>
     <string name="setup_advanced_options_label">Opsi Lanjutan</string>
-    <string name="setup_advanced_options_helper">Atur cara data panduan diambil saat penyiapan dan penyegaran penyedia.</string>
+    <string name="setup_advanced_options_helper">Sesuaikan sinkronisasi, sumber panduan, dan pengaturan koneksi.</string>
     <string name="setup_advanced_options_show">Tampilkan</string>
     <string name="setup_advanced_options_hide">Sembunyikan</string>
     <string name="setup_m3u_vod_classification_label">Klasifikasi VOD M3U</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Selesaikan penyiapan dulu, lalu ambil data panduan otomatis di latar belakang.</string>
     <string name="setup_epg_sync_mode_skip_title">Lewati EPG untuk sekarang</string>
     <string name="setup_epg_sync_mode_skip_description">Jangan ambil panduan milik penyedia secara otomatis. Sumber EPG eksternal yang Anda tetapkan tetap diperbarui sesuai jadwal biasanya.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker dapat menggunakan panduan bawaan portal saat XMLTV tidak ada atau tidak tersedia. Muat sekarang mengimpornya saat penyiapan, muat di latar belakang menundanya, dan lewati membiarkan panduan dimuat sesuai permintaan.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker dapat menggunakan panduan bawaan portal jika XMLTV tidak ada atau tidak tersedia. Pilih apakah panduan dimuat selama penyiapan atau di latar belakang setelahnya.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Unduh saluran live dan impor panduan portal Stalker saat penyiapan. Jika XMLTV dikonfigurasi dan berfungsi, itu digunakan lebih dulu.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Selesaikan penyiapan terlebih dahulu, lalu impor panduan portal Stalker di latar belakang. Jika XMLTV dikonfigurasi dan berfungsi, itu digunakan lebih dulu.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Jangan impor massal panduan milik portal secara otomatis. Data panduan langsung tetap dapat dimuat sesuai permintaan, dan sumber EPG eksternal yang Anda tetapkan tetap diperbarui.</string>
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Mengajukan</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Header (API, opsional, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Header kustom (opsional, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Sumber panduan</string>
-    <string name="setup_guide_source_helper">Pilih apakah penyedia ini memakai panduan pemasok, sumber XMLTV eksternal yang Anda tetapkan, atau tanpa panduan sama sekali.</string>
+    <string name="setup_guide_source_helper">Pilih apakah penyedia ini menggunakan panduan pemasok, sumber XMLTV eksternal yang Anda tetapkan, atau keduanya.</string>
     <string name="setup_channel_logos_title">Logo saluran</string>
     <string name="setup_channel_logos_helper">Pilih apakah logo saluran berasal dari pemasok, ikon saluran EPG yang cocok, atau satu sumber saja secara ketat.</string>
     <string name="setup_stalker_auth_mode_title">Mode autentikasi Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Peringatan: memblokir %1$s dapat mencegah login.</string>
     <string name="setup_stalker_rule_params_hint">Penimpaan parameter: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Kompatibilitas</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Otomatis</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTAL</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Penyedia dengan URL server dan nama pengguna ini sudah ada.</string>
     <string name="setup_input_duplicate_playlist">Penyedia playlist dengan URL ini sudah ada.</string>
     <string name="setup_input_duplicate_portal">Penyedia Stalker dengan URL portal dan identitas ini sudah ada.</string>
+    <string name="setup_input_no_content_section">Aktifkan setidaknya salah satu dari TV Langsung, Film, atau Serial.</string>
+    <string name="setup_content_title">Konten</string>
+    <string name="setup_content_helper">Pilih apa yang disinkronkan penyedia ini. Bagian yang Anda matikan tidak diunduh.</string>
+    <string name="setup_content_vod_combined">Film &amp; serial</string>
+    <string name="setup_content_guide">Panduan TV</string>
+    <string name="setup_content_guide_needs_live">Aktifkan TV Langsung untuk menggunakan panduan.</string>
+    <string name="setup_content_on">Aktif</string>
+    <string name="setup_content_off">Nonaktif</string>
+    <string name="setup_content_disable_confirm_title">Matikan dan hapus data?</string>
+    <string name="setup_content_disable_confirm_body">Data untuk bagian di bawah akan dihapus dari perangkat ini. Favorit dan riwayat tontonan tetap disimpan.</string>
+    <string name="setup_content_disable_confirm_cta">Matikan dan simpan</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Pilih apakah panduan dimuat selama penyiapan atau di latar belakang setelah penyiapan selesai.</string>
     <string name="setup_input_ministra_unsupported">Portal ini memerlukan alur Ministra API-v3 berlisensi. Aktivasi API-v3 terpisah dari MAG klasik dan memerlukan konfigurasi OAuth atau lisensi yang diberikan penyedia.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s bersifat eksperimental dan tidak memiliki algoritma ID perangkat keras yang terverifikasi. Masukkan kolom nomor seri dan identitas perangkat yang telah diambil, atau gunakan Otomatis.</string>
     <string name="setup_error_generic">Terjadi kesalahan saat menambahkan penyedia ini. Periksa detailnya dan coba lagi.</string>

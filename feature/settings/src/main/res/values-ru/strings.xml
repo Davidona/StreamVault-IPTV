@@ -869,6 +869,9 @@
     <string name="settings_provider_diagnostics_show">Показать диагностику</string>
     <string name="settings_provider_diagnostics_hide">Скрыть диагностику</string>
     <string name="settings_provider_guide_last_error">Последняя ошибка телегида: %1$s</string>
+    <string name="settings_provider_content_off">Отключено: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Телегид для этого провайдера отключён. Включите его в настройках контента провайдера.</string>
+    <string name="settings_epg_guide_off_edit">Изменить провайдера</string>
     <string name="settings_sync_no_result">Результат синхронизации не получен.</string>
     <string name="settings_sync_provider_missing">Провайдер больше недоступен.</string>
     <string name="settings_sync_incomplete">Обновление неполное; кэшированный контент сохранён.</string>

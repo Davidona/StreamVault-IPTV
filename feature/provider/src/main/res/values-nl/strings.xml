@@ -31,7 +31,7 @@
     <string name="setup_save">Wijzigingen opslaan</string>
     <string name="setup_login">Inloggen</string>
     <string name="setup_advanced_options_label">Geavanceerde opties</string>
-    <string name="setup_advanced_options_helper">Bepaal hoe gidsgegevens worden opgehaald tijdens providerinstelling en verversing.</string>
+    <string name="setup_advanced_options_helper">Stel synchronisatie, gidsbronnen en verbindingsinstellingen nauwkeurig in.</string>
     <string name="setup_advanced_options_show">Tonen</string>
     <string name="setup_advanced_options_hide">Verbergen</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD-classificatie</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Voltooi eerst de installatie en haal daarna automatisch gidsgegevens op op de achtergrond.</string>
     <string name="setup_epg_sync_mode_skip_title">EPG nu overslaan</string>
     <string name="setup_epg_sync_mode_skip_description">Haal de eigen gids van de provider niet automatisch op. Externe EPG-bronnen die je toewijst, blijven volgens hun gebruikelijke schema verversen.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker kan de ingebouwde gids van het portaal gebruiken wanneer XMLTV ontbreekt of niet beschikbaar is. Meteen laden importeert die tijdens de installatie, laden op de achtergrond stelt dit uit en overslaan laat de gids op aanvraag laden.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker kan de eigen gids van de portal gebruiken als XMLTV ontbreekt of niet beschikbaar is. Kies of die tijdens de installatie laadt of daarna op de achtergrond.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Download livekanalen en importeer de Stalker-portaalgids tijdens de installatie. Als XMLTV is geconfigureerd en werkt, wordt dat eerst gebruikt.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Voltooi eerst de installatie en importeer daarna de Stalker-portaalgids op de achtergrond. Als XMLTV is geconfigureerd en werkt, wordt dat eerst gebruikt.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Importeer de eigen gids van de portal niet automatisch in bulk. Livegidsgegevens kunnen nog steeds op aanvraag laden en externe EPG-bronnen die je toewijst, blijven verversen.</string>
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Bestand</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Headers (API, optioneel, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Aangepaste headers (optioneel, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Gidsbron</string>
-    <string name="setup_guide_source_helper">Kies of deze aanbieder de gids van de leverancier, je toegewezen externe XMLTV-bronnen of helemaal geen gids gebruikt.</string>
+    <string name="setup_guide_source_helper">Kies of deze provider de gids van de leverancier, je toegewezen externe XMLTV-bronnen of beide gebruikt.</string>
     <string name="setup_channel_logos_title">Zenderlogo\'s</string>
     <string name="setup_channel_logos_helper">Kies of zenderlogo\'s van de leverancier, het bijbehorende EPG-zendericoon of uitsluitend één bron komen.</string>
     <string name="setup_stalker_auth_mode_title">Stalker-authenticatiemodus</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Waarschuwing: het blokkeren van %1$s kan aanmelden verhinderen.</string>
     <string name="setup_stalker_rule_params_hint">Parameters overschrijven: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Compatibiliteit</string>
-    <string name="setup_stalker_protocol_label">Protocol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatisch</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EXPERIMENTEEL</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Er bestaat al een provider met deze server-URL en gebruikersnaam.</string>
     <string name="setup_input_duplicate_playlist">Er bestaat al een afspeellijstprovider met deze URL.</string>
     <string name="setup_input_duplicate_portal">Er bestaat al een Stalker-provider met deze portal-URL en identiteit.</string>
+    <string name="setup_input_no_content_section">Schakel minstens één van Live tv, Films of Series in.</string>
+    <string name="setup_content_title">Inhoud</string>
+    <string name="setup_content_helper">Kies wat deze provider synchroniseert. Onderdelen die je uitzet, worden niet gedownload.</string>
+    <string name="setup_content_vod_combined">Films en series</string>
+    <string name="setup_content_guide">Tv-gids</string>
+    <string name="setup_content_guide_needs_live">Zet live-tv aan om de gids te gebruiken.</string>
+    <string name="setup_content_on">Aan</string>
+    <string name="setup_content_off">Uit</string>
+    <string name="setup_content_disable_confirm_title">Uitzetten en gegevens verwijderen?</string>
+    <string name="setup_content_disable_confirm_body">De gegevens van de onderstaande onderdelen worden van dit apparaat verwijderd. Favorieten en kijkgeschiedenis blijven bewaard.</string>
+    <string name="setup_content_disable_confirm_cta">Uitzetten en opslaan</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Kies of de gids tijdens de installatie laadt of op de achtergrond nadat de installatie klaar is.</string>
     <string name="setup_input_ministra_unsupported">Deze portal vereist de gelicentieerde Ministra API-v3-flow. API-v3-activering staat los van klassiek MAG en vereist door de provider uitgegeven OAuth- of licentieconfiguratie.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s is experimenteel en heeft geen geverifieerd algoritme voor hardware-ID. Voer de vastgelegde velden voor serienummer en apparaatidentiteit in, of gebruik Automatisch.</string>
     <string name="setup_error_generic">Er is iets misgegaan bij het toevoegen van deze provider. Controleer de gegevens en probeer het opnieuw.</string>

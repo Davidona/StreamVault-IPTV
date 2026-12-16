@@ -7,6 +7,7 @@ import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.enterOnActiveItem
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.focusRingButtonBorder
@@ -118,6 +119,7 @@ import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -296,6 +298,7 @@ class SearchViewModel @Inject constructor(
 
         val trimmedQueryLength = params.query.trim().length
         val hasSearchSource = plan.providerIds.isNotEmpty()
+        val hiddenTabs = plan.emptyTabs()
         if (!hasSearchSource || !SearchQueryRules.isSearchable(params.query)) {
             flowOf(
                 SearchUiState(
@@ -303,7 +306,8 @@ class SearchViewModel @Inject constructor(
                     hasActiveProvider = hasSearchSource,
                     queryLength = trimmedQueryLength,
                     unlockedCategoryIds = unlockedIds,
-                    unlockedCategoryIdsByProvider = unlockedByProvider
+                    unlockedCategoryIdsByProvider = unlockedByProvider,
+                    hiddenTabs = hiddenTabs
                 )
             )
         } else {
@@ -323,6 +327,7 @@ class SearchViewModel @Inject constructor(
                     isQuerySearchable = true,
                     unlockedCategoryIds = unlockedIds,
                     unlockedCategoryIdsByProvider = unlockedByProvider,
+                    hiddenTabs = hiddenTabs,
                     providerNames = plan.providerNames,
                     channelsSpanProviders = merged.channels.spansProviders { it.providerId },
                     moviesSpanProviders = merged.movies.spansProviders { it.providerId },
@@ -339,7 +344,8 @@ class SearchViewModel @Inject constructor(
                         queryLength = trimmedQueryLength,
                         isQuerySearchable = true,
                         unlockedCategoryIds = unlockedIds,
-                        unlockedCategoryIdsByProvider = unlockedByProvider
+                        unlockedCategoryIdsByProvider = unlockedByProvider,
+                    hiddenTabs = hiddenTabs
                     )
                 )
             }
@@ -660,7 +666,28 @@ private data class MergedSearchResults(
  * Live comes from every enabled member of the active combined source; Movies and Series only when the profile
  * includes them, otherwise from the active provider alone. Without a combined source this is the active provider.
  */
-private fun planSearchSources(provider: LegacyProvider?, profile: CombinedM3uProfile?): SearchSourcePlan {
+private fun planSearchSources(provider: LegacyProvider?, profile: CombinedM3uProfile?): SearchSourcePlan =
+    planAllSearchSources(provider, profile).withoutTurnedOffSections(provider)
+
+/** Leaves an Xtream or Stalker provider out of the sections its content switches turn off. */
+private fun SearchSourcePlan.withoutTurnedOffSections(provider: LegacyProvider?): SearchSourcePlan {
+    val policy = provider?.contentPolicy()?.takeIf { it.sectionsSwitchable } ?: return this
+    fun List<Long>.keepIf(type: ContentType) = if (policy.allows(type)) this else this - provider.id
+    return copy(
+        liveProviderIds = liveProviderIds.keepIf(ContentType.LIVE),
+        movieProviderIds = movieProviderIds.keepIf(ContentType.MOVIE),
+        seriesProviderIds = seriesProviderIds.keepIf(ContentType.SERIES),
+    )
+}
+
+/** Tabs with no provider left to search; empty when there is no provider at all (the screen says so instead). */
+private fun SearchSourcePlan.emptyTabs(): Set<SearchTab> = if (providerIds.isEmpty()) emptySet() else buildSet {
+    if (liveProviderIds.isEmpty()) add(SearchTab.LIVE)
+    if (movieProviderIds.isEmpty()) add(SearchTab.MOVIES)
+    if (seriesProviderIds.isEmpty()) add(SearchTab.SERIES)
+}
+
+private fun planAllSearchSources(provider: LegacyProvider?, profile: CombinedM3uProfile?): SearchSourcePlan {
     val members = profile?.members.orEmpty().filter { it.enabled }.sortedBy { it.priority }
     val activeIds = listOfNotNull(provider?.id)
     val names = buildMap<Long, String> {
@@ -746,6 +773,8 @@ enum class SearchTab(@get:StringRes val titleRes: Int) {
 }
 
 data class SearchUiState(
+    /** Tabs the active provider's content switches leave without a source; the tab row skips them. */
+    val hiddenTabs: Set<SearchTab> = emptySet(),
     val channels: List<Channel> = emptyList(),
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
@@ -795,6 +824,10 @@ fun SearchScreen(
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // A tab the active provider no longer has content for falls back to All.
+    LaunchedEffect(selectedTab, uiState.hiddenTabs) {
+        if (selectedTab in uiState.hiddenTabs) viewModel.onTabSelected(SearchTab.ALL)
+    }
     val recordingChannelIds by viewModel.recordingChannelIds.collectAsStateWithLifecycle()
     val scheduledChannelIds by viewModel.scheduledChannelIds.collectAsStateWithLifecycle()
     val nowMs by CatalogChannelProgressTicker.nowMs.collectAsStateWithLifecycle()
@@ -1187,6 +1220,7 @@ fun SearchScreen(
                                 .weight(1f)
                                 .onFocusChanged { tabsFocused = it.hasFocus },
                             selectedTab = selectedTab,
+                            hiddenTabs = uiState.hiddenTabs,
                             tabCounts = uiState.tabCounts.takeIf { it.isNotEmpty() },
                             onTabSelected = viewModel::onTabSelected,
                             selectedStateLabel = selectedStateLabel
@@ -1885,20 +1919,24 @@ private fun SearchScopeTabs(
     listState: LazyListState,
     selectedTabFocus: FocusRequester,
     selectedTab: SearchTab,
+    hiddenTabs: Set<SearchTab>,
     tabCounts: Map<SearchTab, Int>?,
     onTabSelected: (SearchTab) -> Unit,
     selectedStateLabel: String,
     modifier: Modifier = Modifier
 ) {
+    val visibleTabs = remember(hiddenTabs) { SearchTab.entries.filterNot { it in hiddenTabs } }
     FocusSafeLazyRow(
         state = listState,
         // Entering the tabs lands on the selected scope (focus landing rule).
         modifier = modifier
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .enterOnActiveItem(ActiveRowTarget(selectedTabFocus, selectedTab.ordinal, listState)),
+            .enterOnActiveItem(
+                ActiveRowTarget(selectedTabFocus, visibleTabs.indexOf(selectedTab).coerceAtLeast(0), listState)
+            ),
         horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xxs)
     ) {
-        items(SearchTab.values().toList(), key = { it.name }) { tab ->
+        items(visibleTabs, key = { it.name }) { tab ->
             val name = stringResource(tab.titleRes)
             val count = tabCounts?.get(tab)
             val label = when {

@@ -48,7 +48,7 @@
     <string name="setup_save">I-save ang mga Pagbabago</string>
     <string name="setup_login">Mag-login</string>
     <string name="setup_advanced_options_label">Mga Advanced na Opsyon</string>
-    <string name="setup_advanced_options_helper">Kontrolin kung paano kinukuha ang guide data habang nagse-setup at nagre-refresh ng provider.</string>
+    <string name="setup_advanced_options_helper">I-fine-tune ang sync, mga pinagmulan ng guide at mga setting ng koneksyon.</string>
     <string name="setup_advanced_options_show">Ipakita</string>
     <string name="setup_advanced_options_hide">Itago</string>
     <string name="setup_m3u_vod_classification_label">Klasipikasyon ng M3U VOD</string>
@@ -69,10 +69,9 @@
     <string name="setup_epg_sync_mode_background_description">Tapusin muna ang setup, pagkatapos ay awtomatikong kunin ang guide data sa background.</string>
     <string name="setup_epg_sync_mode_skip_title">Laktawan muna ang EPG</string>
     <string name="setup_epg_sync_mode_skip_description">Huwag awtomatikong kunin ang sariling guide ng provider. Patuloy na magre-refresh ang mga external na EPG source na itatalaga mo ayon sa karaniwang iskedyul nito.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Maaaring gamitin ng Stalker ang native na gabay ng portal kapag wala o hindi available ang XMLTV. Ini-import ito ng Upfront habang nagse-setup, ipinagpapaliban ng Background, at hinahayaan ng Skip na mag-load ang gabay kapag kailangan.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Magagamit ng Stalker ang sariling gabay ng portal kapag walang XMLTV o hindi ito available. Piliin kung ilo-load ito habang nagse-setup o sa background pagkatapos.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">I-download ang mga live channel at i-import ang gabay ng Stalker portal habang nagse-setup. Kung naka-configure at gumagana ang XMLTV, iyon muna ang gagamitin.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Tapusin muna ang setup, pagkatapos ay i-import ang gabay ng Stalker portal sa background. Kung naka-configure at gumagana ang XMLTV, iyon muna ang gagamitin.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Huwag awtomatikong i-bulk import ang sariling guide ng portal. Maaari pa ring mag-load ang live na guide data kapag kailangan, at patuloy na magre-refresh ang mga external na EPG source na itatalaga mo.</string>
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">File</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Mga header (API, opsyonal, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Mga custom na header (opsyonal, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Source ng guide</string>
-    <string name="setup_guide_source_helper">Piliin kung gagamitin ng provider na ito ang guide ng supplier, ang mga itinalaga mong external na XMLTV source, o walang guide.</string>
+    <string name="setup_guide_source_helper">Piliin kung gagamitin ng provider na ito ang gabay ng supplier, ang mga external na XMLTV source na itinalaga mo, o pareho.</string>
     <string name="setup_channel_logos_title">Mga logo ng channel</string>
     <string name="setup_channel_logos_helper">Piliin kung ang mga logo ng channel ay mula sa supplier, sa katugmang icon ng EPG channel, o sa iisang mahigpit na source.</string>
     <string name="setup_stalker_auth_mode_title">Auth mode ng Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Babala: ang pag-block sa %1$s ay maaaring pumigil sa pag-login.</string>
     <string name="setup_stalker_rule_params_hint">Mga override ng param: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Compatibility</string>
-    <string name="setup_stalker_protocol_label">Protocol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Awtomatiko</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTAL</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">May provider na may ganitong server URL at username.</string>
     <string name="setup_input_duplicate_playlist">May playlist provider na may ganitong URL.</string>
     <string name="setup_input_duplicate_portal">May Stalker provider na may ganitong portal URL at identity.</string>
+    <string name="setup_input_no_content_section">I-on ang kahit isa sa Live TV, Mga Pelikula o Mga Serye.</string>
+    <string name="setup_content_title">Nilalaman</string>
+    <string name="setup_content_helper">Piliin kung ano ang isi-sync ng provider na ito. Hindi dina-download ang mga seksyong pinatay mo.</string>
+    <string name="setup_content_vod_combined">Mga pelikula at serye</string>
+    <string name="setup_content_guide">Gabay sa TV</string>
+    <string name="setup_content_guide_needs_live">I-on ang Live TV para magamit ang gabay.</string>
+    <string name="setup_content_on">Naka-on</string>
+    <string name="setup_content_off">Naka-off</string>
+    <string name="setup_content_disable_confirm_title">I-off at burahin ang data?</string>
+    <string name="setup_content_disable_confirm_body">Buburahin sa device na ito ang data ng mga seksyon sa ibaba. Mananatili ang mga paborito at history ng panonood.</string>
+    <string name="setup_content_disable_confirm_cta">I-off at i-save</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Piliin kung ilo-load ang gabay habang nagse-setup o sa background pagkatapos ng setup.</string>
     <string name="setup_input_ministra_unsupported">Kailangan ng portal na ito ang lisensyadong Ministra API-v3 flow. Hiwalay ang API-v3 activation sa klasikong MAG at nangangailangan ng OAuth o license configuration na ibinigay ng provider.</string>
     <string name="setup_input_stalker_profile_needs_identity">Eksperimental ang %1$s at walang na-verify na hardware ID algorithm. Ilagay ang nakuhang serial at device identity field, o gamitin ang Awtomatiko.</string>
     <string name="setup_error_generic">May nagkamali habang idinadagdag ang provider na ito. Suriin ang mga detalye at subukang muli.</string>

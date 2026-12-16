@@ -31,7 +31,7 @@
     <string name="setup_save">Gem ændringer</string>
     <string name="setup_login">Log ind</string>
     <string name="setup_advanced_options_label">Avancerede indstillinger</string>
-    <string name="setup_advanced_options_helper">Styr, hvordan guide-data hentes under opsætning og opdatering af udbyder.</string>
+    <string name="setup_advanced_options_helper">Finjuster synkronisering, guidekilder og forbindelsesindstillinger.</string>
     <string name="setup_advanced_options_show">Vis</string>
     <string name="setup_advanced_options_hide">Skjul</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD-klassificering</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Afslut opsætningen først, og hent derefter guide-data automatisk i baggrunden.</string>
     <string name="setup_epg_sync_mode_skip_title">Spring EPG over nu</string>
     <string name="setup_epg_sync_mode_skip_description">Hent ikke udbyderens egen guide automatisk. Eksterne EPG-kilder, du tildeler, opdateres fortsat efter deres normale tidsplan.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker kan bruge portalens indbyggede guide, når XMLTV mangler eller ikke er tilgængelig. Hent nu importerer den under opsætningen, baggrund udsætter det, og spring over lader guiden blive indlæst efter behov.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker kan bruge portalens egen guide, når XMLTV mangler eller ikke er tilgængelig. Vælg, om den indlæses under opsætningen eller i baggrunden bagefter.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Hent livekanaler og importer Stalker-portalens guide under opsætningen. Hvis XMLTV er konfigureret og virker, bruges det først.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Afslut opsætningen først, og importer derefter Stalker-portalens guide i baggrunden. Hvis XMLTV er konfigureret og virker, bruges det først.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Importér ikke portalens egen guide automatisk i bulk. Live-guidedata kan stadig indlæses efter behov, og eksterne EPG-kilder, du tildeler, opdateres fortsat.</string>
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fil</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Headere (API, valgfrit, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Brugerdefinerede headere (valgfrit, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Guidekilde</string>
-    <string name="setup_guide_source_helper">Vælg, om denne udbyder bruger leverandørens guide, dine tildelte eksterne XMLTV-kilder eller ingen guide overhovedet.</string>
+    <string name="setup_guide_source_helper">Vælg, om denne udbyder bruger leverandørens guide, dine tildelte eksterne XMLTV-kilder eller begge.</string>
     <string name="setup_channel_logos_title">Kanallogoer</string>
     <string name="setup_channel_logos_helper">Vælg, om kanallogoer kommer fra leverandøren, det matchede EPG-kanalikon eller kun én fast kilde.</string>
     <string name="setup_stalker_auth_mode_title">Stalker-godkendelsestilstand</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Advarsel: Blokering af %1$s kan forhindre login.</string>
     <string name="setup_stalker_rule_params_hint">Parametertilsidesættelser: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Kompatibilitet</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatisk</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — EKSPERIMENTEL</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">En udbyder med denne server-URL og dette brugernavn findes allerede.</string>
     <string name="setup_input_duplicate_playlist">En playlisteudbyder med denne URL findes allerede.</string>
     <string name="setup_input_duplicate_portal">En Stalker-udbyder med denne portal-URL og identitet findes allerede.</string>
+    <string name="setup_input_no_content_section">Slå mindst én af Live-tv, Film eller Serier til.</string>
+    <string name="setup_content_title">Indhold</string>
+    <string name="setup_content_helper">Vælg, hvad denne udbyder synkroniserer. Sektioner, du slår fra, downloades ikke.</string>
+    <string name="setup_content_vod_combined">Film og serier</string>
+    <string name="setup_content_guide">Tv-guide</string>
+    <string name="setup_content_guide_needs_live">Slå Live-tv til for at bruge guiden.</string>
+    <string name="setup_content_on">Til</string>
+    <string name="setup_content_off">Fra</string>
+    <string name="setup_content_disable_confirm_title">Slå fra og slet data?</string>
+    <string name="setup_content_disable_confirm_body">Data for sektionerne nedenfor slettes fra denne enhed. Favoritter og afspilningshistorik bevares.</string>
+    <string name="setup_content_disable_confirm_cta">Slå fra og gem</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Vælg, om guiden indlæses under opsætningen eller i baggrunden, når opsætningen er færdig.</string>
     <string name="setup_input_ministra_unsupported">Denne portal kræver det licenserede Ministra API-v3-flow. API-v3-aktivering er adskilt fra klassisk MAG og kræver OAuth- eller licenskonfiguration udstedt af udbyderen.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s er eksperimentel og har ingen verificeret hardware-ID-algoritme. Angiv indfangede felter for serienummer og enhedsidentitet, eller brug Automatisk.</string>
     <string name="setup_error_generic">Noget gik galt under tilføjelsen af denne udbyder. Kontroller oplysningerne, og prøv igen.</string>

@@ -138,7 +138,6 @@ private class FakeSyncProviderRepository(
         name: String,
         httpUserAgent: String,
         httpHeaders: String,
-        xtreamFastSyncEnabled: Boolean,
         epgSyncMode: ProviderEpgSyncMode,
         xtreamLiveSyncMode: ProviderXtreamLiveSyncMode,
         guideSourcePolicy: GuideSourcePolicy,
@@ -210,7 +209,6 @@ private class FakeSyncProviderRepository(
     override suspend fun refreshProviderData(
         providerId: Long,
         force: Boolean,
-        movieFastSyncOverride: Boolean?,
         epgSyncModeOverride: ProviderEpgSyncMode?,
         onProgress: ((String) -> Unit)?
     ): Result<Unit> {

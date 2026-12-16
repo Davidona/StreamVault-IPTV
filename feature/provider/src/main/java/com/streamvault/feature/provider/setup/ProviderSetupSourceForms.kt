@@ -65,6 +65,7 @@ internal fun XtreamProviderForm(
         ),
         autofill = ProviderFieldAutofill.Password
     )
+    ProviderContentSwitchesSection(options)
     AdvancedProviderOptionsSection(options)
     FormErrors(uiState.validationError, uiState.error)
     if (showPrimaryAction) {
@@ -92,7 +93,6 @@ internal fun StalkerProviderForm(
     options: ProviderAdvancedOptions,
     onLogin: () -> Unit,
     onRepair: () -> Unit,
-    onSelectProtocol: (com.streamvault.domain.model.StalkerProtocolPreference) -> Unit,
     onSelectProfile: (String) -> Unit,
     // False on phones, where the primary action is pinned below the scroll area instead.
     showPrimaryAction: Boolean = true
@@ -127,11 +127,10 @@ internal fun StalkerProviderForm(
         )
     )
     StalkerCompatibilitySelector(
-        protocol = uiState.stalkerProtocolPreference,
         profileId = uiState.stalkerRequestedProfileId,
-        onProtocolSelected = onSelectProtocol,
         onProfileSelected = onSelectProfile
     )
+    ProviderContentSwitchesSection(options)
     AdvancedProviderOptionsSection(options)
     FormErrors(
         validationError = uiState.validationError,

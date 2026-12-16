@@ -31,7 +31,7 @@
     <string name="setup_save">변경 사항 저장</string>
     <string name="setup_login">로그인</string>
     <string name="setup_advanced_options_label">고급 옵션</string>
-    <string name="setup_advanced_options_helper">공급자 설정 및 새로고침 중 가이드 데이터를 가져오는 방식을 제어합니다.</string>
+    <string name="setup_advanced_options_helper">동기화, 가이드 소스 및 연결 설정을 조정합니다.</string>
     <string name="setup_advanced_options_show">표시</string>
     <string name="setup_advanced_options_hide">숨기기</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD 분류</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">먼저 설정을 완료한 다음, 가이드 데이터를 백그라운드에서 자동으로 가져옵니다.</string>
     <string name="setup_epg_sync_mode_skip_title">지금은 EPG 건너뛰기</string>
     <string name="setup_epg_sync_mode_skip_description">제공업체 자체 편성표를 자동으로 가져오지 않습니다. 지정한 외부 EPG 소스는 평소 일정대로 계속 새로고침됩니다.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker는 XMLTV가 없거나 사용할 수 없을 때 포털의 기본 EPG를 사용할 수 있습니다. 지금 불러오기는 설정 중에 이를 가져오고, 백그라운드 불러오기는 이를 나중으로 미루며, 건너뛰기는 필요할 때만 가이드를 로드합니다.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">XMLTV가 없거나 사용할 수 없을 때 Stalker는 포털 자체 편성표를 사용할 수 있습니다. 설정 중에 불러올지, 나중에 백그라운드에서 불러올지 선택하세요.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">설정 중에 실시간 채널을 다운로드하고 Stalker 포털 가이드를 가져옵니다. XMLTV가 설정되어 있고 정상적으로 동작하면 먼저 그것을 사용합니다.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">먼저 설정을 완료한 다음 백그라운드에서 Stalker 포털 가이드를 가져옵니다. XMLTV가 설정되어 있고 정상적으로 동작하면 먼저 그것을 사용합니다.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">포털 자체 편성표를 자동으로 일괄 가져오지 않습니다. 실시간 편성표 데이터는 필요할 때 계속 불러올 수 있으며, 지정한 외부 EPG 소스는 계속 새로고침됩니다.</string>
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">파일</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">헤더(API, 선택 사항, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">사용자 지정 헤더(선택 사항, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">가이드 소스</string>
-    <string name="setup_guide_source_helper">이 제공업체가 공급업체 가이드, 할당한 외부 XMLTV 소스 또는 가이드 없음 중 무엇을 사용할지 선택하세요.</string>
+    <string name="setup_guide_source_helper">이 공급자가 공급처 편성표, 지정한 외부 XMLTV 소스 또는 둘 다를 사용할지 선택하세요.</string>
     <string name="setup_channel_logos_title">채널 로고</string>
     <string name="setup_channel_logos_helper">채널 로고를 공급업체, 일치하는 EPG 채널 아이콘 또는 단일 소스 중 어디에서 가져올지 선택하세요.</string>
     <string name="setup_stalker_auth_mode_title">Stalker 인증 모드</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">경고: %1$s을(를) 차단하면 로그인할 수 없을 수 있습니다.</string>
     <string name="setup_stalker_rule_params_hint">매개변수 재정의: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">호환성</string>
-    <string name="setup_stalker_protocol_label">프로토콜: %1$s</string>
     <string name="setup_stalker_model_label">모델: %1$s</string>
     <string name="setup_stalker_profile_automatic">자동</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — 실험적</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">이 서버 URL과 사용자 이름의 공급자가 이미 있습니다.</string>
     <string name="setup_input_duplicate_playlist">이 URL의 재생목록 공급자가 이미 있습니다.</string>
     <string name="setup_input_duplicate_portal">이 포털 URL과 ID의 Stalker 공급자가 이미 있습니다.</string>
+    <string name="setup_input_no_content_section">라이브 TV, 영화, 시리즈 중 하나 이상을 켜세요.</string>
+    <string name="setup_content_title">콘텐츠</string>
+    <string name="setup_content_helper">이 공급자가 동기화할 항목을 선택하세요. 끈 섹션은 다운로드되지 않습니다.</string>
+    <string name="setup_content_vod_combined">영화 및 시리즈</string>
+    <string name="setup_content_guide">TV 편성표</string>
+    <string name="setup_content_guide_needs_live">편성표를 사용하려면 실시간 TV를 켜세요.</string>
+    <string name="setup_content_on">켜짐</string>
+    <string name="setup_content_off">꺼짐</string>
+    <string name="setup_content_disable_confirm_title">끄고 데이터를 삭제할까요?</string>
+    <string name="setup_content_disable_confirm_body">아래 섹션의 데이터가 이 기기에서 삭제됩니다. 즐겨찾기와 시청 기록은 유지됩니다.</string>
+    <string name="setup_content_disable_confirm_cta">끄고 저장</string>
+    <string name="setup_epg_sync_mode_helper_switchable">편성표를 설정 중에 불러올지, 설정이 끝난 뒤 백그라운드에서 불러올지 선택하세요.</string>
     <string name="setup_input_ministra_unsupported">이 포털은 라이선스가 필요한 Ministra API-v3 방식을 요구합니다. API-v3 활성화는 기본 MAG와 별개이며 공급자가 발급한 OAuth 또는 라이선스 구성이 필요합니다.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s은(는) 실험적 기능이며 검증된 하드웨어 ID 알고리즘이 없습니다. 캡처한 일련번호와 기기 ID 필드를 입력하거나 자동을 사용하세요.</string>
     <string name="setup_error_generic">이 공급자를 추가하는 중 문제가 발생했습니다. 세부 정보를 확인하고 다시 시도하세요.</string>

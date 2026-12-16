@@ -24,16 +24,13 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 
 internal fun availableSyncSelections(provider: Provider): List<ProviderSyncSelection> =
     com.streamvault.domain.sync.ProviderRefreshPlanner.plan(
-        type = provider.type, metadata = null,
+        contentPolicy = provider.contentPolicy(), metadata = null,
         settings = com.streamvault.domain.sync.AutomaticSyncSettings(), now = 0L, force = true,
-        epgAvailable = com.streamvault.domain.sync.ProviderRefreshPlanner.guideWorkAvailable(
-            provider.epgSyncMode,
-            provider.guideSourcePolicy
-        ),
-        unifiedVod = provider.catalogLayout == com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD
+        epgSyncMode = provider.epgSyncMode
     ).sections.map {
         when (it) {
             com.streamvault.domain.sync.RefreshSection.LIVE -> ProviderSyncSelection.TV

@@ -26,7 +26,6 @@ import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
-import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.domain.model.StalkerTransportChallenge
 import com.streamvault.domain.model.StalkerTransportChallengeReason
 import com.streamvault.domain.repository.CombinedM3uRepository
@@ -367,9 +366,6 @@ class ProviderSetupViewModel @Inject constructor(
                         stalkerDeviceId2 = provider.stalkerDeviceId2,
                         stalkerSignature = provider.stalkerSignature,
                         stalkerAdvancedOptionsJson = provider.stalkerAdvancedOptionsJson,
-                        stalkerProtocolPreference = provider.stalkerProtocolPreference
-                            .takeUnless { it == StalkerProtocolPreference.MINISTRA_API_V3 }
-                            ?: StalkerProtocolPreference.CLASSIC_MAG,
                         stalkerRequestedProfileId = provider.stalkerRequestedProfileId,
                         epgSyncMode = provider.epgSyncMode,
                         stalkerCatalogMode = provider.stalkerCatalogMode,
@@ -379,6 +375,14 @@ class ProviderSetupViewModel @Inject constructor(
                         channelLogoSourcePolicy = provider.channelLogoSourcePolicy,
                         hasCustomizedEpgSyncMode = true,
                         m3uVodClassificationEnabled = provider.m3uVodClassificationEnabled,
+                        disabledContentSections = provider.disabledContentSections,
+                        originalDisabledContentSections = provider.disabledContentSections,
+                        originalGuideSourcePolicy = provider.guideSourcePolicy,
+                        guidePolicyWhenOn = provider.guideSourcePolicy
+                            .takeIf { policy -> policy != GuideSourcePolicy.DISABLED }
+                            ?: ProviderSetupDefaults.guideSourcePolicy,
+                        catalogLayout = provider.catalogLayout,
+                        contentSwitchNotice = null,
                         selectedTab = when (provider.type) {
                             ProviderType.XTREAM_CODES -> 0
                             ProviderType.STALKER_PORTAL -> 1
@@ -412,11 +416,6 @@ class ProviderSetupViewModel @Inject constructor(
         _uiState.update { it.copy(stalkerCatalogLoadOrder = order) }
     }
 
-    fun updateStalkerProtocolPreference(preference: StalkerProtocolPreference) {
-        if (preference == StalkerProtocolPreference.MINISTRA_API_V3) return
-        _uiState.update { it.copy(stalkerProtocolPreference = preference) }
-    }
-
     fun updateStalkerRequestedProfile(profileId: String) {
         _uiState.update { it.copy(stalkerRequestedProfileId = profileId) }
     }
@@ -426,7 +425,30 @@ class ProviderSetupViewModel @Inject constructor(
     }
 
     fun updateGuideSourcePolicy(policy: GuideSourcePolicy) {
-        _uiState.update { it.copy(guideSourcePolicy = policy) }
+        _uiState.update {
+            it.copy(
+                guideSourcePolicy = policy,
+                guidePolicyWhenOn = if (policy == GuideSourcePolicy.DISABLED) it.guidePolicyWhenOn else policy
+            )
+        }
+    }
+
+    /** Flips one Content switch (Xtream and Stalker). A refused change leaves the state as it was and shows a notice. */
+    internal fun setContentSwitch(sourceType: SourceType, switch: ContentSwitch, enabled: Boolean) {
+        if (!sourceType.showsContentSwitches()) return
+        _uiState.update { state ->
+            when (val change = state.changeContentSwitch(sourceType.contentProviderType(), switch, enabled)) {
+                is ContentSwitchChange.Applied -> state.copy(
+                    disabledContentSections = change.disabledContentSections,
+                    guideSourcePolicy = change.guideSourcePolicy,
+                    guidePolicyWhenOn = change.guidePolicyWhenOn,
+                    contentSwitchNotice = null
+                )
+                ContentSwitchChange.LastSectionBlocked -> state.copy(contentSwitchNotice = ContentSwitchNotice.LAST_SECTION)
+                // The Guide row already says it needs Live TV.
+                ContentSwitchChange.GuideNeedsLive -> state.copy(contentSwitchNotice = null)
+            }
+        }
     }
 
     fun updateChannelLogoSourcePolicy(policy: ChannelLogoSourcePolicy) {
@@ -439,7 +461,8 @@ class ProviderSetupViewModel @Inject constructor(
                 current
             } else {
                 current.copy(
-                    epgSyncMode = defaultEpgSyncModeFor(sourceType)
+                    // Every source type starts with the same EPG mode today.
+                    epgSyncMode = ProviderSetupDefaults.epgSyncMode
                 )
             }
         }
@@ -462,7 +485,6 @@ class ProviderSetupViewModel @Inject constructor(
         deviceId2: String = "",
         signature: String = "",
         stalkerAdvancedOptionsJson: String = "",
-        protocolPreference: StalkerProtocolPreference = StalkerProtocolPreference.AUTO,
         requestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
         repairConnection: Boolean = false
     ) {
@@ -485,13 +507,13 @@ class ProviderSetupViewModel @Inject constructor(
                 deviceId2 = deviceId2,
                 signature = signature,
                 stalkerAdvancedOptionsJson = stalkerAdvancedOptionsJson,
-                protocolPreference = protocolPreference,
                 repairConnection = repairConnection,
                 requestedProfileId = requestedProfileId,
                 epgSyncMode = current.epgSyncMode,
                 catalogMode = current.stalkerCatalogMode,
                 guideSourcePolicy = current.guideSourcePolicy,
                 channelLogoSourcePolicy = current.channelLogoSourcePolicy,
+                disabledContentSections = current.disabledContentSections,
                 existingProviderId = current.existingProviderId.takeIf { current.isEditing }
             )
         )
@@ -699,11 +721,11 @@ class ProviderSetupViewModel @Inject constructor(
                     name = name,
                     httpUserAgent = httpUserAgent,
                     httpHeaders = httpHeaders,
-                    xtreamFastSyncEnabled = false,
                     epgSyncMode = _uiState.value.epgSyncMode,
                     xtreamLiveSyncMode = _uiState.value.xtreamLiveSyncMode,
                     guideSourcePolicy = _uiState.value.guideSourcePolicy,
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
+                    disabledContentSections = _uiState.value.disabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -807,6 +829,8 @@ class ProviderSetupViewModel @Inject constructor(
                     m3uVodClassificationEnabled = _uiState.value.m3uVodClassificationEnabled,
                     guideSourcePolicy = _uiState.value.guideSourcePolicy,
                     channelLogoSourcePolicy = _uiState.value.channelLogoSourcePolicy,
+                    // No Content switches for this type: keep what is stored (nothing for a new provider).
+                    disabledContentSections = _uiState.value.originalDisabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -932,6 +956,8 @@ class ProviderSetupViewModel @Inject constructor(
                     username = username,
                     password = password,
                     name = name,
+                    // No Content switches for this type: keep what is stored (nothing for a new provider).
+                    disabledContentSections = _uiState.value.originalDisabledContentSections,
                     existingProviderId = existingId
                 ),
                 onProgress = { progress ->
@@ -1379,7 +1405,6 @@ data class ProviderSetupState(
     val stalkerDeviceId2: String = "",
     val stalkerSignature: String = "",
     val stalkerAdvancedOptionsJson: String = "",
-    val stalkerProtocolPreference: StalkerProtocolPreference = StalkerProtocolPreference.AUTO,
     val stalkerTransportChallenge: StalkerTransportChallenge? = null,
     val stalkerVerificationInconclusive: String? = null,
     val stalkerRequestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
@@ -1398,19 +1423,25 @@ data class ProviderSetupState(
     val pendingDriveCredentials: List<ProviderCredentials>? = null,
     val driveSignedIn: Boolean = false,
     val driveBackupOptions: List<DriveBackupSnapshot> = emptyList(),
-    val epgSyncMode: ProviderEpgSyncMode = ProviderEpgSyncMode.BACKGROUND,
-    val stalkerCatalogMode: StalkerCatalogMode = StalkerCatalogMode.BACKGROUND_INDEX,
-    val stalkerCatalogLoadOrder: StalkerCatalogLoadOrder = StalkerCatalogLoadOrder.PARALLEL,
-    val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
-    val guideSourcePolicy: GuideSourcePolicy = GuideSourcePolicy.AUTO,
-    val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ChannelLogoSourcePolicy.SUPPLIER_PREFERRED,
+    val epgSyncMode: ProviderEpgSyncMode = ProviderSetupDefaults.epgSyncMode,
+    val stalkerCatalogMode: StalkerCatalogMode = ProviderSetupDefaults.stalkerCatalogMode,
+    val stalkerCatalogLoadOrder: StalkerCatalogLoadOrder = ProviderSetupDefaults.stalkerCatalogLoadOrder,
+    val xtreamLiveSyncMode: ProviderXtreamLiveSyncMode = ProviderSetupDefaults.xtreamLiveSyncMode,
+    val guideSourcePolicy: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    val channelLogoSourcePolicy: ChannelLogoSourcePolicy = ProviderSetupDefaults.channelLogoSourcePolicy,
     val hasCustomizedEpgSyncMode: Boolean = false,
-    val m3uVodClassificationEnabled: Boolean = false
+    val m3uVodClassificationEnabled: Boolean = ProviderSetupDefaults.m3uVodClassificationEnabled,
+    /** Written by the Content switches (Xtream and Stalker); loaded on edit and sent in every setup command. */
+    val disabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null,
+    /** Values when the edit started; Save asks before deleting the data of a section turned off since. */
+    val originalDisabledContentSections: Set<com.streamvault.domain.model.ProviderContentSection>? = null,
+    val originalGuideSourcePolicy: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    /** The guide source the Guide switch restores when it is turned back on. */
+    val guidePolicyWhenOn: GuideSourcePolicy = ProviderSetupDefaults.guideSourcePolicy,
+    /** Unknown for a new provider; decides whether Movies and Series share one switch. */
+    val catalogLayout: com.streamvault.domain.model.CatalogLayout = com.streamvault.domain.model.CatalogLayout.UNKNOWN,
+    /** Shown under the Content switches when a change was refused. */
+    val contentSwitchNotice: ContentSwitchNotice? = null
 )
 
-private fun defaultEpgSyncModeFor(sourceType: ProviderSetupViewModel.SetupSourceType): ProviderEpgSyncMode = when (sourceType) {
-    ProviderSetupViewModel.SetupSourceType.STALKER,
-    ProviderSetupViewModel.SetupSourceType.XTREAM,
-    ProviderSetupViewModel.SetupSourceType.M3U,
-    ProviderSetupViewModel.SetupSourceType.JELLYFIN -> ProviderEpgSyncMode.BACKGROUND
-}
+enum class ContentSwitchNotice { LAST_SECTION }

@@ -627,6 +627,9 @@
     <string name="settings_provider_diagnostics_show">Zobraziť diagnostiku</string>
     <string name="settings_provider_diagnostics_hide">Skryť diagnostiku</string>
     <string name="settings_provider_guide_last_error">Posledná chyba sprievodcu: %1$s</string>
+    <string name="settings_provider_content_off">Vypnuté: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Televízny program je pre tohto poskytovateľa vypnutý. Zapnite ho v nastaveniach obsahu poskytovateľa.</string>
+    <string name="settings_epg_guide_off_edit">Upraviť poskytovateľa</string>
     <string name="settings_diagnostic_live">Živé</string>
     <string name="settings_diagnostic_movies">Filmy</string>
     <string name="settings_diagnostic_series">Seriály</string>

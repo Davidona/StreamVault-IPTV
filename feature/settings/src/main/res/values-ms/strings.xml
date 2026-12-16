@@ -624,6 +624,9 @@
     <string name="settings_provider_diagnostics_show">Tunjuk diagnostik</string>
     <string name="settings_provider_diagnostics_hide">Sembunyi diagnostik</string>
     <string name="settings_provider_guide_last_error">Ralat panduan terakhir: %1$s</string>
+    <string name="settings_provider_content_off">Dimatikan: %1$s</string>
+    <string name="settings_epg_guide_off_notice">Panduan TV dimatikan untuk penyedia ini. Hidupkannya dalam tetapan Kandungan penyedia.</string>
+    <string name="settings_epg_guide_off_edit">Edit penyedia</string>
     <string name="settings_diagnostic_live">Langsung</string>
     <string name="settings_diagnostic_movies">Filem</string>
     <string name="settings_diagnostic_series">Siri</string>

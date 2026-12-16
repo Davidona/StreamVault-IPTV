@@ -1,6 +1,7 @@
 package com.streamvault.data.sync
 
 import com.streamvault.domain.model.ProviderSnapshot
+import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.provider.CapabilityResolution
 
 /**
@@ -27,7 +28,13 @@ internal class SyncCoordinator(
 
     suspend fun syncGuide(
         request: ProviderGuideSyncRequest
-    ): CapabilityResolution<ProviderGuideSyncResult> = resolve(request.snapshot).flatMap { it.syncGuide(request) }
+    ): CapabilityResolution<ProviderGuideSyncResult> =
+        // A switched-off guide (or Live) is skipped before any plan is resolved: no fetch, no warning.
+        if (!request.snapshot.contentPolicy().guideEnabled) {
+            CapabilityResolution.Available(ProviderGuideSyncResult.SKIPPED)
+        } else {
+            resolve(request.snapshot).flatMap { it.syncGuide(request) }
+        }
 
     fun resolve(snapshot: ProviderSnapshot): CapabilityResolution<CatalogSyncPlan> = plans.resolve(snapshot)
 

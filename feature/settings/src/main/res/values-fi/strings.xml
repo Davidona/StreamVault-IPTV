@@ -787,6 +787,9 @@
     <string name="settings_provider_diagnostics_show">Näytä diagnostiikka</string>
     <string name="settings_provider_diagnostics_hide">Piilota diagnostiikka</string>
     <string name="settings_provider_guide_last_error">Ohjelmaoppaan viimeisin virhe: %1$s</string>
+    <string name="settings_provider_content_off">Pois päältä: %1$s</string>
+    <string name="settings_epg_guide_off_notice">TV-opas on pois päältä tällä palveluntarjoajalla. Ota se käyttöön palveluntarjoajan sisältöasetuksista.</string>
+    <string name="settings_epg_guide_off_edit">Muokkaa palveluntarjoajaa</string>
     <string name="settings_provider_inventory_title">Palveluntarjoajasi</string>
     <string name="settings_provider_in_use">Käytössä</string>
     <string name="settings_recording_use_smb_storage">Käytä SMB-jakoa</string>

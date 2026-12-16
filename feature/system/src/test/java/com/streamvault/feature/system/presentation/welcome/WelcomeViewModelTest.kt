@@ -103,7 +103,6 @@ class WelcomeViewModelTest {
                 username = "user",
                 password = "pass",
                 name = "Seeded Xtream",
-                xtreamFastSyncEnabled = true,
             )
         )
         verifyBlocking(validateAndAddProvider, never()) { addM3u(any(), anyOrNull()) }

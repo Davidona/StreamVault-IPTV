@@ -48,7 +48,7 @@
     <string name="setup_save">Запази промените</string>
     <string name="setup_login">Вход</string>
     <string name="setup_advanced_options_label">Разширени опции</string>
-    <string name="setup_advanced_options_helper">Контролирайте как се извличат данните за програмата при настройка и обновяване на доставчика.</string>
+    <string name="setup_advanced_options_helper">Настройте синхронизацията, източниците на програмата и настройките за връзка.</string>
     <string name="setup_advanced_options_show">Покажи</string>
     <string name="setup_advanced_options_hide">Скрий</string>
     <string name="setup_m3u_vod_classification_label">Класификация на M3U VOD</string>
@@ -69,10 +69,9 @@
     <string name="setup_epg_sync_mode_background_description">Първо завършете настройката, след което данните за програмата се извличат автоматично на заден план.</string>
     <string name="setup_epg_sync_mode_skip_title">Пропусни EPG засега</string>
     <string name="setup_epg_sync_mode_skip_description">Не изтегляй автоматично собствения справочник на доставчика. Външните EPG източници, които зададете, продължават да се обновяват по обичайния си график.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker може да използва вградената програма на портала, когато XMLTV липсва или е недостъпен. Предварително я импортира по време на настройката, На заден план я отлага, а Пропусни оставя зареждането на програмата при поискване.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker може да използва собствената програма на портала, когато XMLTV липсва или е недостъпен. Изберете дали да се зарежда по време на настройката, или на заден план след това.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Изтегля каналите на живо и импортира програмата на Stalker портала по време на настройката. Ако XMLTV е конфигуриран и работи, той се използва първи.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Първо завършете настройката, след което импортирайте програмата на Stalker портала на заден план. Ако XMLTV е конфигуриран и работи, той се използва първи.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Не импортирай автоматично масово собствения справочник на портала. Данните за справочника на живо могат да се зареждат при поискване, а външните EPG източници, които зададете, продължават да се обновяват.</string>
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Файл</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Хедъри (API, по избор, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Персонализирани хедъри (по избор, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Източник на програмата</string>
-    <string name="setup_guide_source_helper">Изберете дали този доставчик използва програмата на доставчика, назначените от вас външни източници на XMLTV, или никаква програма.</string>
+    <string name="setup_guide_source_helper">Изберете дали този доставчик използва програмата на доставчика, зададените от вас външни XMLTV източници или и двете.</string>
     <string name="setup_channel_logos_title">Лога на каналите</string>
     <string name="setup_channel_logos_helper">Изберете дали логата на каналите идват от доставчика, от съответстващата иконка на канала в EPG или от един строго определен източник.</string>
     <string name="setup_stalker_auth_mode_title">Режим на удостоверяване за Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Внимание: блокирането на %1$s може да попречи на влизането.</string>
     <string name="setup_stalker_rule_params_hint">Замени на параметри: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Съвместимост</string>
-    <string name="setup_stalker_protocol_label">Протокол: %1$s</string>
     <string name="setup_stalker_model_label">Модел: %1$s</string>
     <string name="setup_stalker_profile_automatic">Автоматично</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ЕКСПЕРИМЕНТАЛНО</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Доставчик с този URL адрес на сървъра и потребителско име вече съществува.</string>
     <string name="setup_input_duplicate_playlist">Доставчик на плейлиста с този URL адрес вече съществува.</string>
     <string name="setup_input_duplicate_portal">Доставчик Stalker с този URL адрес на портала и самоличност вече съществува.</string>
+    <string name="setup_input_no_content_section">Включете поне едно от следните: телевизия на живо, филми или сериали.</string>
+    <string name="setup_content_title">Съдържание</string>
+    <string name="setup_content_helper">Изберете какво да синхронизира този доставчик. Изключените раздели не се изтеглят.</string>
+    <string name="setup_content_vod_combined">Филми и сериали</string>
+    <string name="setup_content_guide">ТВ програма</string>
+    <string name="setup_content_guide_needs_live">Включете телевизията на живо, за да използвате програмата.</string>
+    <string name="setup_content_on">Вкл.</string>
+    <string name="setup_content_off">Изкл.</string>
+    <string name="setup_content_disable_confirm_title">Изключване и изтриване на данните?</string>
+    <string name="setup_content_disable_confirm_body">Данните за разделите по-долу ще бъдат изтрити от това устройство. Любимите и историята на гледане се запазват.</string>
+    <string name="setup_content_disable_confirm_cta">Изключване и запазване</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Изберете дали програмата да се зарежда по време на настройката, или на заден план след като настройката приключи.</string>
     <string name="setup_input_ministra_unsupported">Този портал изисква лицензирания процес Ministra API-v3. Активирането на API-v3 е отделно от класическия MAG и изисква OAuth или лицензна конфигурация, издадена от доставчика.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s е експериментален и няма проверен алгоритъм за хардуерен ID. Въведете записаните полета за сериен номер и идентичност на устройството или използвайте Автоматично.</string>
     <string name="setup_error_generic">Нещо се обърка при добавянето на този доставчик. Проверете данните и опитайте отново.</string>

@@ -783,6 +783,9 @@
     <string name="settings_provider_diagnostics_show">診断を表示</string>
     <string name="settings_provider_diagnostics_hide">診断を非表示</string>
     <string name="settings_provider_guide_last_error">前回の番組表エラー: %1$s</string>
+    <string name="settings_provider_content_off">オフ: %1$s</string>
+    <string name="settings_epg_guide_off_notice">このプロバイダーのTVガイドはオフです。プロバイダーのコンテンツ設定でオンにしてください。</string>
+    <string name="settings_epg_guide_off_edit">プロバイダーを編集</string>
     <string name="settings_provider_inventory_title">プロバイダー一覧</string>
     <string name="settings_provider_in_use">使用中</string>
     <string name="settings_backup_credentials_notice">バックアップファイルには、プロバイダーのパスワードと設定済み Stremio アドオンの URL が読み取り可能な形式で含まれます。URL にはアクセストークンが含まれる場合があります。バックアップは非公開にし、信頼できる人とのみ共有してください。</string>

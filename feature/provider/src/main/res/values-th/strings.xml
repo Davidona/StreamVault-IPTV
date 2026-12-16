@@ -48,7 +48,7 @@
     <string name="setup_save">บันทึกการเปลี่ยนแปลง</string>
     <string name="setup_login">เข้าสู่ระบบ</string>
     <string name="setup_advanced_options_label">ตัวเลือกขั้นสูง</string>
-    <string name="setup_advanced_options_helper">ควบคุมวิธีดึงข้อมูลผังรายการระหว่างการตั้งค่าและรีเฟรชผู้ให้บริการ</string>
+    <string name="setup_advanced_options_helper">ปรับแต่งการซิงค์ แหล่งผังรายการ และการตั้งค่าการเชื่อมต่อ</string>
     <string name="setup_advanced_options_show">แสดง</string>
     <string name="setup_advanced_options_hide">ซ่อน</string>
     <string name="setup_m3u_vod_classification_label">การจัดประเภท VOD สำหรับ M3U</string>
@@ -69,10 +69,9 @@
     <string name="setup_epg_sync_mode_background_description">ตั้งค่าให้เสร็จก่อน แล้วดึงข้อมูลผังรายการอัตโนมัติในเบื้องหลัง</string>
     <string name="setup_epg_sync_mode_skip_title">ข้าม EPG ไปก่อน</string>
     <string name="setup_epg_sync_mode_skip_description">ไม่ดึงคู่มือรายการของผู้ให้บริการเองโดยอัตโนมัติ แหล่ง EPG ภายนอกที่คุณกำหนดจะยังคงรีเฟรชตามกำหนดเวลาปกติ</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker ใช้ผังรายการของพอร์ทัลได้เมื่อไม่มี XMLTV หรือใช้งานไม่ได้ แบบล่วงหน้าจะนำเข้าระหว่างตั้งค่า แบบเบื้องหลังจะเลื่อนไว้ ส่วนข้ามจะโหลดผังรายการเมื่อต้องการ</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker สามารถใช้ผังรายการของพอร์ทัลเองได้เมื่อไม่มี XMLTV หรือใช้งานไม่ได้ เลือกว่าจะโหลดระหว่างการตั้งค่า หรือโหลดเบื้องหลังภายหลัง</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">ดาวน์โหลดช่องสดและนำเข้าผังรายการพอร์ทัล Stalker ระหว่างการตั้งค่า หากตั้งค่า XMLTV และใช้งานได้ จะใช้ก่อน</string>
     <string name="setup_stalker_epg_sync_mode_background_description">ตั้งค่าให้เสร็จก่อน แล้วนำเข้าผังรายการพอร์ทัล Stalker ในเบื้องหลัง หากตั้งค่า XMLTV และใช้งานได้ จะใช้ก่อน</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">ไม่นำเข้าคู่มือรายการของพอร์ทัลเองแบบกลุ่มโดยอัตโนมัติ ข้อมูลคู่มือรายการสดยังโหลดได้ตามต้องการ และแหล่ง EPG ภายนอกที่คุณกำหนดจะยังคงรีเฟรช</string>
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">ไฟล์</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">เฮดเดอร์ (API, ไม่บังคับ, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">เฮดเดอร์แบบกำหนดเอง (ไม่บังคับ, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">แหล่งไกด์</string>
-    <string name="setup_guide_source_helper">เลือกว่าผู้ให้บริการนี้จะใช้ไกด์ของซัพพลายเออร์ แหล่ง XMLTV ภายนอกที่คุณกำหนด หรือไม่ใช้ไกด์เลย</string>
+    <string name="setup_guide_source_helper">เลือกว่าผู้ให้บริการนี้จะใช้ผังรายการของผู้จัดหา แหล่ง XMLTV ภายนอกที่คุณกำหนด หรือทั้งสองอย่าง</string>
     <string name="setup_channel_logos_title">โลโก้ช่อง</string>
     <string name="setup_channel_logos_helper">เลือกว่าโลโก้ช่องจะมาจากซัพพลายเออร์ ไอคอนช่อง EPG ที่ตรงกัน หรือจากแหล่งเดียวแบบเข้มงวด</string>
     <string name="setup_stalker_auth_mode_title">โหมดการพิสูจน์ตัวตน Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">คำเตือน: การบล็อก %1$s อาจทำให้เข้าสู่ระบบไม่ได้</string>
     <string name="setup_stalker_rule_params_hint">เขียนทับพารามิเตอร์: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">ความเข้ากันได้</string>
-    <string name="setup_stalker_protocol_label">โปรโตคอล: %1$s</string>
     <string name="setup_stalker_model_label">รุ่น: %1$s</string>
     <string name="setup_stalker_profile_automatic">อัตโนมัติ</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — ทดลอง</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">มีผู้ให้บริการที่ใช้ URL เซิร์ฟเวอร์และชื่อผู้ใช้นี้อยู่แล้ว</string>
     <string name="setup_input_duplicate_playlist">มีผู้ให้บริการเพลย์ลิสต์ที่ใช้ URL นี้อยู่แล้ว</string>
     <string name="setup_input_duplicate_portal">มีผู้ให้บริการ Stalker ที่ใช้ URL พอร์ทัลและข้อมูลระบุตัวตนนี้อยู่แล้ว</string>
+    <string name="setup_input_no_content_section">เปิดอย่างน้อยหนึ่งอย่างจากทีวีสด ภาพยนตร์ หรือซีรีส์</string>
+    <string name="setup_content_title">เนื้อหา</string>
+    <string name="setup_content_helper">เลือกสิ่งที่ผู้ให้บริการนี้ซิงค์ ส่วนที่คุณปิดจะไม่ถูกดาวน์โหลด</string>
+    <string name="setup_content_vod_combined">ภาพยนตร์และซีรีส์</string>
+    <string name="setup_content_guide">ผังรายการทีวี</string>
+    <string name="setup_content_guide_needs_live">เปิดทีวีสดเพื่อใช้ผังรายการ</string>
+    <string name="setup_content_on">เปิด</string>
+    <string name="setup_content_off">ปิด</string>
+    <string name="setup_content_disable_confirm_title">ปิดและลบข้อมูลหรือไม่</string>
+    <string name="setup_content_disable_confirm_body">ข้อมูลของส่วนด้านล่างจะถูกลบออกจากอุปกรณ์นี้ รายการโปรดและประวัติการรับชมจะยังคงอยู่</string>
+    <string name="setup_content_disable_confirm_cta">ปิดและบันทึก</string>
+    <string name="setup_epg_sync_mode_helper_switchable">เลือกว่าจะโหลดผังรายการระหว่างการตั้งค่า หรือโหลดเบื้องหลังหลังจากตั้งค่าเสร็จ</string>
     <string name="setup_input_ministra_unsupported">พอร์ทัลนี้ต้องใช้โฟลว์ Ministra API-v3 ที่มีลิขสิทธิ์ การเปิดใช้งาน API-v3 แยกจาก MAG แบบคลาสสิก และต้องมีการกำหนดค่า OAuth หรือใบอนุญาตที่ผู้ให้บริการออกให้</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s เป็นฟีเจอร์ทดลองและไม่มีอัลกอริทึม hardware ID ที่ผ่านการยืนยัน ให้ป้อนฟิลด์หมายเลขซีเรียลและข้อมูลอุปกรณ์ที่จับได้ หรือใช้อัตโนมัติ</string>
     <string name="setup_error_generic">เกิดข้อผิดพลาดขณะเพิ่มผู้ให้บริการนี้ ตรวจสอบรายละเอียดแล้วลองอีกครั้ง</string>

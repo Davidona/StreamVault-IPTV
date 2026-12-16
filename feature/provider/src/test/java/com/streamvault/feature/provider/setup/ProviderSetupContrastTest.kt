@@ -89,6 +89,30 @@ class ProviderSetupContrastTest {
     }
 
     @Test
+    fun contentSwitchRows() {
+        // ProviderSwitchRow (Content block, M3U VOD row, proxy row): off rows sit on the panel, on rows add a
+        // brand wash, focus a stronger wash plus the ring. The state is also printed as "On"/"Off" text.
+        allThemeIds.forEach { id ->
+            val p = browse(id)
+            val onFill = p.brand.copy(alpha = 0.1f).compositeOver(p.surface)
+            val focusedFill = p.brand.copy(alpha = 0.22f).compositeOver(p.surface)
+            listOf("Surface (off row)" to p.surface, "on row" to onFill, "focused row" to focusedFill)
+                .forEach { (name, bg) ->
+                    check(id, "TextPrimary/$name (title, On/Off label)", p.textPrimary, bg, 4.5f)
+                    check(id, "TextSecondary/$name (helper)", p.textSecondary, bg, 4.5f)
+                }
+            check(id, "Focus/Surface (row ring)", p.focus, p.surface, 3f)
+            // The switch itself (rule 7, toggle state): track against the row, thumb against the track.
+            listOf("off row" to p.surface, "on row" to onFill, "focused row" to focusedFill).forEach { (name, bg) ->
+                check(id, "BrandStrong/$name (on track)", p.brandStrong, bg, 3f)
+                check(id, "TextSecondary/$name (off track)", p.textSecondary, bg, 3f)
+            }
+            check(id, "Canvas/BrandStrong (on thumb)", p.canvas, p.brandStrong, 3f)
+            check(id, "Canvas/TextSecondary (off thumb)", p.canvas, p.textSecondary, 3f)
+        }
+    }
+
+    @Test
     fun errorAndWarningText() {
         allThemeIds.forEach { id ->
             val p = browse(id)

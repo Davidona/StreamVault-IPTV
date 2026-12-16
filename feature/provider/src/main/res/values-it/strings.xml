@@ -31,7 +31,7 @@
     <string name="setup_save">Salva modifiche</string>
     <string name="setup_login">Accedi</string>
     <string name="setup_advanced_options_label">Opzioni avanzate</string>
-    <string name="setup_advanced_options_helper">Controlla come vengono recuperati i dati della guida durante la configurazione e l\'aggiornamento del provider.</string>
+    <string name="setup_advanced_options_helper">Regola la sincronizzazione, le fonti della guida e le impostazioni di connessione.</string>
     <string name="setup_advanced_options_show">Mostra</string>
     <string name="setup_advanced_options_hide">Nascondi</string>
     <string name="setup_m3u_vod_classification_label">Classificazione VOD M3U</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Completa prima la configurazione, poi recupera automaticamente i dati della guida in background.</string>
     <string name="setup_epg_sync_mode_skip_title">Salta EPG per ora</string>
     <string name="setup_epg_sync_mode_skip_description">Non scaricare automaticamente la guida del provider. Le fonti EPG esterne che assegni continuano ad aggiornarsi secondo la consueta pianificazione.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker può usare la guida nativa del portale quando XMLTV manca o non è disponibile. Il caricamento immediato la importa durante la configurazione, il caricamento in background la rimanda e salta lascia il caricamento della guida su richiesta.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">Stalker può usare la guida nativa del portale quando XMLTV manca o non è disponibile. Scegli se caricarla durante la configurazione o dopo, in background.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Scarica i canali live e importa la guida del portale Stalker durante la configurazione. Se XMLTV è configurato e funziona, viene usato per primo.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Completa prima la configurazione, poi importa la guida del portale Stalker in background. Se XMLTV è configurato e funziona, viene usato per primo.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Non importare automaticamente in blocco la guida del portale. I dati della guida live possono comunque essere caricati su richiesta e le fonti EPG esterne che assegni continuano ad aggiornarsi.</string>
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Archivio</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Intestazioni (API, facoltativo, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Intestazioni personalizzate (facoltativo, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Fonte della guida</string>
-    <string name="setup_guide_source_helper">Scegli se questo provider usa la guida del fornitore, le fonti XMLTV esterne assegnate o nessuna guida.</string>
+    <string name="setup_guide_source_helper">Scegli se questo provider usa la guida del fornitore, le fonti XMLTV esterne assegnate o entrambe.</string>
     <string name="setup_channel_logos_title">Loghi dei canali</string>
     <string name="setup_channel_logos_helper">Scegli se i loghi dei canali provengono dal fornitore, dall\'icona del canale EPG corrispondente o da un\'unica fonte esclusiva.</string>
     <string name="setup_stalker_auth_mode_title">Modalità di autenticazione Stalker</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Attenzione: bloccare %1$s può impedire l\'accesso.</string>
     <string name="setup_stalker_rule_params_hint">Override dei parametri: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Compatibilità</string>
-    <string name="setup_stalker_protocol_label">Protocollo: %1$s</string>
     <string name="setup_stalker_model_label">Modello: %1$s</string>
     <string name="setup_stalker_profile_automatic">Automatico</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — SPERIMENTALE</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Esiste già un provider con questo URL del server e questo nome utente.</string>
     <string name="setup_input_duplicate_playlist">Esiste già un provider di playlist con questo URL.</string>
     <string name="setup_input_duplicate_portal">Esiste già un provider Stalker con questo URL del portale e questa identità.</string>
+    <string name="setup_input_no_content_section">Attiva almeno una delle opzioni: TV in diretta, film o serie.</string>
+    <string name="setup_content_title">Contenuti</string>
+    <string name="setup_content_helper">Scegli cosa sincronizza questo provider. Le sezioni disattivate non vengono scaricate.</string>
+    <string name="setup_content_vod_combined">Film e serie</string>
+    <string name="setup_content_guide">Guida TV</string>
+    <string name="setup_content_guide_needs_live">Attiva la TV in diretta per usare la guida.</string>
+    <string name="setup_content_on">Attivo</string>
+    <string name="setup_content_off">Disattivo</string>
+    <string name="setup_content_disable_confirm_title">Disattivare ed eliminare i dati?</string>
+    <string name="setup_content_disable_confirm_body">I dati delle sezioni seguenti verranno eliminati da questo dispositivo. Preferiti e cronologia di visione vengono conservati.</string>
+    <string name="setup_content_disable_confirm_cta">Disattiva e salva</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Scegli se la guida viene caricata durante la configurazione o in background al termine.</string>
     <string name="setup_input_ministra_unsupported">Questo portale richiede il flusso Ministra API-v3 con licenza. L\'attivazione API-v3 è separata dal MAG classico e richiede una configurazione OAuth o di licenza fornita dal provider.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s è sperimentale e non ha un algoritmo di ID hardware verificato. Inserisci i campi di numero di serie e identità dispositivo acquisiti, oppure usa Automatico.</string>
     <string name="setup_error_generic">Si è verificato un errore durante l\'aggiunta di questo provider. Controlla i dettagli e riprova.</string>

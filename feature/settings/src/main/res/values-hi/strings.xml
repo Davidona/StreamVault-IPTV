@@ -625,6 +625,9 @@
     <string name="settings_provider_diagnostics_show">डायग्नोस्टिक्स दिखाएँ</string>
     <string name="settings_provider_diagnostics_hide">डायग्नोस्टिक्स छिपाएँ</string>
     <string name="settings_provider_guide_last_error">गाइड की पिछली त्रुटि: %1$s</string>
+    <string name="settings_provider_content_off">बंद: %1$s</string>
+    <string name="settings_epg_guide_off_notice">इस प्रदाता के लिए टीवी गाइड बंद है। इसे प्रदाता की सामग्री सेटिंग में चालू करें।</string>
+    <string name="settings_epg_guide_off_edit">प्रदाता संपादित करें</string>
     <string name="settings_diagnostic_live">लाइव</string>
     <string name="settings_diagnostic_movies">फ़िल्में</string>
     <string name="settings_diagnostic_series">सीरीज़</string>

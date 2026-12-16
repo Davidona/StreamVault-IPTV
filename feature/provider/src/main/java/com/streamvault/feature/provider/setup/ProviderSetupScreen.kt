@@ -96,7 +96,6 @@ import com.streamvault.domain.model.StalkerCompatibilityRegistry
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCompatibilityProfileIds
 import com.streamvault.domain.model.StalkerProfileVerification
-import com.streamvault.domain.model.StalkerProtocolPreference
 import com.streamvault.domain.manager.DriveBackupSnapshot
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.BarcodeFormat
@@ -336,7 +335,7 @@ fun ProviderSetupScreen(
         stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature,
         stalkerHwVersion, stalkerApiUserAgent, stalkerPlayerUserAgent, stalkerPlayerHeaders,
         stalkerXUserAgentLink, stalkerProxyEnabled, stalkerProxyHost, stalkerProxyPort,
-        stalkerRequestRules.toList()
+        stalkerRequestRules.toList(), uiState.disabledContentSections, uiState.guideSourcePolicy
     )
     fun providerFormFingerprint(): String = providerFormSnapshot().joinToString("") { it.toString() }
 
@@ -511,12 +510,20 @@ fun ProviderSetupScreen(
     BackHandler { backOrConfirmDiscard() }
 
     // ?? Layout ????????????????????????????????????????????????????????????????
+    // One set of save actions for the phone, wide and narrow layouts, so a setting cannot be missed in one of them.
+    // Xtream and Stalker saves ask first when an edit turns off a section whose data would be deleted (D6).
+    var pendingContentSave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun saveAfterContentCheck(type: SourceType, save: () -> Unit) {
+        if (uiState.contentSwitchesTurnedOff(type.contentProviderType()).isNotEmpty()) pendingContentSave = save else save()
+    }
+    val onLoginXtream: () -> Unit = { saveAfterContentCheck(SourceType.XTREAM) { viewModel.loginXtream(serverUrl, username, password, name, httpUserAgent, httpHeaders) } }
+    val onLoginStalker: () -> Unit = { saveAfterContentCheck(SourceType.STALKER) { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), requestedProfileId = uiState.stalkerRequestedProfileId) } }
+    val onRepairStalker: () -> Unit = { saveAfterContentCheck(SourceType.STALKER) { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), requestedProfileId = uiState.stalkerRequestedProfileId, repairConnection = true) } }
+    val onAddM3u: () -> Unit = { viewModel.addM3u(m3uUrl, name, httpUserAgent, httpHeaders) }
+    val onLoginJellyfin: () -> Unit = { viewModel.loginJellyfin(serverUrl, username, password, name) }
+    val onSetContentSwitch: (ContentSwitch, Boolean) -> Unit = { switch, enabled -> viewModel.setContentSwitch(sourceType, switch, enabled) }
+
     if (isPhoneLayout) {
-        val onLoginXtream: () -> Unit = { viewModel.loginXtream(serverUrl, username, password, name, httpUserAgent, httpHeaders) }
-        val onLoginStalker: () -> Unit = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId) }
-        val onRepairStalker: () -> Unit = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId, repairConnection = true) }
-        val onAddM3u: () -> Unit = { viewModel.addM3u(m3uUrl, name, httpUserAgent, httpHeaders) }
-        val onLoginJellyfin: () -> Unit = { viewModel.loginJellyfin(serverUrl, username, password, name) }
         ProviderSetupPhoneLayout(
             sourceType = sourceType,
             isEditing = uiState.isEditing,
@@ -581,11 +588,11 @@ fun ProviderSetupScreen(
                     onSelectEpgSyncMode = viewModel::updateEpgSyncMode,
                     onSelectStalkerCatalogMode = viewModel::updateStalkerCatalogMode,
                     onSelectStalkerCatalogLoadOrder = viewModel::updateStalkerCatalogLoadOrder,
-                    onSelectStalkerProtocolPreference = viewModel::updateStalkerProtocolPreference,
                     onSelectStalkerProfile = viewModel::updateStalkerRequestedProfile,
                     onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
                     onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
                     onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
+                    onSetContentSwitch = onSetContentSwitch,
                     modifier = formModifier,
                     phoneLayout = true
                 )
@@ -655,11 +662,11 @@ fun ProviderSetupScreen(
                         onRemoveStalkerRequestRule = { index -> if (index in stalkerRequestRules.indices) stalkerRequestRules.removeAt(index) },
                         fileImportError = fileImportError,
                         onFilePick = { filePickerLauncher.launch(arrayOf("*/*")) },
-                        onLoginXtream = { viewModel.loginXtream(serverUrl, username, password, name, httpUserAgent, httpHeaders) },
-                        onLoginStalker = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId) },
-                        onRepairStalker = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId, repairConnection = true) },
-                        onAddM3u = { viewModel.addM3u(m3uUrl, name, httpUserAgent, httpHeaders) },
-                        onLoginJellyfin = { viewModel.loginJellyfin(serverUrl, username, password, name) },
+                        onLoginXtream = onLoginXtream,
+                        onLoginStalker = onLoginStalker,
+                        onRepairStalker = onRepairStalker,
+                        onAddM3u = onAddM3u,
+                        onLoginJellyfin = onLoginJellyfin,
                         quickConnectCode = uiState.jellyfinQuickConnectCode,
                         onQuickConnectRequest = { viewModel.loginJellyfinQuickConnect(serverUrl.trim(), name.trim()) },
                         onStartPhonePairing = viewModel::startPhonePairing,
@@ -668,11 +675,11 @@ fun ProviderSetupScreen(
                         onSelectEpgSyncMode = viewModel::updateEpgSyncMode,
                         onSelectStalkerCatalogMode = viewModel::updateStalkerCatalogMode,
                         onSelectStalkerCatalogLoadOrder = viewModel::updateStalkerCatalogLoadOrder,
-                        onSelectStalkerProtocolPreference = viewModel::updateStalkerProtocolPreference,
                         onSelectStalkerProfile = viewModel::updateStalkerRequestedProfile,
                         onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
                         onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
                         onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
+                        onSetContentSwitch = onSetContentSwitch,
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
@@ -734,11 +741,11 @@ fun ProviderSetupScreen(
                         onRemoveStalkerRequestRule = { index -> if (index in stalkerRequestRules.indices) stalkerRequestRules.removeAt(index) },
                         fileImportError = fileImportError,
                         onFilePick = { filePickerLauncher.launch(arrayOf("*/*")) },
-                        onLoginXtream = { viewModel.loginXtream(serverUrl, username, password, name, httpUserAgent, httpHeaders) },
-                        onLoginStalker = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId) },
-                        onRepairStalker = { viewModel.loginStalker(serverUrl, stalkerMacAddress, stalkerAuthMode, username, password, name, "", httpHeaders, stalkerDeviceProfile, stalkerDeviceTimezone, stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature, buildStalkerAdvancedOptionsJson(), uiState.stalkerProtocolPreference, uiState.stalkerRequestedProfileId, repairConnection = true) },
-                        onAddM3u = { viewModel.addM3u(m3uUrl, name, httpUserAgent, httpHeaders) },
-                        onLoginJellyfin = { viewModel.loginJellyfin(serverUrl, username, password, name) },
+                        onLoginXtream = onLoginXtream,
+                        onLoginStalker = onLoginStalker,
+                        onRepairStalker = onRepairStalker,
+                        onAddM3u = onAddM3u,
+                        onLoginJellyfin = onLoginJellyfin,
                         quickConnectCode = uiState.jellyfinQuickConnectCode,
                         onQuickConnectRequest = { viewModel.loginJellyfinQuickConnect(serverUrl.trim(), name.trim()) },
                         onStartPhonePairing = viewModel::startPhonePairing,
@@ -747,11 +754,11 @@ fun ProviderSetupScreen(
                         onSelectEpgSyncMode = viewModel::updateEpgSyncMode,
                         onSelectStalkerCatalogMode = viewModel::updateStalkerCatalogMode,
                         onSelectStalkerCatalogLoadOrder = viewModel::updateStalkerCatalogLoadOrder,
-                        onSelectStalkerProtocolPreference = viewModel::updateStalkerProtocolPreference,
                         onSelectStalkerProfile = viewModel::updateStalkerRequestedProfile,
                         onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
                         onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
                         onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
+                        onSetContentSwitch = onSetContentSwitch,
                         modifier = Modifier.weight(1f).fillMaxWidth()
                     )
                 }
@@ -859,6 +866,17 @@ fun ProviderSetupScreen(
                     emphasized = true
                 )
             }
+        )
+    }
+
+    pendingContentSave?.let { save ->
+        ContentSectionsOffDialog(
+            switches = uiState.contentSwitchesTurnedOff(sourceType.contentProviderType()),
+            onConfirm = {
+                pendingContentSave = null
+                save()
+            },
+            onDismiss = { pendingContentSave = null }
         )
     }
 

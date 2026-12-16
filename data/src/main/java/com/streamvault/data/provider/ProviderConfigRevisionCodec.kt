@@ -92,7 +92,7 @@ class ProviderConfigRevisionCodec(
         val candidate = serializedProvider.copy(
             password = credentialCrypto.decryptIfNeeded(serializedProvider.password),
             allowedOutputFormats = allowedFormats
-        )
+        ).normalizeLegacyEpgSkip()
         val secure = candidate.toEntity()
         return DecodedProviderConfigRevision(
             candidate = candidate,
@@ -127,7 +127,8 @@ fun ProviderConfiguration.toLegacyProvider(
         catalogLayoutDetectionVersion = runtime.catalogLayoutDetectionVersion,
         status = identity.status,
         lastSyncedAt = identity.lastSyncedAt,
-        createdAt = identity.createdAt
+        createdAt = identity.createdAt,
+        disabledContentSections = ProviderContentPolicy.toStored(disabledContentSections)
     )
     return when (this) {
         is XtreamConfig -> common.copy(
@@ -138,7 +139,6 @@ fun ProviderConfiguration.toLegacyProvider(
             epgSyncMode = epgSyncMode,
             guideSourcePolicy = guideSourcePolicy,
             channelLogoSourcePolicy = channelLogoSourcePolicy,
-            xtreamFastSyncEnabled = fastSyncEnabled,
             xtreamLiveSyncMode = liveSyncMode,
             preferredLiveStreamFormat = preferredLiveStreamFormat
         )

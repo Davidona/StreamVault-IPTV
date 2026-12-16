@@ -31,7 +31,7 @@
     <string name="setup_save">Değişiklikleri Kaydet</string>
     <string name="setup_login">Giriş Yap</string>
     <string name="setup_advanced_options_label">Gelişmiş Seçenekler</string>
-    <string name="setup_advanced_options_helper">Sağlayıcı kurulumu ve yenileme sırasında rehber verilerinin nasıl alındığını kontrol edin.</string>
+    <string name="setup_advanced_options_helper">Senkronizasyonu, rehber kaynaklarını ve bağlantı ayarlarını ince ayarlayın.</string>
     <string name="setup_advanced_options_show">Göster</string>
     <string name="setup_advanced_options_hide">Gizle</string>
     <string name="setup_m3u_vod_classification_label">M3U VOD Sınıflandırması</string>
@@ -44,10 +44,9 @@
     <string name="setup_epg_sync_mode_background_description">Önce kurulumu bitir, ardından rehber verilerini arka planda otomatik olarak getir.</string>
     <string name="setup_epg_sync_mode_skip_title">EPG’yi şimdilik atla</string>
     <string name="setup_epg_sync_mode_skip_description">Sağlayıcının kendi rehberini otomatik olarak getirme. Atadığınız harici EPG kaynakları her zamanki programlarına göre yenilenmeye devam eder.</string>
-    <string name="setup_stalker_epg_sync_mode_helper">Stalker, XMLTV eksik olduğunda veya kullanılamadığında portalın yerel rehberini kullanabilir. Şimdi yükle bunu kurulum sırasında içe aktarır, arka planda yükle erteler, atla ise rehberin isteğe bağlı yüklenmesini bırakır.</string>
+    <string name="setup_stalker_epg_sync_mode_helper">XMLTV yoksa veya kullanılamıyorsa Stalker portalın kendi rehberini kullanabilir. Kurulum sırasında mı yoksa sonrasında arka planda mı yükleneceğini seçin.</string>
     <string name="setup_stalker_epg_sync_mode_upfront_description">Kurulum sırasında canlı kanalları indir ve Stalker portal rehberini içe aktar. XMLTV yapılandırılmış ve çalışıyorsa önce o kullanılır.</string>
     <string name="setup_stalker_epg_sync_mode_background_description">Önce kurulumu tamamla, ardından Stalker portal rehberini arka planda içe aktar. XMLTV yapılandırılmış ve çalışıyorsa önce o kullanılır.</string>
-    <string name="setup_stalker_epg_sync_mode_skip_description">Portalın kendi rehberini otomatik olarak toplu içe aktarma. Canlı rehber verileri yine isteğe bağlı yüklenebilir ve atadığınız harici EPG kaynakları yenilenmeye devam eder.</string>
     <string name="setup_m3u_hint">M3U URL\'si</string>
     <string name="setup_tab_url">URL\'si</string>
     <string name="setup_tab_file">Dosya</string>
@@ -180,7 +179,7 @@
     <string name="setup_adv_headers_api_hint">Üstbilgiler (API, isteğe bağlı, Header: Value | HeaderToRemove:)</string>
     <string name="setup_adv_headers_custom_hint">Özel üstbilgiler (isteğe bağlı, Header: Value | Header2: Value)</string>
     <string name="setup_guide_source_title">Rehber kaynağı</string>
-    <string name="setup_guide_source_helper">Bu sağlayıcının tedarikçi rehberini, atadığınız harici XMLTV kaynaklarını veya hiç rehber kullanmamasını seçin.</string>
+    <string name="setup_guide_source_helper">Bu sağlayıcının tedarikçi rehberini mi, atadığınız harici XMLTV kaynaklarını mı yoksa ikisini birden mi kullanacağını seçin.</string>
     <string name="setup_channel_logos_title">Kanal logoları</string>
     <string name="setup_channel_logos_helper">Kanal logolarının tedarikçiden, eşleşen EPG kanal simgesinden veya yalnızca tek bir kaynaktan gelmesini seçin.</string>
     <string name="setup_stalker_auth_mode_title">Stalker kimlik doğrulama modu</string>
@@ -242,7 +241,6 @@
     <string name="setup_stalker_rule_block_warning">Uyarı: %1$s öğesini engellemek girişi engelleyebilir.</string>
     <string name="setup_stalker_rule_params_hint">Parametre geçersiz kılmaları: name=value | remove_me=</string>
     <string name="setup_stalker_selector_title">Uyumluluk</string>
-    <string name="setup_stalker_protocol_label">Protokol: %1$s</string>
     <string name="setup_stalker_model_label">Model: %1$s</string>
     <string name="setup_stalker_profile_automatic">Otomatik</string>
     <string name="setup_stalker_profile_experimental_suffix">%1$s — DENEYSEL</string>
@@ -305,6 +303,18 @@
     <string name="setup_input_duplicate_account">Bu sunucu URL\'si ve kullanıcı adına sahip bir sağlayıcı zaten var.</string>
     <string name="setup_input_duplicate_playlist">Bu URL\'ye sahip bir oynatma listesi sağlayıcısı zaten var.</string>
     <string name="setup_input_duplicate_portal">Bu portal URL\'si ve kimliğe sahip bir Stalker sağlayıcısı zaten var.</string>
+    <string name="setup_input_no_content_section">Canlı TV, Filmler veya Diziler\'den en az birini açın.</string>
+    <string name="setup_content_title">İçerik</string>
+    <string name="setup_content_helper">Bu sağlayıcının neyi eşitleyeceğini seçin. Kapattığınız bölümler indirilmez.</string>
+    <string name="setup_content_vod_combined">Filmler ve diziler</string>
+    <string name="setup_content_guide">TV rehberi</string>
+    <string name="setup_content_guide_needs_live">Rehberi kullanmak için Canlı TV\'yi açın.</string>
+    <string name="setup_content_on">Açık</string>
+    <string name="setup_content_off">Kapalı</string>
+    <string name="setup_content_disable_confirm_title">Kapatılsın ve veriler silinsin mi?</string>
+    <string name="setup_content_disable_confirm_body">Aşağıdaki bölümlerin verileri bu cihazdan silinecek. Favoriler ve izleme geçmişi korunur.</string>
+    <string name="setup_content_disable_confirm_cta">Kapat ve kaydet</string>
+    <string name="setup_epg_sync_mode_helper_switchable">Rehberin kurulum sırasında mı yoksa kurulum bittikten sonra arka planda mı yükleneceğini seçin.</string>
     <string name="setup_input_ministra_unsupported">Bu portal, lisanslı Ministra API-v3 akışını gerektirir. API-v3 etkinleştirmesi klasik MAG\'den ayrıdır ve sağlayıcı tarafından verilen OAuth veya lisans yapılandırması gerektirir.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s deneyseldir ve doğrulanmış bir donanım kimliği algoritması yoktur. Yakalanan seri numarası ve cihaz kimliği alanlarını girin veya Otomatik seçeneğini kullanın.</string>
     <string name="setup_error_generic">Bu sağlayıcı eklenirken bir sorun oluştu. Ayrıntıları kontrol edip tekrar deneyin.</string>
