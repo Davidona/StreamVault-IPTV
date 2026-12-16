@@ -1154,6 +1154,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">M3U oynatma listesi</string>
+    <string name="settings_provider_source_playlist">Oynatma listesi</string>
     <string name="settings_provider_source_stalker">Stalker/MAG portalı</string>
     <string name="settings_capability_stalker_with_epg">MAC kimlik doğrulaması, XMLTV içe aktarma ve isteğe bağlı oynatma bağlantısı çözümlemesi olan portal kataloğu.</string>
     <string name="settings_capability_stalker_without_epg">MAC kimlik doğrulaması ve isteğe bağlı rehber/oynatma çözümlemesi olan portal kataloğu.</string>

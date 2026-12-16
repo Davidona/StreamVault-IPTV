@@ -21,7 +21,9 @@ class AppRouteCodecTest {
             AppDestination.Downloads to SystemRoutePatterns.DOWNLOADS,
             AppDestination.Plugins to SystemRoutePatterns.PLUGINS,
             AppDestination.ProviderSetup(7L, "content://playlist/1") to
-                "provider_setup?providerId=7&importUri=content%3A%2F%2Fplaylist%2F1"
+                "provider_setup?providerId=7&importUri=content%3A%2F%2Fplaylist%2F1",
+            AppDestination.ProviderSetup(m3uUrl = "http://p.example:8080/get.php?username=u&password=p&type=m3u") to
+                "provider_setup?providerId=-1&importUri=&m3uUrl=http%3A%2F%2Fp.example%3A8080%2Fget.php%3Fusername%3Du%26password%3Dp%26type%3Dm3u"
         )
 
         cases.forEach { (destination, route) ->

@@ -198,6 +198,7 @@ internal val PlayerViewModel.reverseChannelSwipe: Boolean
 
 /** [direction] is final: the input policy has already applied the remote layout and any swap. */
 private fun PlayerViewModel.stepLiveChannel(direction: Int) {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     if (channelList.isEmpty()) return
     // While a recording-conflict check is pending the playing channel has not changed yet, so step
@@ -236,6 +237,7 @@ internal fun PlayerViewModel.clearPendingZapConnectionCheck(cancelJob: Boolean) 
  * quiet for [ZAP_REPEAT_DEBOUNCE_MS], so a hold results in one zap to the final channel.
  */
 fun PlayerViewModel.stepLiveChannelFromKey(direction: Int, isRepeat: Boolean) {
+    if (isSingleStreamFlow.value) return
     if (!isRepeat && !zapRepeatDebouncer.hasPending) {
         stepLiveChannel(direction)
         return
@@ -351,6 +353,7 @@ internal class ZapRepeatDebouncer(private val debounceMs: Long = ZAP_REPEAT_DEBO
  * zapping list, or the Recent row (which spans every category).
  */
 fun PlayerViewModel.zapToChannel(channelId: Long) {
+    if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
     if (currentContentType != ContentType.LIVE) return
     if (isPlayingLiveChannel(channelId)) {
@@ -447,6 +450,7 @@ internal fun isSameChannel(candidate: Channel, target: Channel): Boolean =
  * says so when there is nothing to go back to, instead of silently doing nothing.
  */
 fun PlayerViewModel.zapToLastChannelOrNotify() {
+    if (isSingleStreamFlow.value) return
     if (!hasLastChannel()) {
         showPlayerNotice(message = appContext.getString(R.string.player_no_last_channel))
         return
@@ -478,6 +482,7 @@ fun PlayerViewModel.zapToLastChannel() {
 }
 
 fun PlayerViewModel.hasLastChannel(): Boolean {
+    if (isSingleStreamFlow.value) return false
     if (currentContentType != ContentType.LIVE) return false
     val previous = previousChannel ?: return false
     if (previous.streamUrl.isBlank()) return false
@@ -487,6 +492,7 @@ fun PlayerViewModel.hasLastChannel(): Boolean {
 fun PlayerViewModel.hasPendingNumericChannelInput(): Boolean = numericInputBuffer.isNotBlank()
 
 fun PlayerViewModel.inputNumericChannelDigit(digit: Int) {
+    if (isSingleStreamFlow.value) return
     if (currentContentType != ContentType.LIVE || channelList.isEmpty()) return
     if (digit !in 0..9) return
     // Without visible numbers only a lone "0" (last channel) means anything.
@@ -682,6 +688,7 @@ internal fun PlayerViewModel.recordLivePlayback(channel: com.streamvault.domain.
 }
 
 internal fun PlayerViewModel.recordActiveLivePlayback(channel: Channel? = currentChannelFlow.value?.sanitizedForPlayer()) {
+    if (isSingleStreamFlow.value) return
     val candidate = buildLivePlaybackRecordCandidate(
         currentProviderId = currentProviderId,
         currentContentType = currentContentType,

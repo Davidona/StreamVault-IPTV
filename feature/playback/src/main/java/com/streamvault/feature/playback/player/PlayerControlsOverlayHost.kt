@@ -89,6 +89,8 @@ internal fun PlayerControlsOverlayHost(
     onOpenCastRouteChooser: () -> Unit,
     onOpenExternalPlayer: (() -> Unit)? = null,
     onScheduleByTime: () -> Unit = {},
+    /** Opens "Add to playlist" for a single stream (phone live controls); null when no save handler exists. */
+    onAddToPlaylist: (() -> Unit)? = null,
     showBackButton: Boolean = false,
     onBackToMenu: () -> Unit = {}
 ) {
@@ -116,6 +118,8 @@ internal fun PlayerControlsOverlayHost(
     val seekPreview by viewModel.seekPreview.collectAsControlsState(observeControls)
     val timeshiftUiState by viewModel.timeshiftUiState.collectAsControlsState(observeControls)
     val sleepTimerUiState by viewModel.sleepTimerUiState.collectAsControlsState(observeControls)
+    val isSingleStream by viewModel.isSingleStream.collectAsControlsState(observeControls)
+    val singleStreamLabel by viewModel.singleStreamLabel.collectAsControlsState(observeControls)
     val currentSeriesSeasons = remember(currentSeries) {
         currentSeries?.seasons.sanitizedForPlayer()
     }
@@ -303,7 +307,7 @@ internal fun PlayerControlsOverlayHost(
         val nextProgram by viewModel.nextProgram.collectAsControlsState(observeControls)
         LivePlayerControlsPhone(
             visible = visible,
-            title = playbackTitle.ifBlank { title },
+            title = playbackTitle.ifBlank { title }.ifBlank { singleStreamLabel.orEmpty() },
             contentType = contentType,
             isCatchUpPlayback = isCatchUpPlayback,
             isPlaying = isPlaying,
@@ -319,6 +323,7 @@ internal fun PlayerControlsOverlayHost(
             audioTrackCount = availableAudioTracks.size,
             videoQualityCount = availableVideoQualities.size,
             currentRecordingStatus = currentChannelRecording?.status,
+            isSingleStream = isSingleStream,
             isMuted = isMuted,
             playbackSpeed = playbackSpeed,
             mediaTitle = mediaTitle,
@@ -376,12 +381,13 @@ internal fun PlayerControlsOverlayHost(
             onLastChannel = viewModel::zapToLastChannel,
             onOpenChannelList = { viewModel.openChannelListOverlay() },
             onOpenGuide = viewModel::openEpgOverlay,
+            onAddToPlaylist = onAddToPlaylist,
             modifier = modifier
         )
         } else
         PlayerControlsOverlay(
             visible = visible,
-            title = playbackTitle.ifBlank { title },
+            title = playbackTitle.ifBlank { title }.ifBlank { singleStreamLabel.orEmpty() },
             contentType = contentType,
             isCatchUpPlayback = isCatchUpPlayback,
             isPlaying = isPlaying,
@@ -397,6 +403,7 @@ internal fun PlayerControlsOverlayHost(
             audioTrackCount = availableAudioTracks.size,
             videoQualityCount = availableVideoQualities.size,
             currentRecordingStatus = currentChannelRecording?.status,
+            isSingleStream = isSingleStream,
             isMuted = isMuted,
             playbackSpeed = playbackSpeed,
             mediaTitle = mediaTitle,

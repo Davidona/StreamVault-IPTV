@@ -57,6 +57,7 @@
     <string name="player_action_format">Формат</string>
     <string name="player_action_group">Група</string>
     <string name="player_action_guide">Справочник</string>
+    <string name="player_action_add_to_playlist">Добавяне към плейлиста</string>
     <string name="player_action_mute">Заглушаване</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Възпроизвеждане</string>
@@ -421,4 +422,5 @@
     <string name="player_vod_ends_at">Свършва в %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s е насрочен, но Android може да го стартира със закъснение от няколко минути. Разрешете аларми и напомняния за точно време.</string>
     <string name="player_allow_exact_alarms_action">Разрешаване на точно време</string>
+    <string name="player_single_stream_invalid_headers">Заглавките на заявката за този стрийм са невалидни.</string>
 </resources>

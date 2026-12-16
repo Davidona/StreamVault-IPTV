@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d min ang nakalipas</string>
     <string name="epg_source_combined_m3u">Combined source</string>
     <string name="epg_source_m3u_playlist">M3U Playlist</string>
+    <string name="live_source_playlist">Playlist</string>
     <string name="epg_archive_summary_combined">Pinagsasama ang data ng guide mula sa sariling EPG source ng bawat miyembrong provider.</string>
     <string name="epg_archive_summary_xtream">Nakadepende ang Xtream replay sa mga channel na may archive at mga valid na replay stream ID mula sa provider.</string>
     <string name="epg_archive_summary_m3u_limited">Limitado ang M3U replay: nakadepende ang archive sa mga template ng provider at mas mahina ang saklaw ng guide kung walang XMLTV.</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">Mga opsyon para sa %1$s</string>
     <string name="epg_phone_schedule_for_channel">Iskedyul ng %1$s</string>
     <string name="live_order_editor_hint_phone">I-tap ang isang row, pagkatapos ay gamitin ang mga arrow para ilipat ito. I-save ang pagkakasunod-sunod kapag tapos na.</string>
+    <string name="live_source_single_stream">Iisang stream</string>
 </resources>

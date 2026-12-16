@@ -1152,6 +1152,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">M3U Playlist</string>
+    <string name="settings_provider_source_playlist">Playlist</string>
     <string name="settings_provider_source_stalker">Stalker/MAG Portal</string>
     <string name="settings_capability_stalker_with_epg">Catalog ng portal na may MAC auth, XMLTV import, at on-demand na pag-resolve ng playback link.</string>
     <string name="settings_capability_stalker_without_epg">Catalog ng portal na may MAC auth at on-demand na pag-resolve ng guide/playback.</string>

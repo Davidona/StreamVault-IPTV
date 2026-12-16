@@ -93,7 +93,9 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     onOpenCastRouteChooser: () -> Unit,
     onTransientPanelVisibilityChanged: (Boolean) -> Unit,
     onScheduleByTime: () -> Unit = {},
-    channelInfoPanelCloseRequests: Int = 0
+    channelInfoPanelCloseRequests: Int = 0,
+    /** Opens "Add to playlist" for a single stream; null when the app supplies no save handler. */
+    onAddToPlaylist: (() -> Unit)? = null
 ) {
     val availableCategories by viewModel.availableCategories.collectAsStateWithLifecycle()
     val parentalControlLevel by viewModel.parentalControlLevel.collectAsStateWithLifecycle()
@@ -232,6 +234,8 @@ internal fun BoxScope.PlayerLiveOverlayHost(
             val audioVideoSyncEnabled by viewModel.audioVideoSyncEnabled.collectAsStateWithLifecycle()
             val castConnectionState by viewModel.castConnectionState.collectAsStateWithLifecycle()
             val timeshiftUiState by viewModel.timeshiftUiState.collectAsStateWithLifecycle()
+            val isSingleStream by viewModel.isSingleStream.collectAsStateWithLifecycle()
+            val singleStreamLabel by viewModel.singleStreamLabel.collectAsStateWithLifecycle()
 
             ChannelInfoOverlay(
                 currentChannel = currentChannel,
@@ -311,7 +315,10 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 panelCloseRequests = channelInfoPanelCloseRequests,
                 resolutionLabel = buildChannelInfoResolutionLabel(videoFormat),
                 showBackButton = showBackButton,
-                onBackToMenu = onBackToMenu
+                onBackToMenu = onBackToMenu,
+                isSingleStream = isSingleStream,
+                singleStreamLabel = singleStreamLabel,
+                onAddToPlaylist = onAddToPlaylist
             )
         }
         }

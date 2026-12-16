@@ -57,6 +57,7 @@
     <string name="player_action_format">قالب</string>
     <string name="player_action_group">گروه</string>
     <string name="player_action_guide">راهنما</string>
+    <string name="player_action_add_to_playlist">افزودن به لیست پخش</string>
     <string name="player_action_mute">بیصدا</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">پخش</string>
@@ -421,4 +422,5 @@
     <string name="player_vod_ends_at">پایان در %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s زمان‌بندی شد، اما Android ممکن است آن را چند دقیقه دیرتر شروع کند. برای زمان‌بندی دقیق، زنگ‌ها و یادآورها را مجاز کنید.</string>
     <string name="player_allow_exact_alarms_action">اجازه زمان‌بندی دقیق</string>
+    <string name="player_single_stream_invalid_headers">سرآیندهای درخواست این پخش نامعتبر است.</string>
 </resources>

@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d دقیقه پیش</string>
     <string name="epg_source_combined_m3u">منبع ترکیبی</string>
     <string name="epg_source_m3u_playlist">فهرست پخش M3U</string>
+    <string name="live_source_playlist">لیست پخش</string>
     <string name="epg_archive_summary_combined">داده‌های راهنما از منابع EPG خود هر ارائه‌دهنده عضو ادغام می‌شوند.</string>
     <string name="epg_archive_summary_xtream">پخش مجدد Xtream به کانال‌های دارای آرشیو و شناسه‌های معتبر جریان پخش مجدد از ارائه‌دهنده بستگی دارد.</string>
     <string name="epg_archive_summary_m3u_limited">پخش مجدد M3U محدود است: آرشیو به قالب‌های ارائه‌دهنده بستگی دارد و بدون XMLTV پوشش راهنما ضعیف‌تر است.</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">گزینه‌های %1$s</string>
     <string name="epg_phone_schedule_for_channel">برنامهٔ %1$s</string>
     <string name="live_order_editor_hint_phone">روی یک ردیف ضربه بزنید و با پیکان‌ها آن را جابه‌جا کنید. پس از پایان، ترتیب را ذخیره کنید.</string>
+    <string name="live_source_single_stream">پخش تکی</string>
 </resources>

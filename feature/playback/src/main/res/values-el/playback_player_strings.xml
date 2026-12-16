@@ -22,6 +22,7 @@
     <string name="player_action_format">Μορφή</string>
     <string name="player_action_group">Ομάδα</string>
     <string name="player_action_guide">Οδηγός</string>
+    <string name="player_action_add_to_playlist">Προσθήκη στη λίστα αναπαραγωγής</string>
     <string name="player_action_mute">Σίγαση</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Αναπαραγωγή</string>
@@ -412,4 +413,5 @@
     <string name="player_vod_ends_at">Λήγει στις %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">Το %1$s προγραμματίστηκε, αλλά το Android μπορεί να το ξεκινήσει με καθυστέρηση λίγων λεπτών. Επιτρέψτε τις αφυπνίσεις και τις υπενθυμίσεις για ακριβή χρονισμό.</string>
     <string name="player_allow_exact_alarms_action">Να επιτρέπεται ο ακριβής χρονισμός</string>
+    <string name="player_single_stream_invalid_headers">Οι κεφαλίδες αιτήματος για αυτήν τη ροή δεν είναι έγκυρες.</string>
 </resources>

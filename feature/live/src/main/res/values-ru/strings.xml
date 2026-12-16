@@ -371,6 +371,7 @@
     <string name="epg_updated_minutes_ago">%1$d мин назад</string>
     <string name="epg_source_combined_m3u">Объединённый источник</string>
     <string name="epg_source_m3u_playlist">Плейлист M3U</string>
+    <string name="live_source_playlist">Плейлист</string>
     <string name="epg_archive_summary_combined">Данные гида объединяются из собственных источников EPG каждого провайдера-участника.</string>
     <string name="epg_archive_summary_xtream">Просмотр архива Xtream зависит от каналов с включённым архивом и действительных идентификаторов потоков архива от провайдера.</string>
     <string name="epg_archive_summary_m3u_limited">Просмотр архива M3U ограничен: архив зависит от шаблонов провайдера, а без XMLTV охват программы слабее.</string>
@@ -447,4 +448,5 @@
     <string name="live_phone_item_options">Параметры: %1$s</string>
     <string name="epg_phone_schedule_for_channel">Программа: %1$s</string>
     <string name="live_order_editor_hint_phone">Нажмите на строку, затем переместите её стрелками. Сохраните порядок, когда закончите.</string>
+    <string name="live_source_single_stream">Один поток</string>
 </resources>

@@ -371,6 +371,7 @@
     <string name="epg_updated_minutes_ago">%1$d phút trước</string>
     <string name="epg_source_combined_m3u">Nguồn kết hợp</string>
     <string name="epg_source_m3u_playlist">Danh sách phát M3U</string>
+    <string name="live_source_playlist">Danh sách phát</string>
     <string name="epg_archive_summary_combined">Dữ liệu hướng dẫn được gộp từ các nguồn EPG riêng của từng nhà cung cấp thành viên.</string>
     <string name="epg_archive_summary_xtream">Xem lại Xtream phụ thuộc vào các kênh có bật lưu trữ và ID luồng xem lại hợp lệ từ nhà cung cấp.</string>
     <string name="epg_archive_summary_m3u_limited">Xem lại M3U bị hạn chế: kho lưu trữ phụ thuộc vào mẫu của nhà cung cấp và nếu không có XMLTV thì độ phủ hướng dẫn kém hơn.</string>
@@ -441,4 +442,5 @@
     <string name="live_phone_item_options">Tùy chọn cho %1$s</string>
     <string name="epg_phone_schedule_for_channel">Lịch phát sóng của %1$s</string>
     <string name="live_order_editor_hint_phone">Chạm vào một hàng, rồi dùng các mũi tên để di chuyển. Lưu thứ tự khi bạn xong.</string>
+    <string name="live_source_single_stream">Luồng đơn</string>
 </resources>

@@ -1149,6 +1149,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">M3U 播放清單</string>
+    <string name="settings_provider_source_playlist">播放清單</string>
     <string name="settings_provider_source_stalker">Stalker/MAG 入口網站</string>
     <string name="settings_capability_stalker_with_epg">支援 MAC 驗證、XMLTV 匯入及隨選解析播放連結的入口網站目錄。</string>
     <string name="settings_capability_stalker_without_epg">支援 MAC 驗證及隨選解析節目指南/播放的入口網站目錄。</string>

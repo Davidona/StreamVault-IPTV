@@ -582,6 +582,9 @@ internal class SyncManagerM3uImporter(
     ) {
         val newCount = (newLiveCount ?: 0) + (newMovieCount ?: 0)
         if (allowCatalogShrink || !isSuspiciousCatalogShrink(previousCount, newCount)) return
+        // A managed playlist is written by the app from the user's own edits, so a smaller
+        // file is always deliberate, never a provider outage.
+        if (com.streamvault.domain.model.ManagedPlaylists.isManagedPlaylist(provider)) return
         val playlistUrl = provider.m3uUrl.ifBlank { provider.serverUrl }
         val signature = "$playlistUrl|live=$newLiveCount|movies=$newMovieCount"
         val refusal = shrinkRefusals.compute(provider.id) { _, current ->

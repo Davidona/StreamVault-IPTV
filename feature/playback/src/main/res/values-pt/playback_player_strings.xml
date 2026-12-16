@@ -22,6 +22,7 @@
     <string name="player_action_format">Formato</string>
     <string name="player_action_group">Grupo</string>
     <string name="player_action_guide">Guia</string>
+    <string name="player_action_add_to_playlist">Adicionar à playlist</string>
     <string name="player_action_mute">Mudo</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Reprodução</string>
@@ -412,4 +413,5 @@
     <string name="player_vod_ends_at">Termina às %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s está agendado, mas o Android pode iniciá-lo com alguns minutos de atraso. Permita alarmes e lembretes para um horário exato.</string>
     <string name="player_allow_exact_alarms_action">Permitir horário exato</string>
+    <string name="player_single_stream_invalid_headers">Os cabeçalhos do pedido desta transmissão são inválidos.</string>
 </resources>

@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d분 전</string>
     <string name="epg_source_combined_m3u">통합 소스</string>
     <string name="epg_source_m3u_playlist">M3U 재생목록</string>
+    <string name="live_source_playlist">재생목록</string>
     <string name="epg_archive_summary_combined">가이드 데이터는 각 구성원 공급자의 자체 EPG 소스에서 병합됩니다.</string>
     <string name="epg_archive_summary_xtream">Xtream 다시보기는 아카이브가 활성화된 채널과 제공자의 유효한 다시보기 스트림 ID에 따라 달라집니다.</string>
     <string name="epg_archive_summary_m3u_limited">M3U 다시보기는 제한적입니다. 아카이브는 제공자 템플릿에 따라 달라지며 XMLTV가 없으면 가이드 범위가 좁아집니다.</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">%1$s 옵션</string>
     <string name="epg_phone_schedule_for_channel">%1$s 편성표</string>
     <string name="live_order_editor_hint_phone">행을 탭한 다음 화살표로 이동하세요. 완료되면 순서를 저장하세요.</string>
+    <string name="live_source_single_stream">단일 스트림</string>
 </resources>

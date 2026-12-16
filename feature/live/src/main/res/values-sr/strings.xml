@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">пре %1$d мин</string>
     <string name="epg_source_combined_m3u">Комбиновани извор</string>
     <string name="epg_source_m3u_playlist">M3U плејлиста</string>
+    <string name="live_source_playlist">Плејлиста</string>
     <string name="epg_archive_summary_combined">Подаци водича се обједињују из сопствених EPG извора сваког провајдера члана.</string>
     <string name="epg_archive_summary_xtream">Поновно гледање код Xtream-а зависи од канала с омогућеном архивом и важећих ИД-ова токова за поновно гледање од провајдера.</string>
     <string name="epg_archive_summary_m3u_limited">Поновно гледање код M3U-а је ограничено: архива зависи од шаблона провајдера, а без XMLTV-а покривеност водича је слабија.</string>
@@ -444,4 +445,5 @@
     <string name="live_phone_item_options">Опције за %1$s</string>
     <string name="epg_phone_schedule_for_channel">Програм за %1$s</string>
     <string name="live_order_editor_hint_phone">Додирните ред, па га померите стрелицама. Сачувајте редослед када завршите.</string>
+    <string name="live_source_single_stream">Појединачни стрим</string>
 </resources>

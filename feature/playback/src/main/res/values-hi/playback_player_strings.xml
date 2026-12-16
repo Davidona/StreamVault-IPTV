@@ -57,6 +57,7 @@
     <string name="player_action_format">फ़ॉर्मेट</string>
     <string name="player_action_group">समूह</string>
     <string name="player_action_guide">गाइड</string>
+    <string name="player_action_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
     <string name="player_action_mute">म्यूट</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">प्लेबैक</string>
@@ -421,4 +422,5 @@
     <string name="player_vod_ends_at">%1$s पर समाप्त</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s शेड्यूल हो गया है, लेकिन Android इसे कुछ मिनट देर से शुरू कर सकता है। सटीक समय के लिए अलार्म और रिमाइंडर की अनुमति दें।</string>
     <string name="player_allow_exact_alarms_action">सटीक समय की अनुमति दें</string>
+    <string name="player_single_stream_invalid_headers">इस स्ट्रीम के अनुरोध हेडर अमान्य हैं।</string>
 </resources>

@@ -145,7 +145,19 @@ internal fun AppNavHost(
             consumeSeriesPresentationHint = payloads::consumeSeriesPresentationHint,
             decodeDestination = AppRouteCodec::decode,
         )
-        registerPlaybackGraph(actions, playbackPlatformHost, payloads::consumePlayerRequest)
+        registerPlaybackGraph(
+            actions = actions,
+            platformHost = playbackPlatformHost,
+            consumePlayerRequest = payloads::consumePlayerRequest,
+            singleStreamSaveContent = { entry, onDismiss ->
+                com.streamvault.feature.provider.singlestream.SingleStreamDialog(
+                    onPlay = {},
+                    onDismiss = onDismiss,
+                    initialEntry = entry,
+                    addOnly = true
+                )
+            }
+        )
         registerSettingsGraph(
             actions = actions,
             platformHost = settingsPlatformHost,

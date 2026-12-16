@@ -22,6 +22,7 @@
     <string name="player_action_format">Formátum</string>
     <string name="player_action_group">Csoport</string>
     <string name="player_action_guide">Útmutató</string>
+    <string name="player_action_add_to_playlist">Hozzáadás lejátszási listához</string>
     <string name="player_action_mute">Némítás</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Lejátszás</string>
@@ -412,4 +413,5 @@
     <string name="player_vod_ends_at">Vége: %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">A(z) %1$s ütemezve van, de az Android néhány perccel később indíthatja el. Engedélyezd az ébresztéseket és emlékeztetőket a pontos időzítéshez.</string>
     <string name="player_allow_exact_alarms_action">Pontos időzítés engedélyezése</string>
+    <string name="player_single_stream_invalid_headers">A stream kérésfejlécei érvénytelenek.</string>
 </resources>

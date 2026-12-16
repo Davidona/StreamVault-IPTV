@@ -1154,6 +1154,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">M3U-lejátszási lista</string>
+    <string name="settings_provider_source_playlist">Lejátszási lista</string>
     <string name="settings_provider_source_stalker">Stalker/MAG portál</string>
     <string name="settings_capability_stalker_with_epg">Portálkatalógus MAC-hitelesítéssel, XMLTV-importtal és igény szerinti lejátszási hivatkozás-feloldással.</string>
     <string name="settings_capability_stalker_without_epg">Portálkatalógus MAC-hitelesítéssel és igény szerinti műsorfüzet-/lejátszásfeloldással.</string>

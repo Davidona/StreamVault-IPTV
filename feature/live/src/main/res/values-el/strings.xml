@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">πριν από %1$d λεπτά</string>
     <string name="epg_source_combined_m3u">Συνδυασμένη πηγή</string>
     <string name="epg_source_m3u_playlist">Λίστα αναπαραγωγής M3U</string>
+    <string name="live_source_playlist">Λίστα αναπαραγωγής</string>
     <string name="epg_archive_summary_combined">Τα δεδομένα του οδηγού συγχωνεύονται από τις δικές τους πηγές EPG κάθε παρόχου-μέλους.</string>
     <string name="epg_archive_summary_xtream">Η αναπαραγωγή αρχείου Xtream εξαρτάται από κανάλια με ενεργό αρχείο και έγκυρα αναγνωριστικά ροών αναπαραγωγής από τον πάροχο.</string>
     <string name="epg_archive_summary_m3u_limited">Η αναπαραγωγή αρχείου M3U είναι περιορισμένη: το αρχείο εξαρτάται από τα πρότυπα του παρόχου και χωρίς XMLTV η κάλυψη του οδηγού είναι μικρότερη.</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">Επιλογές για %1$s</string>
     <string name="epg_phone_schedule_for_channel">Πρόγραμμα για %1$s</string>
     <string name="live_order_editor_hint_phone">Πατήστε μια γραμμή και μετακινήστε τη με τα βέλη. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
+    <string name="live_source_single_stream">Μεμονωμένη ροή</string>
 </resources>

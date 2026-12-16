@@ -24,6 +24,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +80,7 @@ internal fun ProviderSetupPhoneLayout(
     onBack: () -> Unit,
     onSelectSource: (SourceType) -> Unit,
     onImportClick: () -> Unit,
+    onSingleStreamClick: () -> Unit,
     selectedFocusRequester: FocusRequester,
     onPrimaryClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -96,6 +98,11 @@ internal fun ProviderSetupPhoneLayout(
             compact = compact,
             actions = {
                 if (!isEditing) {
+                    PhoneBarIconAction(
+                        icon = Icons.Default.PlayCircleOutline,
+                        label = stringResource(R.string.single_stream_title),
+                        onClick = onSingleStreamClick
+                    )
                     PhoneBarIconAction(
                         icon = Icons.Default.SettingsBackupRestore,
                         label = stringResource(R.string.settings_restore_data),

@@ -1152,6 +1152,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">M3Uプレイリスト</string>
+    <string name="settings_provider_source_playlist">プレイリスト</string>
     <string name="settings_provider_source_stalker">Stalker/MAGポータル</string>
     <string name="settings_capability_stalker_with_epg">MAC認証、XMLTVインポート、オンデマンドの再生リンク解決に対応したポータルカタログ。</string>
     <string name="settings_capability_stalker_without_epg">MAC認証とオンデマンドのガイド/再生解決に対応したポータルカタログ。</string>

@@ -1166,6 +1166,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">قائمة تشغيل M3U</string>
+    <string name="settings_provider_source_playlist">قائمة تشغيل</string>
     <string name="settings_provider_source_stalker">بوابة Stalker/MAG</string>
     <string name="settings_capability_stalker_with_epg">كتالوج البوابة مع مصادقة MAC واستيراد XMLTV وتحليل روابط التشغيل عند الطلب.</string>
     <string name="settings_capability_stalker_without_epg">كتالوج البوابة مع مصادقة MAC وتحليل الدليل وروابط التشغيل عند الطلب.</string>

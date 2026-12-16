@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.EventNote
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -196,7 +197,8 @@ internal data class TvChannelInfoCallbacks(
     val onOpenAudioVideoSync: () -> Unit,
     val onEnterPictureInPicture: () -> Unit,
     val onCast: () -> Unit,
-    val onStopCasting: () -> Unit
+    val onStopCasting: () -> Unit,
+    val onAddToPlaylist: () -> Unit = {}
 )
 
 /** Data and actions for the subtitles and audio side sheet; collected by the host, read only while the sheet is open. */
@@ -224,6 +226,7 @@ internal fun TvChannelInfoOverlay(
     displayChannelNumber: Int,
     currentProgram: Program?,
     nextProgram: Program?,
+    singleStreamLabel: String?,
     actionInputs: ChannelInfoActionInputs,
     expandedPanel: ChannelInfoPanel?,
     onExpandedPanelChange: (ChannelInfoPanel?) -> Unit,
@@ -371,6 +374,7 @@ internal fun TvChannelInfoOverlay(
                     currentChannel = currentChannel,
                     displayChannelNumber = displayChannelNumber,
                     currentProgram = currentProgram,
+                    singleStreamLabel = singleStreamLabel,
                     chips = tvInfoChips(actionInputs, resolutionLabel, variantLabel),
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -433,7 +437,7 @@ internal fun TvChannelInfoOverlay(
                 } else {
                     TvChannelLine(
                         displayChannelNumber = displayChannelNumber,
-                        channelName = currentChannel?.name,
+                        channelName = currentChannel?.name ?: singleStreamLabel,
                         modifier = Modifier.fillMaxWidth(),
                         color = AppColors.TextTertiary,
                         marquee = false,
@@ -627,6 +631,7 @@ private fun TvProgramInfo(
     currentChannel: Channel?,
     displayChannelNumber: Int,
     currentProgram: Program?,
+    singleStreamLabel: String?,
     chips: List<TvInfoChip>,
     modifier: Modifier = Modifier
 ) {
@@ -654,7 +659,7 @@ private fun TvProgramInfo(
                     )
                 }
             }
-            TvChannelLine(displayChannelNumber, currentChannel?.name, modifier = Modifier.weight(1f))
+            TvChannelLine(displayChannelNumber, currentChannel?.name ?: singleStreamLabel, modifier = Modifier.weight(1f))
         }
         if (currentProgram != null) {
             Text(
@@ -676,7 +681,7 @@ private fun TvProgramInfo(
                     modifier = Modifier.widthIn(max = 520.dp)
                 )
             }
-        } else {
+        } else if (singleStreamLabel == null) {
             Text(
                 text = stringResource(R.string.player_no_guide_data),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
@@ -874,6 +879,18 @@ private fun TvActionRow(
                     key(action) {
                         when (action) {
                             ChannelInfoRowAction.PLAY_PAUSE -> Unit
+                            ChannelInfoRowAction.ADD_TO_PLAYLIST -> TvPillButton(
+                                icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                                label = stringResource(R.string.player_action_add_to_playlist),
+                                onClick = {
+                                    onDismissOverlay()
+                                    callbacks.onAddToPlaylist()
+                                },
+                                onInteraction = {
+                                    onFocusedRowActionChange(action)
+                                    handleMainActionFocus(null)
+                                }
+                            )
                             ChannelInfoRowAction.SUBTITLES -> TvPillButton(
                                 icon = Icons.Default.ClosedCaption,
                                 label = stringResource(R.string.player_subs),

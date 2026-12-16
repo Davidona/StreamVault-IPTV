@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d min lalu</string>
     <string name="epg_source_combined_m3u">Sumber gabungan</string>
     <string name="epg_source_m3u_playlist">Senarai Main M3U</string>
+    <string name="live_source_playlist">Senarai main</string>
     <string name="epg_archive_summary_combined">Data panduan digabungkan daripada sumber EPG sendiri setiap penyedia ahli.</string>
     <string name="epg_archive_summary_xtream">Main semula Xtream bergantung pada saluran yang mendayakan arkib dan ID strim main semula yang sah daripada penyedia.</string>
     <string name="epg_archive_summary_m3u_limited">Main semula M3U terhad: arkib bergantung pada templat penyedia dan liputan panduan lebih lemah tanpa XMLTV.</string>
@@ -440,4 +441,5 @@
     <string name="live_phone_item_options">Pilihan untuk %1$s</string>
     <string name="epg_phone_schedule_for_channel">Jadual %1$s</string>
     <string name="live_order_editor_hint_phone">Ketik satu baris, kemudian gunakan anak panah untuk mengalihkannya. Simpan susunan apabila selesai.</string>
+    <string name="live_source_single_stream">Strim tunggal</string>
 </resources>

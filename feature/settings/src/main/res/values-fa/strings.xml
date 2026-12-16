@@ -1152,6 +1152,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">فهرست پخش M3U</string>
+    <string name="settings_provider_source_playlist">لیست پخش</string>
     <string name="settings_provider_source_stalker">پورتال Stalker/MAG</string>
     <string name="settings_capability_stalker_with_epg">فهرست پورتال با احراز هویت MAC، درون‌ریزی XMLTV و تعیین پیوند پخش در صورت نیاز.</string>
     <string name="settings_capability_stalker_without_epg">فهرست پورتال با احراز هویت MAC و تعیین راهنما/پخش در صورت نیاز.</string>

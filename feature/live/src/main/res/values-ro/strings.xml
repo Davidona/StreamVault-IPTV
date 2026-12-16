@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">acum %1$d min</string>
     <string name="epg_source_combined_m3u">Sursă combinată</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
+    <string name="live_source_playlist">Playlist</string>
     <string name="epg_archive_summary_combined">Datele ghidului sunt îmbinate din sursele EPG proprii ale fiecărui furnizor membru.</string>
     <string name="epg_archive_summary_xtream">Reluarea Xtream depinde de canalele cu arhivă activată și de ID-uri valide ale fluxurilor de reluare de la furnizor.</string>
     <string name="epg_archive_summary_m3u_limited">Reluarea M3U este limitată: arhiva depinde de șabloanele furnizorului, iar acoperirea ghidului este mai slabă fără XMLTV.</string>
@@ -444,4 +445,5 @@
     <string name="live_phone_item_options">Opțiuni pentru %1$s</string>
     <string name="epg_phone_schedule_for_channel">Program pentru %1$s</string>
     <string name="live_order_editor_hint_phone">Atingeți un rând, apoi mutați-l cu săgețile. Salvați ordinea când ați terminat.</string>
+    <string name="live_source_single_stream">Flux unic</string>
 </resources>

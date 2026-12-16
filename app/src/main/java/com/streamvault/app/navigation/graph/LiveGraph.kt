@@ -97,6 +97,21 @@ internal fun NavGraphBuilder.registerLiveGraph(
                 isChannelQueuedForMultiView = multiViewPlanner.isChannelQueued,
                 currentRoute = AppRoutePatterns.LIVE_TV,
                 initialCategoryId = initialCategoryId,
+                singleStreamContent = { onDismiss ->
+                    com.streamvault.feature.provider.singlestream.SingleStreamDialog(
+                        onPlay = { request ->
+                            onDismiss()
+                            actions.openPlayer(
+                                request.copy(returnDestination = AppDestination.LiveTv(initialCategoryId))
+                            )
+                        },
+                        onDismiss = onDismiss,
+                        onAddAsProvider = { url ->
+                            onDismiss()
+                            actions.navigate(AppDestination.ProviderSetup(m3uUrl = url))
+                        }
+                    )
+                },
             )
         },
         epgContent = {

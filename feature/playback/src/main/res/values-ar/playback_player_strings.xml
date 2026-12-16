@@ -26,6 +26,7 @@
     <string name="player_action_format">التنسيق</string>
     <string name="player_action_group">المجموعة</string>
     <string name="player_action_guide">الدليل</string>
+    <string name="player_action_add_to_playlist">إضافة إلى قائمة التشغيل</string>
     <string name="player_action_mute">كتم الصوت</string>
     <string name="player_action_pip">صورة داخل صورة</string>
     <string name="player_action_playback">التشغيل</string>
@@ -435,4 +436,5 @@
     <string name="player_vod_ends_at">ينتهي في %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">تمت جدولة %1$s، لكن قد يبدأ Android التسجيل متأخرًا بضع دقائق. اسمح بالمنبهات والتذكيرات للحصول على توقيت دقيق.</string>
     <string name="player_allow_exact_alarms_action">السماح بالتوقيت الدقيق</string>
+    <string name="player_single_stream_invalid_headers">ترويسات الطلب الخاصة بهذا البث غير صالحة.</string>
 </resources>

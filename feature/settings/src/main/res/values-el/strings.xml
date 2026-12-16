@@ -1154,6 +1154,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">Λίστα αναπαραγωγής M3U</string>
+    <string name="settings_provider_source_playlist">Λίστα αναπαραγωγής</string>
     <string name="settings_provider_source_stalker">Πύλη Stalker/MAG</string>
     <string name="settings_capability_stalker_with_epg">Κατάλογος πύλης με έλεγχο ταυτότητας MAC, εισαγωγή XMLTV και ανάλυση συνδέσμων αναπαραγωγής κατά παραγγελία.</string>
     <string name="settings_capability_stalker_without_epg">Κατάλογος πύλης με έλεγχο ταυτότητας MAC και ανάλυση οδηγού/αναπαραγωγής κατά παραγγελία.</string>

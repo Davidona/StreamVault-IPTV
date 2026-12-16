@@ -127,7 +127,13 @@ data class ProviderBackupSnapshot(
     val xtreamConfig: XtreamConfig? = null,
     val m3uConfig: M3uConfig? = null,
     val stalkerConfig: StalkerConfig? = null,
-    val jellyfinConfig: JellyfinConfig? = null
+    val jellyfinConfig: JellyfinConfig? = null,
+    /**
+     * Optional text of a local playlist file (a managed playlist or an imported M3U file) the
+     * [m3uConfig] URL points at, split into short chunks to respect the per-string import limit.
+     * Absent in older backups; restore then keeps the URL as is.
+     */
+    val localPlaylistContent: List<String>? = null
 ) {
     fun configuration() = listOfNotNull(xtreamConfig, m3uConfig, stalkerConfig, jellyfinConfig)
         .singleOrNull()

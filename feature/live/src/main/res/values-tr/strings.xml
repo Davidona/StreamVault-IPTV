@@ -372,6 +372,7 @@
     <string name="epg_updated_minutes_ago">%1$d dk önce</string>
     <string name="epg_source_combined_m3u">Birleşik kaynak</string>
     <string name="epg_source_m3u_playlist">M3U Oynatma Listesi</string>
+    <string name="live_source_playlist">Oynatma listesi</string>
     <string name="epg_archive_summary_combined">Rehber verileri, her üye sağlayıcının kendi EPG kaynaklarından birleştirilir.</string>
     <string name="epg_archive_summary_xtream">Xtream tekrar izleme, arşivi etkin kanallara ve sağlayıcıdan gelen geçerli tekrar yayın kimliklerine bağlıdır.</string>
     <string name="epg_archive_summary_m3u_limited">M3U tekrar izleme sınırlıdır: arşiv sağlayıcı şablonlarına bağlıdır ve XMLTV olmadan rehber kapsamı daha zayıftır.</string>
@@ -444,4 +445,5 @@
     <string name="live_phone_item_options">%1$s seçenekleri</string>
     <string name="epg_phone_schedule_for_channel">%1$s yayın akışı</string>
     <string name="live_order_editor_hint_phone">Bir satıra dokunun, ardından oklarla taşıyın. İşiniz bitince sıralamayı kaydedin.</string>
+    <string name="live_source_single_stream">Tek yayın</string>
 </resources>

@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d 分鐘前</string>
     <string name="epg_source_combined_m3u">組合來源</string>
     <string name="epg_source_m3u_playlist">M3U 播放清單</string>
+    <string name="live_source_playlist">播放清單</string>
     <string name="epg_archive_summary_combined">節目表資料由各成員供應商自己的 EPG 來源合併而成。</string>
     <string name="epg_archive_summary_xtream">Xtream 回看取決於已啟用封存的頻道，以及供應商提供的有效回看串流 ID。</string>
     <string name="epg_archive_summary_m3u_limited">M3U 回看功能有限：封存取決於供應商的範本，沒有 XMLTV 時節目表涵蓋範圍較弱。</string>
@@ -440,4 +441,5 @@
     <string name="live_phone_item_options">%1$s的選項</string>
     <string name="epg_phone_schedule_for_channel">%1$s的節目表</string>
     <string name="live_order_editor_hint_phone">輕觸某一列，然後用箭頭移動。完成後請儲存順序。</string>
+    <string name="live_source_single_stream">單一串流</string>
 </resources>

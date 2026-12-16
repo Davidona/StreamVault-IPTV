@@ -57,7 +57,9 @@ data class ActiveLiveSourceOption(
     val source: ActiveLiveSource,
     val title: String,
     val providerType: ProviderType? = null,
-    val isEnabled: Boolean = true
+    val isEnabled: Boolean = true,
+    /** A hand-made playlist (see [ManagedPlaylists]): labelled "Playlist" instead of its provider type. */
+    val isManagedPlaylist: Boolean = false
 )
 
 data class CombinedCategoryBinding(

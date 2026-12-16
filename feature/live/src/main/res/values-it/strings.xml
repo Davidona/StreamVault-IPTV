@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d min fa</string>
     <string name="epg_source_combined_m3u">Sorgente combinata</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
+    <string name="live_source_playlist">Playlist</string>
     <string name="epg_archive_summary_combined">I dati della guida vengono uniti dalle fonti EPG di ciascun provider membro.</string>
     <string name="epg_archive_summary_xtream">Il replay Xtream dipende da canali con archivio abilitato e da ID di stream di replay validi forniti dal provider.</string>
     <string name="epg_archive_summary_m3u_limited">Il replay M3U è limitato: l’archivio dipende dai modelli del provider e la copertura della guida è più debole senza XMLTV.</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">Opzioni per %1$s</string>
     <string name="epg_phone_schedule_for_channel">Programmazione di %1$s</string>
     <string name="live_order_editor_hint_phone">Tocca una riga e usa le frecce per spostarla. Salva l’ordine quando hai finito.</string>
+    <string name="live_source_single_stream">Stream singolo</string>
 </resources>

@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d 分钟前</string>
     <string name="epg_source_combined_m3u">组合源</string>
     <string name="epg_source_m3u_playlist">M3U 播放列表</string>
+    <string name="live_source_playlist">播放列表</string>
     <string name="epg_archive_summary_combined">节目指南数据由各成员提供商自己的 EPG 来源合并而成。</string>
     <string name="epg_archive_summary_xtream">Xtream 回看取决于启用了存档的频道以及提供商提供的有效回看流 ID。</string>
     <string name="epg_archive_summary_m3u_limited">M3U 回看功能有限：存档取决于提供商的模板，没有 XMLTV 时节目指南覆盖范围较弱。</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">%1$s的选项</string>
     <string name="epg_phone_schedule_for_channel">%1$s的节目表</string>
     <string name="live_order_editor_hint_phone">点按某一行，然后用箭头移动。完成后保存顺序。</string>
+    <string name="live_source_single_stream">单个流</string>
 </resources>

@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d min geleden</string>
     <string name="epg_source_combined_m3u">Gecombineerde bron</string>
     <string name="epg_source_m3u_playlist">M3U-afspeellijst</string>
+    <string name="live_source_playlist">Afspeellijst</string>
     <string name="epg_archive_summary_combined">Gidsgegevens worden samengevoegd uit de eigen EPG-bronnen van elke aangesloten aanbieder.</string>
     <string name="epg_archive_summary_xtream">Xtream-replay hangt af van kanalen met archief en geldige replay-stream-id’s van de aanbieder.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-replay is beperkt: het archief hangt af van sjablonen van de aanbieder en zonder XMLTV is de gidsdekking zwakker.</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">Opties voor %1$s</string>
     <string name="epg_phone_schedule_for_channel">Programma van %1$s</string>
     <string name="live_order_editor_hint_phone">Tik op een rij en verplaats die met de pijlen. Sla de volgorde op als je klaar bent.</string>
+    <string name="live_source_single_stream">Enkele stream</string>
 </resources>

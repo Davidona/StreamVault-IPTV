@@ -371,6 +371,7 @@
     <string name="epg_updated_minutes_ago">%1$d 分前</string>
     <string name="epg_source_combined_m3u">結合ソース</string>
     <string name="epg_source_m3u_playlist">M3U プレイリスト</string>
+    <string name="live_source_playlist">プレイリスト</string>
     <string name="epg_archive_summary_combined">ガイドデータは、各メンバープロバイダー独自の EPG ソースから統合されます。</string>
     <string name="epg_archive_summary_xtream">Xtream のリプレイは、アーカイブ対応チャンネルと、プロバイダーから提供される有効なリプレイストリーム ID に依存します。</string>
     <string name="epg_archive_summary_m3u_limited">M3U のリプレイは制限があります。アーカイブはプロバイダーのテンプレートに依存し、XMLTV がないとガイドの対応範囲が狭くなります。</string>
@@ -441,4 +442,5 @@
     <string name="live_phone_item_options">%1$sのオプション</string>
     <string name="epg_phone_schedule_for_channel">%1$sの番組表</string>
     <string name="live_order_editor_hint_phone">行をタップしてから、矢印で移動します。完了したら順序を保存してください。</string>
+    <string name="live_source_single_stream">単一ストリーム</string>
 </resources>

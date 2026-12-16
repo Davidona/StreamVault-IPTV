@@ -22,6 +22,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Groupe</string>
     <string name="player_action_guide">Guider</string>
+    <string name="player_action_add_to_playlist">Ajouter à la playlist</string>
     <string name="player_action_mute">Muet</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Lecture</string>
@@ -412,4 +413,5 @@
     <string name="player_vod_ends_at">Se termine à %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s est programmé, mais Android peut le démarrer avec quelques minutes de retard. Autorisez les alarmes et rappels pour une heure exacte.</string>
     <string name="player_allow_exact_alarms_action">Autoriser l’heure exacte</string>
+    <string name="player_single_stream_invalid_headers">Les en-têtes de requête de ce flux ne sont pas valides.</string>
 </resources>

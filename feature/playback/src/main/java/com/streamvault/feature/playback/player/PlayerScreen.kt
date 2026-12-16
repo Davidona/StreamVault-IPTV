@@ -79,6 +79,7 @@ import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
+import com.streamvault.feature.playback.api.PlaybackSingleStreamSaveContent
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
@@ -147,12 +148,15 @@ fun PlayerScreen(
     externalLaunchId: Long? = null,
     stremioPlaybackReference: StremioPlaybackReference? = null,
     stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
+    isSingleStream: Boolean = false,
+    requestHeaders: Map<String, String> = emptyMap(),
     stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList(),
     returnDestination: AppDestination? = null,
     onBack: () -> Unit,
     onNavigate: ((AppDestination) -> Unit)? = null,
     onPlaybackCompleted: () -> Unit = onBack,
     playbackPlatformHost: PlaybackPlatformHost? = null,
+    singleStreamSaveContent: PlaybackSingleStreamSaveContent? = null,
     splitScreenPlanner: @Composable (Channel, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     viewModel: PlayerViewModel = hiltViewModel()
 ) {
@@ -247,6 +251,9 @@ fun PlayerScreen(
     var showClosePlaybackConfirmation by rememberSaveable { mutableStateOf(false) }
     val connectionPrompt by viewModel.connectionPromptController.prompt.collectAsStateWithLifecycle()
     var showScheduleByTimeDialog by remember { mutableStateOf(false) }
+    var showSaveDialog by rememberSaveable { mutableStateOf(false) }
+    val canSaveSingleStream = isSingleStream && singleStreamSaveContent != null
+    val openSaveDialog: (() -> Unit)? = if (canSaveSingleStream) ({ showSaveDialog = true }) else null
     var closePlaybackConfirmationOpenedAtMs by remember { mutableStateOf(0L) }
     var showTransientTraktStatus by remember { mutableStateOf(false) }
 
@@ -491,6 +498,8 @@ fun PlayerScreen(
         archiveEndMs = archiveEndMs,
         stremioPlaybackReference = stremioPlaybackReference,
         stremioMediaRequestHeaders = stremioMediaRequestHeaders,
+        isSingleStream = isSingleStream,
+        requestHeaders = requestHeaders,
         stremioInlineSubtitles = stremioInlineSubtitles
     )
 
@@ -522,6 +531,8 @@ fun PlayerScreen(
                 startMode = startMode,
                 stremioPlaybackReference = stremioPlaybackReference,
                 stremioMediaRequestHeaders = stremioMediaRequestHeaders,
+                isSingleStream = isSingleStream,
+                requestHeaders = requestHeaders,
                 stremioInlineSubtitles = stremioInlineSubtitles
             )
         }
@@ -1210,6 +1221,7 @@ fun PlayerScreen(
             onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
             onOpenExternalPlayer = openExternalPlayerFromOverlay,
             onScheduleByTime = { showScheduleByTimeDialog = true },
+            onAddToPlaylist = openSaveDialog,
             showBackButton = backButtonPlacement == PlayerBackButtonPlacement.CONTROLS_TOP_BAR,
             onBackToMenu = onBack
         )
@@ -1329,6 +1341,23 @@ fun PlayerScreen(
             )
         }
 
+        if (showSaveDialog && canSaveSingleStream && singleStreamSaveContent != null) {
+            val saveEntry = remember(streamUrl, title, requestHeaders) {
+                buildSingleStreamSaveEntry(streamUrl, title, requestHeaders)
+            }
+            singleStreamSaveContent(saveEntry) { showSaveDialog = false }
+        }
+        // Closing the dialog hands focus back to the player root, as every other player dialog does.
+        var saveDialogWasShown by remember { mutableStateOf(false) }
+        LaunchedEffect(showSaveDialog) {
+            if (showSaveDialog) {
+                saveDialogWasShown = true
+            } else if (saveDialogWasShown) {
+                saveDialogWasShown = false
+                focusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player root after save dialog")
+            }
+        }
+
         if (showScheduleByTimeDialog) {
             val scheduleDialogNow = remember { System.currentTimeMillis() }
             PlayerScheduleByTimeDialog(
@@ -1421,6 +1450,7 @@ fun PlayerScreen(
                 onRunRecordingAction = notificationPermissionGate::runRecordingAction,
                 onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
                 onScheduleByTime = { showScheduleByTimeDialog = true },
+                onAddToPlaylist = openSaveDialog,
                 onTransientPanelVisibilityChanged = { channelInfoSubPanelOpen = it },
                 channelInfoPanelCloseRequests = channelInfoPanelCloseRequests
             )

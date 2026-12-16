@@ -23,6 +23,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">grup</string>
     <string name="player_action_guide">Ghid</string>
+    <string name="player_action_add_to_playlist">Adaugă în lista de redare</string>
     <string name="player_action_mute">Mut</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Redare</string>
@@ -413,4 +414,5 @@
     <string name="player_vod_ends_at">Se termină la %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s este programat, dar Android îl poate porni cu o întârziere de câteva minute. Permite alarmele și mementourile pentru o oră exactă.</string>
     <string name="player_allow_exact_alarms_action">Permite ora exactă</string>
+    <string name="player_single_stream_invalid_headers">Antetele cererii pentru acest flux nu sunt valide.</string>
 </resources>

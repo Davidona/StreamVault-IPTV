@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">vor %1$d Min.</string>
     <string name="epg_source_combined_m3u">Kombinierte Quelle</string>
     <string name="epg_source_m3u_playlist">M3U-Playlist</string>
+    <string name="live_source_playlist">Playlist</string>
     <string name="epg_archive_summary_combined">Die Programmdaten werden aus den EPG-Quellen der einzelnen Mitgliedsanbieter zusammengeführt.</string>
     <string name="epg_archive_summary_xtream">Xtream-Wiedergabe hängt von archivfähigen Kanälen und gültigen Replay-Stream-IDs des Anbieters ab.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-Replay ist eingeschränkt: Das Archiv hängt von Anbieter-Vorlagen ab, und ohne XMLTV ist die Programmabdeckung schwächer.</string>
@@ -442,4 +443,5 @@
     <string name="live_phone_item_options">Optionen für %1$s</string>
     <string name="epg_phone_schedule_for_channel">Programm für %1$s</string>
     <string name="live_order_editor_hint_phone">Tippen Sie auf eine Zeile und verschieben Sie sie mit den Pfeilen. Speichern Sie die Reihenfolge, wenn Sie fertig sind.</string>
+    <string name="live_source_single_stream">Einzelner Stream</string>
 </resources>

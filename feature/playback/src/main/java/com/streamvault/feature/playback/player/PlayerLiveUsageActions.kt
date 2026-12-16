@@ -7,7 +7,7 @@ import com.streamvault.player.PlaybackState
 
 /** Captures no URLs and performs no persistence on the player thread. */
 internal fun PlayerViewModel.reportLiveUsage(stop: Boolean = false) {
-    val target = if (stop || !isLiveUsageScreenActive || !isAppInForeground ||
+    val target = if (stop || isSingleStreamFlow.value || !isLiveUsageScreenActive || !isAppInForeground ||
         currentContentType != ContentType.LIVE || isCatchUpPlayback()) null
     else currentChannelFlow.value?.liveWatchTargetOrNull()
     val playing = target != null && livePlaybackReadyForCurrentSession && playerEngine.isPlaying.value &&

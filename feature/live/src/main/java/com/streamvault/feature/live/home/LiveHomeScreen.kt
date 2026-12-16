@@ -175,6 +175,8 @@ fun LiveHomeScreen(
     isChannelQueuedForMultiView: (Long) -> Boolean,
     currentRoute: String,
     initialCategoryId: Long? = null,
+    /** The Single stream dialog, supplied by the app; null hides the entry point. */
+    singleStreamContent: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -187,6 +189,10 @@ fun LiveHomeScreen(
         { channel -> uiState.allProviders.firstOrNull { it.id == channel.providerId } ?: uiState.provider }
     }
     val shouldShowLiveSourceSwitcher = uiState.showLiveSourceSwitcher && uiState.liveSourceOptions.isNotEmpty()
+    var showSingleStreamDialog by rememberSaveable { mutableStateOf(false) }
+    if (showSingleStreamDialog && singleStreamContent != null) {
+        singleStreamContent { showSingleStreamDialog = false }
+    }
     val isReorderMode = uiState.isChannelReorderMode
     val portrait = isPortraitLayout()
     val isPhone = currentAppLayout().isPhone
@@ -1007,7 +1013,8 @@ fun LiveHomeScreen(
                                 // The dialog chain (add filter, hidden lists) all closes back onto this button.
                                 preferredRestoreTarget = FocusRestoreTarget.QUICK_FILTERS_PILL.name
                                 showQuickFiltersDialog = true
-                            }
+                            },
+                            onSingleStream = singleStreamContent?.let { { showSingleStreamDialog = true } }
                         )
 
                         LiveCategoryListHost(

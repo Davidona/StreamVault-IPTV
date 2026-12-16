@@ -298,6 +298,15 @@ class PlayerViewModel @Inject constructor(
     /** Addon request headers of the current item, replayed by Retry and re-entry. */
     internal var currentStremioMediaRequestHeaders: Map<String, String> = emptyMap()
         private set
+    /** Headers the user typed for a single-stream session, replayed by Retry and re-entry. */
+    internal var currentRequestHeaders: Map<String, String> = emptyMap()
+        private set
+    /** True for a pasted-URL, play-only session: no provider, channel row, guide or history behind it. */
+    internal val isSingleStreamFlow = MutableStateFlow(false)
+    val isSingleStream: StateFlow<Boolean> = isSingleStreamFlow.asStateFlow()
+    /** The stream's host, shown where a channel or programme name would be; null outside single-stream sessions. */
+    internal val singleStreamLabelFlow = MutableStateFlow<String?>(null)
+    val singleStreamLabel: StateFlow<String?> = singleStreamLabelFlow.asStateFlow()
     /** Route identity [prepareFromRoute] last prepared; matching it again means re-entry. */
     private var preparedRouteKey: Any? = null
     /** True after re-entry resumed the current item: the route's own metadata is stale. */
@@ -1546,6 +1555,8 @@ class PlayerViewModel @Inject constructor(
         positionMs: Long,
         durationMs: Long
     ): PlaybackHistory? {
+        // Single-stream sessions are play-only: no history, continue-watching or resume entry.
+        if (isSingleStreamFlow.value) return null
         val progress = if (currentContentType == ContentType.SERIES_EPISODE) {
             episodeSourceState.progressSnapshot(episodeSourceState.token, positionMs, durationMs) ?: return null
         } else positionMs to durationMs
@@ -1822,6 +1833,8 @@ class PlayerViewModel @Inject constructor(
         startMode: PlaybackStartMode = PlaybackStartMode.PROMPT,
         stremioPlaybackReference: StremioPlaybackReference? = null,
         stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
+        isSingleStream: Boolean = false,
+        requestHeaders: Map<String, String> = emptyMap(),
         stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
     ) {
         _resumePrompt.value = ResumePromptState()
@@ -1859,6 +1872,9 @@ class PlayerViewModel @Inject constructor(
         currentStremioPlaybackReference = stremioPlaybackReference
         currentStremioInlineSubtitles = stremioInlineSubtitles
         currentStremioMediaRequestHeaders = stremioMediaRequestHeaders
+        currentRequestHeaders = requestHeaders
+        isSingleStreamFlow.value = isSingleStream
+        singleStreamLabelFlow.value = if (isSingleStream) singleStreamHostLabel(streamUrl) else null
         // Another item starts: the previous one's Now/Next must not show while the guide loads.
         if (internalChannelId != currentContentId) clearEpgState()
         // A fresh root open of an item is a new "just zapped" window; recovery sessions are not.
@@ -1965,18 +1981,29 @@ class PlayerViewModel @Inject constructor(
                 )
                 if (!isActivePlaybackSession(requestVersion, streamUrl)) return@launch
                 val resolvedStreamInfo = resolution.streamInfo
-                val scopedHeaders = if (stremioPlaybackReference != null) {
-                    when (val headerPolicy = stremioMediaHeaderPolicy(streamUrl, stremioMediaRequestHeaders)) {
-                        StremioMediaHeaderPolicy.NotApplicable -> null
-                        StremioMediaHeaderPolicy.Invalid -> {
-                            _playbackResolutionUiState.value = PlaybackResolutionUiState.Failure(
-                                appContext.getString(R.string.player_stremio_invalid_headers)
+                val scopedHeaders = when (
+                    val headerPolicy = resolveRequestHeaderPolicy(
+                        streamUrl = streamUrl,
+                        stremioPlaybackReference = stremioPlaybackReference,
+                        stremioMediaRequestHeaders = stremioMediaRequestHeaders,
+                        requestHeaders = requestHeaders
+                    )
+                ) {
+                    RequestHeaderResolution.None -> null
+                    RequestHeaderResolution.Invalid -> {
+                        _playbackResolutionUiState.value = PlaybackResolutionUiState.Failure(
+                            appContext.getString(
+                                if (stremioPlaybackReference != null) {
+                                    R.string.player_stremio_invalid_headers
+                                } else {
+                                    R.string.player_single_stream_invalid_headers
+                                }
                             )
-                            return@launch
-                        }
-                        is StremioMediaHeaderPolicy.Scoped -> headerPolicy.value
+                        )
+                        return@launch
                     }
-                } else null
+                    is RequestHeaderResolution.Scoped -> headerPolicy.value
+                }
                 val streamInfo = resolvedStreamInfo?.let { resolved ->
                     scopedHeaders?.let { validated ->
                         resolved.copy(
@@ -2006,7 +2033,7 @@ class PlayerViewModel @Inject constructor(
                 val processRestorePositionMs = consumeProcessRestorePosition(playbackContentId)
                 if (processRestorePositionMs != null && currentContentType != ContentType.LIVE) {
                     playerEngine.seekTo(processRestorePositionMs)
-                } else if (showResumePrompt && startMode != PlaybackStartMode.START_OVER && currentContentType != ContentType.LIVE) {
+                } else if (showResumePrompt && !isSingleStream && startMode != PlaybackStartMode.START_OVER && currentContentType != ContentType.LIVE) {
                     val reference = currentStremioPlaybackReference
                     val contentKey = reference?.let {
                         stremioPlaybackContentKey(
@@ -2072,7 +2099,13 @@ class PlayerViewModel @Inject constructor(
                 }
             }
         } else {
-            _playerDiagnostics.update { it.copy(providerName = "", providerSourceLabel = "") }
+            // A single-stream session has no provider: the stream's host stands in for its name.
+            _playerDiagnostics.update {
+                it.copy(
+                    providerName = if (isSingleStream) singleStreamHostLabel(streamUrl).orEmpty() else "",
+                    providerSourceLabel = ""
+                )
+            }
         }
         
         finalizePreparedPlaybackContext(

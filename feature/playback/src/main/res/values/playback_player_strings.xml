@@ -57,6 +57,7 @@
     <string name="player_action_format">Format</string>
     <string name="player_action_group">Group</string>
     <string name="player_action_guide">Guide</string>
+    <string name="player_action_add_to_playlist">Add to playlist</string>
     <string name="player_action_mute">Mute</string>
     <string name="player_action_pip">PiP</string>
     <string name="player_action_playback">Playback</string>
@@ -372,6 +373,7 @@
     <string name="player_recording_failure_provider_stopped">The provider stopped serving the recording stream.</string>
     <string name="player_recording_failed_for">Recording failed for %1$s. %2$s</string>
     <string name="player_stremio_invalid_headers">The selected add-on stream supplied invalid media request headers.</string>
+    <string name="player_single_stream_invalid_headers">The request headers for this stream are invalid.</string>
     <string name="player_no_stream_url">No playable stream URL was available.</string>
     <string name="player_provider_type_m3u">M3U playlist</string>
     <string name="player_aspect_fit">Fit</string>

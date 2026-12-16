@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.List as ChannelListIcon
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.ClosedCaption
@@ -178,6 +179,9 @@ internal fun LivePlayerControlsPhone(
     onLastChannel: () -> Unit = {},
     onOpenChannelList: () -> Unit = {},
     onOpenGuide: () -> Unit = {},
+    isSingleStream: Boolean = false,
+    /** Opens "Add to playlist" for a single stream; null when the app supplies no save handler. */
+    onAddToPlaylist: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val state = LocalPlayerPhoneState.current ?: return
@@ -241,7 +245,8 @@ internal fun LivePlayerControlsPhone(
                     horizontalArrangement = Arrangement.spacedBy(spacing.lg),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PlayerPhoneIconButton(
+                    // A single stream has no neighbouring channels to step to.
+                    if (!isSingleStream || isCatchUp) PlayerPhoneIconButton(
                         icon = if (transportRtl) forwardIcon else backwardIcon,
                         contentDescription = stringResource(
                             if (isCatchUp) R.string.player_rewind else R.string.player_phone_previous_channel
@@ -258,7 +263,7 @@ internal fun LivePlayerControlsPhone(
                         iconSize = PlayerPhoneTransportIconSize,
                         primary = true
                     )
-                    PlayerPhoneIconButton(
+                    if (!isSingleStream || isCatchUp) PlayerPhoneIconButton(
                         icon = if (transportRtl) backwardIcon else forwardIcon,
                         contentDescription = stringResource(
                             if (isCatchUp) R.string.player_forward else R.string.player_phone_next_channel
@@ -309,6 +314,10 @@ internal fun LivePlayerControlsPhone(
                     if (!state.portraitPage) {
                         LiveActionsRow(
                             showAudio = audioTrackCount > 0,
+                            showChannelActions = !isSingleStream,
+                            onAddToPlaylist = onAddToPlaylist.takeIf { isSingleStream }?.let { open ->
+                                { onUserInteraction(); open() }
+                            },
                             canRotate = state.canRotate,
                             onOpenChannelList = onOpenChannelList,
                             onOpenGuide = onOpenGuide,
@@ -343,6 +352,8 @@ internal fun LivePlayerControlsPhone(
             isCastConnected = isCastConnected,
             showExternalPlayerAction = showExternalPlayerAction,
             hasLastChannel = hasLastChannel,
+            isSingleStream = isSingleStream,
+            onAddToPlaylist = onAddToPlaylist,
             onRestartProgram = onRestartProgram,
             onOpenArchive = onOpenArchive,
             onStartRecording = onStartRecording,
@@ -767,6 +778,8 @@ private fun ProgramProgress(currentProgram: Program?) {
 @Composable
 private fun LiveActionsRow(
     showAudio: Boolean,
+    showChannelActions: Boolean,
+    onAddToPlaylist: (() -> Unit)?,
     canRotate: Boolean,
     onOpenChannelList: () -> Unit,
     onOpenGuide: () -> Unit,
@@ -787,19 +800,30 @@ private fun LiveActionsRow(
             verticalAlignment = Alignment.CenterVertically,
             fadeWidth = 0.dp
         ) {
-            item {
-                PlayerPhoneLabeledAction(
-                    icon = Icons.AutoMirrored.Filled.ChannelListIcon,
-                    label = stringResource(R.string.player_phone_channels),
-                    onClick = onOpenChannelList
-                )
+            if (showChannelActions) {
+                item {
+                    PlayerPhoneLabeledAction(
+                        icon = Icons.AutoMirrored.Filled.ChannelListIcon,
+                        label = stringResource(R.string.player_phone_channels),
+                        onClick = onOpenChannelList
+                    )
+                }
+                item {
+                    PlayerPhoneLabeledAction(
+                        icon = Icons.Default.Event,
+                        label = stringResource(R.string.player_action_guide),
+                        onClick = onOpenGuide
+                    )
+                }
             }
-            item {
-                PlayerPhoneLabeledAction(
-                    icon = Icons.Default.Event,
-                    label = stringResource(R.string.player_action_guide),
-                    onClick = onOpenGuide
-                )
+            if (onAddToPlaylist != null) {
+                item {
+                    PlayerPhoneLabeledAction(
+                        icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                        label = stringResource(R.string.player_action_add_to_playlist),
+                        onClick = onAddToPlaylist
+                    )
+                }
             }
             if (showAudio) {
                 item {

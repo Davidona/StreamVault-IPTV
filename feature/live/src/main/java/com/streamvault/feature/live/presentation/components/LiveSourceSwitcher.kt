@@ -3,14 +3,16 @@ package com.streamvault.feature.live.presentation.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -38,7 +40,9 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.SurfaceElevated
@@ -70,7 +74,9 @@ fun LiveSourceSwitcher(
     modifier: Modifier = Modifier,
     noSourceLabel: String = stringResource(R.string.playlist_no_provider),
     selectedLabel: String = stringResource(R.string.label_selected),
-    unavailableLabel: String = stringResource(R.string.live_source_unavailable_short)
+    unavailableLabel: String = stringResource(R.string.live_source_unavailable_short),
+    /** Shows a "Single stream" row after the sources; picking it closes the list and calls this. */
+    onSingleStream: (() -> Unit)? = null
 ) {
     val spacing = LocalAppSpacing.current
     val toggleRequester = remember { FocusRequester() }
@@ -134,7 +140,6 @@ fun LiveSourceSwitcher(
         }
 
         if (showList) {
-            val selectedRequester = remember { FocusRequester() }
             val focusTarget = options.indexOfFirst { it.source == currentSource }.coerceAtLeast(0)
             // Half the screen at most, so a long list scrolls instead of pushing the categories off screen.
             val maxListHeight = LocalConfiguration.current.screenHeightDp.dp / 2
@@ -145,15 +150,19 @@ fun LiveSourceSwitcher(
                 shape = BrowseShapes.Artwork,
                 colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
             ) {
-                Column(
+                // Starts scrolled to the current source, so its row is composed when focus is sent to it.
+                val listState = rememberLazyListState(initialFirstVisibleItemIndex = focusTarget)
+                FocusSafeLazyColumn(
+                    // The list bleeds FocusOverflowPadding (spacing.xs) into this padding and pads its rows back in,
+                    // so the rows keep their width and the focus ring, drawn outside the row, stays inside the clip.
                     modifier = Modifier
                         .heightIn(max = maxListHeight)
-                        .verticalScroll(rememberScrollState())
-                        // The row focus ring is drawn 5dp outside the row; this padding keeps it inside the clip.
-                        .padding(spacing.xs),
+                        .padding(horizontal = spacing.xs),
+                    state = listState,
+                    contentPadding = PaddingValues(vertical = spacing.xs),
                     verticalArrangement = Arrangement.spacedBy(spacing.xs)
                 ) {
-                    options.forEachIndexed { index, option ->
+                    itemsIndexed(options) { index, option ->
                         LiveSourceItem(
                             option = option,
                             isSelected = option.source == currentSource,
@@ -163,12 +172,55 @@ fun LiveSourceSwitcher(
                             },
                             selectedLabel = selectedLabel,
                             unavailableLabel = unavailableLabel,
-                            modifier = if (index == focusTarget) Modifier.focusRequester(selectedRequester) else Modifier
+                            // Lazy rows attach during layout, so focus is sent once the row is placed.
+                            modifier = if (index == focusTarget) Modifier.initialFocusTarget(key = Unit, target = "Current live source") else Modifier
+                        )
+                    }
+                    if (onSingleStream != null) item {
+                        LiveSingleStreamItem(
+                            onClick = {
+                                close()
+                                onSingleStream()
+                            }
                         )
                     }
                 }
             }
-            LaunchedEffect(Unit) { runCatching { selectedRequester.requestFocus() } }
+        }
+    }
+}
+
+/** The "Single stream" row: same treatment as an unselected source row, with a plus icon. */
+@Composable
+private fun LiveSingleStreamItem(onClick: () -> Unit) {
+    val spacing = LocalAppSpacing.current
+    val requester = remember { FocusRequester() }
+    val rowShape = RoundedCornerShape(spacing.xxs)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(requester)
+            .mouseClickable(focusRequester = requester, onClick = onClick),
+        shape = ClickableSurfaceDefaults.shape(rowShape),
+        colors = selectableSurfaceColors(selected = false),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        border = selectableFocusBorder(rowShape)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = OnBackground)
+            Text(
+                text = stringResource(R.string.live_source_single_stream),
+                style = MaterialTheme.typography.bodyMedium,
+                color = OnBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -197,7 +249,7 @@ private fun LiveSourceItem(
     val typeLabel = stringResource(
         when (option.providerType) {
             ProviderType.XTREAM_CODES -> R.string.epg_source_xtream
-            ProviderType.M3U -> R.string.epg_source_m3u_playlist
+            ProviderType.M3U -> if (option.isManagedPlaylist) R.string.live_source_playlist else R.string.epg_source_m3u_playlist
             ProviderType.STALKER_PORTAL -> R.string.epg_source_stalker
             ProviderType.JELLYFIN -> R.string.epg_source_jellyfin
             null -> R.string.epg_source_combined_m3u

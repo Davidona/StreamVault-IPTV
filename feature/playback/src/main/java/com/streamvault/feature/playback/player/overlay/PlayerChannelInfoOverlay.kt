@@ -129,7 +129,11 @@ fun ChannelInfoOverlay(
     resolutionLabel: String? = null,
     showBackButton: Boolean = false,
     onBackToMenu: () -> Unit = {},
-    isTelevision: Boolean = rememberIsTelevisionDevice()
+    isTelevision: Boolean = rememberIsTelevisionDevice(),
+    isSingleStream: Boolean = false,
+    singleStreamLabel: String? = null,
+    /** Opens the "Add to playlist" dialog for a single stream; null when the app supplies no save handler. */
+    onAddToPlaylist: (() -> Unit)? = null
 ) {
     val appTimeFormat = LocalUiTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createTimeFormat() }
@@ -156,7 +160,9 @@ fun ChannelInfoOverlay(
         lastVisitedCategoryName = lastVisitedCategoryName,
         recordingStatus = currentRecordingStatus,
         canRestartProgram = canRestartProgram,
-        canBrowseArchive = canBrowseArchive
+        canBrowseArchive = canBrowseArchive,
+        isSingleStream = isSingleStream,
+        canSaveSingleStream = onAddToPlaylist != null
     )
     val rowActions = channelInfoRowActions(actionInputs)
     val moreItems = channelInfoMoreItems(actionInputs)
@@ -220,6 +226,7 @@ fun ChannelInfoOverlay(
             displayChannelNumber = displayChannelNumber,
             currentProgram = currentProgram,
             nextProgram = nextProgram,
+            singleStreamLabel = singleStreamLabel,
             actionInputs = actionInputs,
             expandedPanel = expandedPanel,
             onExpandedPanelChange = { expandedPanel = it },
@@ -265,7 +272,8 @@ fun ChannelInfoOverlay(
                 onOpenAudioVideoSync = onOpenAudioVideoSync,
                 onEnterPictureInPicture = onEnterPictureInPicture,
                 onCast = onCast,
-                onStopCasting = onStopCasting
+                onStopCasting = onStopCasting,
+                onAddToPlaylist = { onAddToPlaylist?.invoke() }
             )
         )
         return
@@ -339,9 +347,9 @@ fun ChannelInfoOverlay(
                                     containerColor = AppColors.BrandMuted
                                 )
                             }
-                            if (currentChannel != null) {
+                            if (currentChannel != null || singleStreamLabel != null) {
                                 Text(
-                                    text = currentChannel.name,
+                                    text = currentChannel?.name ?: singleStreamLabel.orEmpty(),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = AppColors.TextPrimary,
                                     fontWeight = FontWeight.Bold,
