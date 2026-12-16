@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR code para magpadala ng link ng stream mula sa phone mo</string>
     <string name="single_stream_phone_description">Ilagay ang link ng stream. Lalabas ito sa TV mo, kung saan puwede mo itong i-play o i-save sa playlist.</string>
     <string name="single_stream_phone_send">Ipadala sa TV</string>
+    <string name="single_stream_phone_same_wifi">Buksan ito mula sa phone na nasa parehong Wi-Fi. Direktang ipinapadala ang link sa TV na ito.</string>
     <string name="single_stream_checking">Sinusuri ang link…</string>
     <string name="single_stream_provider_title">Mukhang provider</string>
     <string name="single_stream_provider_message">Mukhang listahan ng channel ng provider ang link na ito, hindi iisang stream.</string>

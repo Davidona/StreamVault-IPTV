@@ -296,7 +296,12 @@ class PhoneAddSessionImpl @Inject constructor(
         val warning = strings.getString(ProviderR.string.setup_phone_pairing_security_warning).html()
         val idle = strings.getString(ProviderR.string.setup_phone_pairing_idle).html()
         val brand = strings.getString(ProviderR.string.setup_title_streamvault).html()
-        val sameWifi = strings.getString(ProviderR.string.setup_phone_pairing_same_wifi).html()
+        val sameWifiNotice = if (kind == PhoneAddKind.STREAM) {
+            ProviderR.string.single_stream_phone_same_wifi
+        } else {
+            ProviderR.string.setup_phone_pairing_same_wifi
+        }
+        val sameWifi = strings.getString(sameWifiNotice).html()
         val fields = buildString {
             append(nameField)
             append(input("url", urlLabel))

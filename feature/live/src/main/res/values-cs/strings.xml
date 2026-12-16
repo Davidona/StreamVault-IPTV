@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">před %1$d min</string>
     <string name="epg_source_combined_m3u">Kombinovaný zdroj</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
+    <string name="live_source_playlist">Playlist</string>
     <string name="epg_archive_summary_combined">Data průvodce se slučují z vlastních zdrojů EPG každého členského poskytovatele.</string>
     <string name="epg_archive_summary_xtream">Zpětné přehrávání Xtream závisí na kanálech s povoleným archivem a platných ID streamů zpětného přehrávání od poskytovatele.</string>
     <string name="epg_archive_summary_m3u_limited">Zpětné přehrávání M3U je omezené: archiv závisí na šablonách poskytovatele a bez XMLTV je pokrytí průvodce slabší.</string>

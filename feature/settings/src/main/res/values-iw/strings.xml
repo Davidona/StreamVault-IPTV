@@ -1153,6 +1153,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">רשימת השמעה M3U</string>
+    <string name="settings_provider_source_playlist">רשימת השמעה</string>
     <string name="settings_provider_source_stalker">פורטל Stalker/MAG</string>
     <string name="settings_capability_stalker_with_epg">קטלוג פורטל עם אימות MAC, ייבוא XMLTV ופתרון קישורי הפעלה לפי דרישה.</string>
     <string name="settings_capability_stalker_without_epg">קטלוג פורטל עם אימות MAC ופתרון מדריך/הפעלה לפי דרישה.</string>

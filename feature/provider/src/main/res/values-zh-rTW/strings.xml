@@ -450,6 +450,7 @@
     <string name="single_stream_phone_qr_description">用於從手機傳送串流連結的 QR 碼</string>
     <string name="single_stream_phone_description">輸入串流連結。連結會顯示在電視上，您可以在電視上播放或儲存到播放清單。</string>
     <string name="single_stream_phone_send">傳送到電視</string>
+    <string name="single_stream_phone_same_wifi">在同一 Wi-Fi 上的手機開啟此頁面。連結會直接傳送至此電視。</string>
     <string name="single_stream_checking">正在檢查連結…</string>
     <string name="single_stream_provider_title">看起來像供應商</string>
     <string name="single_stream_provider_message">此連結看起來像供應商的頻道清單，而不是單一串流。</string>

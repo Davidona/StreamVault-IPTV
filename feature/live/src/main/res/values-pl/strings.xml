@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d min temu</string>
     <string name="epg_source_combined_m3u">Połączone źródło</string>
     <string name="epg_source_m3u_playlist">Playlista M3U</string>
+    <string name="live_source_playlist">Playlista</string>
     <string name="epg_archive_summary_combined">Dane przewodnika są scalane z własnych źródeł EPG każdego dostawcy w tym źródle.</string>
     <string name="epg_archive_summary_xtream">Odtwarzanie archiwalne Xtream zależy od kanałów z włączonym archiwum i prawidłowych identyfikatorów strumieni od dostawcy.</string>
     <string name="epg_archive_summary_m3u_limited">Odtwarzanie archiwalne M3U jest ograniczone: archiwum zależy od szablonów dostawcy, a bez XMLTV pokrycie przewodnika jest słabsze.</string>

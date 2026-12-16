@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">קוד QR לשליחת קישור שידור מהטלפון</string>
     <string name="single_stream_phone_description">הזינו את קישור השידור. הוא יופיע בטלוויזיה, שם אפשר להפעיל אותו או לשמור אותו ברשימת השמעה.</string>
     <string name="single_stream_phone_send">שליחה לטלוויזיה</string>
+    <string name="single_stream_phone_same_wifi">פתח זאת מטלפון באותה רשת Wi-Fi. הקישור נשלח ישירות לטלוויזיה הזו.</string>
     <string name="single_stream_checking">בודק את הקישור…</string>
     <string name="single_stream_provider_title">נראה כמו ספק</string>
     <string name="single_stream_provider_message">הקישור הזה נראה כמו רשימת ערוצים של ספק, ולא שידור יחיד.</string>

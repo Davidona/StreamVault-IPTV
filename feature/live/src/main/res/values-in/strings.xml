@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d mnt lalu</string>
     <string name="epg_source_combined_m3u">Sumber gabungan</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
+    <string name="live_source_playlist">Playlist</string>
     <string name="epg_archive_summary_combined">Data panduan digabungkan dari sumber EPG milik masing-masing penyedia anggota.</string>
     <string name="epg_archive_summary_xtream">Replay Xtream bergantung pada saluran yang mengaktifkan arsip dan ID aliran replay yang valid dari penyedia.</string>
     <string name="epg_archive_summary_m3u_limited">Replay M3U terbatas: arsip bergantung pada templat penyedia dan cakupan panduan lebih lemah tanpa XMLTV.</string>

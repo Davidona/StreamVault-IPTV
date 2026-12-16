@@ -1148,6 +1148,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">Listë luajtjeje M3U</string>
+    <string name="settings_provider_source_playlist">Listë luajtjeje</string>
     <string name="settings_provider_source_stalker">Portali Stalker/MAG</string>
     <string name="settings_capability_stalker_with_epg">Katalog portali me autentikim MAC, importim XMLTV dhe zgjidhje sipas kërkesës të lidhjeve të luajtjes.</string>
     <string name="settings_capability_stalker_without_epg">Katalog portali me autentikim MAC dhe zgjidhje sipas kërkesës të udhëzuesit/luajtjes.</string>

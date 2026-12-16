@@ -63,7 +63,10 @@ private fun NavGraphBuilder.registerSingleStreamDestination(actions: NavigationA
         SingleStreamDialog(
             initialEntry = prefillUrl?.let { ManagedPlaylistEntry(name = "", url = it) },
             onPlay = { request -> actions.openPlayer(request) },
-            onDismiss = { actions.back() }
+            onDismiss = { actions.back() },
+            // Replaces this dialog's entry in one step: after back() the entry below is not resumed yet,
+            // so a following navigate() would be dropped.
+            onAddAsProvider = { url -> actions.returnTo(AppDestination.ProviderSetup(m3uUrl = url)) }
         )
     }
 }

@@ -371,6 +371,7 @@
     <string name="epg_updated_minutes_ago">%1$d मिनट पहले</string>
     <string name="epg_source_combined_m3u">संयुक्त स्रोत</string>
     <string name="epg_source_m3u_playlist">M3U प्लेलिस्ट</string>
+    <string name="live_source_playlist">प्लेलिस्ट</string>
     <string name="epg_archive_summary_combined">गाइड डेटा हर सदस्य प्रोवाइडर के अपने EPG स्रोतों से मर्ज किया जाता है।</string>
     <string name="epg_archive_summary_xtream">Xtream रीप्ले आर्काइव-सक्षम चैनलों और प्रदाता से मिलने वाले मान्य रीप्ले स्ट्रीम आईडी पर निर्भर करता है।</string>
     <string name="epg_archive_summary_m3u_limited">M3U रीप्ले सीमित है: आर्काइव प्रदाता के टेम्पलेट पर निर्भर करता है और XMLTV के बिना गाइड कवरेज कमज़ोर रहता है।</string>

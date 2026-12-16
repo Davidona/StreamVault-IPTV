@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">Código QR para enviar um link de transmissão do seu telefone</string>
     <string name="single_stream_phone_description">Digite o link da transmissão. Ele aparece na sua TV, onde você pode reproduzi-lo ou salvá-lo em uma playlist.</string>
     <string name="single_stream_phone_send">Enviar para a TV</string>
+    <string name="single_stream_phone_same_wifi">Abra isto em um telefone na mesma rede Wi-Fi. O link é enviado diretamente para esta TV.</string>
     <string name="single_stream_checking">A verificar a ligação…</string>
     <string name="single_stream_provider_title">Parece um provedor</string>
     <string name="single_stream_provider_message">Esta ligação parece a lista de canais de um provedor, não uma transmissão única.</string>

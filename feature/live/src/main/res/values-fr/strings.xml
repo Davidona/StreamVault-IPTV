@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">il y a %1$d min</string>
     <string name="epg_source_combined_m3u">Source combinée</string>
     <string name="epg_source_m3u_playlist">Playlist M3U</string>
+    <string name="live_source_playlist">Playlist</string>
     <string name="epg_archive_summary_combined">Les données du guide sont fusionnées à partir des sources EPG propres à chaque fournisseur membre.</string>
     <string name="epg_archive_summary_xtream">Le replay Xtream dépend de chaînes compatibles avec l’archive et d’identifiants de flux de replay valides fournis par le fournisseur.</string>
     <string name="epg_archive_summary_m3u_limited">Le replay M3U est limité : l’archive dépend des modèles du fournisseur et la couverture du guide est plus faible sans XMLTV.</string>

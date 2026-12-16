@@ -116,6 +116,31 @@ class SingleStreamViewModelTest {
     }
 
     @Test
+    fun `a new playlist starts blank when the default name is already taken`() = runTest {
+        playlists.list.value = listOf(ManagedPlaylist(providerId = 9L, name = "my streams "))
+        viewModel.onUrlChange("https://cdn.example/a.m3u8")
+        viewModel.onAddToPlaylist()
+
+        viewModel.onPlaylistChosen(null)
+
+        assertThat(viewModel.state.value.newPlaylistName).isEmpty()
+    }
+
+    @Test
+    fun `a name the user typed is kept when they pick new playlist again`() = runTest {
+        playlists.list.value = listOf(ManagedPlaylist(providerId = 9L, name = "My streams"))
+        viewModel.onUrlChange("https://cdn.example/a.m3u8")
+        viewModel.onAddToPlaylist()
+        viewModel.onPlaylistChosen(null)
+        viewModel.onNewPlaylistNameChange("Cams")
+        viewModel.onBack()
+
+        viewModel.onPlaylistChosen(null)
+
+        assertThat(viewModel.state.value.newPlaylistName).isEqualTo("Cams")
+    }
+
+    @Test
     fun `duplicate and blank playlist name are reported without saving`() = runTest {
         playlists.list.value = listOf(ManagedPlaylist(providerId = 9L, name = "Sports"))
         playlists.addResult = Result.Error("dup", ManagedPlaylistException(ManagedPlaylistIssue.DUPLICATE_URL))

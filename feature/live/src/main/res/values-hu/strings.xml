@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d perce</string>
     <string name="epg_source_combined_m3u">Összevont forrás</string>
     <string name="epg_source_m3u_playlist">M3U-lejátszási lista</string>
+    <string name="live_source_playlist">Lejátszási lista</string>
     <string name="epg_archive_summary_combined">A műsorfüzet adatai az egyes tag szolgáltatók saját EPG-forrásaiból egyesülnek.</string>
     <string name="epg_archive_summary_xtream">Az Xtream visszajátszás az archívumot támogató csatornáktól és a szolgáltató érvényes visszajátszási adatfolyam-azonosítóitól függ.</string>
     <string name="epg_archive_summary_m3u_limited">Az M3U visszajátszás korlátozott: az archívum a szolgáltató sablonjaitól függ, XMLTV nélkül pedig gyengébb a műsorfüzet lefedettsége.</string>

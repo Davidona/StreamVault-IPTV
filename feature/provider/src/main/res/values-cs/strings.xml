@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR kód pro odeslání odkazu na stream z telefonu</string>
     <string name="single_stream_phone_description">Zadejte odkaz na stream. Zobrazí se v televizi, kde ho můžete přehrát nebo uložit do playlistu.</string>
     <string name="single_stream_phone_send">Odeslat do televize</string>
+    <string name="single_stream_phone_same_wifi">Otevřete toto z telefonu ve stejné síti Wi-Fi. Odkaz se odešle přímo do této TV.</string>
     <string name="single_stream_checking">Kontrola odkazu…</string>
     <string name="single_stream_provider_title">Vypadá to na poskytovatele</string>
     <string name="single_stream_provider_message">Tento odkaz vypadá jako seznam kanálů poskytovatele, ne jako jednotlivý stream.</string>

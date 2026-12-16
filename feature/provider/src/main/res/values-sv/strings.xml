@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR-kod för att skicka en streamlänk från telefonen</string>
     <string name="single_stream_phone_description">Ange streamlänken. Den visas på tv:n, där du kan spela upp den eller spara den i en spellista.</string>
     <string name="single_stream_phone_send">Skicka till tv</string>
+    <string name="single_stream_phone_same_wifi">Öppna detta från en telefon på samma Wi-Fi. Länken skickas direkt till den här TV:n.</string>
     <string name="single_stream_checking">Kontrollerar länken…</string>
     <string name="single_stream_provider_title">Ser ut som en leverantör</string>
     <string name="single_stream_provider_message">Den här länken ser ut som en leverantörs kanallista, inte en enskild stream.</string>

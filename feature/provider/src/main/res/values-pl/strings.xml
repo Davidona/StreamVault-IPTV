@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">Kod QR do wysłania linku do strumienia z telefonu</string>
     <string name="single_stream_phone_description">Wpisz link do strumienia. Pojawi się on na telewizorze, gdzie możesz go odtworzyć lub zapisać na playliście.</string>
     <string name="single_stream_phone_send">Wyślij na telewizor</string>
+    <string name="single_stream_phone_same_wifi">Otwórz to z telefonu w tej samej sieci Wi-Fi. Link trafia bezpośrednio na ten telewizor.</string>
     <string name="single_stream_checking">Sprawdzanie linku…</string>
     <string name="single_stream_provider_title">Wygląda na dostawcę</string>
     <string name="single_stream_provider_message">Ten link wygląda na listę kanałów dostawcy, a nie na pojedynczy strumień.</string>

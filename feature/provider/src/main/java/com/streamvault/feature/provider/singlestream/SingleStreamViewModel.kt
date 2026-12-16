@@ -67,6 +67,11 @@ data class SingleStreamUiState(
     /** Opened from the player to save the stream being watched: there is no INPUT step to go back to. */
     val addOnly: Boolean = false,
     val phoneStatus: SingleStreamPhoneStatus = SingleStreamPhoneStatus.OFF,
+    /**
+     * Counts the times a whole link was filled in for the user (on open, from Recent or from the
+     * phone), so the dialog moves focus to Play then, and not while the user types.
+     */
+    val urlFilledCount: Int = 0,
     /** Address the QR code encodes while [phoneStatus] is READY. */
     val phoneUrl: String? = null
 ) {
@@ -113,9 +118,12 @@ class SingleStreamViewModel @Inject constructor(
      * Applies the dialog's starting values once per view model: a prefilled URL (from "open with"
      * or QR), or a stream to save straight from the player ([addOnly]).
      */
+    private var defaultPlaylistName = ""
+
     fun start(initial: ManagedPlaylistEntry?, addOnly: Boolean, defaultPlaylistName: String) {
         if (started) return
         started = true
+        this.defaultPlaylistName = defaultPlaylistName.trim()
         _state.update {
             it.copy(
                 url = initial?.url.orEmpty(),
@@ -124,7 +132,8 @@ class SingleStreamViewModel @Inject constructor(
                 showAdvanced = initial != null && (initial.userAgent.isNotBlank() || initial.referer.isNotBlank()),
                 streamName = initial?.name.orEmpty(),
                 newPlaylistName = defaultPlaylistName,
-                addOnly = addOnly
+                addOnly = addOnly,
+                urlFilledCount = if (initial?.url.isNullOrBlank()) 0 else 1
             )
         }
         if (addOnly) onAddToPlaylist()
@@ -158,7 +167,8 @@ class SingleStreamViewModel @Inject constructor(
                 referer = entry.referer,
                 showAdvanced = it.showAdvanced || entry.userAgent.isNotBlank() || entry.referer.isNotBlank(),
                 streamName = entry.name,
-                inputError = null
+                inputError = null,
+                urlFilledCount = it.urlFilledCount + 1
             )
         }
     }
@@ -240,7 +250,12 @@ class SingleStreamViewModel @Inject constructor(
     }
 
     fun onPlaylistChosen(providerId: Long?) = _state.update {
-        it.copy(step = SingleStreamStep.NAME, targetPlaylistId = providerId, saveError = null)
+        // A new playlist starts with the default name only while no playlist has it yet, so the
+        // picker never offers two playlists with the same name.
+        val name = if (providerId == null && it.newPlaylistName.trim() == defaultPlaylistName &&
+            it.playlists.any { playlist -> playlist.name.trim().equals(defaultPlaylistName, ignoreCase = true) }
+        ) "" else it.newPlaylistName
+        it.copy(step = SingleStreamStep.NAME, targetPlaylistId = providerId, newPlaylistName = name, saveError = null)
     }
 
     /** Back inside the dialog. Returns false when the host should close the dialog instead. */

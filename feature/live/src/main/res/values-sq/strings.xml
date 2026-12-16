@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">%1$d min më parë</string>
     <string name="epg_source_combined_m3u">Burim i kombinuar</string>
     <string name="epg_source_m3u_playlist">Listë luajtjeje M3U</string>
+    <string name="live_source_playlist">Listë luajtjeje</string>
     <string name="epg_archive_summary_combined">Të dhënat e udhëzuesit bashkohen nga burimet EPG të secilit ofrues anëtar.</string>
     <string name="epg_archive_summary_xtream">Riluajtja e Xtream varet nga kanalet me arkiv të aktivizuar dhe nga ID-të e vlefshme të transmetimit të riluajtjes nga ofruesi.</string>
     <string name="epg_archive_summary_m3u_limited">Riluajtja e M3U është e kufizuar: arkivi varet nga shabllonet e ofruesit dhe pa XMLTV mbulimi i udhëzuesit është më i dobët.</string>

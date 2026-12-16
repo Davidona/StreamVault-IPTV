@@ -370,6 +370,7 @@
     <string name="epg_updated_minutes_ago">לפני %1$d דק׳</string>
     <string name="epg_source_combined_m3u">מקור משולב</string>
     <string name="epg_source_m3u_playlist">רשימת הפעלה M3U</string>
+    <string name="live_source_playlist">רשימת השמעה</string>
     <string name="epg_archive_summary_combined">נתוני המדריך ממוזגים ממקורות ה-EPG של כל ספק חבר.</string>
     <string name="epg_archive_summary_xtream">הפעלה חוזרת ב-Xtream תלויה בערוצים עם ארכיון פעיל ובמזהי זרם תקינים להפעלה חוזרת מהספק.</string>
     <string name="epg_archive_summary_m3u_limited">ההפעלה החוזרת ב-M3U מוגבלת: הארכיון תלוי בתבניות הספק, וללא XMLTV כיסוי המדריך חלש יותר.</string>

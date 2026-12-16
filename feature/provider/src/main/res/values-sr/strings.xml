@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR код за слање линка до стрима са телефона</string>
     <string name="single_stream_phone_description">Унесите линк до стрима. Приказује се на вашем ТВ-у, где га можете пустити или сачувати у плејлисту.</string>
     <string name="single_stream_phone_send">Пошаљи на ТВ</string>
+    <string name="single_stream_phone_same_wifi">Отворите ово са телефона на истој Wi-Fi мрежи. Линк се шаље директно на овај ТВ.</string>
     <string name="single_stream_checking">Провера везе…</string>
     <string name="single_stream_provider_title">Изгледа као провајдер</string>
     <string name="single_stream_provider_message">Ова веза изгледа као листа канала провајдера, а не као појединачни стрим.</string>

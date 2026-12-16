@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">用于从手机发送流链接的二维码</string>
     <string name="single_stream_phone_description">输入流链接。它会显示在电视上，您可以在电视上播放或将其保存到播放列表。</string>
     <string name="single_stream_phone_send">发送到电视</string>
+    <string name="single_stream_phone_same_wifi">在同一 Wi-Fi 上的手机上打开此页面。链接会直接发送到此电视。</string>
     <string name="single_stream_checking">正在检查链接…</string>
     <string name="single_stream_provider_title">看起来像提供商</string>
     <string name="single_stream_provider_message">此链接看起来像提供商的频道列表，而不是单个流。</string>

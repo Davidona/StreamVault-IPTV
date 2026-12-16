@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR code to send a stream link from your phone</string>
     <string name="single_stream_phone_description">Enter the stream link. It appears on your TV, where you can play it or save it to a playlist.</string>
     <string name="single_stream_phone_send">Send to TV</string>
+    <string name="single_stream_phone_same_wifi">Open this from a phone on the same Wi-Fi. The link is sent directly to this TV.</string>
     <string name="single_stream_checking">Checking link…</string>
     <string name="single_stream_provider_title">Looks like a provider</string>
     <string name="single_stream_provider_message">This link looks like a provider\'s channel list, not a single stream.</string>

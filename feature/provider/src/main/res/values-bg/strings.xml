@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR код за изпращане на връзка към стрийм от телефона ви</string>
     <string name="single_stream_phone_description">Въведете връзката към стрийма. Тя се показва на телевизора, където можете да я пуснете или запазите в плейлиста.</string>
     <string name="single_stream_phone_send">Изпращане към телевизора</string>
+    <string name="single_stream_phone_same_wifi">Отворете това от телефон в същата Wi-Fi мрежа. Връзката се изпраща директно към този телевизор.</string>
     <string name="single_stream_checking">Проверява се връзката…</string>
     <string name="single_stream_provider_title">Прилича на доставчик</string>
     <string name="single_stream_provider_message">Тази връзка прилича на списък с канали на доставчик, а не на единичен стрийм.</string>

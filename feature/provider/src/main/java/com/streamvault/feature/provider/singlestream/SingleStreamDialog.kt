@@ -23,21 +23,22 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import com.streamvault.core.ui.design.requestFocusSafely
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -60,7 +61,6 @@ import com.streamvault.core.ui.components.tvOutlinedFieldColors
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.browse.OnBackground
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.TextSecondary
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.selectableSurfaceColors
@@ -134,24 +134,42 @@ fun SingleStreamDialog(
     val bodyFocus = remember(state.step) { FocusRequester() }
     val primaryFocus = remember(state.step) { FocusRequester() }
     // Rule 17: focus the primary action when there is something to act on; on an empty URL page
-    // the field comes first, since Play cannot act yet.
-    val focusPrimaryFirst = (state.step == SingleStreamStep.INPUT && state.canSubmitUrl) ||
+    // the field comes first, since Play cannot act yet. A link filled in for the user (on open,
+    // from Recent or from the phone) is ready to play, so focus moves to Play then; typing does not
+    // count, so focus never leaves the field mid-word. The view model fills the state a frame after
+    // the dialog opens, so the body focus is decided from what the dialog was opened with.
+    val openedWithUrl = remember { !addOnly && !initialEntry?.url.isNullOrBlank() }
+    val focusPrimaryFirst = (state.step == SingleStreamStep.INPUT && openedWithUrl) ||
         state.step == SingleStreamStep.LOOKS_LIKE_PROVIDER
-    LaunchedEffect(state.step, focusPrimaryFirst) {
-        if (focusPrimaryFirst) runCatching { primaryFocus.requestFocus() }
+    val wantsPrimaryFocus = state.step == SingleStreamStep.LOOKS_LIKE_PROVIDER ||
+        (state.step == SingleStreamStep.INPUT && state.urlFilledCount > 0 && state.canSubmitUrl)
+    LaunchedEffect(state.step, state.urlFilledCount, wantsPrimaryFocus) {
+        if (!wantsPrimaryFocus) return@LaunchedEffect
+        // Play turns enabled, and the dialog window attaches, a few frames after the link is set.
+        repeat(PRIMARY_FOCUS_ATTEMPTS) {
+            if (primaryFocus.requestFocusSafely(tag = "SingleStreamDialog", target = "Primary action")) return@LaunchedEffect
+            delay(PRIMARY_FOCUS_RETRY_MS)
+        }
     }
 
     PremiumDialog(
         title = title,
         subtitle = subtitle,
         onDismissRequest = { if (!viewModel.onBack()) onDismiss() },
+        // The panel fits its page instead of a fixed height with empty space under the buttons.
+        heightFraction = null,
         initialBodyFocusRequester = bodyFocus.takeUnless { focusPrimaryFirst },
         content = {
             when (state.step) {
-                SingleStreamStep.INPUT -> InputPage(state, viewModel, bodyFocus, onGo = viewModel::onPlay)
-                SingleStreamStep.LOOKS_LIKE_PROVIDER -> LooksLikeProviderPage(state, canAddAsProvider = onAddAsProvider != null)
+                SingleStreamStep.INPUT -> InputPage(state, viewModel, bodyFocus, openedWithUrl, onGo = viewModel::onPlay)
+                SingleStreamStep.LOOKS_LIKE_PROVIDER -> LooksLikeProviderPage(
+                    state = state,
+                    onAddAsProvider = onAddAsProvider?.let { add -> { add(state.url.trim()) } },
+                    onSaveAsOneStream = viewModel::onSaveAsOneStream,
+                    firstRowFocus = primaryFocus
+                )
                 SingleStreamStep.CHOOSE_PLAYLIST -> ChoosePlaylistPage(state, viewModel, bodyFocus)
-                SingleStreamStep.NAME -> NamePage(state, viewModel, bodyFocus)
+                SingleStreamStep.NAME -> NamePage(state, viewModel, bodyFocus, primaryFocus)
             }
         },
         footer = {
@@ -175,27 +193,10 @@ fun SingleStreamDialog(
                     }
                 }
                 SingleStreamStep.LOOKS_LIKE_PROVIDER -> {
+                    // The two choices are rows in the body, as on the playlist page: three buttons in
+                    // the footer clip their labels, more so in longer languages.
                     TvTertiaryButton(onClick = { if (!viewModel.onBack()) onDismiss() }) {
                         Text(stringResource(R.string.single_stream_back), maxLines = 1)
-                    }
-                    // One primary action: adding as a provider when the host can, else saving the stream.
-                    if (onAddAsProvider != null) {
-                        TvSecondaryButton(onClick = viewModel::onSaveAsOneStream) {
-                            Text(stringResource(R.string.single_stream_provider_save_as_stream), maxLines = 1)
-                        }
-                        TvPrimaryButton(
-                            onClick = { onAddAsProvider(state.url.trim()) },
-                            modifier = Modifier.focusRequester(primaryFocus)
-                        ) {
-                            Text(stringResource(R.string.single_stream_provider_add), maxLines = 1)
-                        }
-                    } else {
-                        TvPrimaryButton(
-                            onClick = viewModel::onSaveAsOneStream,
-                            modifier = Modifier.focusRequester(primaryFocus)
-                        ) {
-                            Text(stringResource(R.string.single_stream_provider_save_as_stream), maxLines = 1)
-                        }
                     }
                 }
                 SingleStreamStep.CHOOSE_PLAYLIST -> {
@@ -210,7 +211,11 @@ fun SingleStreamDialog(
                     TvTertiaryButton(onClick = { if (!viewModel.onBack()) onDismiss() }, enabled = !state.saving) {
                         Text(stringResource(R.string.single_stream_back), maxLines = 1)
                     }
-                    TvPrimaryButton(onClick = viewModel::onSave, enabled = !state.saving) {
+                    TvPrimaryButton(
+                        onClick = viewModel::onSave,
+                        enabled = !state.saving,
+                        modifier = Modifier.focusRequester(primaryFocus)
+                    ) {
                         Text(stringResource(R.string.single_stream_save), maxLines = 1)
                     }
                 }
@@ -224,6 +229,7 @@ private fun ColumnScope.InputPage(
     state: SingleStreamUiState,
     viewModel: SingleStreamViewModel,
     urlFocus: FocusRequester,
+    openedWithUrl: Boolean,
     onGo: () -> Unit,
 ) {
     val spacing = LocalAppSpacing.current
@@ -236,7 +242,8 @@ private fun ColumnScope.InputPage(
             keyboardType = KeyboardType.Uri,
             imeAction = ImeAction.Go,
             onIme = onGo,
-            autoActivate = state.url.isEmpty(),
+            // Opening with a link fills the field a frame late; don't pop the keyboard up over it.
+            autoActivate = !openedWithUrl && state.url.isEmpty(),
             error = if (state.inputError == SingleStreamInputError.INVALID_URL) {
                 stringResource(R.string.single_stream_url_error)
             } else null,
@@ -346,7 +353,7 @@ private fun PhonePanel(state: SingleStreamUiState, onToggle: () -> Unit) {
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Text(
-                    text = stringResource(R.string.setup_phone_pairing_same_wifi),
+                    text = stringResource(R.string.single_stream_phone_same_wifi),
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnBackground
                 )
@@ -377,7 +384,12 @@ private fun singleStreamQrBitmap(value: String): Bitmap? = runCatching {
 }.getOrNull()
 
 @Composable
-private fun LooksLikeProviderPage(state: SingleStreamUiState, canAddAsProvider: Boolean) {
+private fun LooksLikeProviderPage(
+    state: SingleStreamUiState,
+    onAddAsProvider: (() -> Unit)?,
+    onSaveAsOneStream: () -> Unit,
+    firstRowFocus: FocusRequester,
+) {
     val spacing = LocalAppSpacing.current
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         Text(
@@ -385,7 +397,7 @@ private fun LooksLikeProviderPage(state: SingleStreamUiState, canAddAsProvider: 
             style = MaterialTheme.typography.bodyMedium,
             color = OnBackground
         )
-        if (canAddAsProvider) {
+        if (onAddAsProvider != null) {
             Text(
                 text = stringResource(R.string.single_stream_provider_question),
                 style = MaterialTheme.typography.bodyMedium,
@@ -399,6 +411,22 @@ private fun LooksLikeProviderPage(state: SingleStreamUiState, canAddAsProvider: 
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            if (onAddAsProvider != null) {
+                ChoiceRow(
+                    title = stringResource(R.string.single_stream_provider_add),
+                    icon = { Icon(Icons.Default.LiveTv, contentDescription = null, tint = it) },
+                    onClick = onAddAsProvider,
+                    modifier = Modifier.focusRequester(firstRowFocus)
+                )
+            }
+            ChoiceRow(
+                title = stringResource(R.string.single_stream_provider_save_as_stream),
+                icon = { Icon(Icons.Default.PlaylistPlay, contentDescription = null, tint = it) },
+                onClick = onSaveAsOneStream,
+                modifier = if (onAddAsProvider == null) Modifier.focusRequester(firstRowFocus) else Modifier
+            )
+        }
     }
 }
 
@@ -432,6 +460,7 @@ private fun NamePage(
     state: SingleStreamUiState,
     viewModel: SingleStreamViewModel,
     firstFieldFocus: FocusRequester,
+    saveFocus: FocusRequester,
 ) {
     val spacing = LocalAppSpacing.current
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
@@ -453,7 +482,9 @@ private fun NamePage(
             label = stringResource(R.string.single_stream_stream_name_label),
             imeAction = ImeAction.Done,
             onIme = viewModel::onSave,
-            modifier = if (state.isNewPlaylist) Modifier else Modifier.focusRequester(firstFieldFocus)
+            // Down from the last field goes to Save, the primary action, not to Back on its start side.
+            modifier = (if (state.isNewPlaylist) Modifier else Modifier.focusRequester(firstFieldFocus))
+                .focusProperties { down = saveFocus }
         )
         Text(
             text = state.url.trim(),
@@ -515,17 +546,14 @@ internal fun ChoiceRow(
     icon: (@Composable (androidx.compose.ui.graphics.Color) -> Unit)? = null,
 ) {
     val spacing = LocalAppSpacing.current
-    var focused by remember { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
     val rowShape = RoundedCornerShape(spacing.xxs)
-    val secondaryInk = if (focused) TextSecondary else OnSurfaceDim
     Surface(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .focusRequester(requester)
-            .mouseClickable(focusRequester = requester, onClick = onClick)
-            .onFocusChanged { focused = it.isFocused },
+            .mouseClickable(focusRequester = requester, onClick = onClick),
         shape = ClickableSurfaceDefaults.shape(rowShape),
         colors = selectableSurfaceColors(selected = false),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
@@ -549,7 +577,8 @@ internal fun ChoiceRow(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
-                        color = secondaryInk,
+                        // TextSecondary in every state: TextTertiary drops below 4.5:1 on the dialog's tinted top.
+                        color = TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -647,3 +676,6 @@ fun SingleStreamEntryButton(onClick: () -> Unit, modifier: Modifier = Modifier) 
         )
     }
 }
+
+private const val PRIMARY_FOCUS_ATTEMPTS = 20
+private const val PRIMARY_FOCUS_RETRY_MS = 50L

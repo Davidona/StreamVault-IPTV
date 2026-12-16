@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR-kode til at sende et streamlink fra din telefon</string>
     <string name="single_stream_phone_description">Indtast streamlinket. Det vises på dit tv, hvor du kan afspille det eller gemme det på en playlist.</string>
     <string name="single_stream_phone_send">Send til tv</string>
+    <string name="single_stream_phone_same_wifi">Åbn dette fra en telefon på samme Wi-Fi. Linket sendes direkte til dette TV.</string>
     <string name="single_stream_checking">Kontrollerer link…</string>
     <string name="single_stream_provider_title">Ligner en udbyder</string>
     <string name="single_stream_provider_message">Dette link ligner en udbyders kanalliste og ikke en enkelt stream.</string>

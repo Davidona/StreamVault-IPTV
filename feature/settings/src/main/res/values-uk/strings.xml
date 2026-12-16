@@ -1156,6 +1156,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">Плейлист M3U</string>
+    <string name="settings_provider_source_playlist">Плейлист</string>
     <string name="settings_provider_source_stalker">Портал Stalker/MAG</string>
     <string name="settings_capability_stalker_with_epg">Каталог порталу з автентифікацією MAC, імпортом XMLTV і отриманням посилань для відтворення на вимогу.</string>
     <string name="settings_capability_stalker_without_epg">Каталог порталу з автентифікацією MAC і отриманням програми/відтворення на вимогу.</string>

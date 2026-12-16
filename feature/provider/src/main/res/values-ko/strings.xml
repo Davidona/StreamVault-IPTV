@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">휴대폰에서 스트림 링크를 보내기 위한 QR 코드</string>
     <string name="single_stream_phone_description">스트림 링크를 입력하세요. TV에 표시되며, 거기서 재생하거나 재생목록에 저장할 수 있습니다.</string>
     <string name="single_stream_phone_send">TV로 보내기</string>
+    <string name="single_stream_phone_same_wifi">같은 Wi-Fi에 연결된 휴대폰에서 여세요. 링크가 이 TV로 직접 전송됩니다.</string>
     <string name="single_stream_checking">링크 확인 중…</string>
     <string name="single_stream_provider_title">제공업체로 보입니다</string>
     <string name="single_stream_provider_message">이 링크는 단일 스트림이 아니라 제공업체의 채널 목록으로 보입니다.</string>

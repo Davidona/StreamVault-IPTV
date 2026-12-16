@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">Codice QR per inviare il link di uno stream dal telefono</string>
     <string name="single_stream_phone_description">Inserisci il link dello stream. Apparirà sulla TV, dove potrai riprodurlo o salvarlo in una playlist.</string>
     <string name="single_stream_phone_send">Invia alla TV</string>
+    <string name="single_stream_phone_same_wifi">Apri questo link da un telefono sulla stessa rete Wi-Fi. Il link verrà inviato direttamente a questa TV.</string>
     <string name="single_stream_checking">Controllo del link…</string>
     <string name="single_stream_provider_title">Sembra un fornitore</string>
     <string name="single_stream_provider_message">Questo link sembra l\'elenco dei canali di un fornitore, non uno stream singolo.</string>

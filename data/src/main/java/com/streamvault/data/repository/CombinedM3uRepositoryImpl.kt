@@ -18,6 +18,7 @@ import com.streamvault.domain.model.CombinedCategoryIdentity
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.CombinedSourceException
+import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.CombinedSourceFailure
 import com.streamvault.domain.model.isCombinable
 import com.streamvault.domain.model.ContentType
@@ -312,7 +313,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                             source = ActiveLiveSource.ProviderSource(provider.id),
                             title = provider.name,
                             providerType = provider.type,
-                            isEnabled = true
+                            isEnabled = true,
+                            isManagedPlaylist = ManagedPlaylists.isManagedPlaylist(provider)
                         )
                     )
                 }

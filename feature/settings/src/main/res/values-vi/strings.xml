@@ -1147,6 +1147,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">Danh sách phát M3U</string>
+    <string name="settings_provider_source_playlist">Danh sách phát</string>
     <string name="settings_provider_source_stalker">Cổng Stalker/MAG</string>
     <string name="settings_capability_stalker_with_epg">Danh mục cổng với xác thực MAC, nhập XMLTV và phân giải liên kết phát theo yêu cầu.</string>
     <string name="settings_capability_stalker_without_epg">Danh mục cổng với xác thực MAC và phân giải hướng dẫn/phát theo yêu cầu.</string>

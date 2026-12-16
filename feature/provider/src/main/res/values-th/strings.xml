@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">คิวอาร์โค้ดสำหรับส่งลิงก์สตรีมจากโทรศัพท์</string>
     <string name="single_stream_phone_description">ป้อนลิงก์สตรีม ลิงก์จะแสดงบนทีวี ซึ่งคุณสามารถเล่นหรือบันทึกลงเพลย์ลิสต์ได้</string>
     <string name="single_stream_phone_send">ส่งไปยังทีวี</string>
+    <string name="single_stream_phone_same_wifi">เปิดจากโทรศัพท์ที่เชื่อมต่อ Wi-Fi เดียวกัน ลิงก์จะถูกส่งตรงไปยังทีวีเครื่องนี้</string>
     <string name="single_stream_checking">กำลังตรวจสอบลิงก์…</string>
     <string name="single_stream_provider_title">ดูเหมือนผู้ให้บริการ</string>
     <string name="single_stream_provider_message">ลิงก์นี้ดูเหมือนรายชื่อช่องของผู้ให้บริการ ไม่ใช่สตรีมเดี่ยว</string>

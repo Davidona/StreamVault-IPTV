@@ -53,6 +53,7 @@ import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.isCombinable
 
@@ -223,7 +224,7 @@ public fun CombinedM3uProfilesCard(
                                     )
                                     availableProviders.firstOrNull { it.id == member.providerId }?.let { memberProvider ->
                                         Text(
-                                            stringResource(providerTypeLabelRes(memberProvider.type)),
+                                            stringResource(providerTypeLabelRes(memberProvider)),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = TextSecondary,
                                             maxLines = 1,
@@ -468,7 +469,7 @@ public fun CreateCombinedM3uDialog(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = stringResource(providerTypeLabelRes(provider.type)),
+                                        text = stringResource(providerTypeLabelRes(provider)),
                                         style = MaterialTheme.typography.bodySmall,
                                         // TextSecondary drops below 4.5:1 on the selected tint in some themes (forest).
                                         color = if (isSelected) OnSurface else TextSecondary,
@@ -588,7 +589,7 @@ public fun AddCombinedProviderDialog(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = stringResource(providerTypeLabelRes(provider.type)),
+                                        text = stringResource(providerTypeLabelRes(provider)),
                                         style = MaterialTheme.typography.bodySmall,
                                         // TextSecondary drops below 4.5:1 on the selected tint in some themes (forest).
                                         color = if (isSelected) OnSurface else TextSecondary,
@@ -649,8 +650,12 @@ private fun ProviderChip(
     }
 }
 
-private fun providerTypeLabelRes(type: ProviderType): Int = when (type) {
-    ProviderType.M3U -> R.string.settings_provider_source_m3u
+private fun providerTypeLabelRes(provider: Provider): Int = when (provider.type) {
+    ProviderType.M3U -> if (ManagedPlaylists.isManagedPlaylist(provider)) {
+        R.string.settings_provider_source_playlist
+    } else {
+        R.string.settings_provider_source_m3u
+    }
     ProviderType.XTREAM_CODES -> R.string.settings_provider_source_xtream
     ProviderType.STALKER_PORTAL -> R.string.settings_provider_source_stalker
     else -> R.string.settings_provider_source_m3u

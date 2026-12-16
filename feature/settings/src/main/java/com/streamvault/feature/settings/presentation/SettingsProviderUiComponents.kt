@@ -34,6 +34,7 @@ import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.ProviderAvailabilityStatus
 import com.streamvault.domain.model.ProviderStatus
 import androidx.compose.foundation.BorderStroke
@@ -94,7 +95,11 @@ public fun ProviderSelectorTab(
                 )
                 if (showType) {
                     Text(
-                        text = provider.type.name,
+                        text = if (ManagedPlaylists.isManagedPlaylist(provider)) {
+                            stringResource(R.string.settings_provider_source_playlist)
+                        } else {
+                            provider.type.name
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = TextSecondary
                     )

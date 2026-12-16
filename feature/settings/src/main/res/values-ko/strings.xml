@@ -1146,6 +1146,7 @@
     <string name="settings_provider_source_xtream">Xtream Codes</string>
     <string name="settings_provider_source_jellyfin">Jellyfin</string>
     <string name="settings_provider_source_m3u">M3U 재생목록</string>
+    <string name="settings_provider_source_playlist">재생목록</string>
     <string name="settings_provider_source_stalker">Stalker/MAG 포털</string>
     <string name="settings_capability_stalker_with_epg">MAC 인증, XMLTV 가져오기, 필요 시 재생 링크 확인을 지원하는 포털 카탈로그입니다.</string>
     <string name="settings_capability_stalker_without_epg">MAC 인증과 필요 시 가이드/재생 확인을 지원하는 포털 카탈로그입니다.</string>

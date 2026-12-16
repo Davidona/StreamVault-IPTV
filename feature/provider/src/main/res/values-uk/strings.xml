@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR-код для надсилання посилання на потік з телефона</string>
     <string name="single_stream_phone_description">Введіть посилання на потік. Воно з’явиться на телевізорі, де його можна відтворити або зберегти в плейлист.</string>
     <string name="single_stream_phone_send">Надіслати на телевізор</string>
+    <string name="single_stream_phone_same_wifi">Відкрийте це з телефона в тій самій мережі Wi-Fi. Посилання надсилається безпосередньо на цей телевізор.</string>
     <string name="single_stream_checking">Перевірка посилання…</string>
     <string name="single_stream_provider_title">Схоже на провайдера</string>
     <string name="single_stream_provider_message">Це посилання схоже на список каналів провайдера, а не на один потік.</string>

@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">QR-kód stream link telefonról való küldéséhez</string>
     <string name="single_stream_phone_description">Adja meg a stream linkjét. Megjelenik a TV-n, ahol lejátszhatja vagy lejátszási listába mentheti.</string>
     <string name="single_stream_phone_send">Küldés a TV-re</string>
+    <string name="single_stream_phone_same_wifi">Nyissa meg ezt egy ugyanazon a Wi-Fi-hálózaton lévő telefonról. A link közvetlenül erre a TV-re kerül.</string>
     <string name="single_stream_checking">Hivatkozás ellenőrzése…</string>
     <string name="single_stream_provider_title">Szolgáltatónak tűnik</string>
     <string name="single_stream_provider_message">Ez a hivatkozás egy szolgáltató csatornalistájának tűnik, nem egyetlen streamnek.</string>

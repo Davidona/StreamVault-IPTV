@@ -451,6 +451,7 @@
     <string name="single_stream_phone_qr_description">अपने फ़ोन से स्ट्रीम लिंक भेजने के लिए QR कोड</string>
     <string name="single_stream_phone_description">स्ट्रीम लिंक दर्ज करें। यह आपके टीवी पर दिखेगा, जहाँ आप उसे चला सकते हैं या प्लेलिस्ट में सहेज सकते हैं।</string>
     <string name="single_stream_phone_send">टीवी पर भेजें</string>
+    <string name="single_stream_phone_same_wifi">इसे उसी Wi-Fi पर मौजूद फ़ोन से खोलें। लिंक सीधे इस TV पर भेजा जाता है।</string>
     <string name="single_stream_checking">लिंक जाँचा जा रहा है…</string>
     <string name="single_stream_provider_title">यह प्रदाता जैसा लगता है</string>
     <string name="single_stream_provider_message">यह लिंक किसी प्रदाता की चैनल सूची जैसा लगता है, एकल स्ट्रीम जैसा नहीं।</string>

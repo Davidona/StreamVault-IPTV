@@ -433,7 +433,7 @@ internal fun ColumnScope.LiveHomePhoneContent(
                         val typeLabel = stringResource(
                             when (option.providerType) {
                                 ProviderType.XTREAM_CODES -> R.string.epg_source_xtream
-                                ProviderType.M3U -> R.string.epg_source_m3u_playlist
+                                ProviderType.M3U -> if (option.isManagedPlaylist) R.string.live_source_playlist else R.string.epg_source_m3u_playlist
                                 ProviderType.STALKER_PORTAL -> R.string.epg_source_stalker
                                 ProviderType.JELLYFIN -> R.string.epg_source_jellyfin
                                 null -> R.string.epg_source_combined_m3u
