@@ -371,4 +371,7 @@
     <string name="nav_live_tv_short">Live TV</string>
     <string name="nav_home_short">Home</string>
     <string name="nav_movies_short">Movies</string>
+    <string name="refresh_status_channels">Refreshing channels</string>
+    <string name="refresh_status_movies">Refreshing movies</string>
+    <string name="refresh_status_series">Refreshing series</string>
 </resources>

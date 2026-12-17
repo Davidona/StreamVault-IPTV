@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Élő TV</string>
     <string name="nav_home_short">Otthon</string>
     <string name="nav_movies_short">Filmek</string>
+    <string name="refresh_status_channels">Csatornák frissítése</string>
+    <string name="refresh_status_movies">Filmek frissítése</string>
+    <string name="refresh_status_series">Sorozatok frissítése</string>
 </resources>

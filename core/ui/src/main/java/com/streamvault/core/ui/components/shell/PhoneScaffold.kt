@@ -47,7 +47,11 @@ import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.R
 import com.streamvault.core.ui.components.phone.PhoneBarIconAction
 import com.streamvault.core.ui.components.phone.PhoneTopBar
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.tv.material3.MaterialTheme
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -242,6 +246,14 @@ internal fun PhoneScaffold(
                         titleContent = brand,
                         modifier = Modifier.onSizeChanged { collapse.heightPx = it.height.toFloat() },
                     ) {
+                        LocalTopBarStatus.current?.let { status ->
+                            TopBarStatusPill(
+                                status = status,
+                                contentColor = BrowseColors.TextPrimary,
+                                textStyle = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.background(BrowseColors.SurfaceElevated, CircleShape)
+                            )
+                        }
                         if (topBarSearch != null && !plan.onSearch) {
                             PhoneBarIconAction(
                                 icon = Icons.Default.Search,

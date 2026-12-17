@@ -370,4 +370,7 @@
     <string name="nav_live_tv_short">लाइव TV</string>
     <string name="nav_home_short">होम</string>
     <string name="nav_movies_short">फ़िल्में</string>
+    <string name="refresh_status_channels">चैनल रीफ़्रेश हो रहे हैं</string>
+    <string name="refresh_status_movies">फ़िल्में रीफ़्रेश हो रही हैं</string>
+    <string name="refresh_status_series">सीरीज़ रीफ़्रेश हो रही हैं</string>
 </resources>

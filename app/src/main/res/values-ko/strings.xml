@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">라이브 TV</string>
     <string name="nav_home_short">홈</string>
     <string name="nav_movies_short">영화</string>
+    <string name="refresh_status_channels">채널 새로 고치는 중</string>
+    <string name="refresh_status_movies">영화 새로 고치는 중</string>
+    <string name="refresh_status_series">시리즈 새로 고치는 중</string>
 </resources>

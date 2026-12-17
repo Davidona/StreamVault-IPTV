@@ -318,4 +318,7 @@
     <string name="nav_live_tv_short">Live-TV</string>
     <string name="nav_home_short">Hem</string>
     <string name="nav_movies_short">Filmer</string>
+    <string name="refresh_status_channels">Uppdaterar kanaler</string>
+    <string name="refresh_status_movies">Uppdaterar filmer</string>
+    <string name="refresh_status_series">Uppdaterar serier</string>
 </resources>

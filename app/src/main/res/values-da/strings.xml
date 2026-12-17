@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Live tv</string>
     <string name="nav_home_short">Hjem</string>
     <string name="nav_movies_short">Film</string>
+    <string name="refresh_status_channels">Opdaterer kanaler</string>
+    <string name="refresh_status_movies">Opdaterer film</string>
+    <string name="refresh_status_series">Opdaterer serier</string>
 </resources>

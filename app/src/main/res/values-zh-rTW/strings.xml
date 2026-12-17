@@ -339,4 +339,7 @@
     <string name="nav_live_tv_short">直播電視</string>
     <string name="nav_home_short">首頁</string>
     <string name="nav_movies_short">電影</string>
+    <string name="refresh_status_channels">正在重新整理頻道</string>
+    <string name="refresh_status_movies">正在重新整理電影</string>
+    <string name="refresh_status_series">正在重新整理影集</string>
 </resources>

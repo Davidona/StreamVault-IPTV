@@ -371,4 +371,7 @@
     <string name="nav_live_tv_short">Langsung</string>
     <string name="nav_home_short">Utama</string>
     <string name="nav_movies_short">Filem</string>
+    <string name="refresh_status_channels">Menyegarkan saluran</string>
+    <string name="refresh_status_movies">Menyegarkan filem</string>
+    <string name="refresh_status_series">Menyegarkan siri</string>
 </resources>

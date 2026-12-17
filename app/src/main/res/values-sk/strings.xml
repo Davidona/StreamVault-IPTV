@@ -370,4 +370,7 @@
     <string name="nav_live_tv_short">Živá TV</string>
     <string name="nav_home_short">Domov</string>
     <string name="nav_movies_short">Filmy</string>
+    <string name="refresh_status_channels">Obnovovanie kanálov</string>
+    <string name="refresh_status_movies">Obnovovanie filmov</string>
+    <string name="refresh_status_series">Obnovovanie seriálov</string>
 </resources>

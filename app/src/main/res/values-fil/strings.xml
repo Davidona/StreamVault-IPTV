@@ -370,4 +370,7 @@
     <string name="nav_live_tv_short">Live TV</string>
     <string name="nav_home_short">Home</string>
     <string name="nav_movies_short">Pelikula</string>
+    <string name="refresh_status_channels">Nire-refresh ang mga channel</string>
+    <string name="refresh_status_movies">Nire-refresh ang mga pelikula</string>
+    <string name="refresh_status_series">Nire-refresh ang mga serye</string>
 </resources>

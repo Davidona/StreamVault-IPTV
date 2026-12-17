@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Langsung</string>
     <string name="nav_home_short">Rumah</string>
     <string name="nav_movies_short">Film</string>
+    <string name="refresh_status_channels">Menyegarkan saluran</string>
+    <string name="refresh_status_movies">Menyegarkan film</string>
+    <string name="refresh_status_series">Menyegarkan serial</string>
 </resources>

@@ -370,4 +370,7 @@
     <string name="nav_live_tv_short">Canlı TV</string>
     <string name="nav_home_short">Ana Sayfa</string>
     <string name="nav_movies_short">Filmler</string>
+    <string name="refresh_status_channels">Kanallar yenileniyor</string>
+    <string name="refresh_status_movies">Filmler yenileniyor</string>
+    <string name="refresh_status_series">Diziler yenileniyor</string>
 </resources>

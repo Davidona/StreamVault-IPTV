@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Ζωντανή TV</string>
     <string name="nav_home_short">Αρχική</string>
     <string name="nav_movies_short">Ταινίες</string>
+    <string name="refresh_status_channels">Ανανέωση καναλιών</string>
+    <string name="refresh_status_movies">Ανανέωση ταινιών</string>
+    <string name="refresh_status_series">Ανανέωση σειρών</string>
 </resources>

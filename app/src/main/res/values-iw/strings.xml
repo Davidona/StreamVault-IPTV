@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">שידור חי</string>
     <string name="nav_home_short">בית</string>
     <string name="nav_movies_short">סרטים</string>
+    <string name="refresh_status_channels">מרענן ערוצים</string>
+    <string name="refresh_status_movies">מרענן סרטים</string>
+    <string name="refresh_status_series">מרענן סדרות</string>
 </resources>

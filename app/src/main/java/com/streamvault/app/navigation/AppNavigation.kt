@@ -28,7 +28,10 @@ import com.streamvault.core.ui.components.shell.LocalTopBarClose
 import com.streamvault.core.ui.components.shell.ShellEdgeInsets
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import com.streamvault.core.ui.components.shell.LocalTopBarStatus
 import com.streamvault.core.ui.components.shell.TopBarClose
+import com.streamvault.core.ui.components.shell.TopBarStatus
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
@@ -106,11 +109,20 @@ fun AppNavigation(
     val topBarClose = remember(showCloseButton, closeLabel, onCloseApp) {
         if (showCloseButton) TopBarClose(contentDescription = closeLabel, onClick = onCloseApp) else null
     }
+    val refreshStatusViewModel: CatalogRefreshStatusViewModel = hiltViewModel()
+    val refreshStatus by refreshStatusViewModel.status.collectAsStateWithLifecycle(initialValue = null)
+    val refreshStatusRes = refreshStatus?.let { catalogRefreshLabelRes(it.section) }
+    val refreshStatusLabel = refreshStatusRes?.let { stringResource(it) }
     CompositionLocalProvider(
         LocalAppDestinationItems provides navigationDestinations,
         LocalTopBarClose provides topBarClose
     ) {
         val route = currentBackStackEntry?.destination?.route.orEmpty()
+        // The notice belongs to the browsing shell; the player and multi-view take the whole screen and show none.
+        val topBarStatus = remember(refreshStatusLabel, route) {
+            refreshStatusLabel?.takeUnless { isImmersiveRoute(route) }?.let(::TopBarStatus)
+        }
+        CompositionLocalProvider(LocalTopBarStatus provides topBarStatus) {
         val appLayout = LocalAppLayout.current
         val touchWindow = appLayout != null && appLayout != AppLayout.Tv
         // The upright player is a page (video on top, list under it), so it keeps the system bars.
@@ -177,6 +189,7 @@ fun AppNavigation(
                     onCloseApp = onCloseApp
                 )
             }
+        }
         }
     }
 }

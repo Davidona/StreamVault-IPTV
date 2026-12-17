@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">TV en vivo</string>
     <string name="nav_home_short">Inicio</string>
     <string name="nav_movies_short">Películas</string>
+    <string name="refresh_status_channels">Actualizando canales</string>
+    <string name="refresh_status_movies">Actualizando películas</string>
+    <string name="refresh_status_series">Actualizando series</string>
 </resources>

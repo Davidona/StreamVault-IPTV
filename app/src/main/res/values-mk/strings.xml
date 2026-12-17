@@ -369,4 +369,7 @@
     <string name="nav_live_tv_short">ТВ во живо</string>
     <string name="nav_home_short">Дома</string>
     <string name="nav_movies_short">Филмови</string>
+    <string name="refresh_status_channels">Се освежуваат каналите</string>
+    <string name="refresh_status_movies">Се освежуваат филмовите</string>
+    <string name="refresh_status_series">Се освежуваат серијалите</string>
 </resources>

@@ -370,4 +370,7 @@
     <string name="nav_live_tv_short">ทีวีสด</string>
     <string name="nav_home_short">หน้าแรก</string>
     <string name="nav_movies_short">ภาพยนตร์</string>
+    <string name="refresh_status_channels">กำลังรีเฟรชช่อง</string>
+    <string name="refresh_status_movies">กำลังรีเฟรชภาพยนตร์</string>
+    <string name="refresh_status_series">กำลังรีเฟรชซีรีส์</string>
 </resources>

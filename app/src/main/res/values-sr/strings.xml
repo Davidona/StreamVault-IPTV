@@ -370,4 +370,7 @@
     <string name="nav_live_tv_short">ТВ уживо</string>
     <string name="nav_home_short">Почетна</string>
     <string name="nav_movies_short">Филмови</string>
+    <string name="refresh_status_channels">Освежавање канала</string>
+    <string name="refresh_status_movies">Освежавање филмова</string>
+    <string name="refresh_status_series">Освежавање серија</string>
 </resources>

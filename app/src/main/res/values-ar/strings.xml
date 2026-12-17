@@ -319,4 +319,7 @@
     <string name="nav_live_tv_short">مباشر</string>
     <string name="nav_home_short">الرئيسية</string>
     <string name="nav_movies_short">الأفلام</string>
+    <string name="refresh_status_channels">جارٍ تحديث القنوات</string>
+    <string name="refresh_status_movies">جارٍ تحديث الأفلام</string>
+    <string name="refresh_status_series">جارٍ تحديث المسلسلات</string>
 </resources>

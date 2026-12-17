@@ -370,4 +370,7 @@
     <string name="nav_live_tv_short">Live TV</string>
     <string name="nav_home_short">Kryefaqja</string>
     <string name="nav_movies_short">Filmat</string>
+    <string name="refresh_status_channels">Po rifreskohen kanalet</string>
+    <string name="refresh_status_movies">Po rifreskohen filmat</string>
+    <string name="refresh_status_series">Po rifreskohen serialet</string>
 </resources>

@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Trực tiếp</string>
     <string name="nav_home_short">Trang chủ</string>
     <string name="nav_movies_short">Phim</string>
+    <string name="refresh_status_channels">Đang làm mới kênh</string>
+    <string name="refresh_status_movies">Đang làm mới phim</string>
+    <string name="refresh_status_series">Đang làm mới loạt phim</string>
 </resources>

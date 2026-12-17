@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Live-TV</string>
     <string name="nav_home_short">Kotiin</string>
     <string name="nav_movies_short">Elokuvat</string>
+    <string name="refresh_status_channels">Päivitetään kanavia</string>
+    <string name="refresh_status_movies">Päivitetään elokuvia</string>
+    <string name="refresh_status_series">Päivitetään sarjoja</string>
 </resources>

@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Ефір</string>
     <string name="nav_home_short">Головна</string>
     <string name="nav_movies_short">Фільми</string>
+    <string name="refresh_status_channels">Оновлення каналів</string>
+    <string name="refresh_status_movies">Оновлення фільмів</string>
+    <string name="refresh_status_series">Оновлення серіалів</string>
 </resources>

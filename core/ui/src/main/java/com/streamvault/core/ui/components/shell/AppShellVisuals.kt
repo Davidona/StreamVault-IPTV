@@ -563,6 +563,16 @@ private fun TopNavigationBar(
                 }
             }
         }
+        val status = LocalTopBarStatus.current
+        if (status != null) {
+            // Before the close button, at the end of the bar. Plain status: nothing here takes focus.
+            TopBarStatusPill(
+                status = status,
+                contentColor = pillColors.restContent,
+                textStyle = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.glassSurface(tier, CircleShape)
+            )
+        }
         if (close != null) {
             TopNavigationCloseButton(close = close, tier = tier, colors = pillColors)
         }

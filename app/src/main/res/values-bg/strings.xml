@@ -373,4 +373,7 @@
     <string name="nav_live_tv_short">ТВ на живо</string>
     <string name="nav_home_short">Начало</string>
     <string name="nav_movies_short">Филми</string>
+    <string name="refresh_status_channels">Обновяване на каналите</string>
+    <string name="refresh_status_movies">Обновяване на филмите</string>
+    <string name="refresh_status_series">Обновяване на сериалите</string>
 </resources>

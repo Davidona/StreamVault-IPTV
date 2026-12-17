@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">Live-tv</string>
     <string name="nav_home_short">Thuis</string>
     <string name="nav_movies_short">Films</string>
+    <string name="refresh_status_channels">Zenders vernieuwen</string>
+    <string name="refresh_status_movies">Films vernieuwen</string>
+    <string name="refresh_status_series">Series vernieuwen</string>
 </resources>

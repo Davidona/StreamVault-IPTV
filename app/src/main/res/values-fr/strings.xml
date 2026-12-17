@@ -329,4 +329,7 @@
     <string name="nav_live_tv_short">Direct</string>
     <string name="nav_home_short">Accueil</string>
     <string name="nav_movies_short">Films</string>
+    <string name="refresh_status_channels">Actualisation des chaînes</string>
+    <string name="refresh_status_movies">Actualisation des films</string>
+    <string name="refresh_status_series">Actualisation des séries</string>
 </resources>

@@ -318,4 +318,7 @@
     <string name="nav_live_tv_short">ライブテレビ</string>
     <string name="nav_home_short">ホーム</string>
     <string name="nav_movies_short">映画</string>
+    <string name="refresh_status_channels">チャンネルを更新中</string>
+    <string name="refresh_status_movies">映画を更新中</string>
+    <string name="refresh_status_series">シリーズを更新中</string>
 </resources>

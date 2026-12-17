@@ -317,4 +317,7 @@
     <string name="nav_live_tv_short">直播电视</string>
     <string name="nav_home_short">首页</string>
     <string name="nav_movies_short">电影</string>
+    <string name="refresh_status_channels">正在刷新频道</string>
+    <string name="refresh_status_movies">正在刷新电影</string>
+    <string name="refresh_status_series">正在刷新剧集</string>
 </resources>
