@@ -563,8 +563,29 @@ abstract class ChannelDao {
     @Query("SELECT * FROM channels WHERE id = :id")
     abstract suspend fun getById(id: Long): ChannelEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract suspend fun insert(channel: ChannelEntity): Long
+    /**
+     * Inserts the channel, or updates the existing row of the same (provider, stream) in place, and
+     * returns that row's id. In-place update (not REPLACE) so Room's search-index triggers fire and
+     * the channel's category memberships are not cascade-deleted.
+     */
+    @Transaction
+    open suspend fun insert(channel: ChannelEntity): Long {
+        val resolved = resolveExistingRowIds(
+            listOf(channel), { it.providerId }, { it.streamId }, { it.id }, { e, id -> e.copy(id = id) },
+            ::getIdMappingsForStreamIds
+        ).single()
+        val rowId = upsertChannel(resolved)
+        return if (rowId == -1L) resolved.id else rowId
+    }
+
+    @Upsert
+    abstract suspend fun upsertChannel(channel: ChannelEntity): Long
+
+    @Upsert
+    abstract suspend fun upsertChannels(channels: List<ChannelEntity>)
+
+    @Query("SELECT id, stream_id AS remote_id FROM channels WHERE provider_id = :providerId AND stream_id IN (:streamIds)")
+    abstract suspend fun getIdMappingsForStreamIds(providerId: Long, streamIds: List<Long>): List<RemoteIdMapping>
 
     @Query("SELECT * FROM channels WHERE provider_id = :providerId AND stream_id = :streamId LIMIT 1")
     abstract suspend fun getByStreamId(providerId: Long, streamId: Long): ChannelEntity?
@@ -626,8 +647,17 @@ abstract class ChannelDao {
     @Query("SELECT * FROM channel_category_memberships WHERE provider_id = :providerId")
     abstract suspend fun getSecondaryMembershipsSync(providerId: Long): List<ChannelCategoryMembershipEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract suspend fun insertAll(channels: List<ChannelEntity>)
+    /** Insert or update in place per (provider, stream); see [insert]. */
+    @Transaction
+    open suspend fun insertAll(channels: List<ChannelEntity>) {
+        if (channels.isEmpty()) return
+        upsertChannels(
+            resolveExistingRowIds(
+                channels, { it.providerId }, { it.streamId }, { it.id }, { e, id -> e.copy(id = id) },
+                ::getIdMappingsForStreamIds
+            )
+        )
+    }
 
     @Update
     abstract suspend fun updateAll(channels: List<ChannelEntity>)
@@ -2033,8 +2063,28 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE id = :id")
     suspend fun getById(id: Long): MovieEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(movie: MovieEntity): Long
+    /**
+     * Inserts the movie, or updates the existing row of the same (provider, stream) in place, and
+     * returns that row's id. In-place update (not REPLACE) so Room's search-index triggers fire.
+     */
+    @Transaction
+    suspend fun insert(movie: MovieEntity): Long {
+        val resolved = resolveExistingRowIds(
+            listOf(movie), { it.providerId }, { it.streamId }, { it.id }, { e, id -> e.copy(id = id) },
+            ::getIdMappingsForStreamIds
+        ).single()
+        val rowId = upsertMovie(resolved)
+        return if (rowId == -1L) resolved.id else rowId
+    }
+
+    @Upsert
+    suspend fun upsertMovie(movie: MovieEntity): Long
+
+    @Upsert
+    suspend fun upsertMovies(movies: List<MovieEntity>)
+
+    @Query("SELECT id, stream_id AS remote_id FROM movies WHERE provider_id = :providerId AND stream_id IN (:streamIds)")
+    suspend fun getIdMappingsForStreamIds(providerId: Long, streamIds: List<Long>): List<RemoteIdMapping>
 
     @Query("SELECT * FROM movies WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<MovieEntity>
@@ -2063,8 +2113,17 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND stream_id IN (:streamIds)")
     fun observeByStreamIds(providerId: Long, streamIds: List<Long>): Flow<List<MovieEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(movies: List<MovieEntity>)
+    /** Insert or update in place per (provider, stream); see [insert]. */
+    @Transaction
+    suspend fun insertAll(movies: List<MovieEntity>) {
+        if (movies.isEmpty()) return
+        upsertMovies(
+            resolveExistingRowIds(
+                movies, { it.providerId }, { it.streamId }, { it.id }, { e, id -> e.copy(id = id) },
+                ::getIdMappingsForStreamIds
+            )
+        )
+    }
 
     @Query("SELECT id, stream_id AS remote_id FROM movies WHERE provider_id = :providerId")
     suspend fun getIdMappings(providerId: Long): List<RemoteIdMapping>
@@ -4950,3 +5009,31 @@ internal fun PlaybackHistoryEntity.keepingIdentityOf(existing: PlaybackHistoryEn
     parentRemoteContentId = parentRemoteContentId ?: existing.parentRemoteContentId,
     catalogMissingSince = catalogMissingSince ?: existing.catalogMissingSince
 )
+
+/**
+ * `@Upsert` only falls back to UPDATE when the primary key clashes, but catalog rows are also unique
+ * per (provider, stream). Points every entity at the existing row of its (provider, stream), so a
+ * clash on that key updates the row instead of being dropped or throwing, and keeps the last
+ * duplicate in the list, as REPLACE did. Run inside the caller's transaction.
+ */
+internal suspend fun <E> resolveExistingRowIds(
+    entities: List<E>,
+    providerOf: (E) -> Long,
+    streamOf: (E) -> Long,
+    idOf: (E) -> Long,
+    withId: (E, Long) -> E,
+    lookup: suspend (providerId: Long, streamIds: List<Long>) -> List<RemoteIdMapping>
+): List<E> {
+    val last = LinkedHashMap<Pair<Long, Long>, E>()
+    entities.forEach { last[providerOf(it) to streamOf(it)] = it }
+    val existing = HashMap<Pair<Long, Long>, Long>()
+    last.values.groupBy(providerOf).forEach { (providerId, rows) ->
+        chunkedExecute(rows.map(streamOf)) { chunk ->
+            lookup(providerId, chunk).forEach { existing[providerId to it.remoteId] = it.id }
+        }
+    }
+    return last.values.map { entity ->
+        val id = existing[providerOf(entity) to streamOf(entity)]
+        if (id != null && id != idOf(entity)) withId(entity, id) else entity
+    }
+}

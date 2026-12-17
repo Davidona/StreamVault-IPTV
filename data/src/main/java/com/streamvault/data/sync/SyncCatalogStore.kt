@@ -1,6 +1,7 @@
 package com.streamvault.data.sync
 
 import android.util.Log
+import com.streamvault.data.local.DatabaseExperiments
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.CatalogSyncDao
 import com.streamvault.data.local.dao.CategoryDao
@@ -121,7 +122,7 @@ internal class SyncCatalogStore(
                 } else {
                     applyChannels(providerId, sessionId)
                 }
-                catalogSyncDao.rebuildChannelFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildChannelFts()
                 afterCatalogApply()
             }
             return limitedChannels.size
@@ -143,7 +144,7 @@ internal class SyncCatalogStore(
                 } else {
                     applyMovies(providerId, sessionId)
                 }
-                catalogSyncDao.rebuildMovieFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
             }
             movieDao.restoreWatchProgress(providerId)
             return stagingResult.acceptedCount
@@ -165,7 +166,7 @@ internal class SyncCatalogStore(
                 } else {
                     applySeries(providerId, sessionId)
                 }
-                catalogSyncDao.rebuildSeriesFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts()
             }
             return stagingResult.acceptedCount
         } finally {
@@ -236,7 +237,7 @@ internal class SyncCatalogStore(
                 categories?.let { stageCategories(providerId, sessionId, it) }
                 categories?.let { applyCategories(providerId, sessionId, "MOVIE") }
                 applyMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
                 afterCatalogApply()
             }
             movieDao.restoreWatchProgress(providerId)
@@ -256,7 +257,7 @@ internal class SyncCatalogStore(
                 categories?.let { stageCategories(providerId, sessionId, it) }
                 categories?.let { applyCategories(providerId, sessionId, "SERIES") }
                 applySeries(providerId, sessionId)
-                catalogSyncDao.rebuildSeriesFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts()
                 afterCatalogApply()
             }
         } finally {
@@ -300,7 +301,7 @@ internal class SyncCatalogStore(
                 categories?.let { stageCategories(providerId, sessionId, it) }
                 categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) }
                 upsertMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
             }
             movieDao.restoreWatchProgress(providerId)
         } finally {
@@ -318,7 +319,7 @@ internal class SyncCatalogStore(
                 categories?.let { stageCategories(providerId, sessionId, it) }
                 categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) }
                 upsertSeries(providerId, sessionId)
-                catalogSyncDao.rebuildSeriesFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts()
             }
         } finally {
             clearSession(providerId, sessionId)
@@ -344,7 +345,7 @@ internal class SyncCatalogStore(
             providerTransaction(providerId) {
                 categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) }
                 upsertChannels(providerId, sessionId)
-                catalogSyncDao.rebuildChannelFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildChannelFts()
                 afterCatalogApply()
             }
             return stagedChannels.size
@@ -366,7 +367,7 @@ internal class SyncCatalogStore(
             providerTransaction(providerId) {
                 categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) }
                 upsertMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
             }
             movieDao.restoreWatchProgress(providerId)
             return stagingResult.acceptedCount
@@ -388,7 +389,7 @@ internal class SyncCatalogStore(
             providerTransaction(providerId) {
                 categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) }
                 upsertSeries(providerId, sessionId)
-                catalogSyncDao.rebuildSeriesFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts()
             }
             return stagingResult.acceptedCount
         } finally {
@@ -620,13 +621,13 @@ internal class SyncCatalogStore(
                 catalogSyncDao.clearChannelCategoryMemberships(providerId)
                 catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
                 catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
-                catalogSyncDao.rebuildChannelFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildChannelFts()
             }
             if (includeMovies && sectionOpen(providerId, ContentType.MOVIE)) {
                 stageCategories(providerId, sessionId, movieCategories.orEmpty())
                 applyCategories(providerId, sessionId, "MOVIE")
                 applyMovies(providerId, sessionId)
-                catalogSyncDao.rebuildMovieFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
             }
             if (includeLive || includeMovies) {
                 afterCatalogApply()
@@ -651,12 +652,12 @@ internal class SyncCatalogStore(
                 stageCategories(providerId, movieSessionId, movieCategories)
                 applyCategories(providerId, movieSessionId, "MOVIE")
                 applyMovies(providerId, movieSessionId)
-                catalogSyncDao.rebuildMovieFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
 
                 stageCategories(providerId, seriesSessionId, seriesCategories)
                 applyCategories(providerId, seriesSessionId, "SERIES")
                 applySeries(providerId, seriesSessionId)
-                catalogSyncDao.rebuildSeriesFts()
+                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts()
                 afterCatalogApply()
             }
             movieDao.restoreWatchProgress(providerId)

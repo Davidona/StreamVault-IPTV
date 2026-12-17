@@ -12,6 +12,7 @@ import com.streamvault.data.local.dao.SearchHistoryDao
 import com.streamvault.data.local.dao.SortKeyRekeyRow
 import com.streamvault.data.local.dao.UserContentBindingDao
 import com.streamvault.data.local.entity.catalogSortKey
+import com.streamvault.data.preferences.PreferencesRepository
 import androidx.room.withTransaction
 import com.streamvault.data.local.dao.EpgSourceDao
 import com.streamvault.domain.repository.EpgSourceRepository
@@ -43,7 +44,8 @@ class DatabaseMaintenanceManager @Inject constructor(
     private val searchHistoryDao: SearchHistoryDao,
     private val epgSourceDao: EpgSourceDao,
     private val epgSourceRepository: EpgSourceRepository,
-    private val providerWorkLocks: ProviderWorkLockRegistry
+    private val providerWorkLocks: ProviderWorkLockRegistry,
+    private val preferencesRepository: PreferencesRepository
 ) {
 
     suspend fun runDailyMaintenance(now: Long = System.currentTimeMillis()): MaintenanceRunResult {
@@ -71,6 +73,7 @@ class DatabaseMaintenanceManager @Inject constructor(
             Log.w(TAG, "Orphaned EPG source cleanup failed", e)
         }
         rekeyLegacySortNames()
+        val rebuiltSearchIndexes = rebuildSearchIndexesOnce()
         val deletedPrograms = deleteExpiredPrograms(oldProgramThreshold)
         val deletedExternalProgrammes = deleteExpiredExternalProgrammes(oldProgramThreshold)
         val deletedOrphanEpisodes = episodeDao.deleteOrphans()
@@ -100,10 +103,48 @@ class DatabaseMaintenanceManager @Inject constructor(
             deletedOrphanHistory = purgedOrphans.history,
             deletedOrphanChannelPreferences = purgedOrphans.channelPreferences,
             vacuumRan = vacuumRan,
+            rebuiltSearchIndexes = rebuiltSearchIndexes,
             statsBeforeVacuum = statsBeforeVacuum,
             statsAfterVacuum = statsAfterVacuum,
             tableStats = tableStats
         )
+    }
+
+    /**
+     * Catalog refreshes no longer rebuild the search indexes (Room's content-sync triggers keep them
+     * current). Older versions could leave stale entries behind, so rebuild all three once per install,
+     * each in its own short transaction, and remember that it is done. Runs inside the provider-work
+     * admission, so it never competes with a refresh. A failure is logged and retried on the next run.
+     *
+     * Deliberately not an FTS `integrity-check`: a mismatch there raises SQLITE_CORRUPT, which Android
+     * treats as a corrupt database and hands to the open helper's corruption handler (which deletes
+     * the database file by default).
+     * Returns the names of the rebuilt indexes.
+     */
+    internal suspend fun rebuildSearchIndexesOnce(): List<String> {
+        if (preferencesRepository.isSearchIndexCleanupDone()) return emptyList()
+        val syncDao = database.catalogSyncDao()
+        val indexes = listOf<Pair<String, suspend () -> Unit>>(
+            "channels_fts" to { syncDao.rebuildChannelFts() },
+            "movies_fts" to { syncDao.rebuildMovieFts() },
+            "series_fts" to { syncDao.rebuildSeriesFts() }
+        )
+        val rebuilt = mutableListOf<String>()
+        for ((table, rebuild) in indexes) {
+            try {
+                val startedAt = android.os.SystemClock.elapsedRealtime()
+                database.withTransaction { rebuild() }
+                rebuilt += table
+                Log.i(TAG, "$table rebuilt in ${android.os.SystemClock.elapsedRealtime() - startedAt}ms")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Search index rebuild failed for $table; it will retry on the next maintenance run", e)
+            }
+            yield()
+        }
+        if (rebuilt.size == indexes.size) preferencesRepository.markSearchIndexCleanupDone()
+        return rebuilt
     }
 
     /**
@@ -300,6 +341,8 @@ class DatabaseMaintenanceManager @Inject constructor(
         val deletedOrphanHistory: Int = 0,
         val deletedOrphanChannelPreferences: Int = 0,
         val vacuumRan: Boolean,
+        /** Search indexes rebuilt by the one-time clean-up (see [rebuildSearchIndexesOnce]). */
+        val rebuiltSearchIndexes: List<String> = emptyList(),
         val statsBeforeVacuum: DatabaseStorageStats,
         val statsAfterVacuum: DatabaseStorageStats,
         val tableStats: TableRowStats

@@ -169,7 +169,7 @@ class SyncCatalogStoreTest {
         store().applyStagedMovieCatalog(providerId, sessionId, categories = null)
 
         verify(catalogSyncDao).updateChangedMoviesFromStage(providerId, sessionId)
-        verify(catalogSyncDao).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
         verify(movieDao).restoreWatchProgress(providerId)
     }
 
@@ -180,7 +180,7 @@ class SyncCatalogStoreTest {
         store().applyStagedSeriesCatalog(providerId, sessionId, categories = null)
 
         verify(catalogSyncDao).updateChangedSeriesFromStage(providerId, sessionId)
-        verify(catalogSyncDao).rebuildSeriesFts()
+        verify(catalogSyncDao, never()).rebuildSeriesFts()
     }
 
     @Test
@@ -689,7 +689,7 @@ class SyncCatalogStoreTest {
         val insertedChannels = argumentCaptor<List<ChannelImportStageEntity>>()
         verify(catalogSyncDao).insertChannelStages(insertedChannels.capture())
         assertThat(insertedChannels.firstValue.map { it.streamId }).containsExactly(1002L, 1003L).inOrder()
-        verify(catalogSyncDao).rebuildChannelFts()
+        verify(catalogSyncDao, never()).rebuildChannelFts()
     }
 
     @Test
@@ -711,11 +711,11 @@ class SyncCatalogStoreTest {
         val insertedMovies = argumentCaptor<List<MovieImportStageEntity>>()
         verify(catalogSyncDao).insertMovieStages(insertedMovies.capture())
         assertThat(insertedMovies.firstValue.map { it.streamId }).containsExactly(2002L, 2003L).inOrder()
-        verify(catalogSyncDao).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
     }
 
     @Test
-    fun `finalizeStagedImport rebuilds live and movie fts inside transaction`() = runTest {
+    fun `finalizeStagedImport leaves the search index to its triggers`() = runTest {
         val runner = TrackingTransactionRunner()
         whenever(categoryDao.getByProviderAndTypeSync(7L, ContentType.LIVE.name)).thenReturn(emptyList())
         whenever(categoryDao.getByProviderAndTypeSync(7L, ContentType.MOVIE.name)).thenReturn(emptyList())
@@ -739,8 +739,8 @@ class SyncCatalogStoreTest {
             includeMovies = true
         )
 
-        verify(catalogSyncDao).rebuildChannelFts()
-        verify(catalogSyncDao).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildChannelFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
         verify(movieDao).restoreWatchProgress(7L)
     }
 
@@ -767,8 +767,8 @@ class SyncCatalogStoreTest {
         )
 
         assertThat(callbackInTransaction).isTrue()
-        verify(catalogSyncDao).rebuildMovieFts()
-        verify(catalogSyncDao).rebuildSeriesFts()
+        verify(catalogSyncDao, never()).rebuildMovieFts()
+        verify(catalogSyncDao, never()).rebuildSeriesFts()
         verify(movieDao).restoreWatchProgress(7L)
         verify(catalogSyncDao).clearMovieStages(7L, 101L)
         verify(catalogSyncDao).clearSeriesStages(7L, 202L)

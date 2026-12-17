@@ -18,6 +18,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.mockito.kotlin.doAnswer
 import org.robolectric.RuntimeEnvironment
 
 /** Grace-period purge of orphaned user rows (docs/review/PLAN-stable-content-identity.md §4). */
@@ -25,6 +26,11 @@ import org.robolectric.RuntimeEnvironment
 class DatabaseMaintenanceManagerTest {
     private lateinit var db: StreamVaultDatabase
     private lateinit var manager: DatabaseMaintenanceManager
+    private var searchCleanupDone = false
+    private val preferences = org.mockito.kotlin.mock<com.streamvault.data.preferences.PreferencesRepository> {
+        onBlocking { isSearchIndexCleanupDone() } doAnswer { searchCleanupDone }
+        onBlocking { markSearchIndexCleanupDone() } doAnswer { searchCleanupDone = true }
+    }
 
     private val now = 100L * DAY
     private val binderStamp = now - 31L * DAY
@@ -46,7 +52,8 @@ class DatabaseMaintenanceManagerTest {
             searchHistoryDao = db.searchHistoryDao(),
             epgSourceDao = db.epgSourceDao(),
             epgSourceRepository = org.mockito.kotlin.mock<com.streamvault.domain.repository.EpgSourceRepository>(),
-            providerWorkLocks = ProviderWorkLockRegistry()
+            providerWorkLocks = ProviderWorkLockRegistry(),
+            preferencesRepository = preferences
         )
     }
 
@@ -97,6 +104,27 @@ class DatabaseMaintenanceManagerTest {
         }
         assertThat(total).isEqualTo(5)
         assertThat(db.programDao().countByProvider(PROVIDER)).isEqualTo(1)
+    }
+
+    @Test
+    fun `search indexes are rebuilt once per install and the stale entries go`() = runBlocking<Unit> {
+        db.movieDao().insert(MovieEntity(name = "Real Movie", streamId = 1, providerId = PROVIDER))
+        val sql = db.openHelper.writableDatabase
+        fun matches(table: String, term: String): Int =
+            sql.query("SELECT COUNT(*) FROM $table WHERE $table MATCH '$term'").use { it.moveToFirst(); it.getInt(0) }
+        // An entry for a row that does not exist, as older versions could leave behind.
+        sql.execSQL("INSERT INTO movies_fts(docid, name) VALUES (9999, 'Ghost Movie')")
+        assertThat(matches("movies_fts", "ghost*")).isEqualTo(1)
+
+        assertThat(manager.rebuildSearchIndexesOnce()).containsExactly("channels_fts", "movies_fts", "series_fts")
+        assertThat(searchCleanupDone).isTrue()
+        assertThat(matches("movies_fts", "ghost*")).isEqualTo(0)
+        assertThat(matches("movies_fts", "real*")).isEqualTo(1)
+
+        // Done: later runs leave the indexes alone.
+        sql.execSQL("INSERT INTO movies_fts(docid, name) VALUES (9999, 'Ghost Movie')")
+        assertThat(manager.rebuildSearchIndexesOnce()).isEmpty()
+        assertThat(matches("movies_fts", "ghost*")).isEqualTo(1)
     }
 
     @Test

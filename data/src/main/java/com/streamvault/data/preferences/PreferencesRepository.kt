@@ -257,6 +257,14 @@ class PreferencesRepository @Inject constructor(
         it[stringSetPreferencesKey("sports_excluded_leagues")].orEmpty()
     }
 
+    /** One-time rebuild of the catalog search indexes by daily maintenance (DatabaseMaintenanceManager). */
+    suspend fun isSearchIndexCleanupDone(): Boolean =
+        preferencesDataStore.data.first()[PreferencesKeys.SEARCH_INDEX_CLEANUP_DONE] ?: false
+
+    suspend fun markSearchIndexCleanupDone() {
+        preferencesDataStore.edit { it[PreferencesKeys.SEARCH_INDEX_CLEANUP_DONE] = true }
+    }
+
     suspend fun setSportsSportIncluded(sport: String, included: Boolean) {
         preferencesDataStore.edit { values ->
             val key = stringSetPreferencesKey("sports_excluded_sports")
@@ -623,6 +631,7 @@ class PreferencesRepository @Inject constructor(
         val LAST_MAINTENANCE_DELETED_ORPHAN_EPISODES = intPreferencesKey("last_maintenance_deleted_orphan_episodes")
         val LAST_MAINTENANCE_DELETED_STALE_FAVORITES = intPreferencesKey("last_maintenance_deleted_stale_favorites")
         val LAST_MAINTENANCE_VACUUM_RAN = booleanPreferencesKey("last_maintenance_vacuum_ran")
+        val SEARCH_INDEX_CLEANUP_DONE = booleanPreferencesKey("search_index_cleanup_done")
         val LAST_MAINTENANCE_MAIN_DB_BYTES = longPreferencesKey("last_maintenance_main_db_bytes")
         val LAST_MAINTENANCE_WAL_BYTES = longPreferencesKey("last_maintenance_wal_bytes")
         val LAST_MAINTENANCE_RECLAIMABLE_BYTES = longPreferencesKey("last_maintenance_reclaimable_bytes")

@@ -80,7 +80,7 @@ internal object PreferenceBackupRegistry {
         "app_update_download_url", "app_update_download_sha256", "app_update_release_notes",
         "app_update_published_at", "last_maintenance_at", "last_maintenance_deleted_programs",
         "last_maintenance_deleted_external_programmes", "last_maintenance_deleted_orphan_episodes",
-        "last_maintenance_deleted_stale_favorites", "last_maintenance_vacuum_ran",
+        "last_maintenance_deleted_stale_favorites", "last_maintenance_vacuum_ran", "search_index_cleanup_done",
         "last_maintenance_main_db_bytes", "last_maintenance_wal_bytes",
         "last_maintenance_reclaimable_bytes", "last_maintenance_channel_rows",
         "last_maintenance_movie_rows", "last_maintenance_series_rows", "last_maintenance_episode_rows",
