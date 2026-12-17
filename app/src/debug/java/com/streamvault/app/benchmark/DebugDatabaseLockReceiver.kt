@@ -15,6 +15,8 @@ import dagger.hilt.android.EntryPointAccessors
  *
  * With `--es action sync` it instead starts a forced catalog refresh of the active provider in this
  * process, the way a worker does at power-on, so a screen can be opened while it commits.
+ * `--es action theme --es theme light` switches the app theme (for screenshots).
+ * `--el provider <id>` refreshes that provider instead of the active one.
  * With `--es action add_m3u --es url <playlist url>` it adds that M3U playlist as a provider (with
  * movie and series classification on), for the large-playlist runs.
  *
@@ -23,7 +25,8 @@ import dagger.hilt.android.EntryPointAccessors
 class DebugDatabaseLockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.getStringExtra(EXTRA_ACTION)) {
-            ACTION_SYNC -> return startRefresh(context)
+            ACTION_SYNC -> return startRefresh(context, intent.getLongExtra(EXTRA_PROVIDER, -1L))
+            ACTION_THEME -> return setTheme(context, intent.getStringExtra(EXTRA_THEME).orEmpty())
             ACTION_ADD_M3U -> return addM3u(context, intent.getStringExtra(EXTRA_URL).orEmpty())
         }
         val seconds = intent.getIntExtra(EXTRA_SECONDS, DEFAULT_SECONDS).coerceIn(1, MAX_SECONDS)
@@ -47,12 +50,15 @@ class DebugDatabaseLockReceiver : BroadcastReceiver() {
         }, "debug-db-lock").start()
     }
 
-    private fun startRefresh(context: Context) {
+    private fun startRefresh(context: Context, requestedProviderId: Long) {
         val graph = EntryPointAccessors
             .fromApplication(context.applicationContext, XtreamSyncBenchmarkEntryPoint::class.java)
         Thread({
             kotlinx.coroutines.runBlocking {
-                val providerId = graph.database().providerDao().getAllSync().firstOrNull { it.isActive }?.id
+                val providers = graph.database().providerDao().getAllSync()
+                Log.i(TAG, "refresh: providers=${providers.map { "${it.id}:${it.type}" }}")
+                val providerId = providers.firstOrNull { it.id == requestedProviderId }?.id
+                    ?: providers.firstOrNull { it.isActive }?.id
                 if (providerId == null) {
                     Log.w(TAG, "refresh: no active provider")
                     return@runBlocking
@@ -63,6 +69,17 @@ class DebugDatabaseLockReceiver : BroadcastReceiver() {
                 Log.i(TAG, "refresh: finished provider=$providerId ok=${result.isSuccess} after ${SystemClock.elapsedRealtime() - started}ms")
             }
         }, "debug-db-refresh").start()
+    }
+
+    private fun setTheme(context: Context, value: String) {
+        val theme = com.streamvault.domain.model.AppTheme.entries.firstOrNull { it.storageValue == value } ?: run {
+            Log.w(TAG, "theme: unknown $value")
+            return
+        }
+        val graph = EntryPointAccessors
+            .fromApplication(context.applicationContext, XtreamSyncBenchmarkEntryPoint::class.java)
+        kotlinx.coroutines.runBlocking { graph.preferences().setAppTheme(theme) }
+        Log.i(TAG, "theme: set ${theme.storageValue}")
     }
 
     private fun addM3u(context: Context, url: String) {
@@ -87,6 +104,9 @@ class DebugDatabaseLockReceiver : BroadcastReceiver() {
     private companion object {
         const val ACTION_ADD_M3U = "add_m3u"
         const val EXTRA_URL = "url"
+        const val EXTRA_PROVIDER = "provider"
+        const val ACTION_THEME = "theme"
+        const val EXTRA_THEME = "theme"
         const val EXTRA_ACTION = "action"
         const val ACTION_SYNC = "sync"
         const val TAG = "DebugDatabaseLock"
