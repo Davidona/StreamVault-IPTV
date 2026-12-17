@@ -8,8 +8,11 @@ import com.streamvault.data.local.entity.StalkerPortalStateEntity
 import com.streamvault.domain.model.LegacyProvider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import android.os.SystemClock
+import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -49,11 +52,27 @@ internal class ProviderObservationStreams(
                 portalState = portalStateByProvider[identity.id]
             )
         }
-    }.flowOn(workDispatcher)
+    }.flowOn(workDispatcher).logFirstEmission()
 
     val activeProvider: Flow<LegacyProvider?> = providers
         .map { list -> list.firstOrNull(LegacyProvider::isActive) }
         .distinctUntilChanged()
+
+    /**
+     * Logs how long a subscriber waited for its first provider list. A long wait means another
+     * transaction held the database write lock (docs/startup-database-lock-plan.md).
+     */
+    private fun <T> Flow<T>.logFirstEmission(): Flow<T> = flow {
+        val subscribedAt = SystemClock.elapsedRealtime()
+        var first = true
+        collect { value ->
+            if (first) {
+                first = false
+                Log.i(TAG, "provider list first emission after ${SystemClock.elapsedRealtime() - subscribedAt}ms")
+            }
+            emit(value)
+        }
+    }
 
     private fun resolveConfigurationRows(
         rows: List<ProviderConfigEntity>
@@ -72,5 +91,9 @@ internal class ProviderObservationStreams(
             row.providerId to value
         }
         resolved
+    }
+
+    private companion object {
+        const val TAG = "ProviderObservation"
     }
 }
