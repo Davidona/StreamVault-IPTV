@@ -1,5 +1,7 @@
 # Startup "no provider" stall: plan
 
+Issue: #406.
+
 Date: 2026-12-17
 Status: Plan. Phase results are recorded in section 9 as they land.
 Branch: `fix/startup-database-lock` (cut from `UI-prs` at `28af3251a`)
