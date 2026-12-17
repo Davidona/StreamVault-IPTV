@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Other episodes</string>
     <string name="welcome_phone_title">Premium IPTV, wherever you are</string>
     <string name="welcome_phone_subtitle">Watch live channels, movies and series from your own provider. Add one to get started.</string>
+    <string name="welcome_loading_subtitle_slow">Your library is being refreshed. It opens as soon as it\'s ready.</string>
 </resources>

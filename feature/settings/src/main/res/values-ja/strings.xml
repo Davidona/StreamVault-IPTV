@@ -1246,4 +1246,5 @@
     <string name="settings_no_providers_subtitle_phone">プロバイダーを追加すると、再生、番組表データ、アプリのその他の機能が利用できます。</string>
     <string name="settings_build_desc_phone">Android向けStreamVault</string>
     <string name="settings_backup_share_subtitle_phone">バックアップファイルをファイルマネージャーや別のアプリに送信します。</string>
+    <string name="settings_providers_loading">プロバイダーを読み込み中…</string>
 </resources>

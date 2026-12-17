@@ -7,6 +7,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
     val cachedAppUpdate = snapshot.toCachedAppUpdateUiModel(isRemoteVersionNewer)
     return copy(
         providers = snapshot.providers,
+        providersLoaded = true,
         activeProviderId = snapshot.activeProviderId,
         parentalControlLevel = snapshot.parentalControlLevel,
         hasParentalPin = snapshot.hasParentalPin,

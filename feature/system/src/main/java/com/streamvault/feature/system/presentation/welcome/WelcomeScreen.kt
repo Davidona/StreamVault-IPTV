@@ -60,6 +60,7 @@ import com.streamvault.feature.system.api.SystemWelcomePort
 import com.streamvault.feature.system.api.WelcomeSyncProgress
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -80,6 +81,14 @@ class WelcomeViewModel @Inject constructor(
 
     private val _hasProviders = MutableStateFlow<Boolean?>(null)
     val hasProviders: StateFlow<Boolean?> = _hasProviders.asStateFlow()
+
+    private val _isLoadingSlow = MutableStateFlow(false)
+
+    /**
+     * True once the provider list has not arrived after [SLOW_LOADING_THRESHOLD_MS]. A background refresh can hold
+     * the database for minutes, and the screen then says so instead of repeating the same "preparing" line.
+     */
+    val isLoadingSlow: StateFlow<Boolean> = _isLoadingSlow.asStateFlow()
 
     private val _dontAskAgainAtStartup = MutableStateFlow<Boolean?>(null)
     val dontAskAgainAtStartup: StateFlow<Boolean?> = _dontAskAgainAtStartup.asStateFlow()
@@ -107,11 +116,20 @@ class WelcomeViewModel @Inject constructor(
                 .collect { _hasProviders.value = it }
         }
         viewModelScope.launch {
+            delay(SLOW_LOADING_THRESHOLD_MS)
+            if (_hasProviders.value == null) _isLoadingSlow.value = true
+        }
+        viewModelScope.launch {
             _hasProviders
                 .filterNotNull()
                 .first()
             acceptingProgress.value = false
         }
+    }
+
+    companion object {
+        /** How long the provider list may stay unknown before the loading card explains the wait. */
+        const val SLOW_LOADING_THRESHOLD_MS = 10_000L
     }
 
     fun setDontAskProviderSetupAgain(dontAskAgain: Boolean) {
@@ -168,6 +186,7 @@ fun WelcomeScreen(
 ) {
     val hasProviders by viewModel.hasProviders.collectAsStateWithLifecycle()
     val syncProgress by viewModel.syncProgress.collectAsStateWithLifecycle()
+    val isLoadingSlow by viewModel.isLoadingSlow.collectAsStateWithLifecycle()
     val dontAskAgainAtStartup by viewModel.dontAskAgainAtStartup.collectAsStateWithLifecycle()
     val dontAskProviderSetupAgain by viewModel.dontAskProviderSetupAgain.collectAsStateWithLifecycle()
 
@@ -187,6 +206,7 @@ fun WelcomeScreen(
     WelcomeContent(
         hasProviders = displayedProviderState,
         syncProgress = syncProgress,
+        isLoadingSlow = isLoadingSlow,
         onNavigateToHome = { viewModel.continueAfterSaving(onNavigateToHome) },
         onNavigateToSetup = { viewModel.continueAfterSaving(onNavigateToSetup) },
         dontAskAgain = dontAskProviderSetupAgain,
@@ -202,6 +222,7 @@ internal fun WelcomeContent(
     onNavigateToSetup: () -> Unit,
     dontAskAgain: Boolean = false,
     onDontAskAgainChanged: (Boolean) -> Unit = {},
+    isLoadingSlow: Boolean = false,
 ) {
     if (currentAppLayout().isPhone) {
         WelcomeContentPhone(
@@ -211,6 +232,7 @@ internal fun WelcomeContent(
             onNavigateToSetup = onNavigateToSetup,
             dontAskAgain = dontAskAgain,
             onDontAskAgainChanged = onDontAskAgainChanged,
+            isLoadingSlow = isLoadingSlow,
         )
         return
     }
@@ -234,6 +256,7 @@ internal fun WelcomeContent(
 
             else -> WelcomeLoadingCard(
                 syncProgress = syncProgress,
+                isLoadingSlow = isLoadingSlow,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(32.dp)
@@ -245,6 +268,7 @@ internal fun WelcomeContent(
 @Composable
 private fun WelcomeLoadingCard(
     syncProgress: WelcomeSyncProgress?,
+    isLoadingSlow: Boolean,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -285,7 +309,7 @@ private fun WelcomeLoadingCard(
             val subtitle = if (representativeProgress != null && representativeProgress.currentLabel.isNotBlank()) {
                 representativeProgress.currentLabel
             } else {
-                stringResource(R.string.welcome_loading_subtitle)
+                stringResource(welcomeLoadingSubtitleRes(isLoadingSlow))
             }
             Text(
                 text = subtitle,
@@ -422,3 +446,7 @@ internal fun sectionLabelRes(section: Section): Int = when (section) {
     Section.VOD -> R.string.sync_section_vod
     Section.SERIES -> R.string.sync_section_series
 }
+
+/** The loading card's default subtitle: the plain line at first, the refresh explanation once the wait is long. */
+internal fun welcomeLoadingSubtitleRes(isLoadingSlow: Boolean): Int =
+    if (isLoadingSlow) R.string.welcome_loading_subtitle_slow else R.string.welcome_loading_subtitle

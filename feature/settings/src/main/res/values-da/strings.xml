@@ -1248,4 +1248,5 @@
     <string name="settings_no_providers_subtitle_phone">Tilføj en udbyder for at låse op for afspilning, guide-data og resten af appen.</string>
     <string name="settings_build_desc_phone">StreamVault til Android</string>
     <string name="settings_backup_share_subtitle_phone">Send en backup-fil til en filhåndtering eller en anden app.</string>
+    <string name="settings_providers_loading">Indlæser dine udbydere…</string>
 </resources>

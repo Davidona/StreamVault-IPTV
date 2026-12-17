@@ -61,6 +61,7 @@ internal fun WelcomeContentPhone(
     onNavigateToSetup: () -> Unit,
     dontAskAgain: Boolean,
     onDontAskAgainChanged: (Boolean) -> Unit,
+    isLoadingSlow: Boolean = false,
 ) {
     val spacing = LocalAppSpacing.current
     Box(
@@ -83,14 +84,14 @@ internal fun WelcomeContentPhone(
                     onNavigateToSetup = onNavigateToSetup,
                 )
 
-                else -> WelcomeLoadingCardPhone(syncProgress = syncProgress)
+                else -> WelcomeLoadingCardPhone(syncProgress = syncProgress, isLoadingSlow = isLoadingSlow)
             }
         }
     }
 }
 
 @Composable
-private fun WelcomeLoadingCardPhone(syncProgress: WelcomeSyncProgress?) {
+private fun WelcomeLoadingCardPhone(syncProgress: WelcomeSyncProgress?, isLoadingSlow: Boolean) {
     val spacing = LocalAppSpacing.current
     Surface(
         modifier = Modifier
@@ -134,7 +135,7 @@ private fun WelcomeLoadingCardPhone(syncProgress: WelcomeSyncProgress?) {
             val subtitle = if (syncProgress != null && syncProgress.currentLabel.isNotBlank()) {
                 syncProgress.currentLabel
             } else {
-                stringResource(R.string.welcome_loading_subtitle)
+                stringResource(welcomeLoadingSubtitleRes(isLoadingSlow))
             }
             Text(
                 text = subtitle,

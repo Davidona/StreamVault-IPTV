@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">قسمت‌های دیگر</string>
     <string name="welcome_phone_title">IPTV ویژه، هر جا که باشید</string>
     <string name="welcome_phone_subtitle">کانال‌های زنده، فیلم‌ها و سریال‌ها را از ارائه‌دهنده خودتان تماشا کنید. برای شروع یک ارائه‌دهنده اضافه کنید.</string>
+    <string name="welcome_loading_subtitle_slow">کتابخانه شما در حال به‌روزرسانی است. به‌محض آماده شدن باز می‌شود.</string>
 </resources>

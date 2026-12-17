@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Andre afsnit</string>
   <string name="welcome_phone_title">Premium IPTV, uanset hvor du er</string>
   <string name="welcome_phone_subtitle">Se live-kanaler, film og serier fra din egen udbyder. Tilføj en udbyder for at komme i gang.</string>
+  <string name="welcome_loading_subtitle_slow">Dit bibliotek opdateres. Det åbner, så snart det er klar.</string>
 </resources>

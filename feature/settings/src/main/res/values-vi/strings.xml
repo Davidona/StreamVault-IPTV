@@ -1245,4 +1245,5 @@
     <string name="settings_no_providers_subtitle_phone">Thêm nhà cung cấp để mở khóa phát lại, dữ liệu hướng dẫn và các tính năng còn lại của ứng dụng.</string>
     <string name="settings_build_desc_phone">StreamVault cho Android</string>
     <string name="settings_backup_share_subtitle_phone">Gửi tệp sao lưu đến trình quản lý tệp hoặc ứng dụng khác.</string>
+    <string name="settings_providers_loading">Đang tải nhà cung cấp của bạn…</string>
 </resources>

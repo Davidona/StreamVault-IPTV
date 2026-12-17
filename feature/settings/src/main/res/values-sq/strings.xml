@@ -1246,4 +1246,5 @@
     <string name="settings_no_providers_subtitle_phone">Shto një ofrues për të shkyçur riprodhimin, të dhënat e udhëzuesit dhe pjesën tjetër të aplikacionit.</string>
     <string name="settings_build_desc_phone">StreamVault për Android</string>
     <string name="settings_backup_share_subtitle_phone">Dërgo një skedar kopjeje rezervë te një menaxher skedarësh ose një aplikacion tjetër.</string>
+    <string name="settings_providers_loading">Po ngarkohen ofruesit tuaj…</string>
 </resources>

@@ -1244,4 +1244,5 @@
     <string name="settings_no_providers_subtitle_phone">Fügen Sie einen Anbieter hinzu, um Wiedergabe, Programmdaten und den Rest der App freizuschalten.</string>
     <string name="settings_build_desc_phone">StreamVault für Android</string>
     <string name="settings_backup_share_subtitle_phone">Backup-Datei an einen Dateimanager oder eine andere App senden.</string>
+    <string name="settings_providers_loading">Deine Anbieter werden geladen…</string>
 </resources>

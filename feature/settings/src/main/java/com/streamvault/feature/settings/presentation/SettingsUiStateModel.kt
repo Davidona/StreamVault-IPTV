@@ -68,6 +68,8 @@ data class ProviderAvailabilityUiState(
 
 data class SettingsUiState(
     val providers: List<Provider> = emptyList(),
+    /** False until the provider list has emitted once; an empty list before that means "not loaded", not "none". */
+    val providersLoaded: Boolean = false,
     val providerAvailabilityById: Map<Long, ProviderAvailabilityUiState> = emptyMap(),
     val combinedProfiles: List<CombinedM3uProfile> = emptyList(),
     val availableM3uProviders: List<Provider> = emptyList(),

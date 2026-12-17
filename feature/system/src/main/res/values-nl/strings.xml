@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Overige afleveringen</string>
   <string name="welcome_phone_title">Premium IPTV, waar je ook bent</string>
   <string name="welcome_phone_subtitle">Bekijk live kanalen, films en series van je eigen aanbieder. Voeg een aanbieder toe om te beginnen.</string>
+  <string name="welcome_loading_subtitle_slow">Je bibliotheek wordt vernieuwd. Hij opent zodra hij klaar is.</string>
 </resources>

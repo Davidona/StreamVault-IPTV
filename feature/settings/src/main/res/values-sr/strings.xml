@@ -1249,4 +1249,5 @@
     <string name="settings_no_providers_subtitle_phone">Додајте добављача да откључате репродукцију, податке водича и остатак апликације.</string>
     <string name="settings_build_desc_phone">StreamVault за Android</string>
     <string name="settings_backup_share_subtitle_phone">Пошаљите датотеку резервне копије менаџеру датотека или другој апликацији.</string>
+    <string name="settings_providers_loading">Учитавање ваших добављача…</string>
 </resources>

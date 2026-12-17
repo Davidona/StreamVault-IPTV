@@ -1246,4 +1246,5 @@
     <string name="settings_no_providers_subtitle_phone">برای فعال کردن پخش، داده‌های راهنما و بقیه بخش‌های برنامه، یک ارائه‌دهنده اضافه کنید.</string>
     <string name="settings_build_desc_phone">StreamVault برای Android</string>
     <string name="settings_backup_share_subtitle_phone">ارسال فایل پشتیبان به مدیر فایل یا برنامه دیگر.</string>
+    <string name="settings_providers_loading">در حال بارگیری ارائه‌دهندگان شما…</string>
 </resources>

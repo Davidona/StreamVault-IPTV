@@ -1246,4 +1246,5 @@
     <string name="settings_no_providers_subtitle_phone">Magdagdag ng provider para ma-unlock ang playback, guide data, at ang iba pang bahagi ng app.</string>
     <string name="settings_build_desc_phone">StreamVault para sa Android</string>
     <string name="settings_backup_share_subtitle_phone">Magpadala ng backup file sa file manager o ibang app.</string>
+    <string name="settings_providers_loading">Nilo-load ang iyong mga provider…</string>
 </resources>

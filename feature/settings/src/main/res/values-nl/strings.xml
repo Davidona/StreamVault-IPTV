@@ -1248,4 +1248,5 @@
     <string name="settings_no_providers_subtitle_phone">Voeg een provider toe om afspelen, gidsgegevens en de rest van de app te ontgrendelen.</string>
     <string name="settings_build_desc_phone">StreamVault voor Android</string>
     <string name="settings_backup_share_subtitle_phone">Stuur een back-upbestand naar een bestandsbeheerder of een andere app.</string>
+    <string name="settings_providers_loading">Je providers worden geladen…</string>
 </resources>

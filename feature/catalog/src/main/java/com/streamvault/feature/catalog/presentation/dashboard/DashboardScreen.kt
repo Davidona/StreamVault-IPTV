@@ -368,8 +368,16 @@ fun DashboardScreen(
                 ) {
                     val hasStremio = stremioContent()
                     if (!hasStremio) Box(Modifier.fillMaxWidth().height(380.dp)) {
-                        EmptyDashboard(onAddProvider = onAddProvider,
-                            onOpenSettings = { onDestinationRequested(AppDestination.Settings()) })
+                        if (uiState.isLoading) {
+                            // The provider has not arrived yet (a background refresh can delay it): say nothing
+                            // about missing providers until loading is over. No CTA, so the top bar keeps focus.
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(color = Primary)
+                            }
+                        } else {
+                            EmptyDashboard(onAddProvider = onAddProvider,
+                                onOpenSettings = { onDestinationRequested(AppDestination.Settings()) })
+                        }
                     }
                 }
                 }

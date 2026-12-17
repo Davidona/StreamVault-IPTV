@@ -52,6 +52,21 @@ class SettingsPreferenceSnapshotMapperTest {
             .isEqualTo(PlayerBackButtonVisibility.ALWAYS)
     }
 
+    @Test
+    fun `providers are not loaded until the first snapshot is applied`() {
+        val initial = SettingsUiState()
+        assertThat(initial.providersLoaded).isFalse()
+        assertThat(initial.providers).isEmpty()
+
+        val mapped = initial.applyPreferenceSnapshot(
+            snapshot = cachedReleaseSnapshot(),
+            isRemoteVersionNewer = { _, _, _ -> false }
+        )
+
+        // An empty list from the first emission is a real "no providers", so it counts as loaded.
+        assertThat(mapped.providersLoaded).isTrue()
+    }
+
     private fun cachedReleaseSnapshot() = SettingsPreferenceSnapshot(
         providers = emptyList(),
         activeProviderId = null,

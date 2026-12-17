@@ -1244,4 +1244,5 @@
     <string name="settings_no_providers_subtitle_phone">Adicione um provedor para desbloquear a reprodução, os dados do guia e o resto do aplicativo.</string>
     <string name="settings_build_desc_phone">StreamVault para Android</string>
     <string name="settings_backup_share_subtitle_phone">Envie um arquivo de backup para um gerenciador de arquivos ou outro app.</string>
+    <string name="settings_providers_loading">Carregando seus provedores…</string>
 </resources>

@@ -1260,4 +1260,5 @@
     <string name="settings_no_providers_subtitle_phone">أضف مزودًا لتمكين التشغيل وبيانات الدليل وبقية ميزات التطبيق.</string>
     <string name="settings_build_desc_phone">StreamVault لـ Android</string>
     <string name="settings_backup_share_subtitle_phone">إرسال ملف نسخ احتياطي إلى مدير ملفات أو تطبيق آخر.</string>
+    <string name="settings_providers_loading">جارٍ تحميل مزوّديك…</string>
 </resources>

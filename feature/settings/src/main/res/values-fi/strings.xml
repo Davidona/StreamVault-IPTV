@@ -1248,4 +1248,5 @@
     <string name="settings_no_providers_subtitle_phone">Lisää palveluntarjoaja avataksesi toiston, opastiedot ja sovelluksen muut osat.</string>
     <string name="settings_build_desc_phone">StreamVault Androidille</string>
     <string name="settings_backup_share_subtitle_phone">Lähetä varmuuskopiotiedosto tiedostonhallintaan tai toiseen sovellukseen.</string>
+    <string name="settings_providers_loading">Ladataan palveluntarjoajiasi…</string>
 </resources>

@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">अन्य एपिसोड</string>
   <string name="welcome_phone_title">प्रीमियम IPTV, जहाँ भी आप हों</string>
   <string name="welcome_phone_subtitle">अपने प्रोवाइडर से लाइव चैनल, फ़िल्में और सीरीज़ देखें। शुरू करने के लिए एक प्रोवाइडर जोड़ें।</string>
+  <string name="welcome_loading_subtitle_slow">आपकी लाइब्रेरी रीफ़्रेश हो रही है। तैयार होते ही यह खुल जाएगी।</string>
 </resources>

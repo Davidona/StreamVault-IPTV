@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Otros episodios</string>
   <string name="welcome_phone_title">IPTV premium, estés donde estés</string>
   <string name="welcome_phone_subtitle">Disfruta de canales en directo, películas y series de tu propio proveedor. Añade uno para empezar.</string>
+  <string name="welcome_loading_subtitle_slow">Se está actualizando tu biblioteca. Se abrirá en cuanto esté lista.</string>
 </resources>

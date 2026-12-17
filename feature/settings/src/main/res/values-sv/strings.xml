@@ -1248,4 +1248,5 @@
     <string name="settings_no_providers_subtitle_phone">Lägg till en leverantör för att låsa upp uppspelning, guide-data och resten av appen.</string>
     <string name="settings_build_desc_phone">StreamVault för Android</string>
     <string name="settings_backup_share_subtitle_phone">Skicka en säkerhetskopieringsfil till en filhanterare eller annan app.</string>
+    <string name="settings_providers_loading">Läser in dina leverantörer…</string>
 </resources>

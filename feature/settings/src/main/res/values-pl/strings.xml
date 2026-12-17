@@ -1254,4 +1254,5 @@
     <string name="settings_no_providers_subtitle_phone">Dodaj dostawcę, aby odblokować odtwarzanie, dane programu i pozostałe funkcje aplikacji.</string>
     <string name="settings_build_desc_phone">StreamVault dla Androida</string>
     <string name="settings_backup_share_subtitle_phone">Wyślij plik kopii zapasowej do menedżera plików lub innej aplikacji.</string>
+    <string name="settings_providers_loading">Wczytywanie Twoich dostawców…</string>
 </resources>

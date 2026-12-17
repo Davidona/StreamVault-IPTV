@@ -1248,4 +1248,5 @@
     <string name="settings_no_providers_subtitle_phone">Προσθέστε έναν πάροχο για να ενεργοποιήσετε την αναπαραγωγή, τα δεδομένα οδηγού και την υπόλοιπη εφαρμογή.</string>
     <string name="settings_build_desc_phone">StreamVault για Android</string>
     <string name="settings_backup_share_subtitle_phone">Αποστολή αρχείου αντιγράφου σε διαχειριστή αρχείων ή άλλη εφαρμογή.</string>
+    <string name="settings_providers_loading">Φόρτωση των παρόχων σας…</string>
 </resources>

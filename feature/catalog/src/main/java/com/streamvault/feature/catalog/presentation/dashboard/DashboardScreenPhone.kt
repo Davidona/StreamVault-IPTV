@@ -172,10 +172,15 @@ internal fun DashboardScreenPhone(
                                 .padding(horizontal = inner),
                             contentAlignment = Alignment.Center,
                         ) {
-                            PhoneEmptyDashboard(
-                                onAddProvider = onAddProvider,
-                                onOpenSettings = { onDestinationRequested(AppDestination.Settings()) },
-                            )
+                            if (uiState.isLoading) {
+                                // Provider not delivered yet: show progress, not "no provider".
+                                CircularProgressIndicator(color = BrowseColors.Brand)
+                            } else {
+                                PhoneEmptyDashboard(
+                                    onAddProvider = onAddProvider,
+                                    onOpenSettings = { onDestinationRequested(AppDestination.Settings()) },
+                                )
+                            }
                         }
                     }
                 }

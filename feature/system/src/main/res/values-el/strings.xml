@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Άλλα επεισόδια</string>
   <string name="welcome_phone_title">Premium IPTV, όπου κι αν βρίσκεστε</string>
   <string name="welcome_phone_subtitle">Παρακολουθήστε ζωντανά κανάλια, ταινίες και σειρές από τον πάροχό σας. Προσθέστε έναν πάροχο για να ξεκινήσετε.</string>
+  <string name="welcome_loading_subtitle_slow">Η βιβλιοθήκη σας ανανεώνεται. Θα ανοίξει μόλις είναι έτοιμη.</string>
 </resources>

@@ -1243,4 +1243,5 @@
     <string name="settings_no_providers_subtitle_phone">เพิ่มผู้ให้บริการเพื่อปลดล็อกการเล่น ข้อมูลผังรายการ และส่วนอื่นๆ ของแอป</string>
     <string name="settings_build_desc_phone">StreamVault สำหรับ Android</string>
     <string name="settings_backup_share_subtitle_phone">ส่งไฟล์สำรองไปยังแอปจัดการไฟล์หรือแอปอื่น</string>
+    <string name="settings_providers_loading">กำลังโหลดผู้ให้บริการของคุณ…</string>
 </resources>

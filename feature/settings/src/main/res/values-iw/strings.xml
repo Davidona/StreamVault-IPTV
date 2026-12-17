@@ -1251,4 +1251,5 @@
     <string name="settings_no_providers_subtitle_phone">הוסף ספק כדי לפתוח את הניגון, את נתוני לוח השידורים ואת שאר האפליקציה.</string>
     <string name="settings_build_desc_phone">StreamVault עבור Android</string>
     <string name="settings_backup_share_subtitle_phone">שלח קובץ גיבוי למנהל קבצים או לאפליקציה אחרת.</string>
+    <string name="settings_providers_loading">טוען את הספקים שלך…</string>
 </resources>

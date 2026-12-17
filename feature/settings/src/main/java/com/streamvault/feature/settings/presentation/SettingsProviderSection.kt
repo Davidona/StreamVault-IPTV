@@ -30,6 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -68,15 +75,18 @@ public fun LazyListScope.providerSection(
                     style = MaterialTheme.typography.titleMedium,
                     color = OnSurface,
                 )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.settings_provider_inventory_count,
-                        uiState.providers.size,
-                        uiState.providers.size,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
-                )
+                // No count until the list has loaded: an empty default would read as "0 saved providers".
+                if (uiState.providersLoaded) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.settings_provider_inventory_count,
+                            uiState.providers.size,
+                            uiState.providers.size,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                    )
+                }
             }
             CompactSettingsActionChip(
                 label = stringResource(R.string.settings_add_provider),
@@ -87,7 +97,35 @@ public fun LazyListScope.providerSection(
             )
         }
     }
-    if (uiState.providers.isEmpty()) {
+    if (!uiState.providersLoaded) {
+        item {
+            val loadingLabel = stringResource(R.string.settings_providers_loading)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = LocalAppSpacing.current.lg)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = loadingLabel
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(
+                    color = Primary,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = loadingLabel,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    } else if (uiState.providers.isEmpty()) {
         item {
             TvEmptyState(
                 title = stringResource(R.string.settings_no_providers),

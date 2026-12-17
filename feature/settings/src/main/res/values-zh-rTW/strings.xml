@@ -1243,4 +1243,5 @@
     <string name="settings_no_providers_subtitle_phone">新增供應商即可解鎖播放、指南資料及應用程式的其他功能。</string>
     <string name="settings_build_desc_phone">適用於 Android 的 StreamVault</string>
     <string name="settings_backup_share_subtitle_phone">將備份檔案傳送至檔案管理員或其他應用程式。</string>
+    <string name="settings_providers_loading">正在載入您的供應商…</string>
 </resources>

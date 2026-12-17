@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Episode lainnya</string>
   <string name="welcome_phone_title">IPTV premium, di mana pun Anda berada</string>
   <string name="welcome_phone_subtitle">Tonton saluran langsung, film, dan serial dari penyedia Anda sendiri. Tambahkan penyedia untuk memulai.</string>
+  <string name="welcome_loading_subtitle_slow">Pustaka Anda sedang disegarkan. Akan terbuka segera setelah siap.</string>
 </resources>

@@ -13,10 +13,14 @@ import com.streamvault.feature.system.api.WelcomeDevProviderConfig
 import com.streamvault.feature.system.api.WelcomeSyncProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -62,6 +66,34 @@ class WelcomeViewModelTest {
 
         assertThat(viewModel.hasProviders.value).isTrue()
         assertThat(viewModel.syncProgress.value).isNull()
+    }
+
+    @Test
+    fun loadingIsFlaggedSlowOnlyWhenProvidersStayUnknownPastTheThreshold() = runTest {
+        val repository = mock<ProviderRepository>()
+        // A database held by a background refresh: the provider list never emits.
+        whenever(repository.getProviders()).thenReturn(flow { awaitCancellation() })
+
+        val viewModel = createViewModel(repository, mock())
+
+        advanceTimeBy(WelcomeViewModel.SLOW_LOADING_THRESHOLD_MS - 1)
+        runCurrent()
+        assertThat(viewModel.hasProviders.value).isNull()
+        assertThat(viewModel.isLoadingSlow.value).isFalse()
+
+        advanceTimeBy(2)
+        runCurrent()
+        assertThat(viewModel.isLoadingSlow.value).isTrue()
+    }
+
+    @Test
+    fun loadingIsNeverFlaggedSlowWhenProvidersArriveInTime() = runTest {
+        val viewModel = createViewModel(emptyProviderRepository(), mock())
+
+        advanceUntilIdle()
+
+        assertThat(viewModel.hasProviders.value).isFalse()
+        assertThat(viewModel.isLoadingSlow.value).isFalse()
     }
 
     @Test

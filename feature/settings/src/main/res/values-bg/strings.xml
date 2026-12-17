@@ -1246,4 +1246,5 @@
     <string name="settings_no_providers_subtitle_phone">Добавете доставчик, за да отключите възпроизвеждането, данните за програмата и останалата част от приложението.</string>
     <string name="settings_build_desc_phone">StreamVault за Android</string>
     <string name="settings_backup_share_subtitle_phone">Изпратете файл за архив към файлов мениджър или друго приложение.</string>
+    <string name="settings_providers_loading">Зареждане на вашите доставчици…</string>
 </resources>

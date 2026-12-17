@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Інші серії</string>
   <string name="welcome_phone_title">Преміум IPTV, де б ви не були</string>
   <string name="welcome_phone_subtitle">Дивіться ТВ-канали наживо, фільми та серіали від вашого провайдера. Додайте провайдера, щоб почати.</string>
+  <string name="welcome_loading_subtitle_slow">Ваша бібліотека оновлюється. Вона відкриється, щойно буде готова.</string>
 </resources>

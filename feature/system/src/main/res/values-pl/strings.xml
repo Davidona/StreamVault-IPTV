@@ -83,4 +83,5 @@
     <string name="downloads_section_other_episodes">Pozostałe odcinki</string>
   <string name="welcome_phone_title">Premium IPTV, gdziekolwiek jesteś</string>
   <string name="welcome_phone_subtitle">Oglądaj kanały na żywo, filmy i seriale od swojego dostawcy. Dodaj dostawcę, aby zacząć.</string>
+  <string name="welcome_loading_subtitle_slow">Twoja biblioteka jest odświeżana. Otworzy się, gdy tylko będzie gotowa.</string>
 </resources>
