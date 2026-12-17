@@ -71,16 +71,21 @@ internal fun PlayerPhoneFrame(
     val portraitPage = layout == AppLayout.PhonePortrait && !isInPictureInPictureMode
     val upright = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
     val canRotate = phone && activity != null && configuration.smallestScreenWidthDp < PhoneSmallestWidthDp
+    val orientationHold = remember(activity) { PlayerOrientationHold() }
 
     SideEffect {
         state.portraitPage = portraitPage
         state.inPictureInPicture = isInPictureInPictureMode
         state.canRotate = canRotate
         state.toggleOrientation = {
-            activity?.requestedOrientation = if (upright) {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            } else {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            if (activity != null) {
+                activity.requestedOrientation = orientationHold.request(
+                    if (upright) {
+                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    } else {
+                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                    }
+                )
             }
         }
         // A lock taken on its side must not follow the player into the upright page or a small window.
@@ -94,16 +99,21 @@ internal fun PlayerPhoneFrame(
     LaunchedEffect(rotateOnStartEnabled, canRotate, isInPictureInPictureMode) {
         if (rotateOnStartEnabled && canRotate && !isInPictureInPictureMode && !rotatedOnStart) {
             rotatedOnStart = true
-            if (upright) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            if (upright && activity != null) {
+                activity.requestedOrientation =
+                    orientationHold.request(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
+            }
         }
     }
 
     // The rotate button holds its choice only while the player is open.
-    DisposableEffect(activity) {
-        val original = activity?.requestedOrientation
+    DisposableEffect(activity, orientationHold) {
+        if (activity != null) orientationHold.start(activity.requestedOrientation)
         onDispose {
-            if (activity != null && original != null && activity.requestedOrientation != original) {
-                activity.requestedOrientation = original
+            if (activity != null) {
+                val largeScreen = activity.resources.configuration.smallestScreenWidthDp >= PhoneSmallestWidthDp
+                orientationHold.restoreTo(activity.requestedOrientation, largeScreen)
+                    ?.let { activity.requestedOrientation = it }
             }
         }
     }
