@@ -179,7 +179,9 @@ class ProviderWorkflowCommitFenceTest {
         database.channelDao().insertAll(listOf(channel(name = "Committed", streamUrl = "old")))
 
         val error = runCatching {
-            store(transactionRunner = transactionRunner(failAfterCommit = true)).replaceLiveCatalog(
+            // The fake counts transactions and fails the 2nd; only the single-transaction apply has the
+            // catalog commit there (batched, the 2nd is the categories/head step).
+            store(transactionRunner = transactionRunner(failAfterCommit = true), batchedApply = false).replaceLiveCatalog(
                 providerId = PROVIDER_ID,
                 categories = null,
                 channels = listOf(channel(name = "Candidate", streamUrl = "new"))
@@ -193,7 +195,8 @@ class ProviderWorkflowCommitFenceTest {
     }
 
     private fun store(
-        transactionRunner: DatabaseTransactionRunner = RoomDatabaseTransactionRunner(database)
+        transactionRunner: DatabaseTransactionRunner = RoomDatabaseTransactionRunner(database),
+        batchedApply: Boolean = true
     ) = SyncCatalogStore(
         channelDao = database.channelDao(),
         movieDao = database.movieDao(),
@@ -202,7 +205,8 @@ class ProviderWorkflowCommitFenceTest {
         catalogSyncDao = database.catalogSyncDao(),
         tmdbIdentityDao = database.tmdbIdentityDao(),
         transactionRunner = transactionRunner,
-        workflowCommitFence = ProviderWorkflowCommitFence(database.providerWorkflowDao())
+        workflowCommitFence = ProviderWorkflowCommitFence(database.providerWorkflowDao()),
+        batchedApply = batchedApply
     )
 
     private fun transactionRunner(

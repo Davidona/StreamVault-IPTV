@@ -40,7 +40,7 @@ internal class JellyfinCatalogSyncExecutor(
         provider: Provider,
         force: Boolean,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ): SyncOutcome {
         val decryptedProvider = provider.copy(password = credentialCrypto.decryptIfNeeded(provider.password))
         val restoredCheckpoint = if (force) null else loadCheckpoint(provider.id)

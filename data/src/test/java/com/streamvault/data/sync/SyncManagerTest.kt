@@ -333,6 +333,7 @@ class SyncManagerTest {
 
     @Before
     fun setup() {
+        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = null
         StalkerProvider.clearSharedAuthCacheForTests()
         StalkerProvider.clearResolvedStreamUrlCacheForTests()
         xtreamBackend.reset()
@@ -1004,6 +1005,8 @@ class SyncManagerTest {
 
     @Test
     fun `sync_xtream_tracked_initial_live_onboarding_commits_recovered_staged_session`() = runTest {
+        // Verifies the single-transaction statements on mocked DAOs.
+        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
         stubXtreamEmptyVodAndSeriesCategories()
         org.mockito.kotlin.whenever(xtreamLiveOnboardingDao.getIncompleteByProvider(1L)).thenReturn(
@@ -1704,6 +1707,8 @@ class SyncManagerTest {
 
     @Test
     fun `sync_xtream_live_category_bulk_commits_staged_channels`() = runTest {
+        // Verifies the single-transaction statements on mocked DAOs.
+        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
         xtreamBackend.respond(
             action = "get_live_categories",
@@ -4226,6 +4231,8 @@ class SyncManagerTest {
 
     @Test
     fun sync_stalker_authorization_retry_discards_staged_rows_before_new_attempt() = runTest {
+        // Verifies the single-transaction statements on mocked DAOs.
+        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
             stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP

@@ -484,9 +484,13 @@ interface CatalogSyncDao {
                 AND stage.stream_id = channels.stream_id
                 AND channels.sync_fingerprint != stage.sync_fingerprint
           )
+          AND channels.stream_id BETWEEN :fromKey AND :toKey
         """
     )
-    suspend fun updateChangedChannelsFromStage(providerId: Long, sessionId: Long)
+    suspend fun updateChangedChannelsFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun updateChangedChannelsFromStage(providerId: Long, sessionId: Long) =
+        updateChangedChannelsFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -556,6 +560,7 @@ interface CatalogSyncDao {
         FROM channel_import_stage AS stage
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
+          AND stage.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM channels AS existing
@@ -564,12 +569,16 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun insertMissingChannelsFromStage(providerId: Long, sessionId: Long)
+    suspend fun insertMissingChannelsFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun insertMissingChannelsFromStage(providerId: Long, sessionId: Long) =
+        insertMissingChannelsFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         DELETE FROM channels
         WHERE provider_id = :providerId
+          AND channels.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM channel_import_stage AS stage
@@ -579,7 +588,10 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun deleteStaleChannelsForStage(providerId: Long, sessionId: Long)
+    suspend fun deleteStaleChannelsForStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun deleteStaleChannelsForStage(providerId: Long, sessionId: Long) =
+        deleteStaleChannelsForStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -767,9 +779,13 @@ interface CatalogSyncDao {
                 AND stage.stream_id = movies.stream_id
                 AND (movies.sync_fingerprint != stage.sync_fingerprint OR movies.sort_name != stage.sort_name)
           )
+          AND movies.stream_id BETWEEN :fromKey AND :toKey
         """
     )
-    suspend fun updateChangedMoviesFromStage(providerId: Long, sessionId: Long)
+    suspend fun updateChangedMoviesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun updateChangedMoviesFromStage(providerId: Long, sessionId: Long) =
+        updateChangedMoviesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -849,6 +865,7 @@ interface CatalogSyncDao {
         FROM movie_import_stage AS stage
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
+          AND stage.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM movies AS existing
@@ -857,12 +874,16 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun insertMissingMoviesFromStage(providerId: Long, sessionId: Long)
+    suspend fun insertMissingMoviesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun insertMissingMoviesFromStage(providerId: Long, sessionId: Long) =
+        insertMissingMoviesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         DELETE FROM movies
         WHERE provider_id = :providerId
+          AND movies.stream_id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM movie_import_stage AS stage
@@ -872,7 +893,10 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun deleteStaleMoviesForStage(providerId: Long, sessionId: Long)
+    suspend fun deleteStaleMoviesForStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun deleteStaleMoviesForStage(providerId: Long, sessionId: Long) =
+        deleteStaleMoviesForStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -1019,9 +1043,14 @@ interface CatalogSyncDao {
                 AND stage.provider_series_key = COALESCE(NULLIF(series.provider_series_id, ''), CAST(series.series_id AS TEXT))
                 AND (series.sync_fingerprint != stage.sync_fingerprint OR series.sort_name != stage.sort_name)
           )
+          AND series.id BETWEEN :fromKey AND :toKey
         """
     )
-    suspend fun updateChangedSeriesFromStage(providerId: Long, sessionId: Long)
+    /** Range is over the live row's primary key (`series.id`); the stage key is a text expression. */
+    suspend fun updateChangedSeriesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun updateChangedSeriesFromStage(providerId: Long, sessionId: Long) =
+        updateChangedSeriesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
@@ -1089,6 +1118,7 @@ interface CatalogSyncDao {
         FROM series_import_stage AS stage
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
+          AND stage.rowid BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM series AS existing
@@ -1097,12 +1127,17 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun insertMissingSeriesFromStage(providerId: Long, sessionId: Long)
+    /** Range is over the stage table's implicit rowid; the stage key is a text expression. */
+    suspend fun insertMissingSeriesFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun insertMissingSeriesFromStage(providerId: Long, sessionId: Long) =
+        insertMissingSeriesFromStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
 
     @Query(
         """
         DELETE FROM series
         WHERE provider_id = :providerId
+          AND series.id BETWEEN :fromKey AND :toKey
           AND NOT EXISTS (
               SELECT 1
               FROM series_import_stage AS stage
@@ -1112,7 +1147,39 @@ interface CatalogSyncDao {
           )
         """
     )
-    suspend fun deleteStaleSeriesForStage(providerId: Long, sessionId: Long)
+    /** Range is over the live row's primary key (`series.id`). */
+    suspend fun deleteStaleSeriesForStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    suspend fun deleteStaleSeriesForStage(providerId: Long, sessionId: Long) =
+        deleteStaleSeriesForStageInRange(providerId, sessionId, Long.MIN_VALUE, Long.MAX_VALUE)
+
+    // ── Batch boundaries (sorted key lists the batched apply splits into ranges) ──
+
+    @Query(
+        """
+        SELECT stream_id FROM channel_import_stage WHERE session_id = :sessionId AND provider_id = :providerId
+        UNION
+        SELECT stream_id FROM channels WHERE provider_id = :providerId
+        ORDER BY 1
+        """
+    )
+    suspend fun getChannelBatchKeys(providerId: Long, sessionId: Long): List<Long>
+
+    @Query(
+        """
+        SELECT stream_id FROM movie_import_stage WHERE session_id = :sessionId AND provider_id = :providerId
+        UNION
+        SELECT stream_id FROM movies WHERE provider_id = :providerId
+        ORDER BY 1
+        """
+    )
+    suspend fun getMovieBatchKeys(providerId: Long, sessionId: Long): List<Long>
+
+    @Query("SELECT id FROM series WHERE provider_id = :providerId ORDER BY id")
+    suspend fun getSeriesLiveBatchKeys(providerId: Long): List<Long>
+
+    @Query("SELECT rowid FROM series_import_stage WHERE session_id = :sessionId AND provider_id = :providerId ORDER BY rowid")
+    suspend fun getSeriesStageBatchKeys(providerId: Long, sessionId: Long): List<Long>
 
     // ── FTS bulk rebuild (call once after each bulk catalog write, outside the transaction) ──
 

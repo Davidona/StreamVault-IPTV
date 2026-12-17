@@ -105,7 +105,7 @@ internal class SyncManagerM3uImporter(
         includeLive: Boolean = true,
         includeMovies: Boolean = true,
         batchSize: Int = 1000,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         previousLiveCount: Int = 0,
         previousMovieCount: Int = 0,
         allowCatalogShrink: Boolean = false

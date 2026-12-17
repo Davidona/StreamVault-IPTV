@@ -84,7 +84,7 @@ internal class M3uCatalogSyncExecutor(
         provider: Provider,
         force: Boolean,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         // True for a deliberate provider edit, whose new playlist may legitimately be smaller.
         allowCatalogShrink: Boolean = false
     ): SyncOutcome {

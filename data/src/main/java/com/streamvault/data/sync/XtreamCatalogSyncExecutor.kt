@@ -76,7 +76,7 @@ internal class XtreamCatalogSyncExecutor(
         onProgress: ((String) -> Unit)?,
         trackInitialLiveOnboarding: Boolean = false,
         syncReason: XtreamLiveSyncReason = XtreamLiveSyncReason.FOREGROUND,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ): SyncOutcome {
         val warnings = mutableListOf<String>()
         val continuationWork = mutableListOf<SyncContinuation>()
@@ -767,7 +767,7 @@ internal class XtreamCatalogSyncExecutor(
         hiddenLiveCategoryIds: Set<Long>,
         currentGeneration: Long?,
         mappingProfile: String,
-        afterCatalogApply: suspend () -> Unit,
+        afterCatalogApply: (suspend () -> Unit)?,
         onProgress: ((String) -> Unit)?
     ): XtreamLiveCommitResult? {
         val state = xtreamLiveOnboardingDao.getIncompleteByProvider(provider.id) ?: return null
@@ -910,7 +910,7 @@ internal class XtreamCatalogSyncExecutor(
         hiddenLiveCategoryIds: Set<Long>,
         onProgress: ((String) -> Unit)?,
         partialCompletionWarning: String? = null,
-        afterCatalogApply: suspend () -> Unit = {}
+        afterCatalogApply: (suspend () -> Unit)? = null
     ): XtreamLiveCommitResult {
         progress(providerId, onProgress, XtreamLiveProgressLabels.SAVING)
         emitProgress(

@@ -18,7 +18,14 @@ object DatabaseExperiments {
     val warmUpObservers: Boolean by lazy { flag("debug.sv.db_warmup", default = true) }
 
     /** Apply a refreshed catalog in short transactions instead of one. */
-    val batchedApply: Boolean by lazy { flag("debug.sv.batch_apply", default = true) }
+    val batchedApply: Boolean
+        get() = batchedApplyOverride ?: batchedApplyFlag
+
+    private val batchedApplyFlag: Boolean by lazy { flag("debug.sv.batch_apply", default = true) }
+
+    /** Unit tests that verify the single-transaction statements on mocked DAOs pin this to false. */
+    @Volatile
+    internal var batchedApplyOverride: Boolean? = null
 
     private fun flag(name: String, default: Boolean): Boolean {
         if (!BuildConfig.DEBUG) return default

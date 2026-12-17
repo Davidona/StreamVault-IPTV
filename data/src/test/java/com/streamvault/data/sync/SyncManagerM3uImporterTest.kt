@@ -38,7 +38,7 @@ class SyncManagerM3uImporterTest {
             limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4096, maxM3uLineBytes = 1024)
         )
         fixture.importer.importPlaylist(provider(), onProgress = null, includeLive = true, includeMovies = true)
-        verify(fixture.store).finalizeStagedImport(eq(PROVIDER_ID), eq(SESSION_ID), anyOrNull(), anyOrNull(), eq(true), eq(true), any())
+        verify(fixture.store).finalizeStagedImport(eq(PROVIDER_ID), eq(SESSION_ID), anyOrNull(), anyOrNull(), eq(true), eq(true), anyOrNull())
     }
 
     @Test
@@ -396,7 +396,7 @@ class SyncManagerM3uImporterTest {
         assertThat(stats.movieCount).isEqualTo(0)
         assertThat(stagedChannels.single().name).isEqualTo("Feature")
         verify(fixture.store).finalizeStagedImport(
-            any(), any(), anyOrNull(), anyOrNull(), eq(true), eq(true), any()
+            any(), any(), anyOrNull(), anyOrNull(), eq(true), eq(true), anyOrNull()
         )
     }
 
@@ -422,7 +422,7 @@ class SyncManagerM3uImporterTest {
         assertThat(stats.movieCount).isEqualTo(1)
         assertThat(stagedMovies.single().name).isEqualTo("Feature")
         verify(fixture.store).finalizeStagedImport(
-            any(), any(), anyOrNull(), anyOrNull(), eq(true), eq(true), any()
+            any(), any(), anyOrNull(), anyOrNull(), eq(true), eq(true), anyOrNull()
         )
     }
 
@@ -596,7 +596,7 @@ class SyncManagerM3uImporterTest {
         assertThat(stats.warnings.map(com.streamvault.domain.sync.SyncMessages::english))
             .contains("Ignored 120 insecure playlist stream URL(s).")
         verify(fixture.store).finalizeStagedImport(
-            any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), any()
+            any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), anyOrNull()
         )
     }
 
@@ -786,7 +786,7 @@ class SyncManagerM3uImporterTest {
             anyOrNull(),
             any(),
             any(),
-            any()
+            anyOrNull()
         )
         var requestCount = 0
         val client = OkHttpClient.Builder()

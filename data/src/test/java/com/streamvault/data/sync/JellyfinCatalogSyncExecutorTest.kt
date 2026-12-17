@@ -70,7 +70,7 @@ class JellyfinCatalogSyncExecutorTest {
         val outcome = executor(previousMovies = 5, previousSeries = 0).syncMovies(provider, null)
 
         assertThat(outcome.activation).isEqualTo(SyncActivation.PRESERVED_ACTIVE_CATALOG)
-        verify(store, never()).applyStagedMovieCatalog(any(), any(), anyOrNull(), any())
+        verify(store, never()).applyStagedMovieCatalog(any(), any(), anyOrNull(), anyOrNull())
         verify(store).discardStagedImport(any(), any())
     }
 
@@ -79,7 +79,7 @@ class JellyfinCatalogSyncExecutorTest {
         val outcome = executor(previousMovies = 0, previousSeries = 3).syncSeries(provider, null)
 
         assertThat(outcome.activation).isEqualTo(SyncActivation.PRESERVED_ACTIVE_CATALOG)
-        verify(store, never()).applyStagedSeriesCatalog(any(), any(), anyOrNull(), any())
+        verify(store, never()).applyStagedSeriesCatalog(any(), any(), anyOrNull(), anyOrNull())
     }
 
     @Test
@@ -87,7 +87,7 @@ class JellyfinCatalogSyncExecutorTest {
         val outcome = executor(previousMovies = 5, previousSeries = 2).syncFull(provider, force = true, onProgress = null)
 
         assertThat(outcome.activation).isEqualTo(SyncActivation.PRESERVED_ACTIVE_CATALOG)
-        verify(store, never()).applyStagedJellyfinCatalog(any(), any(), any(), any(), any(), any())
+        verify(store, never()).applyStagedJellyfinCatalog(any(), any(), any(), any(), any(), anyOrNull())
     }
 
     @Test
@@ -99,9 +99,9 @@ class JellyfinCatalogSyncExecutorTest {
         val outcome = executor.syncFull(provider, force = true, onProgress = null)
 
         assertThat(outcome.activation).isEqualTo(SyncActivation.ACTIVATED_CATALOG)
-        verify(store, never()).applyStagedJellyfinCatalog(any(), any(), any(), any(), any(), any())
-        verify(store, never()).applyStagedMovieCatalog(any(), any(), anyOrNull(), any())
-        verify(store).applyStagedSeriesCatalog(any(), any(), anyOrNull(), any())
+        verify(store, never()).applyStagedJellyfinCatalog(any(), any(), any(), any(), any(), anyOrNull())
+        verify(store, never()).applyStagedMovieCatalog(any(), any(), anyOrNull(), anyOrNull())
+        verify(store).applyStagedSeriesCatalog(any(), any(), anyOrNull(), anyOrNull())
         verify(store).discardStagedImport(any(), any())
     }
 
@@ -110,7 +110,7 @@ class JellyfinCatalogSyncExecutorTest {
         val outcome = executor(previousMovies = 0, previousSeries = 0).syncMovies(provider, null)
 
         assertThat(outcome.activation).isEqualTo(SyncActivation.ACTIVATED_CATALOG)
-        verify(store).applyStagedMovieCatalog(any(), any(), anyOrNull(), any())
+        verify(store).applyStagedMovieCatalog(any(), any(), anyOrNull(), anyOrNull())
     }
 
     @Test

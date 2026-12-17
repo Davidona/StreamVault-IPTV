@@ -1461,7 +1461,7 @@ class SyncManager @Inject constructor(
                             trackInitialLiveOnboarding = trackInitialLiveOnboarding,
                             bootstrap = bootstrap,
                             deferProviderStateUntilCatalogCommit = providerOverride != null,
-                            afterCatalogApply = catalogCommitGate::apply
+                            afterCatalogApply = if (afterCatalogApply != null) catalogCommitGate::apply else null
                         )
                     )) {
                         is CapabilityResolution.Available -> resolution.capability

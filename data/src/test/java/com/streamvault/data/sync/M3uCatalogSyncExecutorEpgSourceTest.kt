@@ -37,7 +37,7 @@ class M3uCatalogSyncExecutorEpgSourceTest {
             0
         }
         val importer: SyncManagerM3uImporter = mock()
-        whenever(importer.importPlaylist(any(), anyOrNull(), any(), any(), any(), any(), any(), any(), any()))
+        whenever(importer.importPlaylist(any(), anyOrNull(), any(), any(), any(), anyOrNull(), any(), any(), any()))
             .thenReturn(M3uImportStats(M3uParser.M3uHeader(tvgUrls = listOf(url)), liveCount = 1, movieCount = 0))
         val metadataRepository: SyncMetadataRepository = mock()
         val executor = M3uCatalogSyncExecutor(

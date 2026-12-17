@@ -171,7 +171,7 @@ class SyncManagerM3uImporterGuardsTest {
         assertThat(stats.liveCount).isEqualTo(0)
         assertThat(stats.movieCount).isEqualTo(0)
         verify(fixture.store).finalizeStagedImport(
-            any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), any()
+            any(), any(), anyOrNull(), anyOrNull(), eq(false), eq(false), anyOrNull()
         )
     }
 
@@ -390,7 +390,7 @@ class SyncManagerM3uImporterGuardsTest {
         doAnswer {
             fixture.finalizeCount++
             Unit
-        }.whenever(store).finalizeStagedImport(any(), any(), anyOrNull(), anyOrNull(), any(), any(), any())
+        }.whenever(store).finalizeStagedImport(any(), any(), anyOrNull(), anyOrNull(), any(), any(), anyOrNull())
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 Response.Builder()

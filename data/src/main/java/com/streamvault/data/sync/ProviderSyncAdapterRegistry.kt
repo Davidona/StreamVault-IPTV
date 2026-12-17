@@ -14,7 +14,7 @@ internal data class FullProviderSyncRequest(
     val trackInitialLiveOnboarding: Boolean,
     val bootstrap: Boolean = false,
     val deferProviderStateUntilCatalogCommit: Boolean,
-    val afterCatalogApply: suspend () -> Unit
+    val afterCatalogApply: (suspend () -> Unit)?
 ) {
     /** The provider's content switches, resolved once from the snapshot this sync runs against. */
     val policy: ProviderContentPolicy get() = snapshot.contentPolicy()

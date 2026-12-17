@@ -98,7 +98,7 @@ internal class StalkerCatalogSyncExecutor(
         provider: Provider,
         force: Boolean,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         deferProviderStateUntilCatalogCommit: Boolean = false,
         bootstrap: Boolean = false
     ): SyncOutcome {
@@ -141,7 +141,7 @@ internal class StalkerCatalogSyncExecutor(
             if (deferProviderStateUntilCatalogCommit) {
                 val originalCallback = catalogCommitCallback
                 catalogCommitCallback = {
-                    originalCallback()
+                    originalCallback?.invoke()
                     clearIncompatibleVodCatalog()
                 }
             } else {
@@ -448,7 +448,7 @@ internal class StalkerCatalogSyncExecutor(
         hiddenLiveCategoryIds: Set<Long>,
         requiredHiddenLiveCategoryIds: Set<Long>,
         onProgress: ((String) -> Unit)?,
-        afterCatalogApply: suspend () -> Unit = {},
+        afterCatalogApply: (suspend () -> Unit)? = null,
         maxChannels: Int? = null,
         retryPendingCategoriesOnly: Boolean = false
     ): StagedStalkerLiveCatalogResult = coroutineScope {
@@ -587,7 +587,7 @@ internal class StalkerCatalogSyncExecutor(
                 )
             }
             suspend fun updateRetryQueue() {
-                afterCatalogApply()
+                afterCatalogApply?.invoke()
                 if (maxChannels != null) return
                 if (completeCategoryIds == null) {
                     liveCategoryRetryDao.deleteForProvider(provider.id)

@@ -52,7 +52,9 @@ class SyncCatalogStoreTest {
         catalogSyncDao = catalogSyncDao,
         tmdbIdentityDao = tmdbIdentityDao,
         transactionRunner = transactionRunner,
-        sizeLimits = sizeLimits
+        sizeLimits = sizeLimits,
+        // These tests verify the single-transaction statements on mocked DAOs.
+        batchedApply = false
     )
 
     @Before
