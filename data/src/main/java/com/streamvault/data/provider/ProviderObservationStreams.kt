@@ -60,7 +60,8 @@ internal class ProviderObservationStreams(
 
     /**
      * Logs how long a subscriber waited for its first provider list. A long wait means another
-     * transaction held the database write lock (docs/startup-database-lock-plan.md).
+     * transaction held the database write lock (docs/startup-database-lock-plan.md). Release
+     * builds log only waits of a second or more.
      */
     private fun <T> Flow<T>.logFirstEmission(): Flow<T> = flow {
         val subscribedAt = SystemClock.elapsedRealtime()
@@ -68,7 +69,12 @@ internal class ProviderObservationStreams(
         collect { value ->
             if (first) {
                 first = false
-                Log.i(TAG, "provider list first emission after ${SystemClock.elapsedRealtime() - subscribedAt}ms")
+                val waitedMs = SystemClock.elapsedRealtime() - subscribedAt
+                if (com.streamvault.data.BuildConfig.DEBUG) {
+                    Log.i(TAG, "provider list first emission after ${waitedMs}ms")
+                } else if (waitedMs >= SLOW_FIRST_EMISSION_MS) {
+                    Log.w(TAG, "provider list first emission after ${waitedMs}ms")
+                }
             }
             emit(value)
         }
@@ -95,5 +101,6 @@ internal class ProviderObservationStreams(
 
     private companion object {
         const val TAG = "ProviderObservation"
+        const val SLOW_FIRST_EMISSION_MS = 1_000L
     }
 }
