@@ -9,8 +9,7 @@ import kotlinx.coroutines.yield
  * Every statement of the single-transaction versions touches all rows of a provider and type, which
  * holds SQLite's one write lock for seconds. Here each step covers about [batchRows] rows, runs as
  * its own transaction (re-checking the provider commit fence when [fenced]) and yields in between,
- * so other writers get the lock between batches. Callers pick this path with
- * `DatabaseExperiments.batchedApply`; the old DAO methods remain the exact old path.
+ * so other writers get the lock between batches.
  *
  * None of these may run inside an outer transaction (that would merge the batches back into one).
  */
@@ -67,7 +66,7 @@ internal class XtreamIndexBatcher(
     }
 
     /**
-     * Batched `beginSnapshot`: sets indexed_at = 0 for every row of the type, one rowid range at a time.
+     * Begins a snapshot: sets indexed_at = 0 for every row of the type, one rowid range at a time.
      *
      * Crash safety: rows with indexed_at = 0 are deleted only by [finishSnapshot], which the executor
      * calls after a complete pass that re-stamps every row it sees. A run that dies half-way through
@@ -88,7 +87,7 @@ internal class XtreamIndexBatcher(
     }
 
     /**
-     * Batched `pruneCompletedSnapshot`: for each rowid range of unseen (indexed_at = 0) rows, deletes the
+     * Finishes a snapshot: for each rowid range of unseen (indexed_at = 0) rows, deletes the
      * content rows and the index rows together in one transaction. Returns the content rows deleted.
      * Failing half-way keeps the remaining unseen rows at 0, so the next completed pass removes them.
      */
@@ -108,8 +107,7 @@ internal class XtreamIndexBatcher(
     }
 
     /**
-     * Batched `markRowsStaleForProviderAndType`. The single statement was never fenced or wrapped in a
-     * transaction, so neither are the batches. Returns the number of rows marked.
+     * Marks the rows of a type STALE_REMOTE, one rowid range at a time. Never fenced, as before. Returns the number of rows marked.
      */
     suspend fun markRowsStale(providerId: Long, contentType: String): Int {
         var marked = 0

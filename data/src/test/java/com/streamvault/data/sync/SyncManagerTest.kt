@@ -333,7 +333,6 @@ class SyncManagerTest {
 
     @Before
     fun setup() {
-        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = null
         StalkerProvider.clearSharedAuthCacheForTests()
         StalkerProvider.clearResolvedStreamUrlCacheForTests()
         xtreamBackend.reset()
@@ -1005,8 +1004,6 @@ class SyncManagerTest {
 
     @Test
     fun `sync_xtream_tracked_initial_live_onboarding_commits_recovered_staged_session`() = runTest {
-        // Verifies the single-transaction statements on mocked DAOs.
-        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
         stubXtreamEmptyVodAndSeriesCategories()
         org.mockito.kotlin.whenever(xtreamLiveOnboardingDao.getIncompleteByProvider(1L)).thenReturn(
@@ -1026,6 +1023,8 @@ class SyncManagerTest {
             )
         )
         org.mockito.kotlin.whenever(catalogSyncDao.countChannelStages(1L, 123L)).thenReturn(1)
+        // The batched apply walks the staged keys in ranges; one key gives one range.
+        org.mockito.kotlin.whenever(catalogSyncDao.getChannelBatchKeys(1L, 123L)).thenReturn(listOf(1L))
         org.mockito.kotlin.whenever(catalogSyncDao.getChannelStageCategorySummaries(1L, 123L)).thenReturn(
             listOf(ChannelStageCategorySummary(categoryId = 1L, name = "News", isAdult = false))
         )
@@ -1040,9 +1039,9 @@ class SyncManagerTest {
         assertThat(xtreamBackend.requestedActions).doesNotContain("get_live_streams")
         assertThat(states.allValues.map { it.phase }).containsAtLeast("RECOVERING", "COMMITTING", "COMPLETED")
         assertThat(states.allValues.last { it.phase == "COMPLETED" }.stagedSessionId).isNull()
-        verify(catalogSyncDao).updateChangedChannelsFromStage(1L, 123L)
-        verify(catalogSyncDao).insertMissingChannelsFromStage(1L, 123L)
-        verify(catalogSyncDao).deleteStaleChannelsForStage(1L, 123L)
+        verify(catalogSyncDao).updateChangedChannelsFromStageInRange(1L, 123L, Long.MIN_VALUE, Long.MAX_VALUE)
+        verify(catalogSyncDao).insertMissingChannelsFromStageInRange(1L, 123L, Long.MIN_VALUE, Long.MAX_VALUE)
+        verify(catalogSyncDao).deleteStaleChannelsForStageInRange(1L, 123L, Long.MIN_VALUE, Long.MAX_VALUE)
         verify(catalogSyncDao).clearChannelStages(1L, 123L)
     }
 
@@ -1707,8 +1706,6 @@ class SyncManagerTest {
 
     @Test
     fun `sync_xtream_live_category_bulk_commits_staged_channels`() = runTest {
-        // Verifies the single-transaction statements on mocked DAOs.
-        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
         xtreamBackend.respond(
             action = "get_live_categories",
@@ -1741,6 +1738,9 @@ class SyncManagerTest {
         )
         stubXtreamEmptyVodAndSeriesCategories()
 
+        // The batched apply walks the staged keys in ranges; one key gives one range.
+        org.mockito.kotlin.whenever(catalogSyncDao.getChannelBatchKeys(eq(1L), any())).thenReturn(listOf(1L))
+
         val result = mgr.sync(1L, force = false)
         advanceUntilIdle()
 
@@ -1748,8 +1748,8 @@ class SyncManagerTest {
         assertThat(mgr.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
         assertThat(syncMetadataRepo.getMetadata(1L)?.liveCount).isEqualTo(1)
         val stagedSessionId = argumentCaptor<Long>()
-        verify(catalogSyncDao).updateChangedChannelsFromStage(eq(1L), stagedSessionId.capture())
-        verify(catalogSyncDao).insertMissingChannelsFromStage(1L, stagedSessionId.firstValue)
+        verify(catalogSyncDao).updateChangedChannelsFromStageInRange(eq(1L), stagedSessionId.capture(), eq(Long.MIN_VALUE), eq(Long.MAX_VALUE))
+        verify(catalogSyncDao).insertMissingChannelsFromStageInRange(1L, stagedSessionId.firstValue, Long.MIN_VALUE, Long.MAX_VALUE)
         verify(catalogSyncDao).clearChannelStages(1L, stagedSessionId.firstValue)
     }
 
@@ -1932,10 +1932,12 @@ class SyncManagerTest {
 
     @Test
     fun `rebuildXtreamIndex marks_existing_rows_stale_and_queues_movie_and_series_indexes`() = runTest {
-        // Verifies the single-statement stale marking on mocked DAOs.
-        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
-        org.mockito.kotlin.whenever(xtreamContentIndexDao.markVodAndSeriesRowsStaleForRebuild(1L)).thenReturn(12)
+        for (type in listOf(ContentType.MOVIE, ContentType.SERIES)) {
+            org.mockito.kotlin.whenever(xtreamContentIndexDao.nextIndexRowIdBoundary(eq(1L), eq(type.name), any(), any()))
+                .thenReturn(10L, null)
+            org.mockito.kotlin.whenever(xtreamContentIndexDao.markStaleInRowRange(eq(1L), eq(type.name), any(), any())).thenReturn(6)
+        }
         xtreamBackend.respond(
             action = "get_vod_categories",
             body = """
@@ -1957,7 +1959,8 @@ class SyncManagerTest {
         advanceUntilIdle()
 
         assertThat(result.isSuccess).isTrue()
-        verify(xtreamContentIndexDao).markVodAndSeriesRowsStaleForRebuild(1L)
+        verify(xtreamContentIndexDao).markStaleInRowRange(1L, ContentType.MOVIE.name, Long.MIN_VALUE, 10L)
+        verify(xtreamContentIndexDao).markStaleInRowRange(1L, ContentType.SERIES.name, Long.MIN_VALUE, 10L)
         verify(workScheduler).scheduleXtreamIndex(1L, null, true)
         verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(1L, ContentType.MOVIE, true)
         verify(workScheduler, org.mockito.kotlin.never()).scheduleXtreamIndex(1L, ContentType.SERIES, true)
@@ -4233,8 +4236,6 @@ class SyncManagerTest {
 
     @Test
     fun sync_stalker_authorization_retry_discards_staged_rows_before_new_attempt() = runTest {
-        // Verifies the single-transaction statements on mocked DAOs.
-        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com", username = "", password = "",
             stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
@@ -5767,21 +5768,20 @@ class SyncManagerTest {
 
     @Test
     fun `gate xtream rebuild only rebuilds enabled sections`() = runTest {
-        // Verifies the single-statement stale marking on mocked DAOs.
-        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(
             providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.MOVIES)
         )
         xtreamBackend.respond(action = "get_series_categories", body = """[{"category_id":"77","category_name":"Drama"}]""")
-        org.mockito.kotlin.whenever(xtreamContentIndexDao.markRowsStaleForProviderAndType(any(), any())).thenReturn(3)
+        org.mockito.kotlin.whenever(xtreamContentIndexDao.nextIndexRowIdBoundary(eq(1L), eq(ContentType.SERIES.name), any(), any()))
+            .thenReturn(10L, null)
+        org.mockito.kotlin.whenever(xtreamContentIndexDao.markStaleInRowRange(eq(1L), eq(ContentType.SERIES.name), any(), any())).thenReturn(3)
 
         val result = mgr.rebuildIndex(1L, null)
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
         assertThat(xtreamBackend.requestedActions).containsExactly("get_series_categories")
-        verify(xtreamContentIndexDao).markRowsStaleForProviderAndType(1L, ContentType.SERIES.name)
-        verify(xtreamContentIndexDao, org.mockito.kotlin.never()).markRowsStaleForProviderAndType(1L, ContentType.MOVIE.name)
-        verify(xtreamContentIndexDao, org.mockito.kotlin.never()).markVodAndSeriesRowsStaleForRebuild(any())
+        verify(xtreamContentIndexDao).markStaleInRowRange(1L, ContentType.SERIES.name, Long.MIN_VALUE, 10L)
+        verify(xtreamContentIndexDao, org.mockito.kotlin.never()).markStaleInRowRange(any(), eq(ContentType.MOVIE.name), any(), any())
     }
 
     @Test

@@ -1,7 +1,6 @@
 package com.streamvault.data.sync
 
 import android.util.Log
-import com.streamvault.data.local.DatabaseExperiments
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.CatalogSyncDao
 import com.streamvault.data.local.dao.CategoryDao
@@ -63,7 +62,7 @@ internal class SyncCatalogStore(
      * rows instead of one transaction for the whole catalog (see "Batched apply" below). When false
      * the old single-transaction apply runs unchanged.
      */
-    private val batchedApply: Boolean = DatabaseExperiments.batchedApply,
+    private val batchedApply: Boolean = true,
     private val applyBatchRows: Int = DEFAULT_APPLY_BATCH_ROWS
 ) {
     init {
@@ -134,10 +133,7 @@ internal class SyncCatalogStore(
                 batched = batchedFor(afterCatalogApply),
                 head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = !overflowed) } },
                 items = { applyChannelItems(providerId, sessionId, deleteStale = !overflowed, batched = batchedFor(afterCatalogApply)) },
-                tail = {
-                    if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildChannelFts()
-                    afterCatalogApply?.invoke()
-                }
+                tail = { afterCatalogApply?.invoke() }
             )
             return limitedChannels.size
         } finally {
@@ -155,8 +151,7 @@ internal class SyncCatalogStore(
                 providerId,
                 batched = batchedApply,
                 head = { categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = !stagingResult.overflowed) } },
-                items = { applyMovieItems(providerId, sessionId, deleteStale = !stagingResult.overflowed, batched = batchedApply) },
-                tail = { if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts() }
+                items = { applyMovieItems(providerId, sessionId, deleteStale = !stagingResult.overflowed, batched = batchedApply) }
             )
             movieDao.restoreWatchProgress(providerId)
             return stagingResult.acceptedCount
@@ -175,8 +170,7 @@ internal class SyncCatalogStore(
                 providerId,
                 batched = batchedApply,
                 head = { categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = !stagingResult.overflowed) } },
-                items = { applySeriesItems(providerId, sessionId, deleteStale = !stagingResult.overflowed, batched = batchedApply) },
-                tail = { if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts() }
+                items = { applySeriesItems(providerId, sessionId, deleteStale = !stagingResult.overflowed, batched = batchedApply) }
             )
             return stagingResult.acceptedCount
         } finally {
@@ -281,10 +275,7 @@ internal class SyncCatalogStore(
                     categories?.let { applyCategories(providerId, sessionId, "MOVIE") }
                 },
                 items = { applyMovieItems(providerId, sessionId, deleteStale = true, batched = batchedFor(afterCatalogApply)) },
-                tail = {
-                    if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
-                    afterCatalogApply?.invoke()
-                }
+                tail = { afterCatalogApply?.invoke() }
             )
             movieDao.restoreWatchProgress(providerId)
         } finally {
@@ -307,10 +298,7 @@ internal class SyncCatalogStore(
                     categories?.let { applyCategories(providerId, sessionId, "SERIES") }
                 },
                 items = { applySeriesItems(providerId, sessionId, deleteStale = true, batched = batchedFor(afterCatalogApply)) },
-                tail = {
-                    if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts()
-                    afterCatalogApply?.invoke()
-                }
+                tail = { afterCatalogApply?.invoke() }
             )
         } finally {
             clearSession(providerId, sessionId)
@@ -360,8 +348,7 @@ internal class SyncCatalogStore(
                     categories?.let { stageCategories(providerId, sessionId, it) }
                     categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) }
                 },
-                items = { applyMovieItems(providerId, sessionId, deleteStale = false, batched = batchedApply) },
-                tail = { if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts() }
+                items = { applyMovieItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
             )
             movieDao.restoreWatchProgress(providerId)
         } finally {
@@ -382,8 +369,7 @@ internal class SyncCatalogStore(
                     categories?.let { stageCategories(providerId, sessionId, it) }
                     categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) }
                 },
-                items = { applySeriesItems(providerId, sessionId, deleteStale = false, batched = batchedApply) },
-                tail = { if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts() }
+                items = { applySeriesItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
             )
         } finally {
             clearSession(providerId, sessionId)
@@ -411,10 +397,7 @@ internal class SyncCatalogStore(
                 batched = batchedFor(afterCatalogApply),
                 head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) } },
                 items = { applyChannelItems(providerId, sessionId, deleteStale = false, batched = batchedFor(afterCatalogApply)) },
-                tail = {
-                    if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildChannelFts()
-                    afterCatalogApply?.invoke()
-                }
+                tail = { afterCatalogApply?.invoke() }
             )
             return stagedChannels.size
         } finally {
@@ -436,8 +419,7 @@ internal class SyncCatalogStore(
                 providerId,
                 batched = batchedApply,
                 head = { categories?.let { applyCategories(providerId, sessionId, "MOVIE", pruneStale = false) } },
-                items = { applyMovieItems(providerId, sessionId, deleteStale = false, batched = batchedApply) },
-                tail = { if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts() }
+                items = { applyMovieItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
             )
             movieDao.restoreWatchProgress(providerId)
             return stagingResult.acceptedCount
@@ -460,8 +442,7 @@ internal class SyncCatalogStore(
                 providerId,
                 batched = batchedApply,
                 head = { categories?.let { applyCategories(providerId, sessionId, "SERIES", pruneStale = false) } },
-                items = { applySeriesItems(providerId, sessionId, deleteStale = false, batched = batchedApply) },
-                tail = { if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts() }
+                items = { applySeriesItems(providerId, sessionId, deleteStale = false, batched = batchedApply) }
             )
             return stagingResult.acceptedCount
         } finally {
@@ -697,13 +678,11 @@ internal class SyncCatalogStore(
                 catalogSyncDao.clearChannelCategoryMemberships(providerId)
                 catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
                 catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
-                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildChannelFts()
             }
             if (includeMovies && sectionOpen(providerId, ContentType.MOVIE)) {
                 stageCategories(providerId, sessionId, movieCategories.orEmpty())
                 applyCategories(providerId, sessionId, "MOVIE")
                 applyMovies(providerId, sessionId)
-                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
             }
             if (includeLive || includeMovies) {
                 afterCatalogApply?.invoke()
@@ -736,22 +715,16 @@ internal class SyncCatalogStore(
                 }
                 applySeriesItems(providerId, seriesSessionId, deleteStale = true, batched = true)
                 providerTransaction(providerId) {
-                    if (DatabaseExperiments.ftsRebuildOnRefresh) {
-                        catalogSyncDao.rebuildMovieFts()
-                        catalogSyncDao.rebuildSeriesFts()
-                    }
                     afterCatalogApply?.invoke()
                 }
             } else providerTransaction(providerId) {
                 stageCategories(providerId, movieSessionId, movieCategories)
                 applyCategories(providerId, movieSessionId, "MOVIE")
                 applyMovies(providerId, movieSessionId)
-                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildMovieFts()
 
                 stageCategories(providerId, seriesSessionId, seriesCategories)
                 applyCategories(providerId, seriesSessionId, "SERIES")
                 applySeries(providerId, seriesSessionId)
-                if (DatabaseExperiments.ftsRebuildOnRefresh) catalogSyncDao.rebuildSeriesFts()
                 afterCatalogApply?.invoke()
             }
             movieDao.restoreWatchProgress(providerId)
@@ -989,7 +962,7 @@ internal class SyncCatalogStore(
     // Order: categories (small, one transaction), capture of the user-content binding floor,
     // all update batches, all insert batches, all delete-stale batches LAST (nothing disappears
     // before its replacement is in), then TMDB identities and the user-content bind, then the
-    // caller's tail (debug FTS rebuild, afterCatalogApply) in one short transaction.
+    // caller's tail (afterCatalogApply) in one short transaction.
     //
     // Partial state: if the process dies, or a batch throws, between batches, the live catalog is
     // part applied (some rows updated or inserted, stale rows possibly not yet deleted, favourites
@@ -1007,19 +980,19 @@ internal class SyncCatalogStore(
         batched: Boolean,
         head: suspend () -> Unit,
         items: suspend () -> Unit,
-        tail: suspend () -> Unit
+        tail: (suspend () -> Unit)? = null
     ) {
         if (!batched) {
             providerTransaction(providerId) {
                 head()
                 items()
-                tail()
+                tail?.invoke()
             }
             return
         }
         providerTransaction(providerId) { head() }
         items()
-        providerTransaction(providerId) { tail() }
+        if (tail != null) providerTransaction(providerId) { tail() }
     }
 
     /** Runs [block] in a provider transaction unless the section is off; false when it was off. */
@@ -1202,10 +1175,6 @@ internal class SyncCatalogStore(
             if (open) applyMovieItems(providerId, sessionId, deleteStale = true, batched = true)
         }
         providerTransaction(providerId) {
-            if (DatabaseExperiments.ftsRebuildOnRefresh) {
-                if (includeLive) catalogSyncDao.rebuildChannelFts()
-                if (includeMovies) catalogSyncDao.rebuildMovieFts()
-            }
             if (includeLive || includeMovies) {
                 afterCatalogApply?.invoke()
             }

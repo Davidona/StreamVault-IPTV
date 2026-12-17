@@ -25,10 +25,6 @@ object DatabaseObserverWarmUp {
 
     fun install(database: StreamVaultDatabase) {
         if (observer != null) return
-        if (!DatabaseExperiments.warmUpObservers) {
-            Log.i(TAG, "warm-up disabled by debug switch")
-            return
-        }
         val startedAt = SystemClock.elapsedRealtime()
         var tables = watchedTables(database)
         repeat(MAX_ATTEMPTS) {

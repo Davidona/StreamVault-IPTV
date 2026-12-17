@@ -128,12 +128,9 @@ class BatchedXtreamIndexTest {
             seedVod(e, OTHER, 1..20)
         }
         for (type in listOf("MOVIE", "SERIES")) {
-            val oldDeleted: Int
-            old.db.xtreamContentIndexDao().apply {
-                beginSnapshot(P, type)
-                restamp(old, type)
-                oldDeleted = pruneCompletedSnapshot(P, type)
-            }
+            oldBeginSnapshot(old, type)
+            restamp(old, type)
+            val oldDeleted = oldPruneCompletedSnapshot(old, type)
             new.batcher.beginSnapshot(P, type)
             // Everything of the type is reset, nothing of the other provider.
             assertThat(countWhere(new, "provider_id = $P AND content_type = '$type' AND indexed_at <> 0")).isEqualTo(0)
@@ -171,9 +168,9 @@ class BatchedXtreamIndexTest {
         e.batcher.beginSnapshot(P, "MOVIE")
         restamp(e, "MOVIE")
         e.batcher.finishSnapshot(P, "MOVIE")
-        old.db.xtreamContentIndexDao().beginSnapshot(P, "MOVIE")
+        oldBeginSnapshot(old, "MOVIE")
         restamp(old, "MOVIE")
-        old.db.xtreamContentIndexDao().pruneCompletedSnapshot(P, "MOVIE")
+        oldPruneCompletedSnapshot(old, "MOVIE")
         assertThat(dumpIndex(e)).containsExactlyElementsIn(dumpIndex(old)).inOrder()
         assertThat(dumpContent(e)).containsExactlyElementsIn(dumpContent(old)).inOrder()
     }
@@ -210,7 +207,7 @@ class BatchedXtreamIndexTest {
             seedVod(e, P, 1..300)
             seedVod(e, OTHER, 1..20)
         }
-        val oldMarked = old.db.xtreamContentIndexDao().markRowsStaleForProviderAndType(P, "MOVIE")
+        val oldMarked = oldMarkRowsStale(old, "MOVIE")
         new.runner.reset()
         val newMarked = new.batcher.markRowsStale(P, "MOVIE")
 
@@ -224,7 +221,82 @@ class BatchedXtreamIndexTest {
 
     private suspend fun rebuild(e: Env, providerId: Long, indexedAt: Long): Int =
         if (e.batched) e.batcher.replaceLiveIndexFromChannels(providerId, indexedAt)
-        else e.db.xtreamContentIndexDao().replaceLiveIndexFromChannels(providerId, indexedAt)
+        else oldReplaceLiveIndexFromChannels(e, providerId, indexedAt)
+
+    // ---- Reference: the former single-transaction statements, as plain SQL ----
+
+    private fun exec(e: Env, sql: String) = e.db.openHelper.writableDatabase.execSQL(sql)
+
+    private fun scalar(e: Env, sql: String): Int =
+        e.db.openHelper.writableDatabase.query(sql).use { it.moveToFirst(); it.getInt(0) }
+
+    private fun oldReplaceLiveIndexFromChannels(e: Env, providerId: Long, indexedAt: Long): Int {
+        val db = e.db.openHelper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("DELETE FROM xtream_content_index WHERE provider_id = $providerId AND content_type = 'LIVE'")
+            db.execSQL(
+                """
+                INSERT INTO xtream_content_index (
+                    provider_id, content_type, remote_id, local_content_id, name,
+                    category_id, category_name, image_url, container_extension, rating,
+                    added_at, remote_updated_at, is_adult, indexed_at, detail_hydrated_at,
+                    stale_state, error_state, sync_fingerprint
+                )
+                SELECT provider_id, 'LIVE', CAST(stream_id AS TEXT),
+                    CASE WHEN id > 0 THEN id ELSE NULL END, name,
+                    category_id, COALESCE(category_name, group_title), logo_url, NULL, 0,
+                    0, 0, is_adult, $indexedAt, $indexedAt, 'ACTIVE', NULL, sync_fingerprint
+                FROM channels WHERE provider_id = $providerId
+                """.trimIndent()
+            )
+            val count = db.query("SELECT COUNT(*) FROM xtream_content_index WHERE provider_id = $providerId AND content_type = 'LIVE'")
+                .use { it.moveToFirst(); it.getInt(0) }
+            db.setTransactionSuccessful()
+            return count
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun oldBeginSnapshot(e: Env, type: String) =
+        exec(e, "UPDATE xtream_content_index SET indexed_at = 0 WHERE provider_id = $P AND content_type = '$type'")
+
+    /** Deletes the unseen content rows, then the unseen index rows; returns the content rows deleted. */
+    private fun oldPruneCompletedSnapshot(e: Env, type: String): Int {
+        val db = e.db.openHelper.writableDatabase
+        db.beginTransaction()
+        try {
+            val before = scalar(e, "SELECT COUNT(*) FROM ${if (type == "MOVIE") "movies" else "series"} WHERE provider_id = $P")
+            if (type == "MOVIE") {
+                db.execSQL(
+                    "DELETE FROM movies WHERE provider_id = $P AND CAST(stream_id AS TEXT) IN " +
+                        "(SELECT remote_id FROM xtream_content_index WHERE provider_id = $P AND content_type = 'MOVIE' AND indexed_at = 0)"
+                )
+            } else {
+                db.execSQL(
+                    "DELETE FROM series WHERE provider_id = $P AND COALESCE(NULLIF(provider_series_id, ''), CAST(series_id AS TEXT)) IN " +
+                        "(SELECT remote_id FROM xtream_content_index WHERE provider_id = $P AND content_type = 'SERIES' AND indexed_at = 0)"
+                )
+            }
+            val after = scalar(e, "SELECT COUNT(*) FROM ${if (type == "MOVIE") "movies" else "series"} WHERE provider_id = $P")
+            db.execSQL("DELETE FROM xtream_content_index WHERE provider_id = $P AND content_type = '$type' AND indexed_at = 0")
+            db.setTransactionSuccessful()
+            return before - after
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun oldMarkRowsStale(e: Env, type: String): Int {
+        val matching = countWhere(e, "provider_id = $P AND content_type = '$type'")
+        exec(
+            e,
+            "UPDATE xtream_content_index SET stale_state = 'STALE_REMOTE', error_state = NULL " +
+                "WHERE provider_id = $P AND content_type = '$type'"
+        )
+        return matching
+    }
 
     private suspend fun seedChannels(e: Env, providerId: Long, range: IntRange) {
         e.db.channelDao().insertAll(
@@ -316,7 +388,7 @@ class BatchedXtreamIndexTest {
         val batched: Boolean
     )
 
-    /** [batchRows] null builds the old-path env (single-transaction DAO methods). */
+    /** [batchRows] null builds the old-path env (single-transaction reference SQL). */
     private fun env(batchRows: Int? = null): Env {
         val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), StreamVaultDatabase::class.java)
             .allowMainThreadQueries()

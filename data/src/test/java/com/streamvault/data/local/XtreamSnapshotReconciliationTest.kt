@@ -33,13 +33,16 @@ class XtreamSnapshotReconciliationTest {
                 }
             }
             val index = db.xtreamContentIndexDao()
+            val batcher = com.streamvault.data.sync.XtreamIndexBatcher(
+                index, RoomDatabaseTransactionRunner(db), com.streamvault.data.sync.ProviderWorkflowCommitFence()
+            )
             assertThat(db.movieDao().getByStreamId(1, 10)).isNotNull()
             for (type in listOf(ContentType.MOVIE, ContentType.SERIES)) {
-                index.beginSnapshot(1, type.name)
+                batcher.beginSnapshot(1, type.name)
                 assertThat(index.countActiveRows(1, type.name)).isEqualTo(2)
                 // An incomplete import has not removed any cached content.
                 index.upsert(XtreamContentIndexEntity(1, type, "20", name = "Retained", indexedAt = 100))
-                assertThat(index.pruneCompletedSnapshot(1, type.name)).isEqualTo(1)
+                assertThat(batcher.finishSnapshot(1, type.name)).isEqualTo(1)
                 assertThat(index.getByRemoteId(1, type.name, "10")).isNull()
                 assertThat(index.getByRemoteId(1, type.name, "20")).isNotNull()
                 assertThat(index.getByRemoteId(2, type.name, "10")).isNotNull()

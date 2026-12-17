@@ -4,7 +4,6 @@ import com.streamvault.data.local.dao.MovieCategoryHydrationDao
 import com.streamvault.data.local.dao.SeriesCategoryHydrationDao
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
-import com.streamvault.data.local.dao.XtreamContentIndexDao
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.remote.stalker.StalkerProvider
 import com.streamvault.domain.model.ContentType
@@ -21,7 +20,6 @@ import com.streamvault.domain.sync.SyncMessageCode
 internal class StalkerCatalogSectionExecutor(
     private val movieCategoryHydrationDao: MovieCategoryHydrationDao,
     private val seriesCategoryHydrationDao: SeriesCategoryHydrationDao,
-    private val xtreamContentIndexDao: XtreamContentIndexDao,
     private val syncCatalogStore: SyncCatalogStore,
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
@@ -32,8 +30,7 @@ internal class StalkerCatalogSectionExecutor(
     private val progress: (Long, ((String) -> Unit)?, String) -> Unit,
     private val hasPendingIndex: suspend (Long, ContentType) -> Boolean = { _, _ -> false },
     private val invalidateUnifiedVod: suspend (Long) -> Unit = {},
-    private val markRowsStale: suspend (Long, ContentType) -> Unit =
-        { providerId, type -> xtreamContentIndexDao.markRowsStaleForProviderAndType(providerId, type.name); Unit }
+    private val markRowsStale: suspend (Long, ContentType) -> Unit
 ) {
     suspend fun queueIndexSection(
         providerId: Long,

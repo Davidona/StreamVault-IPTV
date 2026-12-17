@@ -105,28 +105,6 @@ abstract class XtreamContentIndexDao {
         errorState: String
     ): Int
 
-    @Query(
-        """
-        UPDATE xtream_content_index
-        SET stale_state = 'STALE_REMOTE',
-            error_state = NULL
-        WHERE provider_id = :providerId
-          AND content_type IN ('MOVIE', 'SERIES')
-        """
-    )
-    abstract suspend fun markVodAndSeriesRowsStaleForRebuild(providerId: Long): Int
-
-    @Query(
-        """
-        UPDATE xtream_content_index
-        SET stale_state = 'STALE_REMOTE',
-            error_state = NULL
-        WHERE provider_id = :providerId
-          AND content_type = :contentType
-        """
-    )
-    abstract suspend fun markRowsStaleForProviderAndType(providerId: Long, contentType: String): Int
-
     @Query("""
         UPDATE xtream_content_index SET stale_state = 'ACTIVE', error_state = NULL
         WHERE provider_id = :providerId AND content_type = :contentType AND (
@@ -143,21 +121,6 @@ abstract class XtreamContentIndexDao {
 
     @Query("DELETE FROM xtream_content_index WHERE provider_id = :providerId AND content_type = :contentType")
     abstract suspend fun deleteByProviderAndType(providerId: Long, contentType: String): Int
-
-    @Query("""
-        INSERT INTO xtream_content_index (
-            provider_id, content_type, remote_id, local_content_id, name,
-            category_id, category_name, image_url, container_extension, rating,
-            added_at, remote_updated_at, is_adult, indexed_at, detail_hydrated_at,
-            stale_state, error_state, sync_fingerprint
-        )
-        SELECT provider_id, 'LIVE', CAST(stream_id AS TEXT),
-            CASE WHEN id > 0 THEN id ELSE NULL END, name,
-            category_id, COALESCE(category_name, group_title), logo_url, NULL, 0,
-            0, 0, is_adult, :indexedAt, :indexedAt, 'ACTIVE', NULL, sync_fingerprint
-        FROM channels WHERE provider_id = :providerId
-    """)
-    protected abstract suspend fun insertLiveIndexFromChannels(providerId: Long, indexedAt: Long)
 
     @Query("SELECT COUNT(*) FROM xtream_content_index WHERE provider_id = :providerId AND content_type = 'LIVE'")
     abstract suspend fun countLiveIndex(providerId: Long): Int
@@ -223,7 +186,7 @@ abstract class XtreamContentIndexDao {
     )
     abstract suspend fun nextChannelStreamIdBoundary(providerId: Long, afterStreamId: Long, limit: Int): Long?
 
-    /** Same row content as [insertLiveIndexFromChannels], for one stream_id range; replaces an existing row in place. */
+    /** Index rows for the LIVE channels of one stream_id range; replaces an existing row in place. */
     @Query("""
         INSERT OR REPLACE INTO xtream_content_index (
             provider_id, content_type, remote_id, local_content_id, name,
@@ -287,7 +250,7 @@ abstract class XtreamContentIndexDao {
     protected abstract suspend fun deleteUnseenIndexRowsInRowRange(providerId: Long, contentType: String, afterRowId: Long, toRowId: Long): Int
 
     /**
-     * One batch of [pruneCompletedSnapshot]: removes the content rows and then the index rows of the
+     * One batch of the completed-snapshot prune: removes the content rows and then the index rows of the
      * unseen index rows in one rowid range, atomically, so a content row is never deleted while the
      * index row that marks it unseen survives (or the reverse).
      */
@@ -305,13 +268,6 @@ abstract class XtreamContentIndexDao {
         }
         deleteUnseenIndexRowsInRowRange(providerId, contentType, afterRowId, toRowId)
         return deleted
-    }
-
-    @Transaction
-    open suspend fun replaceLiveIndexFromChannels(providerId: Long, indexedAt: Long): Int {
-        deleteByProviderAndType(providerId, "LIVE")
-        insertLiveIndexFromChannels(providerId, indexedAt)
-        return countLiveIndex(providerId)
     }
 
     @Query(
@@ -394,33 +350,6 @@ abstract class XtreamContentIndexDao {
     @Transaction
     open suspend fun pruneOrphanLocalContentRows(): Int =
         pruneOrphanLiveRows() + pruneOrphanMovieRows() + pruneOrphanSeriesRows()
-
-    // Coverage uses indexed_at rather than stale_state so cached search results remain usable.
-    @Query("UPDATE xtream_content_index SET indexed_at = 0 WHERE provider_id = :providerId AND content_type = :contentType")
-    abstract suspend fun beginSnapshot(providerId: Long, contentType: String): Int
-
-    @Query("DELETE FROM xtream_content_index WHERE provider_id = :providerId AND content_type = :contentType AND indexed_at = 0")
-    protected abstract suspend fun deleteUnseenIndexRows(providerId: Long, contentType: String): Int
-
-    @Query("""DELETE FROM movies WHERE provider_id = :providerId AND CAST(stream_id AS TEXT) IN
-        (SELECT remote_id FROM xtream_content_index WHERE provider_id = :providerId AND content_type = 'MOVIE' AND indexed_at = 0)""")
-    protected abstract suspend fun deleteUnseenMovies(providerId: Long): Int
-
-    @Query("""DELETE FROM series WHERE provider_id = :providerId AND COALESCE(NULLIF(provider_series_id, ''), CAST(series_id AS TEXT)) IN
-        (SELECT remote_id FROM xtream_content_index WHERE provider_id = :providerId AND content_type = 'SERIES' AND indexed_at = 0)""")
-    protected abstract suspend fun deleteUnseenSeries(providerId: Long): Int
-
-    /** Only a complete successful snapshot may remove remotely deleted content. */
-    @Transaction
-    open suspend fun pruneCompletedSnapshot(providerId: Long, contentType: String): Int {
-        val deleted = when (contentType) {
-            "MOVIE" -> deleteUnseenMovies(providerId)
-            "SERIES" -> deleteUnseenSeries(providerId)
-            else -> error("Unsupported snapshot type")
-        }
-        deleteUnseenIndexRows(providerId, contentType)
-        return deleted
-    }
 
     @Transaction
     open suspend fun pruneStaleLocalContentRows(providerId: Long, contentType: String): Int {
