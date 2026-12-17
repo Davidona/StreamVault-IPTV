@@ -128,8 +128,8 @@ Phase 1 for a rethink.
 4. **Debug experiment switches** (debug builds only, read from `adb shell setprop`):
    `debug.sv.fts_rebuild` (old rebuild on/off), `debug.sv.db_warmup` (on/off),
    `debug.sv.batch_apply` (on/off). They let one debug APK run the "each fix alone" and
-   "together" matrix. They are removed in the final commit, and the final run is repeated
-   without them.
+   "together" matrix. They were removed in `d5d76dfb3`, and the final run was repeated
+   without them (below).
 5. **Emulator.** A dedicated AVD started with `-read-only -no-snapshot -gpu host`; never an
    emulator that is already running.
 
@@ -204,4 +204,128 @@ UI screenshots per AGENTS.md rule 22: changed screens in `classic_blue`, `light`
 
 ## 9. Results
 
-(Filled in per phase.)
+Emulator: `Claude_TvAudit` (Android 16), started `-read-only -no-snapshot -gpu host`.
+Runs are driven by a script that sets the debug switches, restarts the app, triggers the
+lock or a refresh with the debug receiver, opens the app, and takes a screenshot every
+2 s (45 shots, about 90 s).
+
+### Phase 1: hypothesis
+
+- **H1 confirmed** (`DatabaseFirstEmissionLockTest`, emulator): with a write transaction held
+  for 3 s, the provider list's first emission waited at least 2.5 s, until the transaction
+  ended.
+- **H2 confirmed** (same test): with an observer registered on the tables first, the
+  provider list arrived in under 1 s while the transaction was still held.
+- **H7 reproduced** (run `baseline_lock`, old behaviour: rebuild on, warm-up off): the process
+  starts, finishes startup, then the lock is held for 45 s and the app is opened. The provider
+  list's first emission came after **42 208 ms**, at the moment the lock was released. The
+  screen stayed on "Preparing your library" (the user's third photo). Android logged
+  `SQLiteConnectionPool: ... unable to grant a connection to thread ... (arch_disk_io_1) with flags 0x2 for 30 seconds`.
+- Note: if the lock is taken before startup finishes, the stall moves earlier, to the
+  database startup gate ("Preparing your library…" with the logo), because the gate's
+  one-time migration check also writes. The user's photo shows the later stage.
+
+### Phase 3 (fix B alone)
+
+- Run `B_alone_lock` (rebuild on, warm-up on): warm-up observed 56 tables at startup; with the
+  45 s lock held, the provider list arrived after **373 ms** and Home showed the provider and
+  its rows. One write (a Room executor thread, flags 0x2) still waited 30 s for the lock, as
+  expected: only fix C shortens how long writes wait.
+
+### Phase 2 (fix A)
+
+- Robolectric (`CatalogFtsConsistencyTest`): H4 holds for channels, movies and series (staged
+  apply keeps the index right without the rebuild). H5: with recursive triggers off, REPLACE
+  left a stale search entry and the FTS integrity check failed; with them on or off, REPLACE
+  deleted the channel's secondary category memberships. After the fix: no stale entry,
+  memberships kept, integrity check passes.
+- Running the FTS `integrity-check` in app code was rejected: a failed check raises
+  `SQLITE_CORRUPT_VTAB`, which Android's corruption handler can answer by deleting the
+  database file. Maintenance does a one-time rebuild instead.
+
+### Real refreshes on the scaled server
+
+Server: 60 000 channels, 150 000 movies, 40 000 series, 300 categories, a renamed item every
+20 and a dropped item every 50 per generation, guide of 33 programmes per channel (about 2M).
+"Longest hold" is the longest single write transaction in the run, from the debug
+`DbTransaction` log (over 500 ms) and `RoomSlowQuery` (statements over 100 ms).
+
+| Run | Old behaviour | All fixes |
+|---|---|---|
+| Lock held 45 s, app opened: provider list first emission | 42 208 ms | 380 ms |
+| Xtream live refresh: commit | 532 ms in one transaction | batches, none over 500 ms (2.2 s in total) |
+| Xtream live refresh, every channel re-categorised | 3 563 ms in one transaction | batches, none over 500 ms |
+| Xtream live index rebuild (60k rows) | 3 415 ms | largest batch 857 ms |
+| Xtream movie index: start of a pass (`beginSnapshot`, 150k rows) | 1 353 ms | batches, none over 500 ms |
+| Xtream movie index, categories of 50 000 movies | one transaction per category | 1 000-row transactions, longest 711 ms |
+| M3U add, 250k entries | 9 193 ms (`finalizeStagedImport`) | not re-run (same code as refresh) |
+| M3U refresh, 250k entries: longest hold | 7 669 ms | 853 ms (import stage cleanup) |
+| M3U refresh: total time | 609 s | 207 s |
+| Guide import, 2M programmes | no transaction over 500 ms | unchanged (already batched) |
+
+The M3U total time is not a controlled comparison: background index work for two Xtream
+providers ran in both runs. The search index rebuilds alone took 3.6 s of it
+(`movies_fts` 2.4 s, `channels_fts` 1.2 s).
+
+Found during measurement, not in the original plan, and fixed here:
+- The Xtream content index (search and browse index) rebuilt all live rows and reset all
+  movie rows in single transactions (commit `5d9fedfc7`).
+- The movie and series index wrote a whole category in one transaction (commit `048d6196f`).
+
+Kept as single transactions on purpose:
+- The end-of-import cleanup of the stage tables (853 ms on the M3U refresh). It was made one
+  transaction in `8973afc56`, and Xtream live onboarding can resume from a sealed staged
+  session: a cleanup split into steps and cut short by the process dying could leave a
+  half-deleted stage that a resume commits, deleting real channels. Screens no longer wait
+  on it (fix B).
+- The Stalker live coverage path keeps a single transaction because its retry-queue update
+  must commit with the channels.
+- A refresh that promotes an edited provider configuration keeps a single transaction on
+  purpose, so a failed promotion rolls the catalog back.
+
+### Final build (switches removed)
+
+- Lock held 45 s after startup, app opened: warm-up observed 56 tables, provider list first
+  emission after **323 ms**.
+- `DatabaseFirstEmissionLockTest` on the emulator: 4 of 4 pass.
+- Xtream refresh of the 60k-channel provider: no transaction over 500 ms.
+- Unit tests, 0 failures: data 3 529, app 483, feature:settings 1 214, core:ui 311,
+  feature:catalog 303, feature:system 44. The app module's tests need a test heap above
+  Gradle's 512 MB default (they ran out of memory and hung with it); they were run with 2 GB.
+
+### Screens (AGENTS.md rule 22)
+
+Captured on the emulator in `classic_blue`, `light` and `amoled_black`:
+- Welcome slow state ("Your library is being refreshed…"): all three themes. Welcome has no
+  focusable element.
+- Settings > Providers loading ("Loading your providers…"), with focus on Add provider and
+  on the back chip: `classic_blue` and `amoled_black`. Untested in `light`: three attempts
+  loaded before the screenshot.
+- The "Refreshing channels" pill: all three themes; D-pad across the top bar never focuses
+  it. "Refreshing movies" and "Refreshing series": untested on screen (unit tests only).
+- Home loading spinner: untested on screen; it only flashes.
+- Loaded Home, Settings hub and Providers with focus on each control: all three themes.
+
+Seen while capturing:
+- While the pill shows, the top bar's tab row has less room, so two more tabs (Downloads,
+  Guide) sit behind the row's scroll. They stay reachable with the D-pad.
+- Not from this change: in `light`, the Home hero's title and description are nearly
+  invisible when the item has no artwork (white text meant for artwork).
+
+Contrast (from `TopBarStatusContrastTest` and the UI change):
+TV pill `textSecondary` on the glass surface, lowest 7.78:1 (`light`); phone pill
+`textPrimary` on `surfaceElevated`, lowest 12.63:1; loading text lowest 7.47:1; spinner in
+`brand` against its surface, lowest 4.17:1 (`vintage`). All above 4.5:1 for text and 3:1
+for the spinner, in all nine themes.
+
+### Real refresh on the scaled server (60k channels)
+
+- Run `baseline_sync`: live refresh staged 600 batches of 100 channels (10-36 ms each), then
+  the final commit held the lock for **532 ms** (`applyStagedLiveCatalog`). The Xtream live path
+  already lost its rebuild in `1cdbabd56`. Movies and series were not re-applied by this
+  refresh: in 1.2.9 the Xtream VOD catalogs are indexed by separate index jobs.
+- So on this emulator the channel commit alone cannot explain minutes. Long holders still to
+  measure: guide (XMLTV) import, M3U playlists (`replace*Catalog` with the rebuild in one
+  transaction), Xtream VOD index jobs, daily maintenance. The server is being extended with a
+  large guide and an M3U playlist; a real provider account would show which one it is on a
+  real catalog.
