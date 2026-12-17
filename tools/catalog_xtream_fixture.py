@@ -13,8 +13,11 @@ import argparse
 import copy
 import json
 import shutil
+import os
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 from xml.sax.saxutils import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -285,8 +288,177 @@ def series_streams() -> list[dict[str, object]]:
     return streams
 
 
+# --- Large-provider mode (``--scale``) -------------------------------------------------------------------------------
+# Opt-in synthetic catalog used to reproduce slow refreshes. Item ``i`` of a kind lives in category ``i % categories``,
+# ids are stable (base + i), and names change per generation (see ``--rename-every`` / ``--drop-every``).
+SCALE: dict[str, int] | None = None
+RENAME_EVERY = 0
+DROP_EVERY = 0
+GENERATION = 0
+LIVE_CATEGORY_BASE = 100_000
+VOD_CATEGORY_BASE = 200_000
+SERIES_CATEGORY_BASE = 300_000
+LIVE_ID_BASE = 1_000_000
+VOD_ID_BASE = 2_000_000
+SERIES_ID_BASE = 3_000_000
+SCALE_KEYS = ("channels", "movies", "series", "categories")
+_CACHE_LIMIT_BYTES = 256 * 1024 * 1024
+_encoded_cache: dict[tuple[str, str | None, int], bytes] = {}
+_encoded_cache_bytes = 0
+_cache_lock = threading.Lock()
+
+
+def parse_scale(text: str) -> dict[str, int]:
+    scale: dict[str, int] = {}
+    for part in text.split(","):
+        key, sep, value = part.strip().partition("=")
+        if not sep or key not in SCALE_KEYS or not value.isdigit():
+            raise ValueError(f"bad --scale entry {part!r}; expected key=N with key in {', '.join(SCALE_KEYS)}")
+        scale[key] = int(value)
+    return scale
+
+
+def configure_scale(scale: dict[str, int] | None, rename_every: int = 0, drop_every: int = 0, generation: int = 0) -> None:
+    """Enables (or with ``None`` disables) large-provider mode. Missing keys default to zero items / one category."""
+    global SCALE, RENAME_EVERY, DROP_EVERY, GENERATION
+    SCALE = None if scale is None else {
+        "channels": scale.get("channels", 0),
+        "movies": scale.get("movies", 0),
+        "series": scale.get("series", 0),
+        "categories": max(scale.get("categories", 1), 1),
+    }
+    RENAME_EVERY = rename_every
+    DROP_EVERY = drop_every
+    set_generation(generation)
+
+
+def set_generation(generation: int) -> None:
+    global GENERATION, _encoded_cache_bytes
+    with _cache_lock:
+        GENERATION = generation
+        _encoded_cache.clear()
+        _encoded_cache_bytes = 0
+
+
+def next_generation() -> int:
+    set_generation(GENERATION + 1)
+    return GENERATION
+
+
+def _scaled_category_list(base: int, label: str) -> list[dict[str, object]]:
+    assert SCALE is not None
+    return [
+        {"category_id": str(base + k), "category_name": f"{label} Category {k:04d}", "parent_id": 0, "is_adult": 0}
+        for k in range(SCALE["categories"])
+    ]
+
+
+def _scaled_indices(count: int, base_category: int, query: dict[str, list[str]]) -> range:
+    """Indices of one kind, restricted to the requested category when ``category_id`` is present."""
+    assert SCALE is not None
+    categories = SCALE["categories"]
+    raw = query.get("category_id", [None])[0]
+    if raw in (None, "", "0"):
+        return range(count)
+    try:
+        k = int(raw) - base_category
+    except ValueError:
+        return range(0)
+    return range(k, count, categories) if 0 <= k < categories else range(0)
+
+
+def _present(index: int) -> bool:
+    return not (GENERATION > 0 and DROP_EVERY > 0 and index % DROP_EVERY == 0)
+
+
+def _scaled_name(label: str, index: int) -> str:
+    name = f"{label} {index:06d}"
+    if GENERATION > 0 and RENAME_EVERY > 0 and index % RENAME_EVERY == 0:
+        name += f" (v{GENERATION})"
+    return name
+
+
+def scaled_live_row(index: int) -> dict[str, object]:
+    assert SCALE is not None
+    k = index % SCALE["categories"]
+    return {
+        "num": index + 1,
+        "name": _scaled_name("Channel", index),
+        "stream_type": "live",
+        "stream_id": LIVE_ID_BASE + index,
+        "stream_icon": f"{ASSET_BASE}/live.svg",
+        "epg_channel_id": f"fixture-ch-{index:06d}",
+        "category_id": str(LIVE_CATEGORY_BASE + k),
+        "category_name": f"Live Category {k:04d}",
+        "container_extension": "ts",
+        "tv_archive": 0,
+        "is_adult": 0,
+    }
+
+
+def scaled_vod_row(index: int) -> dict[str, object]:
+    assert SCALE is not None
+    k = index % SCALE["categories"]
+    return {
+        "num": index + 1,
+        "name": _scaled_name("Movie", index),
+        "stream_type": "movie",
+        "stream_id": VOD_ID_BASE + index,
+        "stream_icon": f"{ASSET_BASE}/movie-two.svg",
+        "cover_big": f"{ASSET_BASE}/movie-two.svg",
+        "added": str(1704067200 - index),
+        "category_id": str(VOD_CATEGORY_BASE + k),
+        "category_name": f"Movie Category {k:04d}",
+        "container_extension": "mp4",
+        "rating": "5.0",
+        "rating_5based": "2.5",
+        "tmdb": str(100000 + index),
+        "is_adult": 0,
+    }
+
+
+def scaled_series_row(index: int) -> dict[str, object]:
+    assert SCALE is not None
+    k = index % SCALE["categories"]
+    return {
+        "series_id": SERIES_ID_BASE + index,
+        "name": _scaled_name("Series", index),
+        "cover": f"{ASSET_BASE}/series-two.svg",
+        "cover_big": f"{ASSET_BASE}/series-two.svg",
+        "movie_image": f"{ASSET_BASE}/series-two.svg",
+        "plot": "A deterministic series scale fixture.",
+        "description": "A deterministic series scale fixture.",
+        "genre": "Drama",
+        "releaseDate": "2023-01-01",
+        "rating": "5.0",
+        "rating_5based": "2.5",
+        "category_id": str(SERIES_CATEGORY_BASE + k),
+        "category_name": f"Series Category {k:04d}",
+        "last_modified": str(1704000000 - index),
+        "is_adult": 0,
+    }
+
+
+def scaled_rows(action: str, query: dict[str, list[str]]) -> list[dict[str, object]]:
+    assert SCALE is not None
+    if action == "get_live_streams":
+        indices, builder = _scaled_indices(SCALE["channels"], LIVE_CATEGORY_BASE, query), scaled_live_row
+    elif action == "get_vod_streams":
+        indices, builder = _scaled_indices(SCALE["movies"], VOD_CATEGORY_BASE, query), scaled_vod_row
+    else:
+        indices, builder = _scaled_indices(SCALE["series"], SERIES_CATEGORY_BASE, query), scaled_series_row
+    return [builder(i) for i in indices if _present(i)]
+
+
+def _in_scaled_range(item_id: int, base: int, count: int) -> bool:
+    return SCALE is not None and base <= item_id < base + count
+
+
 def movie_info(stream_id: int) -> dict[str, object]:
-    stream = next(item for item in vod_streams() if item["stream_id"] == stream_id)
+    if SCALE is not None and _in_scaled_range(stream_id, VOD_ID_BASE, SCALE["movies"]):
+        stream = scaled_vod_row(stream_id - VOD_ID_BASE)
+    else:
+        stream = next(item for item in vod_streams() if item["stream_id"] == stream_id)
     return {
         "info": {
             "movie_image": stream["stream_icon"],
@@ -317,7 +489,10 @@ def movie_info(stream_id: int) -> dict[str, object]:
 
 
 def series_info(series_id: int) -> dict[str, object]:
-    series = next(item for item in series_streams() if item["series_id"] == series_id)
+    if SCALE is not None and _in_scaled_range(series_id, SERIES_ID_BASE, SCALE["series"]):
+        series = scaled_series_row(series_id - SERIES_ID_BASE)
+    else:
+        series = next(item for item in series_streams() if item["series_id"] == series_id)
     return {
         "info": series,
         "seasons": [
@@ -395,6 +570,15 @@ def payload(action: str | None, query: dict[str, list[str]]) -> object:
                 "time_now": "2024-01-01 00:00:00",
             },
         }
+    if SCALE is not None:
+        if action == "get_live_categories":
+            return _scaled_category_list(LIVE_CATEGORY_BASE, "Live")
+        if action == "get_vod_categories":
+            return _scaled_category_list(VOD_CATEGORY_BASE, "Movie")
+        if action == "get_series_categories":
+            return _scaled_category_list(SERIES_CATEGORY_BASE, "Series")
+        if action in {"get_live_streams", "get_vod_streams", "get_series"}:
+            return scaled_rows(action, query)
     if action == "get_live_categories":
         return copy.deepcopy(LIVE_CATEGORIES + (RICH_LIVE_CATEGORIES if RICH_LIVE else []))
     if action == "get_live_streams":
@@ -416,6 +600,32 @@ def payload(action: str | None, query: dict[str, list[str]]) -> object:
     return []
 
 
+def encoded_payload(action: str | None, query: dict[str, list[str]]) -> bytes:
+    """JSON bytes for a player_api response; large scaled listings are cached per (action, category, generation)."""
+    global _encoded_cache_bytes
+    cacheable = SCALE is not None and action in {"get_live_streams", "get_vod_streams", "get_series"}
+    if not cacheable:
+        return json.dumps(payload(action, query), separators=(",", ":")).encode("utf-8")
+    key = (action or "", query.get("category_id", [None])[0], GENERATION)
+    with _cache_lock:
+        cached = _encoded_cache.get(key)
+    if cached is not None:
+        return cached
+    body = json.dumps(payload(action, query), separators=(",", ":")).encode("utf-8")
+    with _cache_lock:
+        if key[2] == GENERATION:
+            if _encoded_cache_bytes + len(body) > _CACHE_LIMIT_BYTES:
+                _encoded_cache.clear()
+                _encoded_cache_bytes = 0
+            _encoded_cache[key] = body
+            _encoded_cache_bytes += len(body)
+    return body
+
+
+def _generation_state_path(port: int) -> str:
+    return os.path.join(tempfile.gettempdir(), f"catalog_xtream_fixture_generation_{port}.txt")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "StreamVaultCatalogFixture/1.0"
 
@@ -429,7 +639,20 @@ class Handler(BaseHTTPRequestHandler):
             action = query.get("action", [None])[0]
             action_name = action or "authenticate"
             self.log_message("action=%s", action_name)
-            body = json.dumps(payload(action, query), separators=(",", ":")).encode("utf-8")
+            body = encoded_payload(action, query)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            view = memoryview(body)
+            try:
+                for offset in range(0, len(view), 1 << 20):
+                    self.wfile.write(view[offset:offset + (1 << 20)])
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
+            return
+        if parsed.path == "/fixture/next-generation":
+            body = json.dumps({"generation": next_generation()}).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -559,10 +782,46 @@ def main() -> None:
         "--media-file",
         help="serve this playable .mp4 for every movie and episode instead of placeholder bytes",
     )
+    parser.add_argument(
+        "--scale",
+        help="impersonate a large provider, e.g. channels=60000,movies=150000,series=40000,categories=300 "
+        "(each key optional; categories applies to live, VOD and series alike)",
+    )
+    parser.add_argument(
+        "--rename-every", type=int, default=0,
+        help="with --scale: from generation 1 on, rename every Nth item with a ' (v<generation>)' suffix",
+    )
+    parser.add_argument(
+        "--drop-every", type=int, default=0,
+        help="with --scale: from generation 1 on, omit every Mth item",
+    )
+    parser.add_argument(
+        "--generation", type=int,
+        help="with --scale: start at this generation instead of the persisted restart counter",
+    )
     args = parser.parse_args()
     configure_port(args.port)
     global RICH_LIVE, MEDIA_FILE
     RICH_LIVE = args.rich_live
+    if args.scale:
+        try:
+            scale = parse_scale(args.scale)
+        except ValueError as error:
+            parser.error(str(error))
+        # The generation survives restarts through a small state file: first start is 0, each restart adds one.
+        state_path = _generation_state_path(args.port)
+        if args.generation is not None:
+            generation = args.generation
+        else:
+            try:
+                with open(state_path) as state:
+                    generation = int(state.read().strip()) + 1
+            except (OSError, ValueError):
+                generation = 0
+        with open(state_path, "w") as state:
+            state.write(str(generation))
+        configure_scale(scale, args.rename_every, args.drop_every, generation)
+        print(f"Large provider mode: {SCALE}, generation {GENERATION}", flush=True)
     if args.media_file:
         with open(args.media_file, "rb") as media:
             MEDIA_FILE = media.read()

@@ -63,6 +63,31 @@ reproducible. It is for local diagnostic and acceptance journeys; stop the
 process and remove the four entries after testing. The script never contacts
 an external provider.
 
+#### Large provider
+
+To reproduce a slow catalog refresh, make the fixture impersonate a big
+provider with `--scale` (every key optional; `categories` applies to live, VOD
+and series alike):
+
+```bash
+python tools/catalog_xtream_fixture.py --port 8765 \
+  --scale channels=60000,movies=150000,series=40000,categories=300 \
+  --rename-every 20 --drop-every 50
+```
+
+Listings (`get_live_streams`, `get_vod_streams`, `get_series`, with or without
+`category_id`) return the requested counts spread over the categories, with
+stable ids and unique names (`Channel 012345`, `Movie 012345`, `Series 012345`,
+categories `Live Category 0007`). Without `--scale` nothing changes.
+
+Names change between refreshes through a generation counter: it starts at 0,
+adds one each time the server is restarted (persisted per port in the system
+temp directory; override with `--generation N`), and adds one on every
+`GET /fixture/next-generation` (returns `{"generation": n}`). From generation 1
+on, `--rename-every N` appends ` (v<generation>)` to every Nth item and
+`--drop-every M` omits every Mth item, so the second refresh exercises updates
+and deletes. Encoded listings are cached per (action, category, generation).
+
 For the repeatable TV semantic journey, with the fixture-configured debug APK
 installed, run:
 
