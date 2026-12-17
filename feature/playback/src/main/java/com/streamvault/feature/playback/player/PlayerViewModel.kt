@@ -561,6 +561,8 @@ class PlayerViewModel @Inject constructor(
     internal var shouldResumeAfterForeground: Boolean = false
     /** Next-episode autoplay that came due (or was counting down) while the app was hidden. */
     internal var deferredAutoPlay: DeferredAutoPlay? = null
+    /** The completion just saved for the current item, so switching items doesn't save it back as in progress. */
+    internal var persistedCompletion: PersistedCompletion? = null
     internal var seekPreviewRequestVersion: Long = 0L
     internal var lastMuteToggleAtMs: Long = 0L
     internal var stopPlaybackTimerEndsAtMs: Long = 0L
