@@ -160,7 +160,152 @@ abstract class XtreamContentIndexDao {
     protected abstract suspend fun insertLiveIndexFromChannels(providerId: Long, indexedAt: Long)
 
     @Query("SELECT COUNT(*) FROM xtream_content_index WHERE provider_id = :providerId AND content_type = 'LIVE'")
-    protected abstract suspend fun countLiveIndex(providerId: Long): Int
+    abstract suspend fun countLiveIndex(providerId: Long): Int
+
+    // ---- Short-transaction (batched) primitives, driven by XtreamIndexBatcher ----
+    // Each statement below touches at most one batch of rows so it can run as its own short write
+    // transaction. Index rows are walked by SQLite rowid (xtream_content_index is a rowid table).
+
+    /**
+     * Upper rowid (inclusive) of the next batch of at most [limit] rows of [providerId]/[contentType]
+     * with rowid greater than [afterRowId], or null when no rows are left.
+     */
+    @Query(
+        """
+        SELECT MAX(rid) FROM (
+            SELECT rowid AS rid FROM xtream_content_index
+            WHERE provider_id = :providerId AND content_type = :contentType AND rowid > :afterRowId
+            ORDER BY rowid LIMIT :limit
+        )
+        """
+    )
+    abstract suspend fun nextIndexRowIdBoundary(providerId: Long, contentType: String, afterRowId: Long, limit: Int): Long?
+
+    /** Same as [nextIndexRowIdBoundary] but only over rows not seen in the current snapshot (indexed_at = 0). */
+    @Query(
+        """
+        SELECT MAX(rid) FROM (
+            SELECT rowid AS rid FROM xtream_content_index
+            WHERE provider_id = :providerId AND content_type = :contentType AND indexed_at = 0 AND rowid > :afterRowId
+            ORDER BY rowid LIMIT :limit
+        )
+        """
+    )
+    abstract suspend fun nextUnseenRowIdBoundary(providerId: Long, contentType: String, afterRowId: Long, limit: Int): Long?
+
+    @Query(
+        """
+        UPDATE xtream_content_index SET indexed_at = 0
+        WHERE provider_id = :providerId AND content_type = :contentType
+          AND rowid > :afterRowId AND rowid <= :toRowId AND indexed_at <> 0
+        """
+    )
+    abstract suspend fun beginSnapshotInRowRange(providerId: Long, contentType: String, afterRowId: Long, toRowId: Long): Int
+
+    @Query(
+        """
+        UPDATE xtream_content_index SET stale_state = 'STALE_REMOTE', error_state = NULL
+        WHERE provider_id = :providerId AND content_type = :contentType
+          AND rowid > :afterRowId AND rowid <= :toRowId
+        """
+    )
+    abstract suspend fun markStaleInRowRange(providerId: Long, contentType: String, afterRowId: Long, toRowId: Long): Int
+
+    /** Upper stream_id (inclusive) of the next batch of at most [limit] channels after [afterStreamId]. */
+    @Query(
+        """
+        SELECT MAX(sid) FROM (
+            SELECT stream_id AS sid FROM channels
+            WHERE provider_id = :providerId AND stream_id > :afterStreamId
+            ORDER BY stream_id LIMIT :limit
+        )
+        """
+    )
+    abstract suspend fun nextChannelStreamIdBoundary(providerId: Long, afterStreamId: Long, limit: Int): Long?
+
+    /** Same row content as [insertLiveIndexFromChannels], for one stream_id range; replaces an existing row in place. */
+    @Query("""
+        INSERT OR REPLACE INTO xtream_content_index (
+            provider_id, content_type, remote_id, local_content_id, name,
+            category_id, category_name, image_url, container_extension, rating,
+            added_at, remote_updated_at, is_adult, indexed_at, detail_hydrated_at,
+            stale_state, error_state, sync_fingerprint
+        )
+        SELECT provider_id, 'LIVE', CAST(stream_id AS TEXT),
+            CASE WHEN id > 0 THEN id ELSE NULL END, name,
+            category_id, COALESCE(category_name, group_title), logo_url, NULL, 0,
+            0, 0, is_adult, :indexedAt, :indexedAt, 'ACTIVE', NULL, sync_fingerprint
+        FROM channels
+        WHERE provider_id = :providerId AND stream_id > :afterStreamId AND stream_id <= :toStreamId
+    """)
+    abstract suspend fun upsertLiveIndexFromChannelsInRange(providerId: Long, indexedAt: Long, afterStreamId: Long, toStreamId: Long)
+
+    /** Removes LIVE index rows (within a rowid range) whose channel no longer exists. */
+    @Query(
+        """
+        DELETE FROM xtream_content_index
+        WHERE provider_id = :providerId AND content_type = 'LIVE'
+          AND rowid > :afterRowId AND rowid <= :toRowId
+          AND NOT EXISTS (
+              SELECT 1 FROM channels c
+              WHERE c.provider_id = xtream_content_index.provider_id
+                AND c.stream_id = CAST(xtream_content_index.remote_id AS INTEGER)
+                AND CAST(c.stream_id AS TEXT) = xtream_content_index.remote_id
+          )
+        """
+    )
+    abstract suspend fun deleteLiveIndexMissingChannelInRowRange(providerId: Long, afterRowId: Long, toRowId: Long): Int
+
+    @Query(
+        """
+        DELETE FROM movies WHERE provider_id = :providerId AND CAST(stream_id AS TEXT) IN (
+            SELECT remote_id FROM xtream_content_index
+            WHERE provider_id = :providerId AND content_type = 'MOVIE' AND indexed_at = 0
+              AND rowid > :afterRowId AND rowid <= :toRowId)
+        """
+    )
+    protected abstract suspend fun deleteUnseenMoviesInRowRange(providerId: Long, afterRowId: Long, toRowId: Long): Int
+
+    @Query(
+        """
+        DELETE FROM series WHERE provider_id = :providerId
+          AND COALESCE(NULLIF(provider_series_id, ''), CAST(series_id AS TEXT)) IN (
+            SELECT remote_id FROM xtream_content_index
+            WHERE provider_id = :providerId AND content_type = 'SERIES' AND indexed_at = 0
+              AND rowid > :afterRowId AND rowid <= :toRowId)
+        """
+    )
+    protected abstract suspend fun deleteUnseenSeriesInRowRange(providerId: Long, afterRowId: Long, toRowId: Long): Int
+
+    @Query(
+        """
+        DELETE FROM xtream_content_index
+        WHERE provider_id = :providerId AND content_type = :contentType AND indexed_at = 0
+          AND rowid > :afterRowId AND rowid <= :toRowId
+        """
+    )
+    protected abstract suspend fun deleteUnseenIndexRowsInRowRange(providerId: Long, contentType: String, afterRowId: Long, toRowId: Long): Int
+
+    /**
+     * One batch of [pruneCompletedSnapshot]: removes the content rows and then the index rows of the
+     * unseen index rows in one rowid range, atomically, so a content row is never deleted while the
+     * index row that marks it unseen survives (or the reverse).
+     */
+    @Transaction
+    open suspend fun pruneCompletedSnapshotInRowRange(
+        providerId: Long,
+        contentType: String,
+        afterRowId: Long,
+        toRowId: Long
+    ): Int {
+        val deleted = when (contentType) {
+            "MOVIE" -> deleteUnseenMoviesInRowRange(providerId, afterRowId, toRowId)
+            "SERIES" -> deleteUnseenSeriesInRowRange(providerId, afterRowId, toRowId)
+            else -> error("Unsupported snapshot type")
+        }
+        deleteUnseenIndexRowsInRowRange(providerId, contentType, afterRowId, toRowId)
+        return deleted
+    }
 
     @Transaction
     open suspend fun replaceLiveIndexFromChannels(providerId: Long, indexedAt: Long): Int {

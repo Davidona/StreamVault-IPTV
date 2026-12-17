@@ -1932,6 +1932,8 @@ class SyncManagerTest {
 
     @Test
     fun `rebuildXtreamIndex marks_existing_rows_stale_and_queues_movie_and_series_indexes`() = runTest {
+        // Verifies the single-statement stale marking on mocked DAOs.
+        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
         org.mockito.kotlin.whenever(xtreamContentIndexDao.markVodAndSeriesRowsStaleForRebuild(1L)).thenReturn(12)
         xtreamBackend.respond(
@@ -5765,6 +5767,8 @@ class SyncManagerTest {
 
     @Test
     fun `gate xtream rebuild only rebuilds enabled sections`() = runTest {
+        // Verifies the single-statement stale marking on mocked DAOs.
+        com.streamvault.data.local.DatabaseExperiments.batchedApplyOverride = false
         val mgr = buildManager(
             providerEntity = gatedXtream(com.streamvault.domain.model.ProviderContentSection.MOVIES)
         )

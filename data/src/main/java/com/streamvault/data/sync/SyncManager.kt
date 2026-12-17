@@ -5,6 +5,7 @@ import com.streamvault.data.BuildConfig
 
 import android.content.Context
 import android.util.Log
+import com.streamvault.data.local.DatabaseExperiments
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.CatalogSyncDao
 import com.streamvault.data.local.dao.ContentTypeNames
@@ -411,20 +412,31 @@ class SyncManager @Inject constructor(
             )
         )
     }
+    private val xtreamIndexBatcher by lazy {
+        XtreamIndexBatcher(xtreamContentIndexDao, transactionRunner, providerWorkflowCommitFence)
+    }
     private val xtreamIncrementalIndexExecutor by lazy {
         XtreamIncrementalIndexExecutor(
             operations = CallbackXtreamIncrementalIndexOperations(
                 XtreamIncrementalIndexCallbacks(
                     beginSnapshot = { providerId, type ->
-                        transactionRunner.inTransaction {
-                            providerWorkflowCommitFence.assertCanCommit(providerId)
-                            xtreamContentIndexDao.beginSnapshot(providerId, type.name)
+                        if (DatabaseExperiments.batchedApply) {
+                            xtreamIndexBatcher.beginSnapshot(providerId, type.name)
+                        } else {
+                            transactionRunner.inTransaction {
+                                providerWorkflowCommitFence.assertCanCommit(providerId)
+                                xtreamContentIndexDao.beginSnapshot(providerId, type.name)
+                            }
                         }
                     },
                     finishSnapshot = { providerId, type ->
-                        transactionRunner.inTransaction {
-                            providerWorkflowCommitFence.assertCanCommit(providerId)
-                            xtreamContentIndexDao.pruneCompletedSnapshot(providerId, type.name)
+                        if (DatabaseExperiments.batchedApply) {
+                            xtreamIndexBatcher.finishSnapshot(providerId, type.name)
+                        } else {
+                            transactionRunner.inTransaction {
+                                providerWorkflowCommitFence.assertCanCommit(providerId)
+                                xtreamContentIndexDao.pruneCompletedSnapshot(providerId, type.name)
+                            }
                         }
                     },
                     getCategories = { providerId, contentType ->
@@ -615,6 +627,13 @@ class SyncManager @Inject constructor(
             movieDao = movieDao,
             seriesDao = seriesDao,
             syncMetadataRepository = syncMetadataRepository,
+            markRowsStale = { providerId, type ->
+                if (DatabaseExperiments.batchedApply) {
+                    xtreamIndexBatcher.markRowsStale(providerId, type.name).let { }
+                } else {
+                    xtreamContentIndexDao.markRowsStaleForProviderAndType(providerId, type.name)
+                }
+            },
             createProvider = ::createStalkerSyncProvider,
             updateIndexJob = { providerId, contentType, totalCategories, now ->
                 upsertXtreamIndexJob(
@@ -1549,7 +1568,12 @@ class SyncManager @Inject constructor(
         try {
             withContext(Dispatchers.IO) {
                 progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_MARKING_INDEX_STALE))
-                val staleRows = if (policy.moviesEnabled && policy.seriesEnabled) {
+                val staleRows = if (DatabaseExperiments.batchedApply) {
+                    listOfNotNull(
+                        ContentType.MOVIE.takeIf { policy.moviesEnabled },
+                        ContentType.SERIES.takeIf { policy.seriesEnabled }
+                    ).sumOf { type -> xtreamIndexBatcher.markRowsStale(providerId, type.name) }
+                } else if (policy.moviesEnabled && policy.seriesEnabled) {
                     xtreamContentIndexDao.markVodAndSeriesRowsStaleForRebuild(providerId)
                 } else {
                     listOfNotNull(
@@ -2693,6 +2717,10 @@ class SyncManager @Inject constructor(
     }
 
     private suspend fun backfillXtreamLiveIndex(providerId: Long, indexedAt: Long): Int {
+        if (DatabaseExperiments.batchedApply) {
+            // Each batch re-checks the same commit fence withLiveCatalogFence applies.
+            return xtreamIndexBatcher.replaceLiveIndexFromChannels(providerId, indexedAt)
+        }
         return syncCatalogStore.withLiveCatalogFence(providerId) {
             xtreamContentIndexDao.replaceLiveIndexFromChannels(providerId, indexedAt)
         }

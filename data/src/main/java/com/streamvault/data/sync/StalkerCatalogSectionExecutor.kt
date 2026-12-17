@@ -31,7 +31,9 @@ internal class StalkerCatalogSectionExecutor(
     private val emitSectionProgress: (Long, Section, Int, Int) -> Unit,
     private val progress: (Long, ((String) -> Unit)?, String) -> Unit,
     private val hasPendingIndex: suspend (Long, ContentType) -> Boolean = { _, _ -> false },
-    private val invalidateUnifiedVod: suspend (Long) -> Unit = {}
+    private val invalidateUnifiedVod: suspend (Long) -> Unit = {},
+    private val markRowsStale: suspend (Long, ContentType) -> Unit =
+        { providerId, type -> xtreamContentIndexDao.markRowsStaleForProviderAndType(providerId, type.name); Unit }
 ) {
     suspend fun queueIndexSection(
         providerId: Long,
@@ -47,7 +49,7 @@ internal class StalkerCatalogSectionExecutor(
             ContentType.SERIES -> seriesCategoryHydrationDao.deleteByProvider(providerId)
             else -> Unit
         }
-        xtreamContentIndexDao.markRowsStaleForProviderAndType(providerId, contentType.name)
+        markRowsStale(providerId, contentType)
         updateIndexJob(providerId, contentType, totalCategories, now)
     }
 
