@@ -145,6 +145,8 @@ private const val XTREAM_AVOID_FULL_CATALOG_COOLDOWN_MILLIS = 6 * 60 * 60 * 1000
 private const val XTREAM_MOVIE_REQUEST_TIMEOUT_MILLIS = 60_000L
 private const val XTREAM_SERIES_REQUEST_TIMEOUT_MILLIS = 60_000L
 private const val XTREAM_SQLITE_LOOKUP_CHUNK_SIZE = 900
+/** Rows per transaction when one index call brings a whole large category. */
+private const val SUMMARY_TRANSACTION_ROWS = 1000
 
 internal suspend fun <K, V> chunkedLookupById(
     ids: List<K>,
@@ -2328,6 +2330,17 @@ class SyncManager @Inject constructor(
         restoreWatchProgress: Boolean = true
     ): Int {
         if (movies.isEmpty()) return 0
+        // A whole category can be tens of thousands of movies: write it in short transactions so
+        // screens and user writes are not kept waiting (docs/startup-database-lock-plan.md).
+        if (DatabaseExperiments.batchedApply && movies.size > SUMMARY_TRANSACTION_ROWS) {
+            var written = 0
+            movies.chunked(SUMMARY_TRANSACTION_ROWS).forEach { chunk ->
+                written += upsertXtreamMovieSummaryBatch(providerId, chunk, indexedAt, restoreWatchProgress = false)
+                kotlinx.coroutines.yield()
+            }
+            if (restoreWatchProgress) movieDao.restoreWatchProgress(providerId)
+            return written
+        }
         val incoming = movies.map { movie ->
             movie.toEntity().copy(
                 cacheState = "SUMMARY_ONLY",
@@ -2396,6 +2409,14 @@ class SyncManager @Inject constructor(
         indexedAt: Long
     ): Int {
         if (series.isEmpty()) return 0
+        if (DatabaseExperiments.batchedApply && series.size > SUMMARY_TRANSACTION_ROWS) {
+            var written = 0
+            series.chunked(SUMMARY_TRANSACTION_ROWS).forEach { chunk ->
+                written += upsertXtreamSeriesSummaryBatch(providerId, chunk, indexedAt)
+                kotlinx.coroutines.yield()
+            }
+            return written
+        }
         val incoming = series.map { item ->
             item.toEntity().copy(
                 cacheState = "SUMMARY_ONLY",

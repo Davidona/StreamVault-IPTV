@@ -801,7 +801,9 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if parsed.path == "/get.php" and SCALE is not None:
+        # /playlist.m3u serves the same playlist at a plain path, so the app imports it as an M3U
+        # provider instead of recognising an Xtream get.php link.
+        if parsed.path in ("/get.php", "/playlist.m3u") and SCALE is not None:
             query = parse_qs(parsed.query)
             self.log_message("m3u output=%s", query.get("output", ["ts"])[0])
             extension = "m3u8" if query.get("output", ["ts"])[0] == "m3u8" else "ts"
