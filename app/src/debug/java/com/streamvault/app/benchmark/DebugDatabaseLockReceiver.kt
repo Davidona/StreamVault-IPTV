@@ -15,14 +15,16 @@ import dagger.hilt.android.EntryPointAccessors
  *
  * With `--es action sync` it instead starts a forced catalog refresh of the active provider in this
  * process, the way a worker does at power-on, so a screen can be opened while it commits.
+ * With `--es action add_m3u --es url <playlist url>` it adds that M3U playlist as a provider (with
+ * movie and series classification on), for the large-playlist runs.
  *
  * Guarded by android.permission.DUMP, so only adb (the shell user) can send it.
  */
 class DebugDatabaseLockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.getStringExtra(EXTRA_ACTION) == ACTION_SYNC) {
-            startRefresh(context)
-            return
+        when (intent.getStringExtra(EXTRA_ACTION)) {
+            ACTION_SYNC -> return startRefresh(context)
+            ACTION_ADD_M3U -> return addM3u(context, intent.getStringExtra(EXTRA_URL).orEmpty())
         }
         val seconds = intent.getIntExtra(EXTRA_SECONDS, DEFAULT_SECONDS).coerceIn(1, MAX_SECONDS)
         val database = EntryPointAccessors
@@ -63,7 +65,28 @@ class DebugDatabaseLockReceiver : BroadcastReceiver() {
         }, "debug-db-refresh").start()
     }
 
+    private fun addM3u(context: Context, url: String) {
+        val graph = EntryPointAccessors
+            .fromApplication(context.applicationContext, XtreamSyncBenchmarkEntryPoint::class.java)
+        Thread({
+            kotlinx.coroutines.runBlocking {
+                val started = SystemClock.elapsedRealtime()
+                Log.i(TAG, "add_m3u: started")
+                val result = graph.setup().addM3u(
+                    com.streamvault.domain.usecase.M3uProviderSetupCommand(
+                        url = url,
+                        name = "Large M3U",
+                        m3uVodClassificationEnabled = true
+                    )
+                )
+                Log.i(TAG, "add_m3u: finished result=${result::class.simpleName} after ${SystemClock.elapsedRealtime() - started}ms")
+            }
+        }, "debug-db-add-m3u").start()
+    }
+
     private companion object {
+        const val ACTION_ADD_M3U = "add_m3u"
+        const val EXTRA_URL = "url"
         const val EXTRA_ACTION = "action"
         const val ACTION_SYNC = "sync"
         const val TAG = "DebugDatabaseLock"
