@@ -10,6 +10,7 @@ actions without query credentials.
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import json
 import shutil
@@ -19,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import zlib
 from xml.sax.saxutils import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -295,6 +297,7 @@ SCALE: dict[str, int] | None = None
 RENAME_EVERY = 0
 DROP_EVERY = 0
 GENERATION = 0
+EPG_PROGRAMMES = 0
 LIVE_CATEGORY_BASE = 100_000
 VOD_CATEGORY_BASE = 200_000
 SERIES_CATEGORY_BASE = 300_000
@@ -318,9 +321,16 @@ def parse_scale(text: str) -> dict[str, int]:
     return scale
 
 
-def configure_scale(scale: dict[str, int] | None, rename_every: int = 0, drop_every: int = 0, generation: int = 0) -> None:
+def configure_scale(
+    scale: dict[str, int] | None,
+    rename_every: int = 0,
+    drop_every: int = 0,
+    generation: int = 0,
+    epg_programmes: int = 0,
+) -> None:
     """Enables (or with ``None`` disables) large-provider mode. Missing keys default to zero items / one category."""
-    global SCALE, RENAME_EVERY, DROP_EVERY, GENERATION
+    global SCALE, RENAME_EVERY, DROP_EVERY, GENERATION, EPG_PROGRAMMES
+    EPG_PROGRAMMES = epg_programmes
     SCALE = None if scale is None else {
         "channels": scale.get("channels", 0),
         "movies": scale.get("movies", 0),
@@ -387,7 +397,7 @@ def scaled_live_row(index: int) -> dict[str, object]:
         "stream_type": "live",
         "stream_id": LIVE_ID_BASE + index,
         "stream_icon": f"{ASSET_BASE}/live.svg",
-        "epg_channel_id": f"fixture-ch-{index:06d}",
+        "epg_channel_id": scaled_epg_id(index),
         "category_id": str(LIVE_CATEGORY_BASE + k),
         "category_name": f"Live Category {k:04d}",
         "container_extension": "ts",
@@ -452,6 +462,112 @@ def scaled_rows(action: str, query: dict[str, list[str]]) -> list[dict[str, obje
 
 def _in_scaled_range(item_id: int, base: int, count: int) -> bool:
     return SCALE is not None and base <= item_id < base + count
+
+
+def scaled_category_name(label: str, index: int) -> str:
+    assert SCALE is not None
+    return f"{label} Category {index % SCALE['categories']:04d}"
+
+
+def scaled_epg_id(index: int) -> str:
+    return f"fixture-ch-{index:06d}"
+
+
+def _xmltv_stamp(value: float) -> str:
+    return time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(value))
+
+
+def _epg_start(now: float) -> int:
+    start = int(now) - 12 * 3600
+    return start - start % 1800
+
+
+def scaled_xmltv_chunks(now: float | None = None):
+    """Yields the scaled guide as XML text chunks: every present channel, then ``EPG_PROGRAMMES`` 30-minute
+    programmes per channel starting 12h before ``now``. Never holds more than a few thousand programmes."""
+    assert SCALE is not None
+    start = _epg_start(now if now is not None else time.time())
+    fragments = [
+        (
+            f'<programme start="{_xmltv_stamp(start + j * 1800)}" stop="{_xmltv_stamp(start + (j + 1) * 1800)}" channel="',
+            f'"><title>Programme {j:04d}</title></programme>',
+        )
+        for j in range(EPG_PROGRAMMES)
+    ]
+    present = [i for i in range(SCALE["channels"]) if _present(i)]
+    yield '<?xml version="1.0" encoding="UTF-8"?><tv>'
+    for offset in range(0, len(present), 2000):
+        yield "".join(
+            f'<channel id="{scaled_epg_id(i)}"><display-name>{_scaled_name("Channel", i)}</display-name></channel>'
+            for i in present[offset:offset + 2000]
+        )
+    for offset in range(0, len(present), 50):
+        parts = []
+        for i in present[offset:offset + 50]:
+            cid = scaled_epg_id(i)
+            parts.extend(head + cid + tail for head, tail in fragments)
+        yield "".join(parts)
+    yield "</tv>"
+
+
+def scaled_short_epg(query: dict[str, list[str]], limit_default: int = 4) -> dict[str, object]:
+    """A few programmes (starting with the one airing now) for a scaled live stream id."""
+    try:
+        stream_id = int(query.get("stream_id", ["0"])[0])
+        limit = int(query.get("limit", [str(limit_default)])[0])
+    except ValueError:
+        return {"epg_listings": []}
+    index = stream_id - LIVE_ID_BASE
+    if SCALE is None or EPG_PROGRAMMES <= 0 or not 0 <= index < SCALE["channels"]:
+        return {"epg_listings": []}
+    start = _epg_start(time.time())
+    first = min(24, EPG_PROGRAMMES - 1)  # the slot airing now when the guide has the full 12h lead-in
+    listings = []
+    for j in range(first, min(first + max(limit, 0), EPG_PROGRAMMES)):
+        begin = start + j * 1800
+        title = base64.b64encode(f"Programme {j:04d}".encode()).decode()
+        listings.append({
+            "id": str(index * 1000 + j),
+            "epg_id": scaled_epg_id(index),
+            "title": title,
+            "lang": "en",
+            "start": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(begin)),
+            "end": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(begin + 1800)),
+            "description": "",
+            "channel_id": scaled_epg_id(index),
+            "start_timestamp": str(begin),
+            "stop_timestamp": str(begin + 1800),
+            "now_playing": 1 if j == first else 0,
+            "has_archive": 0,
+        })
+    return {"epg_listings": listings}
+
+
+def scaled_m3u_chunks(host: str, username: str, password: str, live_extension: str = "ts"):
+    """Yields an Xtream-style ``m3u_plus`` playlist of the scaled catalog: live, then movies, then series."""
+    assert SCALE is not None
+    base = f"http://{host}"
+    yield "#EXTM3U\n"
+    kinds = (
+        ("live", SCALE["channels"], "Channel", "Live", LIVE_ID_BASE, live_extension),
+        ("movie", SCALE["movies"], "Movie", "Movie", VOD_ID_BASE, "mp4"),
+        ("series", SCALE["series"], "Series", "Series", SERIES_ID_BASE, "mp4"),
+    )
+    for kind, count, label, category_label, id_base, extension in kinds:
+        for offset in range(0, count, 2000):
+            lines = []
+            for i in range(offset, min(offset + 2000, count)):
+                if not _present(i):
+                    continue
+                name = _scaled_name(label, i)
+                tvg_id = scaled_epg_id(i) if kind == "live" else ""
+                icon = f"{ASSET_BASE}/live.svg" if kind == "live" else f"{ASSET_BASE}/movie-two.svg"
+                lines.append(
+                    f'#EXTINF:-1 tvg-id="{tvg_id}" tvg-name="{name}" tvg-logo="{icon}" '
+                    f'group-title="{scaled_category_name(category_label, i)}",{name}\n'
+                    f"{base}/{kind}/{username}/{password}/{id_base + i}.{extension}\n"
+                )
+            yield "".join(lines)
 
 
 def movie_info(stream_id: int) -> dict[str, object]:
@@ -596,6 +712,8 @@ def payload(action: str | None, query: dict[str, list[str]]) -> object:
     if action == "get_series_info":
         return series_info(int(query.get("series_id", ["2001"])[0]))
     if action in {"get_short_epg", "get_simple_data_table", "get_simple_data_table_by_stream_id"}:
+        if SCALE is not None and EPG_PROGRAMMES > 0:
+            return scaled_short_epg(query, 4 if action == "get_short_epg" else 8)
         return {"epg_listings": []}
     return []
 
@@ -629,6 +747,30 @@ def _generation_state_path(port: int) -> str:
 class Handler(BaseHTTPRequestHandler):
     server_version = "StreamVaultCatalogFixture/1.0"
 
+    def send_streamed_text(self, content_type: str, chunks) -> None:
+        """Streams generated text without Content-Length (the body ends when the connection closes, which the app's
+        OkHttp client and its XMLTV/M3U importers accept). Gzip-compresses on the fly when the client allows it."""
+        gzip_ok = "gzip" in self.headers.get("Accept-Encoding", "").lower()
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        if gzip_ok:
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        compressor = zlib.compressobj(6, zlib.DEFLATED, 31) if gzip_ok else None
+        try:
+            for chunk in chunks:
+                data = chunk.encode("utf-8")
+                if compressor is not None:
+                    data = compressor.compress(data)
+                if data:
+                    self.wfile.write(data)
+            if compressor is not None:
+                self.wfile.write(compressor.flush())
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+
     def log_message(self, fmt: str, *args: object) -> None:
         sys.stderr.write("[catalog-fixture] " + (fmt % args) + "\n")
 
@@ -658,6 +800,22 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        if parsed.path == "/get.php" and SCALE is not None:
+            query = parse_qs(parsed.query)
+            self.log_message("m3u output=%s", query.get("output", ["ts"])[0])
+            extension = "m3u8" if query.get("output", ["ts"])[0] == "m3u8" else "ts"
+            host = self.headers.get("Host") or f"10.0.2.2:{ACTIVE_PORT}"
+            self.send_streamed_text(
+                "audio/x-mpegurl",
+                scaled_m3u_chunks(
+                    host, query.get("username", ["fixture"])[0], query.get("password", ["fixture"])[0], extension
+                ),
+            )
+            return
+        if parsed.path == "/xmltv.php" and SCALE is not None and EPG_PROGRAMMES > 0:
+            self.log_message("xmltv scaled programmes=%d", EPG_PROGRAMMES)
+            self.send_streamed_text("application/xml", scaled_xmltv_chunks())
             return
         if parsed.path == "/xmltv.php":
             self.log_message("xmltv")
@@ -796,6 +954,11 @@ def main() -> None:
         help="with --scale: from generation 1 on, omit every Mth item",
     )
     parser.add_argument(
+        "--epg-programmes", type=int, default=0,
+        help="with --scale: serve a streamed xmltv.php with this many 30-minute programmes per scaled channel "
+        "(starting 12h ago); 0 keeps the empty guide",
+    )
+    parser.add_argument(
         "--generation", type=int,
         help="with --scale: start at this generation instead of the persisted restart counter",
     )
@@ -820,7 +983,7 @@ def main() -> None:
                 generation = 0
         with open(state_path, "w") as state:
             state.write(str(generation))
-        configure_scale(scale, args.rename_every, args.drop_every, generation)
+        configure_scale(scale, args.rename_every, args.drop_every, generation, args.epg_programmes)
         print(f"Large provider mode: {SCALE}, generation {GENERATION}", flush=True)
     if args.media_file:
         with open(args.media_file, "rb") as media:

@@ -1,9 +1,10 @@
+import gzip
 import importlib.util
 import json
 import threading
 import unittest
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 MODULE_PATH = Path(__file__).parents[1] / "catalog_xtream_fixture.py"
@@ -133,6 +134,86 @@ class ScaledFixtureTest(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=2)
+
+
+class ScaledGuideAndPlaylistTest(unittest.TestCase):
+    def setUp(self):
+        FIXTURE.configure_scale(
+            {"channels": 30, "movies": 20, "series": 10, "categories": 4},
+            rename_every=5, drop_every=7, epg_programmes=48,
+        )
+        self.server = FIXTURE.ThreadingHTTPServer(("127.0.0.1", 0), FIXTURE.Handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def tearDown(self):
+        FIXTURE.configure_scale(None)
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+
+    def fetch(self, path, gzip_ok=False):
+        request = Request(self.base + path, headers={"Accept-Encoding": "gzip"} if gzip_ok else {})
+        with urlopen(request, timeout=10) as response:
+            raw = response.read()
+            encoding = response.headers.get("Content-Encoding")
+        return gzip.decompress(raw).decode() if encoding == "gzip" else raw.decode()
+
+    def test_xmltv_matches_channels_and_programmes_plain_and_gzip(self):
+        import re
+        plain = self.fetch("/xmltv.php")
+        zipped = self.fetch("/xmltv.php", gzip_ok=True)
+        self.assertEqual(plain, zipped)
+        self.assertTrue(plain.endswith("</tv>"))
+        self.assertEqual(30, plain.count("<channel "))
+        self.assertEqual(30 * 48, plain.count("<programme "))
+        epg_ids = {row["epg_channel_id"] for row in FIXTURE.payload("get_live_streams", {})}
+        self.assertEqual(epg_ids, set(re.findall(r'<channel id="([^"]+)"', plain)))
+        self.assertIn("<title>Programme 0042</title>", plain)
+        first = re.search(r'<programme start="(\d{14}) \+0000" stop="(\d{14}) \+0000"', plain)
+        self.assertIsNotNone(first)
+
+    def test_xmltv_follows_generation_drops(self):
+        FIXTURE.next_generation()
+        plain = self.fetch("/xmltv.php")
+        present = {i for i in range(30) if i % 7 != 0}
+        self.assertEqual(len(present), plain.count("<channel "))
+        self.assertIn("Channel 000010 (v1)", plain)
+
+    def test_short_epg_for_scaled_stream(self):
+        with urlopen(f"{self.base}/player_api.php?action=get_short_epg&stream_id={FIXTURE.LIVE_ID_BASE + 3}&limit=3") as r:
+            listings = json.load(r)["epg_listings"]
+        self.assertEqual(3, len(listings))
+        self.assertEqual("fixture-ch-000003", listings[0]["epg_id"])
+        self.assertEqual(1800, int(listings[0]["stop_timestamp"]) - int(listings[0]["start_timestamp"]))
+
+    def test_m3u_playlist(self):
+        FIXTURE.next_generation()  # generation 1 applies the drops
+        for output, extension in (("ts", "ts"), ("m3u8", "m3u8")):
+            text = self.fetch(f"/get.php?username=u&password=p&type=m3u_plus&output={output}", gzip_ok=True)
+            lines = text.splitlines()
+            self.assertEqual("#EXTM3U", lines[0])
+            infos = [l for l in lines if l.startswith("#EXTINF")]
+            urls = [l for l in lines if l.startswith("http")]
+            self.assertEqual(len(infos), len(urls))
+            live = [u for u in urls if "/live/u/p/" in u]
+            movies = [u for u in urls if "/movie/u/p/" in u]
+            series = [u for u in urls if "/series/u/p/" in u]
+            self.assertEqual(30 - len(range(0, 30, 7)), len(live))
+            self.assertEqual(20 - len(range(0, 20, 7)), len(movies))
+            self.assertEqual(10 - len(range(0, 10, 7)), len(series))
+            self.assertTrue(live[0].endswith(f"{FIXTURE.LIVE_ID_BASE + 1}.{extension}"))
+            self.assertTrue(movies[0].endswith(f"{FIXTURE.VOD_ID_BASE + 1}.mp4"))
+            self.assertTrue(series[0].endswith(f"{FIXTURE.SERIES_ID_BASE + 1}.mp4"))
+            self.assertIn('tvg-id="fixture-ch-000001" tvg-name="Channel 000001"', text)
+            self.assertIn('group-title="Live Category 0001",Channel 000001', text)
+            self.assertIn('group-title="Movie Category 0001",Movie 000001', text)
+
+    def test_defaults_unchanged_without_epg_programmes(self):
+        FIXTURE.configure_scale({"channels": 3, "categories": 2})
+        plain = self.fetch("/xmltv.php")
+        self.assertEqual('<?xml version="1.0" encoding="UTF-8"?><tv></tv>', plain)
 
 
 if __name__ == "__main__":
