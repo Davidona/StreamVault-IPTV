@@ -198,14 +198,16 @@ fun ChannelListOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm)
                     ) {
-                        Text(
-                            (channel.number.takeIf { it > 0 } ?: index + 1).toString(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppColors.TextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.width(spacing.xl)
-                        )
+                        if (channel.numberVisible) {
+                            Text(
+                                (channel.displayNumber ?: index + 1).toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = AppColors.TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.width(spacing.xl)
+                            )
+                        }
                         Text(
                             channel.name,
                             style = MaterialTheme.typography.titleMedium,

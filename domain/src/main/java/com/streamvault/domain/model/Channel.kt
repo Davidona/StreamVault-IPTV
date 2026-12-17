@@ -31,13 +31,23 @@ data class Channel(
     val catchUpType: String? = null,
     val catchUpCorrectionSeconds: Int = 0,
     /** Per-channel EPG time offset in minutes (M3U `tvg-shift`), added on top of the provider shift. */
-    val epgShiftMinutes: Int = 0
+    val epgShiftMinutes: Int = 0,
+    /**
+     * False when Live TV numbering is set to Hidden. [number] keeps the real number, so sorting
+     * and provider order still work; only what is shown changes. Read numbers for display through
+     * [displayNumber].
+     */
+    val numberVisible: Boolean = true
 ) {
     init {
         require(number >= 0) { "number must be non-negative" }
         require(catchUpDays >= 0) { "catchUpDays must be non-negative" }
         require(errorCount >= 0) { "errorCount must be non-negative" }
     }
+
+    /** The number to show, or null when numbering is hidden or the channel has no number. */
+    val displayNumber: Int?
+        get() = number.takeIf { numberVisible && it > 0 }
 
     val currentVariant: LiveChannelVariant?
         get() = variants.firstOrNull { it.rawChannelId == selectedVariantId }

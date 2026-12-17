@@ -293,7 +293,7 @@ internal fun PlayerPhoneChannelsPane(
             ) { index, channel ->
                 PhoneChannelRow(
                     channel = channel,
-                    number = channel.number.takeIf { it > 0 } ?: (index + 1),
+                    number = if (channel.numberVisible) channel.displayNumber ?: (index + 1) else null,
                     playing = channel.id == playingId,
                     onClick = {
                         onInteraction()
@@ -310,7 +310,7 @@ internal fun PlayerPhoneChannelsPane(
 @Composable
 private fun PhoneChannelRow(
     channel: Channel,
-    number: Int,
+    number: Int?,
     playing: Boolean,
     onClick: () -> Unit,
 ) {
@@ -353,14 +353,16 @@ private fun PhoneChannelRow(
                 textStyle = MaterialTheme.typography.titleMedium,
                 textColor = BrowseColors.TextSecondary,
             )
-            Text(
-                text = number.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = BrowseColors.TextSecondary,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.widthIn(min = NumberColumnMinWidth),
-            )
+            if (number != null) {
+                Text(
+                    text = number.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BrowseColors.TextSecondary,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.widthIn(min = NumberColumnMinWidth),
+                )
+            }
             Text(
                 text = channel.name,
                 style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),

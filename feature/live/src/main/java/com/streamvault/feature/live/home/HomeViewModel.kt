@@ -976,7 +976,7 @@ class HomeViewModel @Inject constructor(
                             channel.copy(number = index + 1)
                         }
                         ChannelNumberingMode.PROVIDER -> byProvider
-                        ChannelNumberingMode.HIDDEN -> byProvider.map { it.copy(number = 0) }
+                        ChannelNumberingMode.HIDDEN -> byProvider.map { it.copy(numberVisible = false) }
                     }
                     val isAggregatedSurface = category.id == ChannelRepository.ALL_CHANNELS_ID ||
                         category.id == VirtualCategoryIds.RECENT

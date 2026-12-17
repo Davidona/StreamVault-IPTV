@@ -175,7 +175,7 @@ internal fun ImmersiveGuideHero(
                 Text(
                     text = buildString {
                         channel?.let {
-                            if (it.number > 0) append("${it.number}. ")
+                            it.displayNumber?.let { number -> append("$number. ") }
                             append(it.name)
                         }
                         if (providerLabel.isNotBlank()) {

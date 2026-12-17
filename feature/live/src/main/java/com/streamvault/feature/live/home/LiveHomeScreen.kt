@@ -1225,7 +1225,7 @@ fun LiveHomeScreen(
                                         accessibilityDescription = buildString {
                                             val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
                                             append(
-                                                channel.number.takeIf { it > 0 }?.let {
+                                                channel.displayNumber?.let {
                                                     stringResource(R.string.a11y_channel_with_number, it, channel.name)
                                                 } ?: channel.name
                                             )

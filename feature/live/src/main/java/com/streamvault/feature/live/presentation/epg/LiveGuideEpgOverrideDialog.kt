@@ -173,7 +173,7 @@ fun LiveGuideEpgOverrideDialog(
                     color = OnSurface
                 )
                 Text(
-                    text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                    text = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnSurfaceDim
                 )
