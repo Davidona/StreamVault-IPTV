@@ -2,7 +2,7 @@
 
 All notable product changes are recorded in this document.
 
-## [1.2.9]
+## [1.3.0]
 
 ### Added
 - While a provider refresh runs in the background, a small "Refreshing channels", "Refreshing movies" or "Refreshing series" notice shows in the top bar on TV and phone. It is not focusable and goes away when the refresh ends (#406).
