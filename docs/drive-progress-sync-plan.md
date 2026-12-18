@@ -103,7 +103,8 @@ stay out of `portableStorageKeys`; classify them `DEVICE_BOUND` and add a test t
 For each entry from another device, keyed by `(providerHash, type, remoteId, parentRemoteId)`:
 
 1. Resolve it to a local row with the extracted resolver (3.4). Skip it when the provider is not
-   configured on this device.
+   configured on this device. Adding or restoring a provider clears the per-file "applied"
+   markers, so the next pull reads every file again and picks up progress for that provider.
 2. **Newest wins.** If the remote `lastWatchedAt` is later than the local one (or there is no
    local row), take the remote position, duration, status and `lastWatchedAt`; `watchCount` is the
    larger of the two.
@@ -241,7 +242,7 @@ Steps 1 to 3 are independent of each other; everything after step 3 builds on th
 - **Codec:** round trip; unknown `format` rejected; oversize file rejected; no stream URL or
   plaintext provider credentials in the written JSON.
 - **Pull:** own file skipped; unchanged `modifiedTime` skipped; unresolved entries leave the file
-  unapplied and are retried; unknown provider hash skipped for good; 180-day stale file deleted.
+  unapplied and are retried; unknown provider hash skipped, then applied after that provider is added; 180-day stale file deleted.
 - **Repository:** a pending in-memory update newer than the remote one is kept; a pull during playback leaves the playing title alone; incognito blocks
   writes; denormalised progress updated; Watch Next refresh requested.
 - **Auth:** `NeedsConsent` stops the worker without retrying; a 401 gets one token refresh.
@@ -290,8 +291,12 @@ Scenarios, each with screenshots and the `DriveSync` log lines:
 
 - **Not instant.** The other device sees new progress when it comes to the front or on its next
   background pull. Drive cannot push changes to a TV.
-- **Same provider needed.** Matching uses the provider's own ids. A different account or a
-  different source for the same film does not match.
+- **Same provider needed.** Matching uses the provider's own ids, so both devices must have the
+  same playlist (same server and username). A different account or a different source for the
+  same film does not match. Xtream providers with several server addresses only match if both
+  devices use the same address; the hash normalises scheme, case and trailing slashes but cannot
+  know that two hostnames are the same service. Getting the playlist onto the second device is a
+  one-time step: add it by hand, scan the QR code, or restore the Drive backup.
 - **No Google Play Services, no sync.** Fire TV and many boxes cannot sign in to Drive.
 - **Clock skew** between devices can make an older viewing look newer by the amount of the skew.
 - **Consent screen in Testing** limits sign-in to listed test users and can expire grants after
