@@ -268,8 +268,13 @@ class BackupManagerImpl @Inject constructor(
     // A committed password change must drop the learned portal session, as ProviderRepositoryImpl does.
     private val stalkerPortalStateStore: com.streamvault.data.remote.stalker.StalkerPortalStateStore? = null,
     // Secure DNS settings live in the resolver's own store; they travel with Preferences.
-    private val privateDnsResolver: com.streamvault.data.network.dns.UniversalPrivateDnsResolver? = null
+    private val privateDnsResolver: com.streamvault.data.network.dns.UniversalPrivateDnsResolver? = null,
+    // Defaults to one built from the same DAOs so test construction sites need not pass it.
+    portableHistoryResolverOverride: PortableHistoryResolver? = null
 ) : BackupManager {
+
+    private val portableHistoryResolver: PortableHistoryResolver =
+        portableHistoryResolverOverride ?: PortableHistoryResolver(movieDao, seriesDao, episodeDao)
 
     internal suspend fun automaticSyncPreferenceBackup(providerEntities: List<ProviderEntity>): Map<String, String> {
         val configuration = preferencesRepository.automaticSyncConfiguration?.first() ?: com.streamvault.domain.sync.AutomaticSyncConfiguration()
@@ -7103,8 +7108,7 @@ class BackupManagerImpl @Inject constructor(
     }
 
     private suspend fun resolveSeries(providerId: Long, remoteSeriesId: String): com.streamvault.data.local.entity.SeriesEntity? =
-        seriesDao.getByProviderSeriesId(providerId, remoteSeriesId)
-            ?: remoteSeriesId.toLongOrNull()?.let { seriesDao.getBySeriesId(providerId, it) }
+        portableHistoryResolver.resolveSeries(providerId, remoteSeriesId)
 
     private fun resolveProviderIdMap(
         storedProviders: List<Provider>,
@@ -7271,26 +7275,19 @@ class BackupManagerImpl @Inject constructor(
                 ?.toLongOrNull()
                 ?.let { channelDao.getByStreamId(providerId, it)?.id }
                 ?.let { ResolvedContentIdentity(contentId = it) }
-            ContentType.MOVIE -> item.remoteContentId
-                ?.toLongOrNull()
-                ?.let { movieDao.getByStreamId(providerId, it)?.id }
-                ?.let { ResolvedContentIdentity(contentId = it) }
             ContentType.SERIES -> item.remoteContentId
                 ?.let { resolveSeries(providerId, it)?.id }
                 ?.let { ResolvedContentIdentity(contentId = it) }
-            ContentType.SERIES_EPISODE -> {
-                val remoteSeriesId = item.remoteSeriesId ?: return null
-                val localSeries = resolveSeries(providerId, remoteSeriesId) ?: return null
-                val remoteEpisodeId = item.remoteContentId?.toLongOrNull() ?: return null
-                episodeDao.getByProviderSeriesAndEpisodeId(
-                    providerId = providerId,
-                    seriesId = localSeries.id,
-                    episodeId = remoteEpisodeId
-                )?.let { episode ->
-                    ResolvedContentIdentity(contentId = episode.id, seriesId = localSeries.id)
-                }
-            }
             ContentType.VOD -> null
+            ContentType.MOVIE, ContentType.SERIES_EPISODE -> {
+                val remoteContentId = item.remoteContentId ?: return null
+                portableHistoryResolver.resolve(
+                    providerId = providerId,
+                    contentType = item.contentType,
+                    remoteContentId = remoteContentId,
+                    remoteSeriesId = item.remoteSeriesId
+                )?.let { ResolvedContentIdentity(contentId = it.contentId, seriesId = it.seriesId) }
+            }
         }
     }
 
