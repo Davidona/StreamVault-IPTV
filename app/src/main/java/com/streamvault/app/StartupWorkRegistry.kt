@@ -24,7 +24,8 @@ class StartupWorkRegistry @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val automaticSyncIdleObserver: com.streamvault.data.sync.AutomaticSyncIdleObserver,
     private val stremioAccount: com.streamvault.domain.model.stremio.StremioAccount,
-    private val traktHistoryAutoSync: com.streamvault.app.trakt.TraktHistoryAutoSyncTrigger
+    private val traktHistoryAutoSync: com.streamvault.app.trakt.TraktHistoryAutoSyncTrigger,
+    private val watchProgressSyncTrigger: com.streamvault.app.sync.WatchProgressSyncTrigger
 ) {
     fun register() {
         AppUpdateCheckWorker.enqueue(context)
@@ -32,6 +33,8 @@ class StartupWorkRegistry @Inject constructor(
         com.streamvault.app.stremio.StremioBackgroundWorker.enqueue(context)
         com.streamvault.app.trakt.TraktHistoryAutoSyncWorker.enqueuePeriodic(context)
         traktHistoryAutoSync.start()
+        com.streamvault.data.sync.progress.WatchProgressSyncWorker.enqueuePeriodic(context)
+        watchProgressSyncTrigger.start()
 
         val dataMaintenance = PeriodicWorkRequestBuilder<SyncWorker>(24, TimeUnit.HOURS)
             .setConstraints(dataMaintenanceConstraints())

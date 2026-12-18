@@ -179,6 +179,12 @@ abstract class RepositoryModule {
     abstract fun bindWatchProgressSyncSettings(impl: PreferencesRepository): WatchProgressSyncSettings
 
     @Binds @Singleton
+    abstract fun bindWatchProgressSync(impl: com.streamvault.data.sync.progress.DriveWatchProgressSync): com.streamvault.domain.sync.progress.WatchProgressSync
+
+    @Binds @Singleton
+    abstract fun bindWatchProgressSyncState(impl: PreferencesRepository): com.streamvault.data.sync.progress.WatchProgressSyncState
+
+    @Binds @Singleton
     abstract fun bindPlayerPreferences(impl: PreferencesRepository): PlayerPreferences
 
     @Binds @Singleton

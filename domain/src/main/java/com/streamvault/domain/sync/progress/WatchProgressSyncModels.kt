@@ -51,10 +51,16 @@ sealed interface RemoteProgressChange {
     /** [candidate] carries local ids and the local stream URL; progress fields come from the remote entry. */
     data class Upsert(val candidate: PlaybackHistory) : RemoteProgressChange
 
+    /**
+     * [remoteContentId] and [remoteSeriesId] let the repository keep the removal as a local record, so an older
+     * copy of the title arriving later from yet another device cannot bring it back, and the removal is passed on.
+     */
     data class Remove(
         val providerId: Long,
         val contentType: ContentType,
         val contentId: Long,
         val removedAt: Long,
+        val remoteContentId: String? = null,
+        val remoteSeriesId: String? = null,
     ) : RemoteProgressChange
 }

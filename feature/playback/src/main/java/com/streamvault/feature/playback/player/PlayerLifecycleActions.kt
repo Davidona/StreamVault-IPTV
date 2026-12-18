@@ -143,6 +143,7 @@ internal fun PlayerViewModel.queueForcedProgressFlush(): Job? {
                 operation = "Flush pending playback progress at lifecycle boundary",
                 result = playbackHistoryCoordinator.flushPendingProgress()
             )
+            playbackHistoryCoordinator.requestImmediateProgressUpload()
         }
     }
     val stremioHistory = buildStremioPlaybackHistorySnapshot(
@@ -168,6 +169,7 @@ internal fun PlayerViewModel.queueForcedProgressFlush(): Job? {
             operation = "Flush pending playback progress at lifecycle boundary",
             result = playbackHistoryCoordinator.flushPendingProgress()
         )
+        playbackHistoryCoordinator.requestImmediateProgressUpload()
     }
 }
 

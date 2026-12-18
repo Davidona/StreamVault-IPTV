@@ -547,6 +547,20 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                             }
                             is RemoteProgressChange.Remove -> {
                                 val key = PlaybackKey(change.contentId, change.contentType, change.providerId)
+                                // Keep the removal here too (no change signal): an older copy of the title from a
+                                // third device is then dropped, and this device passes the removal on.
+                                val remoteId = change.remoteContentId?.takeIf { it.isNotBlank() }
+                                if (remoteId != null && change.contentType in SYNCABLE_PROGRESS_TYPES) {
+                                    removalDao?.upsert(
+                                        PlaybackHistoryRemovalEntity(
+                                            providerId = change.providerId,
+                                            contentType = change.contentType,
+                                            remoteContentId = remoteId,
+                                            parentRemoteContentId = change.remoteSeriesId.orEmpty(),
+                                            removedAt = change.removedAt
+                                        )
+                                    )
+                                }
                                 val local = pendingResumeUpdates[key]
                                     ?: dao.get(change.contentId, change.contentType.name, change.providerId)?.toDomain()
                                 if (!WatchProgressMergePolicy.shouldRemove(local, change.removedAt, nowMs)) continue

@@ -214,6 +214,26 @@ class PlaybackHistorySyncTest {
         verify(removalDao, never()).upsert(any())
     }
 
+    @Test fun `applyRemoteProgress keeps a received removal as a local record without emitting`() = runTest {
+        whenever(historyDao.get(10, "MOVIE", 5)).thenReturn(history(lastWatchedAt = 1_000).toEntity())
+        val repository = repository()
+        val emitted = mutableListOf<Unit>()
+        val job = launch(kotlinx.coroutines.test.UnconfinedTestDispatcher(testScheduler)) {
+            repository.syncableHistoryChanges.collect { emitted += it }
+        }
+        repository.applyRemoteProgress(
+            listOf(RemoteProgressChange.Remove(5, ContentType.MOVIE, 10, removedAt = 2_000, remoteContentId = "m10")),
+            farFuture
+        )
+        val captor = argumentCaptor<PlaybackHistoryRemovalEntity>()
+        verify(removalDao).upsert(captor.capture())
+        assertThat(captor.firstValue.remoteContentId).isEqualTo("m10")
+        assertThat(captor.firstValue.parentRemoteContentId).isEqualTo("")
+        assertThat(captor.firstValue.removedAt).isEqualTo(2_000)
+        assertThat(emitted).isEmpty()
+        job.cancel()
+    }
+
     @Test fun `applyRemoteProgress keeps a row watched after the removal`() = runTest {
         whenever(historyDao.get(10, "MOVIE", 5)).thenReturn(history(lastWatchedAt = 3_000).toEntity())
         val result = repository().applyRemoteProgress(
