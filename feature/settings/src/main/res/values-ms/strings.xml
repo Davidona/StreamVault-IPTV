@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Besar</string>
     <string name="settings_live_buffer_medium">Sederhana</string>
     <string name="settings_live_buffer_size">Saiz penimbal langsung</string>
-    <string name="settings_live_buffer_small">Kecil</string>
     <string name="settings_live_overlay_timeout">Tindanan TV Langsung Auto-Sembunyi</string>
     <string name="settings_live_timeshift_backend_auto">Automatik</string>
     <string name="settings_live_timeshift_backend_memory">Memori</string>

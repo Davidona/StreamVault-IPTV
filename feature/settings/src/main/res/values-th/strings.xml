@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">ใหญ่</string>
     <string name="settings_live_buffer_medium">กลาง</string>
     <string name="settings_live_buffer_size">ขนาดบัฟเฟอร์รายการสด</string>
-    <string name="settings_live_buffer_small">เล็ก</string>
     <string name="settings_live_overlay_timeout">ซ่อนโอเวอร์เลย์ทีวีสดอัตโนมัติ</string>
     <string name="settings_live_timeshift_backend_auto">อัตโนมัติ</string>
     <string name="settings_live_timeshift_backend_memory">หน่วยความจำ</string>

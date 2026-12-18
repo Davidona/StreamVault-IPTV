@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">大</string>
     <string name="settings_live_buffer_medium">中</string>
     <string name="settings_live_buffer_size">ライブバッファサイズ</string>
-    <string name="settings_live_buffer_small">小</string>
     <string name="settings_live_overlay_timeout">ライブTVオーバーレイの自動非表示</string>
     <string name="settings_live_timeshift_backend_auto">自動</string>
     <string name="settings_live_timeshift_backend_memory">メモリ</string>

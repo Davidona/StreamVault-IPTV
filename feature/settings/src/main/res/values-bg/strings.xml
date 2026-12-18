@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">Голям</string>
     <string name="settings_live_buffer_medium">Среден</string>
     <string name="settings_live_buffer_size">Размер на буфера на живо</string>
-    <string name="settings_live_buffer_small">Малък</string>
     <string name="settings_live_overlay_timeout">Автоматично скриване на наслойките в телевизията на живо</string>
     <string name="settings_live_timeshift_backend_auto">Автоматично</string>
     <string name="settings_live_timeshift_backend_memory">Памет</string>

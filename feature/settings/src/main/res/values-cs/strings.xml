@@ -265,7 +265,6 @@
     <string name="settings_live_buffer_large">Velká</string>
     <string name="settings_live_buffer_medium">Střední</string>
     <string name="settings_live_buffer_size">Velikost vyrovnávací paměti živého vysílání</string>
-    <string name="settings_live_buffer_small">Malá</string>
     <string name="settings_live_overlay_timeout">Automatické skrytí překryvů Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Automaticky</string>
     <string name="settings_live_timeshift_backend_memory">Paměť</string>

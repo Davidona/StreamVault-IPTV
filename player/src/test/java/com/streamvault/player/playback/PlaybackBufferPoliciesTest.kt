@@ -440,23 +440,6 @@ class PlaybackBufferPoliciesTest {
     }
 
     @Test
-    fun `small live hls uses production live buffer baseline`() {
-        val policy = PlaybackBufferPolicies.forPlayback(
-            resolvedStreamType = ResolvedStreamType.HLS,
-            compatibilityMode = false,
-            lowMemoryDevice = false,
-            bufferMode = PlaybackBufferMode.SMALL
-        )
-
-        assertThat(policy.label).isEqualTo("stable-live")
-        assertThat(policy.minBufferMs).isEqualTo(8_000)
-        assertThat(policy.maxBufferMs).isEqualTo(30_000)
-        assertThat(policy.playbackBufferMs).isEqualTo(1_500)
-        assertThat(policy.rebufferMs).isEqualTo(5_000)
-        assertThat(policy.targetBufferBytes).isEqualTo(-1)
-    }
-
-    @Test
     fun `medium live hls uses deeper buffer and byte target`() {
         val policy = PlaybackBufferPolicies.forPlayback(
             resolvedStreamType = ResolvedStreamType.HLS,

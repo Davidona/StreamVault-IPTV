@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Grande</string>
     <string name="settings_live_buffer_medium">Mediano</string>
     <string name="settings_live_buffer_size">Tamaño del búfer en vivo</string>
-    <string name="settings_live_buffer_small">Pequeño</string>
     <string name="settings_live_overlay_timeout">Ocultar automáticamente superposiciones de TV en directo</string>
     <string name="settings_live_timeshift_backend_auto">Automático</string>
     <string name="settings_live_timeshift_backend_memory">Memoria</string>

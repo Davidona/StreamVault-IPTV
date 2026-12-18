@@ -179,13 +179,13 @@ class PlayerMediaSourceFactoryTest {
     }
 
     @Test
-    fun `auto and small modes leave live hls configuration unchanged`() {
+    fun `auto mode leaves live hls configuration unchanged`() {
         val dataSourceProvider = dataSourceProvider()
         val streamInfo = liveHls()
         val defaultItem = PlayerMediaSourceFactory(dataSourceProvider)
             .mediaItemFor(streamInfo, ResolvedStreamType.HLS)
 
-        for (mode in listOf(PlaybackBufferMode.AUTO, PlaybackBufferMode.SMALL)) {
+        for (mode in listOf(PlaybackBufferMode.AUTO)) {
             val item = PlayerMediaSourceFactory(dataSourceProvider) { mode }
                 .mediaItemFor(streamInfo, ResolvedStreamType.HLS)
 

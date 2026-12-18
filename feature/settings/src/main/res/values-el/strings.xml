@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Μεγάλο</string>
     <string name="settings_live_buffer_medium">Μεσαίο</string>
     <string name="settings_live_buffer_size">Μέγεθος buffer ζωντανής</string>
-    <string name="settings_live_buffer_small">Μικρό</string>
     <string name="settings_live_overlay_timeout">Αυτόματη απόκρυψη επικαλύψεων Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Αυτόματο</string>
     <string name="settings_live_timeshift_backend_memory">Μνήμη</string>

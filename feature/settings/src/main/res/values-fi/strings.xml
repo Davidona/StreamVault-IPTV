@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Suuri</string>
     <string name="settings_live_buffer_medium">Keskikokoinen</string>
     <string name="settings_live_buffer_size">Live-puskurin koko</string>
-    <string name="settings_live_buffer_small">Pieni</string>
     <string name="settings_live_overlay_timeout">Live TV:n peittokuvien automaattinen piilotus</string>
     <string name="settings_live_timeshift_backend_auto">Automaattinen</string>
     <string name="settings_live_timeshift_backend_memory">Muisti</string>

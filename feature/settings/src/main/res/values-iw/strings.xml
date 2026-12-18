@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">גדול</string>
     <string name="settings_live_buffer_medium">בינוני</string>
     <string name="settings_live_buffer_size">גודל מאגר שידור חי</string>
-    <string name="settings_live_buffer_small">קטן</string>
     <string name="settings_live_overlay_timeout">הסתרה אוטומטית של שכבות־על ב-Live TV</string>
     <string name="settings_live_timeshift_backend_auto">אוטומטי</string>
     <string name="settings_live_timeshift_backend_memory">זיכרון</string>

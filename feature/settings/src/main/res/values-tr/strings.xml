@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Büyük</string>
     <string name="settings_live_buffer_medium">Orta</string>
     <string name="settings_live_buffer_size">Canlı arabellek boyutu</string>
-    <string name="settings_live_buffer_small">Küçük</string>
     <string name="settings_live_overlay_timeout">Canlı TV Katmanları Otomatik Gizleme</string>
     <string name="settings_live_timeshift_backend_auto">Otomatik</string>
     <string name="settings_live_timeshift_backend_memory">Bellek</string>

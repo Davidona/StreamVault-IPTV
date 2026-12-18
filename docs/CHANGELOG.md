@@ -56,6 +56,7 @@ All notable product changes are recorded in this document.
 - When a TV guide sync fails or only partly completes, the provider's details in Settings now show the reason (for example a timeout or a dropped connection). This now covers Stalker portal guides too.
 - Cast buttons are now hidden on devices that cannot cast (no Google Play services or no Cast support, which includes many Android TV devices). Before, pressing Cast there only showed an error.
 - The Medium and Large live buffer sizes now really keep more video on HLS live channels. Medium plays about 15 seconds behind the broadcast and Large about 30 seconds, so a network drop up to that long no longer stops the picture. Before, both stayed about 10 seconds behind and the bigger buffer could never fill. When a provider’s playlist is shorter, playback goes as far back as the playlist allows. Auto is unchanged, and channels sent as a plain MPEG-TS stream (.ts) are not affected (#407).
+- The Small live buffer size is gone. It played exactly like Auto; if you had chosen Small, Auto is now selected, including when you restore an older backup.
 
 ### Fixed
 - Fixed channels showing "--" where the number should be when Live TV channel numbering is set to Hidden. Hidden now shows no number at all on Live TV, the Guide, Home, Search and the player's channel lists, which also no longer show 1, 2, 3 in its place (#409).
