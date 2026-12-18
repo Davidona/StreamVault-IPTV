@@ -2575,7 +2575,12 @@ class Media3PlayerEngine @Inject constructor(
                 loadEventInfo: LoadEventInfo,
                 mediaLoadData: MediaLoadData
             ) {
+                // Video input arrived, so a silent buffer is not a network wait (stall detector).
+                if (isVideoInputLoad(mediaLoadData.dataType, mediaLoadData.trackType)) {
+                    videoStallDetector.onMediaLoadCompleted()
+                }
                 if (mediaLoadData.dataType != C.DATA_TYPE_MEDIA) return
+                // Per-channel media bitrate for learning heavy live channels.
                 heavyLearnMediaBitrate.add(
                     bytesLoaded = loadEventInfo.bytesLoaded,
                     mediaStartMs = mediaLoadData.mediaStartTimeMs,
@@ -2698,16 +2703,6 @@ class Media3PlayerEngine @Inject constructor(
                     "seek-load started dataType=${mediaLoadData.dataType} mediaStartMs=${mediaLoadData.mediaStartTimeMs} " +
                         "byteOffset=${loadEventInfo.dataSpec.position} retry=$retryCount"
                 )
-            }
-
-            override fun onLoadCompleted(
-                eventTime: AnalyticsListener.EventTime,
-                loadEventInfo: LoadEventInfo,
-                mediaLoadData: MediaLoadData
-            ) {
-                if (isVideoInputLoad(mediaLoadData.dataType, mediaLoadData.trackType)) {
-                    videoStallDetector.onMediaLoadCompleted()
-                }
             }
 
             override fun onRenderedFirstFrame(
