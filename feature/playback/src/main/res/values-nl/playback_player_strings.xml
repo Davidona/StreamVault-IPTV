@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Niet beschikbaar</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (stream %2$s)</string>
     <string name="player_diagnostics_ttff">Tijd tot eerste frame</string>
+    <string name="player_diagnostics_buffered">Gebufferd</string>
+    <string name="player_diagnostics_behind_live">Achter op live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream-catch-up wordt ondersteund (%1$s)</string>
     <string name="player_diag_archive_portal">Portalarchief wordt ondersteund (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dag(en)</string>

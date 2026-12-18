@@ -3,6 +3,7 @@ package com.streamvault.player.stats
 import android.os.SystemClock
 import androidx.media3.common.Format
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.streamvault.domain.model.VideoFormat
 import com.streamvault.player.PlaybackState
@@ -156,7 +157,16 @@ class PlayerStatsCollector(
                     // --- Tier 2: Buffered duration (every 500 ms) ------------------
                     if (bufferedElapsedMs >= BUFFERED_UPDATE_INTERVAL_MS) {
                         val buffered = player.totalBufferedDuration.coerceAtLeast(0L)
-                        playerStats.value = playerStats.value.copy(bufferedDurationMs = buffered)
+                        val liveOffset = if (
+                            player.isCommandAvailable(Player.COMMAND_GET_CURRENT_MEDIA_ITEM) &&
+                            player.isCurrentMediaItemLive
+                        ) {
+                            player.currentLiveOffset.takeIf { it != C.TIME_UNSET && it >= 0L }
+                        } else null
+                        playerStats.value = playerStats.value.copy(
+                            bufferedDurationMs = buffered,
+                            liveOffsetMs = liveOffset
+                        )
                         bufferedElapsedMs = 0L
                     }
 

@@ -385,6 +385,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Nedostupno</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (prijenos %2$s)</string>
     <string name="player_diagnostics_ttff">Vrijeme do prvog okvira</string>
+    <string name="player_diagnostics_buffered">Međuspremljeno</string>
+    <string name="player_diagnostics_behind_live">Iza uživo</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up je podržan (%1$s)</string>
     <string name="player_diag_archive_portal">Arhiva portala je podržana (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d dan(a)</string>

@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">बड़ा</string>
     <string name="settings_live_buffer_medium">मध्यम</string>
     <string name="settings_live_buffer_size">लाइव बफ़र आकार</string>
-    <string name="settings_live_buffer_small">छोटा</string>
     <string name="settings_live_overlay_timeout">लाइव टीवी ओवरले स्वतः छिपाएँ</string>
     <string name="settings_live_timeshift_backend_auto">स्वचालित</string>
     <string name="settings_live_timeshift_backend_memory">मेमोरी</string>

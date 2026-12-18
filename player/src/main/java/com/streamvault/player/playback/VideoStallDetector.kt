@@ -1,6 +1,7 @@
 package com.streamvault.player.playback
 
 import android.os.SystemClock
+import androidx.media3.common.C
 import com.streamvault.player.PlaybackState
 
 class VideoStallDetector(
@@ -9,7 +10,8 @@ class VideoStallDetector(
     private val initialGraceMs: Long = 8_000L,
     private val stallThresholdMs: Long = 5_000L,
     private val bufferingStallThresholdMs: Long = 8_000L,
-    private val minPositionAdvanceMs: Long = 1_500L
+    private val minPositionAdvanceMs: Long = 1_500L,
+    private val inputStarvedBufferMs: Long = INPUT_STARVED_BUFFER_MS
 ) {
     private var startedAtMs: Long = 0L
     private var lastFrameAtMs: Long = 0L
@@ -19,11 +21,29 @@ class VideoStallDetector(
     private var stalled = false
     private var bufferingReserveHighWaterMs: Long? = null
     private var lastBufferingProgressAtMs: Long? = null
+    private var lastMediaLoadCompletedAtMs: Long? = null
+    /** First video load completed since the last progress mark: when decoder input reappeared. */
+    private var firstMediaLoadAfterProgressAtMs: Long? = null
+    /** Last frame, refill growth or evaluation resume: anything that restarts the silence window. */
+    private var lastProgressMarkAtMs: Long = 0L
+    /** Set while the caller had stall evaluation switched off (load retry owns recovery). */
+    private var evaluationSuspended = false
+    private var evaluationResumedAtMs: Long? = null
+
+    /**
+     * True while the last evaluation saw BUFFERING with no media to decode: an (almost) empty
+     * buffer and no media load completed during the silence. That is a network/source wait,
+     * which the load-error and live-window retry paths own; it is not a decoder stall.
+     */
+    @get:Synchronized
+    var isWaitingForInput: Boolean = false
+        private set
 
     @Synchronized
     fun restartAfterRecoveryAttempt() {
         startedAtMs = nowMs()
         lastPositionCheckMs = startedAtMs
+        lastProgressMarkAtMs = startedAtMs
         stalled = false
         clearBufferingProgress()
         // Retain lastFrameAtMs: a seek attempt is not evidence of a rendered frame.
@@ -38,6 +58,12 @@ class VideoStallDetector(
         lastPositionMs = 0L
         lastPositionCheckMs = now
         stalled = false
+        isWaitingForInput = false
+        lastMediaLoadCompletedAtMs = null
+        firstMediaLoadAfterProgressAtMs = null
+        lastProgressMarkAtMs = now
+        evaluationSuspended = false
+        evaluationResumedAtMs = null
         clearBufferingProgress()
     }
 
@@ -47,7 +73,17 @@ class VideoStallDetector(
             firstFramePositionMs = currentPositionMs.coerceAtLeast(0L)
         }
         lastFrameAtMs = nowMs()
+        lastProgressMarkAtMs = lastFrameAtMs
         stalled = false
+    }
+
+    /** A media chunk for the video (or muxed) track finished loading: input reached the decoder side. */
+    @Synchronized
+    fun onMediaLoadCompleted() {
+        val now = nowMs()
+        lastMediaLoadCompletedAtMs = now
+        val first = firstMediaLoadAfterProgressAtMs
+        if (first == null || first <= lastProgressMarkAtMs) firstMediaLoadAfterProgressAtMs = now
     }
 
     @Synchronized
@@ -74,12 +110,22 @@ class VideoStallDetector(
         val playbackRequested = isPlaying || playWhenReady
         val canEvaluateReadyStall = recoverReadyStalls && playbackState == PlaybackState.READY
         val canEvaluateBufferingStall = recoverBufferingStalls && playbackState == PlaybackState.BUFFERING
+        isWaitingForInput = false
         if ((!canEvaluateReadyStall && !canEvaluateBufferingStall) || !playbackRequested || !playbackStarted) {
             lastPositionMs = currentPositionMs
             lastPositionCheckMs = now
             stalled = false
             clearBufferingProgress()
+            evaluationSuspended = true
             return false
+        }
+        if (evaluationSuspended) {
+            // Evaluation was off (typically a load retry after a timeout) and the refill baseline
+            // was dropped. Frame silence from before the pause proves nothing about the decoder:
+            // give the resumed evaluation a full window, measured from now.
+            evaluationSuspended = false
+            evaluationResumedAtMs = now
+            lastProgressMarkAtMs = now
         }
         if (canEvaluateBufferingStall) {
             val previousReserve = bufferingReserveHighWaterMs
@@ -87,7 +133,10 @@ class VideoStallDetector(
                 bufferingReserveHighWaterMs = bufferedDurationMs
                 // A first observation is only a baseline. Later growth proves active refill;
                 // frame silence is expected while load control waits for enough media.
-                if (previousReserve != null) lastBufferingProgressAtMs = now
+                if (previousReserve != null) {
+                    lastBufferingProgressAtMs = now
+                    lastProgressMarkAtMs = now
+                }
             }
         } else {
             clearBufferingProgress()
@@ -101,8 +150,28 @@ class VideoStallDetector(
         if (now - startedAtMs < initialGraceMs) return false
         if (canEvaluateBufferingStall) {
             val frameAtMs = if (lastFrameAtMs <= 0L) startedAtMs else lastFrameAtMs
-            val lastProgressAtMs = maxOf(frameAtMs, lastBufferingProgressAtMs ?: frameAtMs)
+            val lastProgressAtMs = maxOf(
+                frameAtMs,
+                lastBufferingProgressAtMs ?: frameAtMs,
+                evaluationResumedAtMs ?: frameAtMs
+            )
             val frameSilent = now - lastProgressAtMs >= bufferingStallThresholdMs
+            val firstMediaAtMs = firstMediaLoadAfterProgressAtMs
+            val mediaArrivedDuringSilence = firstMediaAtMs != null && firstMediaAtMs > lastProgressAtMs
+            if (frameSilent && bufferedDurationMs <= inputStarvedBufferMs) {
+                if (!mediaArrivedDuringSilence) {
+                    // Nothing is waiting to be decoded, so a silent decoder proves nothing about the
+                    // decoder. Re-evaluate once media arrives: buffer growth restarts the window.
+                    isWaitingForInput = true
+                    stalled = false
+                    return false
+                }
+                if (now - firstMediaAtMs!! < MEDIA_ARRIVAL_SETTLE_MS) {
+                    // Media just arrived; the sampled reserve can lag the load by a stats tick.
+                    stalled = false
+                    return false
+                }
+            }
             if (frameSilent && !stalled) {
                 stalled = true
                 return true
@@ -148,8 +217,27 @@ class VideoStallDetector(
         return false
     }
 
+    private companion object {
+        /** At or below this reserve the decoder has (almost) nothing to work on. */
+        const val INPUT_STARVED_BUFFER_MS = 1_000L
+
+        /** How long arrived media may leave the sampled reserve looking empty before it counts. */
+        const val MEDIA_ARRIVAL_SETTLE_MS = 2_000L
+    }
+
     private fun clearBufferingProgress() {
         bufferingReserveHighWaterMs = null
         lastBufferingProgressAtMs = null
     }
 }
+
+/**
+ * Media chunks that feed the video decoder: HLS main (muxed) or video renditions, progressive and
+ * DASH/SS video chunks. Playlist, audio-rendition and subtitle loads are not video input.
+ */
+internal fun isVideoInputLoad(dataType: Int, trackType: Int): Boolean =
+    dataType == C.DATA_TYPE_MEDIA &&
+        trackType != C.TRACK_TYPE_AUDIO &&
+        trackType != C.TRACK_TYPE_TEXT &&
+        trackType != C.TRACK_TYPE_METADATA &&
+        trackType != C.TRACK_TYPE_IMAGE

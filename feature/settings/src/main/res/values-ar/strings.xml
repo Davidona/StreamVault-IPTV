@@ -259,7 +259,6 @@
     <string name="settings_live_buffer_large">كبير</string>
     <string name="settings_live_buffer_medium">متوسط</string>
     <string name="settings_live_buffer_size">حجم مؤقت البث المباشر</string>
-    <string name="settings_live_buffer_small">صغير</string>
     <string name="settings_live_overlay_timeout">الإخفاء التلقائي لطبقات البث المباشر</string>
     <string name="settings_live_timeshift_backend_auto">تلقائي</string>
     <string name="settings_live_timeshift_backend_memory">الذاكرة</string>

@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Mare</string>
     <string name="settings_live_buffer_medium">Mediu</string>
     <string name="settings_live_buffer_size">Dimensiunea bufferului live</string>
-    <string name="settings_live_buffer_small">Mic</string>
     <string name="settings_live_overlay_timeout">Ascundere automată suprapuneri Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Automat</string>
     <string name="settings_live_timeshift_backend_memory">Memorie</string>

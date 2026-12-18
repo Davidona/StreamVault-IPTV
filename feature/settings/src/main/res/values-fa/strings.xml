@@ -289,7 +289,6 @@
     <string name="settings_live_buffer_large">بزرگ</string>
     <string name="settings_live_buffer_medium">متوسط</string>
     <string name="settings_live_buffer_size">اندازه بافر پخش زنده</string>
-    <string name="settings_live_buffer_small">کوچک</string>
     <string name="settings_live_overlay_timeout">پنهان‌شدن خودکار پوشش‌های پخش زنده</string>
     <string name="settings_live_timeshift_backend_auto">خودکار</string>
     <string name="settings_live_timeshift_backend_memory">حافظه</string>

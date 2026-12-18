@@ -394,6 +394,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Ei käytettävissä</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (suoratoisto %2$s)</string>
     <string name="player_diagnostics_ttff">Aika ensimmäiseen ruutuun</string>
+    <string name="player_diagnostics_buffered">Puskuroitu</string>
+    <string name="player_diagnostics_behind_live">Live-lähetyksen perässä</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up tuettu (%1$s)</string>
     <string name="player_diag_archive_portal">Portaalin arkisto tuettu (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d päivää</string>

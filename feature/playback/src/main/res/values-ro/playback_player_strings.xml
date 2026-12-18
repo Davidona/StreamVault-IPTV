@@ -395,6 +395,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Indisponibil</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (flux %2$s)</string>
     <string name="player_diagnostics_ttff">Timp până la primul cadru</string>
+    <string name="player_diagnostics_buffered">În buffer</string>
+    <string name="player_diagnostics_behind_live">În urma transmisiei live</string>
+    <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream acceptat (%1$s)</string>
     <string name="player_diag_archive_portal">Arhiva portalului este acceptată (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d zi(le)</string>

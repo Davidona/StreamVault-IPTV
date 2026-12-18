@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Lớn</string>
     <string name="settings_live_buffer_medium">Trung bình</string>
     <string name="settings_live_buffer_size">Cỡ bộ đệm trực tiếp</string>
-    <string name="settings_live_buffer_small">Nhỏ</string>
     <string name="settings_live_overlay_timeout">Tự ẩn lớp phủ Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Tự động</string>
     <string name="settings_live_timeshift_backend_memory">Bộ nhớ</string>

@@ -44,13 +44,14 @@ internal class LenientHlsPlaylistParserFactory(
     private fun applyStabilityTarget(playlist: HlsMediaPlaylist): HlsMediaPlaylist {
         val targetMs = stabilityTargetOffsetMs ?: return playlist
         if (targetMs <= 0 || targetMs > Long.MAX_VALUE / 1_000L) return playlist
-        val targetUs = targetMs * 1_000L
-        // Preserve finite/event intent, explicit provider starts and short windows. A
-        // full target-duration segment must remain before the requested start position.
+        // Preserve finite/event intent and explicit provider starts.
         if (playlist.hasEndTag || playlist.playlistType != HlsMediaPlaylist.PLAYLIST_TYPE_UNKNOWN ||
-            playlist.startOffsetUs != C.TIME_UNSET || playlist.targetDurationUs <= 0L ||
-            playlist.durationUs - targetUs < playlist.targetDurationUs
+            playlist.startOffsetUs != C.TIME_UNSET || playlist.targetDurationUs <= 0L
         ) return playlist
+        // A window shorter than the request still gets as far back as it safely allows: a full
+        // target-duration segment must remain before the start position, or the first load can
+        // fall out of the window on the next playlist refresh.
+        val targetUs = minOf(targetMs * 1_000L, playlist.durationUs - playlist.targetDurationUs)
         val control = playlist.serverControl
         val sourceTargetUs = when {
             control.partHoldBackUs != C.TIME_UNSET && playlist.partTargetDurationUs != C.TIME_UNSET ->

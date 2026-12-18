@@ -262,7 +262,6 @@
     <string name="settings_live_buffer_large">Besar</string>
     <string name="settings_live_buffer_medium">Sedang</string>
     <string name="settings_live_buffer_size">Ukuran buffer langsung</string>
-    <string name="settings_live_buffer_small">Kecil</string>
     <string name="settings_live_overlay_timeout">Sembunyikan Otomatis Overlay Live TV</string>
     <string name="settings_live_timeshift_backend_auto">Otomatis</string>
     <string name="settings_live_timeshift_backend_memory">Memori</string>

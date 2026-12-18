@@ -5821,8 +5821,7 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setPlayerVideoDecoderMode(it) }
             ?: legacyDecoderMode?.let { preferencesRepository.setPlayerVideoDecoderMode(it) }
         prefs["playerPlaybackBufferMode"]?.let { savedMode ->
-            com.streamvault.domain.model.PlaybackBufferMode.entries
-                .firstOrNull { it.name == savedMode }
+            com.streamvault.data.preferences.parseKnownPlaybackBufferMode(savedMode)
                 ?.let { preferencesRepository.setPlayerPlaybackBufferMode(it) }
         }
         prefs["playerAudioOutputPreference"]?.takeIf { it.isNotBlank() }?.let { savedPreference ->

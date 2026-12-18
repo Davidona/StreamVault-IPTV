@@ -405,6 +405,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Kullanılamıyor</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s fps (yayın %2$s)</string>
     <string name="player_diagnostics_ttff">İlk Kareye Kadar Süre</string>
+    <string name="player_diagnostics_buffered">Arabelleğe alındı</string>
+    <string name="player_diagnostics_behind_live">Canlı yayının gerisinde</string>
+    <string name="player_diagnostics_seconds_value">%1$s sn</string>
     <string name="player_diag_archive_xtream">Xtream catch-up destekleniyor (%1$s)</string>
     <string name="player_diag_archive_portal">Portal arşivi destekleniyor (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d gün</string>

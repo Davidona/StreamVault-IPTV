@@ -415,6 +415,9 @@
     <string name="player_diagnostics_ffmpeg_unavailable">Недоступно</string>
     <string name="player_diagnostics_frame_rate_with_stream">%1$s к/с (потік %2$s)</string>
     <string name="player_diagnostics_ttff">Час до першого кадру</string>
+    <string name="player_diagnostics_buffered">У буфері</string>
+    <string name="player_diagnostics_behind_live">Відставання від ефіру</string>
+    <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Перегляд у записі через Xtream підтримується (%1$s)</string>
     <string name="player_diag_archive_portal">Архів порталу підтримується (%1$s)</string>
     <string name="player_diag_archive_window_days">%1$d дн.</string>

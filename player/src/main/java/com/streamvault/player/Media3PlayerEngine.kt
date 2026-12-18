@@ -83,6 +83,9 @@ import com.streamvault.player.playback.PlaybackBufferPolicies
 import com.streamvault.player.playback.PlaybackBufferPolicy
 import com.streamvault.player.playback.PlaybackLogSanitizer
 import com.streamvault.player.playback.KnownBadRefreshDebounce
+import com.streamvault.player.playback.LiveHeavyChannelClassifier
+import com.streamvault.player.playback.LiveHeavyChannelStore
+import com.streamvault.player.playback.MediaBitrateAccumulator
 import com.streamvault.player.playback.PlaybackLoadControl
 import com.streamvault.player.playback.TrackTypeSupport
 import com.streamvault.player.playback.analyzeTrackTypeSupport
@@ -120,6 +123,7 @@ import com.streamvault.player.playback.resolveRetrySeekPositionMs
 import com.streamvault.player.playback.resolveScheduledRetrySeekPositionMs
 import com.streamvault.player.playback.StreamTypeResolver
 import com.streamvault.player.playback.VideoStallDetector
+import com.streamvault.player.playback.isVideoInputLoad
 import com.streamvault.player.playback.LiveStartupWatchdog
 import com.streamvault.player.playback.LiveMpegTsEndRecovery
 import com.streamvault.player.playback.canRecoverLiveMpegTsEnd
@@ -493,11 +497,57 @@ class Media3PlayerEngine @Inject constructor(
             transferListener = transferByteCounter,
             livePlaybackByteTap = livePlaybackByteTap
         )
-    private val mediaSourceFactory = PlayerMediaSourceFactory(dataSourceFactoryProvider) {
-        requestedPlaybackBufferMode
+    private val liveHeavyChannelStore = LiveHeavyChannelStore.get(context)
+    // Heavy-channel state is pinned per session, so a mark written mid-session cannot change the
+    // buffer policy or media id (and so rebuild the player) until the next fresh prepare.
+    private var sessionHeavyPinId: String? = null
+    private var sessionHeavyPin: Boolean = false
+    private var heavyLearnPlaybackSeconds = 0L
+    private var heavyLearnMarkedThisSession = false
+    private var heavyLearnClearedThisSession = false
+    private val heavyLearnMediaBitrate = MediaBitrateAccumulator()
+    private val mediaSourceFactory = PlayerMediaSourceFactory(
+        dataSourceFactoryProvider,
+        bufferModeProvider = { requestedPlaybackBufferMode },
+        learnedHeavyLiveProvider = { learnedHeavyLiveFor(it) },
+        lowMemoryProvider = { isLowMemoryPlaybackDevice }
+    )
+
+    private fun learnedHeavyLiveFor(streamInfo: StreamInfo): Boolean {
+        val id = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
+        return if (id == sessionHeavyPinId) sessionHeavyPin else liveHeavyChannelStore.isHeavy(id)
+    }
+
+    /** Learns, per channel, whether live HLS is heavy (UHD / high bitrate). 1 s tick, main thread. */
+    private fun learnLiveHeavyChannel(stats: PlayerStats) {
+        val streamInfo = lastStreamInfo ?: return
+        val mediaId = lastMediaId ?: return
+        if (currentResolvedStreamType != ResolvedStreamType.HLS || !isCurrentStreamLive() ||
+            _playbackState.value != PlaybackState.READY || !_isPlaying.value ||
+            constrainResolutionForMultiView || isPlayingTimeshiftSnapshot ||
+            activeLiveTimeshiftStreamInfo != null || streamInfo.drmInfo != null
+        ) return
+        heavyLearnPlaybackSeconds++
+        val remembered = liveHeavyChannelStore.isHeavy(mediaId)
+        val height = exoPlayer?.videoFormat?.height?.takeIf { it > 0 } ?: stats.height
+        val mediaBitrate = heavyLearnMediaBitrate.bitrateBps
+        when (LiveHeavyChannelClassifier.decide(heavyLearnPlaybackSeconds, height, mediaBitrate, remembered)) {
+            LiveHeavyChannelClassifier.Decision.MARK_HEAVY -> if (!heavyLearnMarkedThisSession) {
+                heavyLearnMarkedThisSession = true
+                liveHeavyChannelStore.markHeavy(mediaId)
+                Log.i(TAG, "live-heavy marked mediaId=$mediaId height=$height mediaBitrateBps=$mediaBitrate")
+            }
+            LiveHeavyChannelClassifier.Decision.CLEAR_HEAVY -> if (!heavyLearnClearedThisSession) {
+                heavyLearnClearedThisSession = true
+                liveHeavyChannelStore.clearHeavy(mediaId)
+                Log.i(TAG, "live-heavy cleared mediaId=$mediaId height=$height mediaBitrateBps=$mediaBitrate")
+            }
+            LiveHeavyChannelClassifier.Decision.NONE -> Unit
+        }
     }
     private var preloadWindowManager: Media3PreloadWindowManager? = null
     private var stallDetectorHadVideoOutput = true
+    private var videoStallNetworkWaitLogged = false
     private var pendingPreloadWindow: PlayerPreloadWindow? = null
     private val compatibilityProfile: PlaybackCompatibilityProfile = DefaultPlaybackCompatibilityProfile
     private val audioDecoderPreferencePolicy = DefaultDecoderPreferencePolicy()
@@ -591,6 +641,7 @@ class Media3PlayerEngine @Inject constructor(
     /** One iteration of the 1 s watchdog; `return` here is the old loop `continue`. Main thread only. */
     private fun watchdogTick() {
         val stats = _playerStats.value
+        learnLiveHeavyChannel(stats)
         updateAdaptiveDecodePressure(SystemClock.elapsedRealtime())
         updateForegroundPreloadPriority()
         if (lastStreamInfo != null && Log.isLoggable(PLAYBACK_PERF_TAG, Log.DEBUG)) {
@@ -700,6 +751,15 @@ class Media3PlayerEngine @Inject constructor(
             // Track refill during grace without consuming an unhandled stall event.
             deferReporting = shouldIgnoreLiveHlsStartupStall()
         )
+        val waitingForInput = videoStallDetector.isWaitingForInput
+        if (waitingForInput != videoStallNetworkWaitLogged) {
+            videoStallNetworkWaitLogged = waitingForInput
+            Log.i(
+                TAG,
+                "video-stall-check network-wait=$waitingForInput bufferMs=${stats.bufferedDurationMs} " +
+                    "loading=${exoPlayer?.isLoading} frameAgoMs=${videoStallDetector.lastVideoFrameAgoMs()}"
+            )
+        }
         val qualityPolicy = trackController.qualityPolicySnapshot(
             constrainResolutionForMultiView = constrainResolutionForMultiView,
             compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY
@@ -1824,6 +1884,15 @@ class Media3PlayerEngine @Inject constructor(
         lastStreamInfo = streamInfo
         val mediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
         val mediaChanged = lastMediaId != mediaId
+        if (mediaChanged || !preserveRetryState) {
+            // A fresh session re-reads the remembered state; retries of the same media keep it.
+            sessionHeavyPinId = mediaId
+            sessionHeavyPin = liveHeavyChannelStore.isHeavy(mediaId)
+            heavyLearnPlaybackSeconds = 0L
+            heavyLearnMarkedThisSession = false
+            heavyLearnClearedThisSession = false
+            heavyLearnMediaBitrate.reset()
+        }
         if (mediaChanged && activeExternalSubtitle?.mediaId != mediaId) {
             activeExternalSubtitle = if (preserveRetryState) {
                 activeExternalSubtitle?.copy(mediaId = mediaId)
@@ -1947,7 +2016,8 @@ class Media3PlayerEngine @Inject constructor(
             compatibilityMode = nextVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY,
             lowMemoryDevice = isLowMemoryPlaybackDevice,
             bufferMode = requestedPlaybackBufferMode,
-            streamInfo = streamInfo
+            streamInfo = streamInfo,
+            learnedHeavyLive = learnedHeavyLiveFor(streamInfo)
         )
         val needsRecreate = activeAudioDecoderMode != preferredAudioDecoderMode ||
             activeVideoDecoderMode != preferredVideoDecoderMode ||
@@ -2227,7 +2297,8 @@ class Media3PlayerEngine @Inject constructor(
             compatibilityMode = activeVideoDecoderPolicy == ActiveDecoderPolicy.COMPATIBILITY,
             lowMemoryDevice = isLowMemoryPlaybackDevice,
             bufferMode = requestedPlaybackBufferMode,
-            streamInfo = lastStreamInfo
+            streamInfo = lastStreamInfo,
+            learnedHeavyLive = lastStreamInfo?.let(::learnedHeavyLiveFor) ?: false
         )
         val loadControl = PlaybackLoadControl(
             policy = bufferPolicy,
@@ -2499,6 +2570,26 @@ class Media3PlayerEngine @Inject constructor(
 
     private fun createAnalyticsListener(): AnalyticsListener {
         return object : AnalyticsListener {
+            override fun onLoadCompleted(
+                eventTime: AnalyticsListener.EventTime,
+                loadEventInfo: LoadEventInfo,
+                mediaLoadData: MediaLoadData
+            ) {
+                // Video input arrived, so a silent buffer is not a network wait (stall detector).
+                if (isVideoInputLoad(mediaLoadData.dataType, mediaLoadData.trackType)) {
+                    videoStallDetector.onMediaLoadCompleted()
+                }
+                if (mediaLoadData.dataType != C.DATA_TYPE_MEDIA) return
+                // Per-channel media bitrate for learning heavy live channels.
+                heavyLearnMediaBitrate.add(
+                    bytesLoaded = loadEventInfo.bytesLoaded,
+                    mediaStartMs = mediaLoadData.mediaStartTimeMs,
+                    mediaEndMs = mediaLoadData.mediaEndTimeMs,
+                    countsDuration = mediaLoadData.trackType == C.TRACK_TYPE_DEFAULT ||
+                        mediaLoadData.trackType == C.TRACK_TYPE_VIDEO
+                )
+            }
+
             override fun onVideoInputFormatChanged(
                 eventTime: AnalyticsListener.EventTime,
                 format: Format,
